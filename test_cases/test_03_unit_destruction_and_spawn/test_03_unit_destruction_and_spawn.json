@@ -250,18 +250,7 @@
       "Faction": "",
       "DisplayName": "Mission Start",
       "Hidden": true,
-      "Outcomes": ["Outcome_Start_Briefing"]
-    },
-    {
-      "Type": "ShowMessage",
-      "UniqueName": "Mission_Briefing",
-      "DisplayName": "Briefing",
-      "Faction": "Boscali",
-      "Hidden": true,
-      "Outcomes": ["Outcome_Start_Destroy_Objective"],
-      "Message": "Enemy logistics truck detected at grid reference 15000, 21000. Eliminate target.",
-      "PlaySound": true,
-      "ObjectiveFactionOnly": false
+      "Outcomes": ["Outcome_Start_Briefing", "Outcome_Start_Destroy_Objective"]
     },
     {
       "Type": "DestroyUnits",
