@@ -13,7 +13,7 @@ Verify the complete chain: `DestroyUnits` objective completion → `SpawnUnit` o
 
 ## Test Scenario Design
 - **Player Airframe**: `Fighter1` (FS-12 Revoker) at Maris coordinates, Boscali faction.
-- **Target**: `Truck` (Primeva) at grid 15000, 200m elevation, 21000.
+- **Target**: `Truck2-FT` (logistics fuel truck, Primeva faction) at grid 15000, 200m elevation, 21000.
 - **Reinforcements**: Two `Fighter1` aircraft (Primeva) held in reserve, spawned on objective completion.
 - **Objective Graph**:
   1. `Mission Start` (Type: `None`) → fires `ShowMessage` (briefing).
