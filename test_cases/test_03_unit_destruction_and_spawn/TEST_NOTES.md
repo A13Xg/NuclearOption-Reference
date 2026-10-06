@@ -5,15 +5,15 @@ Verify the complete chain: `DestroyUnits` objective completion → `SpawnUnit` o
 
 ## Hypothesis to Confirm / Deny
 - **Confirmation Condition**:
-  1. Mission spawns with a Primeva truck at grid 15000, 21000. An enemy icon appears on the tactical map.
-  2. Player destroys the truck with weapons.
+  1. Mission spawns with a Primeva Spearhead MBT at grid 15000, 21000. Enemy icon appears immediately on tactical map (Spearhead is an always-visible type).
+  2. Player destroys the tank with weapons.
   3. Upon destruction, two enemy Fighter1 aircraft spawn instantly and become active hostile units on radar/tactical display.
   4. The reinforcements immediately engage or patrol, and can be locked for engagement by the player.
-- **Denial Condition**: Truck fails to appear, reinforcements do not spawn on destruction, or reinforcements spawn but remain non-interactive/invisible.
+- **Denial Condition**: Tank fails to appear, reinforcements do not spawn on destruction, or reinforcements spawn but remain non-interactive/invisible.
 
 ## Test Scenario Design
 - **Player Airframe**: `Fighter1` (FS-12 Revoker) at Maris coordinates, Boscali faction.
-- **Target**: `Truck2-FT` (logistics fuel truck, Primeva faction) at grid 15000, 200m elevation, 21000.
+- **Target**: `Spearhead` (MBT main battle tank, Primeva faction) at grid 15000, 200m elevation, 21000. Should be immediately visible on tacmap.
 - **Reinforcements**: Two `Fighter1` aircraft (Primeva) held in reserve, spawned on objective completion.
 - **Objective Graph**:
   1. `Mission Start` (Type: `None`) → fires `ShowMessage` (briefing).

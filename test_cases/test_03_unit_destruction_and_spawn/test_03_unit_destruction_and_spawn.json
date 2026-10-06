@@ -143,9 +143,9 @@
   ],
   "vehicles": [
     {
-      "type": "Truck2-FT",
+      "type": "Spearhead",
       "faction": "Primeva",
-      "UniqueName": "Enemy_Truck_1",
+      "UniqueName": "Enemy_Tank_1",
       "globalPosition": {
         "x": 15000.0,
         "y": 200.0,
@@ -254,28 +254,28 @@
     },
     {
       "Type": "DestroyUnits",
-      "UniqueName": "Destroy_Enemy_Truck",
+      "UniqueName": "Destroy_Enemy_Tank",
       "Faction": "Boscali",
       "DisplayName": "Destroy Enemy Truck",
       "Hidden": false,
       "Outcomes": ["Outcome_Spawn_Reinforcements", "Outcome_Reinforcements_Message"],
       "completeOrder": "CompleteAll",
       "completeSomePercent": 0.5,
-      "targetUnits": ["Enemy_Truck_1"]
+      "targetUnits": ["Enemy_Tank_1"]
     }
   ],
   "outcomes": [
     {
       "Type": "ShowMessage",
       "UniqueName": "Outcome_Start_Briefing",
-      "Message": "Mission initialized. Objective details incoming...",
+      "Message": "Enemy Spearhead MBT detected at grid 15000, 21000. Eliminate target.",
       "PlaySound": true,
       "ObjectiveFactionOnly": false
     },
     {
       "Type": "StartObjective",
       "UniqueName": "Outcome_Start_Destroy_Objective",
-      "objectivesToStart": ["Destroy_Enemy_Truck"]
+      "objectivesToStart": ["Destroy_Enemy_Tank"]
     },
     {
       "Type": "SpawnUnit",
