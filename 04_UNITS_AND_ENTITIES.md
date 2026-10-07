@@ -76,22 +76,25 @@ Placed in root `aircraft` array. Adds flight parameters, pilot skill, and armame
 - `bravery` (*float*, default `0.5`): AI tendency to press attacks under SAM fire.
 - `startingSpeed` (*float*): Initial velocity in m/s (set > 120 for mid-air spawns to prevent stalling).
 
-### Known Aircraft Types `[VERIFIED - Engine Source & Assets]`:
-| Engine Type Key | In-Game Name | Role / Airframe Class |
-|---|---|---|
-| `COIN` | CI-22 Cricket | Light Counter-Insurgency Turboprop |
-| `trainer` | T/A-30 Compass | Twin-seat Trainer / Light Attack |
-| `VTOLTrainer1` | T-550 | Light Jet VTOL Trainer |
-| `UtilityHelo1` | Knight | Utility / Transport Helicopter |
-| `AttackHelo1` | SAH-46 Chicane | Tandem Attack Helicopter |
-| `CAS1` | FS-12 Revoker | Dedicated Close Air Support Fighter |
-| `Fighter1` | FS-12 Revoker (Superiority) | Air Superiority Fighter |
-| `SmallFighter1` | FS-20 Vortex / Ifrit | Lightweight Fighter |
-| `Multirole1` | FS-20 Vortex (Multirole) | Twin-Engine Multirole Strike Fighter |
-| `EW1` | EW-25 Medusa | Electronic Warfare / Jamming Platform |
-| `Darkreach` | SFB-81 Darkreach | Heavy Flying-Wing Stealth Strategic Bomber |
-| `FastBomber1` | Tarantula | High-Speed Tactical Strike Bomber |
-| `QuadVTOL1` | Sphinx | Heavy Cargo Quad-Rotor VTOL |
+### Known Aircraft Types `[VERIFIED - Steam Store & Current Game Build 0.34.2]`:
+| Internal Type Key | Display Name | Role / Class | Notes |
+|---|---|---|---|
+| `COIN` | CI-22 Cricket | Counter-insurgency / light attack | STOL capability |
+| `trainer` | T/A-30 Compass | Trainer / light strike | Conventional takeoff |
+| `VTOLTrainer1` | VT-7 Vagrant | Multirole VTOL trainer | ✨ NEW in 0.34, VTOL/short takeoff |
+| `UtilityHelo1` | UH-90 Ibis | Utility / gunship helicopter | Rotorcraft |
+| `AttackHelo1` | SAH-46 Chicane | Stealth attack helicopter | Rotorcraft, low RCS |
+| `CAS1` | A-19 Brawler | Close air support | Ground-attack specialist |
+| `Fighter1` | FS-12 Revoker | Air superiority / strike fighter | Multirole workhorse |
+| `SmallFighter1` | FS-20 Vortex | Stealth VTOL multirole | High-speed VTOL, very low RCS |
+| `Multirole1` | KR-67 Ifrit | Heavy multirole fighter | Carrier-capable, wide loadout variety |
+| `EW1` | EW-25 Medusa | Electronic warfare / SEAD | Jamming and anti-radar specialist |
+| `Darkreach` | SFB-81 Darkreach | Strategic stealth bomber | Long-range, minimal RCS |
+| `FastBomber1` | Alkyon AB-4 | High-speed strike bomber | Fastest aircraft in roster |
+| `QuadVTOL1` | VL-49 Tarantula | Heavy vertical lift gunship | Large VTOL platform, high firepower |
+
+**Important Notice - Update 0.34 Pylon Changes**:
+Update 0.34 modified hardpoint configurations for several aircraft: CI-22, A-19, SAH-46, UH-90, and VL-49. If custom missions use these aircraft with pre-0.34 loadouts, the hardpoint mount keys in `savedLoadout` may no longer be valid. See **05_WEAPONS_AND_LOADOUTS.md** for current hardpoint mapping and **OUTSTANDING_ITEMS.md** for unresolved AGM weapon key issues.
 
 ---
 
@@ -121,11 +124,40 @@ Placed in root `vehicles` array. Adds movement waypoints and stance:
 - `skill` (*float*, default `0.7`): Gunner accuracy and reaction speed.
 - `waypoints` (*list of VehicleWaypoint*): Path coordinates with optional linked `objective` triggering.
 
-### Verified Vehicle Types `[VERIFIED - Game Assets & Scans]`:
-- **Main Battle Tanks:** `MBT`, `MBT1`
-- **Infantry Fighting Vehicles & APCs:** `Linebreaker_IFV`, `Linebreaker_APC`, `Linebreaker_SAM`, `AFV8_IFV`, `AFV8_APC`, `AFV8_SAM`, `6x6_1_IFV`, `6x6_1_APC`, `6x6_1_AA`, `6x6_1_AT`, `LCV45`
-- **Air Defense Units:** `RadarSAM1` (Long-Range Radar SAM), `SPAAG1`, `SPAAG2` (Anti-Air Artillery)
-- **Logistics & Support:** `HLT-FT` (Fuel), `HLT-M` (Munitions), `HLT-R` (Repair), `Truck2-FT`, `Truck2-M`, `Truck2-MRAP`, `Truck2-R`, `Truck2-LADS`, `LightTruck1_AA`, `LightTruck1_AT`
+### Ground Vehicle Types `[VERIFIED - Engine Source & Game Assets]`:
+
+| Type Key | Display Name | Category | Role |
+|---|---|---|---|
+| `MBT1` | Spearhead MBT | Main Battle Tank | Heavy armor |
+| `MBT` | Type-12 MBT | Main Battle Tank | Heavy armor |
+| `Linebreaker_IFV` | Linebreaker IFV | Infantry Fighting Vehicle | Medium transport/fire |
+| `Linebreaker_APC` | Linebreaker APC | Armored Personnel Carrier | Light transport |
+| `Linebreaker_SAM` | Linebreaker SAM | Mobile Air Defense | Short-range SAM |
+| `AFV8_IFV` | AFV8 IFV | Infantry Fighting Vehicle | Medium armor/fire |
+| `AFV8_APC` | AFV8 APC | Armored Personnel Carrier | Light armor |
+| `AFV8_SAM` | AFV8 Mobile Air Defense | Mobile Air Defense | Medium-range SAM |
+| `6x6_1_IFV` | AFV6 IFV | Infantry Fighting Vehicle | Light/medium armor |
+| `6x6_1_APC` | AFV6 APC | Armored Personnel Carrier | Light transport |
+| `6x6_1_AA` | AFV6 AA | Self-Propelled AAA | Anti-aircraft autocannon |
+| `6x6_1_AT` | AFV6 AT | Anti-Tank Vehicle | Guided ATGM launcher |
+| `LCV45` | LCV45 | Light Combat Vehicle | Fast scout/light fire |
+| `LightTruck1_AA` | LCV25 AA | Light Air Defense | Light AAA |
+| `LightTruck1_AT` | LCV25 AT | Anti-Tank Vehicle | Light ATGM |
+| `RadarSAM1` | T9K41 Boltstrike | Mobile Air Defense | Long-range radar SAM |
+| `SPAAG1` | AeroSentry SPAAG | Self-Propelled AAA | Gun-based air defense |
+| `SPAAG2` | FGA-57 Anvil | Self-Propelled AAA | Gun-based air defense |
+| `HLT-FT` | (Fuel Truck) | Logistics | Fuel transport |
+| `HLT-M` | (Ammo Truck) | Logistics | Ammunition transport |
+| `HLT-R` | (Repair Truck) | Logistics | Vehicle repair |
+| `HLT-L` | (Flatbed Truck) | Logistics | General transport |
+| `Truck2-FT` | MSV Fuel Tanker | Logistics | Fuel supply |
+| `Truck2-M` | MSV Munitions | Logistics | Ammunition supply |
+| `Truck2-MRAP` | MRAP Vehicle | Light Armor | Ballistic protection |
+| `Truck2-R` | Repair Vehicle | Logistics | Recovery/repair |
+| `Truck2-LADS` | Artillery Radar | Command | Air defense guidance |
+| `HLT-MART` | Mobile Artillery | Artillery | Rocket/gun systems |
+
+**Note on Display Names**: Type keys (left column) are what appear in mission JSON. Display names (2nd column) are what players see in-game UI. These may differ from the type key.
 
 ---
 
@@ -184,11 +216,32 @@ Placed in root `buildings` array:
   - `productionType` (*string*): Entity key (`jsonKey`) this factory produces.
   - `productionTime` (*float*, default `900.0`): Production cycle in seconds.
 
-### Verified Building Types `[VERIFIED - Game Assets & Scans]`:
-- **Command & Airfield:** `controlTower1`, `hangar_med`, `Helipad`, `shelter1`, `revetment1`
-- **Sensors & Early Warning:** `radarStation1`
-- **Production & Logistics:** `VehicleDepot1`, `factory_large`, `factory_tall`, `refinery_main`, `enrichmentPlant1`, `ammunitionBunker`, `storageTank`, `fuelTank1`, `ammoDump`
-- **Fortifications & Static Defense:** `pillbox`, `guardTower1`, `Emplacement1_23mm`, `Emplacement1_MANPADS`, `Emplacement1_ATGM`
+### Building Types `[VERIFIED - Game Assets & Engine Source]`:
+
+| Type Key | Display Name | Category | Function |
+|---|---|---|---|
+| `controlTower1` | Control Tower | Airfield | Command/ATC |
+| `hangar_med` | Medium Aircraft Hangar | Airfield | Aircraft shelter |
+| `shelter1` | Hardened Aircraft Shelter | Airfield | Reinforced aircraft shelter |
+| `revetment1` | Aircraft Revetment | Airfield | Aircraft parking shelter |
+| `Helipad` | Helipad | Airfield | Rotorcraft landing |
+| `radarStation1` | Radar Station | Sensors | Air defense radar |
+| `VehicleDepot1` | Vehicle Depot | Production | Ground vehicle factory |
+| `factory_large` | Large Factory | Production | Industrial production |
+| `factory_tall` | Vertical Factory | Production | Industrial production |
+| `refinery_main` | Refinery Structure | Production | Fuel/material processing |
+| `enrichmentPlant1` | Enrichment Plant | Production | Strategic material processing |
+| `storageTank` | Storage Tank | Logistics | Fuel/material storage |
+| `fuelTank1` | Fuel Depot | Logistics | Fuel storage facility |
+| `ammoDump` | Munitions Bunker | Logistics | Ammunition storage |
+| `pillbox` | Pillbox | Fortification | Ground defense emplacement |
+| `gabionBunker1` | Infantry Bunker | Fortification | Personnel/infantry shelter |
+| `guardTower1` | Guard Tower | Fortification | Observation/defense |
+| `Emplacement1_23mm` | 23mm AAA Emplacement | Static Defense | Anti-aircraft gun |
+| `Emplacement1_MANPADS` | MANPADS Emplacement | Static Defense | Shoulder-fired air defense |
+| `Emplacement1_ATGM` | AT-145 Emplacement | Static Defense | Anti-tank missile |
+
+**Note**: Buildings can be set as `capturable: true` to allow faction control changes. The `factoryOptions` field enables unit production from depots.
 
 ---
 
