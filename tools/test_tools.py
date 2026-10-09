@@ -28,7 +28,7 @@ def check(name, cond, detail=""):
 
 
 ACMI = "\n".join([
-    "FileType=text/acmi/tacview", "0,ReferenceTime=2026-01-01T00:00:00Z,DataRecorder=NOBlackBox 0.3.8.5,Title=fixture",
+    "FileType=text/acmi/tacview", "0,ReferenceTime=2026-01-01T00:00:00Z,DataRecorder=recorder,Title=fixture",
     "#0.0",
     "A1,T=0.001|0.002|100|||||,Name=Mover,Type=Air+FixedWing,Coalition=Boscali",
     "B2,T=0.003|0.004|50,Name=Sinker,Type=Ground+Vehicle,Coalition=Primeva",

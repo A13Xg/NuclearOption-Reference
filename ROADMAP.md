@@ -8,12 +8,12 @@ Where facts come from, strongest first: (1) runs in the game read from replays a
 
 ### A1. Mission file and settings (`block01_*`)
 - [x] Blank-mission structure, the five new-mission options, defaults of every settings, environment and faction field, editor labels, scales and units; control limits from editor-saved extremes.
-- [x] Values outside the control limits are kept when re-saved untouched; reversed nuclear thresholds are kept and run (test 18b); both factions unjoinable: the player cannot choose (18a).
+- [x] Values outside the control limits are kept when re-saved untouched; reversed nuclear thresholds are kept and run; both factions unjoinable: the player cannot choose (`block07_runs/RESULTS.md`, tests 18a and 18b).
 - [~] `timeFactor`: five of the six stops read; the 10x stop (value 1) was not.
 
-### A2. Maps, coordinates, terrain (tests 07-10, `block05_terrain`)
+### A2. Maps, coordinates, terrain (`block02_grid`, `block05_terrain`)
 - [x] Axes, origin, 1000 m grid, labels and extents on both maps; the default `MapKey` loads Heartland.
-- [x] Heightmaps of both maps (Tacview asset pack); accuracy against heights measured in replays (median 3 m low, 93% within 25 m, errors to 50 m both ways); negative pixels are a constant water fill.
+- [x] Heightmaps of both maps; accuracy against heights measured in replays (median 3 m low, 93% within 25 m, errors to 50 m both ways); negative pixels are a constant water fill.
 
 ### A3. Unit identity and registries (tests 11-13, 19)
 - [x] Keys: 14 aircraft, 44 vehicles, 8 ships, 8 containers, 22 buildings, 38 scenery; unspawnable keys (UFO, two disabled vehicles, display names); a wrong-category key aborted the mission start (seen for a container).
@@ -36,7 +36,7 @@ Where facts come from, strongest first: (1) runs in the game read from replays a
 - [x] Only five ship types register as airbases.
 - [x] AI aircraft with no target and nowhere to land eject (fixed-wing about 18-21 s); the code-based explanation (counter, landing state, no airbase) is in `candidates/game-code-behaviours.md`. An active Reach Waypoints objective stops it for armed Fighter1 (test 25) and its completion restarts it (17 s).
 - [x] Which aircraft types came to rest at a native airbase and beside which ships (`registries/ai-ship-landings.json`), with the caveats: empty loadouts only, helicopter within 150 m.
-- [x] Units named in a `SpawnUnit` outcome appear when it fires, not at the start; a `DestroyUnits` objective fired its outcome when the target unit stopped existing(`test_03/RESULTS.md`, test 25a). The rule for when ReachWaypoints completes (player inside the range, moving away unless `completeOnEnterRange`) is read from the code and listed in `candidates/game-code-behaviours.md`. Unarmed AI aircraft ejected even with the objective active (25a).
+- [x] Units named in a `SpawnUnit` outcome appear when it fires, not at the start; a `DestroyUnits` objective fired its outcome when the target unit stopped existing (`test_03/RESULTS.md`, `block07_runs/RESULTS.md` test 25). The rule for when ReachWaypoints completes (player inside the range, moving away unless `completeOnEnterRange`) is read from the code and listed in `candidates/game-code-behaviours.md`. Unarmed AI aircraft ejected even with the objective active (25a).
 
 ### A7. Product and tooling
 - [x] Schema (root, settings, environment, faction, units, objectives and outcomes as the editor writes them), registries, rules, validator, grid and terrain helpers, replay and log tools, game-data extraction, decompile helper, mission survey tool.

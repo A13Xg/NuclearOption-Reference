@@ -1,4 +1,4 @@
-"""Parse an ACMI replay (Tacview text, as recorded by NOBlackBox) into per-object records.
+"""Parse an ACMI replay (Tacview-format text) into per-object records.
 Usage: python tools/acmi_objects.py <replay name fragment or path> [--air]
 
 Prints one row per object: id, header properties, first position, lifetime.

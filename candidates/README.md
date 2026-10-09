@@ -4,14 +4,8 @@ Definitions extracted from the installed game (Nuclear Option 0.34.x, Unity 2022
 
 | File | Game class | Contents |
 |---|---|---|
-| aircraft.json | AircraftDefinition | 14 aircraft (13 playable plus UFO): type key, display name, size, cost, placement offsets, event-content and disabled flags |
-| vehicles.json | VehicleDefinition | 46 ground vehicles |
-| ships.json | ShipDefinition | 8 ships |
-| buildings.json | BuildingDefinition | 22 buildings |
-| scenery.json | SceneryDefinition | 38 scenery objects |
-| containers.json | UnitDefinition | 9 containers |
-| weapon-types.json | MissileDefinition | 44 weapon types |
 | weapon-mounts.json | WeaponMount | 221 mounts; `key` is the value used in `savedLoadout`; `internal_name` is the mount's asset name, which the game's code compares with `restrictions.weapons` (untested) |
+| objective-outcome-types.json | (game code, editor-written missions) | objective and outcome types in the game's code, and the fields the editor writes for each (from the editor-written Workshop missions); input for the objectives batch |
 | game-code-behaviours.md | (decompiled code) | behaviours read from the game's code in the full review and not yet seen in play, each with the test that would settle it |
 | aircraft-hardpoints.json | WeaponManager | per aircraft, the ordered hardpoint sets with allowed mount keys; `Selected[i]` in a saved loadout corresponds to set `i`, and `""` means an empty option |
 

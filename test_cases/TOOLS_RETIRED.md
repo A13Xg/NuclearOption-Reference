@@ -13,3 +13,5 @@ These scripts did their job during the discovery process (2026-10-05 to 2026-10-
 | check_identity, check_placement, check_ai_death, check_ai_landing, match_aircraft | read a replay against a test manifest | `tools/check_run.py` (checked against tests 11, 15, 23a: same counts and fates) |
 | check_loadout_bulk, check_loadout_probe | read refusals out of Player.log | `tools/gamelog.py` (counts 20, 22 and 46 refusals for tests 16a, 16b, 17; the earlier reading of 42 for test 17 was wrong) |
 | compare_candidates, compare_heightmap | one-off comparisons (game data against the retired documents; the heightmap pack against replay terrain) | the results are in `block03_game_data/COMPARISON.txt` and `world/terrain/terrain.json` |
+
+Removed later (git history keeps them): `extract_terrain_samples.py` (made the replay-based terrain samples that checked the heightmaps; the accuracy figures are in `world/terrain/terrain.json`).

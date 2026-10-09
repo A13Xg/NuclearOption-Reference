@@ -1,4 +1,4 @@
-"""Extract unit/weapon definitions and aircraft hardpoint sets from the installed game into candidates/*.json.
+"""Extract the weapon mounts and the aircraft hardpoint sets from the installed game into candidates/weapon-mounts.json and candidates/aircraft-hardpoints.json.
 
 Requires UnityPy (pip install UnityPy). Reads NuclearOption_Data/resources.assets and globalgamemanagers.assets.
 Run: python tools/extract_game_data.py
@@ -101,6 +101,8 @@ def main():
                 prefab_to_key[pptr_path(d.get("unitPrefab"))] = d["jsonKey"]
             rows.append(row)
         rows.sort(key=lambda r: r["key"])
+        if cls != "WeaponMount":  # the other definitions only supply the aircraft keys for the hardpoint sets below
+            continue
         with open(os.path.join(OUT, filename + ".json"), "w", encoding="utf-8") as f:
             json.dump({cls: rows}, f, indent=1)
         print(f"{filename}: {len(rows)}")
