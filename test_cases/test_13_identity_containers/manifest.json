@@ -1,0 +1,82 @@
+[
+ {
+  "array": "containers",
+  "key": "FuelContainer1",
+  "expected_display_name": "Fuel Container 1500L",
+  "x": 16000,
+  "y": 240.9,
+  "z": -10950,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "containers",
+  "key": "FuelContainer2",
+  "expected_display_name": "Fuel Container 6000L",
+  "x": 16300,
+  "y": 229.1,
+  "z": -10950,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "containers",
+  "key": "FuelContainer3",
+  "expected_display_name": "Fuel Container 10,000L",
+  "x": 16600,
+  "y": 277.7,
+  "z": -10950,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "containers",
+  "key": "MunitionsContainer1",
+  "expected_display_name": "Munitions Container",
+  "x": 16900,
+  "y": 341.3,
+  "z": -10950,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "containers",
+  "key": "MunitionsPallet1",
+  "expected_display_name": "Munitions Pallet",
+  "x": 17200,
+  "y": 466.7,
+  "z": -10950,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "containers",
+  "key": "MunitionsPallet2",
+  "expected_display_name": "Small Munitions Pallet",
+  "x": 17500,
+  "y": 490.5,
+  "z": -10950,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "containers",
+  "key": "NavalPallet1",
+  "expected_display_name": "Naval Supply Pallet",
+  "x": 17800,
+  "y": 475.0,
+  "z": -10950,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "containers",
+  "key": "NavalSupplyContainer1",
+  "expected_display_name": "Naval Container",
+  "x": 18100,
+  "y": 430.6,
+  "z": -10950,
+  "disabled": false,
+  "is_event_content": false
+ }
+]

@@ -1,0 +1,579 @@
+[
+ {
+  "name": "flag_AttackHelo1_2_AIR-2_Genie_single",
+  "aircraft": "AttackHelo1",
+  "loadout": [
+   "",
+   "",
+   "AIR-2_Genie_single",
+   "",
+   ""
+  ],
+  "note": "event"
+ },
+ {
+  "name": "flag_CAS1_2_bomb_cluster1_single",
+  "aircraft": "CAS1",
+  "loadout": [
+   "",
+   "",
+   "bomb_cluster1_single",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  "note": "disabled"
+ },
+ {
+  "name": "flag_CAS1_3_bomb_cluster1_single",
+  "aircraft": "CAS1",
+  "loadout": [
+   "",
+   "",
+   "",
+   "bomb_cluster1_single",
+   "",
+   "",
+   "",
+   ""
+  ],
+  "note": "disabled"
+ },
+ {
+  "name": "flag_CAS1_4_bomb_cluster1_single",
+  "aircraft": "CAS1",
+  "loadout": [
+   "",
+   "",
+   "",
+   "",
+   "bomb_cluster1_single",
+   "",
+   "",
+   ""
+  ],
+  "note": "disabled"
+ },
+ {
+  "name": "flag_COIN_2_AIR-2_Genie_single",
+  "aircraft": "COIN",
+  "loadout": [
+   "",
+   "",
+   "AIR-2_Genie_single",
+   "",
+   "",
+   ""
+  ],
+  "note": "event"
+ },
+ {
+  "name": "flag_Darkreach_3_SpecialFlarePod",
+  "aircraft": "Darkreach",
+  "loadout": [
+   "",
+   "",
+   "",
+   "SpecialFlarePod"
+  ],
+  "note": "disabled"
+ },
+ {
+  "name": "flag_EW1_3_AIR-2_Genie_single",
+  "aircraft": "EW1",
+  "loadout": [
+   "",
+   "",
+   "",
+   "AIR-2_Genie_single",
+   ""
+  ],
+  "note": "event"
+ },
+ {
+  "name": "flag_Fighter1_1_bomb_cluster1_single_internal",
+  "aircraft": "Fighter1",
+  "loadout": [
+   "",
+   "bomb_cluster1_single_internal",
+   "",
+   ""
+  ],
+  "note": "disabled"
+ },
+ {
+  "name": "flag_Fighter1_1_ARM2_single_internal",
+  "aircraft": "Fighter1",
+  "loadout": [
+   "",
+   "ARM2_single_internal",
+   "",
+   ""
+  ],
+  "note": "disabled"
+ },
+ {
+  "name": "flag_Fighter1_2_AIR-2_Genie_single",
+  "aircraft": "Fighter1",
+  "loadout": [
+   "",
+   "",
+   "AIR-2_Genie_single",
+   ""
+  ],
+  "note": "event"
+ },
+ {
+  "name": "flag_Fighter1_2_SpecialSmokePod",
+  "aircraft": "Fighter1",
+  "loadout": [
+   "",
+   "",
+   "SpecialSmokePod",
+   ""
+  ],
+  "note": "disabled"
+ },
+ {
+  "name": "flag_Fighter1_2_bomb_cluster1_single",
+  "aircraft": "Fighter1",
+  "loadout": [
+   "",
+   "",
+   "bomb_cluster1_single",
+   ""
+  ],
+  "note": "disabled"
+ },
+ {
+  "name": "flag_Fighter1_2_ARM2_single",
+  "aircraft": "Fighter1",
+  "loadout": [
+   "",
+   "",
+   "ARM2_single",
+   ""
+  ],
+  "note": "disabled"
+ },
+ {
+  "name": "flag_Fighter1_3_SpecialFlarePod",
+  "aircraft": "Fighter1",
+  "loadout": [
+   "",
+   "",
+   "",
+   "SpecialFlarePod"
+  ],
+  "note": "disabled"
+ },
+ {
+  "name": "flag_Fighter1_3_SpecialSmokePod",
+  "aircraft": "Fighter1",
+  "loadout": [
+   "",
+   "",
+   "",
+   "SpecialSmokePod"
+  ],
+  "note": "disabled"
+ },
+ {
+  "name": "flag_Fighter1_3_ARM2_single",
+  "aircraft": "Fighter1",
+  "loadout": [
+   "",
+   "",
+   "",
+   "ARM2_single"
+  ],
+  "note": "disabled"
+ },
+ {
+  "name": "flag_Multirole1_1_bomb_cluster1_dual_internal",
+  "aircraft": "Multirole1",
+  "loadout": [
+   "",
+   "bomb_cluster1_dual_internal",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  "note": "disabled"
+ },
+ {
+  "name": "flag_Multirole1_2_bomb_cluster1_dual_internal",
+  "aircraft": "Multirole1",
+  "loadout": [
+   "",
+   "",
+   "bomb_cluster1_dual_internal",
+   "",
+   "",
+   "",
+   ""
+  ],
+  "note": "disabled"
+ },
+ {
+  "name": "flag_Multirole1_4_AIR-2_Genie_single",
+  "aircraft": "Multirole1",
+  "loadout": [
+   "",
+   "",
+   "",
+   "",
+   "AIR-2_Genie_single",
+   "",
+   ""
+  ],
+  "note": "event"
+ },
+ {
+  "name": "flag_Multirole1_4_bomb_cluster1_single",
+  "aircraft": "Multirole1",
+  "loadout": [
+   "",
+   "",
+   "",
+   "",
+   "bomb_cluster1_single",
+   "",
+   ""
+  ],
+  "note": "disabled"
+ },
+ {
+  "name": "flag_Multirole1_5_bomb_cluster1_single",
+  "aircraft": "Multirole1",
+  "loadout": [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "bomb_cluster1_single",
+   ""
+  ],
+  "note": "disabled"
+ },
+ {
+  "name": "flag_QuadVTOL1_1_57mmSideMount",
+  "aircraft": "QuadVTOL1",
+  "loadout": [
+   "",
+   "57mmSideMount",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  "note": "disabled"
+ },
+ {
+  "name": "flag_QuadVTOL1_1_RadarContainerx1",
+  "aircraft": "QuadVTOL1",
+  "loadout": [
+   "",
+   "RadarContainerx1",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  "note": "disabled"
+ },
+ {
+  "name": "flag_QuadVTOL1_1_SAMTurret1x1",
+  "aircraft": "QuadVTOL1",
+  "loadout": [
+   "",
+   "SAMTurret1x1",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  "note": "disabled"
+ },
+ {
+  "name": "flag_QuadVTOL1_2_RadarContainerx1",
+  "aircraft": "QuadVTOL1",
+  "loadout": [
+   "",
+   "",
+   "RadarContainerx1",
+   "",
+   "",
+   "",
+   ""
+  ],
+  "note": "disabled"
+ },
+ {
+  "name": "flag_QuadVTOL1_2_SAMTurret1x1",
+  "aircraft": "QuadVTOL1",
+  "loadout": [
+   "",
+   "",
+   "SAMTurret1x1",
+   "",
+   "",
+   "",
+   ""
+  ],
+  "note": "disabled"
+ },
+ {
+  "name": "flag_QuadVTOL1_4_AIR-2_Genie_single",
+  "aircraft": "QuadVTOL1",
+  "loadout": [
+   "",
+   "",
+   "",
+   "",
+   "AIR-2_Genie_single",
+   "",
+   ""
+  ],
+  "note": "event"
+ },
+ {
+  "name": "flag_QuadVTOL1_5_AIR-2_Genie_single",
+  "aircraft": "QuadVTOL1",
+  "loadout": [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "AIR-2_Genie_single",
+   ""
+  ],
+  "note": "event"
+ },
+ {
+  "name": "flag_SmallFighter1_1_bomb_cluster1_single_internal",
+  "aircraft": "SmallFighter1",
+  "loadout": [
+   "",
+   "bomb_cluster1_single_internal",
+   "",
+   "",
+   ""
+  ],
+  "note": "disabled"
+ },
+ {
+  "name": "flag_SmallFighter1_3_AIR-2_Genie_single",
+  "aircraft": "SmallFighter1",
+  "loadout": [
+   "",
+   "",
+   "",
+   "AIR-2_Genie_single",
+   ""
+  ],
+  "note": "event"
+ },
+ {
+  "name": "flag_SmallFighter1_3_bomb_cluster1_single",
+  "aircraft": "SmallFighter1",
+  "loadout": [
+   "",
+   "",
+   "",
+   "bomb_cluster1_single",
+   ""
+  ],
+  "note": "disabled"
+ },
+ {
+  "name": "flag_SmallFighter1_4_bomb_cluster1_single",
+  "aircraft": "SmallFighter1",
+  "loadout": [
+   "",
+   "",
+   "",
+   "",
+   "bomb_cluster1_single"
+  ],
+  "note": "disabled"
+ },
+ {
+  "name": "flag_UFO_0_turret_ufo",
+  "aircraft": "UFO",
+  "loadout": [
+   "turret_ufo",
+   "",
+   "",
+   ""
+  ],
+  "note": "event"
+ },
+ {
+  "name": "flag_UFO_1_bomb_ufo_internal",
+  "aircraft": "UFO",
+  "loadout": [
+   "",
+   "bomb_ufo_internal",
+   "",
+   ""
+  ],
+  "note": "event"
+ },
+ {
+  "name": "flag_UFO_2_ufo_shield",
+  "aircraft": "UFO",
+  "loadout": [
+   "",
+   "",
+   "ufo_shield",
+   ""
+  ],
+  "note": "event"
+ },
+ {
+  "name": "flag_UFO_3_missile_ufo_internal",
+  "aircraft": "UFO",
+  "loadout": [
+   "",
+   "",
+   "",
+   "missile_ufo_internal"
+  ],
+  "note": "event"
+ },
+ {
+  "name": "flag_UtilityHelo1_3_RadarContainerx1",
+  "aircraft": "UtilityHelo1",
+  "loadout": [
+   "",
+   "",
+   "",
+   "RadarContainerx1",
+   "",
+   "",
+   ""
+  ],
+  "note": "disabled"
+ },
+ {
+  "name": "flag_UtilityHelo1_3_SAMTurret1x1",
+  "aircraft": "UtilityHelo1",
+  "loadout": [
+   "",
+   "",
+   "",
+   "SAMTurret1x1",
+   "",
+   "",
+   ""
+  ],
+  "note": "disabled"
+ },
+ {
+  "name": "flag_VTOLTrainer1_3_bomb_cluster1_single",
+  "aircraft": "VTOLTrainer1",
+  "loadout": [
+   "",
+   "",
+   "",
+   "bomb_cluster1_single",
+   "",
+   ""
+  ],
+  "note": "disabled"
+ },
+ {
+  "name": "flag_trainer_0_bomb_cluster1_dual_internal",
+  "aircraft": "trainer",
+  "loadout": [
+   "bomb_cluster1_dual_internal",
+   "",
+   "",
+   "",
+   ""
+  ],
+  "note": "disabled"
+ },
+ {
+  "name": "flag_trainer_1_AIR-2_Genie_single",
+  "aircraft": "trainer",
+  "loadout": [
+   "",
+   "AIR-2_Genie_single",
+   "",
+   "",
+   ""
+  ],
+  "note": "event"
+ },
+ {
+  "name": "flag_trainer_1_bomb_cluster1_single",
+  "aircraft": "trainer",
+  "loadout": [
+   "",
+   "bomb_cluster1_single",
+   "",
+   "",
+   ""
+  ],
+  "note": "disabled"
+ },
+ {
+  "name": "flag_trainer_1_bomb_125HD_triple",
+  "aircraft": "trainer",
+  "loadout": [
+   "",
+   "bomb_125HD_triple",
+   "",
+   "",
+   ""
+  ],
+  "note": "disabled"
+ },
+ {
+  "name": "flag_trainer_2_bomb_cluster1_single",
+  "aircraft": "trainer",
+  "loadout": [
+   "",
+   "",
+   "bomb_cluster1_single",
+   "",
+   ""
+  ],
+  "note": "disabled"
+ },
+ {
+  "name": "flag_trainer_2_bomb_125HD_triple",
+  "aircraft": "trainer",
+  "loadout": [
+   "",
+   "",
+   "bomb_125HD_triple",
+   "",
+   ""
+  ],
+  "note": "disabled"
+ },
+ {
+  "name": "flag_trainer_3_SpecialFlarePod",
+  "aircraft": "trainer",
+  "loadout": [
+   "",
+   "",
+   "",
+   "SpecialFlarePod",
+   ""
+  ],
+  "note": "disabled"
+ }
+]

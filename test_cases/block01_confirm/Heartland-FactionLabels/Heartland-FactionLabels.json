@@ -1,0 +1,152 @@
+{
+  "JsonVersion": 6,
+  "MapKey": {
+    "Type": "GameWorldPrefab",
+    "Path": "Terrain1"
+  },
+  "missionSettings": {
+    "description": "Faction labels: every faction control set to a distinct value, identical on both factions.",
+    "allowEventContent": false,
+    "Tags": [],
+    "playerMode": "SingleAndMultiplayer",
+    "allowRespawn": false,
+    "playerStartingRank": 0,
+    "rankMultiplier": 1.0,
+    "successfulSortieBonus": 0.25,
+    "nuclearEscalationThreshold": 0.0,
+    "strategicEscalationThreshold": 0.0,
+    "minRankTacticalWarhead": 0,
+    "minRankStrategicWarhead": 0,
+    "cameraStartPosition": {
+      "IsOverride": false,
+      "Value": {
+        "Position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "Rotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        }
+      }
+    },
+    "missionRoads": {
+      "roads": []
+    },
+    "missionSeaLanes": {
+      "roads": []
+    },
+    "wrecksMaxNumber": 0,
+    "wrecksDecayTime": 0.0
+  },
+  "environment": {
+    "timeOfDay": 10.0,
+    "timeFactor": 2.0,
+    "weatherIntensity": 0.0,
+    "cloudAltitude": 1800.0,
+    "windSpeed": 0.0,
+    "windTurbulence": 0.0,
+    "windHeading": 0.0,
+    "windRandomHeading": 0.0,
+    "moonPhase": 14.0
+  },
+  "aircraft": [],
+  "vehicles": [],
+  "ships": [],
+  "buildings": [],
+  "scenery": [],
+  "containers": [],
+  "missiles": [],
+  "pilots": [],
+  "factions": [
+    {
+      "factionName": "Boscali",
+      "preventJoin": false,
+      "preventDonation": false,
+      "supplies": [],
+      "startingBalance": 3333.0,
+      "playerJoinAllowance": 777.0,
+      "playerTaxRate": 0.37,
+      "regularIncome": 41.0,
+      "excessFundsDistributePercent": 0.61,
+      "killReward": 6.3,
+      "airSkillMultiplier": 1.31,
+      "surfaceSkillMultiplier": 1.47,
+      "startingWarheads": 23,
+      "reserveWarheads": 17,
+      "reserveAirframes": 5,
+      "extraReservesPerPlayer": 3,
+      "AIAircraftLimit": 11,
+      "reduceAIPerFriendlyPlayer": -1.2,
+      "addAIPerEnemyPlayer": 2.2,
+      "cameraStartPosition": {
+        "IsOverride": false,
+        "Value": {
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 0.0
+          }
+        }
+      }
+    },
+    {
+      "factionName": "Primeva",
+      "preventJoin": false,
+      "preventDonation": false,
+      "supplies": [],
+      "startingBalance": 3333.0,
+      "playerJoinAllowance": 777.0,
+      "playerTaxRate": 0.37,
+      "regularIncome": 41.0,
+      "excessFundsDistributePercent": 0.61,
+      "killReward": 6.3,
+      "airSkillMultiplier": 1.31,
+      "surfaceSkillMultiplier": 1.47,
+      "startingWarheads": 23,
+      "reserveWarheads": 17,
+      "reserveAirframes": 5,
+      "extraReservesPerPlayer": 3,
+      "AIAircraftLimit": 11,
+      "reduceAIPerFriendlyPlayer": -1.2,
+      "addAIPerEnemyPlayer": 2.2,
+      "cameraStartPosition": {
+        "IsOverride": false,
+        "Value": {
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 0.0
+          }
+        }
+      }
+    }
+  ],
+  "airbases": [],
+  "objectives": [
+    {
+      "Type": "None",
+      "UniqueName": "Mission Start",
+      "Faction": "",
+      "DisplayName": "Mission Start",
+      "Hidden": true,
+      "Outcomes": []
+    }
+  ],
+  "outcomes": []
+}

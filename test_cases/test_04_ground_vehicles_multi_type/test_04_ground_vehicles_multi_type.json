@@ -65,9 +65,10 @@
           { "Key": "autocannon_27mm_internal" },
           { "Key": "AGM_heavy_internalx2" },
           { "Key": "AGM_heavy_internalx2" },
+          { "Key": "" },
           { "Key": "AGM_heavyx2" },
           { "Key": "AGM_heavyx2" },
-          { "Key": "" }
+          { "Key": "TailHook_Multirole1" }
         ]
       },
       "livery": 0,

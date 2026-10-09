@@ -1,0 +1,19 @@
+{
+  "description": "For a native airbase, the AI aircraft types seen to come to rest at it (stopped on the ground and then removed) after being placed 8 km away with no orders. All aircraft had empty loadouts.",
+  "seen_at_rest": {
+    "Maris Airport": [
+      "AttackHelo1",
+      "CAS1",
+      "COIN",
+      "Darkreach",
+      "EW1",
+      "FastBomber1",
+      "Fighter1",
+      "Multirole1",
+      "QuadVTOL1",
+      "SmallFighter1",
+      "VTOLTrainer1",
+      "trainer"
+    ]
+  }
+}

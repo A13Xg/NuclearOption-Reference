@@ -1,0 +1,74 @@
+{
+  "unit_types": [
+    {
+      "key": "AttackHelo1",
+      "display_name": "SAH-46 Chicane",
+      "requires_event_content": false
+    },
+    {
+      "key": "CAS1",
+      "display_name": "A-19 Brawler",
+      "requires_event_content": false
+    },
+    {
+      "key": "COIN",
+      "display_name": "CI-22 Cricket",
+      "requires_event_content": false
+    },
+    {
+      "key": "Darkreach",
+      "display_name": "SFB-81 Darkreach",
+      "requires_event_content": false
+    },
+    {
+      "key": "EW1",
+      "display_name": "EW-25 Medusa",
+      "requires_event_content": false
+    },
+    {
+      "key": "FastBomber1",
+      "display_name": "Alkyon AB-4",
+      "requires_event_content": false
+    },
+    {
+      "key": "Fighter1",
+      "display_name": "FS-12 Revoker",
+      "requires_event_content": false
+    },
+    {
+      "key": "Multirole1",
+      "display_name": "KR-67 Ifrit",
+      "requires_event_content": false
+    },
+    {
+      "key": "QuadVTOL1",
+      "display_name": "VL-49 Tarantula",
+      "requires_event_content": false
+    },
+    {
+      "key": "SmallFighter1",
+      "display_name": "FS-20 Vortex",
+      "requires_event_content": false
+    },
+    {
+      "key": "UFO",
+      "display_name": "???",
+      "requires_event_content": true
+    },
+    {
+      "key": "UtilityHelo1",
+      "display_name": "UH-90 Ibis",
+      "requires_event_content": false
+    },
+    {
+      "key": "VTOLTrainer1",
+      "display_name": "VT-7 Vagrant",
+      "requires_event_content": false
+    },
+    {
+      "key": "trainer",
+      "display_name": "T/A-30 Compass",
+      "requires_event_content": false
+    }
+  ]
+}

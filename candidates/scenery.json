@@ -1,0 +1,688 @@
+{
+ "SceneryDefinition": [
+  {
+   "key": "Bend2",
+   "display_name": "Bend D25x45deg 2D",
+   "internal_name": "Bend2",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 25.0,
+   "width": 25.0,
+   "height": 25.0,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 25.0,
+    "z": 0.0
+   },
+   "min_editor_height": -100.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Bend4",
+   "display_name": "Bend D25x45deg 4D",
+   "internal_name": "Bend4",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 25.0,
+   "width": 25.0,
+   "height": 25.0,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 36.0,
+    "z": 0.0
+   },
+   "min_editor_height": -100.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Column1",
+   "display_name": "Column 50m",
+   "internal_name": "Column1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 4.0,
+   "width": 4.0,
+   "height": 50.0,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 25.0,
+    "z": 0.0
+   },
+   "min_editor_height": -100.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "ConcreteBarrier1",
+   "display_name": "Concrete barrier",
+   "internal_name": "ConcreteBarrier1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 20.0,
+   "width": 4.0,
+   "height": 4.0,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.3267970085144043,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "ConcretePad1",
+   "display_name": "Concrete Pad",
+   "internal_name": "ConcretePad1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 50.0,
+   "width": 50.0,
+   "height": 4.0,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.0,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "ConcreteWall1",
+   "display_name": "Concrete Wall",
+   "internal_name": "ConcreteWall1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 2.0,
+   "width": 2.0,
+   "height": 5.0,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 2.5,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "ConcreteWall1x5",
+   "display_name": "Concrete Wall 10m",
+   "internal_name": "ConcreteWall1x5",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 2.0,
+   "width": 10.0,
+   "height": 5.0,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 2.5,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Cone1",
+   "display_name": "Cone D40x20m",
+   "internal_name": "Cone1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 40.0,
+   "width": 40.0,
+   "height": 50.0,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 25.0,
+    "z": 0.0
+   },
+   "min_editor_height": -100.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Cone2",
+   "display_name": "Cone D25x20m",
+   "internal_name": "Cone2",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 25.0,
+   "width": 25.0,
+   "height": 50.0,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 25.0,
+    "z": 0.0
+   },
+   "min_editor_height": -100.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Cone3",
+   "display_name": "Cone D40x25m",
+   "internal_name": "Cone3",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 40.0,
+   "width": 40.0,
+   "height": 50.0,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 25.0,
+    "z": 0.0
+   },
+   "min_editor_height": -100.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Container1",
+   "display_name": "Container orange",
+   "internal_name": "Container1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 12.5,
+   "width": 2.5,
+   "height": 2.799999952316284,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.2899999618530273,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Container2",
+   "display_name": "Container blue",
+   "internal_name": "Container2",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 12.5,
+   "width": 2.5,
+   "height": 2.799999952316284,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.2899999618530273,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Container3",
+   "display_name": "Container red",
+   "internal_name": "Container3",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 12.5,
+   "width": 2.5,
+   "height": 2.799999952316284,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.2899999618530273,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Container4",
+   "display_name": "Container white",
+   "internal_name": "Container4",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 12.5,
+   "width": 2.5,
+   "height": 2.799999952316284,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.2899999618530273,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "ContainerStack1",
+   "display_name": "Container stack",
+   "internal_name": "ContainerStack1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 12.5,
+   "width": 7.900000095367432,
+   "height": 8.5,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 3.880000114440918,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Cylinder1",
+   "display_name": "Cylinder D20x50m",
+   "internal_name": "Cylinder1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 20.0,
+   "width": 20.0,
+   "height": 50.0,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 25.0,
+    "z": 0.0
+   },
+   "min_editor_height": -100.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Cylinder2",
+   "display_name": "Cylinder D25x50m",
+   "internal_name": "Cylinder2",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 25.0,
+   "width": 25.0,
+   "height": 50.0,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 25.0,
+    "z": 0.0
+   },
+   "min_editor_height": -100.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "FlareStack1",
+   "display_name": "Flare Stack",
+   "internal_name": "FlareStack1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 4.0,
+   "width": 8.0,
+   "height": 100.0,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 50.0,
+    "z": 0.0
+   },
+   "min_editor_height": -100.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "HarborCrane",
+   "display_name": "Harbor Crane",
+   "internal_name": "HarborCrane",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 140.0,
+   "width": 24.0,
+   "height": 80.0,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 40.0,
+    "z": 0.0
+   },
+   "min_editor_height": -50.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Hulldown1",
+   "display_name": "Hull down square",
+   "internal_name": "hullDown1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 40.0,
+   "width": 40.0,
+   "height": 2.0,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Hulldown2",
+   "display_name": "Hull down circular",
+   "internal_name": "hullDown2",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 40.0,
+   "width": 40.0,
+   "height": 2.0,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Platform_flat",
+   "display_name": "Flat Platform",
+   "internal_name": "PlatformFlat",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 50.0,
+   "width": 50.0,
+   "height": 1.0,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Platform_large",
+   "display_name": "Large Platform",
+   "internal_name": "PlatformLarge",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 200.0,
+   "width": 200.0,
+   "height": 50.0,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Platform_slope",
+   "display_name": "Sloped Platform",
+   "internal_name": "PlatformSlope",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 50.0,
+   "width": 50.0,
+   "height": 50.0,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Platform_small",
+   "display_name": "Small Platform",
+   "internal_name": "PlatformSmall",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 50.0,
+   "width": 50.0,
+   "height": 50.0,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Platform_small_columns",
+   "display_name": "Small Platform Columns",
+   "internal_name": "PlatformSmallColumns",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 50.0,
+   "width": 50.0,
+   "height": 50.0,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Ring1",
+   "display_name": "Ring D50m",
+   "internal_name": "Ring1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 50.0,
+   "width": 50.0,
+   "height": 4.0,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Ruin_Building1",
+   "display_name": "Ruin Building",
+   "internal_name": "Ruin_Building1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 63.0,
+   "width": 42.0,
+   "height": 28.0,
+   "cost": 0.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   "min_editor_height": -100.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "SolarPanels1",
+   "display_name": "Solar Panels",
+   "internal_name": "SolarPanels1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 85.0,
+   "width": 100.0,
+   "height": 6.0,
+   "cost": 0.5,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 2.5999999046325684,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "TowerCrane",
+   "display_name": "Tower Crane",
+   "internal_name": "TowerCrane",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 110.0,
+   "width": 4.0,
+   "height": 93.0,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 40.0,
+    "z": 0.0
+   },
+   "min_editor_height": -50.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Truss1",
+   "display_name": "Truss 50m",
+   "internal_name": "Truss1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 4.0,
+   "width": 4.0,
+   "height": 50.0,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 25.0,
+    "z": 0.0
+   },
+   "min_editor_height": -100.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Wreck_HLT",
+   "display_name": "Wreck HLT",
+   "internal_name": "Wreck_HLT",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 10.100000381469727,
+   "width": 2.700000047683716,
+   "height": 3.0,
+   "cost": 0.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.25,
+    "z": 0.0
+   },
+   "min_editor_height": -100.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Wreck_MBT",
+   "display_name": "Wreck MBT",
+   "internal_name": "Wreck_MBT",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 8.100000381469727,
+   "width": 4.5,
+   "height": 2.700000047683716,
+   "cost": 0.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.350000023841858,
+    "z": 0.0
+   },
+   "min_editor_height": -100.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "camoNet1",
+   "display_name": "Camo Net 1",
+   "internal_name": "camoNet1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 15.0,
+   "width": 15.0,
+   "height": 5.0,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "coolingTower",
+   "display_name": "Cooling Tower",
+   "internal_name": "CoolingTower",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 93.0,
+   "width": 93.0,
+   "height": 115.0,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 42.0,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "gabionWall_20x3x3",
+   "display_name": "Gabion Wall 20x3x3",
+   "internal_name": "gabionWall_20x3x3",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 1.5,
+   "width": 10.0,
+   "height": 1.5,
+   "cost": 0.0010000000474974513,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.5700000524520874,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "hesco5",
+   "display_name": "Gabion Wall 10x1.5x1.5",
+   "internal_name": "hesco5",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 1.5,
+   "width": 10.0,
+   "height": 1.5,
+   "cost": 0.0010000000474974513,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.8600000143051147,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "pipeline1",
+   "display_name": "Pipeline",
+   "internal_name": "Pipeline",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 220.0,
+   "width": 40.0,
+   "height": 29.0,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 14.0,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  }
+ ]
+}

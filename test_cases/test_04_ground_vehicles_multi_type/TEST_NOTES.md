@@ -1,3 +1,5 @@
+> The mission file in this folder was edited on 2026-10-06 (a Multirole1 loadout fix) after the replays of 2026-10-05 were recorded; the vehicles are unchanged. The as-run version is in git history.
+
 # Test Case 04: Multi-Type Ground Vehicle Validation
 
 ## Test Objective
@@ -32,14 +34,18 @@ Listed in order from southwest to northeast:
 | 19400, 22600 | HLT-R | Primeva | Repair Logistics | Combat support |
 
 ## Player Aircraft
-- **Type**: `Multirole1` (FS-20 Vortex Strike Fighter)
+- **Type key**: `Multirole1`
+- **Display name**: KR-67 Ifrit
 - **Loadout**: 
   - Slot 0: 27mm autocannon
   - Slot 1: 2x AGM_heavy internal
   - Slot 2: 2x AGM_heavy internal
-  - Slot 3: 2x AGM_heavy external
+  - Slot 3: empty (centre internal bay)
   - Slot 4: 2x AGM_heavy external
+  - Slot 5: 2x AGM_heavy external
+  - Slot 6: TailHook_Multirole1
   - Total: 8x AGM_heavy missiles available
+  - Revised 2026-10-06: Multirole1 has 7 hardpoints, not 6. The earlier 6-entry array was shifted by one slot and the game was reported to default to AAM (an early, unverified report: the wrong-length list was not observed in play; see VERIFICATION_PLAN V1).
 
 ## Instructions to Run
 1. Copy folder `test_04_ground_vehicles_multi_type` to:

@@ -1,0 +1,16 @@
+{
+  "maps": [
+    {
+      "name": "Heartland",
+      "map_key": { "Type": "GameWorldPrefab", "Path": "Terrain1" }
+    },
+    {
+      "name": "Ignus Archipelago",
+      "map_key": { "Type": "GameWorldPrefab", "Path": "Terrain_naval" }
+    }
+  ],
+  "default_map_key": {
+    "map_key": { "Type": "None", "Path": "" },
+    "loads": "Heartland"
+  }
+}

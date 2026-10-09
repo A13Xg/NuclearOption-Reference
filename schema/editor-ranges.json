@@ -1,0 +1,143 @@
+{
+  "description": "Value ranges of the Mission Editor controls for the settings, environment and faction fields. A mission with values outside these ranges was opened and re-saved without touching any control and the values were kept; the validator reports them as warnings, not errors.",
+  "missionSettings": {
+    "playerStartingRank": {
+      "min": 0,
+      "max": 6
+    },
+    "rankMultiplier": {
+      "min": 0.0,
+      "max": 2.0
+    },
+    "successfulSortieBonus": {
+      "min": 0.0,
+      "max": 2.0
+    },
+    "nuclearEscalationThreshold": {
+      "min": 0,
+      "max": 6000
+    },
+    "minRankTacticalWarhead": {
+      "min": 0,
+      "max": 6
+    },
+    "strategicEscalationThreshold": {
+      "min": 0,
+      "max": 6000
+    },
+    "minRankStrategicWarhead": {
+      "min": 0,
+      "max": 6
+    },
+    "wrecksMaxNumber": {
+      "min": 0,
+      "max": 300
+    },
+    "wrecksDecayTime": {
+      "min": 0,
+      "max": 30
+    }
+  },
+  "environment": {
+    "timeOfDay": {
+      "min": 0.0,
+      "max": 24.0
+    },
+    "timeFactor": {
+      "min": -2.0,
+      "max": 3.0
+    },
+    "weatherIntensity": {
+      "min": 0.0,
+      "max": 1.0
+    },
+    "cloudAltitude": {
+      "min": 500.0,
+      "max": 4000.0
+    },
+    "windSpeed": {
+      "min": 0.0,
+      "max": 20.0
+    },
+    "windTurbulence": {
+      "min": 0.0,
+      "max": 1.0
+    },
+    "windRandomHeading": {
+      "min": 0.0,
+      "max": 180.0
+    },
+    "moonPhase": {
+      "min": -1.0,
+      "max": 28.0
+    },
+    "windHeading": {
+      "min": 0.0
+    }
+  },
+  "factions": {
+    "startingBalance": {
+      "min": 0.0,
+      "max": 10000.0
+    },
+    "regularIncome": {
+      "min": 0.0,
+      "max": 100.0
+    },
+    "excessFundsDistributePercent": {
+      "min": 0.0,
+      "max": 1.0
+    },
+    "playerJoinAllowance": {
+      "min": 0.0,
+      "max": 1225.0
+    },
+    "killReward": {
+      "min": 0.0,
+      "max": 10.0
+    },
+    "playerTaxRate": {
+      "min": 0.0,
+      "max": 1.0
+    },
+    "airSkillMultiplier": {
+      "min": 0.0,
+      "max": 2.0
+    },
+    "surfaceSkillMultiplier": {
+      "min": 0.0,
+      "max": 2.0
+    },
+    "startingWarheads": {
+      "min": 0,
+      "max": 50
+    },
+    "reserveWarheads": {
+      "min": 0,
+      "max": 50
+    },
+    "reserveAirframes": {
+      "min": 0,
+      "max": 6
+    },
+    "extraReservesPerPlayer": {
+      "min": 0,
+      "max": 6
+    },
+    "AIAircraftLimit": {
+      "min": 0,
+      "max": 16
+    },
+    "reduceAIPerFriendlyPlayer": {
+      "min": -2.0,
+      "max": 3.0
+    },
+    "addAIPerEnemyPlayer": {
+      "min": 0.0,
+      "max": 3.0
+    },
+    "supplies[].Count": {
+      "min": 1
+    }
+  }
+}

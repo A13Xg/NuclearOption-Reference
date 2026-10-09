@@ -1,0 +1,189 @@
+{
+  "levels": {
+    "error": "Seen in the game: it fails to load or start the mission, or drops, destroys, empties, replaces or ignores what the mission specifies.",
+    "warning": "A constraint the Mission Editor enforces, a value the editor does not offer, or a precaution about behaviour that has not been seen in the game. The mission may still run."
+  },
+  "helpers": "Expressions use `mission` (the parsed file), `map_name` (Terrain1 or Terrain_naval) and the helpers terrain_height, terrain_known, max_terrain_height_within, in_grid, station_count, station_options, mount_flag, known_mount, aircraft_requires_event_content, known_type, unknown_types, known_supply, duplicate_names, missing_outcomes, supply_in_other_category, all_units, exclusive_station_conflicts, known_airbase, airbase_entry_factions, factions_with_airbase ai_landing_unobserved, which tools/validate_mission.py provides.",
+  "rules": [
+    {
+      "id": "loadout-key-known",
+      "level": "error",
+      "description": "Each loadout key is a mount in registries/weapon-mounts.json (case sensitive); an empty string is an empty station. A key that is not a game mount at all (a misspelling, a wrong case) is logged by the game as not found.",
+      "expr": "all(k['Key'] == '' or known_mount(k['Key']) for a in mission['aircraft'] if known_type('aircraft', a['type']) for i, k in enumerate(a['savedLoadout']['Selected']) if i < station_count(a['type']))"
+    },
+    {
+      "id": "loadout-length-matches-stations",
+      "level": "warning",
+      "description": "An aircraft's savedLoadout.Selected has exactly one entry per hardpoint set (station) of its type (registries/aircraft-hardpoints.json). The Mission Editor pads or trims a list of another length when the aircraft panel is opened; how the game itself treats such a list has not been observed.",
+      "expr": "all(len(a['savedLoadout']['Selected']) == station_count(a['type']) for a in mission['aircraft'] if known_type('aircraft', a['type']))"
+    },
+    {
+      "id": "loadout-no-disabled-mounts",
+      "level": "error",
+      "description": "A weapon mount flagged disabled in registries/weapon-mounts.json is always refused when the aircraft loads (the log says it is disabled or blocked).",
+      "expr": "not any(mount_flag(k['Key'], 'disabled') for a in mission['aircraft'] if known_type('aircraft', a['type']) for i, k in enumerate(a['savedLoadout']['Selected']) if i < station_count(a['type']))"
+    },
+    {
+      "id": "loadout-event-mounts-need-event-content",
+      "level": "error",
+      "description": "A weapon mount flagged requires_event_content is refused when the aircraft loads unless missionSettings.allowEventContent is true.",
+      "expr": "mission['missionSettings']['allowEventContent'] or not any(mount_flag(k['Key'], 'requires_event_content') for a in mission['aircraft'] if known_type('aircraft', a['type']) for i, k in enumerate(a['savedLoadout']['Selected']) if i < station_count(a['type']))"
+    },
+    {
+      "id": "aircraft-event-content",
+      "level": "error",
+      "description": "An aircraft type flagged requires_event_content in registries/aircraft.json (the UFO) does not spawn unless missionSettings.allowEventContent is true.",
+      "expr": "mission['missionSettings']['allowEventContent'] or not any(aircraft_requires_event_content(a['type']) for a in mission['aircraft'])"
+    },
+    {
+      "id": "loadout-key-in-station-options",
+      "level": "warning",
+      "description": "Each loadout key is in the option list of the station at its index (registries/aircraft-hardpoints.json). The Mission Editor shows a station whose key is not in its list as empty; what the game mounts there in play has not been observed.",
+      "expr": "all(k['Key'] == '' or not known_mount(k['Key']) or k['Key'] in station_options(a['type'], i) for a in mission['aircraft'] if known_type('aircraft', a['type']) for i, k in enumerate(a['savedLoadout']['Selected']) if i < station_count(a['type']))"
+    },
+    {
+      "id": "loadout-exclusive-stations",
+      "level": "warning",
+      "description": "Two stations that exclude each other (the `excludes` lists in registries/aircraft-hardpoints.json) are not both filled. The Mission Editor greys out the stations that a filled station excludes, and when a file fills two stations that exclude each other it shows every station of that exclusion group empty. What the game does with such a file in play has not been observed.",
+      "expr": "not exclusive_station_conflicts(mission)"
+    },
+    {
+      "id": "unit-type-in-registry",
+      "level": "error",
+      "description": "A unit's type is a key in the registry for its category (registries/aircraft, vehicles, ships, buildings, scenery, containers). A vehicle given its display name instead of its key (Spearhead for MBT1) did not spawn, and a game key that was not a container, placed as a container, aborted the whole mission start. Vehicles flagged disabled in the game data (RadarContainer1, SAMTurret1) never spawn.",
+      "expr": "not unknown_types(mission)"
+    },
+    {
+      "id": "unique-names",
+      "level": "warning",
+      "description": "UniqueName values are not repeated among aircraft, vehicles, ships, containers, buildings, scenery, missiles and pilots taken together, nor within airbases, within objectives or within outcomes. Objectives, outcomes and airbases refer to units by name.",
+      "expr": "not duplicate_names(mission)"
+    },
+    {
+      "id": "objective-outcomes-exist",
+      "level": "warning",
+      "description": "Every name in an objective's Outcomes is the UniqueName of an entry in the top-level outcomes array.",
+      "expr": "not missing_outcomes(mission)"
+    },
+    {
+      "id": "mission-start-objective",
+      "level": "warning",
+      "description": "An objective named Mission Start exists, as the Mission Editor writes it.",
+      "expr": "any(o['UniqueName'] == 'Mission Start' for o in mission['objectives'])"
+    },
+    {
+      "id": "faction-supply-aircraft-or-vehicle",
+      "level": "warning",
+      "description": "A starting-supply UnitType is not a key of another category (ship, container, building, scenery): the editor's supply list holds aircraft and ground vehicles only.",
+      "expr": "not supply_in_other_category(mission)"
+    },
+    {
+      "id": "vehicles-not-buried",
+      "level": "warning",
+      "description": "A ground vehicle is placed 3 m or more below the heightmap at its x, z. Vehicles placed 3, 10 and 30 m below it fell through the ground in the test runs, but the heightmap is not the true surface (it reads up to 50 m high or low), and in missions the Mission Editor saved vehicles stand on bridges, piers, ship decks and coastal roads where it reads far higher or lower. A generator that places by the heightmap should put vehicles at least 3 m above it (mission_builder.place_vehicle).",
+      "expr": "all(u['globalPosition']['y'] > terrain_height(map_name, u['globalPosition']['x'], u['globalPosition']['z']) - 3 for u in mission['vehicles'] if terrain_known(map_name, u['globalPosition']['x'], u['globalPosition']['z']))"
+    },
+    {
+      "id": "vehicles-not-over-water",
+      "level": "warning",
+      "description": "A ground vehicle is placed where the heightmap reads 7 m or less above sea level. In the test runs vehicles placed where it read 6.4 m or less (water and the strip inland of one coast) were removed within 2 s of the start with no destroyed message, and vehicles where it read 7.6 m or more spawned; in missions the Mission Editor saved, vehicles on bridges, piers and ship decks stayed where they were placed. Keep generated vehicles well inland (heightmap above 15 m).",
+      "expr": "all(terrain_height(map_name, u['globalPosition']['x'], u['globalPosition']['z']) > 7 for u in mission['vehicles'] if terrain_known(map_name, u['globalPosition']['x'], u['globalPosition']['z']))"
+    },
+    {
+      "id": "destroyer-in-water",
+      "level": "warning",
+      "description": "A destroyer (Destroyer1) is placed where there is land (heightmap above sea level) at its centre or within 30 m of it. In the test runs destroyers on land and 30 m offshore were destroyed every time; two missions saved by the Mission Editor place destroyers where the heightmap reads land, and what happened to them is not known.",
+      "expr": "all(max_terrain_height_within(map_name, s['globalPosition']['x'], s['globalPosition']['z'], 30) <= 0 for s in mission['ships'] if s['type'] == 'Destroyer1' and terrain_known(map_name, s['globalPosition']['x'], s['globalPosition']['z']))"
+    },
+    {
+      "id": "containers-not-buried",
+      "level": "error",
+      "description": "A container is not placed 50 m or more below the heightmap at its x, z. Containers placed 51 to 312 m below the ground were buried.",
+      "expr": "all(c['globalPosition']['y'] > terrain_height(map_name, c['globalPosition']['x'], c['globalPosition']['z']) - 50 for c in mission['containers'] if terrain_known(map_name, c['globalPosition']['x'], c['globalPosition']['z']))"
+    },
+    {
+      "id": "ships-clear-of-land",
+      "level": "warning",
+      "description": "A ship is placed in water with no land within 100 m (the heightmap is at most 0 m everywhere within 100 m). Ships 100 m or more offshore nearly always survived; ships 30 m offshore were often destroyed or beached; ships placed on land survived at some coasts and not others, depending on the ship and the coast. Long ships reach well past their centre point.",
+      "expr": "all(max_terrain_height_within(map_name, s['globalPosition']['x'], s['globalPosition']['z'], 100) <= 0 for s in mission['ships'] if terrain_known(map_name, s['globalPosition']['x'], s['globalPosition']['z']))"
+    },
+    {
+      "id": "units-inside-map-grid",
+      "level": "warning",
+      "description": "Vehicles, ships, containers, buildings and scenery are placed inside the map's grid (world/coordinates.json): x from x_min up to but not including x_min + columns * cell_size_m, z from z_max - rows * cell_size_m (excluded) up to z_max. Aircraft are not checked: missions place aircraft outside the map so that they fly in.",
+      "expr": "all(in_grid(map_name, u['globalPosition']['x'], u['globalPosition']['z']) for u in all_units(mission) if u not in mission['aircraft'])"
+    },
+    {
+      "id": "nuclear-thresholds-ordered",
+      "level": "warning",
+      "description": "The strategic nuclear threshold is equal to or higher than the tactical nuclear threshold. The Mission Editor enforces this when a slider is moved; a file with the values reversed is kept as written and runs.",
+      "expr": "mission['missionSettings']['strategicEscalationThreshold'] >= mission['missionSettings']['nuclearEscalationThreshold']"
+    },
+    {
+      "id": "time-factor-is-a-stop",
+      "level": "warning",
+      "description": "environment.timeFactor is one of -2, -1, 0, 1, 2 or 3, the six stops the Mission Editor's time-factor control offers.",
+      "expr": "mission['environment']['timeFactor'] in (-2, -1, 0, 1, 2, 3)"
+    },
+    {
+      "id": "warhead-ranks-ordered",
+      "level": "warning",
+      "description": "minRankStrategicWarhead is equal to or higher than minRankTacticalWarhead. The Mission Editor enforces this when a slider is moved.",
+      "expr": "mission['missionSettings']['minRankStrategicWarhead'] >= mission['missionSettings']['minRankTacticalWarhead']"
+    },
+    {
+      "id": "joinable-faction-required",
+      "level": "warning",
+      "description": "At least one faction has preventJoin false. The new-mission dialog does not allow both factions to be unavailable, and with both unjoinable the player could not choose a faction.",
+      "expr": "any(not f['preventJoin'] for f in mission['factions'])"
+    },
+    {
+      "id": "factions-boscali-and-primeva",
+      "level": "warning",
+      "description": "The factions array holds Boscali and Primeva, one entry each, as the Mission Editor writes it.",
+      "expr": "sorted(f['factionName'] for f in mission['factions']) == ['Boscali', 'Primeva']"
+    },
+    {
+      "id": "faction-supply-types-known",
+      "level": "warning",
+      "description": "Each starting-supply UnitType is a key in registries/supply-unit-types.json.",
+      "expr": "all(known_supply(s['UnitType']) for f in mission['factions'] for s in f['supplies'])"
+    },
+    {
+      "id": "faction-restricted-aircraft-known",
+      "level": "warning",
+      "description": "Each restricted aircraft key is a key in registries/aircraft.json.",
+      "expr": "all(known_type('aircraft', k) for f in mission['factions'] if 'restrictions' in f for k in f['restrictions']['aircraft'])"
+    },
+    {
+      "id": "airbase-names-known",
+      "level": "warning",
+      "description": "Each airbase entry that overrides a native airbase (IsOverride true) has the UniqueName of one of the map's native airbases (registries/airbases.json) or a ship's airbase (a name of the form <UNIT_AIRBASE>++ plus the ship's name, as written in editor-saved missions). Entries with IsOverride false are airbases the author made, which the editor writes with their own name.",
+      "expr": "all(known_airbase(map_name, a['UniqueName']) for a in mission['airbases'] if a.get('IsOverride'))"
+    },
+    {
+      "id": "ai-aircraft-need-friendly-airbase",
+      "level": "warning",
+      "description": "An AI aircraft (playerControlled false) belongs to a faction that owns a native airbase (an airbases entry with that faction and a name on the map) or an airbase the author made (IsOverride false, with runways or vertical landing points; seen in missions the editor saved, not run here) or a ship of a type that registers as an airbase (AssaultCarrier1, Destroyer1, FleetCarrier1, Frigate1 or SmallCarrier1; Corvette1, PatrolBoat1 and LandingCraft1 never did). Without a place to land, fixed-wing AI aircraft with no target ejected about 18 to 21 s after spawn (helicopters and VTOLs between 15 s and more than 2 minutes). An active Reach Waypoints objective for the aircraft's faction kept armed Fighter1 flying while it lasted. All aircraft in the landing runs had empty loadouts.",
+      "expr": "not ai_without_place(mission)"
+    },
+    {
+      "id": "ai-aircraft-landing-not-observed",
+      "level": "warning",
+      "description": "An AI aircraft whose type was not seen coming to rest at the places its faction owns. Seen at Maris Airport (the only native airbase run): AttackHelo1, CAS1, COIN, Darkreach, EW1, FastBomber1, Fighter1, Multirole1, QuadVTOL1, SmallFighter1, VTOLTrainer1, trainer (not UtilityHelo1, which ejected). Seen at a ship, with no native airbase: COIN (carriers), QuadVTOL1 (carriers, Destroyer1), UtilityHelo1 (Destroyer1, Frigate1, when it started within 150 m of the ship), EW1, SmallFighter1 and VTOLTrainer1 (Annex Class Carrier, AssaultCarrier1). Every one of those aircraft had an empty loadout; an aircraft not listed for ships may still use a carrier. Author-made airbases and the other native airbases were not run.",
+      "expr": "not ai_landing_unobserved(mission)"
+    },
+    {
+      "id": "player-can-spawn",
+      "level": "warning",
+      "description": "A player aircraft (playerControlled true) exists at the start (one that only a SpawnUnit outcome spawns does not count), or a joinable faction owns an airbase (any airbases entry, or a ship of a type that registers as an airbase), or an outcome modifies an airbase. With none of these the player could not spawn in the one mission run that way; buying and spawning was only run at Maris Airport.",
+      "expr": "player_spawn_possible(mission)"
+    },
+    {
+      "id": "references-exist",
+      "level": "warning",
+      "description": "The names that objectives and outcomes refer to exist in the mission: objectives (objectivesToStart, targetObjectives), units (UnitsToSpawn, UnitsToRemove, UnitsToReveal, targetUnits) and airbases (targetAirbases, ModifyAirbase.airbase). Names of the map's own units (they start with '<') and native airbases are not checked.",
+      "expr": "not dangling_references(mission)"
+    }
+  ]
+}

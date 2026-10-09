@@ -1,0 +1,42 @@
+[
+ {
+  "name": "ai_0_armed",
+  "variant": "armed",
+  "type": "Fighter1",
+  "x": -20000,
+  "y": 4000.0,
+  "z": -30000.0
+ },
+ {
+  "name": "ai_1_armed",
+  "variant": "armed",
+  "type": "Fighter1",
+  "x": -18000,
+  "y": 4000.0,
+  "z": -30000.0
+ },
+ {
+  "name": "ai_2_armed",
+  "variant": "armed",
+  "type": "Fighter1",
+  "x": -16000,
+  "y": 4000.0,
+  "z": -30000.0
+ },
+ {
+  "name": "ai_3_empty",
+  "variant": "empty loadout",
+  "type": "Fighter1",
+  "x": -14000,
+  "y": 4000.0,
+  "z": -30000.0
+ },
+ {
+  "name": "ai_4_empty",
+  "variant": "empty loadout",
+  "type": "Fighter1",
+  "x": -12000,
+  "y": 4000.0,
+  "z": -30000.0
+ }
+]

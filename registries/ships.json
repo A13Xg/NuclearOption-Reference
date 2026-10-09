@@ -1,0 +1,36 @@
+{
+  "unit_types": [
+    {
+      "key": "AssaultCarrier1",
+      "display_name": "Annex Class Carrier"
+    },
+    {
+      "key": "Corvette1",
+      "display_name": "Shard Class Corvette"
+    },
+    {
+      "key": "Destroyer1",
+      "display_name": "Dynamo Class Destroyer"
+    },
+    {
+      "key": "FleetCarrier1",
+      "display_name": "Hyperion Class Carrier"
+    },
+    {
+      "key": "Frigate1",
+      "display_name": "Argus Class Frigate"
+    },
+    {
+      "key": "LandingCraft1",
+      "display_name": "OTB-31 landing craft"
+    },
+    {
+      "key": "PatrolBoat1",
+      "display_name": "Surf Class Patrol Boat"
+    },
+    {
+      "key": "SmallCarrier1",
+      "display_name": "Cursor Class LFD"
+    }
+  ]
+}

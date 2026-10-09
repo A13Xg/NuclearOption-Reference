@@ -1,0 +1,618 @@
+{
+  "JsonVersion": 6,
+  "MapKey": {
+    "Type": "GameWorldPrefab",
+    "Path": "Terrain1"
+  },
+  "missionSettings": {
+    "description": "Extreme above: every numeric setting set far above its control limits.",
+    "allowEventContent": true,
+    "Tags": [],
+    "playerMode": "SingleAndMultiplayer",
+    "allowRespawn": true,
+    "playerStartingRank": 6,
+    "rankMultiplier": 2.0,
+    "successfulSortieBonus": 2.0,
+    "nuclearEscalationThreshold": 6000.0,
+    "strategicEscalationThreshold": 6000.0,
+    "minRankTacticalWarhead": 6,
+    "minRankStrategicWarhead": 6,
+    "cameraStartPosition": {
+      "IsOverride": true,
+      "Value": {
+        "Position": {
+          "x": 13045.4785,
+          "y": 143.729553,
+          "z": 19568.6758
+        },
+        "Rotation": {
+          "x": 0.0763932,
+          "y": -0.360408574,
+          "z": -0.0296309683,
+          "w": -0.9291888
+        }
+      }
+    },
+    "missionRoads": {
+      "roads": []
+    },
+    "missionSeaLanes": {
+      "roads": []
+    },
+    "wrecksMaxNumber": 300,
+    "wrecksDecayTime": 30.0
+  },
+  "environment": {
+    "timeOfDay": 24.0,
+    "timeFactor": 3.0,
+    "weatherIntensity": 1.0,
+    "cloudAltitude": 4000.0,
+    "windSpeed": 20.0,
+    "windTurbulence": 1.0,
+    "windHeading": 359.603363,
+    "windRandomHeading": 180.0,
+    "moonPhase": 28.0
+  },
+  "aircraft": [],
+  "vehicles": [],
+  "ships": [],
+  "buildings": [],
+  "scenery": [],
+  "containers": [],
+  "missiles": [],
+  "pilots": [],
+  "factions": [
+    {
+      "factionName": "Boscali",
+      "preventJoin": false,
+      "preventDonation": false,
+      "supplies": [
+        {
+          "UnitType": "AttackHelo1",
+          "Count": 1
+        },
+        {
+          "UnitType": "Multirole1",
+          "Count": 1
+        },
+        {
+          "UnitType": "EW1",
+          "Count": 1
+        },
+        {
+          "UnitType": "Fighter1",
+          "Count": 10002
+        },
+        {
+          "UnitType": "FastBomber1",
+          "Count": 1
+        },
+        {
+          "UnitType": "VTOLTrainer1",
+          "Count": 1
+        },
+        {
+          "UnitType": "QuadVTOL1",
+          "Count": 1
+        },
+        {
+          "UnitType": "trainer",
+          "Count": 1
+        },
+        {
+          "UnitType": "UtilityHelo1",
+          "Count": 1
+        },
+        {
+          "UnitType": "COIN",
+          "Count": 1
+        },
+        {
+          "UnitType": "Darkreach",
+          "Count": 1
+        },
+        {
+          "UnitType": "CAS1",
+          "Count": 1
+        },
+        {
+          "UnitType": "SmallFighter1",
+          "Count": 1
+        },
+        {
+          "UnitType": "LightTruck1_AA",
+          "Count": 1
+        },
+        {
+          "UnitType": "Truck2-T",
+          "Count": 1
+        },
+        {
+          "UnitType": "HLT-T",
+          "Count": 1
+        },
+        {
+          "UnitType": "Truck2-L",
+          "Count": 1
+        },
+        {
+          "UnitType": "HLT-L",
+          "Count": 1
+        },
+        {
+          "UnitType": "HLT-FT",
+          "Count": 1
+        },
+        {
+          "UnitType": "Truck2-FT",
+          "Count": 1
+        },
+        {
+          "UnitType": "LightTruck1_AT",
+          "Count": 1
+        },
+        {
+          "UnitType": "LCV45",
+          "Count": 1
+        },
+        {
+          "UnitType": "Truck2-MRAP",
+          "Count": 1
+        },
+        {
+          "UnitType": "UGV1_grenade",
+          "Count": 1
+        },
+        {
+          "UnitType": "6x6_1_APC",
+          "Count": 1
+        },
+        {
+          "UnitType": "6x6_1_IFV",
+          "Count": 1
+        },
+        {
+          "UnitType": "UGV1_SAM",
+          "Count": 1
+        },
+        {
+          "UnitType": "6x6_1_AA",
+          "Count": 1
+        },
+        {
+          "UnitType": "UGVDozer1",
+          "Count": 1
+        },
+        {
+          "UnitType": "6x6_1_AT",
+          "Count": 1
+        },
+        {
+          "UnitType": "HLT-FC",
+          "Count": 1
+        },
+        {
+          "UnitType": "Truck2-FC",
+          "Count": 1
+        },
+        {
+          "UnitType": "Truck2-M",
+          "Count": 1
+        },
+        {
+          "UnitType": "HLT-M",
+          "Count": 1
+        },
+        {
+          "UnitType": "AFV8_APC",
+          "Count": 1
+        },
+        {
+          "UnitType": "AFV8_IFV",
+          "Count": 1
+        },
+        {
+          "UnitType": "Linebreaker_APC",
+          "Count": 1
+        },
+        {
+          "UnitType": "AFV8_SAM",
+          "Count": 1
+        },
+        {
+          "UnitType": "SPAAG1",
+          "Count": 1
+        },
+        {
+          "UnitType": "Linebreaker_IFV",
+          "Count": 1
+        },
+        {
+          "UnitType": "SPAAG2",
+          "Count": 1
+        },
+        {
+          "UnitType": "Linebreaker_SAM",
+          "Count": 1
+        },
+        {
+          "UnitType": "CRAMTrailer1",
+          "Count": 1
+        },
+        {
+          "UnitType": "Truck2-MLRS",
+          "Count": 1
+        },
+        {
+          "UnitType": "MBT",
+          "Count": 1
+        },
+        {
+          "UnitType": "SAMTrailer1",
+          "Count": 1
+        },
+        {
+          "UnitType": "RadarSAM1",
+          "Count": 1
+        },
+        {
+          "UnitType": "Truck2-RSAM",
+          "Count": 1
+        },
+        {
+          "UnitType": "HLT-MART",
+          "Count": 1
+        },
+        {
+          "UnitType": "MBT1",
+          "Count": 1
+        },
+        {
+          "UnitType": "Truck2-TBM",
+          "Count": 1
+        },
+        {
+          "UnitType": "Truck2-TBM-N",
+          "Count": 1
+        },
+        {
+          "UnitType": "LaserTrailer1",
+          "Count": 1
+        },
+        {
+          "UnitType": "HLT-R",
+          "Count": 1
+        },
+        {
+          "UnitType": "Truck2-LADS",
+          "Count": 1
+        },
+        {
+          "UnitType": "Truck2-R",
+          "Count": 1
+        },
+        {
+          "UnitType": "Truck2-CRAM",
+          "Count": 1
+        },
+        {
+          "UnitType": "UFO",
+          "Count": 1
+        }
+      ],
+      "startingBalance": 10000.0,
+      "playerJoinAllowance": 1225.0,
+      "playerTaxRate": 1.0,
+      "regularIncome": 100.0,
+      "excessFundsDistributePercent": 1.0,
+      "killReward": 10.0,
+      "airSkillMultiplier": 2.0,
+      "surfaceSkillMultiplier": 2.0,
+      "startingWarheads": 50,
+      "reserveWarheads": 50,
+      "reserveAirframes": 6,
+      "extraReservesPerPlayer": 6,
+      "AIAircraftLimit": 16,
+      "reduceAIPerFriendlyPlayer": 3.0,
+      "addAIPerEnemyPlayer": 3.0,
+      "cameraStartPosition": {
+        "IsOverride": true,
+        "Value": {
+          "Position": {
+            "x": 5754.5,
+            "y": 260.6,
+            "z": 8253.1
+          },
+          "Rotation": {
+            "x": 0.00422246428,
+            "y": 0.389924258,
+            "z": -0.00178798591,
+            "w": 0.920835555
+          }
+        }
+      }
+    },
+    {
+      "factionName": "Primeva",
+      "preventJoin": false,
+      "preventDonation": false,
+      "supplies": [
+        {
+          "UnitType": "AttackHelo1",
+          "Count": 1
+        },
+        {
+          "UnitType": "Multirole1",
+          "Count": 1
+        },
+        {
+          "UnitType": "EW1",
+          "Count": 1
+        },
+        {
+          "UnitType": "Fighter1",
+          "Count": 10002
+        },
+        {
+          "UnitType": "FastBomber1",
+          "Count": 1
+        },
+        {
+          "UnitType": "VTOLTrainer1",
+          "Count": 1
+        },
+        {
+          "UnitType": "QuadVTOL1",
+          "Count": 1
+        },
+        {
+          "UnitType": "trainer",
+          "Count": 1
+        },
+        {
+          "UnitType": "UtilityHelo1",
+          "Count": 1
+        },
+        {
+          "UnitType": "COIN",
+          "Count": 1
+        },
+        {
+          "UnitType": "Darkreach",
+          "Count": 1
+        },
+        {
+          "UnitType": "CAS1",
+          "Count": 1
+        },
+        {
+          "UnitType": "SmallFighter1",
+          "Count": 1
+        },
+        {
+          "UnitType": "LightTruck1_AA",
+          "Count": 1
+        },
+        {
+          "UnitType": "Truck2-T",
+          "Count": 1
+        },
+        {
+          "UnitType": "HLT-T",
+          "Count": 1
+        },
+        {
+          "UnitType": "Truck2-L",
+          "Count": 1
+        },
+        {
+          "UnitType": "HLT-L",
+          "Count": 1
+        },
+        {
+          "UnitType": "HLT-FT",
+          "Count": 1
+        },
+        {
+          "UnitType": "Truck2-FT",
+          "Count": 1
+        },
+        {
+          "UnitType": "LightTruck1_AT",
+          "Count": 1
+        },
+        {
+          "UnitType": "LCV45",
+          "Count": 1
+        },
+        {
+          "UnitType": "Truck2-MRAP",
+          "Count": 1
+        },
+        {
+          "UnitType": "UGV1_grenade",
+          "Count": 1
+        },
+        {
+          "UnitType": "6x6_1_APC",
+          "Count": 1
+        },
+        {
+          "UnitType": "6x6_1_IFV",
+          "Count": 1
+        },
+        {
+          "UnitType": "UGV1_SAM",
+          "Count": 1
+        },
+        {
+          "UnitType": "6x6_1_AA",
+          "Count": 1
+        },
+        {
+          "UnitType": "UGVDozer1",
+          "Count": 1
+        },
+        {
+          "UnitType": "6x6_1_AT",
+          "Count": 1
+        },
+        {
+          "UnitType": "HLT-FC",
+          "Count": 1
+        },
+        {
+          "UnitType": "Truck2-FC",
+          "Count": 1
+        },
+        {
+          "UnitType": "Truck2-M",
+          "Count": 1
+        },
+        {
+          "UnitType": "HLT-M",
+          "Count": 1
+        },
+        {
+          "UnitType": "AFV8_APC",
+          "Count": 1
+        },
+        {
+          "UnitType": "AFV8_IFV",
+          "Count": 1
+        },
+        {
+          "UnitType": "Linebreaker_APC",
+          "Count": 1
+        },
+        {
+          "UnitType": "AFV8_SAM",
+          "Count": 1
+        },
+        {
+          "UnitType": "SPAAG1",
+          "Count": 1
+        },
+        {
+          "UnitType": "Linebreaker_IFV",
+          "Count": 1
+        },
+        {
+          "UnitType": "SPAAG2",
+          "Count": 1
+        },
+        {
+          "UnitType": "Linebreaker_SAM",
+          "Count": 1
+        },
+        {
+          "UnitType": "CRAMTrailer1",
+          "Count": 1
+        },
+        {
+          "UnitType": "Truck2-MLRS",
+          "Count": 1
+        },
+        {
+          "UnitType": "MBT",
+          "Count": 1
+        },
+        {
+          "UnitType": "SAMTrailer1",
+          "Count": 1
+        },
+        {
+          "UnitType": "RadarSAM1",
+          "Count": 1
+        },
+        {
+          "UnitType": "Truck2-RSAM",
+          "Count": 1
+        },
+        {
+          "UnitType": "HLT-MART",
+          "Count": 1
+        },
+        {
+          "UnitType": "MBT1",
+          "Count": 1
+        },
+        {
+          "UnitType": "Truck2-TBM",
+          "Count": 1
+        },
+        {
+          "UnitType": "Truck2-TBM-N",
+          "Count": 1
+        },
+        {
+          "UnitType": "LaserTrailer1",
+          "Count": 1
+        },
+        {
+          "UnitType": "HLT-R",
+          "Count": 1
+        },
+        {
+          "UnitType": "Truck2-LADS",
+          "Count": 1
+        },
+        {
+          "UnitType": "Truck2-R",
+          "Count": 1
+        },
+        {
+          "UnitType": "Truck2-CRAM",
+          "Count": 1
+        },
+        {
+          "UnitType": "UFO",
+          "Count": 1
+        }
+      ],
+      "startingBalance": 10000.0,
+      "playerJoinAllowance": 1225.0,
+      "playerTaxRate": 1.0,
+      "regularIncome": 100.0,
+      "excessFundsDistributePercent": 1.0,
+      "killReward": 10.0,
+      "airSkillMultiplier": 2.0,
+      "surfaceSkillMultiplier": 2.0,
+      "startingWarheads": 50,
+      "reserveWarheads": 50,
+      "reserveAirframes": 6,
+      "extraReservesPerPlayer": 6,
+      "AIAircraftLimit": 16,
+      "reduceAIPerFriendlyPlayer": 3.0,
+      "addAIPerEnemyPlayer": 3.0,
+      "cameraStartPosition": {
+        "IsOverride": true,
+        "Value": {
+          "Position": {
+            "x": 5754.5,
+            "y": 260.6,
+            "z": 8253.1
+          },
+          "Rotation": {
+            "x": 0.00422246428,
+            "y": 0.389924258,
+            "z": -0.00178798591,
+            "w": 0.920835555
+          }
+        }
+      }
+    }
+  ],
+  "airbases": [],
+  "objectives": [
+    {
+      "Type": "None",
+      "UniqueName": "Mission Start",
+      "Faction": "",
+      "DisplayName": "Mission Start",
+      "Hidden": true,
+      "Outcomes": []
+    }
+  ],
+  "outcomes": []
+}

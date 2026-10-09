@@ -1,0 +1,425 @@
+{
+  "JsonVersion": 6,
+  "MapKey": {
+    "Type": "None",
+    "Path": ""
+  },
+  "missionSettings": {
+    "description": "Grid calibration with MapKey None (default map). Same 3x3 as Terrain1 pass 2, to see which map loads and whether the grid matches.",
+    "allowEventContent": false,
+    "Tags": [],
+    "playerMode": "SingleAndMultiplayer",
+    "allowRespawn": true,
+    "playerStartingRank": 0,
+    "rankMultiplier": 1.0,
+    "successfulSortieBonus": 0.25,
+    "nuclearEscalationThreshold": 0.0,
+    "strategicEscalationThreshold": 0.0,
+    "minRankTacticalWarhead": 0,
+    "minRankStrategicWarhead": 0,
+    "cameraStartPosition": {
+      "IsOverride": false,
+      "Value": {
+        "Position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "Rotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 1.0
+        }
+      }
+    },
+    "missionRoads": {
+      "roads": []
+    },
+    "missionSeaLanes": {
+      "roads": []
+    },
+    "wrecksMaxNumber": 0,
+    "wrecksDecayTime": 0.0
+  },
+  "environment": {
+    "timeOfDay": 14.0,
+    "timeFactor": 0.0,
+    "weatherIntensity": 0.0,
+    "cloudAltitude": 1800.0,
+    "windSpeed": 0.0,
+    "windTurbulence": 0.0,
+    "windHeading": 0.0,
+    "windRandomHeading": 0.0,
+    "moonPhase": 14.0
+  },
+  "aircraft": [
+    {
+      "type": "Fighter1",
+      "faction": "Boscali",
+      "UniqueName": "Player_Fighter",
+      "globalPosition": {
+        "x": 500.0,
+        "y": 7000.0,
+        "z": 500.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "playerControlled": true,
+      "playerControlledPriority": 0,
+      "savedLoadout": {
+        "Selected": [
+          {
+            "Key": "gun_20mm_internal"
+          },
+          {
+            "Key": "AAM2_double_internal"
+          },
+          {
+            "Key": "AAM1_double"
+          },
+          {
+            "Key": "AAM2_single"
+          }
+        ]
+      },
+      "livery": 0,
+      "liveryType": "Builtin",
+      "liveryName": "",
+      "fuel": 1.0,
+      "skill": 1.0,
+      "bravery": 0.5,
+      "startingSpeed": 200.0
+    }
+  ],
+  "vehicles": [],
+  "ships": [],
+  "buildings": [],
+  "scenery": [],
+  "containers": [],
+  "missiles": [],
+  "pilots": [],
+  "factions": [
+    {
+      "factionName": "Boscali",
+      "preventJoin": false,
+      "preventDonation": false,
+      "supplies": [],
+      "startingBalance": 1000.0,
+      "playerJoinAllowance": 20.0,
+      "playerTaxRate": 0.2,
+      "regularIncome": 5.0,
+      "excessFundsDistributePercent": 0.25,
+      "killReward": 1.0,
+      "airSkillMultiplier": 1.0,
+      "surfaceSkillMultiplier": 1.0,
+      "startingWarheads": 0,
+      "reserveWarheads": 0,
+      "reserveAirframes": 10,
+      "extraReservesPerPlayer": 1,
+      "AIAircraftLimit": 6,
+      "reduceAIPerFriendlyPlayer": 1.0,
+      "addAIPerEnemyPlayer": 1.0,
+      "restrictions": {
+        "aircraft": [],
+        "weapons": []
+      },
+      "cameraStartPosition": {
+        "IsOverride": false,
+        "Value": {
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          }
+        }
+      }
+    },
+    {
+      "factionName": "Primeva",
+      "preventJoin": true,
+      "preventDonation": false,
+      "supplies": [],
+      "startingBalance": 1000.0,
+      "playerJoinAllowance": 20.0,
+      "playerTaxRate": 0.2,
+      "regularIncome": 5.0,
+      "excessFundsDistributePercent": 0.25,
+      "killReward": 1.0,
+      "airSkillMultiplier": 1.0,
+      "surfaceSkillMultiplier": 1.0,
+      "startingWarheads": 0,
+      "reserveWarheads": 0,
+      "reserveAirframes": 10,
+      "extraReservesPerPlayer": 1,
+      "AIAircraftLimit": 6,
+      "reduceAIPerFriendlyPlayer": 1.0,
+      "addAIPerEnemyPlayer": 1.0,
+      "restrictions": {
+        "aircraft": [],
+        "weapons": []
+      },
+      "cameraStartPosition": {
+        "IsOverride": false,
+        "Value": {
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          }
+        }
+      }
+    }
+  ],
+  "airbases": [],
+  "objectives": [
+    {
+      "Type": "None",
+      "UniqueName": "Mission Start",
+      "Faction": "",
+      "DisplayName": "Mission Start",
+      "Hidden": true,
+      "Outcomes": [
+        "Out_Brief",
+        "Out_Start_Markers"
+      ]
+    },
+    {
+      "Type": "ReachWaypoints",
+      "UniqueName": "Obj_D01",
+      "Faction": "Boscali",
+      "DisplayName": "D01",
+      "Hidden": false,
+      "Outcomes": [],
+      "completeOrder": "CompleteAll",
+      "completeSomePercent": 0.5,
+      "completeOnEnterRange": true,
+      "waypoints": [
+        {
+          "Position": {
+            "x": -79500.0,
+            "y": 800.0,
+            "z": 79500.0
+          },
+          "Range": 100.0
+        }
+      ]
+    },
+    {
+      "Type": "ReachWaypoints",
+      "UniqueName": "Obj_D02",
+      "Faction": "Boscali",
+      "DisplayName": "D02",
+      "Hidden": false,
+      "Outcomes": [],
+      "completeOrder": "CompleteAll",
+      "completeSomePercent": 0.5,
+      "completeOnEnterRange": true,
+      "waypoints": [
+        {
+          "Position": {
+            "x": 500.0,
+            "y": 800.0,
+            "z": 79500.0
+          },
+          "Range": 100.0
+        }
+      ]
+    },
+    {
+      "Type": "ReachWaypoints",
+      "UniqueName": "Obj_D03",
+      "Faction": "Boscali",
+      "DisplayName": "D03",
+      "Hidden": false,
+      "Outcomes": [],
+      "completeOrder": "CompleteAll",
+      "completeSomePercent": 0.5,
+      "completeOnEnterRange": true,
+      "waypoints": [
+        {
+          "Position": {
+            "x": 79500.0,
+            "y": 800.0,
+            "z": 79500.0
+          },
+          "Range": 100.0
+        }
+      ]
+    },
+    {
+      "Type": "ReachWaypoints",
+      "UniqueName": "Obj_D04",
+      "Faction": "Boscali",
+      "DisplayName": "D04",
+      "Hidden": false,
+      "Outcomes": [],
+      "completeOrder": "CompleteAll",
+      "completeSomePercent": 0.5,
+      "completeOnEnterRange": true,
+      "waypoints": [
+        {
+          "Position": {
+            "x": -79500.0,
+            "y": 800.0,
+            "z": 500.0
+          },
+          "Range": 100.0
+        }
+      ]
+    },
+    {
+      "Type": "ReachWaypoints",
+      "UniqueName": "Obj_D05",
+      "Faction": "Boscali",
+      "DisplayName": "D05",
+      "Hidden": false,
+      "Outcomes": [],
+      "completeOrder": "CompleteAll",
+      "completeSomePercent": 0.5,
+      "completeOnEnterRange": true,
+      "waypoints": [
+        {
+          "Position": {
+            "x": 500.0,
+            "y": 800.0,
+            "z": 500.0
+          },
+          "Range": 100.0
+        }
+      ]
+    },
+    {
+      "Type": "ReachWaypoints",
+      "UniqueName": "Obj_D06",
+      "Faction": "Boscali",
+      "DisplayName": "D06",
+      "Hidden": false,
+      "Outcomes": [],
+      "completeOrder": "CompleteAll",
+      "completeSomePercent": 0.5,
+      "completeOnEnterRange": true,
+      "waypoints": [
+        {
+          "Position": {
+            "x": 79500.0,
+            "y": 800.0,
+            "z": 500.0
+          },
+          "Range": 100.0
+        }
+      ]
+    },
+    {
+      "Type": "ReachWaypoints",
+      "UniqueName": "Obj_D07",
+      "Faction": "Boscali",
+      "DisplayName": "D07",
+      "Hidden": false,
+      "Outcomes": [],
+      "completeOrder": "CompleteAll",
+      "completeSomePercent": 0.5,
+      "completeOnEnterRange": true,
+      "waypoints": [
+        {
+          "Position": {
+            "x": -79500.0,
+            "y": 800.0,
+            "z": -79500.0
+          },
+          "Range": 100.0
+        }
+      ]
+    },
+    {
+      "Type": "ReachWaypoints",
+      "UniqueName": "Obj_D08",
+      "Faction": "Boscali",
+      "DisplayName": "D08",
+      "Hidden": false,
+      "Outcomes": [],
+      "completeOrder": "CompleteAll",
+      "completeSomePercent": 0.5,
+      "completeOnEnterRange": true,
+      "waypoints": [
+        {
+          "Position": {
+            "x": 500.0,
+            "y": 800.0,
+            "z": -79500.0
+          },
+          "Range": 100.0
+        }
+      ]
+    },
+    {
+      "Type": "ReachWaypoints",
+      "UniqueName": "Obj_D09",
+      "Faction": "Boscali",
+      "DisplayName": "D09",
+      "Hidden": false,
+      "Outcomes": [],
+      "completeOrder": "CompleteAll",
+      "completeSomePercent": 0.5,
+      "completeOnEnterRange": true,
+      "waypoints": [
+        {
+          "Position": {
+            "x": 79500.0,
+            "y": 800.0,
+            "z": -79500.0
+          },
+          "Range": 100.0
+        }
+      ]
+    }
+  ],
+  "outcomes": [
+    {
+      "Type": "ShowMessage",
+      "UniqueName": "Out_Brief",
+      "Message": "Grid calibration. Read the in-game grid reference of each marker and record it on the sheet.",
+      "PlaySound": true,
+      "ObjectiveFactionOnly": false
+    },
+    {
+      "Type": "StartObjective",
+      "UniqueName": "Out_Start_Markers",
+      "objectivesToStart": [
+        "Obj_D01",
+        "Obj_D02",
+        "Obj_D03",
+        "Obj_D04",
+        "Obj_D05",
+        "Obj_D06",
+        "Obj_D07",
+        "Obj_D08",
+        "Obj_D09"
+      ]
+    }
+  ]
+}

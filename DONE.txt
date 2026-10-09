@@ -1,0 +1,15 @@
+STATUS: DONE   (all items below complete; this file was renamed DONE.txt, then committed and pushed to main)
+
+Checked after the computer pause: repo intact, regression suite passed, ROADMAP.md draft present. Opus check 1 found 7 high items; all acted on (test_cases/block10_review/OPUS_REVIEWS.md section 1). Logs and replays backed up to ~/Documents/NuclearOption-Reference-archive/.
+
+[x] 1. Opus check 1: double-check all prior work for misses (results saved as their own section)
+[x] 2. Inventory repo + game Missions folder; pair tested/confirmed vs unknown
+[x] 3. Write ROADMAP.md (verified = complete, remaining = next)
+[x] 4. Missed-items review from a different angle (me + Opus)
+[x] 5. Cleanup: move unused / incorrect / duplicate files out of the repo and the game Missions folder into an archive outside the repo
+[x] 6. Tools pass: Opus before, revise and improve the tools, Opus after
+[x] 7. Final verification (tests, mutations, mission sweep) + final report
+[x] 8. Rename this file to DONE.txt, commit, push to main
+
+
+Final report items for the user: test_cases/block10_review/OPUS_REVIEWS.md (sections 1-4). Open questions: (a) Terrain heightmap pack licence (credited in README, no licence file upstream); (b) Legacy/ and the generated missions were moved to ~/Documents/NuclearOption-Reference-archive/ without asking; (c) Heartland-MixedSettings.notes.md contains your hand-written notes and is committed.

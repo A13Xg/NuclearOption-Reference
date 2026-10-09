@@ -1,0 +1,796 @@
+{
+ "MissileDefinition": [
+  {
+   "key": "AAM1",
+   "display_name": "MMR-S3",
+   "internal_name": "AAM1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 3.0,
+   "width": 0.30000001192092896,
+   "height": 0.30000001192092896,
+   "cost": 0.36000001430511475,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.061000000685453415,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "AAM2",
+   "display_name": "AAM-29 Scythe",
+   "internal_name": "AAM2",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 3.5,
+   "width": 0.4000000059604645,
+   "height": 0.4000000059604645,
+   "cost": 0.8899999856948853,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.11699999868869781,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "AAM3",
+   "display_name": "IRM-S2",
+   "internal_name": "AAM3",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 2.5,
+   "width": 0.23999999463558197,
+   "height": 0.23999999463558197,
+   "cost": 0.18000000715255737,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.0729999989271164,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "AAM4",
+   "display_name": "AAM-36 Scimitar",
+   "internal_name": "AAM4",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 3.700000047683716,
+   "width": 0.5,
+   "height": 0.5,
+   "cost": 2.0999999046325684,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.14100000262260437,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "AGM1",
+   "display_name": "AGM-48 ",
+   "internal_name": "AGM1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 1.600000023841858,
+   "width": 0.20000000298023224,
+   "height": 0.20000000298023224,
+   "cost": 0.09000000357627869,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.08900000154972076,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "AGM2",
+   "display_name": "ATP-1",
+   "internal_name": "AGM2",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 1.600000023841858,
+   "width": 0.20000000298023224,
+   "height": 0.20000000298023224,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.0820000022649765,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "AGM_heavy",
+   "display_name": "AGM-68",
+   "internal_name": "AGM_heavy",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 2.5,
+   "width": 0.5,
+   "height": 0.5,
+   "cost": 0.11999999731779099,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.14800000190734863,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "AGM_scanner1",
+   "display_name": "Eyeball Mk.II",
+   "internal_name": "AGM_scanner1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 1.600000023841858,
+   "width": 0.20000000298023224,
+   "height": 0.20000000298023224,
+   "cost": 0.09000000357627869,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.08900000154972076,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "AIR-2_Genie",
+   "display_name": "AIR-2 Genie",
+   "internal_name": "AIR-2_Genie",
+   "disabled": false,
+   "is_event_content": true,
+   "length": 2.5,
+   "width": 0.5,
+   "height": 0.5,
+   "cost": 15.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.2150000035762787,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "ARH1",
+   "display_name": "NL-98",
+   "internal_name": "ARH1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 3.5,
+   "width": 0.4000000059604645,
+   "height": 0.4000000059604645,
+   "cost": 0.8899999856948853,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.11699999868869781,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "ARM1",
+   "display_name": "ARAD-116",
+   "internal_name": "ARM1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 4.400000095367432,
+   "width": 0.30000001192092896,
+   "height": 0.30000001192092896,
+   "cost": 0.6800000071525574,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.15399999916553497,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "ARM2",
+   "display_name": "ARAD-45",
+   "internal_name": "ARM2",
+   "disabled": true,
+   "is_event_content": false,
+   "length": 2.9000000953674316,
+   "width": 0.30000001192092896,
+   "height": 0.30000001192092896,
+   "cost": 0.38999998569488525,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.10999999940395355,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "AShM1",
+   "display_name": "AShM-300",
+   "internal_name": "AShM1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 4.400000095367432,
+   "width": 3.200000047683716,
+   "height": 0.6000000238418579,
+   "cost": 2.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.2919999957084656,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "AShM2",
+   "display_name": "AGM-99",
+   "internal_name": "AShM2",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 3.9000000953674316,
+   "width": 0.4000000059604645,
+   "height": 0.4000000059604645,
+   "cost": 1.25,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.1809999942779541,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "AShM3",
+   "display_name": "Tusko-B (HE)",
+   "internal_name": "AShM3",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 3.9000000953674316,
+   "width": 0.6000000238418579,
+   "height": 0.6000000238418579,
+   "cost": 1.649999976158142,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.1860000044107437,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "CruiseMissile1",
+   "display_name": "ALM-C450",
+   "internal_name": "CruiseMissile1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 4.400000095367432,
+   "width": 3.200000047683716,
+   "height": 0.6000000238418579,
+   "cost": 1.5,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.3269999921321869,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "CruiseMissile20kt",
+   "display_name": "ALND-4 (20kt)",
+   "internal_name": "CruiseMissile20kt",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 6.269999980926514,
+   "width": 2.740000009536743,
+   "height": 0.9599999785423279,
+   "cost": 32.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.32899999618530273,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Missile_G2G",
+   "display_name": "AT-145",
+   "internal_name": "GTG1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 1.2999999523162842,
+   "width": 0.10000000149011612,
+   "height": 0.10000000149011612,
+   "cost": 0.07999999821186066,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.06599999964237213,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Rocket1",
+   "display_name": "AGR-18 Lynchpin",
+   "internal_name": "Rocket1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 1.600000023841858,
+   "width": 0.20000000298023224,
+   "height": 0.20000000298023224,
+   "cost": 0.03999999910593033,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.03500000014901161,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Rocket2",
+   "display_name": "AGR-24 Kingpin",
+   "internal_name": "Rocket2",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 1.600000023841858,
+   "width": 0.20000000298023224,
+   "height": 0.20000000298023224,
+   "cost": 0.09000000357627869,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.06700000166893005,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Rocket_MLRS1",
+   "display_name": "MLRS rocket",
+   "internal_name": "Rocket_MLRS1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 3.880000114440918,
+   "width": 0.2199999988079071,
+   "height": 0.2199999988079071,
+   "cost": 0.20000000298023224,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.06700000166893005,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "SAM_IR1",
+   "display_name": "IRM-S1",
+   "internal_name": "SAM_IR1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 1.5,
+   "width": 0.10000000149011612,
+   "height": 0.10000000149011612,
+   "cost": 0.03999999910593033,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.03799999877810478,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "SAM_Radar1",
+   "display_name": "RAM-45",
+   "internal_name": "SAM_Radar1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 2.9000000953674316,
+   "width": 0.30000001192092896,
+   "height": 0.30000001192092896,
+   "cost": 0.20000000298023224,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.10999999940395355,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "SAM_Radar2",
+   "display_name": "StratoLance R9",
+   "internal_name": "SAM_Radar2",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 5.0,
+   "width": 0.30000001192092896,
+   "height": 0.30000001192092896,
+   "cost": 4.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.15399999916553497,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Shell_127mm_guided",
+   "display_name": "127mm Guided Shell",
+   "internal_name": "Shell_127mm_guided",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 0.699999988079071,
+   "width": 0.17000000178813934,
+   "height": 0.17000000178813934,
+   "cost": 0.03999999910593033,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.02710000053048134,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Shell_155mm_guided",
+   "display_name": "155mm Guided Shell",
+   "internal_name": "Shell_155mm_guided",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 0.8999999761581421,
+   "width": 0.18000000715255737,
+   "height": 0.18000000715255737,
+   "cost": 0.05000000074505806,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.02710000053048134,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Shell_76mm_guided",
+   "display_name": "76mm Guided Shell",
+   "internal_name": "Shell_76mm_guided",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 0.4000000059604645,
+   "width": 0.10000000149011612,
+   "height": 0.10000000149011612,
+   "cost": 0.014999999664723873,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.02710000053048134,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "ballisticMissile1",
+   "display_name": "Piledriver TBM (HE)",
+   "internal_name": "ballisticMissile1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 6.900000095367432,
+   "width": 1.0,
+   "height": 1.0,
+   "cost": 8.350000381469727,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.4099999964237213,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "ballisticMissile1_tacNuke",
+   "display_name": "Piledriver TBM (20kt)",
+   "internal_name": "ballisticMissile1_tacNuke",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 6.900000095367432,
+   "width": 1.0,
+   "height": 1.0,
+   "cost": 36.349998474121094,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.4099999964237213,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "bomb500",
+   "display_name": "GPO-500",
+   "internal_name": "Bomb500",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 2.700000047683716,
+   "width": 0.4000000059604645,
+   "height": 0.4000000059604645,
+   "cost": 0.019999999552965164,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.18799999356269836,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "bomb_125_1",
+   "display_name": "PAB-125",
+   "internal_name": "Bomb_125_1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 1.75,
+   "width": 0.25,
+   "height": 0.25,
+   "cost": 0.009999999776482582,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.10100000351667404,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "bomb_125_HD",
+   "display_name": "PAB-125HD",
+   "internal_name": "Bomb_125_HD",
+   "disabled": true,
+   "is_event_content": false,
+   "length": 1.75,
+   "width": 0.25,
+   "height": 0.25,
+   "cost": 0.009999999776482582,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.10100000351667404,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "bomb_250_1",
+   "display_name": "PAB-250",
+   "internal_name": "Bomb_250_1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 2.25,
+   "width": 0.30000001192092896,
+   "height": 0.30000001192092896,
+   "cost": 0.014999999664723873,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.14499999582767487,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "bomb_250_glide",
+   "display_name": "PAB-250LR",
+   "internal_name": "Bomb_250_glide",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 2.25,
+   "width": 0.30000001192092896,
+   "height": 0.30000001192092896,
+   "cost": 0.10499999672174454,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.14000000059604645,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "bomb_500_glide",
+   "display_name": "GBM-500LR",
+   "internal_name": "Bomb_500_glide",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 4.099999904632568,
+   "width": 0.4000000059604645,
+   "height": 0.4000000059604645,
+   "cost": 2.5,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.24500000476837158,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "bomb_cluster_1",
+   "display_name": "CBO-400",
+   "internal_name": "Bomb_cluster1",
+   "disabled": true,
+   "is_event_content": false,
+   "length": 2.700000047683716,
+   "width": 0.4000000059604645,
+   "height": 0.4000000059604645,
+   "cost": 0.36000001430511475,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.18799999356269836,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "bomb_demolition",
+   "display_name": "Demolition Bomb",
+   "internal_name": "Bomb_demolition",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 8.199999809265137,
+   "width": 1.0,
+   "height": 1.0,
+   "cost": 0.15000000596046448,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.5,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "bomb_glide1",
+   "display_name": "PAB-80LR",
+   "internal_name": "Bomb_glide1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 2.0,
+   "width": 0.30000001192092896,
+   "height": 0.30000001192092896,
+   "cost": 0.05999999865889549,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.10199999809265137,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "bomb_penetrator1",
+   "display_name": "GPO-2P Auger",
+   "internal_name": "Bomb_penetrator1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 4.599999904632568,
+   "width": 0.5,
+   "height": 0.5,
+   "cost": 0.15000000596046448,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.21799999475479126,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "bomb_ufo",
+   "display_name": "???",
+   "internal_name": "Bomb_ufo",
+   "disabled": false,
+   "is_event_content": true,
+   "length": 1.0,
+   "width": 1.0,
+   "height": 1.0,
+   "cost": 0.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.5,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "missile_ufo",
+   "display_name": "???",
+   "internal_name": "Missile_ufo",
+   "disabled": true,
+   "is_event_content": false,
+   "length": 1.0,
+   "width": 1.0,
+   "height": 1.0,
+   "cost": 0.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.5,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "nuclearBomb1",
+   "display_name": "GPO-N (1.5kt)",
+   "internal_name": "NuclearBomb1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 2.700000047683716,
+   "width": 0.5,
+   "height": 0.5,
+   "cost": 28.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.18199999630451202,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "nuclearBomb1_strategic",
+   "display_name": "GPO-N (250kt)",
+   "internal_name": "NuclearBomb1_strategic",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 2.700000047683716,
+   "width": 0.5,
+   "height": 0.5,
+   "cost": 28.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.18199999630451202,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "submunition1",
+   "display_name": "GS25",
+   "internal_name": "Submunition1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 0.6000000238418579,
+   "width": 0.20000000298023224,
+   "height": 0.20000000298023224,
+   "cost": 0.03999999910593033,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.07500000298023224,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  }
+ ]
+}

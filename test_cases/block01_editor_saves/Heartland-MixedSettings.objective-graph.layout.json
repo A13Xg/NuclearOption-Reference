@@ -1,0 +1,18 @@
+{
+    "panPosition": {
+        "x": 0.0,
+        "y": 0.0
+    },
+    "zoom": 1.0,
+    "nodes": [
+        {
+            "nodeId": {
+                "value": "Objective_Mission Start"
+            },
+            "position": {
+                "x": -239.25,
+                "y": 363.0
+            }
+        }
+    ]
+}

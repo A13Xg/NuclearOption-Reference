@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "environment",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "timeOfDay",
+    "timeFactor",
+    "weatherIntensity",
+    "cloudAltitude",
+    "windSpeed",
+    "windTurbulence",
+    "windHeading",
+    "windRandomHeading",
+    "moonPhase"
+  ],
+  "properties": {
+    "timeOfDay": {
+      "type": "number",
+      "default": 10.0,
+      "description": "Editor label: Time of day. Decimal hours: 6.5 is 6:30."
+    },
+    "timeFactor": {
+      "default": 0.0,
+      "description": "Editor label: Time factor. Six stops in order: 0x, 0.5x, 1x, 10x, 30x, 60x. -2.0 shows 0x, -1.0 shows 0.5x, 0.0 shows 1x, 2.0 shows 30x and 3.0 shows 60x; the sixth stop (1.0) was not read.",
+      "type": "number"
+    },
+    "weatherIntensity": {
+      "type": "number",
+      "default": 0.0,
+      "description": "Editor label: Conditions. Stops from Clear to Thunderstorm: Clear, Scattered Cloud, Moderate Cloud, Overcast, Thunderstorm. 0.25 shows Scattered Cloud."
+    },
+    "cloudAltitude": {
+      "type": "number",
+      "default": 1800.0,
+      "description": "Editor label: Cloud Height, meters."
+    },
+    "windSpeed": {
+      "type": "number",
+      "default": 0.0,
+      "description": "Editor label: Wind Speed. Stored in meters per second; the editor shows km/h (12 shows 43)."
+    },
+    "windTurbulence": {
+      "type": "number",
+      "default": 0.0,
+      "description": "Editor label: Wind turbulence. Stored as a fraction (0.4 shows 40%)."
+    },
+    "windHeading": {
+      "type": "number",
+      "default": 0.0,
+      "description": "Editor label: Wind direction (a dial). Degrees clockwise from north: 0 is north, 90 is east."
+    },
+    "windRandomHeading": {
+      "type": "number",
+      "default": 0.0,
+      "description": "Editor label: Random, degrees."
+    },
+    "moonPhase": {
+      "type": "number",
+      "default": 14.0,
+      "description": "Editor label: Moon Phase. -1.0 shows No Moon, 7.0 shows First Quarter, 28.0 shows New Moon."
+    }
+  },
+  "$id": "https://nuclearoption-reference/schema/environment.schema.json"
+}

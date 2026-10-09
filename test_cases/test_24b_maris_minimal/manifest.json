@@ -1,0 +1,132 @@
+[
+ {
+  "name": "ai_AttackHelo1",
+  "variant": "only IsOverride, faction and UniqueName",
+  "type": "AttackHelo1",
+  "x": 21045.3,
+  "y": 2500.0,
+  "z": 16968.5,
+  "airbase_x": 13045.3,
+  "airbase_z": 19568.5
+ },
+ {
+  "name": "ai_CAS1",
+  "variant": "only IsOverride, faction and UniqueName",
+  "type": "CAS1",
+  "x": 21045.3,
+  "y": 2560.0,
+  "z": 17368.5,
+  "airbase_x": 13045.3,
+  "airbase_z": 19568.5
+ },
+ {
+  "name": "ai_COIN",
+  "variant": "only IsOverride, faction and UniqueName",
+  "type": "COIN",
+  "x": 21045.3,
+  "y": 2620.0,
+  "z": 17768.5,
+  "airbase_x": 13045.3,
+  "airbase_z": 19568.5
+ },
+ {
+  "name": "ai_Darkreach",
+  "variant": "only IsOverride, faction and UniqueName",
+  "type": "Darkreach",
+  "x": 21045.3,
+  "y": 2680.0,
+  "z": 18168.5,
+  "airbase_x": 13045.3,
+  "airbase_z": 19568.5
+ },
+ {
+  "name": "ai_EW1",
+  "variant": "only IsOverride, faction and UniqueName",
+  "type": "EW1",
+  "x": 21045.3,
+  "y": 2740.0,
+  "z": 18568.5,
+  "airbase_x": 13045.3,
+  "airbase_z": 19568.5
+ },
+ {
+  "name": "ai_FastBomber1",
+  "variant": "only IsOverride, faction and UniqueName",
+  "type": "FastBomber1",
+  "x": 21045.3,
+  "y": 2800.0,
+  "z": 18968.5,
+  "airbase_x": 13045.3,
+  "airbase_z": 19568.5
+ },
+ {
+  "name": "ai_Fighter1",
+  "variant": "only IsOverride, faction and UniqueName",
+  "type": "Fighter1",
+  "x": 21045.3,
+  "y": 2860.0,
+  "z": 19368.5,
+  "airbase_x": 13045.3,
+  "airbase_z": 19568.5
+ },
+ {
+  "name": "ai_Multirole1",
+  "variant": "only IsOverride, faction and UniqueName",
+  "type": "Multirole1",
+  "x": 21045.3,
+  "y": 2920.0,
+  "z": 19768.5,
+  "airbase_x": 13045.3,
+  "airbase_z": 19568.5
+ },
+ {
+  "name": "ai_QuadVTOL1",
+  "variant": "only IsOverride, faction and UniqueName",
+  "type": "QuadVTOL1",
+  "x": 21045.3,
+  "y": 2980.0,
+  "z": 20168.5,
+  "airbase_x": 13045.3,
+  "airbase_z": 19568.5
+ },
+ {
+  "name": "ai_SmallFighter1",
+  "variant": "only IsOverride, faction and UniqueName",
+  "type": "SmallFighter1",
+  "x": 21045.3,
+  "y": 3040.0,
+  "z": 20568.5,
+  "airbase_x": 13045.3,
+  "airbase_z": 19568.5
+ },
+ {
+  "name": "ai_UtilityHelo1",
+  "variant": "only IsOverride, faction and UniqueName",
+  "type": "UtilityHelo1",
+  "x": 21045.3,
+  "y": 3100.0,
+  "z": 20968.5,
+  "airbase_x": 13045.3,
+  "airbase_z": 19568.5
+ },
+ {
+  "name": "ai_VTOLTrainer1",
+  "variant": "only IsOverride, faction and UniqueName",
+  "type": "VTOLTrainer1",
+  "x": 21045.3,
+  "y": 3160.0,
+  "z": 21368.5,
+  "airbase_x": 13045.3,
+  "airbase_z": 19568.5
+ },
+ {
+  "name": "ai_trainer",
+  "variant": "only IsOverride, faction and UniqueName",
+  "type": "trainer",
+  "x": 21045.3,
+  "y": 3220.0,
+  "z": 21768.5,
+  "airbase_x": 13045.3,
+  "airbase_z": 19568.5
+ }
+]

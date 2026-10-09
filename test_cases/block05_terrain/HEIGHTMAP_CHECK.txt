@@ -1,0 +1,5 @@
+== Terrain1: half-extent 41033.5 m, pixel 20.04 m, signed range -200..1894
+replay terrain samples on land (ASL minus radar AGL): n=3491 median -3.1 m RMSE 17.5 m | within 5 m 0.37, 10 m 0.61, 25 m 0.93
+native buildings (altitude at the building origin): n=121 median -2.0 m RMSE 10.1 m | within 5 m 0.67, 10 m 0.72, 25 m 0.97
+== Terrain_naval: half-extent 82067.1 m, pixel 40.07 m, signed range -156..990
+native buildings (altitude at the building origin): n=106 median -0.7 m RMSE 17.9 m | within 5 m 0.89, 10 m 0.93, 25 m 0.99

@@ -1,0 +1,1696 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nuclearoption-reference/schema/mission.schema.json",
+  "title": "Nuclear Option mission, JsonVersion 6",
+  "description": "Structure of a mission file. The $ref targets (mission-settings, environment, faction) are in the same folder; their $id values share this base URI, so a validator must be given all four files. Unit type keys, loadouts and placement are checked against registries/ and rules.json by tools/validate_mission.py; control ranges are in editor-ranges.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "JsonVersion",
+    "MapKey",
+    "missionSettings",
+    "environment",
+    "aircraft",
+    "vehicles",
+    "ships",
+    "buildings",
+    "scenery",
+    "containers",
+    "missiles",
+    "pilots",
+    "factions",
+    "airbases",
+    "objectives",
+    "outcomes"
+  ],
+  "properties": {
+    "JsonVersion": {
+      "const": 6
+    },
+    "MapKey": {
+      "description": "Heartland is {GameWorldPrefab, Terrain1}; Ignus Archipelago is {GameWorldPrefab, Terrain_naval}; {None, \"\"} loads Heartland (world/maps.json).",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/mapKeyHeartland"
+        },
+        {
+          "$ref": "#/$defs/mapKeyIgnus"
+        },
+        {
+          "$ref": "#/$defs/mapKeyDefault"
+        }
+      ]
+    },
+    "missionSettings": {
+      "$ref": "mission-settings.schema.json"
+    },
+    "environment": {
+      "$ref": "environment.schema.json"
+    },
+    "factions": {
+      "type": "array",
+      "items": {
+        "$ref": "faction.schema.json"
+      }
+    },
+    "aircraft": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/aircraftUnit"
+      }
+    },
+    "vehicles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/groundUnit"
+      }
+    },
+    "ships": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/shipUnit"
+      }
+    },
+    "containers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/staticUnit"
+      }
+    },
+    "buildings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/placedObject"
+      }
+    },
+    "scenery": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/placedObject"
+      }
+    },
+    "missiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "UniqueName",
+          "globalPosition",
+          "rotation"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "UniqueName": {
+            "type": "string"
+          },
+          "faction": {
+            "$ref": "#/$defs/factionAny"
+          },
+          "globalPosition": {
+            "$ref": "#/$defs/vector3"
+          },
+          "rotation": {
+            "$ref": "#/$defs/quaternion"
+          },
+          "startingSpeed": {
+            "type": "number"
+          },
+          "targetUnitName": {
+            "type": "string"
+          },
+          "guidingUnit": {
+            "type": "string"
+          },
+          "CaptureStrength": {
+            "$ref": "#/$defs/capture"
+          },
+          "CaptureDefense": {
+            "$ref": "#/$defs/capture"
+          }
+        }
+      }
+    },
+    "pilots": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "airbases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/airbase"
+      }
+    },
+    "objectives": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/objective"
+      }
+    },
+    "outcomes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/outcome"
+      }
+    },
+    "WorkshopId": {
+      "type": "integer"
+    },
+    "unitInventories": {
+      "type": "array"
+    }
+  },
+  "$defs": {
+    "mapKeyHeartland": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "Type",
+        "Path"
+      ],
+      "properties": {
+        "Type": {
+          "const": "GameWorldPrefab"
+        },
+        "Path": {
+          "const": "Terrain1"
+        }
+      }
+    },
+    "mapKeyIgnus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "Type",
+        "Path"
+      ],
+      "properties": {
+        "Type": {
+          "const": "GameWorldPrefab"
+        },
+        "Path": {
+          "const": "Terrain_naval"
+        }
+      }
+    },
+    "mapKeyDefault": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "Type",
+        "Path"
+      ],
+      "properties": {
+        "Type": {
+          "const": "None"
+        },
+        "Path": {
+          "const": ""
+        }
+      }
+    },
+    "vector3": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y",
+        "z"
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "z": {
+          "type": "number"
+        }
+      },
+      "description": "Meters. x east, z north, y altitude above sea level. See world/coordinates.json."
+    },
+    "quaternion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y",
+        "z",
+        "w"
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "z": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number"
+        }
+      },
+      "description": "Orientation. The identity (0, 0, 0, 1) points an aircraft north (+z)."
+    },
+    "capture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "IsOverride"
+      ],
+      "properties": {
+        "IsOverride": {
+          "type": "boolean"
+        },
+        "Value": {
+          "type": "number"
+        }
+      }
+    },
+    "factionName": {
+      "enum": [
+        "Boscali",
+        "Primeva"
+      ]
+    },
+    "placedObject": {
+      "type": "object",
+      "required": [
+        "type",
+        "UniqueName",
+        "globalPosition",
+        "rotation"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "UniqueName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "faction": {
+          "type": "string"
+        },
+        "globalPosition": {
+          "$ref": "#/$defs/vector3"
+        },
+        "rotation": {
+          "$ref": "#/$defs/quaternion"
+        }
+      }
+    },
+    "unitCore": {
+      "type": "object",
+      "required": [
+        "type",
+        "faction",
+        "UniqueName",
+        "globalPosition",
+        "rotation"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A key from the registry for the unit's category (registries/)."
+        },
+        "faction": {
+          "$ref": "#/$defs/factionAny"
+        },
+        "UniqueName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "globalPosition": {
+          "$ref": "#/$defs/vector3"
+        },
+        "rotation": {
+          "$ref": "#/$defs/quaternion"
+        },
+        "CaptureStrength": {
+          "$ref": "#/$defs/capture"
+        },
+        "CaptureDefense": {
+          "$ref": "#/$defs/capture"
+        },
+        "inventory": {
+          "type": "object",
+          "description": "Cargo the editor stores for a unit that carries units: {\"StoredList\": [{\"UnitType\": key, \"Count\": n}]}."
+        }
+      }
+    },
+    "staticUnit": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/unitCore"
+        }
+      ],
+      "unevaluatedProperties": false,
+      "required": [
+        "CaptureStrength",
+        "CaptureDefense"
+      ]
+    },
+    "groundUnit": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/unitCore"
+        }
+      ],
+      "unevaluatedProperties": false,
+      "required": [
+        "holdPosition",
+        "skill"
+      ],
+      "properties": {
+        "holdPosition": {
+          "type": "boolean"
+        },
+        "skill": {
+          "type": "number",
+          "description": "Editor default 0.7 for vehicles and ships."
+        },
+        "waypoints": {
+          "type": "array",
+          "description": "Orders: a list of {position, objective} (objective is a free text label). The editor writes an empty list for a unit without orders (one editor-written mission omits the field).",
+          "items": {
+            "type": "object",
+            "required": [
+              "position",
+              "objective"
+            ],
+            "properties": {
+              "position": {
+                "$ref": "#/$defs/vector3"
+              },
+              "objective": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "shipUnit": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/groundUnit"
+        }
+      ],
+      "required": [
+        "CaptureStrength",
+        "CaptureDefense"
+      ]
+    },
+    "aircraftUnit": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/unitCore"
+        }
+      ],
+      "unevaluatedProperties": false,
+      "required": [
+        "CaptureStrength",
+        "CaptureDefense",
+        "playerControlled",
+        "playerControlledPriority",
+        "savedLoadout",
+        "livery",
+        "liveryType",
+        "liveryName",
+        "fuel",
+        "skill",
+        "bravery",
+        "startingSpeed"
+      ],
+      "properties": {
+        "playerControlled": {
+          "type": "boolean",
+          "description": "true on the aircraft the player starts in."
+        },
+        "playerControlledPriority": {
+          "type": "integer"
+        },
+        "savedLoadout": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "Selected"
+          ],
+          "description": "One entry per hardpoint set of the aircraft type, in the order of registries/aircraft-hardpoints.json.",
+          "properties": {
+            "Selected": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "Key"
+                ],
+                "properties": {
+                  "Key": {
+                    "type": "string",
+                    "description": "A mount key from that station's option list; \"\" is an empty station."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "livery": {
+          "type": "integer"
+        },
+        "liveryType": {
+          "enum": [
+            "Builtin",
+            "AppData",
+            "Workshop"
+          ],
+          "description": "Builtin for the aircraft's own liveries."
+        },
+        "liveryName": {
+          "type": "string"
+        },
+        "fuel": {
+          "type": "number",
+          "description": "Fraction of a full tank, 0 to 1."
+        },
+        "skill": {
+          "type": "number",
+          "description": "Editor default 1.0 for aircraft."
+        },
+        "bravery": {
+          "type": "number",
+          "description": "Editor default 0.5."
+        },
+        "startingSpeed": {
+          "type": "number",
+          "description": "Meters per second at spawn."
+        },
+        "faction": {
+          "$ref": "#/$defs/factionName"
+        }
+      }
+    },
+    "airbase": {
+      "description": "A native airbase of the map whose settings the mission overrides. UniqueName is the map's name for it (registries/airbases.json); airbases that are not listed keep the map's settings and have no faction. Fields as the Mission Editor writes them.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "UniqueName",
+        "faction",
+        "IsOverride"
+      ],
+      "properties": {
+        "IsOverride": {
+          "type": "boolean",
+          "description": "true for a native airbase of the map, as the editor writes it."
+        },
+        "faction": {
+          "$ref": "#/$defs/factionAny"
+        },
+        "UniqueName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "DisplayName": {
+          "type": "string"
+        },
+        "Disabled": {
+          "type": "boolean"
+        },
+        "Capturable": {
+          "type": "boolean"
+        },
+        "CaptureDefense": {
+          "type": "number"
+        },
+        "CaptureRange": {
+          "type": "number"
+        },
+        "Center": {
+          "$ref": "#/$defs/vector3"
+        },
+        "SelectionPosition": {
+          "$ref": "#/$defs/vector3"
+        },
+        "Tower": {
+          "type": "string"
+        },
+        "VerticalLandingPoints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/vector3"
+          }
+        },
+        "ServicePoints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/vector3"
+          }
+        },
+        "roads": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "roads"
+          ],
+          "properties": {
+            "roads": {
+              "type": "array"
+            }
+          }
+        },
+        "runways": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "Name": {
+                "type": "string"
+              },
+              "Start": {
+                "$ref": "#/$defs/vector3"
+              },
+              "End": {
+                "$ref": "#/$defs/vector3"
+              },
+              "Width": {
+                "type": "number"
+              },
+              "Landing": {
+                "type": "boolean"
+              },
+              "Takeoff": {
+                "type": "boolean"
+              },
+              "Arrestor": {
+                "type": "boolean"
+              },
+              "Reversable": {
+                "type": "boolean"
+              },
+              "SkiJump": {
+                "type": "boolean"
+              },
+              "exitPoints": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/vector3"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "objective": {
+      "type": "object",
+      "required": [
+        "Type",
+        "UniqueName",
+        "Faction",
+        "DisplayName",
+        "Hidden",
+        "Outcomes"
+      ],
+      "properties": {
+        "Type": {
+          "enum": [
+            "DestroyUnits",
+            "SpotUnit",
+            "CaptureAirbase",
+            "CompleteOtherObjective",
+            "ReachWaypoints",
+            "WaitSeconds",
+            "DialogueBox",
+            "ReachUnits",
+            "CrashAircraft",
+            "SuccessfulSortie",
+            "None"
+          ],
+          "description": "None is the Type of the Mission Start objective the editor writes."
+        },
+        "UniqueName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "Faction": {
+          "$ref": "#/$defs/factionAny"
+        },
+        "DisplayName": {
+          "type": "string"
+        },
+        "Hidden": {
+          "type": "boolean"
+        },
+        "Outcomes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "An objective. Type decides the other fields, which are the ones the Mission Editor writes (fields of the types the editor files did not contain are optional). Every name in Outcomes is the UniqueName of an entry in the top-level outcomes array.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "Type": {
+                "const": "DestroyUnits"
+              }
+            },
+            "required": [
+              "Type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "completeOrder": {
+                "enum": [
+                  "CompleteAny",
+                  "CompleteAll",
+                  "InOrder",
+                  "CompleteSome"
+                ]
+              },
+              "completeSomePercent": {
+                "type": "number"
+              },
+              "targetUnits": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "completeOrder",
+              "completeSomePercent",
+              "targetUnits"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Type": {
+                "const": "SpotUnit"
+              }
+            },
+            "required": [
+              "Type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "completeOrder": {
+                "enum": [
+                  "CompleteAny",
+                  "CompleteAll",
+                  "InOrder",
+                  "CompleteSome"
+                ]
+              },
+              "completeSomePercent": {
+                "type": "number"
+              },
+              "targetUnits": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "completeOrder",
+              "completeSomePercent",
+              "targetUnits"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Type": {
+                "const": "CaptureAirbase"
+              }
+            },
+            "required": [
+              "Type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "completeOrder": {
+                "enum": [
+                  "CompleteAny",
+                  "CompleteAll",
+                  "InOrder",
+                  "CompleteSome"
+                ]
+              },
+              "completeSomePercent": {
+                "type": "number"
+              },
+              "targetAirbases": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "completeOrder",
+              "completeSomePercent",
+              "targetAirbases"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Type": {
+                "const": "CompleteOtherObjective"
+              }
+            },
+            "required": [
+              "Type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "completeOrder": {
+                "enum": [
+                  "CompleteAny",
+                  "CompleteAll",
+                  "InOrder",
+                  "CompleteSome"
+                ]
+              },
+              "completeSomePercent": {
+                "type": "number"
+              },
+              "targetObjectives": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "completeOrder",
+              "completeSomePercent",
+              "targetObjectives"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Type": {
+                "const": "ReachWaypoints"
+              }
+            },
+            "required": [
+              "Type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "completeOrder": {
+                "enum": [
+                  "CompleteAny",
+                  "CompleteAll",
+                  "InOrder",
+                  "CompleteSome"
+                ]
+              },
+              "completeSomePercent": {
+                "type": "number"
+              },
+              "completeOnEnterRange": {
+                "type": "boolean"
+              },
+              "waypoints": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "Position",
+                    "Range"
+                  ],
+                  "properties": {
+                    "Position": {
+                      "$ref": "#/$defs/vector3"
+                    },
+                    "Range": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "completeOnEnterRange",
+              "completeOrder",
+              "completeSomePercent",
+              "waypoints"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Type": {
+                "const": "WaitSeconds"
+              }
+            },
+            "required": [
+              "Type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "seconds": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "seconds"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Type": {
+                "const": "DialogueBox"
+              }
+            },
+            "required": [
+              "Type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              },
+              "button": {
+                "type": "string"
+              },
+              "factionOnly": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "body",
+              "button",
+              "factionOnly",
+              "title"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Type": {
+                "const": "ReachUnits"
+              }
+            },
+            "required": [
+              "Type"
+            ]
+          },
+          "then": {
+            "properties": {}
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Type": {
+                "const": "CrashAircraft"
+              }
+            },
+            "required": [
+              "Type"
+            ]
+          },
+          "then": {
+            "properties": {}
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Type": {
+                "const": "SuccessfulSortie"
+              }
+            },
+            "required": [
+              "Type"
+            ]
+          },
+          "then": {
+            "properties": {}
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Type": {
+                "const": "None"
+              }
+            },
+            "required": [
+              "Type"
+            ]
+          },
+          "then": {
+            "properties": {}
+          }
+        }
+      ]
+    },
+    "outcome": {
+      "description": "An outcome fired by an objective. Type decides the other fields, which are the ones the Mission Editor writes (fields of the types the editor files did not contain are optional).",
+      "type": "object",
+      "required": [
+        "Type",
+        "UniqueName"
+      ],
+      "properties": {
+        "Type": {
+          "enum": [
+            "StartObjective",
+            "StopOrCompleteObjective",
+            "ShowMessage",
+            "SpawnUnit",
+            "RemoveUnit",
+            "RevealUnit",
+            "EndGame",
+            "GiveScore",
+            "ModifyAirbase",
+            "ModifyEnvironment",
+            "ModifyFaction"
+          ]
+        },
+        "UniqueName": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "Type": {
+                "const": "StartObjective"
+              }
+            },
+            "required": [
+              "Type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "objectivesToStart": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "objectivesToStart"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Type": {
+                "const": "StopOrCompleteObjective"
+              }
+            },
+            "required": [
+              "Type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "objectivesToStart": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "options": {
+                "enum": [
+                  "Stop",
+                  "Complete"
+                ]
+              }
+            },
+            "required": [
+              "objectivesToStart",
+              "options"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Type": {
+                "const": "ShowMessage"
+              }
+            },
+            "required": [
+              "Type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "Message": {
+                "type": "string"
+              },
+              "PlaySound": {
+                "type": "boolean"
+              },
+              "ObjectiveFactionOnly": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "Message",
+              "ObjectiveFactionOnly",
+              "PlaySound"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Type": {
+                "const": "SpawnUnit"
+              }
+            },
+            "required": [
+              "Type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "UnitsToSpawn": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "UnitsToSpawn"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Type": {
+                "const": "RemoveUnit"
+              }
+            },
+            "required": [
+              "Type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "UnitsToRemove": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "UnitsToRemove"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Type": {
+                "const": "RevealUnit"
+              }
+            },
+            "required": [
+              "Type"
+            ]
+          },
+          "then": {
+            "properties": {}
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Type": {
+                "const": "EndGame"
+              }
+            },
+            "required": [
+              "Type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "endType": {
+                "enum": [
+                  "Victory",
+                  "Defeat"
+                ]
+              },
+              "endDelay": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "endDelay",
+              "endType"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Type": {
+                "const": "GiveScore"
+              }
+            },
+            "required": [
+              "Type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "bothFactions": {
+                "type": "boolean"
+              },
+              "factionFunds": {
+                "type": "number"
+              },
+              "factionFundsType": {
+                "type": "string"
+              },
+              "factionScore": {
+                "type": "number"
+              },
+              "factionScoreType": {
+                "type": "string"
+              },
+              "playerFunds": {
+                "type": "number"
+              },
+              "playerFundsType": {
+                "type": "string"
+              },
+              "playerScore": {
+                "type": "number"
+              },
+              "playerScoreType": {
+                "type": "string"
+              },
+              "rank": {
+                "type": "integer"
+              },
+              "rankType": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "bothFactions",
+              "factionFunds",
+              "factionFundsType",
+              "factionScore",
+              "factionScoreType",
+              "playerFunds",
+              "playerFundsType",
+              "playerScore",
+              "playerScoreType",
+              "rank",
+              "rankType"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Type": {
+                "const": "ModifyAirbase"
+              }
+            },
+            "required": [
+              "Type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "airbase": {
+                "type": "string"
+              },
+              "capturable": {
+                "type": "object",
+                "required": [
+                  "IsOverride"
+                ],
+                "properties": {
+                  "IsOverride": {
+                    "type": "boolean"
+                  },
+                  "Value": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "captureDefense": {
+                "type": "object",
+                "required": [
+                  "IsOverride"
+                ],
+                "properties": {
+                  "IsOverride": {
+                    "type": "boolean"
+                  },
+                  "Value": {
+                    "type": "number"
+                  }
+                }
+              },
+              "disabled": {
+                "type": "object",
+                "required": [
+                  "IsOverride"
+                ],
+                "properties": {
+                  "IsOverride": {
+                    "type": "boolean"
+                  },
+                  "Value": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "faction": {
+                "type": "object",
+                "required": [
+                  "IsOverride"
+                ],
+                "properties": {
+                  "IsOverride": {
+                    "type": "boolean"
+                  },
+                  "Value": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "required": [
+              "airbase",
+              "capturable",
+              "captureDefense",
+              "disabled",
+              "faction"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Type": {
+                "const": "ModifyEnvironment"
+              }
+            },
+            "required": [
+              "Type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "cloudAltitude": {
+                "type": "object",
+                "required": [
+                  "IsOverride"
+                ],
+                "properties": {
+                  "IsOverride": {
+                    "type": "boolean"
+                  },
+                  "Value": {
+                    "type": "number"
+                  }
+                }
+              },
+              "timeOfDay": {
+                "type": "object",
+                "required": [
+                  "IsOverride"
+                ],
+                "properties": {
+                  "IsOverride": {
+                    "type": "boolean"
+                  },
+                  "Value": {
+                    "type": "number"
+                  }
+                }
+              },
+              "weather": {
+                "type": "object",
+                "required": [
+                  "IsOverride"
+                ],
+                "properties": {
+                  "IsOverride": {
+                    "type": "boolean"
+                  },
+                  "Value": {
+                    "type": "number"
+                  }
+                }
+              },
+              "windHeading": {
+                "type": "object",
+                "required": [
+                  "IsOverride"
+                ],
+                "properties": {
+                  "IsOverride": {
+                    "type": "boolean"
+                  },
+                  "Value": {
+                    "type": "number"
+                  }
+                }
+              },
+              "windSpeed": {
+                "type": "object",
+                "required": [
+                  "IsOverride"
+                ],
+                "properties": {
+                  "IsOverride": {
+                    "type": "boolean"
+                  },
+                  "Value": {
+                    "type": "number"
+                  }
+                }
+              },
+              "windTurbulence": {
+                "type": "object",
+                "required": [
+                  "IsOverride"
+                ],
+                "properties": {
+                  "IsOverride": {
+                    "type": "boolean"
+                  },
+                  "Value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            "required": [
+              "cloudAltitude",
+              "timeOfDay",
+              "weather",
+              "windHeading",
+              "windSpeed",
+              "windTurbulence"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Type": {
+                "const": "ModifyFaction"
+              }
+            },
+            "required": [
+              "Type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "bothFactions": {
+                "type": "boolean"
+              },
+              "addAIPerEnemyPlayer": {
+                "type": "object",
+                "required": [
+                  "IsOverride"
+                ],
+                "properties": {
+                  "IsOverride": {
+                    "type": "boolean"
+                  },
+                  "Value": {
+                    "type": "number"
+                  }
+                }
+              },
+              "aiAircraftLimit": {
+                "type": "object",
+                "required": [
+                  "IsOverride"
+                ],
+                "properties": {
+                  "IsOverride": {
+                    "type": "boolean"
+                  },
+                  "Value": {
+                    "type": "number"
+                  }
+                }
+              },
+              "excessFundsDistributePercent": {
+                "type": "object",
+                "required": [
+                  "IsOverride"
+                ],
+                "properties": {
+                  "IsOverride": {
+                    "type": "boolean"
+                  },
+                  "Value": {
+                    "type": "number"
+                  }
+                }
+              },
+              "excessFundsThreshold": {
+                "type": "object",
+                "required": [
+                  "IsOverride"
+                ],
+                "properties": {
+                  "IsOverride": {
+                    "type": "boolean"
+                  },
+                  "Value": {
+                    "type": "number"
+                  }
+                }
+              },
+              "extraReservesPerPlayer": {
+                "type": "object",
+                "required": [
+                  "IsOverride"
+                ],
+                "properties": {
+                  "IsOverride": {
+                    "type": "boolean"
+                  },
+                  "Value": {
+                    "type": "number"
+                  }
+                }
+              },
+              "killReward": {
+                "type": "object",
+                "required": [
+                  "IsOverride"
+                ],
+                "properties": {
+                  "IsOverride": {
+                    "type": "boolean"
+                  },
+                  "Value": {
+                    "type": "number"
+                  }
+                }
+              },
+              "playerJoinAllowance": {
+                "type": "object",
+                "required": [
+                  "IsOverride"
+                ],
+                "properties": {
+                  "IsOverride": {
+                    "type": "boolean"
+                  },
+                  "Value": {
+                    "type": "number"
+                  }
+                }
+              },
+              "playerTaxRate": {
+                "type": "object",
+                "required": [
+                  "IsOverride"
+                ],
+                "properties": {
+                  "IsOverride": {
+                    "type": "boolean"
+                  },
+                  "Value": {
+                    "type": "number"
+                  }
+                }
+              },
+              "reduceAIPerFriendlyPlayer": {
+                "type": "object",
+                "required": [
+                  "IsOverride"
+                ],
+                "properties": {
+                  "IsOverride": {
+                    "type": "boolean"
+                  },
+                  "Value": {
+                    "type": "number"
+                  }
+                }
+              },
+              "regularIncome": {
+                "type": "object",
+                "required": [
+                  "IsOverride"
+                ],
+                "properties": {
+                  "IsOverride": {
+                    "type": "boolean"
+                  },
+                  "Value": {
+                    "type": "number"
+                  }
+                }
+              },
+              "reserveAirframes": {
+                "type": "object",
+                "required": [
+                  "IsOverride"
+                ],
+                "properties": {
+                  "IsOverride": {
+                    "type": "boolean"
+                  },
+                  "Value": {
+                    "type": "number"
+                  }
+                }
+              },
+              "warheadsReserve": {
+                "type": "object",
+                "required": [
+                  "IsOverride"
+                ],
+                "properties": {
+                  "IsOverride": {
+                    "type": "boolean"
+                  },
+                  "Value": {
+                    "type": "number"
+                  }
+                }
+              },
+              "preventDonation": {
+                "type": "object",
+                "required": [
+                  "IsOverride"
+                ],
+                "properties": {
+                  "IsOverride": {
+                    "type": "boolean"
+                  },
+                  "Value": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "preventJoin": {
+                "type": "object",
+                "required": [
+                  "IsOverride"
+                ],
+                "properties": {
+                  "IsOverride": {
+                    "type": "boolean"
+                  },
+                  "Value": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            },
+            "required": [
+              "addAIPerEnemyPlayer",
+              "aiAircraftLimit",
+              "bothFactions",
+              "excessFundsDistributePercent",
+              "excessFundsThreshold",
+              "extraReservesPerPlayer",
+              "killReward",
+              "playerJoinAllowance",
+              "playerTaxRate",
+              "preventDonation",
+              "preventJoin",
+              "reduceAIPerFriendlyPlayer",
+              "regularIncome",
+              "reserveAirframes",
+              "warheadsReserve"
+            ]
+          }
+        }
+      ]
+    },
+    "factionAny": {
+      "enum": [
+        "Boscali",
+        "Primeva",
+        "Neutral",
+        "None",
+        ""
+      ],
+      "description": "Boscali or Primeva, or a neutral unit: the Mission Editor writes Neutral, None or an empty string for neutral."
+    }
+  }
+}

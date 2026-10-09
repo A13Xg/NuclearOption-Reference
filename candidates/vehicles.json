@@ -1,0 +1,832 @@
+{
+ "VehicleDefinition": [
+  {
+   "key": "6x6_1_AA",
+   "display_name": "AFV6 AA",
+   "internal_name": "6x6_1_AA",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 7.199999809265137,
+   "width": 3.0999999046325684,
+   "height": 2.5,
+   "cost": 1.7999999523162842,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.440000057220459,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "6x6_1_APC",
+   "display_name": "AFV6 APC",
+   "internal_name": "6x6_1_APC",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 7.199999809265137,
+   "width": 3.0999999046325684,
+   "height": 2.5,
+   "cost": 1.2999999523162842,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.440000057220459,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "6x6_1_AT",
+   "display_name": "AFV6 AT",
+   "internal_name": "6x6_1_AT",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 7.199999809265137,
+   "width": 3.0999999046325684,
+   "height": 2.5,
+   "cost": 2.0999999046325684,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.440000057220459,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "6x6_1_IFV",
+   "display_name": "AFV6 IFV",
+   "internal_name": "6x6_1_IFV",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 7.199999809265137,
+   "width": 3.0999999046325684,
+   "height": 2.5,
+   "cost": 1.5,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.440000057220459,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "AFV8_APC",
+   "display_name": "AFV8 APC",
+   "internal_name": "AFV8_APC",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 8.199999809265137,
+   "width": 3.0999999046325684,
+   "height": 2.799999952316284,
+   "cost": 5.199999809265137,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.600000023841858,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "AFV8_IFV",
+   "display_name": "AFV8 IFV",
+   "internal_name": "AFV8_IFV",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 8.199999809265137,
+   "width": 3.0999999046325684,
+   "height": 3.4000000953674316,
+   "cost": 6.099999904632568,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.600000023841858,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "AFV8_SAM",
+   "display_name": "AFV8 Mobile Air Defense",
+   "internal_name": "AFV8_SAM",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 8.199999809265137,
+   "width": 3.0999999046325684,
+   "height": 4.0,
+   "cost": 7.5,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.600000023841858,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "CRAMTrailer1",
+   "display_name": "HLT-CRAM",
+   "internal_name": "CRAMTrailer1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 10.5,
+   "width": 2.799999952316284,
+   "height": 4.5,
+   "cost": 10.5,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 2.0299999713897705,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "HLT-FC",
+   "display_name": "HLT Fire Control",
+   "internal_name": "HLT-FC",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 10.100000381469727,
+   "width": 2.700000047683716,
+   "height": 3.4000000953674316,
+   "cost": 2.299999952316284,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.8999999761581421,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "HLT-FT",
+   "display_name": "HLT Fuel Tanker",
+   "internal_name": "HLT-FT",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 10.100000381469727,
+   "width": 2.700000047683716,
+   "height": 3.0,
+   "cost": 0.5099999904632568,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.8999999761581421,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "HLT-L",
+   "display_name": "HLT Flatbed",
+   "internal_name": "HLT-L",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 10.100000381469727,
+   "width": 2.700000047683716,
+   "height": 3.0,
+   "cost": 0.46000000834465027,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.8999999761581421,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "HLT-M",
+   "display_name": "HLT Munitions Truck",
+   "internal_name": "HLT-M",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 10.100000381469727,
+   "width": 2.700000047683716,
+   "height": 3.4000000953674316,
+   "cost": 2.490000009536743,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.8999999761581421,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "HLT-MART",
+   "display_name": "HLT Mobile Artillery",
+   "internal_name": "HLT-MArt",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 10.100000381469727,
+   "width": 2.700000047683716,
+   "height": 3.0,
+   "cost": 14.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.8999999761581421,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "HLT-R",
+   "display_name": "HLT Radar Truck",
+   "internal_name": "HLT-R",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 10.100000381469727,
+   "width": 2.700000047683716,
+   "height": 4.099999904632568,
+   "cost": 20.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.8999999761581421,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "HLT-T",
+   "display_name": "HLT Tractor",
+   "internal_name": "HLT-T",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 10.100000381469727,
+   "width": 2.700000047683716,
+   "height": 3.0,
+   "cost": 0.44999998807907104,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.8999999761581421,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "LCV45",
+   "display_name": "LCV45 Recon Truck",
+   "internal_name": "LCV45",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 6.599999904632568,
+   "width": 2.5,
+   "height": 3.5999999046325684,
+   "cost": 0.6499999761581421,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.5,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "LaserTrailer1",
+   "display_name": "HLT-HEL",
+   "internal_name": "LaserTrailer1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 10.5,
+   "width": 2.799999952316284,
+   "height": 7.900000095367432,
+   "cost": 18.5,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 2.0299999713897705,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "LightTruck1_AA",
+   "display_name": "LCV25 AA",
+   "internal_name": "LightTruck1_AA",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 5.5,
+   "width": 2.4000000953674316,
+   "height": 2.5999999046325684,
+   "cost": 0.4399999976158142,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.2000000476837158,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "LightTruck1_AT",
+   "display_name": "LCV25 AT",
+   "internal_name": "LightTruck1_AT",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 5.5,
+   "width": 2.4000000953674316,
+   "height": 2.5999999046325684,
+   "cost": 0.550000011920929,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.2000000476837158,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Linebreaker_APC",
+   "display_name": "Linebreaker APC",
+   "internal_name": "Linebreaker_APC",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 7.900000095367432,
+   "width": 3.9000000953674316,
+   "height": 2.700000047683716,
+   "cost": 7.199999809265137,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.350000023841858,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Linebreaker_IFV",
+   "display_name": "Linebreaker IFV",
+   "internal_name": "Linebreaker_IFV",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 7.900000095367432,
+   "width": 3.9000000953674316,
+   "height": 3.299999952316284,
+   "cost": 8.100000381469727,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.350000023841858,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Linebreaker_SAM",
+   "display_name": "Linebreaker SAM",
+   "internal_name": "Linebreaker_SAM",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 7.900000095367432,
+   "width": 3.9000000953674316,
+   "height": 4.099999904632568,
+   "cost": 9.5,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.350000023841858,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "MBT",
+   "display_name": "Type-12 MBT",
+   "internal_name": "MBT",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 8.199999809265137,
+   "width": 4.199999809265137,
+   "height": 2.799999952316284,
+   "cost": 11.199999809265137,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.5499999523162842,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "MBT1",
+   "display_name": "Spearhead MBT",
+   "internal_name": "MBT1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 8.5,
+   "width": 4.199999809265137,
+   "height": 3.200000047683716,
+   "cost": 15.300000190734863,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.399999976158142,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "RadarContainer1",
+   "display_name": "Radar Container",
+   "internal_name": "RadarContainer1",
+   "disabled": true,
+   "is_event_content": false,
+   "length": 4.800000190734863,
+   "width": 1.600000023841858,
+   "height": 1.600000023841858,
+   "cost": 12.5,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.7400000095367432,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "RadarSAM1",
+   "display_name": "T9K41 Boltstrike",
+   "internal_name": "RadarSam1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 8.600000381469727,
+   "width": 3.799999952316284,
+   "height": 5.199999809265137,
+   "cost": 12.5,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.5293300151824951,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "SAMTrailer1",
+   "display_name": "StratoLance R9 Launcher",
+   "internal_name": "SAMTrailer1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 10.5,
+   "width": 2.799999952316284,
+   "height": 7.900000095367432,
+   "cost": 12.5,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 2.0299999713897705,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "SAMTurret1",
+   "display_name": "Boltstrike RAM45 Launcher",
+   "internal_name": "SAMTurret1",
+   "disabled": true,
+   "is_event_content": false,
+   "length": 4.800000190734863,
+   "width": 1.600000023841858,
+   "height": 1.600000023841858,
+   "cost": 7.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.3799999952316284,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "SPAAG1",
+   "display_name": "AeroSentry SPAAG",
+   "internal_name": "SPAAG1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 8.399999618530273,
+   "width": 3.5999999046325684,
+   "height": 3.4000000953674316,
+   "cost": 8.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.350000023841858,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "SPAAG2",
+   "display_name": "FGA-57 Anvil",
+   "internal_name": "SPAAG2",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 7.900000095367432,
+   "width": 3.9000000953674316,
+   "height": 3.4000000953674316,
+   "cost": 9.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.350000023841858,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Truck2-CRAM",
+   "display_name": "MSV CRAM",
+   "internal_name": "Truck2-CRAM",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 10.100000381469727,
+   "width": 2.700000047683716,
+   "height": 4.099999904632568,
+   "cost": 20.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.2599999904632568,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Truck2-FC",
+   "display_name": "MSV Fire Control",
+   "internal_name": "Truck2-FC",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 10.100000381469727,
+   "width": 2.700000047683716,
+   "height": 3.4000000953674316,
+   "cost": 2.299999952316284,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.2599999904632568,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Truck2-FT",
+   "display_name": "MSV Fuel Tanker",
+   "internal_name": "Truck2-FT",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 10.100000381469727,
+   "width": 2.700000047683716,
+   "height": 3.4000000953674316,
+   "cost": 0.5099999904632568,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.2599999904632568,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Truck2-L",
+   "display_name": "MSV Flatbed",
+   "internal_name": "Truck2-L",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 10.100000381469727,
+   "width": 2.700000047683716,
+   "height": 3.4000000953674316,
+   "cost": 0.46000000834465027,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.2599999904632568,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Truck2-LADS",
+   "display_name": "MSV LADS",
+   "internal_name": "Truck2-LADS",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 10.100000381469727,
+   "width": 2.700000047683716,
+   "height": 4.099999904632568,
+   "cost": 20.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.2599999904632568,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Truck2-M",
+   "display_name": "MSV Munitions",
+   "internal_name": "Truck2-M",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 10.100000381469727,
+   "width": 2.700000047683716,
+   "height": 3.4000000953674316,
+   "cost": 2.490000009536743,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.2599999904632568,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Truck2-MLRS",
+   "display_name": "MSV MLRS",
+   "internal_name": "Truck2-MLRS",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 10.100000381469727,
+   "width": 2.700000047683716,
+   "height": 3.4000000953674316,
+   "cost": 11.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.2599999904632568,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Truck2-MRAP",
+   "display_name": "MSV MRAP",
+   "internal_name": "Truck2-MRAP",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 6.599999904632568,
+   "width": 2.5999999046325684,
+   "height": 3.5999999046325684,
+   "cost": 0.6499999761581421,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.7699999809265137,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Truck2-R",
+   "display_name": "MSV Radar",
+   "internal_name": "Truck2-R",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 10.100000381469727,
+   "width": 2.700000047683716,
+   "height": 4.099999904632568,
+   "cost": 20.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.2599999904632568,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Truck2-RSAM",
+   "display_name": "MSV R9 Stratolance Launcher",
+   "internal_name": "Truck2-RSAM",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 10.100000381469727,
+   "width": 2.700000047683716,
+   "height": 3.4000000953674316,
+   "cost": 13.399999618530273,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.2599999904632568,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Truck2-T",
+   "display_name": "MSV Tractor",
+   "internal_name": "Truck2-T",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 10.100000381469727,
+   "width": 2.700000047683716,
+   "height": 3.4000000953674316,
+   "cost": 0.44999998807907104,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.2599999904632568,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Truck2-TBM",
+   "display_name": "MSV Ballistic Missile Launcher",
+   "internal_name": "Truck2-TBM",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 10.100000381469727,
+   "width": 2.700000047683716,
+   "height": 3.4000000953674316,
+   "cost": 15.699999809265137,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.2599999904632568,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Truck2-TBM-N",
+   "display_name": "MSV Nuclear Ballistic Missile Launcher",
+   "internal_name": "Truck2-TBM-N",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 10.100000381469727,
+   "width": 2.700000047683716,
+   "height": 3.4000000953674316,
+   "cost": 15.699999809265137,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.2599999904632568,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "UGV1_SAM",
+   "display_name": "Hexhound SAM",
+   "internal_name": "UGV1_sam",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 2.700000047683716,
+   "width": 1.600000023841858,
+   "height": 1.2000000476837158,
+   "cost": 1.5,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.75,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "UGV1_grenade",
+   "display_name": "Hexhound GMG",
+   "internal_name": "UGV1_grenade",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 2.700000047683716,
+   "width": 1.600000023841858,
+   "height": 1.2000000476837158,
+   "cost": 0.800000011920929,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.75,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "UGVDozer1",
+   "display_name": "M12 Jackknife",
+   "internal_name": "UGVDozer1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 4.199999809265137,
+   "width": 1.7000000476837158,
+   "height": 1.649999976158142,
+   "cost": 2.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.7250000238418579,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  }
+ ]
+}

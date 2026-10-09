@@ -1,0 +1,400 @@
+{
+ "BuildingDefinition": [
+  {
+   "key": "Emplacement1_23mm",
+   "display_name": "23mm AAA Emplacement",
+   "internal_name": "Emplacement1_23mm",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 5.0,
+   "width": 5.0,
+   "height": 1.7999999523162842,
+   "cost": 0.25,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.15000000596046448,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Emplacement1_ATGM",
+   "display_name": "AT-145 Emplacement",
+   "internal_name": "Emplacement1_ATGM",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 5.0,
+   "width": 5.0,
+   "height": 1.600000023841858,
+   "cost": 0.25,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.15000000596046448,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Emplacement1_MANPADS",
+   "display_name": "IRM-S1 Emplacement",
+   "internal_name": "Emplacement1_MANPADS",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 5.0,
+   "width": 5.0,
+   "height": 1.7999999523162842,
+   "cost": 0.25,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.15000000596046448,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Emplacement1_MG",
+   "display_name": "12.7mm MG Emplacement",
+   "internal_name": "Emplacement1_MG",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 5.0,
+   "width": 5.0,
+   "height": 1.600000023841858,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.15000000596046448,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "Helipad",
+   "display_name": "Helipad",
+   "internal_name": "helipad1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 40.0,
+   "width": 40.0,
+   "height": 3.0,
+   "cost": 1.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.5,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "VehicleDepot1",
+   "display_name": "Vehicle Depot",
+   "internal_name": "VehicleDepot1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 67.0,
+   "width": 67.0,
+   "height": 12.5,
+   "cost": 12.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "ammoDump",
+   "display_name": "Ammo Dump",
+   "internal_name": "ammoDump",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 11.300000190734863,
+   "width": 12.699999809265137,
+   "height": 2.700000047683716,
+   "cost": 5.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": -0.15000000596046448,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "ammunitionBunker",
+   "display_name": "Munitions Bunker",
+   "internal_name": "ammunitionBunker",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 27.0,
+   "width": 20.0,
+   "height": 4.5,
+   "cost": 12.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 2.049999952316284,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "controlTower1",
+   "display_name": "Control Tower",
+   "internal_name": "ControlTower1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 20.899999618530273,
+   "width": 39.70000076293945,
+   "height": 46.20000076293945,
+   "cost": 60.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 20.5,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "enrichmentPlant1",
+   "display_name": "Enrichment Plant",
+   "internal_name": "EnrichmentPlant1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 197.0,
+   "width": 240.0,
+   "height": 55.0,
+   "cost": 4000.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 10.0,
+    "z": 0.0
+   },
+   "min_editor_height": 0.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "factory_large",
+   "display_name": "Large Factory",
+   "internal_name": "FactoryLarge",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 137.0,
+   "width": 257.0,
+   "height": 60.900001525878906,
+   "cost": 60.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 10.5,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "factory_tall",
+   "display_name": "Vertical Factory",
+   "internal_name": "FactoryTall",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 55.29999923706055,
+   "width": 111.0,
+   "height": 74.5999984741211,
+   "cost": 60.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 24.75,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "fuelTank1",
+   "display_name": "Fuel Depot",
+   "internal_name": "fuelTank1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 30.0,
+   "width": 30.0,
+   "height": 22.5,
+   "cost": 1.5,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 2.9000000953674316,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "gabionBunker1",
+   "display_name": "Infantry Bunker",
+   "internal_name": "GabionBunker1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 10.0,
+   "width": 10.0,
+   "height": 4.5,
+   "cost": 0.10000000149011612,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.399999976158142,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "guardTower1",
+   "display_name": "Guard Tower",
+   "internal_name": "guardTower1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 10.0,
+   "width": 10.0,
+   "height": 25.0,
+   "cost": 0.25,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 10.0,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "hangar_med",
+   "display_name": "Medium Aircraft Hangar",
+   "internal_name": "hangar_med",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 45.099998474121094,
+   "width": 79.9000015258789,
+   "height": 14.0,
+   "cost": 5.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "pillbox",
+   "display_name": "Pillbox",
+   "internal_name": "Pillbox",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 10.0,
+   "width": 10.0,
+   "height": 4.0,
+   "cost": 0.25,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 2.0,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "radarStation1",
+   "display_name": "Radar Station",
+   "internal_name": "RadarStation1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 20.0,
+   "width": 25.799999237060547,
+   "height": 36.599998474121094,
+   "cost": 25.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 10.0,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "refinery_main",
+   "display_name": "Refinery Structure",
+   "internal_name": "Refinery",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 150.0,
+   "width": 354.0,
+   "height": 120.0,
+   "cost": 2500.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 33.0,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "revetment1",
+   "display_name": "Aircraft Revetment",
+   "internal_name": "revetment1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 34.20000076293945,
+   "width": 33.20000076293945,
+   "height": 7.900000095367432,
+   "cost": 1.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 1.5399999618530273,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "shelter1",
+   "display_name": "Hardened Aircraft Shelter",
+   "internal_name": "shelter1",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 34.20000076293945,
+   "width": 33.20000076293945,
+   "height": 7.900000095367432,
+   "cost": 6.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 0.05000000074505806,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  },
+  {
+   "key": "storageTank",
+   "display_name": "Storage Tank",
+   "internal_name": "StorageTank",
+   "disabled": false,
+   "is_event_content": false,
+   "length": 141.0,
+   "width": 141.0,
+   "height": 37.5,
+   "cost": 30.0,
+   "spawn_offset": {
+    "x": 0.0,
+    "y": 2.0,
+    "z": 0.0
+   },
+   "min_editor_height": -10.0,
+   "max_editor_height": 10000.0
+  }
+ ]
+}

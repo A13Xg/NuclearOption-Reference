@@ -1,0 +1,70 @@
+{
+  "axes": {
+    "x": "east (+) / west (-), meters",
+    "z": "north (+) / south (-), meters",
+    "y": "vertical, meters"
+  },
+  "replay_acmi": {
+    "U": "equals mission x",
+    "V": "equals mission z",
+    "lon_lat_degrees_to_meters": 111319.49
+  },
+  "map_key_aliases": {
+    "{\"Type\": \"None\", \"Path\": \"\"}": "Terrain1"
+  },
+  "maps": {
+    "Terrain1": {
+      "grid": {
+        "cell_size_m": 1000,
+        "columns": 160,
+        "rows": 160,
+        "x_min": -80000,
+        "z_max": 80000,
+        "origin_cell": "Aa00 (northwest)",
+        "opposite_cell": "Pj159 (southeast)",
+        "column": "floor((x - x_min) / cell_size_m), written with at least 2 digits (00-159)",
+        "row": "floor((z_max - z) / cell_size_m); row = 10 * first_letter + second_letter",
+        "first_letter": "A-P (row // 10)",
+        "second_letter": "a-j (row % 10)",
+        "format": "<first_letter><second_letter><column>"
+      },
+      "examples": [
+        { "x": -79500, "z": 79500, "grid": "Aa00" },
+        { "x": 500, "z": 79500, "grid": "Aa80" },
+        { "x": 79500, "z": 79500, "grid": "Aa159" },
+        { "x": -79500, "z": 500, "grid": "Hj00" },
+        { "x": 500, "z": 500, "grid": "Hj80" },
+        { "x": 79500, "z": 500, "grid": "Hj159" },
+        { "x": -79500, "z": -79500, "grid": "Pj00" },
+        { "x": 500, "z": -79500, "grid": "Pj80" },
+        { "x": 79500, "z": -79500, "grid": "Pj159" }
+      ]
+    },
+    "Terrain_naval": {
+      "grid": {
+        "cell_size_m": 1000,
+        "columns": 240,
+        "rows": 160,
+        "x_min": -120000,
+        "z_max": 80000,
+        "origin_cell": "Aa00 (northwest)",
+        "opposite_cell": "Pj239 (southeast)",
+        "column": "floor((x - x_min) / cell_size_m), written with at least 2 digits (00-239)",
+        "row": "floor((z_max - z) / cell_size_m); row = 10 * first_letter + second_letter",
+        "first_letter": "A-P (row // 10)",
+        "second_letter": "a-j (row % 10)",
+        "format": "<first_letter><second_letter><column>"
+      },
+      "examples": [
+        { "x": 500, "z": 500, "grid": "Hj120" },
+        { "x": -74500, "z": 34500, "grid": "Ef45" },
+        { "x": -89500, "z": 500, "grid": "Hj30" },
+        { "x": 89500, "z": 500, "grid": "Hj209" },
+        { "x": 500, "z": -59500, "grid": "Nj120" },
+        { "x": 500, "z": 59500, "grid": "Ca120" },
+        { "x": 119500, "z": 79500, "grid": "Aa239" },
+        { "x": -119500, "z": -79500, "grid": "Pj00" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,1349 @@
+[
+ {
+  "name": "Multirole1_00",
+  "aircraft": "Multirole1",
+  "loadout": [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  "note": "option 0 of each station"
+ },
+ {
+  "name": "Multirole1_01",
+  "aircraft": "Multirole1",
+  "loadout": [
+   "autocannon_27mm_internal",
+   "AAM2_triple_internal",
+   "AAM2_triple_internal",
+   "AAM3_single_internal",
+   "AAM1_double",
+   "AAM1_double",
+   "TailHook_Multirole1"
+  ],
+  "note": "option 1 of each station"
+ },
+ {
+  "name": "Multirole1_02",
+  "aircraft": "Multirole1",
+  "loadout": [
+   "",
+   "AAM1_internalx3",
+   "AAM1_internalx3",
+   "",
+   "AAM1_single",
+   "AAM1_single",
+   ""
+  ],
+  "note": "option 2 of each station"
+ },
+ {
+  "name": "Multirole1_03",
+  "aircraft": "Multirole1",
+  "loadout": [
+   "autocannon_27mm_internal",
+   "bomb_250_internalx3",
+   "bomb_250_internalx3",
+   "AAM3_single_internal",
+   "AAM2_single",
+   "AAM2_single",
+   "TailHook_Multirole1"
+  ],
+  "note": "option 3 of each station"
+ },
+ {
+  "name": "Multirole1_04",
+  "aircraft": "Multirole1",
+  "loadout": [
+   "",
+   "bomb_500_internalx2",
+   "bomb_500_internalx2",
+   "",
+   "AAM2_double",
+   "AAM2_double",
+   ""
+  ],
+  "note": "option 4 of each station"
+ },
+ {
+  "name": "Multirole1_05",
+  "aircraft": "Multirole1",
+  "loadout": [
+   "autocannon_27mm_internal",
+   "nuclearBomb1_internal",
+   "nuclearBomb1_internal",
+   "AAM3_single_internal",
+   "bomb_glide1_triple",
+   "bomb_glide1_triple",
+   "TailHook_Multirole1"
+  ],
+  "note": "option 5 of each station"
+ },
+ {
+  "name": "Multirole1_06",
+  "aircraft": "Multirole1",
+  "loadout": [
+   "",
+   "nuclearBomb1_internalx2",
+   "nuclearBomb1_internalx2",
+   "",
+   "bomb_250_triple",
+   "bomb_250_triple",
+   ""
+  ],
+  "note": "option 6 of each station"
+ },
+ {
+  "name": "Multirole1_07",
+  "aircraft": "Multirole1",
+  "loadout": [
+   "autocannon_27mm_internal",
+   "nuclearBomb1_strategic_internal",
+   "nuclearBomb1_strategic_internal",
+   "AAM3_single_internal",
+   "bomb_500_single",
+   "bomb_500_single",
+   "TailHook_Multirole1"
+  ],
+  "note": "option 7 of each station"
+ },
+ {
+  "name": "Multirole1_08",
+  "aircraft": "Multirole1",
+  "loadout": [
+   "",
+   "nuclearBomb1_strategic_internalx2",
+   "nuclearBomb1_strategic_internalx2",
+   "",
+   "bomb_500_double",
+   "bomb_500_double",
+   ""
+  ],
+  "note": "option 8 of each station"
+ },
+ {
+  "name": "Multirole1_09",
+  "aircraft": "Multirole1",
+  "loadout": [
+   "autocannon_27mm_internal",
+   "bomb_125_internalx6",
+   "bomb_125_internalx6",
+   "AAM3_single_internal",
+   "bomb_penetrator1_mount",
+   "AGM_heavyx2",
+   "TailHook_Multirole1"
+  ],
+  "note": "option 9 of each station"
+ },
+ {
+  "name": "Multirole1_10",
+  "aircraft": "Multirole1",
+  "loadout": [
+   "",
+   "AGM_heavy_internalx2",
+   "AGM_heavy_internalx2",
+   "",
+   "AGM_heavyx2",
+   "AShM1_single",
+   ""
+  ],
+  "note": "option 10 of each station"
+ },
+ {
+  "name": "Multirole1_11",
+  "aircraft": "Multirole1",
+  "loadout": [
+   "autocannon_27mm_internal",
+   "AAM3_quad_internal",
+   "AAM3_quad_internal",
+   "AAM3_single_internal",
+   "ARM1_single",
+   "AAM4_single",
+   "TailHook_Multirole1"
+  ],
+  "note": "option 11 of each station"
+ },
+ {
+  "name": "Multirole1_12",
+  "aircraft": "Multirole1",
+  "loadout": [
+   "",
+   "AAM4_triple_internal",
+   "AAM4_triple_internal",
+   "",
+   "AShM1_single",
+   "AShM3_single",
+   ""
+  ],
+  "note": "option 12 of each station"
+ },
+ {
+  "name": "Multirole1_13",
+  "aircraft": "Multirole1",
+  "loadout": [
+   "autocannon_27mm_internal",
+   "bomb_glide1_six_inernal",
+   "bomb_glide1_six_inernal",
+   "AAM3_single_internal",
+   "AIR-2_Genie_single",
+   "AAM4_double",
+   "TailHook_Multirole1"
+  ],
+  "note": "option 13 of each station"
+ },
+ {
+  "name": "Multirole1_14",
+  "aircraft": "Multirole1",
+  "loadout": [
+   "",
+   "bomb_250_glide_internalx3",
+   "bomb_250_glide_internalx3",
+   "",
+   "AAM4_single",
+   "Rocket2_4Pod",
+   ""
+  ],
+  "note": "option 14 of each station"
+ },
+ {
+  "name": "Multirole1_15",
+  "aircraft": "Multirole1",
+  "loadout": [
+   "autocannon_27mm_internal",
+   "bomb_cluster1_dual_internal",
+   "bomb_cluster1_dual_internal",
+   "AAM3_single_internal",
+   "AShM3_single",
+   "ARM1_single",
+   "TailHook_Multirole1"
+  ],
+  "note": "option 15 of each station"
+ },
+ {
+  "name": "Multirole1_16",
+  "aircraft": "Multirole1",
+  "loadout": [
+   "",
+   "",
+   "",
+   "",
+   "AAM4_double",
+   "bomb_250_glide_double",
+   ""
+  ],
+  "note": "option 16 of each station"
+ },
+ {
+  "name": "Multirole1_17",
+  "aircraft": "Multirole1",
+  "loadout": [
+   "autocannon_27mm_internal",
+   "AAM2_triple_internal",
+   "AAM2_triple_internal",
+   "AAM3_single_internal",
+   "Rocket2_4Pod",
+   "bomb_500_glide_single",
+   "TailHook_Multirole1"
+  ],
+  "note": "option 17 of each station"
+ },
+ {
+  "name": "Multirole1_18",
+  "aircraft": "Multirole1",
+  "loadout": [
+   "",
+   "AAM1_internalx3",
+   "AAM1_internalx3",
+   "",
+   "bomb_250_glide_double",
+   "bomb_cluster1_single",
+   ""
+  ],
+  "note": "option 18 of each station"
+ },
+ {
+  "name": "Multirole1_19",
+  "aircraft": "Multirole1",
+  "loadout": [
+   "autocannon_27mm_internal",
+   "bomb_250_internalx3",
+   "bomb_250_internalx3",
+   "AAM3_single_internal",
+   "bomb_500_glide_single",
+   "",
+   "TailHook_Multirole1"
+  ],
+  "note": "option 19 of each station"
+ },
+ {
+  "name": "Multirole1_20",
+  "aircraft": "Multirole1",
+  "loadout": [
+   "",
+   "bomb_500_internalx2",
+   "bomb_500_internalx2",
+   "",
+   "bomb_cluster1_single",
+   "AAM1_double",
+   ""
+  ],
+  "note": "option 20 of each station"
+ },
+ {
+  "name": "QuadVTOL1_00",
+  "aircraft": "QuadVTOL1",
+  "loadout": [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  "note": "option 0 of each station"
+ },
+ {
+  "name": "QuadVTOL1_01",
+  "aircraft": "QuadVTOL1",
+  "loadout": [
+   "6x6_1_APCx1",
+   "76mmSideMount",
+   "AGM1_floorLauncher_QuadVTOL1",
+   "12.7mmRotaryTurret",
+   "IRMS1_double",
+   "IRMS1_double",
+   "CargoHook"
+  ],
+  "note": "option 1 of each station"
+ },
+ {
+  "name": "QuadVTOL1_02",
+  "aircraft": "QuadVTOL1",
+  "loadout": [
+   "6x6_1_AAx1",
+   "57mmSideMount",
+   "FuelContainer1x4",
+   "",
+   "Gunpod_25mm_flex",
+   "Gunpod_25mm_flex",
+   ""
+  ],
+  "note": "option 2 of each station"
+ },
+ {
+  "name": "QuadVTOL1_03",
+  "aircraft": "QuadVTOL1",
+  "loadout": [
+   "6x6_1_ATx1",
+   "FuelContainer1x4",
+   "FuelContainer3x1",
+   "12.7mmRotaryTurret",
+   "ECMPod1",
+   "ECMPod1",
+   "CargoHook"
+  ],
+  "note": "option 3 of each station"
+ },
+ {
+  "name": "QuadVTOL1_04",
+  "aircraft": "QuadVTOL1",
+  "loadout": [
+   "6x6_1_IFVx1",
+   "FuelContainer3x1",
+   "MunitionsContainerx1",
+   "",
+   "AIR-2_Genie_single",
+   "AIR-2_Genie_single",
+   ""
+  ],
+  "note": "option 4 of each station"
+ },
+ {
+  "name": "QuadVTOL1_05",
+  "aircraft": "QuadVTOL1",
+  "loadout": [
+   "HLT-Rx1",
+   "MunitionsContainerx1",
+   "NavalSupplyContainerx1",
+   "12.7mmRotaryTurret",
+   "AGM_scanner1_double_compact",
+   "AGM_scanner1_double_compact",
+   "CargoHook"
+  ],
+  "note": "option 5 of each station"
+ },
+ {
+  "name": "QuadVTOL1_06",
+  "aircraft": "QuadVTOL1",
+  "loadout": [
+   "bomb_demolition_internalx1",
+   "NavalSupplyContainerx1",
+   "LightTruck1_ATx1",
+   "",
+   "AGM1_double_compact",
+   "AGM1_double_compact",
+   ""
+  ],
+  "note": "option 6 of each station"
+ },
+ {
+  "name": "QuadVTOL1_07",
+  "aircraft": "QuadVTOL1",
+  "loadout": [
+   "bomb_demolition_internalx2",
+   "LightTruck1_ATx1",
+   "LightTruck1_SAMx1",
+   "12.7mmRotaryTurret",
+   "",
+   "",
+   "CargoHook"
+  ],
+  "note": "option 7 of each station"
+ },
+ {
+  "name": "QuadVTOL1_08",
+  "aircraft": "QuadVTOL1",
+  "loadout": [
+   "",
+   "LightTruck1_SAMx1",
+   "RadarContainerx1",
+   "",
+   "IRMS1_double",
+   "IRMS1_double",
+   ""
+  ],
+  "note": "option 8 of each station"
+ },
+ {
+  "name": "QuadVTOL1_09",
+  "aircraft": "QuadVTOL1",
+  "loadout": [
+   "6x6_1_APCx1",
+   "RadarContainerx1",
+   "SAMTurret1x1",
+   "12.7mmRotaryTurret",
+   "Gunpod_25mm_flex",
+   "Gunpod_25mm_flex",
+   "CargoHook"
+  ],
+  "note": "option 9 of each station"
+ },
+ {
+  "name": "QuadVTOL1_10",
+  "aircraft": "QuadVTOL1",
+  "loadout": [
+   "6x6_1_AAx1",
+   "SAMTurret1x1",
+   "UGVDozer1x1",
+   "",
+   "ECMPod1",
+   "ECMPod1",
+   ""
+  ],
+  "note": "option 10 of each station"
+ },
+ {
+  "name": "QuadVTOL1_11",
+  "aircraft": "QuadVTOL1",
+  "loadout": [
+   "6x6_1_ATx1",
+   "UGVDozer1x1",
+   "MunitionsSmallPallet2x4",
+   "12.7mmRotaryTurret",
+   "AIR-2_Genie_single",
+   "AIR-2_Genie_single",
+   "CargoHook"
+  ],
+  "note": "option 11 of each station"
+ },
+ {
+  "name": "QuadVTOL1_12",
+  "aircraft": "QuadVTOL1",
+  "loadout": [
+   "6x6_1_IFVx1",
+   "MunitionsSmallPallet2x4",
+   "",
+   "",
+   "AGM_scanner1_double_compact",
+   "AGM_scanner1_double_compact",
+   ""
+  ],
+  "note": "option 12 of each station"
+ },
+ {
+  "name": "SmallFighter1_00",
+  "aircraft": "SmallFighter1",
+  "loadout": [
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  "note": "option 0 of each station"
+ },
+ {
+  "name": "SmallFighter1_01",
+  "aircraft": "SmallFighter1",
+  "loadout": [
+   "gun_20mm_internal_500",
+   "AAM1_double_internal",
+   "AAM2_single_internal",
+   "AGM_heavyx2",
+   "AAM2_single"
+  ],
+  "note": "option 1 of each station"
+ },
+ {
+  "name": "SmallFighter1_02",
+  "aircraft": "SmallFighter1",
+  "loadout": [
+   "",
+   "AAM2_single_internal",
+   "bomb_125_internalx2_line",
+   "AGM_heavy_single",
+   "AAM1_single"
+  ],
+  "note": "option 2 of each station"
+ },
+ {
+  "name": "SmallFighter1_03",
+  "aircraft": "SmallFighter1",
+  "loadout": [
+   "gun_20mm_internal_500",
+   "AGM_heavy_internal",
+   "AAM3_single_internal",
+   "AAM2_single",
+   "bomb_glide1_single"
+  ],
+  "note": "option 3 of each station"
+ },
+ {
+  "name": "SmallFighter1_04",
+  "aircraft": "SmallFighter1",
+  "loadout": [
+   "",
+   "bomb_500_internal",
+   "AAM1_single_internal",
+   "AAM2_double",
+   "bomb_250_single"
+  ],
+  "note": "option 4 of each station"
+ },
+ {
+  "name": "SmallFighter1_05",
+  "aircraft": "SmallFighter1",
+  "loadout": [
+   "gun_20mm_internal_500",
+   "nuclearBomb1_internal",
+   "AAM4_single_internal",
+   "AAM1_single",
+   "bomb_500_single"
+  ],
+  "note": "option 5 of each station"
+ },
+ {
+  "name": "SmallFighter1_06",
+  "aircraft": "SmallFighter1",
+  "loadout": [
+   "",
+   "nuclearBomb1_strategic_internal",
+   "bomb_glide1_double_inernal",
+   "AAM1_double",
+   "AGM_heavy_single"
+  ],
+  "note": "option 6 of each station"
+ },
+ {
+  "name": "SmallFighter1_07",
+  "aircraft": "SmallFighter1",
+  "loadout": [
+   "gun_20mm_internal_500",
+   "bomb_125_internalx4",
+   "",
+   "bomb_glide1_triple",
+   "AShM2_single"
+  ],
+  "note": "option 7 of each station"
+ },
+ {
+  "name": "SmallFighter1_08",
+  "aircraft": "SmallFighter1",
+  "loadout": [
+   "",
+   "bomb_250_internalx2",
+   "AAM2_single_internal",
+   "bomb_250_triple",
+   "AAM4_single"
+  ],
+  "note": "option 8 of each station"
+ },
+ {
+  "name": "SmallFighter1_09",
+  "aircraft": "SmallFighter1",
+  "loadout": [
+   "gun_20mm_internal_500",
+   "AAM3_triple_internal_compact",
+   "bomb_125_internalx2_line",
+   "bomb_500_single",
+   "AShM3_single"
+  ],
+  "note": "option 9 of each station"
+ },
+ {
+  "name": "SmallFighter1_10",
+  "aircraft": "SmallFighter1",
+  "loadout": [
+   "",
+   "AAM4_single_internal",
+   "AAM3_single_internal",
+   "bomb_500_double",
+   "Rocket2_4Pod"
+  ],
+  "note": "option 10 of each station"
+ },
+ {
+  "name": "SmallFighter1_11",
+  "aircraft": "SmallFighter1",
+  "loadout": [
+   "gun_20mm_internal_500",
+   "bomb_glide1_quad_inernal",
+   "AAM1_single_internal",
+   "bomb_penetrator1_mount",
+   "ARM1_single"
+  ],
+  "note": "option 11 of each station"
+ },
+ {
+  "name": "SmallFighter1_12",
+  "aircraft": "SmallFighter1",
+  "loadout": [
+   "",
+   "bomb_250_glide_internalx2",
+   "AAM4_single_internal",
+   "ARM1_single",
+   "bomb_250_glide_single"
+  ],
+  "note": "option 12 of each station"
+ },
+ {
+  "name": "SmallFighter1_13",
+  "aircraft": "SmallFighter1",
+  "loadout": [
+   "gun_20mm_internal_500",
+   "bomb_cluster1_single_internal",
+   "bomb_glide1_double_inernal",
+   "AShM2_single",
+   "bomb_500_glide_single"
+  ],
+  "note": "option 13 of each station"
+ },
+ {
+  "name": "SmallFighter1_14",
+  "aircraft": "SmallFighter1",
+  "loadout": [
+   "",
+   "AShM2_internal_single",
+   "",
+   "AShM2_double",
+   "bomb_cluster1_single"
+  ],
+  "note": "option 14 of each station"
+ },
+ {
+  "name": "SmallFighter1_15",
+  "aircraft": "SmallFighter1",
+  "loadout": [
+   "gun_20mm_internal_500",
+   "",
+   "AAM2_single_internal",
+   "AIR-2_Genie_single",
+   ""
+  ],
+  "note": "option 15 of each station"
+ },
+ {
+  "name": "SmallFighter1_16",
+  "aircraft": "SmallFighter1",
+  "loadout": [
+   "",
+   "AAM1_double_internal",
+   "bomb_125_internalx2_line",
+   "AAM4_single",
+   "AAM2_single"
+  ],
+  "note": "option 16 of each station"
+ },
+ {
+  "name": "SmallFighter1_17",
+  "aircraft": "SmallFighter1",
+  "loadout": [
+   "gun_20mm_internal_500",
+   "AAM2_single_internal",
+   "AAM3_single_internal",
+   "AShM3_single",
+   "AAM1_single"
+  ],
+  "note": "option 17 of each station"
+ },
+ {
+  "name": "SmallFighter1_18",
+  "aircraft": "SmallFighter1",
+  "loadout": [
+   "",
+   "AGM_heavy_internal",
+   "AAM1_single_internal",
+   "AAM4_double",
+   "bomb_glide1_single"
+  ],
+  "note": "option 18 of each station"
+ },
+ {
+  "name": "SmallFighter1_19",
+  "aircraft": "SmallFighter1",
+  "loadout": [
+   "gun_20mm_internal_500",
+   "bomb_500_internal",
+   "AAM4_single_internal",
+   "Rocket2_4Pod",
+   "bomb_250_single"
+  ],
+  "note": "option 19 of each station"
+ },
+ {
+  "name": "SmallFighter1_20",
+  "aircraft": "SmallFighter1",
+  "loadout": [
+   "",
+   "nuclearBomb1_internal",
+   "bomb_glide1_double_inernal",
+   "bomb_250_glide_double",
+   "bomb_500_single"
+  ],
+  "note": "option 20 of each station"
+ },
+ {
+  "name": "SmallFighter1_21",
+  "aircraft": "SmallFighter1",
+  "loadout": [
+   "gun_20mm_internal_500",
+   "nuclearBomb1_strategic_internal",
+   "",
+   "bomb_500_glide_single",
+   "AGM_heavy_single"
+  ],
+  "note": "option 21 of each station"
+ },
+ {
+  "name": "SmallFighter1_22",
+  "aircraft": "SmallFighter1",
+  "loadout": [
+   "",
+   "bomb_125_internalx4",
+   "AAM2_single_internal",
+   "bomb_cluster1_single",
+   "AShM2_single"
+  ],
+  "note": "option 22 of each station"
+ },
+ {
+  "name": "UFO_00",
+  "aircraft": "UFO",
+  "loadout": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "note": "option 0 of each station"
+ },
+ {
+  "name": "UFO_01",
+  "aircraft": "UFO",
+  "loadout": [
+   "turret_ufo",
+   "bomb_ufo_internal",
+   "ufo_shield",
+   "missile_ufo_internal"
+  ],
+  "note": "option 1 of each station"
+ },
+ {
+  "name": "UtilityHelo1_00",
+  "aircraft": "UtilityHelo1",
+  "loadout": [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  "note": "option 0 of each station"
+ },
+ {
+  "name": "UtilityHelo1_01",
+  "aircraft": "UtilityHelo1",
+  "loadout": [
+   "Gunpod_25mm_flex",
+   "Gunpod_25mm_flex",
+   "Turret_12.7mm_door",
+   "MunitionsPallet1x1",
+   "AGM1_rotaryLauncher_UtilityHelo1",
+   "UGV1_grenadex1",
+   "CargoHook"
+  ],
+  "note": "option 1 of each station"
+ },
+ {
+  "name": "UtilityHelo1_02",
+  "aircraft": "UtilityHelo1",
+  "loadout": [
+   "ECMPod1",
+   "ECMPod1",
+   "Turret_40mm_grenade",
+   "NavalPallet1x1",
+   "UGV1_grenadex1",
+   "UGV1_SAMx1",
+   ""
+  ],
+  "note": "option 2 of each station"
+ },
+ {
+  "name": "UtilityHelo1_03",
+  "aircraft": "UtilityHelo1",
+  "loadout": [
+   "IRMS1_double",
+   "IRMS1_double",
+   "",
+   "FuelContainer2x1",
+   "UGV1_SAMx1",
+   "Troopsx8_UtilityHelo1_R",
+   "CargoHook"
+  ],
+  "note": "option 3 of each station"
+ },
+ {
+  "name": "UtilityHelo1_04",
+  "aircraft": "UtilityHelo1",
+  "loadout": [
+   "AGM1_double_compact",
+   "AGM1_double_compact",
+   "Turret_12.7mm_door",
+   "UGVDozer1x1",
+   "Troopsx8_UtilityHelo1_F",
+   "FuelContainer1x1",
+   ""
+  ],
+  "note": "option 4 of each station"
+ },
+ {
+  "name": "UtilityHelo1_05",
+  "aircraft": "UtilityHelo1",
+  "loadout": [
+   "RocketPod1_single",
+   "RocketPod1_single",
+   "Turret_40mm_grenade",
+   "RadarContainerx1",
+   "FuelContainer1x1",
+   "MunitionsSmallPallet2x1",
+   "CargoHook"
+  ],
+  "note": "option 5 of each station"
+ },
+ {
+  "name": "UtilityHelo1_06",
+  "aircraft": "UtilityHelo1",
+  "loadout": [
+   "Rocket2_4Pod",
+   "Rocket2_4Pod",
+   "",
+   "SAMTurret1x1",
+   "MunitionsSmallPallet2x1",
+   "",
+   ""
+  ],
+  "note": "option 6 of each station"
+ },
+ {
+  "name": "UtilityHelo1_07",
+  "aircraft": "UtilityHelo1",
+  "loadout": [
+   "ATGM1_quad",
+   "ATGM1_quad",
+   "Turret_12.7mm_door",
+   "",
+   "",
+   "UGV1_grenadex1",
+   "CargoHook"
+  ],
+  "note": "option 7 of each station"
+ },
+ {
+  "name": "UtilityHelo1_08",
+  "aircraft": "UtilityHelo1",
+  "loadout": [
+   "AGM_scanner1_double_compact",
+   "AGM_scanner1_double_compact",
+   "Turret_40mm_grenade",
+   "MunitionsPallet1x1",
+   "AGM1_rotaryLauncher_UtilityHelo1",
+   "UGV1_SAMx1",
+   ""
+  ],
+  "note": "option 8 of each station"
+ },
+ {
+  "name": "VTOLTrainer1_00",
+  "aircraft": "VTOLTrainer1",
+  "loadout": [
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  "note": "option 0 of each station"
+ },
+ {
+  "name": "VTOLTrainer1_01",
+  "aircraft": "VTOLTrainer1",
+  "loadout": [
+   "gun_20mm_VTOLTrainer1_pod",
+   "gunpod_20mm",
+   "gunpod_20mm",
+   "gunpod_20mm",
+   "gunpod_20mm",
+   "AAM1_single"
+  ],
+  "note": "option 1 of each station"
+ },
+ {
+  "name": "VTOLTrainer1_02",
+  "aircraft": "VTOLTrainer1",
+  "loadout": [
+   "AGM_heavy_single",
+   "AAM1_single",
+   "AAM1_single",
+   "AAM1_single",
+   "AAM1_single",
+   "AAM2_single"
+  ],
+  "note": "option 2 of each station"
+ },
+ {
+  "name": "VTOLTrainer1_03",
+  "aircraft": "VTOLTrainer1",
+  "loadout": [
+   "bomb_500_single",
+   "AGM1_single",
+   "AGM1_single",
+   "AAM2_single",
+   "AAM2_single",
+   ""
+  ],
+  "note": "option 3 of each station"
+ },
+ {
+  "name": "VTOLTrainer1_04",
+  "aircraft": "VTOLTrainer1",
+  "loadout": [
+   "nuclearBomb1_external",
+   "AGM1_double_line",
+   "AGM1_double_line",
+   "AAM1_double",
+   "AGM1_double",
+   "AAM1_single"
+  ],
+  "note": "option 4 of each station"
+ },
+ {
+  "name": "VTOLTrainer1_05",
+  "aircraft": "VTOLTrainer1",
+  "loadout": [
+   "nuclearBomb1_strategic_external",
+   "bomb_glide1_double_line",
+   "bomb_glide1_double_line",
+   "AGM1_double",
+   "AGM_heavy_single",
+   "AAM2_single"
+  ],
+  "note": "option 5 of each station"
+ },
+ {
+  "name": "VTOLTrainer1_06",
+  "aircraft": "VTOLTrainer1",
+  "loadout": [
+   "",
+   "bomb_125_double_line",
+   "bomb_125_double_line",
+   "AGM_heavy_single",
+   "bomb_glide1_double",
+   ""
+  ],
+  "note": "option 6 of each station"
+ },
+ {
+  "name": "VTOLTrainer1_07",
+  "aircraft": "VTOLTrainer1",
+  "loadout": [
+   "gun_20mm_VTOLTrainer1_pod",
+   "bomb_250_single",
+   "bomb_250_single",
+   "bomb_glide1_double",
+   "bomb_125_double",
+   "AAM1_single"
+  ],
+  "note": "option 7 of each station"
+ },
+ {
+  "name": "VTOLTrainer1_08",
+  "aircraft": "VTOLTrainer1",
+  "loadout": [
+   "AGM_heavy_single",
+   "bomb_250_glide_single",
+   "bomb_250_glide_single",
+   "bomb_125_double",
+   "bomb_250_single",
+   "AAM2_single"
+  ],
+  "note": "option 8 of each station"
+ },
+ {
+  "name": "VTOLTrainer1_09",
+  "aircraft": "VTOLTrainer1",
+  "loadout": [
+   "bomb_500_single",
+   "",
+   "",
+   "bomb_250_single",
+   "bomb_250_glide_single",
+   ""
+  ],
+  "note": "option 9 of each station"
+ },
+ {
+  "name": "VTOLTrainer1_10",
+  "aircraft": "VTOLTrainer1",
+  "loadout": [
+   "nuclearBomb1_external",
+   "gunpod_20mm",
+   "gunpod_20mm",
+   "bomb_250_glide_single",
+   "RocketPod1_single",
+   "AAM1_single"
+  ],
+  "note": "option 10 of each station"
+ },
+ {
+  "name": "VTOLTrainer1_11",
+  "aircraft": "VTOLTrainer1",
+  "loadout": [
+   "nuclearBomb1_strategic_external",
+   "AAM1_single",
+   "AAM1_single",
+   "bomb_500_single",
+   "Rocket2_4Pod",
+   "AAM2_single"
+  ],
+  "note": "option 11 of each station"
+ },
+ {
+  "name": "VTOLTrainer1_12",
+  "aircraft": "VTOLTrainer1",
+  "loadout": [
+   "",
+   "AGM1_single",
+   "AGM1_single",
+   "bomb_cluster1_single",
+   "",
+   ""
+  ],
+  "note": "option 12 of each station"
+ },
+ {
+  "name": "VTOLTrainer1_13",
+  "aircraft": "VTOLTrainer1",
+  "loadout": [
+   "gun_20mm_VTOLTrainer1_pod",
+   "AGM1_double_line",
+   "AGM1_double_line",
+   "RocketPod1_single",
+   "gunpod_20mm",
+   "AAM1_single"
+  ],
+  "note": "option 13 of each station"
+ },
+ {
+  "name": "VTOLTrainer1_14",
+  "aircraft": "VTOLTrainer1",
+  "loadout": [
+   "AGM_heavy_single",
+   "bomb_glide1_double_line",
+   "bomb_glide1_double_line",
+   "Rocket2_4Pod",
+   "AAM1_single",
+   "AAM2_single"
+  ],
+  "note": "option 14 of each station"
+ },
+ {
+  "name": "trainer_00",
+  "aircraft": "trainer",
+  "loadout": [
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  "note": "option 0 of each station"
+ },
+ {
+  "name": "trainer_01",
+  "aircraft": "trainer",
+  "loadout": [
+   "gunpod_25mm_trainer",
+   "AGM_heavy_single",
+   "AGM1_double",
+   "AAM1_single",
+   "TailHook_Trainer"
+  ],
+  "note": "option 1 of each station"
+ },
+ {
+  "name": "trainer_02",
+  "aircraft": "trainer",
+  "loadout": [
+   "bomb_500_internal",
+   "AGM1_single",
+   "AGM_heavy_single",
+   "AGM1_single",
+   ""
+  ],
+  "note": "option 2 of each station"
+ },
+ {
+  "name": "trainer_03",
+  "aircraft": "trainer",
+  "loadout": [
+   "AGM_heavy_internalx2",
+   "AGM1_double",
+   "AGM1_single",
+   "bomb_250_single",
+   "TailHook_Trainer"
+  ],
+  "note": "option 3 of each station"
+ },
+ {
+  "name": "trainer_04",
+  "aircraft": "trainer",
+  "loadout": [
+   "AAM1_double_internal",
+   "AAM1_single",
+   "AAM1_single",
+   "bomb_glide1_single",
+   ""
+  ],
+  "note": "option 4 of each station"
+ },
+ {
+  "name": "trainer_05",
+  "aircraft": "trainer",
+  "loadout": [
+   "nuclearBomb1_internal",
+   "AAM1_double",
+   "bomb_500_single",
+   "bomb_glide1_double",
+   "TailHook_Trainer"
+  ],
+  "note": "option 5 of each station"
+ },
+ {
+  "name": "trainer_06",
+  "aircraft": "trainer",
+  "loadout": [
+   "nuclearBomb1_strategic_internal",
+   "AAM2_single",
+   "RocketPod1_single",
+   "bomb_125_double",
+   ""
+  ],
+  "note": "option 6 of each station"
+ },
+ {
+  "name": "trainer_07",
+  "aircraft": "trainer",
+  "loadout": [
+   "bomb_250_internalx2",
+   "bomb_500_single",
+   "bomb_250_single",
+   "SpecialFlarePod",
+   "TailHook_Trainer"
+  ],
+  "note": "option 7 of each station"
+ },
+ {
+  "name": "trainer_08",
+  "aircraft": "trainer",
+  "loadout": [
+   "bomb_125_internalx4",
+   "gunpod_20mm",
+   "bomb_glide1_single",
+   "bomb_250_glide_single",
+   ""
+  ],
+  "note": "option 8 of each station"
+ },
+ {
+  "name": "trainer_09",
+  "aircraft": "trainer",
+  "loadout": [
+   "AAM3_triple_internal_flat",
+   "RocketPod1_single",
+   "AGM1_triple",
+   "",
+   "TailHook_Trainer"
+  ],
+  "note": "option 9 of each station"
+ },
+ {
+  "name": "trainer_10",
+  "aircraft": "trainer",
+  "loadout": [
+   "bomb_250_glide_internalx2",
+   "bomb_250_single",
+   "bomb_glide1_double",
+   "AAM1_single",
+   ""
+  ],
+  "note": "option 10 of each station"
+ },
+ {
+  "name": "trainer_11",
+  "aircraft": "trainer",
+  "loadout": [
+   "bomb_cluster1_dual_internal",
+   "bomb_250_triple",
+   "bomb_125_double",
+   "AGM1_single",
+   "TailHook_Trainer"
+  ],
+  "note": "option 11 of each station"
+ },
+ {
+  "name": "trainer_12",
+  "aircraft": "trainer",
+  "loadout": [
+   "bomb_glide1_quad_inernal",
+   "bomb_glide1_single",
+   "Rocket2_4Pod",
+   "bomb_250_single",
+   ""
+  ],
+  "note": "option 12 of each station"
+ },
+ {
+  "name": "trainer_13",
+  "aircraft": "trainer",
+  "loadout": [
+   "",
+   "bomb_glide1_triple",
+   "bomb_250_glide_single",
+   "bomb_glide1_single",
+   "TailHook_Trainer"
+  ],
+  "note": "option 13 of each station"
+ },
+ {
+  "name": "trainer_14",
+  "aircraft": "trainer",
+  "loadout": [
+   "gunpod_25mm_trainer",
+   "AGM1_triple",
+   "bomb_cluster1_single",
+   "bomb_glide1_double",
+   ""
+  ],
+  "note": "option 14 of each station"
+ },
+ {
+  "name": "trainer_15",
+  "aircraft": "trainer",
+  "loadout": [
+   "bomb_500_internal",
+   "bomb_125_triple",
+   "bomb_125HD_triple",
+   "bomb_125_double",
+   "TailHook_Trainer"
+  ],
+  "note": "option 15 of each station"
+ },
+ {
+  "name": "trainer_16",
+  "aircraft": "trainer",
+  "loadout": [
+   "AGM_heavy_internalx2",
+   "AIR-2_Genie_single",
+   "AAM2_single",
+   "SpecialFlarePod",
+   ""
+  ],
+  "note": "option 16 of each station"
+ },
+ {
+  "name": "trainer_17",
+  "aircraft": "trainer",
+  "loadout": [
+   "AAM1_double_internal",
+   "Rocket2_4Pod",
+   "gunpod_20mm",
+   "bomb_250_glide_single",
+   "TailHook_Trainer"
+  ],
+  "note": "option 17 of each station"
+ },
+ {
+  "name": "trainer_18",
+  "aircraft": "trainer",
+  "loadout": [
+   "nuclearBomb1_internal",
+   "bomb_250_glide_double",
+   "",
+   "",
+   ""
+  ],
+  "note": "option 18 of each station"
+ },
+ {
+  "name": "trainer_19",
+  "aircraft": "trainer",
+  "loadout": [
+   "nuclearBomb1_strategic_internal",
+   "bomb_cluster1_single",
+   "AGM1_double",
+   "AAM1_single",
+   "TailHook_Trainer"
+  ],
+  "note": "option 19 of each station"
+ },
+ {
+  "name": "trainer_20",
+  "aircraft": "trainer",
+  "loadout": [
+   "bomb_250_internalx2",
+   "bomb_125HD_triple",
+   "AGM_heavy_single",
+   "AGM1_single",
+   ""
+  ],
+  "note": "option 20 of each station"
+ }
+]

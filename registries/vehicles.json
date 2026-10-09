@@ -1,0 +1,180 @@
+{
+  "unit_types": [
+    {
+      "key": "6x6_1_AA",
+      "display_name": "AFV6 AA"
+    },
+    {
+      "key": "6x6_1_APC",
+      "display_name": "AFV6 APC"
+    },
+    {
+      "key": "6x6_1_AT",
+      "display_name": "AFV6 AT"
+    },
+    {
+      "key": "6x6_1_IFV",
+      "display_name": "AFV6 IFV"
+    },
+    {
+      "key": "AFV8_APC",
+      "display_name": "AFV8 APC"
+    },
+    {
+      "key": "AFV8_IFV",
+      "display_name": "AFV8 IFV"
+    },
+    {
+      "key": "AFV8_SAM",
+      "display_name": "AFV8 Mobile Air Defense"
+    },
+    {
+      "key": "CRAMTrailer1",
+      "display_name": "HLT-CRAM"
+    },
+    {
+      "key": "HLT-FC",
+      "display_name": "HLT Fire Control"
+    },
+    {
+      "key": "HLT-FT",
+      "display_name": "HLT Fuel Tanker"
+    },
+    {
+      "key": "HLT-L",
+      "display_name": "HLT Flatbed"
+    },
+    {
+      "key": "HLT-M",
+      "display_name": "HLT Munitions Truck"
+    },
+    {
+      "key": "HLT-MART",
+      "display_name": "HLT Mobile Artillery"
+    },
+    {
+      "key": "HLT-R",
+      "display_name": "HLT Radar Truck"
+    },
+    {
+      "key": "HLT-T",
+      "display_name": "HLT Tractor"
+    },
+    {
+      "key": "LCV45",
+      "display_name": "LCV45 Recon Truck"
+    },
+    {
+      "key": "LaserTrailer1",
+      "display_name": "HLT-HEL"
+    },
+    {
+      "key": "LightTruck1_AA",
+      "display_name": "LCV25 AA"
+    },
+    {
+      "key": "LightTruck1_AT",
+      "display_name": "LCV25 AT"
+    },
+    {
+      "key": "Linebreaker_APC",
+      "display_name": "Linebreaker APC"
+    },
+    {
+      "key": "Linebreaker_IFV",
+      "display_name": "Linebreaker IFV"
+    },
+    {
+      "key": "Linebreaker_SAM",
+      "display_name": "Linebreaker SAM"
+    },
+    {
+      "key": "MBT",
+      "display_name": "Type-12 MBT"
+    },
+    {
+      "key": "MBT1",
+      "display_name": "Spearhead MBT"
+    },
+    {
+      "key": "RadarSAM1",
+      "display_name": "T9K41 Boltstrike"
+    },
+    {
+      "key": "SAMTrailer1",
+      "display_name": "StratoLance R9 Launcher"
+    },
+    {
+      "key": "SPAAG1",
+      "display_name": "AeroSentry SPAAG"
+    },
+    {
+      "key": "SPAAG2",
+      "display_name": "FGA-57 Anvil"
+    },
+    {
+      "key": "Truck2-CRAM",
+      "display_name": "MSV CRAM"
+    },
+    {
+      "key": "Truck2-FC",
+      "display_name": "MSV Fire Control"
+    },
+    {
+      "key": "Truck2-FT",
+      "display_name": "MSV Fuel Tanker"
+    },
+    {
+      "key": "Truck2-L",
+      "display_name": "MSV Flatbed"
+    },
+    {
+      "key": "Truck2-LADS",
+      "display_name": "MSV LADS"
+    },
+    {
+      "key": "Truck2-M",
+      "display_name": "MSV Munitions"
+    },
+    {
+      "key": "Truck2-MLRS",
+      "display_name": "MSV MLRS"
+    },
+    {
+      "key": "Truck2-MRAP",
+      "display_name": "MSV MRAP"
+    },
+    {
+      "key": "Truck2-R",
+      "display_name": "MSV Radar"
+    },
+    {
+      "key": "Truck2-RSAM",
+      "display_name": "MSV R9 Stratolance Launcher"
+    },
+    {
+      "key": "Truck2-T",
+      "display_name": "MSV Tractor"
+    },
+    {
+      "key": "Truck2-TBM",
+      "display_name": "MSV Ballistic Missile Launcher"
+    },
+    {
+      "key": "Truck2-TBM-N",
+      "display_name": "MSV Nuclear Ballistic Missile Launcher"
+    },
+    {
+      "key": "UGV1_SAM",
+      "display_name": "Hexhound SAM"
+    },
+    {
+      "key": "UGV1_grenade",
+      "display_name": "Hexhound GMG"
+    },
+    {
+      "key": "UGVDozer1",
+      "display_name": "M12 Jackknife"
+    }
+  ]
+}

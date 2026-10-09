@@ -1,0 +1,29 @@
+{
+  "format": {
+    "type": "int16",
+    "byte_order": "little",
+    "width": 4096,
+    "height": 4096,
+    "row_order": "north_to_south",
+    "unit": "meters",
+    "sampling": "Bilinear. Pixel (0, 0) is the north-west corner. With h = half_extent_m and N = 4096: column = (x + h) / (2h) * (N - 1); row = (N - 1) - (z + h) / (2h) * (N - 1). Negative values mark water: a constant fill (-200 on Terrain1, -156 on Terrain_naval), not a depth; values between 0 and the fill near a coast are interpolation.",
+    "compression": "gzip"
+  },
+  "maps": {
+    "Terrain1": {
+      "file": "Terrain1.heightmap.raw.gz",
+      "half_extent_deg": 0.3686105,
+      "half_extent_m": 41033.5,
+      "pixel_size_m": 20.04,
+      "covers": "x and z within +/-41033.5 m of the map center. The grid in world/coordinates.json spans x -80000 to 80000 and z -80000 to 80000 m, so it extends beyond the terrain data in x and z."
+    },
+    "Terrain_naval": {
+      "file": "Terrain_naval.heightmap.raw.gz",
+      "half_extent_deg": 0.737221,
+      "half_extent_m": 82067.1,
+      "pixel_size_m": 40.08,
+      "covers": "x and z within +/-82067.1 m of the map center. The grid in world/coordinates.json spans x -120000 to 120000 and z -80000 to 80000 m, so it extends beyond the terrain data in x."
+    }
+  },
+  "accuracy": "The heightmap is a guide, not the true surface. Against terrain heights measured in replays (Terrain1, 3491 points) the median error is -3.1 m (reads low), 93% of points are within 25 m, the 1st and 99th percentiles are -39 m and +31 m, and the largest errors are about 50 m, in both directions. Against native building altitudes the median is -2.0 m (Terrain1) and 97% (Terrain1) and 99% (Terrain_naval) are within 25 m. On Terrain_naval the median against buildings is -0.7 m. Near the two coast points tested, the real ground lay below the heightmap."
+}

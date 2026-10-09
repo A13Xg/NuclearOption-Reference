@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "missionSettings",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "description",
+    "allowEventContent",
+    "Tags",
+    "playerMode",
+    "allowRespawn",
+    "playerStartingRank",
+    "rankMultiplier",
+    "successfulSortieBonus",
+    "nuclearEscalationThreshold",
+    "strategicEscalationThreshold",
+    "minRankTacticalWarhead",
+    "minRankStrategicWarhead",
+    "cameraStartPosition",
+    "missionRoads",
+    "missionSeaLanes",
+    "wrecksMaxNumber",
+    "wrecksDecayTime"
+  ],
+  "properties": {
+    "description": {
+      "type": "string",
+      "default": "",
+      "description": "Editor label: Mission Summary."
+    },
+    "allowEventContent": {
+      "type": "boolean",
+      "default": false,
+      "description": "Editor label: Allow Event Content (toggle)."
+    },
+    "Tags": {
+      "type": "array",
+      "default": []
+    },
+    "playerMode": {
+      "enum": [
+        "SingleAndMultiplayer",
+        "Singleplayer",
+        "Multiplayer"
+      ],
+      "default": "SingleAndMultiplayer",
+      "description": "Editor dropdown labels: Single and Multiplayer, Singleplayer, Multiplayer."
+    },
+    "allowRespawn": {
+      "type": "boolean",
+      "default": false,
+      "description": "Editor label: Allow Player Respawn (toggle)."
+    },
+    "playerStartingRank": {
+      "type": "integer",
+      "default": 0,
+      "description": "Editor label: Player Starting Rank (slider 0-6)."
+    },
+    "rankMultiplier": {
+      "type": "number",
+      "default": 1.0,
+      "description": "Editor label: Score Rank Multiplier (slider 0%-200%). Stored as a fraction: 1.0 is 100%."
+    },
+    "successfulSortieBonus": {
+      "type": "number",
+      "default": 0.25,
+      "description": "Editor label: Successful Sortie Bonus (slider 0%-200%). Stored as a fraction: 0.25 is 25%."
+    },
+    "nuclearEscalationThreshold": {
+      "type": "number",
+      "default": 0.0,
+      "description": "Editor label: Tactical Nuclear Threshold (slider 0-6000)."
+    },
+    "minRankTacticalWarhead": {
+      "type": "integer",
+      "default": 0,
+      "description": "Editor label: Minimum Rank, under Tactical Nuclear Threshold (slider 0-6)."
+    },
+    "strategicEscalationThreshold": {
+      "type": "number",
+      "default": 0.0,
+      "description": "Editor label: Strategic Nuclear Threshold (slider 0-6000)."
+    },
+    "minRankStrategicWarhead": {
+      "type": "integer",
+      "default": 0,
+      "description": "Editor label: Minimum Rank, under Strategic Nuclear Threshold (slider 0-6)."
+    },
+    "wrecksMaxNumber": {
+      "type": "integer",
+      "default": 0,
+      "description": "Editor label: Max Number of Wrecks (slider NoDespawn to 300)."
+    },
+    "wrecksDecayTime": {
+      "type": "number",
+      "default": 0.0,
+      "description": "Editor label: Wrecks Despawn Time (slider NoDecay to 30 min; 15 min is stored as 15.0)."
+    },
+    "cameraStartPosition": {
+      "$ref": "#/$defs/cameraStartPosition"
+    },
+    "missionRoads": {
+      "$ref": "#/$defs/roadSet"
+    },
+    "missionSeaLanes": {
+      "$ref": "#/$defs/roadSet"
+    }
+  },
+  "$defs": {
+    "vector3": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y",
+        "z"
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "z": {
+          "type": "number"
+        }
+      }
+    },
+    "quaternion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y",
+        "z",
+        "w"
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "z": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number"
+        }
+      }
+    },
+    "cameraStartPosition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "IsOverride",
+        "Value"
+      ],
+      "description": "Editor label: Camera Start Position (checkbox plus Position and Rotation cells). IsOverride is the checkbox, default false. The editor shows rotation as Euler degrees (Unity order) and stores a quaternion.",
+      "properties": {
+        "IsOverride": {
+          "type": "boolean",
+          "default": false
+        },
+        "Value": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "Position",
+            "Rotation"
+          ],
+          "properties": {
+            "Position": {
+              "$ref": "#/$defs/vector3"
+            },
+            "Rotation": {
+              "$ref": "#/$defs/quaternion"
+            }
+          }
+        }
+      }
+    },
+    "roadSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "roads"
+      ],
+      "properties": {
+        "roads": {
+          "type": "array",
+          "default": []
+        }
+      }
+    }
+  },
+  "$id": "https://nuclearoption-reference/schema/mission-settings.schema.json"
+}

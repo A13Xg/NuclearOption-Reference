@@ -1,0 +1,73 @@
+== counts == {'aircraft': 14, 'vehicles': 46, 'ships': 8, 'buildings': 22, 'scenery': 38, 'containers': 9, 'weapon-types': 44, 'weapon-mounts': 221}
+== (disabled, event content) per set == {'aircraft': (0, 1), 'vehicles': (2, 0), 'ships': (0, 0), 'buildings': (0, 0), 'scenery': (0, 0), 'containers': (0, 0), 'weapon-types': (4, 2), 'weapon-mounts': (13, 5)}
+
+== editor supply list (58) vs unit definitions ==
+supply keys not in any definition set: []
+aircraft+vehicle definitions not in the supply list: ['RadarContainer1', 'SAMTurret1']
+
+== unit types used in v6 missions on disk vs definitions ==
+aircraft: 13 distinct types, not in the aircraft definitions: {} | found in other sets: {}
+vehicles: 18 distinct types, not in the vehicles definitions: {} | found in other sets: {}
+ships: 6 distinct types, not in the ships definitions: {} | found in other sets: {}
+buildings: 12 distinct types, not in the buildings definitions: {} | found in other sets: {}
+scenery: 1 distinct types, not in the scenery definitions: {} | found in other sets: {}
+containers: 0 distinct types, not in the containers definitions: {} | found in other sets: {}
+
+== aircraft hardpoints (game) ==
+AttackHelo1: 5 sets: 0=Chin Turret; 1=Internal Bays; 2=Stub Pylons; 3=Left Stub Tip Pylon; 4=Right Stub Tip Pylon
+CAS1: 8 sets: 0=Internal 35mm Autocannons; 1=Center Pylon; 2=Inner Fuselage Pylons; 3=Outer Fuselage Pylons; 4=Inner Wing Pylons; 5=Middle Wing Pylons; 6=Outer Left Wing Pylon; 7=Outer Right Wing Pylon
+COIN: 6 sets: 0=Internal guns; 1=Ventral Hardpoint; 2=Fuselage Pylons; 3=Inner Wing Pylons; 4=Outer Left Wing Pylon; 5=Outer Right Wing Pylon
+Darkreach: 4 sets: 0=Inner Weapon Bays (Combined); 1=Inner Weapon Bays (Rear); 2=Inner Weapon Bays (Front); 3=Outer weapon bays
+EW1: 5 sets: 0=Internal Laser Mount; 1=Weapon Bay; 2=Dorsal Mount; 3=Inner Wing Pylons; 4=Outer Wing Pylons
+FastBomber1: 5 sets: 0=Forward Weapon Bay; 1=Rear Weapon Bay; 2=Combined Weapon Bays; 3=Wing Pylons; 4=Heater Bays
+Fighter1: 4 sets: 0=Internal Cannon; 1=Internal Weapon Bays; 2=Wing Pylons; 3=Wingtip Pylons
+Multirole1: 7 sets: 0=Internal Cannon; 1=Forward Weapon Bay; 2=Rear Weapon Bay; 3=Side Weapon Bays; 4=Inner Wing Pylons; 5=Outer Wing Pylons; 6=Tail Hook
+QuadVTOL1: 7 sets: 0=Cargo Bay; 1=Cargo Bay (Front); 2=Cargo Bay(Rear); 3=Floor Turret Mount; 4=Left Sponson Pylon; 5=Right Sponson Pylon; 6=Slingload Hook
+SmallFighter1: 5 sets: 0=Internal Cannon; 1=Weapon Bays (inner); 2=Weapon Bays (outer); 3=Inner wing pylons; 4=Outer wing pylons
+UFO: 4 sets: 0=???; 1=???; 2=???; 3=???
+UtilityHelo1: 7 sets: 0=Left Fuselage Pylon; 1=Right Fuselage Pylon; 2=Door guns; 3=Cargo Bay; 4=Cargo Bay (Front); 5=Cargo Bay (Rear); 6=Slingload Hook
+VTOLTrainer1: 6 sets: 0=Center Pylon; 1=Left Fuselage Pylon; 2=Right Fuselage Pylon; 3=Inner wing pylons; 4=Outer wing pylons; 5=Wingtip Pylons
+trainer: 5 sets: 0=Weapon Bay; 1=Inner Wing Pylons; 2=Middle Wing Pylons; 3=Outer Wing Pylons; 4=Tail Hook
+
+== loadout array lengths in v6 missions vs game slot counts ==
+matching (type, length, game slots): {('trainer', 5, 5): 16, ('Fighter1', 4, 4): 451, ('EW1', 5, 5): 40, ('Darkreach', 4, 4): 77, ('Multirole1', 7, 7): 29, ('SmallFighter1', 5, 5): 9, ('AttackHelo1', 5, 5): 5, ('COIN', 6, 6): 9}
+MISMATCHED (type, length, game slots): {('COIN', 0, 6): 1, ('trainer', 0, 5): 1, ('VTOLTrainer1', 0, 6): 2, ('UtilityHelo1', 0, 7): 2, ('AttackHelo1', 0, 5): 1, ('CAS1', 0, 8): 2, ('Fighter1', 0, 4): 9, ('SmallFighter1', 0, 5): 1, ('QuadVTOL1', 0, 7): 2, ('Multirole1', 0, 7): 5, ('EW1', 0, 5): 1, ('Darkreach', 0, 4): 1, ('FastBomber1', 0, 5): 58, ('Multirole1', 4, 7): 101, ('AttackHelo1', 4, 5): 8, ('FastBomber1', 2, 5): 10}
+
+== Legacy 05 hardpoint tables vs game ==
+Fighter1: Legacy 4 slots | game 4 slots
+   slot 0 Internal Cannon: legacy-only [] | game-only count 0
+   slot 1 Internal Weapon Bays: legacy-only [] | game-only count 6
+   slot 2 Wing Pylons: legacy-only ['bomb_125_quad'] | game-only count 9
+   slot 3 Wingtip Pylons: legacy-only [] | game-only count 3
+Multirole1: Legacy 7 slots | game 7 slots
+   slot 0 Internal Cannon: legacy-only [] | game-only count 0
+   slot 1 Forward Weapon Bay: legacy-only [] | game-only count 5
+   slot 3 Side Weapon Bays: legacy-only [] | game-only count 0
+   slot 4 Inner Wing Pylons: legacy-only ['bomb_125_quad'] | game-only count 7
+   slot 5 Outer Wing Pylons: legacy-only ['SpecialFlarePod', 'bomb_125_quad'] | game-only count 8
+   slot 6 Tail Hook: legacy-only [] | game-only count 0
+SmallFighter1: Legacy 5 slots | game 5 slots
+   slot 0 Internal Cannon: legacy-only [] | game-only count 0
+   slot 1 Weapon Bays (inner): legacy-only ['bomb_250_internal'] | game-only count 6
+   slot 2 Weapon Bays (outer): legacy-only ['bomb_250_internal'] | game-only count 3
+   slot 3 Inner wing pylons: legacy-only ['bomb_125_quad'] | game-only count 7
+   slot 4 Outer wing pylons: legacy-only ['SpecialFlarePod', 'bomb_125_quad'] | game-only count 7
+EW1: Legacy 5 slots | game 5 slots
+   slot 0 Internal Laser Mount: legacy-only [] | game-only count 0
+   slot 1 Weapon Bay: legacy-only ['AShM1_internal', 'CruiseMissile1_internal'] | game-only count 5
+   slot 2 Dorsal Mount: legacy-only [] | game-only count 0
+   slot 3 Inner Wing Pylons: legacy-only ['AShM1_single'] | game-only count 4
+   slot 4 Outer Wing Pylons: legacy-only ['AShM1_single', 'SpecialFlarePod'] | game-only count 3
+Darkreach: Legacy 4 slots | game 4 slots
+   slot 0 Inner Weapon Bays (Combined): legacy-only ['AGM_heavy_internalx8', 'AShM1_internalx4_flat', 'AShM1_internalx6', 'CruiseMissile1_internalx6', 'bomb_250_internalx18', 'bomb_500_internalx12', 'bomb_500_internalx8', 'nuclearBomb1_internal', 'nuclearBomb1_strategic_internal'] | game-only count 2
+   slot 1 Inner Weapon Bays (Rear): legacy-only ['AGM_heavy_internalx4', 'AGM_heavy_internalx6', 'bomb_500_internalx4_stack'] | game-only count 6
+   slot 3 Outer weapon bays: legacy-only ['AGM_heavy_internalx4'] | game-only count 11
+AttackHelo1: Legacy 4 slots | game 5 slots
+COIN: Legacy 4 slots | game 6 slots
+trainer: Legacy 5 slots | game 5 slots
+   slot 0 Weapon Bay: legacy-only ['AGM_heavy_internal'] | game-only count 5
+   slot 1 Inner Wing Pylons: legacy-only ['bomb_125_quad'] | game-only count 5
+   slot 2 Middle Wing Pylons: legacy-only ['IRMS1_double', 'bomb_125_triple'] | game-only count 7
+   slot 3 Outer Wing Pylons: legacy-only ['IRMS1_double'] | game-only count 2
+   slot 4 Tail Hook: legacy-only [] | game-only count 0
+QuadVTOL1: Legacy 5 slots | game 7 slots

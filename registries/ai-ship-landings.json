@@ -1,0 +1,46 @@
+{
+  "description": "For an AI aircraft type, the ship types of its faction beside which an aircraft of that type was seen to come to rest (and then be removed). A type that is not listed was not seen to rest on any ship. All of these runs used aircraft with empty loadouts. within_m: the aircraft started within this distance of the ship; null where aircraft flew to a ship from far away.",
+  "seen_on_ship": {
+    "COIN": {
+      "ships": [
+        "AssaultCarrier1",
+        "FleetCarrier1",
+        "SmallCarrier1"
+      ],
+      "within_m": null
+    },
+    "QuadVTOL1": {
+      "ships": [
+        "FleetCarrier1",
+        "SmallCarrier1",
+        "Destroyer1"
+      ],
+      "within_m": null
+    },
+    "UtilityHelo1": {
+      "ships": [
+        "Destroyer1",
+        "Frigate1"
+      ],
+      "within_m": 150
+    },
+    "EW1": {
+      "ships": [
+        "AssaultCarrier1"
+      ],
+      "within_m": null
+    },
+    "SmallFighter1": {
+      "ships": [
+        "AssaultCarrier1"
+      ],
+      "within_m": null
+    },
+    "VTOLTrainer1": {
+      "ships": [
+        "AssaultCarrier1"
+      ],
+      "within_m": null
+    }
+  }
+}

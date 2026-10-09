@@ -1,0 +1,10 @@
+{
+  "description": "Ship types (keys of registries/ships.json) that register as an airbase of their faction when they spawn. The other ship types do not.",
+  "ship_types": [
+    "AssaultCarrier1",
+    "Destroyer1",
+    "FleetCarrier1",
+    "Frigate1",
+    "SmallCarrier1"
+  ]
+}

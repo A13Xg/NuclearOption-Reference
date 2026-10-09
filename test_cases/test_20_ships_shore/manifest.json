@@ -1,0 +1,462 @@
+[
+ {
+  "name": "ship_AssaultCarrier1_-300",
+  "category": "ship",
+  "type": "AssaultCarrier1",
+  "offset_from_coast_m": -300,
+  "x": -35100,
+  "z": -24450,
+  "y_placed": 3.0,
+  "heightmap": -200.0
+ },
+ {
+  "name": "ship_AssaultCarrier1_-100",
+  "category": "ship",
+  "type": "AssaultCarrier1",
+  "offset_from_coast_m": -100,
+  "x": -35080,
+  "z": -24150,
+  "y_placed": 3.0,
+  "heightmap": -200.0
+ },
+ {
+  "name": "ship_AssaultCarrier1_-30",
+  "category": "ship",
+  "type": "AssaultCarrier1",
+  "offset_from_coast_m": -30,
+  "x": -34790,
+  "z": -23850,
+  "y_placed": 3.0,
+  "heightmap": -85.3
+ },
+ {
+  "name": "ship_AssaultCarrier1_+30",
+  "category": "ship",
+  "type": "AssaultCarrier1",
+  "offset_from_coast_m": 30,
+  "x": -34670,
+  "z": -23550,
+  "y_placed": 7.8,
+  "heightmap": 5.8
+ },
+ {
+  "name": "ship_Corvette1_-300",
+  "category": "ship",
+  "type": "Corvette1",
+  "offset_from_coast_m": -300,
+  "x": -31980,
+  "z": -19650,
+  "y_placed": 3.0,
+  "heightmap": -200.0
+ },
+ {
+  "name": "ship_Corvette1_-100",
+  "category": "ship",
+  "type": "Corvette1",
+  "offset_from_coast_m": -100,
+  "x": -31880,
+  "z": -19350,
+  "y_placed": 3.0,
+  "heightmap": -200.0
+ },
+ {
+  "name": "ship_Corvette1_-30",
+  "category": "ship",
+  "type": "Corvette1",
+  "offset_from_coast_m": -30,
+  "x": -31810,
+  "z": -19050,
+  "y_placed": 3.0,
+  "heightmap": -9.2
+ },
+ {
+  "name": "ship_Corvette1_+30",
+  "category": "ship",
+  "type": "Corvette1",
+  "offset_from_coast_m": 30,
+  "x": -31830,
+  "z": -18750,
+  "y_placed": 8.6,
+  "heightmap": 6.6
+ },
+ {
+  "name": "ship_Destroyer1_-300",
+  "category": "ship",
+  "type": "Destroyer1",
+  "offset_from_coast_m": -300,
+  "x": -27400,
+  "z": -17100,
+  "y_placed": 3.0,
+  "heightmap": -200.0
+ },
+ {
+  "name": "ship_Destroyer1_-100",
+  "category": "ship",
+  "type": "Destroyer1",
+  "offset_from_coast_m": -100,
+  "x": -27360,
+  "z": -16800,
+  "y_placed": 3.0,
+  "heightmap": -200.0
+ },
+ {
+  "name": "ship_Destroyer1_-30",
+  "category": "ship",
+  "type": "Destroyer1",
+  "offset_from_coast_m": -30,
+  "x": -27150,
+  "z": -16500,
+  "y_placed": 3.0,
+  "heightmap": -172.7
+ },
+ {
+  "name": "ship_Destroyer1_+30",
+  "category": "ship",
+  "type": "Destroyer1",
+  "offset_from_coast_m": 30,
+  "x": -26710,
+  "z": -16200,
+  "y_placed": 11.7,
+  "heightmap": 9.7
+ },
+ {
+  "name": "ship_FleetCarrier1_-300",
+  "category": "ship",
+  "type": "FleetCarrier1",
+  "offset_from_coast_m": -300,
+  "x": -17000,
+  "z": -8700,
+  "y_placed": 3.0,
+  "heightmap": -200.0
+ },
+ {
+  "name": "ship_FleetCarrier1_-100",
+  "category": "ship",
+  "type": "FleetCarrier1",
+  "offset_from_coast_m": -100,
+  "x": -16960,
+  "z": -8400,
+  "y_placed": 3.0,
+  "heightmap": -200.0
+ },
+ {
+  "name": "ship_FleetCarrier1_-30",
+  "category": "ship",
+  "type": "FleetCarrier1",
+  "offset_from_coast_m": -30,
+  "x": -17150,
+  "z": -8100,
+  "y_placed": 3.0,
+  "heightmap": -134.1
+ },
+ {
+  "name": "ship_FleetCarrier1_+30",
+  "category": "ship",
+  "type": "FleetCarrier1",
+  "offset_from_coast_m": 30,
+  "x": -16990,
+  "z": -7800,
+  "y_placed": 9.7,
+  "heightmap": 7.7
+ },
+ {
+  "name": "ship_Frigate1_-300",
+  "category": "ship",
+  "type": "Frigate1",
+  "offset_from_coast_m": -300,
+  "x": -17180,
+  "z": -7200,
+  "y_placed": 3.0,
+  "heightmap": -200.0
+ },
+ {
+  "name": "ship_Frigate1_-100",
+  "category": "ship",
+  "type": "Frigate1",
+  "offset_from_coast_m": -100,
+  "x": -17240,
+  "z": -6900,
+  "y_placed": 3.0,
+  "heightmap": -200.0
+ },
+ {
+  "name": "ship_Frigate1_-30",
+  "category": "ship",
+  "type": "Frigate1",
+  "offset_from_coast_m": -30,
+  "x": -17230,
+  "z": -6600,
+  "y_placed": 3.0,
+  "heightmap": -200.0
+ },
+ {
+  "name": "ship_Frigate1_+30",
+  "category": "ship",
+  "type": "Frigate1",
+  "offset_from_coast_m": 30,
+  "x": -17370,
+  "z": -6300,
+  "y_placed": 10.7,
+  "heightmap": 8.7
+ },
+ {
+  "name": "ship_LandingCraft1_-300",
+  "category": "ship",
+  "type": "LandingCraft1",
+  "offset_from_coast_m": -300,
+  "x": -22500,
+  "z": -3300,
+  "y_placed": 3.0,
+  "heightmap": -200.0
+ },
+ {
+  "name": "ship_LandingCraft1_-100",
+  "category": "ship",
+  "type": "LandingCraft1",
+  "offset_from_coast_m": -100,
+  "x": -22440,
+  "z": -3000,
+  "y_placed": 3.0,
+  "heightmap": -200.0
+ },
+ {
+  "name": "ship_LandingCraft1_-30",
+  "category": "ship",
+  "type": "LandingCraft1",
+  "offset_from_coast_m": -30,
+  "x": -22630,
+  "z": -2700,
+  "y_placed": 3.0,
+  "heightmap": -138.7
+ },
+ {
+  "name": "ship_LandingCraft1_+30",
+  "category": "ship",
+  "type": "LandingCraft1",
+  "offset_from_coast_m": 30,
+  "x": -22890,
+  "z": -2400,
+  "y_placed": 32.2,
+  "heightmap": 30.2
+ },
+ {
+  "name": "ship_PatrolBoat1_-300",
+  "category": "ship",
+  "type": "PatrolBoat1",
+  "offset_from_coast_m": -300,
+  "x": -23960,
+  "z": -1800,
+  "y_placed": 3.0,
+  "heightmap": -200.0
+ },
+ {
+  "name": "ship_PatrolBoat1_-100",
+  "category": "ship",
+  "type": "PatrolBoat1",
+  "offset_from_coast_m": -100,
+  "x": -23860,
+  "z": -1500,
+  "y_placed": 3.0,
+  "heightmap": -200.0
+ },
+ {
+  "name": "ship_PatrolBoat1_-30",
+  "category": "ship",
+  "type": "PatrolBoat1",
+  "offset_from_coast_m": -30,
+  "x": -23890,
+  "z": -1200,
+  "y_placed": 3.0,
+  "heightmap": -113.9
+ },
+ {
+  "name": "ship_PatrolBoat1_+30",
+  "category": "ship",
+  "type": "PatrolBoat1",
+  "offset_from_coast_m": 30,
+  "x": -23650,
+  "z": -900,
+  "y_placed": 11.8,
+  "heightmap": 9.8
+ },
+ {
+  "name": "ship_SmallCarrier1_-300",
+  "category": "ship",
+  "type": "SmallCarrier1",
+  "offset_from_coast_m": -300,
+  "x": -27980,
+  "z": 750,
+  "y_placed": 3.0,
+  "heightmap": -200.0
+ },
+ {
+  "name": "ship_SmallCarrier1_-100",
+  "category": "ship",
+  "type": "SmallCarrier1",
+  "offset_from_coast_m": -100,
+  "x": -27860,
+  "z": 1050,
+  "y_placed": 3.0,
+  "heightmap": -200.0
+ },
+ {
+  "name": "ship_SmallCarrier1_-30",
+  "category": "ship",
+  "type": "SmallCarrier1",
+  "offset_from_coast_m": -30,
+  "x": -27930,
+  "z": 1350,
+  "y_placed": 3.0,
+  "heightmap": -176.9
+ },
+ {
+  "name": "ship_SmallCarrier1_+30",
+  "category": "ship",
+  "type": "SmallCarrier1",
+  "offset_from_coast_m": 30,
+  "x": -27750,
+  "z": 1650,
+  "y_placed": 11.8,
+  "heightmap": 9.8
+ },
+ {
+  "name": "veh_MBT1_+60",
+  "category": "vehicle",
+  "type": "MBT1",
+  "offset_from_coast_m": 60,
+  "x": -27800,
+  "z": 2250,
+  "y_placed": 27.2,
+  "heightmap": 24.1
+ },
+ {
+  "name": "veh_MBT1_+30",
+  "category": "vehicle",
+  "type": "MBT1",
+  "offset_from_coast_m": 30,
+  "x": -27590,
+  "z": 2400,
+  "y_placed": 17.1,
+  "heightmap": 14.0
+ },
+ {
+  "name": "veh_MBT1_+10",
+  "category": "vehicle",
+  "type": "MBT1",
+  "offset_from_coast_m": 10,
+  "x": -27670,
+  "z": 2550,
+  "y_placed": 9.3,
+  "heightmap": 6.2
+ },
+ {
+  "name": "veh_MBT1_+0",
+  "category": "vehicle",
+  "type": "MBT1",
+  "offset_from_coast_m": 0,
+  "x": -27620,
+  "z": 2700,
+  "y_placed": 9.5,
+  "heightmap": 6.4
+ },
+ {
+  "name": "veh_MBT1_-10",
+  "category": "vehicle",
+  "type": "MBT1",
+  "offset_from_coast_m": -10,
+  "x": -27610,
+  "z": 2850,
+  "y_placed": 3.0,
+  "heightmap": -23.4
+ },
+ {
+  "name": "veh_MBT1_-30",
+  "category": "vehicle",
+  "type": "MBT1",
+  "offset_from_coast_m": -30,
+  "x": -27710,
+  "z": 3000,
+  "y_placed": 3.0,
+  "heightmap": -167.8
+ },
+ {
+  "name": "veh_MBT1_-100",
+  "category": "vehicle",
+  "type": "MBT1",
+  "offset_from_coast_m": -100,
+  "x": -27900,
+  "z": 3150,
+  "y_placed": 3.0,
+  "heightmap": -200.0
+ },
+ {
+  "name": "veh_Truck2-FT_+60",
+  "category": "vehicle",
+  "type": "Truck2-FT",
+  "offset_from_coast_m": 60,
+  "x": -33600,
+  "z": 1800,
+  "y_placed": 18.9,
+  "heightmap": 15.8
+ },
+ {
+  "name": "veh_Truck2-FT_+30",
+  "category": "vehicle",
+  "type": "Truck2-FT",
+  "offset_from_coast_m": 30,
+  "x": -33630,
+  "z": 1950,
+  "y_placed": 10.7,
+  "heightmap": 7.6
+ },
+ {
+  "name": "veh_Truck2-FT_+10",
+  "category": "vehicle",
+  "type": "Truck2-FT",
+  "offset_from_coast_m": 10,
+  "x": -33390,
+  "z": 2100,
+  "y_placed": 6.9,
+  "heightmap": 3.8
+ },
+ {
+  "name": "veh_Truck2-FT_+0",
+  "category": "vehicle",
+  "type": "Truck2-FT",
+  "offset_from_coast_m": 0,
+  "x": -33200,
+  "z": 2250,
+  "y_placed": 6.0,
+  "heightmap": 2.9
+ },
+ {
+  "name": "veh_Truck2-FT_-10",
+  "category": "vehicle",
+  "type": "Truck2-FT",
+  "offset_from_coast_m": -10,
+  "x": -33050,
+  "z": 2400,
+  "y_placed": 6.5,
+  "heightmap": 3.4
+ },
+ {
+  "name": "veh_Truck2-FT_-30",
+  "category": "vehicle",
+  "type": "Truck2-FT",
+  "offset_from_coast_m": -30,
+  "x": -32990,
+  "z": 2550,
+  "y_placed": 3.0,
+  "heightmap": -94.8
+ },
+ {
+  "name": "veh_Truck2-FT_-100",
+  "category": "vehicle",
+  "type": "Truck2-FT",
+  "offset_from_coast_m": -100,
+  "x": -32900,
+  "z": 2700,
+  "y_placed": 3.0,
+  "heightmap": -200.0
+ }
+]

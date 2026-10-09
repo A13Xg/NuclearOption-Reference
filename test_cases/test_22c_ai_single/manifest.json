@@ -1,0 +1,16 @@
+[
+ {
+  "name": "ai_00",
+  "variant": "baseline",
+  "type": "Fighter1",
+  "x": -24000,
+  "y": 6000.0,
+  "z": -30000.0,
+  "speed": 250.0,
+  "faction": "Boscali",
+  "fuel": 1.0,
+  "skill": 1.0,
+  "bravery": 0.5,
+  "heading": "north"
+ }
+]

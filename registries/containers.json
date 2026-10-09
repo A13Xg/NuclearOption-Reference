@@ -1,0 +1,36 @@
+{
+  "unit_types": [
+    {
+      "key": "FuelContainer1",
+      "display_name": "Fuel Container 1500L"
+    },
+    {
+      "key": "FuelContainer2",
+      "display_name": "Fuel Container 6000L"
+    },
+    {
+      "key": "FuelContainer3",
+      "display_name": "Fuel Container 10,000L"
+    },
+    {
+      "key": "MunitionsContainer1",
+      "display_name": "Munitions Container"
+    },
+    {
+      "key": "MunitionsPallet1",
+      "display_name": "Munitions Pallet"
+    },
+    {
+      "key": "MunitionsPallet2",
+      "display_name": "Small Munitions Pallet"
+    },
+    {
+      "key": "NavalPallet1",
+      "display_name": "Naval Supply Pallet"
+    },
+    {
+      "key": "NavalSupplyContainer1",
+      "display_name": "Naval Container"
+    }
+  ]
+}

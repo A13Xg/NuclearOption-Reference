@@ -1,0 +1,164 @@
+{
+ "maps": {
+  "Terrain1": [
+   {
+    "key": "North Boscali Airbase",
+    "center": {
+     "x": -18632.0,
+     "y": 138.76001,
+     "z": 32049.0
+    },
+    "center_note": "airbase centre as the editor writes it (not a runway position)"
+   },
+   {
+    "key": "South Boscali General Aviation",
+    "center": {
+     "x": -10054.9023,
+     "y": 142.727966,
+     "z": -6505.8
+    },
+    "center_note": "airbase centre as the editor writes it (not a runway position)"
+   },
+   {
+    "key": "Vigil Cay Naval Airbase",
+    "center": {
+     "x": -33990.832,
+     "y": 19.3207855,
+     "z": -12086.584
+    },
+    "center_note": "airbase centre as the editor writes it (not a runway position)"
+   },
+   {
+    "key": "Agrapol Airbase",
+    "center": {
+     "x": -989.0,
+     "y": 155.299988,
+     "z": -26894.0
+    },
+    "center_note": "airbase centre as the editor writes it (not a runway position)"
+   },
+   {
+    "key": "Sandrift Airbase",
+    "center": {
+     "x": 27810.69,
+     "y": 138.233459,
+     "z": -19056.1543
+    },
+    "center_note": "airbase centre as the editor writes it (not a runway position)"
+   },
+   {
+    "key": "Maris Airport",
+    "center": {
+     "x": 13045.3,
+     "y": 136.400757,
+     "z": 19568.5
+    },
+    "center_note": "airbase centre as the editor writes it (not a runway position)"
+   },
+   {
+    "key": "K92 Highway Strip",
+    "center": {
+     "x": 18983.6133,
+     "y": 134.234192,
+     "z": 12573.53
+    },
+    "center_note": "airbase centre as the editor writes it (not a runway position)"
+   },
+   {
+    "key": "Dustbowl Highway Strip",
+    "center": {
+     "x": 13326.0,
+     "y": 146.120056,
+     "z": -7450.0
+    },
+    "center_note": "airbase centre as the editor writes it (not a runway position)"
+   }
+  ],
+  "Terrain_naval": [
+   {
+    "key": "City Airport",
+    "center": {
+     "x": 2206.0,
+     "y": 8.08,
+     "z": 4153.0
+    },
+    "center_note": "airbase centre as the editor writes it (not a runway position)"
+   },
+   {
+    "key": "SE Airbase",
+    "center": {
+     "x": 74648.0,
+     "y": 0.0,
+     "z": -28520.0
+    },
+    "center_note": "airbase centre as the editor writes it (not a runway position)"
+   },
+   {
+    "key": "NW Airbase",
+    "center": {
+     "x": -75861.8359,
+     "y": 13.6,
+     "z": 33605.4922
+    },
+    "center_note": "airbase centre as the editor writes it (not a runway position)"
+   },
+   {
+    "key": "Island7 Airstrip",
+    "center": {
+     "x": -37929.875,
+     "y": 14.6,
+     "z": 11240.9443
+    },
+    "center_note": "airbase centre as the editor writes it (not a runway position)"
+   },
+   {
+    "key": "Island9 Airstrip",
+    "center": {
+     "x": -13454.6,
+     "y": 11.0,
+     "z": 30503.2
+    },
+    "center_note": "airbase centre as the editor writes it (not a runway position)"
+   },
+   {
+    "key": "Island14 Airstrip",
+    "center": {
+     "x": 55365.0,
+     "y": 10.0,
+     "z": -27038.0
+    },
+    "center_note": "airbase centre as the editor writes it (not a runway position)"
+   },
+   {
+    "key": "SW Airbase",
+    "center": {
+     "x": -74591.8,
+     "y": 12.5,
+     "z": -28639.36
+    },
+    "center_note": "airbase centre as the editor writes it (not a runway position)"
+   },
+   {
+    "key": "NE Airbase",
+    "center": {
+     "x": 69687.6,
+     "y": 11.58,
+     "z": 26056.8
+    },
+    "center_note": "airbase centre as the editor writes it (not a runway position)"
+   },
+   {
+    "key": "Island5 Airstrip",
+    "center": {
+     "x": 42140.1,
+     "y": 9.64,
+     "z": -213.2
+    },
+    "center_note": "airbase centre as the editor writes it (not a runway position)"
+   }
+  ]
+ },
+ "ownership_entries_supported": [
+  "Terrain1"
+ ]
+}

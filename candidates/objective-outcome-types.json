@@ -1,0 +1,1198 @@
+{
+ "description": "Objective and outcome types: the vocabulary in the game's code, and the fields the Mission Editor wrote for each type in 17 human-authored Steam Workshop missions (read with tools/survey_missions.py). Field effects are not tested. Types without an entry under fields_in_editor_files have no editor-written example.",
+ "types_in_game_code": {
+  "objective": [
+   "None",
+   "DestroyUnits",
+   "ReachUnits",
+   "ReachWaypoints",
+   "WaitSeconds",
+   "CaptureAirbase",
+   "DialogueBox",
+   "CompleteOtherObjective",
+   "SpotUnit",
+   "CrashAircraft",
+   "SuccessfulSortie"
+  ],
+  "outcome": [
+   "None",
+   "StartObjective",
+   "StopOrCompleteObjective",
+   "ShowMessage",
+   "GiveScore",
+   "SpawnUnit",
+   "RemoveUnit",
+   "RevealUnit",
+   "EndGame",
+   "ModifyAirbase",
+   "ModifyEnvironment",
+   "ModifyFaction"
+  ]
+ },
+ "fields_in_editor_files": {
+  "objective:CaptureAirbase": {
+   "DisplayName": {
+    "present": "48/48",
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "Faction": {
+    "present": "48/48",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'Primeva'",
+     "'Boscali'"
+    ]
+   },
+   "Hidden": {
+    "present": "48/48",
+    "types": [
+     "bool"
+    ],
+    "values": [
+     "False",
+     "True"
+    ]
+   },
+   "Outcomes": {
+    "present": "48/48",
+    "types": [
+     "list"
+    ],
+    "values": []
+   },
+   "Type": {
+    "present": "48/48",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'CaptureAirbase'"
+    ]
+   },
+   "UniqueName": {
+    "present": "48/48",
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "completeOrder": {
+    "present": "48/48",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'CompleteAll'",
+     "'InOrder'",
+     "'CompleteSome'"
+    ]
+   },
+   "completeSomePercent": {
+    "present": "48/48",
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "targetAirbases": {
+    "present": "48/48",
+    "types": [
+     "list"
+    ],
+    "values": []
+   }
+  },
+  "objective:CompleteOtherObjective": {
+   "DisplayName": {
+    "present": "18/18",
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "Faction": {
+    "present": "18/18",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'Boscali'",
+     "'Primeva'",
+     "''"
+    ]
+   },
+   "Hidden": {
+    "present": "18/18",
+    "types": [
+     "bool"
+    ],
+    "values": [
+     "True",
+     "False"
+    ]
+   },
+   "Outcomes": {
+    "present": "18/18",
+    "types": [
+     "list"
+    ],
+    "values": []
+   },
+   "Type": {
+    "present": "18/18",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'CompleteOtherObjective'"
+    ]
+   },
+   "UniqueName": {
+    "present": "18/18",
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "completeOrder": {
+    "present": "18/18",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'CompleteAll'"
+    ]
+   },
+   "completeSomePercent": {
+    "present": "18/18",
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "targetObjectives": {
+    "present": "18/18",
+    "types": [
+     "list"
+    ],
+    "values": []
+   }
+  },
+  "objective:DestroyUnits": {
+   "DisplayName": {
+    "present": "329/329",
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "Faction": {
+    "present": "329/329",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'Boscali'",
+     "'Primeva'",
+     "''",
+     "'None'"
+    ]
+   },
+   "Hidden": {
+    "present": "329/329",
+    "types": [
+     "bool"
+    ],
+    "values": [
+     "False",
+     "True"
+    ]
+   },
+   "Outcomes": {
+    "present": "329/329",
+    "types": [
+     "list"
+    ],
+    "values": []
+   },
+   "Type": {
+    "present": "329/329",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'DestroyUnits'"
+    ]
+   },
+   "UniqueName": {
+    "present": "329/329",
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "completeOrder": {
+    "present": "329/329",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'CompleteAll'",
+     "'InOrder'",
+     "'CompleteAny'",
+     "'CompleteSome'"
+    ]
+   },
+   "completeSomePercent": {
+    "present": "329/329",
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "targetUnits": {
+    "present": "329/329",
+    "types": [
+     "list"
+    ],
+    "values": []
+   }
+  },
+  "objective:DialogueBox": {
+   "DisplayName": {
+    "present": "20/20",
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "Faction": {
+    "present": "20/20",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "''",
+     "'None'",
+     "'Boscali'"
+    ]
+   },
+   "Hidden": {
+    "present": "20/20",
+    "types": [
+     "bool"
+    ],
+    "values": [
+     "False"
+    ]
+   },
+   "Outcomes": {
+    "present": "20/20",
+    "types": [
+     "list"
+    ],
+    "values": []
+   },
+   "Type": {
+    "present": "20/20",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'DialogueBox'"
+    ]
+   },
+   "UniqueName": {
+    "present": "20/20",
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "body": {
+    "present": "20/20",
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "button": {
+    "present": "20/20",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'Start'",
+     "'ok'",
+     "'Launch'",
+     "'Next'",
+     "'Initiate Hell'",
+     "'\"Foot-bawl\" or \"Fudbol?\"\\r\\n'"
+    ]
+   },
+   "factionOnly": {
+    "present": "20/20",
+    "types": [
+     "bool"
+    ],
+    "values": [
+     "False"
+    ]
+   },
+   "title": {
+    "present": "20/20",
+    "types": [
+     "str"
+    ],
+    "values": []
+   }
+  },
+  "objective:None": {
+   "DisplayName": {
+    "present": "22/22",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "''",
+     "'Mission Start'",
+     "'North Boscali Spawn'"
+    ]
+   },
+   "Faction": {
+    "present": "22/22",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "''",
+     "'Boscali'",
+     "'Primeva'"
+    ]
+   },
+   "Hidden": {
+    "present": "22/22",
+    "types": [
+     "bool"
+    ],
+    "values": [
+     "True",
+     "False"
+    ]
+   },
+   "Outcomes": {
+    "present": "22/22",
+    "types": [
+     "list"
+    ],
+    "values": []
+   },
+   "Type": {
+    "present": "22/22",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'None'"
+    ]
+   },
+   "UniqueName": {
+    "present": "22/22",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'Mission Start'",
+     "'Mission Start_1'",
+     "'Mission Start_2'",
+     "'North Boscali Spawn'"
+    ]
+   }
+  },
+  "objective:ReachWaypoints": {
+   "DisplayName": {
+    "present": "39/39",
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "Faction": {
+    "present": "39/39",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'Boscali'",
+     "'Primeva'"
+    ]
+   },
+   "Hidden": {
+    "present": "39/39",
+    "types": [
+     "bool"
+    ],
+    "values": [
+     "False",
+     "True"
+    ]
+   },
+   "Outcomes": {
+    "present": "39/39",
+    "types": [
+     "list"
+    ],
+    "values": []
+   },
+   "Type": {
+    "present": "39/39",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'ReachWaypoints'"
+    ]
+   },
+   "UniqueName": {
+    "present": "39/39",
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "completeOnEnterRange": {
+    "present": "39/39",
+    "types": [
+     "bool"
+    ],
+    "values": [
+     "False"
+    ]
+   },
+   "completeOrder": {
+    "present": "39/39",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'InOrder'",
+     "'CompleteAny'",
+     "'CompleteAll'"
+    ]
+   },
+   "completeSomePercent": {
+    "present": "39/39",
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "waypoints": {
+    "present": "39/39",
+    "types": [
+     "list"
+    ],
+    "values": []
+   }
+  },
+  "objective:SpotUnit": {
+   "DisplayName": {
+    "present": "2/2",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'spot maris'",
+     "'spot rear factories'"
+    ]
+   },
+   "Faction": {
+    "present": "2/2",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'Boscali'"
+    ]
+   },
+   "Hidden": {
+    "present": "2/2",
+    "types": [
+     "bool"
+    ],
+    "values": [
+     "True"
+    ]
+   },
+   "Outcomes": {
+    "present": "2/2",
+    "types": [
+     "list"
+    ],
+    "values": []
+   },
+   "Type": {
+    "present": "2/2",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'SpotUnit'"
+    ]
+   },
+   "UniqueName": {
+    "present": "2/2",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'spot maris'",
+     "'spot rear factories'"
+    ]
+   },
+   "completeOrder": {
+    "present": "2/2",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'InOrder'",
+     "'CompleteAny'"
+    ]
+   },
+   "completeSomePercent": {
+    "present": "2/2",
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "targetUnits": {
+    "present": "2/2",
+    "types": [
+     "list"
+    ],
+    "values": []
+   }
+  },
+  "objective:WaitSeconds": {
+   "DisplayName": {
+    "present": "318/318",
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "Faction": {
+    "present": "318/318",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "''",
+     "'Primeva'",
+     "'Boscali'",
+     "'None'"
+    ]
+   },
+   "Hidden": {
+    "present": "318/318",
+    "types": [
+     "bool"
+    ],
+    "values": [
+     "False",
+     "True"
+    ]
+   },
+   "Outcomes": {
+    "present": "318/318",
+    "types": [
+     "list"
+    ],
+    "values": []
+   },
+   "Type": {
+    "present": "318/318",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'WaitSeconds'"
+    ]
+   },
+   "UniqueName": {
+    "present": "318/318",
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "seconds": {
+    "present": "318/318",
+    "types": [
+     "float"
+    ],
+    "values": []
+   }
+  },
+  "outcome:EndGame": {
+   "Type": {
+    "present": "38/38",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'EndGame'"
+    ]
+   },
+   "UniqueName": {
+    "present": "38/38",
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "endDelay": {
+    "present": "38/38",
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "endType": {
+    "present": "38/38",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'Victory'",
+     "'Defeat'"
+    ]
+   }
+  },
+  "outcome:GiveScore": {
+   "Type": {
+    "present": "2/2",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'GiveScore'"
+    ]
+   },
+   "UniqueName": {
+    "present": "2/2",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'tacenable'",
+     "'stratenable'"
+    ]
+   },
+   "bothFactions": {
+    "present": "2/2",
+    "types": [
+     "bool"
+    ],
+    "values": [
+     "False"
+    ]
+   },
+   "factionFunds": {
+    "present": "2/2",
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "factionFundsType": {
+    "present": "2/2",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'Add'"
+    ]
+   },
+   "factionScore": {
+    "present": "2/2",
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "factionScoreType": {
+    "present": "2/2",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'Add'"
+    ]
+   },
+   "playerFunds": {
+    "present": "2/2",
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "playerFundsType": {
+    "present": "2/2",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'Add'"
+    ]
+   },
+   "playerScore": {
+    "present": "2/2",
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "playerScoreType": {
+    "present": "2/2",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'Add'"
+    ]
+   },
+   "rank": {
+    "present": "2/2",
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "rankType": {
+    "present": "2/2",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'Add'"
+    ]
+   }
+  },
+  "outcome:ModifyAirbase": {
+   "Type": {
+    "present": "22/22",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'ModifyAirbase'"
+    ]
+   },
+   "UniqueName": {
+    "present": "22/22",
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "airbase": {
+    "present": "22/22",
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "capturable": {
+    "present": "22/22",
+    "types": [
+     "dict"
+    ],
+    "values": []
+   },
+   "captureDefense": {
+    "present": "22/22",
+    "types": [
+     "dict"
+    ],
+    "values": []
+   },
+   "disabled": {
+    "present": "22/22",
+    "types": [
+     "dict"
+    ],
+    "values": []
+   },
+   "faction": {
+    "present": "22/22",
+    "types": [
+     "dict"
+    ],
+    "values": []
+   }
+  },
+  "outcome:ModifyEnvironment": {
+   "Type": {
+    "present": "30/30",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'ModifyEnvironment'"
+    ]
+   },
+   "UniqueName": {
+    "present": "30/30",
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "cloudAltitude": {
+    "present": "30/30",
+    "types": [
+     "dict"
+    ],
+    "values": []
+   },
+   "timeOfDay": {
+    "present": "30/30",
+    "types": [
+     "dict"
+    ],
+    "values": []
+   },
+   "weather": {
+    "present": "30/30",
+    "types": [
+     "dict"
+    ],
+    "values": []
+   },
+   "windHeading": {
+    "present": "30/30",
+    "types": [
+     "dict"
+    ],
+    "values": []
+   },
+   "windSpeed": {
+    "present": "30/30",
+    "types": [
+     "dict"
+    ],
+    "values": []
+   },
+   "windTurbulence": {
+    "present": "30/30",
+    "types": [
+     "dict"
+    ],
+    "values": []
+   }
+  },
+  "outcome:ModifyFaction": {
+   "Type": {
+    "present": "4/4",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'ModifyFaction'"
+    ]
+   },
+   "UniqueName": {
+    "present": "4/4",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'empty'",
+     "'bdfthanossnap'",
+     "'bdfunthanossnap'",
+     "'ModifyFaction'"
+    ]
+   },
+   "addAIPerEnemyPlayer": {
+    "present": "4/4",
+    "types": [
+     "dict"
+    ],
+    "values": []
+   },
+   "aiAircraftLimit": {
+    "present": "4/4",
+    "types": [
+     "dict"
+    ],
+    "values": []
+   },
+   "bothFactions": {
+    "present": "4/4",
+    "types": [
+     "bool"
+    ],
+    "values": [
+     "False"
+    ]
+   },
+   "excessFundsDistributePercent": {
+    "present": "4/4",
+    "types": [
+     "dict"
+    ],
+    "values": []
+   },
+   "excessFundsThreshold": {
+    "present": "4/4",
+    "types": [
+     "dict"
+    ],
+    "values": []
+   },
+   "extraReservesPerPlayer": {
+    "present": "4/4",
+    "types": [
+     "dict"
+    ],
+    "values": []
+   },
+   "killReward": {
+    "present": "4/4",
+    "types": [
+     "dict"
+    ],
+    "values": []
+   },
+   "playerJoinAllowance": {
+    "present": "4/4",
+    "types": [
+     "dict"
+    ],
+    "values": []
+   },
+   "playerTaxRate": {
+    "present": "4/4",
+    "types": [
+     "dict"
+    ],
+    "values": []
+   },
+   "preventDonation": {
+    "present": "4/4",
+    "types": [
+     "dict"
+    ],
+    "values": []
+   },
+   "preventJoin": {
+    "present": "4/4",
+    "types": [
+     "dict"
+    ],
+    "values": []
+   },
+   "reduceAIPerFriendlyPlayer": {
+    "present": "4/4",
+    "types": [
+     "dict"
+    ],
+    "values": []
+   },
+   "regularIncome": {
+    "present": "4/4",
+    "types": [
+     "dict"
+    ],
+    "values": []
+   },
+   "reserveAirframes": {
+    "present": "4/4",
+    "types": [
+     "dict"
+    ],
+    "values": []
+   },
+   "warheadsReserve": {
+    "present": "4/4",
+    "types": [
+     "dict"
+    ],
+    "values": []
+   }
+  },
+  "outcome:RemoveUnit": {
+   "Type": {
+    "present": "20/20",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'RemoveUnit'"
+    ]
+   },
+   "UniqueName": {
+    "present": "20/20",
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "UnitsToRemove": {
+    "present": "20/20",
+    "types": [
+     "list"
+    ],
+    "values": []
+   }
+  },
+  "outcome:ShowMessage": {
+   "Message": {
+    "present": "783/783",
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "ObjectiveFactionOnly": {
+    "present": "783/783",
+    "types": [
+     "bool"
+    ],
+    "values": [
+     "False",
+     "True"
+    ]
+   },
+   "PlaySound": {
+    "present": "783/783",
+    "types": [
+     "bool"
+    ],
+    "values": [
+     "True",
+     "False"
+    ]
+   },
+   "Type": {
+    "present": "783/783",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'ShowMessage'"
+    ]
+   },
+   "UniqueName": {
+    "present": "783/783",
+    "types": [
+     "str"
+    ],
+    "values": []
+   }
+  },
+  "outcome:SpawnUnit": {
+   "Type": {
+    "present": "392/392",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'SpawnUnit'"
+    ]
+   },
+   "UniqueName": {
+    "present": "392/392",
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "UnitsToSpawn": {
+    "present": "392/392",
+    "types": [
+     "list"
+    ],
+    "values": []
+   }
+  },
+  "outcome:StartObjective": {
+   "Type": {
+    "present": "422/422",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'StartObjective'"
+    ]
+   },
+   "UniqueName": {
+    "present": "422/422",
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "objectivesToStart": {
+    "present": "422/422",
+    "types": [
+     "list"
+    ],
+    "values": []
+   }
+  },
+  "outcome:StopOrCompleteObjective": {
+   "Type": {
+    "present": "168/168",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'StopOrCompleteObjective'"
+    ]
+   },
+   "UniqueName": {
+    "present": "168/168",
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "objectivesToStart": {
+    "present": "168/168",
+    "types": [
+     "list"
+    ],
+    "values": []
+   },
+   "options": {
+    "present": "168/168",
+    "types": [
+     "str"
+    ],
+    "values": [
+     "'Stop'",
+     "'Complete'"
+    ]
+   }
+  }
+ },
+ "types_without_editor_files": {
+  "objective": [
+   "ReachUnits",
+   "CrashAircraft",
+   "SuccessfulSortie"
+  ],
+  "outcome": [
+   "RevealUnit"
+  ]
+ }
+}

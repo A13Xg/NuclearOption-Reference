@@ -1,0 +1,455 @@
+{
+ "files": {
+  "Player-prev.log": {
+   "kind": "log",
+   "sha256": "d1dd279b57970a8960e8179453810514ce09a5bd64fc76b4da2e4bb4e82a5b6c",
+   "size": 1089610
+  },
+  "Player.log": {
+   "kind": "log",
+   "sha256": "3d4e06362ea0cfcb090793f62ea3a01ff0e6156bc513ce5443bfef5a12c35b3c",
+   "size": 1002684
+  },
+  "Replays/2026-10-05T16-48-43_test_01_minimal_playable_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_01_minimal_playable",
+   "recorded": "2026-10-05T16-48-43",
+   "sha256": "77baecb52a7d0f3d82e02195335435565e548f11d57b397eb825802b0fd8ca0b",
+   "size": 105302
+  },
+  "Replays/2026-10-05T16-57-02_test_02_dialogue_and_timer_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_02_dialogue_and_timer",
+   "recorded": "2026-10-05T16-57-02",
+   "sha256": "c96b16c811a13fd5556a0ef4804981215553d7892030780783d724e65c065fb5",
+   "size": 9788
+  },
+  "Replays/2026-10-05T17-01-06_test_03_unit_destruction_and_spawn_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_03_unit_destruction_and_spawn",
+   "recorded": "2026-10-05T17-01-06",
+   "sha256": "bb9b85570e1b377eacb4584f7884fe01afa8ee9e9e6811243e49a9b05a21cf65",
+   "size": 28642
+  },
+  "Replays/2026-10-05T17-05-55_test_03_unit_destruction_and_spawn_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_03_unit_destruction_and_spawn",
+   "recorded": "2026-10-05T17-05-55",
+   "sha256": "b6fd8b22cc67b732c057c35532468bee2bae036a4d3887288b2ec168d96b8d15",
+   "size": 73675
+  },
+  "Replays/2026-10-05T17-07-36_test_03_unit_destruction_and_spawn_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_03_unit_destruction_and_spawn",
+   "recorded": "2026-10-05T17-07-36",
+   "sha256": "ec5a8cdbfabd79bf965d0b8419f422848c4125ca25f61df73507ce18eb2acda9",
+   "size": 39533
+  },
+  "Replays/2026-10-05T17-08-23_test_03_unit_destruction_and_spawn_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_03_unit_destruction_and_spawn",
+   "recorded": "2026-10-05T17-08-23",
+   "sha256": "34c591377b273ef1d4471a0a34bf142326058c7f5f93dbc29de3c782b7ea0fc1",
+   "size": 17767
+  },
+  "Replays/2026-10-05T17-08-43_test_03_unit_destruction_and_spawn_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_03_unit_destruction_and_spawn",
+   "recorded": "2026-10-05T17-08-43",
+   "sha256": "cae85837396a29cbd23626503dc92ca7d2a035e3e4375c4a68c01dcb7e91b0de",
+   "size": 49820
+  },
+  "Replays/2026-10-05T17-10-29_test_04_ground_vehicles_multi_type_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_04_ground_vehicles_multi_type",
+   "recorded": "2026-10-05T17-10-29",
+   "sha256": "1030439040f3fe0f82642a446c23251a83fe46f05f2a1e973893a96d4473adb2",
+   "size": 25307
+  },
+  "Replays/2026-10-05T17-12-20_test_04_ground_vehicles_multi_type_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_04_ground_vehicles_multi_type",
+   "recorded": "2026-10-05T17-12-20",
+   "sha256": "d4ab8ee98bdf07b0e2526ab65fbd63e647cfbf6046ce6a28c30c3ea2d8256d3f",
+   "size": 55735
+  },
+  "Replays/2026-10-05T17-13-55_test_04_ground_vehicles_multi_type_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_04_ground_vehicles_multi_type",
+   "recorded": "2026-10-05T17-13-55",
+   "sha256": "bae4891ede4e0f7d51bc2a0919de1888c5c67d51dbd9cc852a6fc8ebf594ff9f",
+   "size": 10276
+  },
+  "Replays/2026-10-05T17-16-52_test_04_ground_vehicles_multi_type_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_04_ground_vehicles_multi_type",
+   "recorded": "2026-10-05T17-16-52",
+   "sha256": "1907b549978fd6c45e3534f12ac54bcb9146842cb9014b101692fac909e5e935",
+   "size": 35968
+  },
+  "Replays/2026-10-05T17-19-07_test_04_ground_vehicles_multi_type_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_04_ground_vehicles_multi_type",
+   "recorded": "2026-10-05T17-19-07",
+   "sha256": "22c8df92931491cdb0bbe5225a96363da4b9d0316edb2203f5c6844e0f425141",
+   "size": 33887
+  },
+  "Replays/2026-10-06T17-31-52_test_05_visibility_range_test_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_05_visibility_range_test",
+   "recorded": "2026-10-06T17-31-52",
+   "sha256": "6c987c29450f01fcbcf6bf6141fcea9ec45e1bc0c1e7670073eda43c3f483602",
+   "size": 45370
+  },
+  "Replays/2026-10-06T17-34-30_test_05_visibility_range_test_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_05_visibility_range_test",
+   "recorded": "2026-10-06T17-34-30",
+   "sha256": "483f45434a7b24dbf0d6f4df9577ee0ce6bafe58b4e020e8079f9da9295de659",
+   "size": 28010
+  },
+  "Replays/2026-10-06T18-42-07_test_07_grid_calibration_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_07_grid_calibration",
+   "recorded": "2026-10-06T18-42-07",
+   "sha256": "6d2be072c36335352ba4f84c9b92a44c253945c2d2ce83e5e324722ee501078c",
+   "size": 7407
+  },
+  "Replays/2026-10-06T18-50-18_test_07_grid_calibration_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_07_grid_calibration",
+   "recorded": "2026-10-06T18-50-18",
+   "sha256": "1f69a4c962fbf95d03c7d2036343a4477269ccb1631e95d55e9b815c392d1bde",
+   "size": 8370
+  },
+  "Replays/2026-10-06T19-00-50_test_08_grid_calibration_2_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_08_grid_calibration_2",
+   "recorded": "2026-10-06T19-00-50",
+   "sha256": "83fa09aea87e346a4a185602468ec47ed8df44f1ff8c219d337ed077cf0492a0",
+   "size": 7477
+  },
+  "Replays/2026-10-06T19-06-45_test_08_grid_calibration_2_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_08_grid_calibration_2",
+   "recorded": "2026-10-06T19-06-45",
+   "sha256": "a855f0bc0c5810ce7d5369221d02b479f7c30a8a15af4ee88dd633b068e8e50a",
+   "size": 6113
+  },
+  "Replays/2026-10-06T19-11-15_test_09_grid_terrain_naval_Terrain_naval.zip.acmi": {
+   "kind": "test",
+   "mission": "test_09_grid_terrain_naval",
+   "recorded": "2026-10-06T19-11-15",
+   "sha256": "f85d7d91f76ba5449cd631db197e40c3357c94a5713809ffee5beccfdfe74ee2",
+   "size": 7461
+  },
+  "Replays/2026-10-06T19-18-09_test_10_grid_default_map_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_10_grid_default_map",
+   "recorded": "2026-10-06T19-18-09",
+   "sha256": "79a4133fbdbdc81907aea0277ff28aa1c266c9ed809176031105dae98334918e",
+   "size": 5185
+  },
+  "Replays/2026-10-06T19-19-22_test_09_grid_terrain_naval_Terrain_naval.zip.acmi": {
+   "kind": "test",
+   "mission": "test_09_grid_terrain_naval",
+   "recorded": "2026-10-06T19-19-22",
+   "sha256": "e57a261404a8f794394763681e5840f34a9cb46098452842da783d46bb78008d",
+   "size": 5019
+  },
+  "Replays/2026-10-06T19-27-17_Heartland-Primeva_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "Heartland-Primeva",
+   "recorded": "2026-10-06T19-27-17",
+   "sha256": "70cd7c5b41f5c08a8dc583b445a5b4be8591234e2e7c9ae7d09ee1c54697a725",
+   "size": 4907
+  },
+  "Replays/2026-10-06T19-27-51_Heartland-Boscali_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "Heartland-Boscali",
+   "recorded": "2026-10-06T19-27-51",
+   "sha256": "a666f8a592b43a75628d155b9a43131b4de7fe9333862a3456da23139e340b6a",
+   "size": 4891
+  },
+  "Replays/2026-10-06T19-32-35_Heartland-SinglePlayer_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "Heartland-SinglePlayer",
+   "recorded": "2026-10-06T19-32-35",
+   "sha256": "c57445c6dc80c49798eaa3d36ebde4f6367fb052ac60110ef5d0183dc7cde8d3",
+   "size": 4887
+  },
+  "Replays/2026-10-06T19-33-04_Heartland-Multiplayer_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "Heartland-Multiplayer",
+   "recorded": "2026-10-06T19-33-04",
+   "sha256": "b45d38d011da000cef54f04f34a04584edfd28d6f749f8f690f8bcd933f2df97",
+   "size": 4923
+  },
+  "Replays/2026-10-06T21-57-01_test_11_identity_standard_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_11_identity_standard",
+   "recorded": "2026-10-06T21-57-01",
+   "sha256": "c3b9b487effc6cd3322d18f71b61778d3403132d0f1dc0b05d5aeeeae0bbea54",
+   "size": 6668
+  },
+  "Replays/2026-10-06T21-58-13_test_12_identity_eventcontent_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_12_identity_eventcontent",
+   "recorded": "2026-10-06T21-58-13",
+   "sha256": "f3917699ea8480689ae8031f3a7b803f43ea17d7d74fcc9c6b3b9f877652b451",
+   "size": 6650
+  },
+  "Replays/2026-10-06T22-08-24_test_11_identity_standard_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_11_identity_standard",
+   "recorded": "2026-10-06T22-08-24",
+   "sha256": "9e9b9b12a1564e671dd6db110664b890cd809d687c32ac7b867325cc29eb7038",
+   "size": 412617
+  },
+  "Replays/2026-10-06T22-11-55_test_12_identity_eventcontent_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_12_identity_eventcontent",
+   "recorded": "2026-10-06T22-11-55",
+   "sha256": "23ba175860c38c7f8475a9867cc20d2e4689317b3c36c7ecd0c07b8c171f112f",
+   "size": 427812
+  },
+  "Replays/2026-10-06T22-15-33_test_13_identity_containers_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_13_identity_containers",
+   "recorded": "2026-10-06T22-15-33",
+   "sha256": "529d46ceec20ba517a8c7a21c26d263cd823fd027c3023d9ef78bd82c071144e",
+   "size": 31604
+  },
+  "Replays/2026-10-06T22-21-48_test_13_identity_containers_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_13_identity_containers",
+   "recorded": "2026-10-06T22-21-48",
+   "sha256": "f72a41d4c14e409695a25f2c5fb9a17f4277bfec7356fb907de221eceafaaf35",
+   "size": 50459
+  },
+  "Replays/2026-10-06T22-33-26_test_13_identity_containers_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_13_identity_containers",
+   "recorded": "2026-10-06T22-33-26",
+   "sha256": "806c5389595a9e28747941e59b7e1faaa25a2b861941455e27f92d7f93cd14a9",
+   "size": 39059
+  },
+  "Replays/2026-10-06T22-35-30_test_13_identity_containers_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_13_identity_containers",
+   "recorded": "2026-10-06T22-35-30",
+   "sha256": "a93da550555bd5b65023ad0247ef25eac132f01616b985549dec945036f99de4",
+   "size": 104120
+  },
+  "Replays/2026-10-06T22-39-55_test_14_loadout_probe_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_14_loadout_probe",
+   "recorded": "2026-10-06T22-39-55",
+   "sha256": "dbe3f6679393971c207f9e7b5a90ef9fdec48e71a950d5316a69f2337bf60fa8",
+   "size": 166265
+  },
+  "Replays/2026-10-06T22-43-20_test_15_placement_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_15_placement",
+   "recorded": "2026-10-06T22-43-20",
+   "sha256": "09b741e09f9285bb7a1218ead80a9d16b67e490fe3aa235e181dc3cde9ffa5df",
+   "size": 138991
+  },
+  "Replays/2026-10-07T17-31-47_test_16a_loadouts_all_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_16a_loadouts_all",
+   "recorded": "2026-10-07T17-31-47",
+   "sha256": "6db2b2eb7f7a497b6b071707b688ee6ada38529f788915e7733c2a8cef9a36b0",
+   "size": 488483
+  },
+  "Replays/2026-10-07T17-33-18_test_16b_loadouts_all_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_16b_loadouts_all",
+   "recorded": "2026-10-07T17-33-18",
+   "sha256": "5559b4d6e248d939c299deccd47458a7e55f0bddb929fd5f116b4f843703909c",
+   "size": 598448
+  },
+  "Replays/2026-10-07T17-34-38_test_17_loadouts_flagged_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_17_loadouts_flagged",
+   "recorded": "2026-10-07T17-34-38",
+   "sha256": "a69acb33c445d256530ba46aeadf1f920ec3ab64bbba16eb949a8c98d41221e8",
+   "size": 308173
+  },
+  "Replays/2026-10-07T19-05-02_test_18a_both_unjoinable_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_18a_both_unjoinable",
+   "recorded": "2026-10-07T19-05-02",
+   "sha256": "03d67c30b8e0233d03157c615c86c4ff3430b82440f8756f7292d1c430fbd54b",
+   "size": 6758
+  },
+  "Replays/2026-10-07T19-06-02_test_18a_both_unjoinable_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_18a_both_unjoinable",
+   "recorded": "2026-10-07T19-06-02",
+   "sha256": "741631fc66ebeffcf9a128aaeb90f7921aee60bd08c5c728c9a329053cc68039",
+   "size": 18649
+  },
+  "Replays/2026-10-07T19-10-10_test_18b_reversed_thresholds_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_18b_reversed_thresholds",
+   "recorded": "2026-10-07T19-10-10",
+   "sha256": "bce6dabfc9aec9b883594370485bceb48fc9e6e176a4f66911dcd63764416fa6",
+   "size": 13436
+  },
+  "Replays/2026-10-07T19-11-37_test_19_buildings_scenery_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_19_buildings_scenery",
+   "recorded": "2026-10-07T19-11-37",
+   "sha256": "2bd3cd8eb7345b62660482403d8ba4a016517cf10349feeaa8b2dd0f20fd9a2d",
+   "size": 41420
+  },
+  "Replays/2026-10-07T19-14-15_test_20_ships_shore_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_20_ships_shore",
+   "recorded": "2026-10-07T19-14-15",
+   "sha256": "6c1b95e881d6a87207504d7095c7db08ba9849e618a9286f7f3b648c74acd041",
+   "size": 128774
+  },
+  "Replays/2026-10-07T19-53-09_test_22a_ai_variants_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_22a_ai_variants",
+   "recorded": "2026-10-07T19-53-09",
+   "sha256": "3c41a90655aa0bd282a9eb7e75351b1675dcbac6862021c62697d0e68ac5e282",
+   "size": 329237
+  },
+  "Replays/2026-10-07T19-55-01_test_22b_ai_limit0_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_22b_ai_limit0",
+   "recorded": "2026-10-07T19-55-01",
+   "sha256": "9e7f66511d146251d94a2c6527a45b9ec9e943c23fb74dfe5bd4c1143f6ff11d",
+   "size": 173942
+  },
+  "Replays/2026-10-07T19-56-45_test_22c_ai_single_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_22c_ai_single",
+   "recorded": "2026-10-07T19-56-45",
+   "sha256": "0921a74bdc029db12b79b2da93816b5f28f2dc17b130f80dd3d6bb98ecf523a2",
+   "size": 17450
+  },
+  "Replays/2026-10-07T19-57-29_test_22d_ai_no_player_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_22d_ai_no_player",
+   "recorded": "2026-10-07T19-57-29",
+   "sha256": "c6a34f452b346e7efab864d069aefa1379da152322c19990e7c0921c12c7d5f5",
+   "size": 19864
+  },
+  "Replays/2026-10-07T19-57-57_test_22d_ai_no_player_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_22d_ai_no_player",
+   "recorded": "2026-10-07T19-57-57",
+   "sha256": "0fd6e8a6f503c53a6dde1143c5a24256c3b760e48d6bb72690b88296acf083e4",
+   "size": 19852
+  },
+  "Replays/2026-10-07T19-59-10_example_units_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "example_units",
+   "recorded": "2026-10-07T19-59-10",
+   "sha256": "0944147e433c56e02270fb848aaf64598165e079d9c53f72d8e1a4a066bd01d9",
+   "size": 28776
+  },
+  "Replays/2026-10-07T20-22-51_Heartland-NativeAirbase_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "Heartland-NativeAirbase",
+   "recorded": "2026-10-07T20-22-51",
+   "sha256": "1e6ad7e14d8c6aedd56ed00a35d2d9b72b536910082f40be9ae9124269b9155f",
+   "size": 215095
+  },
+  "Replays/2026-10-07T20-32-40_test_23a_ai_ships_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_23a_ai_ships",
+   "recorded": "2026-10-07T20-32-40",
+   "sha256": "14ad185c3f55e78c84ac9d6d6381367be1f3aad3a9adb0f91f042e65d5c4614b",
+   "size": 1306035
+  },
+  "Replays/2026-10-07T20-37-55_test_23b_ai_no_ships_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_23b_ai_no_ships",
+   "recorded": "2026-10-07T20-37-55",
+   "sha256": "4baa47ee0a709191e2f415dec539284f7c1e3883decb80df8932f24f0387b069",
+   "size": 604440
+  },
+  "Replays/2026-10-07T20-41-17_test_24a_maris_full_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_24a_maris_full",
+   "recorded": "2026-10-07T20-41-17",
+   "sha256": "3e5b9bf38673c016a2cca6a633ba793f966be5d11fdb3768220fe3d5479664a2",
+   "size": 591383
+  },
+  "Replays/2026-10-07T20-44-52_test_24b_maris_minimal_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_24b_maris_minimal",
+   "recorded": "2026-10-07T20-44-52",
+   "sha256": "2726dbde4bb3efbec6905ad079d474f111388b2574252942e86a43e619d09142",
+   "size": 579056
+  },
+  "Replays/2026-10-07T20-51-11_test_24c_no_airbase_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_24c_no_airbase",
+   "recorded": "2026-10-07T20-51-11",
+   "sha256": "1bb5da405f426a5edf5af8bb142eb4b31a0adaa785ec08392c820aafc3e060a2",
+   "size": 146140
+  },
+  "Replays/2026-10-07T21-03-16_test_24a_maris_full_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_24a_maris_full",
+   "recorded": "2026-10-07T21-03-16",
+   "sha256": "518cb1bee23a6c89bf38529831641dbddfe2aacd44b8305283951fd43604f0c8",
+   "size": 858456
+  },
+  "Replays/2026-10-07T21-13-54_example_units_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "example_units",
+   "recorded": "2026-10-07T21-13-54",
+   "sha256": "06a1728a4e45a6161cd2475c751677806ce5007752ef98c6d72d88527185f1d1",
+   "size": 82914
+  },
+  "Replays/2026-10-07T21-40-51_test_25a_objective_boscali_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_25a_objective_boscali",
+   "recorded": "2026-10-07T21-40-51",
+   "sha256": "2b72e6ac52d57e656829acdf63a1fc013160138e772f36a3cb953cb29350fe59",
+   "size": 264552
+  },
+  "Replays/2026-10-07T21-44-26_test_25b_no_objective_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_25b_no_objective",
+   "recorded": "2026-10-07T21-44-26",
+   "sha256": "35009c9189bc5606de91308d00bd51b5c771394b782b365dc1aebd4199961fe4",
+   "size": 128262
+  },
+  "Replays/2026-10-07T21-45-47_test_25c_objective_primeva_Terrain1.zip.acmi": {
+   "kind": "test",
+   "mission": "test_25c_objective_primeva",
+   "recorded": "2026-10-07T21-45-47",
+   "sha256": "e76ec95a5a64c4adadb6bd9ad24215571c4fe2ffd0f2ef17617c571bc823a43c",
+   "size": 114712
+  },
+  "Replays/2026-10-08T00-03-39_Domination Clanker Edition_Terrain1.zip.acmi": {
+   "kind": "other",
+   "mission": "Domination Clanker Edition",
+   "recorded": "2026-10-08T00-03-39",
+   "sha256": "fe270199f99904c889d1fa73ba5f4e9f3c9be57d219ed2e4ab76f47bc609f9df",
+   "size": 1193675
+  },
+  "Replays/2026-10-08T00-15-52_Domination Clanker Edition_Terrain1.acmi": {
+   "kind": "other",
+   "mission": "Domination Clanker Edition",
+   "recorded": "2026-10-08T00-15-52",
+   "sha256": "4ad7eaefeac151c5f68fd4fddbd8c6a3194d1b4b757fff939dc8333faa6af6fc",
+   "size": 27222111
+  },
+  "Replays/2026-10-08T00-15-52_Domination Clanker Edition_Terrain1.zip.acmi": {
+   "kind": "other",
+   "mission": "Domination Clanker Edition",
+   "recorded": "2026-10-08T00-15-52",
+   "sha256": "a85dd22e53406f91aadae9a999f5f3b44e7d7eb0a363435e6be3833845aa3bd3",
+   "size": 3846234
+  }
+ }
+}

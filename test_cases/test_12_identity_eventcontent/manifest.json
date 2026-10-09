@@ -1,0 +1,682 @@
+[
+ {
+  "array": "aircraft",
+  "key": "AttackHelo1",
+  "expected_display_name": "SAH-46 Chicane",
+  "x": -20000,
+  "y": 4000,
+  "z": -30000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "aircraft",
+  "key": "CAS1",
+  "expected_display_name": "A-19 Brawler",
+  "x": -18500,
+  "y": 4000,
+  "z": -30000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "aircraft",
+  "key": "COIN",
+  "expected_display_name": "CI-22 Cricket",
+  "x": -17000,
+  "y": 4000,
+  "z": -30000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "aircraft",
+  "key": "Darkreach",
+  "expected_display_name": "SFB-81 Darkreach",
+  "x": -15500,
+  "y": 4000,
+  "z": -30000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "aircraft",
+  "key": "EW1",
+  "expected_display_name": "EW-25 Medusa",
+  "x": -14000,
+  "y": 4000,
+  "z": -30000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "aircraft",
+  "key": "FastBomber1",
+  "expected_display_name": "Alkyon AB-4",
+  "x": -12500,
+  "y": 4000,
+  "z": -30000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "aircraft",
+  "key": "Fighter1",
+  "expected_display_name": "FS-12 Revoker",
+  "x": -11000,
+  "y": 4000,
+  "z": -30000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "aircraft",
+  "key": "Multirole1",
+  "expected_display_name": "KR-67 Ifrit",
+  "x": -9500,
+  "y": 4000,
+  "z": -30000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "aircraft",
+  "key": "QuadVTOL1",
+  "expected_display_name": "VL-49 Tarantula",
+  "x": -8000,
+  "y": 4000,
+  "z": -30000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "aircraft",
+  "key": "SmallFighter1",
+  "expected_display_name": "FS-20 Vortex",
+  "x": -6500,
+  "y": 4000,
+  "z": -30000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "aircraft",
+  "key": "UFO",
+  "expected_display_name": "???",
+  "x": -5000,
+  "y": 4000,
+  "z": -30000,
+  "disabled": false,
+  "is_event_content": true
+ },
+ {
+  "array": "aircraft",
+  "key": "UtilityHelo1",
+  "expected_display_name": "UH-90 Ibis",
+  "x": -3500,
+  "y": 4000,
+  "z": -30000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "aircraft",
+  "key": "VTOLTrainer1",
+  "expected_display_name": "VT-7 Vagrant",
+  "x": -2000,
+  "y": 4000,
+  "z": -30000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "aircraft",
+  "key": "trainer",
+  "expected_display_name": "T/A-30 Compass",
+  "x": -500,
+  "y": 4000,
+  "z": -30000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "6x6_1_AA",
+  "expected_display_name": "AFV6 AA",
+  "x": 16000,
+  "y": 200,
+  "z": -13000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "6x6_1_APC",
+  "expected_display_name": "AFV6 APC",
+  "x": 16400,
+  "y": 200,
+  "z": -13000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "6x6_1_AT",
+  "expected_display_name": "AFV6 AT",
+  "x": 16800,
+  "y": 200,
+  "z": -13000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "6x6_1_IFV",
+  "expected_display_name": "AFV6 IFV",
+  "x": 17200,
+  "y": 200,
+  "z": -13000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "AFV8_APC",
+  "expected_display_name": "AFV8 APC",
+  "x": 17600,
+  "y": 200,
+  "z": -13000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "AFV8_IFV",
+  "expected_display_name": "AFV8 IFV",
+  "x": 18000,
+  "y": 200,
+  "z": -13000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "AFV8_SAM",
+  "expected_display_name": "AFV8 Mobile Air Defense",
+  "x": 18400,
+  "y": 200,
+  "z": -13000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "CRAMTrailer1",
+  "expected_display_name": "HLT-CRAM",
+  "x": 18800,
+  "y": 200,
+  "z": -13000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "HLT-FC",
+  "expected_display_name": "HLT Fire Control",
+  "x": 19200,
+  "y": 200,
+  "z": -13000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "HLT-FT",
+  "expected_display_name": "HLT Fuel Tanker",
+  "x": 19600,
+  "y": 200,
+  "z": -13000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "HLT-L",
+  "expected_display_name": "HLT Flatbed",
+  "x": 20000,
+  "y": 200,
+  "z": -13000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "HLT-M",
+  "expected_display_name": "HLT Munitions Truck",
+  "x": 20400,
+  "y": 200,
+  "z": -13000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "HLT-MART",
+  "expected_display_name": "HLT Mobile Artillery",
+  "x": 20800,
+  "y": 200,
+  "z": -13000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "HLT-R",
+  "expected_display_name": "HLT Radar Truck",
+  "x": 21200,
+  "y": 200,
+  "z": -13000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "HLT-T",
+  "expected_display_name": "HLT Tractor",
+  "x": 21600,
+  "y": 200,
+  "z": -13000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "LCV45",
+  "expected_display_name": "LCV45 Recon Truck",
+  "x": 22000,
+  "y": 200,
+  "z": -13000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "LaserTrailer1",
+  "expected_display_name": "HLT-HEL",
+  "x": 22400,
+  "y": 200,
+  "z": -13000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "LightTruck1_AA",
+  "expected_display_name": "LCV25 AA",
+  "x": 22800,
+  "y": 200,
+  "z": -13000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "LightTruck1_AT",
+  "expected_display_name": "LCV25 AT",
+  "x": 23200,
+  "y": 200,
+  "z": -13000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "Linebreaker_APC",
+  "expected_display_name": "Linebreaker APC",
+  "x": 23600,
+  "y": 200,
+  "z": -13000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "Linebreaker_IFV",
+  "expected_display_name": "Linebreaker IFV",
+  "x": 24000,
+  "y": 200,
+  "z": -13000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "Linebreaker_SAM",
+  "expected_display_name": "Linebreaker SAM",
+  "x": 24400,
+  "y": 200,
+  "z": -13000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "MBT",
+  "expected_display_name": "Type-12 MBT",
+  "x": 24800,
+  "y": 200,
+  "z": -13000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "MBT1",
+  "expected_display_name": "Spearhead MBT",
+  "x": 16000,
+  "y": 200,
+  "z": -14000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "RadarContainer1",
+  "expected_display_name": "Radar Container",
+  "x": 16400,
+  "y": 200,
+  "z": -14000,
+  "disabled": true,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "RadarSAM1",
+  "expected_display_name": "T9K41 Boltstrike",
+  "x": 16800,
+  "y": 200,
+  "z": -14000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "SAMTrailer1",
+  "expected_display_name": "StratoLance R9 Launcher",
+  "x": 17200,
+  "y": 200,
+  "z": -14000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "SAMTurret1",
+  "expected_display_name": "Boltstrike RAM45 Launcher",
+  "x": 17600,
+  "y": 200,
+  "z": -14000,
+  "disabled": true,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "SPAAG1",
+  "expected_display_name": "AeroSentry SPAAG",
+  "x": 18000,
+  "y": 200,
+  "z": -14000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "SPAAG2",
+  "expected_display_name": "FGA-57 Anvil",
+  "x": 18400,
+  "y": 200,
+  "z": -14000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "Truck2-CRAM",
+  "expected_display_name": "MSV CRAM",
+  "x": 18800,
+  "y": 200,
+  "z": -14000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "Truck2-FC",
+  "expected_display_name": "MSV Fire Control",
+  "x": 19200,
+  "y": 200,
+  "z": -14000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "Truck2-FT",
+  "expected_display_name": "MSV Fuel Tanker",
+  "x": 19600,
+  "y": 200,
+  "z": -14000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "Truck2-L",
+  "expected_display_name": "MSV Flatbed",
+  "x": 20000,
+  "y": 200,
+  "z": -14000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "Truck2-LADS",
+  "expected_display_name": "MSV LADS",
+  "x": 20400,
+  "y": 200,
+  "z": -14000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "Truck2-M",
+  "expected_display_name": "MSV Munitions",
+  "x": 20800,
+  "y": 200,
+  "z": -14000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "Truck2-MLRS",
+  "expected_display_name": "MSV MLRS",
+  "x": 21200,
+  "y": 200,
+  "z": -14000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "Truck2-MRAP",
+  "expected_display_name": "MSV MRAP",
+  "x": 21600,
+  "y": 200,
+  "z": -14000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "Truck2-R",
+  "expected_display_name": "MSV Radar",
+  "x": 22000,
+  "y": 200,
+  "z": -14000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "Truck2-RSAM",
+  "expected_display_name": "MSV R9 Stratolance Launcher",
+  "x": 22400,
+  "y": 200,
+  "z": -14000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "Truck2-T",
+  "expected_display_name": "MSV Tractor",
+  "x": 22800,
+  "y": 200,
+  "z": -14000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "Truck2-TBM",
+  "expected_display_name": "MSV Ballistic Missile Launcher",
+  "x": 23200,
+  "y": 200,
+  "z": -14000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "Truck2-TBM-N",
+  "expected_display_name": "MSV Nuclear Ballistic Missile Launcher",
+  "x": 23600,
+  "y": 200,
+  "z": -14000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "UGV1_SAM",
+  "expected_display_name": "Hexhound SAM",
+  "x": 24000,
+  "y": 200,
+  "z": -14000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "UGV1_grenade",
+  "expected_display_name": "Hexhound GMG",
+  "x": 24400,
+  "y": 200,
+  "z": -14000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "vehicles",
+  "key": "UGVDozer1",
+  "expected_display_name": "M12 Jackknife",
+  "x": 24800,
+  "y": 200,
+  "z": -14000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "ships",
+  "key": "AssaultCarrier1",
+  "expected_display_name": "Annex Class Carrier",
+  "x": -32500,
+  "y": 8,
+  "z": -17000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "ships",
+  "key": "Corvette1",
+  "expected_display_name": "Shard Class Corvette",
+  "x": -32500,
+  "y": 8,
+  "z": -16200,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "ships",
+  "key": "Destroyer1",
+  "expected_display_name": "Dynamo Class Destroyer",
+  "x": -32500,
+  "y": 8,
+  "z": -15400,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "ships",
+  "key": "FleetCarrier1",
+  "expected_display_name": "Hyperion Class Carrier",
+  "x": -32500,
+  "y": 8,
+  "z": -14600,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "ships",
+  "key": "Frigate1",
+  "expected_display_name": "Argus Class Frigate",
+  "x": -32500,
+  "y": 8,
+  "z": -13800,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "ships",
+  "key": "LandingCraft1",
+  "expected_display_name": "OTB-31 landing craft",
+  "x": -32500,
+  "y": 8,
+  "z": -13000,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "ships",
+  "key": "PatrolBoat1",
+  "expected_display_name": "Surf Class Patrol Boat",
+  "x": -32500,
+  "y": 8,
+  "z": -12200,
+  "disabled": false,
+  "is_event_content": false
+ },
+ {
+  "array": "ships",
+  "key": "SmallCarrier1",
+  "expected_display_name": "Cursor Class LFD",
+  "x": -32500,
+  "y": 8,
+  "z": -11400,
+  "disabled": false,
+  "is_event_content": false
+ }
+]

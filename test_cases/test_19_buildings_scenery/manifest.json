@@ -1,0 +1,1802 @@
+[
+ {
+  "name": "minimal_bld_Emplacement1_23mm",
+  "category": "buildings",
+  "shape": "minimal",
+  "type": "Emplacement1_23mm",
+  "x": -23400,
+  "z": -20800.0,
+  "y_placed": 154.2,
+  "heightmap": 154.2
+ },
+ {
+  "name": "minimal_bld_Emplacement1_ATGM",
+  "category": "buildings",
+  "shape": "minimal",
+  "type": "Emplacement1_ATGM",
+  "x": -23310,
+  "z": -20800.0,
+  "y_placed": 156.1,
+  "heightmap": 156.1
+ },
+ {
+  "name": "minimal_bld_Emplacement1_MANPADS",
+  "category": "buildings",
+  "shape": "minimal",
+  "type": "Emplacement1_MANPADS",
+  "x": -23220,
+  "z": -20800.0,
+  "y_placed": 164.2,
+  "heightmap": 164.2
+ },
+ {
+  "name": "minimal_bld_Emplacement1_MG",
+  "category": "buildings",
+  "shape": "minimal",
+  "type": "Emplacement1_MG",
+  "x": -23130,
+  "z": -20800.0,
+  "y_placed": 163.6,
+  "heightmap": 163.6
+ },
+ {
+  "name": "minimal_bld_Helipad",
+  "category": "buildings",
+  "shape": "minimal",
+  "type": "Helipad",
+  "x": -23040,
+  "z": -20800.0,
+  "y_placed": 163.0,
+  "heightmap": 163.0
+ },
+ {
+  "name": "minimal_bld_VehicleDepot1",
+  "category": "buildings",
+  "shape": "minimal",
+  "type": "VehicleDepot1",
+  "x": -22950,
+  "z": -20800.0,
+  "y_placed": 163.8,
+  "heightmap": 163.8
+ },
+ {
+  "name": "minimal_bld_ammoDump",
+  "category": "buildings",
+  "shape": "minimal",
+  "type": "ammoDump",
+  "x": -22860,
+  "z": -20800.0,
+  "y_placed": 163.9,
+  "heightmap": 163.9
+ },
+ {
+  "name": "minimal_bld_ammunitionBunker",
+  "category": "buildings",
+  "shape": "minimal",
+  "type": "ammunitionBunker",
+  "x": -22770,
+  "z": -20800.0,
+  "y_placed": 162.9,
+  "heightmap": 162.9
+ },
+ {
+  "name": "minimal_bld_controlTower1",
+  "category": "buildings",
+  "shape": "minimal",
+  "type": "controlTower1",
+  "x": -22680,
+  "z": -20800.0,
+  "y_placed": 158.2,
+  "heightmap": 158.2
+ },
+ {
+  "name": "minimal_bld_enrichmentPlant1",
+  "category": "buildings",
+  "shape": "minimal",
+  "type": "enrichmentPlant1",
+  "x": -22590,
+  "z": -20800.0,
+  "y_placed": 146.5,
+  "heightmap": 146.5
+ },
+ {
+  "name": "minimal_bld_factory_large",
+  "category": "buildings",
+  "shape": "minimal",
+  "type": "factory_large",
+  "x": -23400,
+  "z": -20710.0,
+  "y_placed": 159.2,
+  "heightmap": 159.2
+ },
+ {
+  "name": "minimal_bld_factory_tall",
+  "category": "buildings",
+  "shape": "minimal",
+  "type": "factory_tall",
+  "x": -23310,
+  "z": -20710.0,
+  "y_placed": 161.0,
+  "heightmap": 161.0
+ },
+ {
+  "name": "minimal_bld_fuelTank1",
+  "category": "buildings",
+  "shape": "minimal",
+  "type": "fuelTank1",
+  "x": -23220,
+  "z": -20710.0,
+  "y_placed": 162.9,
+  "heightmap": 162.9
+ },
+ {
+  "name": "minimal_bld_gabionBunker1",
+  "category": "buildings",
+  "shape": "minimal",
+  "type": "gabionBunker1",
+  "x": -23130,
+  "z": -20710.0,
+  "y_placed": 162.9,
+  "heightmap": 162.9
+ },
+ {
+  "name": "minimal_bld_guardTower1",
+  "category": "buildings",
+  "shape": "minimal",
+  "type": "guardTower1",
+  "x": -23040,
+  "z": -20710.0,
+  "y_placed": 164.0,
+  "heightmap": 164.0
+ },
+ {
+  "name": "minimal_bld_hangar_med",
+  "category": "buildings",
+  "shape": "minimal",
+  "type": "hangar_med",
+  "x": -22950,
+  "z": -20710.0,
+  "y_placed": 161.7,
+  "heightmap": 161.7
+ },
+ {
+  "name": "minimal_bld_pillbox",
+  "category": "buildings",
+  "shape": "minimal",
+  "type": "pillbox",
+  "x": -22860,
+  "z": -20710.0,
+  "y_placed": 161.8,
+  "heightmap": 161.8
+ },
+ {
+  "name": "minimal_bld_radarStation1",
+  "category": "buildings",
+  "shape": "minimal",
+  "type": "radarStation1",
+  "x": -22770,
+  "z": -20710.0,
+  "y_placed": 161.3,
+  "heightmap": 161.3
+ },
+ {
+  "name": "minimal_bld_refinery_main",
+  "category": "buildings",
+  "shape": "minimal",
+  "type": "refinery_main",
+  "x": -22680,
+  "z": -20710.0,
+  "y_placed": 162.0,
+  "heightmap": 162.0
+ },
+ {
+  "name": "minimal_bld_revetment1",
+  "category": "buildings",
+  "shape": "minimal",
+  "type": "revetment1",
+  "x": -22590,
+  "z": -20710.0,
+  "y_placed": 162.0,
+  "heightmap": 162.0
+ },
+ {
+  "name": "minimal_bld_shelter1",
+  "category": "buildings",
+  "shape": "minimal",
+  "type": "shelter1",
+  "x": -23400,
+  "z": -20620.0,
+  "y_placed": 165.5,
+  "heightmap": 165.5
+ },
+ {
+  "name": "minimal_bld_storageTank",
+  "category": "buildings",
+  "shape": "minimal",
+  "type": "storageTank",
+  "x": -23310,
+  "z": -20620.0,
+  "y_placed": 162.6,
+  "heightmap": 162.6
+ },
+ {
+  "name": "minimal_sc_Bend2",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "Bend2",
+  "x": -23400,
+  "z": -20400.0,
+  "y_placed": 162.0,
+  "heightmap": 162.0
+ },
+ {
+  "name": "minimal_sc_Bend4",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "Bend4",
+  "x": -23310,
+  "z": -20400.0,
+  "y_placed": 161.7,
+  "heightmap": 161.7
+ },
+ {
+  "name": "minimal_sc_Column1",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "Column1",
+  "x": -23220,
+  "z": -20400.0,
+  "y_placed": 149.4,
+  "heightmap": 149.4
+ },
+ {
+  "name": "minimal_sc_ConcreteBarrier1",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "ConcreteBarrier1",
+  "x": -23130,
+  "z": -20400.0,
+  "y_placed": 149.0,
+  "heightmap": 149.0
+ },
+ {
+  "name": "minimal_sc_ConcretePad1",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "ConcretePad1",
+  "x": -23040,
+  "z": -20400.0,
+  "y_placed": 150.0,
+  "heightmap": 150.0
+ },
+ {
+  "name": "minimal_sc_ConcreteWall1",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "ConcreteWall1",
+  "x": -22950,
+  "z": -20400.0,
+  "y_placed": 154.6,
+  "heightmap": 154.6
+ },
+ {
+  "name": "minimal_sc_ConcreteWall1x5",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "ConcreteWall1x5",
+  "x": -22860,
+  "z": -20400.0,
+  "y_placed": 159.3,
+  "heightmap": 159.3
+ },
+ {
+  "name": "minimal_sc_Cone1",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "Cone1",
+  "x": -22770,
+  "z": -20400.0,
+  "y_placed": 161.3,
+  "heightmap": 161.3
+ },
+ {
+  "name": "minimal_sc_Cone2",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "Cone2",
+  "x": -22680,
+  "z": -20400.0,
+  "y_placed": 155.7,
+  "heightmap": 155.7
+ },
+ {
+  "name": "minimal_sc_Cone3",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "Cone3",
+  "x": -22590,
+  "z": -20400.0,
+  "y_placed": 152.6,
+  "heightmap": 152.6
+ },
+ {
+  "name": "minimal_sc_Container1",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "Container1",
+  "x": -23400,
+  "z": -20310.0,
+  "y_placed": 162.9,
+  "heightmap": 162.9
+ },
+ {
+  "name": "minimal_sc_Container2",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "Container2",
+  "x": -23310,
+  "z": -20310.0,
+  "y_placed": 160.4,
+  "heightmap": 160.4
+ },
+ {
+  "name": "minimal_sc_Container3",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "Container3",
+  "x": -23220,
+  "z": -20310.0,
+  "y_placed": 153.1,
+  "heightmap": 153.1
+ },
+ {
+  "name": "minimal_sc_Container4",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "Container4",
+  "x": -23130,
+  "z": -20310.0,
+  "y_placed": 147.1,
+  "heightmap": 147.1
+ },
+ {
+  "name": "minimal_sc_ContainerStack1",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "ContainerStack1",
+  "x": -23040,
+  "z": -20310.0,
+  "y_placed": 147.9,
+  "heightmap": 147.9
+ },
+ {
+  "name": "minimal_sc_Cylinder1",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "Cylinder1",
+  "x": -22950,
+  "z": -20310.0,
+  "y_placed": 156.9,
+  "heightmap": 156.9
+ },
+ {
+  "name": "minimal_sc_Cylinder2",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "Cylinder2",
+  "x": -22860,
+  "z": -20310.0,
+  "y_placed": 161.0,
+  "heightmap": 161.0
+ },
+ {
+  "name": "minimal_sc_FlareStack1",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "FlareStack1",
+  "x": -22770,
+  "z": -20310.0,
+  "y_placed": 160.0,
+  "heightmap": 160.0
+ },
+ {
+  "name": "minimal_sc_HarborCrane",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "HarborCrane",
+  "x": -22680,
+  "z": -20310.0,
+  "y_placed": 162.2,
+  "heightmap": 162.2
+ },
+ {
+  "name": "minimal_sc_Hulldown1",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "Hulldown1",
+  "x": -22590,
+  "z": -20310.0,
+  "y_placed": 154.8,
+  "heightmap": 154.8
+ },
+ {
+  "name": "minimal_sc_Hulldown2",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "Hulldown2",
+  "x": -23400,
+  "z": -20220.0,
+  "y_placed": 156.7,
+  "heightmap": 156.7
+ },
+ {
+  "name": "minimal_sc_Platform_flat",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "Platform_flat",
+  "x": -23310,
+  "z": -20220.0,
+  "y_placed": 156.3,
+  "heightmap": 156.3
+ },
+ {
+  "name": "minimal_sc_Platform_large",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "Platform_large",
+  "x": -23220,
+  "z": -20220.0,
+  "y_placed": 151.2,
+  "heightmap": 151.2
+ },
+ {
+  "name": "minimal_sc_Platform_slope",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "Platform_slope",
+  "x": -23130,
+  "z": -20220.0,
+  "y_placed": 149.6,
+  "heightmap": 149.6
+ },
+ {
+  "name": "minimal_sc_Platform_small",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "Platform_small",
+  "x": -23040,
+  "z": -20220.0,
+  "y_placed": 149.2,
+  "heightmap": 149.2
+ },
+ {
+  "name": "minimal_sc_Platform_small_columns",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "Platform_small_columns",
+  "x": -22950,
+  "z": -20220.0,
+  "y_placed": 153.2,
+  "heightmap": 153.2
+ },
+ {
+  "name": "minimal_sc_Ring1",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "Ring1",
+  "x": -22860,
+  "z": -20220.0,
+  "y_placed": 158.3,
+  "heightmap": 158.3
+ },
+ {
+  "name": "minimal_sc_Ruin_Building1",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "Ruin_Building1",
+  "x": -22770,
+  "z": -20220.0,
+  "y_placed": 161.3,
+  "heightmap": 161.3
+ },
+ {
+  "name": "minimal_sc_SolarPanels1",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "SolarPanels1",
+  "x": -22680,
+  "z": -20220.0,
+  "y_placed": 161.0,
+  "heightmap": 161.0
+ },
+ {
+  "name": "minimal_sc_TowerCrane",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "TowerCrane",
+  "x": -22590,
+  "z": -20220.0,
+  "y_placed": 161.9,
+  "heightmap": 161.9
+ },
+ {
+  "name": "minimal_sc_Truss1",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "Truss1",
+  "x": -23400,
+  "z": -20130.0,
+  "y_placed": 161.0,
+  "heightmap": 161.0
+ },
+ {
+  "name": "minimal_sc_Wreck_HLT",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "Wreck_HLT",
+  "x": -23310,
+  "z": -20130.0,
+  "y_placed": 154.3,
+  "heightmap": 154.3
+ },
+ {
+  "name": "minimal_sc_Wreck_MBT",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "Wreck_MBT",
+  "x": -23220,
+  "z": -20130.0,
+  "y_placed": 154.9,
+  "heightmap": 154.9
+ },
+ {
+  "name": "minimal_sc_camoNet1",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "camoNet1",
+  "x": -23130,
+  "z": -20130.0,
+  "y_placed": 153.0,
+  "heightmap": 153.0
+ },
+ {
+  "name": "minimal_sc_coolingTower",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "coolingTower",
+  "x": -23040,
+  "z": -20130.0,
+  "y_placed": 152.0,
+  "heightmap": 152.0
+ },
+ {
+  "name": "minimal_sc_gabionWall_20x3x3",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "gabionWall_20x3x3",
+  "x": -22950,
+  "z": -20130.0,
+  "y_placed": 152.5,
+  "heightmap": 152.5
+ },
+ {
+  "name": "minimal_sc_hesco5",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "hesco5",
+  "x": -22860,
+  "z": -20130.0,
+  "y_placed": 158.6,
+  "heightmap": 158.6
+ },
+ {
+  "name": "minimal_sc_pipeline1",
+  "category": "scenery",
+  "shape": "minimal",
+  "type": "pipeline1",
+  "x": -22770,
+  "z": -20130.0,
+  "y_placed": 160.0,
+  "heightmap": 160.0
+ },
+ {
+  "name": "base_bld_Emplacement1_23mm",
+  "category": "buildings",
+  "shape": "base",
+  "type": "Emplacement1_23mm",
+  "x": -22400,
+  "z": -20800.0,
+  "y_placed": 149.0,
+  "heightmap": 149.0
+ },
+ {
+  "name": "base_bld_Emplacement1_ATGM",
+  "category": "buildings",
+  "shape": "base",
+  "type": "Emplacement1_ATGM",
+  "x": -22310,
+  "z": -20800.0,
+  "y_placed": 138.5,
+  "heightmap": 138.5
+ },
+ {
+  "name": "base_bld_Emplacement1_MANPADS",
+  "category": "buildings",
+  "shape": "base",
+  "type": "Emplacement1_MANPADS",
+  "x": -22220,
+  "z": -20800.0,
+  "y_placed": 145.8,
+  "heightmap": 145.8
+ },
+ {
+  "name": "base_bld_Emplacement1_MG",
+  "category": "buildings",
+  "shape": "base",
+  "type": "Emplacement1_MG",
+  "x": -22130,
+  "z": -20800.0,
+  "y_placed": 150.3,
+  "heightmap": 150.3
+ },
+ {
+  "name": "base_bld_Helipad",
+  "category": "buildings",
+  "shape": "base",
+  "type": "Helipad",
+  "x": -22040,
+  "z": -20800.0,
+  "y_placed": 159.3,
+  "heightmap": 159.3
+ },
+ {
+  "name": "base_bld_VehicleDepot1",
+  "category": "buildings",
+  "shape": "base",
+  "type": "VehicleDepot1",
+  "x": -21950,
+  "z": -20800.0,
+  "y_placed": 163.8,
+  "heightmap": 163.8
+ },
+ {
+  "name": "base_bld_ammoDump",
+  "category": "buildings",
+  "shape": "base",
+  "type": "ammoDump",
+  "x": -21860,
+  "z": -20800.0,
+  "y_placed": 157.0,
+  "heightmap": 157.0
+ },
+ {
+  "name": "base_bld_ammunitionBunker",
+  "category": "buildings",
+  "shape": "base",
+  "type": "ammunitionBunker",
+  "x": -21770,
+  "z": -20800.0,
+  "y_placed": 150.0,
+  "heightmap": 150.0
+ },
+ {
+  "name": "base_bld_controlTower1",
+  "category": "buildings",
+  "shape": "base",
+  "type": "controlTower1",
+  "x": -21680,
+  "z": -20800.0,
+  "y_placed": 123.6,
+  "heightmap": 123.6
+ },
+ {
+  "name": "base_bld_enrichmentPlant1",
+  "category": "buildings",
+  "shape": "base",
+  "type": "enrichmentPlant1",
+  "x": -21590,
+  "z": -20800.0,
+  "y_placed": 121.5,
+  "heightmap": 121.5
+ },
+ {
+  "name": "base_bld_factory_large",
+  "category": "buildings",
+  "shape": "base",
+  "type": "factory_large",
+  "x": -22400,
+  "z": -20710.0,
+  "y_placed": 162.3,
+  "heightmap": 162.3
+ },
+ {
+  "name": "base_bld_factory_tall",
+  "category": "buildings",
+  "shape": "base",
+  "type": "factory_tall",
+  "x": -22310,
+  "z": -20710.0,
+  "y_placed": 153.0,
+  "heightmap": 153.0
+ },
+ {
+  "name": "base_bld_fuelTank1",
+  "category": "buildings",
+  "shape": "base",
+  "type": "fuelTank1",
+  "x": -22220,
+  "z": -20710.0,
+  "y_placed": 160.0,
+  "heightmap": 160.0
+ },
+ {
+  "name": "base_bld_gabionBunker1",
+  "category": "buildings",
+  "shape": "base",
+  "type": "gabionBunker1",
+  "x": -22130,
+  "z": -20710.0,
+  "y_placed": 158.6,
+  "heightmap": 158.6
+ },
+ {
+  "name": "base_bld_guardTower1",
+  "category": "buildings",
+  "shape": "base",
+  "type": "guardTower1",
+  "x": -22040,
+  "z": -20710.0,
+  "y_placed": 163.9,
+  "heightmap": 163.9
+ },
+ {
+  "name": "base_bld_hangar_med",
+  "category": "buildings",
+  "shape": "base",
+  "type": "hangar_med",
+  "x": -21950,
+  "z": -20710.0,
+  "y_placed": 164.5,
+  "heightmap": 164.5
+ },
+ {
+  "name": "base_bld_pillbox",
+  "category": "buildings",
+  "shape": "base",
+  "type": "pillbox",
+  "x": -21860,
+  "z": -20710.0,
+  "y_placed": 155.6,
+  "heightmap": 155.6
+ },
+ {
+  "name": "base_bld_radarStation1",
+  "category": "buildings",
+  "shape": "base",
+  "type": "radarStation1",
+  "x": -21770,
+  "z": -20710.0,
+  "y_placed": 146.0,
+  "heightmap": 146.0
+ },
+ {
+  "name": "base_bld_refinery_main",
+  "category": "buildings",
+  "shape": "base",
+  "type": "refinery_main",
+  "x": -21680,
+  "z": -20710.0,
+  "y_placed": 135.2,
+  "heightmap": 135.2
+ },
+ {
+  "name": "base_bld_revetment1",
+  "category": "buildings",
+  "shape": "base",
+  "type": "revetment1",
+  "x": -21590,
+  "z": -20710.0,
+  "y_placed": 133.9,
+  "heightmap": 133.9
+ },
+ {
+  "name": "base_bld_shelter1",
+  "category": "buildings",
+  "shape": "base",
+  "type": "shelter1",
+  "x": -22400,
+  "z": -20620.0,
+  "y_placed": 158.5,
+  "heightmap": 158.5
+ },
+ {
+  "name": "base_bld_storageTank",
+  "category": "buildings",
+  "shape": "base",
+  "type": "storageTank",
+  "x": -22310,
+  "z": -20620.0,
+  "y_placed": 164.2,
+  "heightmap": 164.2
+ },
+ {
+  "name": "base_sc_Bend2",
+  "category": "scenery",
+  "shape": "base",
+  "type": "Bend2",
+  "x": -22400,
+  "z": -20400.0,
+  "y_placed": 153.9,
+  "heightmap": 153.9
+ },
+ {
+  "name": "base_sc_Bend4",
+  "category": "scenery",
+  "shape": "base",
+  "type": "Bend4",
+  "x": -22310,
+  "z": -20400.0,
+  "y_placed": 155.7,
+  "heightmap": 155.7
+ },
+ {
+  "name": "base_sc_Column1",
+  "category": "scenery",
+  "shape": "base",
+  "type": "Column1",
+  "x": -22220,
+  "z": -20400.0,
+  "y_placed": 158.2,
+  "heightmap": 158.2
+ },
+ {
+  "name": "base_sc_ConcreteBarrier1",
+  "category": "scenery",
+  "shape": "base",
+  "type": "ConcreteBarrier1",
+  "x": -22130,
+  "z": -20400.0,
+  "y_placed": 162.0,
+  "heightmap": 162.0
+ },
+ {
+  "name": "base_sc_ConcretePad1",
+  "category": "scenery",
+  "shape": "base",
+  "type": "ConcretePad1",
+  "x": -22040,
+  "z": -20400.0,
+  "y_placed": 160.1,
+  "heightmap": 160.1
+ },
+ {
+  "name": "base_sc_ConcreteWall1",
+  "category": "scenery",
+  "shape": "base",
+  "type": "ConcreteWall1",
+  "x": -21950,
+  "z": -20400.0,
+  "y_placed": 159.5,
+  "heightmap": 159.5
+ },
+ {
+  "name": "base_sc_ConcreteWall1x5",
+  "category": "scenery",
+  "shape": "base",
+  "type": "ConcreteWall1x5",
+  "x": -21860,
+  "z": -20400.0,
+  "y_placed": 154.8,
+  "heightmap": 154.8
+ },
+ {
+  "name": "base_sc_Cone1",
+  "category": "scenery",
+  "shape": "base",
+  "type": "Cone1",
+  "x": -21770,
+  "z": -20400.0,
+  "y_placed": 155.0,
+  "heightmap": 155.0
+ },
+ {
+  "name": "base_sc_Cone2",
+  "category": "scenery",
+  "shape": "base",
+  "type": "Cone2",
+  "x": -21680,
+  "z": -20400.0,
+  "y_placed": 148.7,
+  "heightmap": 148.7
+ },
+ {
+  "name": "base_sc_Cone3",
+  "category": "scenery",
+  "shape": "base",
+  "type": "Cone3",
+  "x": -21590,
+  "z": -20400.0,
+  "y_placed": 139.8,
+  "heightmap": 139.8
+ },
+ {
+  "name": "base_sc_Container1",
+  "category": "scenery",
+  "shape": "base",
+  "type": "Container1",
+  "x": -22400,
+  "z": -20310.0,
+  "y_placed": 156.7,
+  "heightmap": 156.7
+ },
+ {
+  "name": "base_sc_Container2",
+  "category": "scenery",
+  "shape": "base",
+  "type": "Container2",
+  "x": -22310,
+  "z": -20310.0,
+  "y_placed": 157.0,
+  "heightmap": 157.0
+ },
+ {
+  "name": "base_sc_Container3",
+  "category": "scenery",
+  "shape": "base",
+  "type": "Container3",
+  "x": -22220,
+  "z": -20310.0,
+  "y_placed": 157.8,
+  "heightmap": 157.8
+ },
+ {
+  "name": "base_sc_Container4",
+  "category": "scenery",
+  "shape": "base",
+  "type": "Container4",
+  "x": -22130,
+  "z": -20310.0,
+  "y_placed": 161.0,
+  "heightmap": 161.0
+ },
+ {
+  "name": "base_sc_ContainerStack1",
+  "category": "scenery",
+  "shape": "base",
+  "type": "ContainerStack1",
+  "x": -22040,
+  "z": -20310.0,
+  "y_placed": 160.3,
+  "heightmap": 160.3
+ },
+ {
+  "name": "base_sc_Cylinder1",
+  "category": "scenery",
+  "shape": "base",
+  "type": "Cylinder1",
+  "x": -21950,
+  "z": -20310.0,
+  "y_placed": 157.8,
+  "heightmap": 157.8
+ },
+ {
+  "name": "base_sc_Cylinder2",
+  "category": "scenery",
+  "shape": "base",
+  "type": "Cylinder2",
+  "x": -21860,
+  "z": -20310.0,
+  "y_placed": 156.1,
+  "heightmap": 156.1
+ },
+ {
+  "name": "base_sc_FlareStack1",
+  "category": "scenery",
+  "shape": "base",
+  "type": "FlareStack1",
+  "x": -21770,
+  "z": -20310.0,
+  "y_placed": 154.8,
+  "heightmap": 154.8
+ },
+ {
+  "name": "base_sc_HarborCrane",
+  "category": "scenery",
+  "shape": "base",
+  "type": "HarborCrane",
+  "x": -21680,
+  "z": -20310.0,
+  "y_placed": 149.0,
+  "heightmap": 149.0
+ },
+ {
+  "name": "base_sc_Hulldown1",
+  "category": "scenery",
+  "shape": "base",
+  "type": "Hulldown1",
+  "x": -21590,
+  "z": -20310.0,
+  "y_placed": 140.8,
+  "heightmap": 140.8
+ },
+ {
+  "name": "base_sc_Hulldown2",
+  "category": "scenery",
+  "shape": "base",
+  "type": "Hulldown2",
+  "x": -22400,
+  "z": -20220.0,
+  "y_placed": 158.3,
+  "heightmap": 158.3
+ },
+ {
+  "name": "base_sc_Platform_flat",
+  "category": "scenery",
+  "shape": "base",
+  "type": "Platform_flat",
+  "x": -22310,
+  "z": -20220.0,
+  "y_placed": 159.6,
+  "heightmap": 159.6
+ },
+ {
+  "name": "base_sc_Platform_large",
+  "category": "scenery",
+  "shape": "base",
+  "type": "Platform_large",
+  "x": -22220,
+  "z": -20220.0,
+  "y_placed": 160.9,
+  "heightmap": 160.9
+ },
+ {
+  "name": "base_sc_Platform_slope",
+  "category": "scenery",
+  "shape": "base",
+  "type": "Platform_slope",
+  "x": -22130,
+  "z": -20220.0,
+  "y_placed": 160.7,
+  "heightmap": 160.7
+ },
+ {
+  "name": "base_sc_Platform_small",
+  "category": "scenery",
+  "shape": "base",
+  "type": "Platform_small",
+  "x": -22040,
+  "z": -20220.0,
+  "y_placed": 158.0,
+  "heightmap": 158.0
+ },
+ {
+  "name": "base_sc_Platform_small_columns",
+  "category": "scenery",
+  "shape": "base",
+  "type": "Platform_small_columns",
+  "x": -21950,
+  "z": -20220.0,
+  "y_placed": 158.8,
+  "heightmap": 158.8
+ },
+ {
+  "name": "base_sc_Ring1",
+  "category": "scenery",
+  "shape": "base",
+  "type": "Ring1",
+  "x": -21860,
+  "z": -20220.0,
+  "y_placed": 155.7,
+  "heightmap": 155.7
+ },
+ {
+  "name": "base_sc_Ruin_Building1",
+  "category": "scenery",
+  "shape": "base",
+  "type": "Ruin_Building1",
+  "x": -21770,
+  "z": -20220.0,
+  "y_placed": 154.2,
+  "heightmap": 154.2
+ },
+ {
+  "name": "base_sc_SolarPanels1",
+  "category": "scenery",
+  "shape": "base",
+  "type": "SolarPanels1",
+  "x": -21680,
+  "z": -20220.0,
+  "y_placed": 142.2,
+  "heightmap": 142.2
+ },
+ {
+  "name": "base_sc_TowerCrane",
+  "category": "scenery",
+  "shape": "base",
+  "type": "TowerCrane",
+  "x": -21590,
+  "z": -20220.0,
+  "y_placed": 140.2,
+  "heightmap": 140.2
+ },
+ {
+  "name": "base_sc_Truss1",
+  "category": "scenery",
+  "shape": "base",
+  "type": "Truss1",
+  "x": -22400,
+  "z": -20130.0,
+  "y_placed": 162.2,
+  "heightmap": 162.2
+ },
+ {
+  "name": "base_sc_Wreck_HLT",
+  "category": "scenery",
+  "shape": "base",
+  "type": "Wreck_HLT",
+  "x": -22310,
+  "z": -20130.0,
+  "y_placed": 158.7,
+  "heightmap": 158.7
+ },
+ {
+  "name": "base_sc_Wreck_MBT",
+  "category": "scenery",
+  "shape": "base",
+  "type": "Wreck_MBT",
+  "x": -22220,
+  "z": -20130.0,
+  "y_placed": 158.0,
+  "heightmap": 158.0
+ },
+ {
+  "name": "base_sc_camoNet1",
+  "category": "scenery",
+  "shape": "base",
+  "type": "camoNet1",
+  "x": -22130,
+  "z": -20130.0,
+  "y_placed": 158.0,
+  "heightmap": 158.0
+ },
+ {
+  "name": "base_sc_coolingTower",
+  "category": "scenery",
+  "shape": "base",
+  "type": "coolingTower",
+  "x": -22040,
+  "z": -20130.0,
+  "y_placed": 157.7,
+  "heightmap": 157.7
+ },
+ {
+  "name": "base_sc_gabionWall_20x3x3",
+  "category": "scenery",
+  "shape": "base",
+  "type": "gabionWall_20x3x3",
+  "x": -21950,
+  "z": -20130.0,
+  "y_placed": 156.5,
+  "heightmap": 156.5
+ },
+ {
+  "name": "base_sc_hesco5",
+  "category": "scenery",
+  "shape": "base",
+  "type": "hesco5",
+  "x": -21860,
+  "z": -20130.0,
+  "y_placed": 145.4,
+  "heightmap": 145.4
+ },
+ {
+  "name": "base_sc_pipeline1",
+  "category": "scenery",
+  "shape": "base",
+  "type": "pipeline1",
+  "x": -21770,
+  "z": -20130.0,
+  "y_placed": 138.6,
+  "heightmap": 138.6
+ },
+ {
+  "name": "full_bld_Emplacement1_23mm",
+  "category": "buildings",
+  "shape": "full",
+  "type": "Emplacement1_23mm",
+  "x": -21400,
+  "z": -20800.0,
+  "y_placed": 142.8,
+  "heightmap": 142.8
+ },
+ {
+  "name": "full_bld_Emplacement1_ATGM",
+  "category": "buildings",
+  "shape": "full",
+  "type": "Emplacement1_ATGM",
+  "x": -21310,
+  "z": -20800.0,
+  "y_placed": 143.3,
+  "heightmap": 143.3
+ },
+ {
+  "name": "full_bld_Emplacement1_MANPADS",
+  "category": "buildings",
+  "shape": "full",
+  "type": "Emplacement1_MANPADS",
+  "x": -21220,
+  "z": -20800.0,
+  "y_placed": 135.3,
+  "heightmap": 135.3
+ },
+ {
+  "name": "full_bld_Emplacement1_MG",
+  "category": "buildings",
+  "shape": "full",
+  "type": "Emplacement1_MG",
+  "x": -21130,
+  "z": -20800.0,
+  "y_placed": 145.8,
+  "heightmap": 145.8
+ },
+ {
+  "name": "full_bld_Helipad",
+  "category": "buildings",
+  "shape": "full",
+  "type": "Helipad",
+  "x": -21040,
+  "z": -20800.0,
+  "y_placed": 144.6,
+  "heightmap": 144.6
+ },
+ {
+  "name": "full_bld_VehicleDepot1",
+  "category": "buildings",
+  "shape": "full",
+  "type": "VehicleDepot1",
+  "x": -20950,
+  "z": -20800.0,
+  "y_placed": 141.8,
+  "heightmap": 141.8
+ },
+ {
+  "name": "full_bld_ammoDump",
+  "category": "buildings",
+  "shape": "full",
+  "type": "ammoDump",
+  "x": -20860,
+  "z": -20800.0,
+  "y_placed": 139.1,
+  "heightmap": 139.1
+ },
+ {
+  "name": "full_bld_ammunitionBunker",
+  "category": "buildings",
+  "shape": "full",
+  "type": "ammunitionBunker",
+  "x": -20770,
+  "z": -20800.0,
+  "y_placed": 139.0,
+  "heightmap": 139.0
+ },
+ {
+  "name": "full_bld_controlTower1",
+  "category": "buildings",
+  "shape": "full",
+  "type": "controlTower1",
+  "x": -20680,
+  "z": -20800.0,
+  "y_placed": 138.0,
+  "heightmap": 138.0
+ },
+ {
+  "name": "full_bld_enrichmentPlant1",
+  "category": "buildings",
+  "shape": "full",
+  "type": "enrichmentPlant1",
+  "x": -20590,
+  "z": -20800.0,
+  "y_placed": 139.3,
+  "heightmap": 139.3
+ },
+ {
+  "name": "full_bld_factory_large",
+  "category": "buildings",
+  "shape": "full",
+  "type": "factory_large",
+  "x": -21400,
+  "z": -20710.0,
+  "y_placed": 147.0,
+  "heightmap": 147.0
+ },
+ {
+  "name": "full_bld_factory_tall",
+  "category": "buildings",
+  "shape": "full",
+  "type": "factory_tall",
+  "x": -21310,
+  "z": -20710.0,
+  "y_placed": 146.1,
+  "heightmap": 146.1
+ },
+ {
+  "name": "full_bld_fuelTank1",
+  "category": "buildings",
+  "shape": "full",
+  "type": "fuelTank1",
+  "x": -21220,
+  "z": -20710.0,
+  "y_placed": 146.0,
+  "heightmap": 146.0
+ },
+ {
+  "name": "full_bld_gabionBunker1",
+  "category": "buildings",
+  "shape": "full",
+  "type": "gabionBunker1",
+  "x": -21130,
+  "z": -20710.0,
+  "y_placed": 145.8,
+  "heightmap": 145.8
+ },
+ {
+  "name": "full_bld_guardTower1",
+  "category": "buildings",
+  "shape": "full",
+  "type": "guardTower1",
+  "x": -21040,
+  "z": -20710.0,
+  "y_placed": 135.3,
+  "heightmap": 135.3
+ },
+ {
+  "name": "full_bld_hangar_med",
+  "category": "buildings",
+  "shape": "full",
+  "type": "hangar_med",
+  "x": -20950,
+  "z": -20710.0,
+  "y_placed": 136.3,
+  "heightmap": 136.3
+ },
+ {
+  "name": "full_bld_pillbox",
+  "category": "buildings",
+  "shape": "full",
+  "type": "pillbox",
+  "x": -20860,
+  "z": -20710.0,
+  "y_placed": 140.0,
+  "heightmap": 140.0
+ },
+ {
+  "name": "full_bld_radarStation1",
+  "category": "buildings",
+  "shape": "full",
+  "type": "radarStation1",
+  "x": -20770,
+  "z": -20710.0,
+  "y_placed": 139.0,
+  "heightmap": 139.0
+ },
+ {
+  "name": "full_bld_refinery_main",
+  "category": "buildings",
+  "shape": "full",
+  "type": "refinery_main",
+  "x": -20680,
+  "z": -20710.0,
+  "y_placed": 138.1,
+  "heightmap": 138.1
+ },
+ {
+  "name": "full_bld_revetment1",
+  "category": "buildings",
+  "shape": "full",
+  "type": "revetment1",
+  "x": -20590,
+  "z": -20710.0,
+  "y_placed": 139.0,
+  "heightmap": 139.0
+ },
+ {
+  "name": "full_bld_shelter1",
+  "category": "buildings",
+  "shape": "full",
+  "type": "shelter1",
+  "x": -21400,
+  "z": -20620.0,
+  "y_placed": 138.5,
+  "heightmap": 138.5
+ },
+ {
+  "name": "full_bld_storageTank",
+  "category": "buildings",
+  "shape": "full",
+  "type": "storageTank",
+  "x": -21310,
+  "z": -20620.0,
+  "y_placed": 139.9,
+  "heightmap": 139.9
+ },
+ {
+  "name": "full_sc_Bend2",
+  "category": "scenery",
+  "shape": "full",
+  "type": "Bend2",
+  "x": -21400,
+  "z": -20400.0,
+  "y_placed": 130.5,
+  "heightmap": 130.5
+ },
+ {
+  "name": "full_sc_Bend4",
+  "category": "scenery",
+  "shape": "full",
+  "type": "Bend4",
+  "x": -21310,
+  "z": -20400.0,
+  "y_placed": 124.8,
+  "heightmap": 124.8
+ },
+ {
+  "name": "full_sc_Column1",
+  "category": "scenery",
+  "shape": "full",
+  "type": "Column1",
+  "x": -21220,
+  "z": -20400.0,
+  "y_placed": 122.3,
+  "heightmap": 122.3
+ },
+ {
+  "name": "full_sc_ConcreteBarrier1",
+  "category": "scenery",
+  "shape": "full",
+  "type": "ConcreteBarrier1",
+  "x": -21130,
+  "z": -20400.0,
+  "y_placed": 124.1,
+  "heightmap": 124.1
+ },
+ {
+  "name": "full_sc_ConcretePad1",
+  "category": "scenery",
+  "shape": "full",
+  "type": "ConcretePad1",
+  "x": -21040,
+  "z": -20400.0,
+  "y_placed": 121.7,
+  "heightmap": 121.7
+ },
+ {
+  "name": "full_sc_ConcreteWall1",
+  "category": "scenery",
+  "shape": "full",
+  "type": "ConcreteWall1",
+  "x": -20950,
+  "z": -20400.0,
+  "y_placed": 124.8,
+  "heightmap": 124.8
+ },
+ {
+  "name": "full_sc_ConcreteWall1x5",
+  "category": "scenery",
+  "shape": "full",
+  "type": "ConcreteWall1x5",
+  "x": -20860,
+  "z": -20400.0,
+  "y_placed": 134.1,
+  "heightmap": 134.1
+ },
+ {
+  "name": "full_sc_Cone1",
+  "category": "scenery",
+  "shape": "full",
+  "type": "Cone1",
+  "x": -20770,
+  "z": -20400.0,
+  "y_placed": 140.5,
+  "heightmap": 140.5
+ },
+ {
+  "name": "full_sc_Cone2",
+  "category": "scenery",
+  "shape": "full",
+  "type": "Cone2",
+  "x": -20680,
+  "z": -20400.0,
+  "y_placed": 142.0,
+  "heightmap": 142.0
+ },
+ {
+  "name": "full_sc_Cone3",
+  "category": "scenery",
+  "shape": "full",
+  "type": "Cone3",
+  "x": -20590,
+  "z": -20400.0,
+  "y_placed": 143.0,
+  "heightmap": 143.0
+ },
+ {
+  "name": "full_sc_Container1",
+  "category": "scenery",
+  "shape": "full",
+  "type": "Container1",
+  "x": -21400,
+  "z": -20310.0,
+  "y_placed": 126.9,
+  "heightmap": 126.9
+ },
+ {
+  "name": "full_sc_Container2",
+  "category": "scenery",
+  "shape": "full",
+  "type": "Container2",
+  "x": -21310,
+  "z": -20310.0,
+  "y_placed": 123.1,
+  "heightmap": 123.1
+ },
+ {
+  "name": "full_sc_Container3",
+  "category": "scenery",
+  "shape": "full",
+  "type": "Container3",
+  "x": -21220,
+  "z": -20310.0,
+  "y_placed": 124.2,
+  "heightmap": 124.2
+ },
+ {
+  "name": "full_sc_Container4",
+  "category": "scenery",
+  "shape": "full",
+  "type": "Container4",
+  "x": -21130,
+  "z": -20310.0,
+  "y_placed": 124.1,
+  "heightmap": 124.1
+ },
+ {
+  "name": "full_sc_ContainerStack1",
+  "category": "scenery",
+  "shape": "full",
+  "type": "ContainerStack1",
+  "x": -21040,
+  "z": -20310.0,
+  "y_placed": 126.8,
+  "heightmap": 126.8
+ },
+ {
+  "name": "full_sc_Cylinder1",
+  "category": "scenery",
+  "shape": "full",
+  "type": "Cylinder1",
+  "x": -20950,
+  "z": -20310.0,
+  "y_placed": 128.1,
+  "heightmap": 128.1
+ },
+ {
+  "name": "full_sc_Cylinder2",
+  "category": "scenery",
+  "shape": "full",
+  "type": "Cylinder2",
+  "x": -20860,
+  "z": -20310.0,
+  "y_placed": 131.1,
+  "heightmap": 131.1
+ },
+ {
+  "name": "full_sc_FlareStack1",
+  "category": "scenery",
+  "shape": "full",
+  "type": "FlareStack1",
+  "x": -20770,
+  "z": -20310.0,
+  "y_placed": 135.7,
+  "heightmap": 135.7
+ },
+ {
+  "name": "full_sc_HarborCrane",
+  "category": "scenery",
+  "shape": "full",
+  "type": "HarborCrane",
+  "x": -20680,
+  "z": -20310.0,
+  "y_placed": 140.3,
+  "heightmap": 140.3
+ },
+ {
+  "name": "full_sc_Hulldown1",
+  "category": "scenery",
+  "shape": "full",
+  "type": "Hulldown1",
+  "x": -20590,
+  "z": -20310.0,
+  "y_placed": 143.1,
+  "heightmap": 143.1
+ },
+ {
+  "name": "full_sc_Hulldown2",
+  "category": "scenery",
+  "shape": "full",
+  "type": "Hulldown2",
+  "x": -21400,
+  "z": -20220.0,
+  "y_placed": 129.5,
+  "heightmap": 129.5
+ },
+ {
+  "name": "full_sc_Platform_flat",
+  "category": "scenery",
+  "shape": "full",
+  "type": "Platform_flat",
+  "x": -21310,
+  "z": -20220.0,
+  "y_placed": 131.1,
+  "heightmap": 131.1
+ },
+ {
+  "name": "full_sc_Platform_large",
+  "category": "scenery",
+  "shape": "full",
+  "type": "Platform_large",
+  "x": -21220,
+  "z": -20220.0,
+  "y_placed": 130.9,
+  "heightmap": 130.9
+ },
+ {
+  "name": "full_sc_Platform_slope",
+  "category": "scenery",
+  "shape": "full",
+  "type": "Platform_slope",
+  "x": -21130,
+  "z": -20220.0,
+  "y_placed": 130.6,
+  "heightmap": 130.6
+ },
+ {
+  "name": "full_sc_Platform_small",
+  "category": "scenery",
+  "shape": "full",
+  "type": "Platform_small",
+  "x": -21040,
+  "z": -20220.0,
+  "y_placed": 130.7,
+  "heightmap": 130.7
+ },
+ {
+  "name": "full_sc_Platform_small_columns",
+  "category": "scenery",
+  "shape": "full",
+  "type": "Platform_small_columns",
+  "x": -20950,
+  "z": -20220.0,
+  "y_placed": 129.4,
+  "heightmap": 129.4
+ },
+ {
+  "name": "full_sc_Ring1",
+  "category": "scenery",
+  "shape": "full",
+  "type": "Ring1",
+  "x": -20860,
+  "z": -20220.0,
+  "y_placed": 129.9,
+  "heightmap": 129.9
+ },
+ {
+  "name": "full_sc_Ruin_Building1",
+  "category": "scenery",
+  "shape": "full",
+  "type": "Ruin_Building1",
+  "x": -20770,
+  "z": -20220.0,
+  "y_placed": 129.1,
+  "heightmap": 129.1
+ },
+ {
+  "name": "full_sc_SolarPanels1",
+  "category": "scenery",
+  "shape": "full",
+  "type": "SolarPanels1",
+  "x": -20680,
+  "z": -20220.0,
+  "y_placed": 135.5,
+  "heightmap": 135.5
+ },
+ {
+  "name": "full_sc_TowerCrane",
+  "category": "scenery",
+  "shape": "full",
+  "type": "TowerCrane",
+  "x": -20590,
+  "z": -20220.0,
+  "y_placed": 143.6,
+  "heightmap": 143.6
+ },
+ {
+  "name": "full_sc_Truss1",
+  "category": "scenery",
+  "shape": "full",
+  "type": "Truss1",
+  "x": -21400,
+  "z": -20130.0,
+  "y_placed": 125.0,
+  "heightmap": 125.0
+ },
+ {
+  "name": "full_sc_Wreck_HLT",
+  "category": "scenery",
+  "shape": "full",
+  "type": "Wreck_HLT",
+  "x": -21310,
+  "z": -20130.0,
+  "y_placed": 128.3,
+  "heightmap": 128.3
+ },
+ {
+  "name": "full_sc_Wreck_MBT",
+  "category": "scenery",
+  "shape": "full",
+  "type": "Wreck_MBT",
+  "x": -21220,
+  "z": -20130.0,
+  "y_placed": 133.0,
+  "heightmap": 133.0
+ },
+ {
+  "name": "full_sc_camoNet1",
+  "category": "scenery",
+  "shape": "full",
+  "type": "camoNet1",
+  "x": -21130,
+  "z": -20130.0,
+  "y_placed": 132.9,
+  "heightmap": 132.9
+ },
+ {
+  "name": "full_sc_coolingTower",
+  "category": "scenery",
+  "shape": "full",
+  "type": "coolingTower",
+  "x": -21040,
+  "z": -20130.0,
+  "y_placed": 132.6,
+  "heightmap": 132.6
+ },
+ {
+  "name": "full_sc_gabionWall_20x3x3",
+  "category": "scenery",
+  "shape": "full",
+  "type": "gabionWall_20x3x3",
+  "x": -20950,
+  "z": -20130.0,
+  "y_placed": 133.0,
+  "heightmap": 133.0
+ },
+ {
+  "name": "full_sc_hesco5",
+  "category": "scenery",
+  "shape": "full",
+  "type": "hesco5",
+  "x": -20860,
+  "z": -20130.0,
+  "y_placed": 130.0,
+  "heightmap": 130.0
+ },
+ {
+  "name": "full_sc_pipeline1",
+  "category": "scenery",
+  "shape": "full",
+  "type": "pipeline1",
+  "x": -20770,
+  "z": -20130.0,
+  "y_placed": 130.1,
+  "heightmap": 130.1
+ }
+]
