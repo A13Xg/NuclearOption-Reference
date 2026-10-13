@@ -107,7 +107,7 @@ Map-provided scene objects are fundamentally different from mission-authored uni
 - [x] **BM02 — Provenance and uncertainty** — source path/survey time, explicit null unknown game build, and `faction_status: not-established`; a source observation cannot silently become verified gameplay fact.
 - [x] **BM03 — Query and import interface** — `world/builtins/catalog.py` loads, validates, finds near a given x/z and deterministically normalizes a compatible new survey.
 - [x] **BM04 — Regression fixtures** — `tests/test_builtins.py` checks observed counts, unique IDs, nearby search, rejection of malformed confidence/ownership claims and deterministic import shape. The normal pytest discovery also runs it.
-- [x] **BM05 — Independent assessment** — conclusions and limitations from the MASK comparison are documented in `mapCapabilityCompare.md` and `pubCompare.md`. An independent Nuclear Option source confirms missions and underlying runtime assets are distinct representations; see `docs/BUILTIN-AUDIT.md` for the evidence boundary.
+- [x] **BM05 — Independent assessment** — conclusions and limitations from the MASK comparison are documented in `mapCapabilityCompare.md` and `pubCompare.md`. An independent Nuclear Option source confirms missions and underlying runtime assets are distinct representations; see `world/builtins/INDEPENDENT-AUDIT.md` for the evidence boundary.
 
 ### 3.2 Next: in-game verification and robust identity
 
