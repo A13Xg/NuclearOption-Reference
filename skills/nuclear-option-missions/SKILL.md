@@ -25,13 +25,13 @@ From Python: `from nomlib.compile import compile_spec`, `from nomlib.ops import 
 
 ## Hard requirements the compiler and validator enforce (know why)
 - **Mission Start** must exist and every list name must be unique inside its list, or the mission does not run. Every name an objective lists as an outcome must exist, or the game refuses the mission.
-- **AI aircraft need somewhere to land** owned by their faction (a native airbase given to them with an `airbases` entry, an author-made runway, or a carrier-class ship) or they eject within about 20 s. Multirole1 and the trainer land on a carrier only with their tail hook mounted (`loadout: "hook"` or `"armed_hook"`); Fighter1 does not.
-- **Short strips**: K92 Highway Strip, Dustbowl Highway Strip and South Boscali General Aviation take slow and small aircraft only. Fighter1, Multirole1, Darkreach and FastBomber1 were destroyed about 19 s after the start whenever one of them was the faction's only airbase (the validator reports it as an error; give the faction Maris Airport or another airbase, an author-made runway or a carrier).
+- **AI aircraft need somewhere to land** owned by their faction (a native airbase given to them with an `airbases` entry, an author-made runway of 1,600 m or more for Fighter1 and Multirole1 (600 m was enough for CAS1), or a carrier-class ship) or they eject within about 20 s (one run saw an airbase of the other faction circled instead). Multirole1 and the trainer land on a carrier only with their tail hook mounted (`loadout: "hook"` or `"armed_hook"`); Fighter1 does not.
+- **Short strips**: K92 Highway Strip, Dustbowl Highway Strip and South Boscali General Aviation take slow and small aircraft only. Fighter1, Multirole1, Darkreach and FastBomber1 were destroyed about 19 s after the start whenever one of them was the faction's only airbase (the validator reports it as an error; give the faction Maris Airport or another airbase, an author-made runway of 1,600 m or more or a carrier).
 - **Funds** (`GiveScore` funds, balances) are in millions: 5000 shows as $5.0b.
 - **Ground vehicles** go on land (heightmap above 15 m, 3 m above it) on flat ground (use `at: {auto: "land", near: {...}}`; two tanks on 37-43 m of relief fell or never moved); **ships** in open water at least 100 m from land; never a ship key in `vehicles`.
 - **Waypoints** need a non-empty label (the compiler writes `Unit Spawn`) and `hold: false` to move. A vehicle with `hold: false` and no route stays put.
 - **Units an event spawns** are absent from the start; a `destroyed` trigger on such a unit waits until the unit has existed and stops existing (it does not complete early).
-- **A `reached` (ReachWaypoints) objective** active for a faction kept its armed Fighter1 airborne instead of ejecting (one run); the other objective types were not tested for this.
+- **An active `reached` (ReachWaypoints), `destroyed`, `captured` or `near_units` objective** for a faction kept its armed Fighter1 airborne instead of ejecting (one run each, 60 s or more).
 - **`reached`, `near_units`, `dialogue`, `crash`, `spot` and `sortie` need a player aircraft of the event's faction** (or an airbase of it to spawn at); a mission with none gives the player nothing to fly. A headless run's unattended player aircraft completed `reached` by flying through the waypoint; `spot` and `sortie` were completed only in played sessions, and `dialogue` needs a click: headless is not tested for them.
 - **`end`**: `result` is what the player sees. For an event `for` the other faction the compiler writes the opposite type, because the game reads the end from the event faction's side (run both ways).
 - **Time**: the replay clock reads about 1 s + 2% more than the timers (a 60 s timer reads 62.2 s).
@@ -39,8 +39,8 @@ From Python: `from nomlib.compile import compile_spec`, `from nomlib.ops import 
 
 ## Not known: do not depend on these (`nom.py list unknowns`, `nom.py show unknown:ID`)
 Each of these is open in `library/unknowns.json` and in `ROADMAP.md` section 2, with how to settle it. Everything else in this file was seen.
-- **Objectives and outcomes:** `unk.spot` (how close SpotUnit needs the player), `unk.reachunits-range`, `unk.player-triggers-headless`, `unk.effects` (ModifyFaction), `unk.givescore-faction`, `unk.sortie-bonus`, `unk.double-spawn`, `unk.spawn-ships`.
-- **AI aircraft and airbases:** `unk.relaunch-enemy`, `unk.committed-landing`, `unk.strip-armed-types`, `unk.airbase-types-other`, `unk.runway-length`, `unk.ground-start`, `unk.vtol-service`, `unk.spawn-points`, `unk.neutral-units`, `unk.ignus-airbase-owner`.
+- **Objectives and outcomes:** `unk.spot` (how close SpotUnit needs the player), `unk.capture-orders`, `unk.reachunits-range`, `unk.player-triggers-headless`, `unk.effects` (ModifyFaction), `unk.givescore-faction`, `unk.sortie-bonus`, `unk.double-spawn`, `unk.spawn-ships`.
+- **AI aircraft and airbases:** `unk.relaunch-enemy`, `unk.carrier-air-defence`, `unk.opposing-airbase`, `unk.committed-landing`, `unk.strip-armed-types`, `unk.airbase-types-other`, `unk.runway-length`, `unk.ground-start`, `unk.vtol-service`, `unk.spawn-points`, `unk.neutral-units`, `unk.ignus-airbase-owner`.
 - **Units and fields:** `unk.omitted-defaults`, `unk.duplicate-names`, `unk.short-loadout-default`, `unk.container-height`, `unk.hold-false-drive`, `unk.roads`.
 - **Settings and economy:** `unk.economy`, `unk.restrictions-purchase`, `unk.environment`, `unk.timefactor-10x`, `unk.misc-lists`.
 - **Running:** `unk.headless-primeva`.

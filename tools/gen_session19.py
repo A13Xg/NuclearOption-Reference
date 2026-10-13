@@ -1,4 +1,4 @@
-"""Session 19 (headless): does a ModifyAirbase outcome that changes the owner act on aircraft already flying (unk.modifyairbase-fields)?
+"""Session 19 (headless): does a ModifyAirbase outcome that changes the owner act on aircraft already flying?
 
     python tools/gen_session19.py
     python tools/session.py run session19 --headless

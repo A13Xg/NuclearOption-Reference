@@ -24,7 +24,7 @@ To **use** the framework (make, change, check missions) read `skills/nuclear-opt
 
 | Path | What |
 |---|---|
-| `README.md`, `ONBOARDING.md`, `GUIDE.md`, `ROADMAP.md`, `TODO.md`, `INDEX.md` | The documents: folder map and tools; this file; every verified fact an agent needs (the narrative); verified / not tested; the working task list (keep it current: tick items as they are done, add new findings); the generated index |
+| `README.md`, `ONBOARDING.md`, `GUIDE.md`, `ROADMAP.md`, `TODO.md`, `INDEX.md` | The documents: folder map and tools; this file; every verified fact an agent needs (the narrative); verified / unconfirmed; the working task list (keep it current: tick items as they are done, add new findings); the generated index |
 | `skills/nuclear-option-missions/SKILL.md` | The agent's instructions for using the framework |
 | `schema/`, `registries/`, `rules.json`, `world/`, `examples/` | The product data |
 | `library/` | The framework: `entities/` (cards, generated: `python tools/nomlib/cards.py`), `components/`, `patterns/`, `facts.json`, `unknowns.json`, `relations.json`, `overlay.json`, `DESIGN.md`, `index.json` |
@@ -68,7 +68,7 @@ To **use** the framework (make, change, check missions) read `skills/nuclear-opt
 - Read files you did not write before publishing them; never put usernames or home paths in tracked files.
 
 ## 7. Where the project stands (details in `ROADMAP.md`)
-Sessions 1-22 are played and folded into the product. What is done is summarized in `ROADMAP.md` section 1. What is open is exactly `library/unknowns.json` (30 edge items, each classified `headless` / `player` / `mixed`, with value and the test to settle it; mirrored in `ROADMAP.md` section 2). `TODO.md` has every tool edit, document fix and process item from the reviews (`test_cases/block10_review/REVIEWS.md`); all are done except P02 (after a game update). `HANDOFF.md` says where the last session stopped. Nothing is committed or pushed unless the owner asks.
+Sessions 1-22 are played and folded into the product. What is done is summarized in `ROADMAP.md` section 1. What is open is exactly `library/unknowns.json` (33 edge items, each classified `headless` / `player` / `mixed`, with value and the test to settle it; mirrored in `ROADMAP.md` section 2). `TODO.md` has every tool edit, document fix and process item from the reviews (`test_cases/block10_review/REVIEWS.md`); all are done except P02 (after a game update) and P06 (session 23, not yet run). Nothing is committed or pushed unless the owner asks.
 
 ## 8. Working with the owner
 They want fewer words, honesty about what is unverified, no unrequested files or commits, deletion of things that served their purpose, and every question deferred to the end unless you are blocked. They were happy with: combined sessions, short numbered instructions, results explained in plain terms with the consequence for the product, tests run without them whenever the game allows it. Tell them plainly when a prediction failed.

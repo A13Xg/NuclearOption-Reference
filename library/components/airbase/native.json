@@ -26,7 +26,7 @@
   "requires": [],
   "pitfalls": [
     "Airbases you do not list stay as the map has them (neutral on Heartland).",
-    "Only Maris Airport (Heartland) and City Airport (Ignus) were run for AI landing and spawning.",
+    "Eight Heartland airbases, City Airport (Ignus) and Maris Airport were run for AI landing; the types that came to rest at each are in registries/ai-airbase-landings.json.",
     "K92 Highway Strip, Dustbowl Highway Strip and South Boscali General Aviation took CAS1, EW1 and trainer (and most of the slow aircraft) but not Fighter1, Multirole1, Darkreach or FastBomber1, which were destroyed at about 19 s (see registries/ai-airbase-landings.json)."
   ],
   "facts": [

@@ -215,7 +215,9 @@
     "unk.omitted-defaults",
     "unk.strip-armed-types",
     "unk.airbase-types-other",
-    "unk.duplicate-names"
+    "unk.duplicate-names",
+    "unk.opposing-airbase",
+    "unk.carrier-air-defence"
   ],
   "builder": "mission_builder.aircraft_unit",
   "components": [

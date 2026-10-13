@@ -22,7 +22,7 @@ Report: review_5 (the full report is kept in the local archive `~/Documents/Nucl
 | M6 single-run claims | Run counts added to the sentences that rest on one run |
 | M7 evidence files with superseded conclusions | Banners added in the cleanup pass |
 | M8 tools overwrite user files | Guard added in the tools pass |
-| M9 coverage gaps | In `ROADMAP.md` (now section 3, open edge items) |
+| M9 coverage gaps | In `ROADMAP.md` (now section 2, unconfirmed edge cases) |
 | L1-L8 | Wording fixes; Legacy retired in the cleanup pass |
 
 Also found while acting on this review: the Mission Editor's own missions contain many airbases the author made (`IsOverride` false, with runways or vertical landing points). The airbase and AI rules now count such an airbase as a place to land or spawn, and `airbase-names-known` no longer flags them.

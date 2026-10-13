@@ -1,6 +1,6 @@
 # To-do
 
-The working task list. The ROADMAP holds only verified and not-tested knowledge; everything that is work to do lives here. Source of the first items: review 13, the review before the tools edit (summary in `test_cases/block10_review/REVIEWS.md` section 7; the raw report is in the local archive).
+The working task list. The ROADMAP holds only verified and unconfirmed knowledge; everything that is work to do lives here. Source of the first items: review 13, the review before the tools edit (summary in `test_cases/block10_review/REVIEWS.md` section 7; the raw report is in the local archive).
 
 **Whoever works here keeps this file current:** tick `[x]` an item the moment it is done and tested (add a few words on how it was checked), add every new finding as a new item with the next id, never delete an item (a dropped item becomes `[-]` with the reason), and keep the section order. `python tools/test_framework.py` checks the format (ids unique, every line a checkbox).
 
@@ -43,7 +43,7 @@ Item format: `- [ ] T01 text`. Tool ids start with T, other work with O, process
 - [x] O09 Marked every game-code candidate observed, contradicted, partial or open and removed the deleted plan reference. (document and fact ids checked)
 - [x] O10 Corrected the DESIGN status labels and made the framework test compare ROADMAP section 2 table ids, test modes and values with `unknowns.json`. (framework suite passed)
 - [x] O11 Documented CLI conventions, session tools, extraction stamp, check modes and index ids in ONBOARDING and README; corrected pytest wording. (index regenerated and framework suite passed)
-- [x] O12 Housekeeping: fold the Codex audit, the Codex post-tools review and review 13 into test_cases/block10_review/REVIEWS.md (raw reports copied to the local archive, files removed from the repo), update ROADMAP, ONBOARDING, README and SKILL, add HANDOFF.md. (index.py document list and every reference updated; tests and index current)
+- [x] O12 Housekeeping: fold the Codex audit, the Codex post-tools review and review 13 into test_cases/block10_review/REVIEWS.md (raw reports copied to the local archive, files removed from the repo), update ROADMAP, ONBOARDING, README and SKILL, add HANDOFF.md (read and deleted by the next session). (index.py document list and every reference updated; tests and index current)
 
 ## Process
 - [x] P01 After the tools edit: a Codex-only review of the tools, summarised in `test_cases/block10_review/REVIEWS.md` section 8 (the raw report is in the local archive), done at the owner's request. (three moderate findings resolved; the earlier Opus attempt stopped at its session limit and was not resumed)

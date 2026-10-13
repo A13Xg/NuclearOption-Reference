@@ -97,7 +97,7 @@
   ],
   "pitfalls": [
     "Fighter1 has no tail hook mount and did not land on a FleetCarrier1.",
-    "Whether it keeps armed AI aircraft airborne like ReachWaypoints did was not tested.",
+    "While active it kept an armed AI Fighter1 flying for 60 s without a friendly airbase (one run each; fact ai.objective-keepalive).",
     "Held back from the start when an event action 'spawn' names this id.",
     "The format has no waypoint or order field for aircraft: an AI aircraft flies straight from its start position, heading and speed (only ground vehicles and ships take waypoints)."
   ],

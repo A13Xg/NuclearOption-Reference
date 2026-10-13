@@ -6,7 +6,7 @@ Which aircraft types come to rest at each of four more native airbases (`unk.air
 
 ## Setup
 
-Same method as session 13: one native airbase given to Boscali per mission (the only one), eleven unarmed aircraft of different types placed 5 km west of it, 600 m apart, heading east (helicopters and VTOLs at 60 m/s); 300 s. All runs loaded without exceptions and reached Victory at 300 s.
+Same method as session 13: one native airbase given to Boscali per mission (the only one), eleven unarmed aircraft of different types placed 5 km west of it, 600 m apart, heading east (helicopters and VTOLs at 60 m/s); 300 s. All runs loaded without exceptions and reached Victory at 300 s. The replay of `s22_a_sandrift` was trimmed to 306.8 s, a few seconds after the Victory; its archive copy and manifest hash are of the trimmed file.
 
 Fates at the end of 300 s. **Rest** = came to rest and was removed (time in s). **Rolling** = on the ground at the airbase height, still moving when the run ended. **Flying** = in the air at the end. **Destroyed** = destroyed (time).
 

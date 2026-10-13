@@ -402,6 +402,8 @@ with tempfile.TemporaryDirectory() as tmp:
 check("every fact's evidence is an array of paths", all(isinstance(f["evidence"], list) and f["evidence"] for f in facts.values()))
 rw = compile_spec(spec(airbases=[{"name": "Strip", "owner": "Boscali", "start": {"x": 2000, "z": -19000}, "end": {"x": 3600, "z": -19000}}]))
 check("a flat runway compiles without a flatness warning", not any("varies" in w for w in rw["report"]["warnings"]), str(rw["report"]["warnings"]))
+rw12 = compile_spec(spec(airbases=[{"name": "Strip", "owner": "Boscali", "start": {"x": 2000, "z": -19000}, "end": {"x": 3200, "z": -19000}}]))
+check("a 1,200 m runway gets the under-1,600 m warning (Fighter1 and Multirole1 were destroyed on 600-1,200 m runways), a 1,600 m one does not", any("under 1,600 m" in w for w in rw12["report"]["warnings"]) and not any("under 1,600 m" in w for w in rw["report"]["warnings"]), str(rw12["report"]["warnings"]))
 rb = compile_spec(spec(airbases=[{"name": "Strip", "owner": "Boscali", "start": {"x": -30000, "z": 28000}, "end": {"x": -28500, "z": 28000}}]))
 check("a runway over uneven terrain gets a flatness warning", any("varies" in w or "below 15 m" in w for w in rb["report"]["warnings"]), str(rb["report"]["warnings"]))
 mg = Mission(copy.deepcopy(ap2))
@@ -470,6 +472,21 @@ check("session 18: a spawned Destroyer1 appeared at 21.4 s and stayed (the conta
 check("session 19: the owner change let the flying Fighter1 land at 116.7 s; with the airbase left Primeva's it was still flying at the end",
       all(r["result"] == "ran clean" and r["player_altitude_drops"] == [] for r in s19.values())
       and abs(s19u["s19_a_owner_change"]["F1"]["removed"] - 116.7) < 0.6 and s19u["s19_b_control"]["F1"]["status"] == "still moving at the end")
+s20 = {r["mission"]: {u["name"]: u for u in r["units"]} for r in json.load(open(os.path.join(ROOT, "test_cases", "session20", "results.json"), encoding="utf-8"))}
+check("session 20: CompleteAny completed at 3.1 s and CompleteAll never; defense 1, 10 and 50 all captured at 3.1 s; capturable false (ModifyAirbase and entry) prevented capture, captureDefense 50 did not",
+      abs(s20["s20_a_any_all"]["M_Any"]["t_first"] - 3.1) < 0.6 and not s20["s20_a_any_all"]["M_All"]["found"]
+      and all(abs(s20["s20_b_defense"][m]["t_first"] - 3.1) < 0.6 for m in ("M_1", "M_10", "M_50"))
+      and not s20["s20_c_modify"]["M_K92"]["found"] and not s20["s20_c_modify"]["M_South"]["found"] and abs(s20["s20_c_modify"]["M_Dust"]["t_first"] - 3.1) < 0.6)
+s21 = {r["mission"]: {u["name"]: u for u in r["units"]} for r in json.load(open(os.path.join(ROOT, "test_cases", "session21", "results.json"), encoding="utf-8"))}
+check("session 21: Fighter1 and Multirole1 destroyed at about 19 s on 600, 900 and 1,200 m runways, Fighter1 came to rest on 2,400 m, CAS1 on 600, 1,200 and 2,400 m",
+      all(s21[m][t]["status"] == "destroyed" and 18 < s21[m][t]["removed"] < 20 for m in ("s21_600m", "s21_900m", "s21_1200m") for t in ("A_Fighter1", "A_Multirole1"))
+      and s21["s21_2400m"]["A_Fighter1"]["status"].startswith("removed") and all(s21[m]["A_CAS1"]["status"].startswith("removed") for m in ("s21_600m", "s21_1200m", "s21_2400m")))
+s22 = {r["mission"]: {u["name"]: u for u in r["units"] if u["name"].startswith("A_")} for r in json.load(open(os.path.join(ROOT, "test_cases", "session22", "results.json"), encoding="utf-8"))}
+_rest = {m: sorted(n[2:] for n, u in us.items() if u["status"].startswith("removed")) for m, us in s22.items()}
+_reg = json.load(open(os.path.join(ROOT, "registries", "ai-airbase-landings.json"), encoding="utf-8"))["seen_at_rest"]
+check("session 22: nine, eight, five and four types came to rest at Sandrift, Vigil Cay, Agrapol and North Boscali, Darkreach at none, and the registry lists exactly those",
+      [len(_rest[m]) for m in ("s22_a_sandrift", "s22_b_vigil", "s22_c_agrapol", "s22_d_north")] == [9, 8, 5, 4] and not any("Darkreach" in v for v in _rest.values())
+      and all(set(_rest[m]) <= set(_reg[a]) for m, a in (("s22_a_sandrift", "Sandrift Airbase"), ("s22_b_vigil", "Vigil Cay Naval Airbase"), ("s22_c_agrapol", "Agrapol Airbase"), ("s22_d_north", "North Boscali Airbase"))))
 rs = compile_spec(spec(units=[{"kind": "vehicle", "id": "A", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land"}}, {"kind": "vehicle", "id": "B", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land"}}],
                        events=[{"id": "E", "when": {"destroyed": ["A", "B"], "order": "some"}, "do": []}]))
 check("the order 'some' compiles to CompleteSome without a warning about unrun orders", any(o.get("completeOrder") == "CompleteSome" for o in rs["mission"]["objectives"]) and not any("was not run" in w for w in rs["report"]["warnings"]))
@@ -519,12 +536,13 @@ check("the not-tested items that product files state (review 13 section 2) are u
       str([i for i in _new_unknowns if i not in {u["id"] for u in _unk}]))
 check("the unknowns' entities all resolve to a card or alias", all(e in library.cards() or any(e in c["aliases"] for c in library.cards().values()) for u in _unk for e in u["entities"]))
 _readme = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
-check("the counts of unknowns in prose match unknowns.json", f"({len(_unk)} edge items" in _onb and f"the {len(_unk)} not-tested items" in _readme, str(len(_unk)))
+check("the counts of unknowns in prose match unknowns.json", f"({len(_unk)} edge items" in _onb and f"the {len(_unk)} unconfirmed items" in _readme, str(len(_unk)))
 _sec12 = _road[_road.index("### 1.2"):_road.index("### 1.3")]
-_row9 = next(l for l in _sec12.splitlines() if l.startswith("| 9, 15"))
-_row10 = next(l for l in _sec12.splitlines() if l.startswith("| 10, 11"))
-check("ROADMAP 1.2 row 9/15 keeps the carrier trigger open and records the AI-airbase results", "trigger not isolated" in _row9 and "unk.relaunch-enemy" in _row9 and "Sandrift" in _row9 and "K92" in _row9, _row9)
-check("ROADMAP 1.2 row 10/11 states the two SpotUnit completions and points at unk.spot", "needs the player within about 3.4 km" not in _row10 and "unk.spot" in _row10 and "9,000 m" in _row10, _row10)
+_row_car = next(l for l in _sec12.splitlines() if l.startswith("| Carriers"))
+_row_air = next(l for l in _sec12.splitlines() if l.startswith("| Airbases by type"))
+_row_player = next(l for l in _sec12.splitlines() if l.startswith("| Player objectives"))
+check("ROADMAP 1.2 states the carrier launch rule and the airbases used", "second landing" in _row_car and "enemy" in _row_car and "unk.relaunch-enemy" in _row_car and "not settled" in _row_car and "Sandrift" in _row_air and "K92" in _row_air, _row_car + _row_air)
+check("ROADMAP 1.2 player-objectives row states the SpotUnit completion and points at unk.spot", "needs the player within about 3.4 km" not in _row_player and "unk.spot" in _row_player and "9,000 m" in _row_player, _row_player)
 _cards_now = library.cards()
 _known_ent = set(_cards_now) | {a for c in _cards_now.values() for a in c["aliases"]}
 _unresolved = [(f["id"], e) for f in facts.values() for e in f["entities"] if e not in _known_ent]

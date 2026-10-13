@@ -116,7 +116,7 @@
   ],
   "pitfalls": [
     "Unlisted airbases stay as the map has them.",
-    "Only Maris Airport and City Airport were run for AI landing."
+    "Eight Heartland airbases, City Airport (Ignus) and Maris Airport were run for AI landing; the types that came to rest at each are in registries/ai-airbase-landings.json."
   ],
   "refers_to": [],
   "referred_to_by": [
@@ -160,7 +160,9 @@
     "unk.committed-landing",
     "unk.strip-armed-types",
     "unk.airbase-types-other",
-    "unk.ignus-airbase-owner"
+    "unk.ignus-airbase-owner",
+    "unk.capture-orders",
+    "unk.opposing-airbase"
   ],
   "builder": "mission_builder.airbase_entry",
   "components": [

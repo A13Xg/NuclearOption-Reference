@@ -61,6 +61,7 @@ def _data_init():
     _data["airbase_landings"] = _load("registries", "ai-airbase-landings.json")["seen_at_rest"]
     _data["airbase_refusals"] = _load("registries", "ai-airbase-landings.json")["seen_destroyed_when_only_airbase"]["types_by_airbase"]
     _data["author_runway_types"] = set(_load("registries", "ai-airbase-landings.json")["seen_at_author_runway"]["types"])
+    _data["author_runway_min"] = _load("registries", "ai-airbase-landings.json")["seen_at_author_runway"].get("min_length_m", {})
     _data["stations"] = {a["key"]: a["stations"] for a in _load("registries", "aircraft-hardpoints.json")["aircraft"]}
     _data["mounts"] = {m["key"]: m for m in _load("registries", "weapon-mounts.json")["mounts"]}
     _data["grids"] = {name: m["grid"] for name, m in _load("world", "coordinates.json")["maps"].items()}
@@ -216,11 +217,14 @@ def started_objectives(mission):
     return active
 
 
+_KEEP_ALIVE_FIELD = {"ReachWaypoints": "waypoints", "DestroyUnits": "targetUnits", "ReachUnits": "targets", "CaptureAirbase": "targetAirbases"}
+
+
 def _objectives_keep_alive(mission, faction):
-    """True if the faction has a Reach Waypoints objective with waypoints that gets started (the one objective kind seen to keep armed Fighter1 flying
-    while it was active)."""
+    """True if the faction has a started objective of a kind seen to keep an armed Fighter1 flying while it was active (Reach Waypoints, and for 60 s
+    Destroy Units, Capture Airbase and Reach Units) with something in its list of waypoints, targets or airbases."""
     active = started_objectives(mission)
-    return any(isinstance(o, dict) and o.get("Type") == "ReachWaypoints" and o.get("Faction") == faction and o.get("waypoints") and o.get("UniqueName") in active
+    return any(isinstance(o, dict) and o.get("Faction") == faction and o.get(_KEEP_ALIVE_FIELD.get(o.get("Type"), "")) and o.get("UniqueName") in active
                for o in mission.get("objectives", []))
 
 
@@ -241,6 +245,13 @@ def ai_without_place(mission):
             continue
         out.append(str(a.get("UniqueName")))
     return out
+
+
+def _runway_length(r):
+    try:
+        return math.hypot(r["End"]["x"] - r["Start"]["x"], r["End"]["z"] - r["Start"]["z"])
+    except (KeyError, TypeError):
+        return 0.0
 
 
 def ai_landing_unobserved(mission):
@@ -273,7 +284,8 @@ def ai_landing_unobserved(mission):
             isinstance(b, dict) and b.get("faction") == f and b.get("UniqueName") in natives and t in d["airbase_landings"].get(b.get("UniqueName"), ())
             for b in mission.get("airbases", []))
         at_author = t in d["author_runway_types"] and any(
-            isinstance(b, dict) and b.get("faction") == f and b.get("IsOverride") is False and b.get("runways") for b in mission.get("airbases", []))
+            isinstance(b, dict) and b.get("faction") == f and b.get("IsOverride") is False and any(_runway_length(r) >= d["author_runway_min"].get(t, 0) for r in b.get("runways") or [])
+            for b in mission.get("airbases", []))
         if not (on_ship or at_airbase or at_author):
             out.append(str(a.get("UniqueName")))
     return out
