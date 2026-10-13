@@ -16,14 +16,7 @@
    "replays": [
     "2026-10-12T23-32-34_s22_a_sandrift_Terrain1.acmi"
    ],
-   "player_altitude_drops": [
-    {
-     "name": "FS-12 Revoker",
-     "drop_m": 897,
-     "from_s": 296.8,
-     "to_s": 306.8
-    }
-   ]
+   "player_altitude_drops": []
   },
   {
    "mission": "s22_b_vigil",
