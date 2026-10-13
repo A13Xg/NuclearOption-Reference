@@ -150,3 +150,32 @@ Official 0.34.1 notes also mention altered vehicle AI target/path selection and 
 5. Add editor autosave coexistence and semantic mission-upgrade tests.
 
 **Follow-up limits:** This pass inspected release notes and targeted registry/schema/validator/compiler/test content. It did not exhaustively parse all 480 files, run the game, or assert undocumented fields as facts.
+
+
+## Additional source-level discrepancies (identified after the release-note comparison)
+
+### A16 — P1 / Confirmed static coverage gap: missile references are not checked for existence
+
+`schema/mission.schema.json` exposes `missiles[].targetUnitName` and `missiles[].guidingUnit` as unconstrained strings. In `tools/validate_mission.py`, `dangling_references()` (around lines 327–353 on the base commit) checks named refs in objectives and outcomes but **never iterates `missiles` or checks these two fields**. Consequently the specific reference-integrity pass cannot flag a typo in either missile target or guidance-unit name. Whether an external/native unit reference is valid, and whether the game tolerates a missing target, are separate questions; this is a validator-coverage finding, not a demonstrated crash.
+
+**Action:** define semantics for target/guidance references from editor files and game tests; add validation of named mission units plus legitimate engine-provided reference forms, and tests with valid, typo, unavailable, wrong-category and late-spawned targets. Classify unknown native references cautiously rather than rejecting them wholesale.
+
+### A17 — P2 / Confirmed source-level reporting defect: compiler can discard validator rule execution errors
+
+`tools/validate_mission.py` sets `ok = false` if any `rule_errors` are present (approximately line 643). `tools/nomlib/compile.py` then raises `SpecError` when `res["ok"]` is false, but the constructed message list includes **only `schema_errors` and `rule_failures`** (approximately lines 760–767). A `rule_errors`-only validation result would therefore raise an exception with no description of the underlying rule execution error. This is a static control-flow conclusion, **not a reproduced runtime occurrence**.
+
+**Action:** append every `rule_errors` entry to `SpecError`, preserving `id` and error type/message, and include `rules_skipped` in the machine report. Add a test that injects/monkeypatches a validator response with `ok=false`, empty schema/failure lists, and one `rule_errors` entry; assert a nonempty actionable failure message.
+
+### A18 — P2 / Confirmed overapproximation: player-spawn feasibility is a heuristic, not a proof
+
+`tools/validate_mission.py:player_spawn_possible()` (approximately lines 313–324) returns true if **any** `ModifyAirbase` outcome exists, without requiring the outcome to be reachable, assign an airbase to a joinable faction, produce a usable spawn facility, or execute before the player needs an aircraft. It also accepts any owned `airbases` entry for joinable factions, without a verified player-spawn compatibility matrix. The function's own docstring notes that buying at Maris is the only tested case. Thus a positive result should not be presented to agents as guaranteed player-spawn feasibility.
+
+**Action:** separate `player_aircraft_initially_available`, `potential_player_spawn_site`, and `verified_player_spawn_site`. Feed graph reachability and actual owner/facility/type constraints into the analysis, and return three-valued status (`verified`, `potential`, `not found`). Keep unresolved sites as warnings rather than inventing hard engine rules. This also connects to A11's distinction between AI landing and hangar spawn.
+
+### A19 — P2 / Evidence gap: cross-category missile and pilot names are counted as units without verified type-specific rules
+
+`dangling_references()` builds a generic unit-name set from the six placed-unit categories plus `missiles` and `pilots`, but `pilots` is an opaque schema collection and the exact semantics of referring to missile/pilot records from objectives and outcomes are not demonstrated by that generic membership test. A reference can therefore pass the generic membership check without establishing that its target is an admissible type for the particular trigger/action.
+
+**Action:** maintain typed target constraints per objective/action (verified, provisional, or unknown), test cross-category references against actual editor saves and game behavior, and report “name exists but target type unverified” separately from “name missing.” Do not promote this to a hard error before an engine-backed test.
+
+These findings should be addressed in new tests and implementation PRs separately from this documentation-only audit.
