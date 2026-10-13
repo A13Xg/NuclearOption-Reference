@@ -263,7 +263,7 @@ def main(argv=None):
     stale = []
     for p, text in targets:
         try:
-            cur = open(p, encoding="utf-8", newline="").read()
+            cur = open(p, encoding="utf-8").read()   # universal newlines: a CRLF checkout (Windows autocrlf) is the same file
         except OSError:
             cur = None
         if cur != text:
