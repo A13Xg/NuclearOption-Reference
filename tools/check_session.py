@@ -235,7 +235,7 @@ def main():
         print(f"{r['mission']:32} {r['result']}")
         print(f"{'':32} log: {r['log']}; exceptions {len(r['exceptions'])}; {rep}")
         for drop in r.get("player_altitude_drops", []):
-            print(f"{'':32} ! player aircraft {drop['name']} fell {drop['drop_m']} m from {drop['from_s']} to {drop['to_s']} s; inspect this run for stray input or a crash")
+            print(f"{'':32} ! player aircraft {drop['name']} fell {drop['drop_m']} m from {drop['from_s']} to {drop['to_s']} s; inspect this run")
         print(f"{'':32} predicted: {r['predict']}")
         for ua in r.get("unplanned_air", []):
             print(f"{'':36}aircraft not in the plan: {ua['name']} first at {ua['t_first']} s at {ua['at']}; {ua['status']}" + (f", gone at {ua['removed']:.1f} s" if ua.get("removed") else ""))

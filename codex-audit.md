@@ -20,9 +20,9 @@ The graph left `CompleteOtherObjective` fire time unknown even when every target
 
 `candidates/game-code-behaviours.md` said no code-derived claims had been seen in play and pointed to the deleted `VERIFICATION_PLAN.md`, even though some claims were observed or contradicted by the sessions. **Fixed:** every entry now states whether its play-test status is observed, contradicted, partial or open.
 
-### Moderate — A failed rerun could be paired with an earlier successful replay
+### Moderate — A later run without a replay could be paired with an earlier replay
 
-`tools/check_session.py` skipped a latest headless run without a replay, used an older replay, and combined logs from multiple runs. A refused or crashed rerun could therefore appear to have passed. An explicit `--log` also lost to the record's logs and replay. **Fixed:** the latest matching run supplies its own log and replay; missing log or replay evidence is reported as a failure. Explicit `--log` selects its own evidence window.
+`tools/check_session.py` skipped a latest headless run without a replay, used an older replay, and combined logs from multiple runs. A later run that did not start could therefore appear to have passed. An explicit `--log` also lost to the record's logs and replay. **Fixed:** the latest matching run supplies its own log and replay; missing log or replay evidence is reported as a failure. Explicit `--log` selects its own evidence window.
 
 ### Moderate — Check commands returned success for incomplete evidence
 

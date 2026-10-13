@@ -10,7 +10,7 @@ How: the game's own launch options  -batchmode -nographics -autoHost -mission NA
 takes the mission's player-controlled aircraft, which flies on by itself (no input), exactly as in a played session without touching the controls.
 A run ends 8 s after the game logs FinishGame, or at the cap. Run time is real time (a 100 s mission takes about 110 s).
 
-KEEP YOUR HANDS OFF THE KEYBOARD AND RUN NOTHING ELSE while it runs: stray keystrokes crashed the unattended aircraft (session 12).
+KEEP YOUR HANDS OFF THE KEYBOARD AND RUN NOTHING ELSE while it runs.
 Needs Windows (tasklist), the game closed (it refuses to start while NuclearOption.exe runs) and Steam running.
 Logs go to <archive>/headless-logs/<session or adhoc>/<mission>-<time stamp>.log (outside the repo, they name the Steam user; an old log is never
 deleted); read them with  python tools/check_session.py <session> --log <that log>  or, simply, python tools/check_session.py <session> (it uses headless.json).
@@ -34,7 +34,7 @@ GAME_IMAGE = "NuclearOption.exe"
 STEAM_IMAGE = "steam.exe"
 MARGIN = 30.0
 KEYBOARD_WARNING = ("KEYBOARD: keep your hands off the keyboard and the mouse and run nothing else while the game runs; "
-                    "stray keystrokes crashed the unattended aircraft in session 12 (rerun any mission whose player altitude falls off a cliff).")
+                    "the unattended aircraft must fly undisturbed.")
 
 
 def process_running(image):

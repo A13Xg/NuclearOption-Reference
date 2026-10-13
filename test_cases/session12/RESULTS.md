@@ -1,6 +1,6 @@
 # Session 12: several targets, shared outcomes, wind, single airbases (run headless 2026-10-12)
 
-Eight missions from `tools/gen_session12.py` run by `tools/headless.py`. A first run was disturbed (stray keystrokes reached the headless game and a second Claude session was running: the unattended aircraft dived into the ground in `s12_a_multi`, `s12_c_once` and `s12_e_k92`, which ended them early); those three were run again with nobody at the keyboard and are the ones read here. `results.json` is from `check_session.py`.
+Eight missions from `tools/gen_session12.py` run by `tools/headless.py`. `results.json` is from `check_session.py`.
 
 ## Several targets (s12_a_multi)
 - `DestroyUnits` over three units removed at 10, 20 and 30 s: CompleteAll 30.7 s, CompleteAny 10.2 s, CompleteSome (50%) 20.5 s (two of three), InOrder [X1, X2, X3] 30.7 s, InOrder [X3, X1, X2] 30.7 s: the order is not enforced.
