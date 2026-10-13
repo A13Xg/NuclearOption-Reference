@@ -1,6 +1,6 @@
-# Opus reviews (pause point of 2026-10-08)
+# Independent reviews
 
-Each section is one consultation of an independent Opus reviewer, with what it found and what was done about it. The full reports (review_1 .. review_11 and REVIEW.md) are kept in the local archive `~/Documents/NuclearOption-Reference-archive/block10_review_raw/`, not in the repo; this file is their summary.
+Sections 1 to 6 are consultations of an independent Opus reviewer (pause point of 2026-10-08); sections 7 and 8 are the pre-tools review of 2026-10-12 and the Codex audit that followed the tool work. Each says what was found and what was done about it. The full reports (review_1 .. review_11, REVIEW.md, the pre-tools review 13 and the two Codex reports) are kept in the local archive `~/Documents/NuclearOption-Reference-archive/block10_review_raw/`, not in the repo; this file is their summary.
 
 ## 1. Opus check 1: "did we miss anything?" (before the roadmap and cleanup)
 Report: review_5 (the full report is kept in the local archive `~/Documents/NuclearOption-Reference-archive/block10_review_raw/`, not in the repo) (46 claims sampled, coverage table, evidence classification, tooling and process gaps).
@@ -87,3 +87,30 @@ The user asked to keep the heightmaps without any credit or licence wording, to 
 
 ## 6. Opus check 6: the framework (review_11)
 Found 4 blockers and 10 should-fix items; acted on: `nom ops` now refuses to write a change that leaves the mission invalid (`--force` overrides); `remove --cascade` refuses to leave an objective without targets and does not treat native airbase names as removable references; a cloned player aircraft is no longer a player; `move` shifts waypoints; the claim that every position objective keeps AI aircraft airborne was cut back to ReachWaypoints (the one that was run) with a new unknown; timers started by another event, multi-target objectives, the `Defeat` result and containers/ships held back by SpawnUnit are labelled assumed / not run in the components, cards and compiler warnings; the `assault_phases` pattern spawns the capturing APC with phase 2 so the airbase cannot be taken early; bad `for`, `end.result`, negative timers, a missing player position and routes into water are refused; the CLI creates output folders, explains missing arguments and accepts any JSON or text sweep value; SKILL.md and DESIGN.md corrected. Still open (listed in ROADMAP E): relations for Tower, missile targets, unitInventories, supplies and restrictions; activation checks across branches (a destroy objective started by another branch before its unit spawns); evidence lists as arrays; runway flatness check.
+
+## 7. Review 13: before the tools edit (Opus, 2026-10-12)
+Read-only review of the whole repository after session 13. It found the suites green (773 + 44 + 107 checks) and the library consistent where the tests looked, and listed what they did not look at. Everything it found became an item in `TODO.md` (T01 to T16, O01 to O11) and is done and tested:
+
+| Area | Findings | Done |
+|---|---|---|
+| Headless runs | the cap came from the longest single timer (a 3 x 20 s chain was cut at 50 s); `TimeoutExpired` escaped; no check that the mission exists; a rerun deleted the old log; the replay of a run was not recorded | the cap comes from the graph analysis; timeouts, missing missions and Steam are handled; logs are time-stamped and never deleted; `headless.json` records every run |
+| Reading a session | the newest replay of a name could be a restart or another run; `gamelog.verdict` matched substrings; one broken mission aborted the report | replay chosen by the record, a log window or `--replay`; exact verdict; errors per mission |
+| Compiler and graph | three malformed inputs gave tracebacks; no warning for sortie minimum 0, a player trigger for the other faction, no player aircraft, a unit spawned twice, a fast jet at a short strip; the graph was not part of `compile_spec` | all guarded or warned; `compile_spec` runs the graph and raises on its problems |
+| Rules and data | two AI rule descriptions were stale; no error rule for the short strips; no unknown-field check on objectives and outcomes; `assault_phases` held a Fighter1 that ejects and tanks on rough ground | refreshed; error rule `ai-aircraft-only-refusing-airbase`; per-Type field check; patterns fixed and tested |
+| Documents | GUIDE, SKILL, ROADMAP rows and card pitfalls contradicted sessions 9 to 13; about 12 not-tested items were stated in product files but missing from the unknowns | corrected; 14 unknowns added |
+| Tools | the 12 session generators imported each other; three CLI styles; nothing ran a session end to end; headless logs were not hashed | `sessionlib.py` plus a byte-for-byte regeneration test; one CLI convention; `session.py run/read`; logs hashed in the manifest |
+
+## 8. Codex audit and post-tools review (2026-10-12)
+Codex audited the committed state after the tool work (moderate or worse findings only) and then reviewed its own fixes. Seven moderate findings, all fixed and pinned in `tools/test_tools.py`:
+
+| Finding | Fix |
+|---|---|
+| an explicit `--replay MISSION=FILE` that could not be read looked like an ordinary missing replay, sometimes exit 0 | the error is shown in the mission row and the command fails |
+| `Session.remove_from_game` checked only the generated marker, so a mission the owner edited could be deleted | cleanup needs a `session.` marker, the recorded hash, `meta.json` and the exact file set; it reports what it removed |
+| the graph left `CompleteOtherObjective` untimed, so a headless cap had to be chosen by hand | the graph times all/any/some of timed targets and stays unknown otherwise |
+| `candidates/game-code-behaviours.md` had stale statuses and a dead reference | every entry says observed, contradicted, partial or open |
+| a later run without a replay was read with an older replay and the logs of several runs | the latest matching run in `headless.json` supplies its own log and replay; a missing one is an error; an explicit `--log` overrides the record |
+| check commands exited 0 for refused or incomplete evidence, an empty plan, or a replay with no objects | they exit 1 (`check_session.has_problem`) |
+| a replay was called clean without a confirmed load, ignoring `loaded: false` and exception lines | the row is not clean unless the log confirms the load; an old session whose logs have rotated needs `--log` (session 13 reports this) |
+
+The post-tools review repeated these three families (stale evidence selection, success exit codes, clean without a confirmed load) against the final code and found them resolved. Limit: the audit covered repository logic and recorded fixtures; the live runs of sessions 14 and 15 are the only game executions since, and they test two game questions, not every tool path.

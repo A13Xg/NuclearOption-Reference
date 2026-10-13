@@ -54,4 +54,4 @@ A new observed behaviour becomes: a fact in `library/facts.json` (with the evide
 `python tools/nom.py index TEXT` searches the index of the whole repository (documents, tools, data files, rules, facts, unknowns, components, cards, evidence); `INDEX.md` is the same, readable.
 
 ## Commands at a glance
-`nom.py list|show|search|unit|mount|airbase|where` look things up. `compile|sweep|new` build. `check|graph` verify. `ops` edit. `python tools/validate_mission.py FILE --explain RULE` explains a rule.
+`nom.py list|show|search|unit|mount|airbase|where` look things up. `compile|sweep|new` build. `check|graph` verify. `ops` edit. `python tools/validate_mission.py FILE --explain RULE` explains a rule. `python tools/session.py run sessionN --headless` runs a small test session end to end; `python tools/session.py read sessionN` reads a played one.

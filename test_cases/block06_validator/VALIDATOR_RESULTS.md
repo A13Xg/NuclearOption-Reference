@@ -57,7 +57,7 @@ Lost = destroyed, or (vehicles) final altitude more than 5 m below the heightmap
 - test_04 and test_05 vehicles carry no CaptureStrength / CaptureDefense and spawned; the schema makes those optional for vehicles.
 - Objectives, outcomes, airbases, missiles and pilots are not covered (see README).
 
-## Revision after the full review (summary in test_cases/block10_review/OPUS_REVIEWS.md)
+## Revision after the full review (summary in test_cases/block10_review/REVIEWS.md)
 Everything above describes the first version of the rules. The review changed these results:
 - The suite had 608 checks at this point (299 before the revision); it now has 719 (`tools/test_validator.py`) plus 33 for the other tools (`tools/test_tools.py`). Mutation testing a scratch copy: the revision's 41 mutations were all caught after boundary, narrow-strip, name-list and pinned-set cases were added; the pause-point pass used 36 mutations on the current rules (thresholds, radii, rule levels, registry flags, the AI landing and spawn helpers, the objective-start logic): the first run left 8 survivors, which were closed with new tests; the one that remains (`if n in objs` in `started_objectives`) is an equivalent change.
 - vehicles-not-over-water now errors where the heightmap reads 7 m or less (the 10 vehicles that vanished in test_20: 5 over water and 5 at 2.9-6.4 m); the vehicles that spawned read 7.6 m or more.
