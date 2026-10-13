@@ -1,0 +1,123 @@
+{
+  "id": "objective.SpotUnit",
+  "category": "objective",
+  "aliases": [
+    "objective.SpotUnit"
+  ],
+  "summary": "Completes when the player sees the target units.",
+  "status": "verified",
+  "path": "$.objectives[]",
+  "fields": [
+    {
+      "name": "Type",
+      "type": "const",
+      "required": true,
+      "const": "SpotUnit"
+    },
+    {
+      "name": "UniqueName",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "Faction",
+      "type": "enum",
+      "required": true,
+      "enum": [
+        "Boscali",
+        "Primeva",
+        "Neutral",
+        "None",
+        ""
+      ],
+      "doc": "Boscali or Primeva, or a neutral unit: the Mission Editor writes Neutral, None or an empty string for neutral."
+    },
+    {
+      "name": "DisplayName",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "Hidden",
+      "type": "boolean",
+      "required": true
+    },
+    {
+      "name": "Outcomes",
+      "type": "array",
+      "required": true,
+      "items": "string"
+    },
+    {
+      "name": "completeOrder",
+      "type": "enum",
+      "required": true,
+      "enum": [
+        "CompleteAny",
+        "CompleteAll",
+        "InOrder",
+        "CompleteSome"
+      ]
+    },
+    {
+      "name": "completeSomePercent",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "targetUnits",
+      "type": "array",
+      "required": true,
+      "items": "string"
+    }
+  ],
+  "lifecycle": "Active only after a StartObjective outcome starts it (Mission Start excepted); fires its Outcomes when it completes.",
+  "requires": [],
+  "pitfalls": [
+    "Completes when the player gets within about 3.4 km of the unit at low altitude and sees it; a 9,000 m fly-over did not complete it (unk.spot for other ranges)."
+  ],
+  "refers_to": [
+    {
+      "field": "Outcomes",
+      "to": [
+        "outcomes"
+      ],
+      "relation": "objective-outcomes"
+    },
+    {
+      "field": "targetUnits",
+      "to": [
+        "units"
+      ],
+      "relation": "spot-targets"
+    }
+  ],
+  "referred_to_by": [
+    {
+      "from": "outcomes[Type=StartObjective].objectivesToStart",
+      "relation": "start-objective"
+    },
+    {
+      "from": "outcomes[Type=StopOrCompleteObjective].objectivesToStart",
+      "relation": "stop-or-complete"
+    },
+    {
+      "from": "objectives[Type=CompleteOtherObjective].targetObjectives",
+      "relation": "complete-other"
+    }
+  ],
+  "rules": [],
+  "facts": [
+    "obj.spot",
+    "obj.spot-fly-over",
+    "obj.spot-range"
+  ],
+  "unknowns": [
+    "unk.spot",
+    "unk.player-triggers-headless"
+  ],
+  "builder": "mission_builder.spot_unit",
+  "components": [
+    "trigger.spot"
+  ]
+}

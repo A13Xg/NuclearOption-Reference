@@ -1,0 +1,31 @@
+{
+  "id": "mission.map",
+  "category": "mission",
+  "aliases": [
+    "map",
+    "terrain"
+  ],
+  "summary": "Which map: MapKey {Type, Path}. Terrain1 = Heartland (160 x 160 km grid), Terrain_naval = Ignus Archipelago (240 x 160 km grid); Path '' loads Heartland. Coordinates x east, z north, metres; world/ holds the grid, heightmaps and native airbases.",
+  "status": "verified",
+  "path": "$.MapKey",
+  "fields": [],
+  "lifecycle": "",
+  "requires": [
+    "a MapKey whose Path is Terrain1 or Terrain_naval"
+  ],
+  "pitfalls": [
+    "The terrain data is smaller than the grid; units outside it get no placement checks.",
+    "The heightmap is a guide (median 3 m low on Terrain1, errors to 50 m)."
+  ],
+  "refers_to": [],
+  "referred_to_by": [],
+  "rules": [],
+  "facts": [
+    "map.grid",
+    "map.terrain",
+    "ai.ignus"
+  ],
+  "unknowns": [],
+  "builder": null,
+  "components": []
+}

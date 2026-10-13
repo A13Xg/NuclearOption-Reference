@@ -1,0 +1,126 @@
+{
+  "id": "objective.CaptureAirbase",
+  "category": "objective",
+  "aliases": [
+    "objective.CaptureAirbase"
+  ],
+  "summary": "Completes when ground vehicles capture the target airbases.",
+  "status": "verified",
+  "path": "$.objectives[]",
+  "fields": [
+    {
+      "name": "Type",
+      "type": "const",
+      "required": true,
+      "const": "CaptureAirbase"
+    },
+    {
+      "name": "UniqueName",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "Faction",
+      "type": "enum",
+      "required": true,
+      "enum": [
+        "Boscali",
+        "Primeva",
+        "Neutral",
+        "None",
+        ""
+      ],
+      "doc": "Boscali or Primeva, or a neutral unit: the Mission Editor writes Neutral, None or an empty string for neutral."
+    },
+    {
+      "name": "DisplayName",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "Hidden",
+      "type": "boolean",
+      "required": true
+    },
+    {
+      "name": "Outcomes",
+      "type": "array",
+      "required": true,
+      "items": "string"
+    },
+    {
+      "name": "completeOrder",
+      "type": "enum",
+      "required": true,
+      "enum": [
+        "CompleteAny",
+        "CompleteAll",
+        "InOrder",
+        "CompleteSome"
+      ]
+    },
+    {
+      "name": "completeSomePercent",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "targetAirbases",
+      "type": "array",
+      "required": true,
+      "items": "string"
+    }
+  ],
+  "lifecycle": "Active only after a StartObjective outcome starts it (Mission Start excepted); fires its Outcomes when it completes.",
+  "requires": [
+    "an airbase of the other faction and capturing vehicles in range"
+  ],
+  "pitfalls": [
+    "Whether it keeps armed AI aircraft airborne like ReachWaypoints did was not tested."
+  ],
+  "refers_to": [
+    {
+      "field": "Outcomes",
+      "to": [
+        "outcomes"
+      ],
+      "relation": "objective-outcomes"
+    },
+    {
+      "field": "targetAirbases",
+      "to": [
+        "airbases",
+        "native_airbases"
+      ],
+      "relation": "capture-airbases"
+    }
+  ],
+  "referred_to_by": [
+    {
+      "from": "outcomes[Type=StartObjective].objectivesToStart",
+      "relation": "start-objective"
+    },
+    {
+      "from": "outcomes[Type=StopOrCompleteObjective].objectivesToStart",
+      "relation": "stop-or-complete"
+    },
+    {
+      "from": "objectives[Type=CompleteOtherObjective].targetObjectives",
+      "relation": "complete-other"
+    }
+  ],
+  "rules": [],
+  "facts": [
+    "obj.capture",
+    "obj.capture-primeva",
+    "obj.multi-capture"
+  ],
+  "unknowns": [
+    "unk.keepalive-other",
+    "unk.capture-any-all"
+  ],
+  "builder": "mission_builder.capture_airbase",
+  "components": [
+    "trigger.captured"
+  ]
+}

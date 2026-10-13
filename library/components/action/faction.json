@@ -1,0 +1,26 @@
+{
+  "id": "action.faction",
+  "kind": "action",
+  "summary": "Change faction settings mid-mission.",
+  "status": "not tested",
+  "params": [
+    {
+      "name": "faction",
+      "type": "object",
+      "required": true,
+      "doc": "{both_factions, <field>: value} using the ModifyFaction field names (aiAircraftLimit, regularIncome, killReward, preventJoin, ...)."
+    }
+  ],
+  "compiles_to": "a ModifyFaction outcome",
+  "requires": [],
+  "pitfalls": [
+    "No change in the player's funds was seen after killReward 2000 and regularIncome 500 (session 11)."
+  ],
+  "facts": [
+    "out.faction-no-visible"
+  ],
+  "unknowns": [
+    "unk.economy"
+  ],
+  "produces": []
+}

@@ -1,0 +1,24 @@
+{
+  "id": "trigger.dialogue",
+  "kind": "trigger",
+  "summary": "Shows a dialogue box; fires when the player clicks its button.",
+  "status": "verified",
+  "params": [
+    {
+      "name": "dialogue",
+      "type": "object",
+      "required": true,
+      "doc": "{title, body, button}."
+    }
+  ],
+  "compiles_to": "a DialogueBox objective",
+  "requires": [
+    "A player who clicks the button (a headless run, where nobody can click, was not tested)."
+  ],
+  "pitfalls": [],
+  "facts": [
+    "obj.dialogue"
+  ],
+  "unknowns": [],
+  "produces": []
+}

@@ -1,0 +1,369 @@
+{
+ "session": "session9",
+ "play": [
+  "Start each s9_* mission in list order and just wait: your aircraft flies by itself in all of them. They end by themselves after about 100, 100, 15, 15, 150, 60, 360 and 240 seconds (s9_c and s9_d end after 15 seconds; just start the next one).",
+  "In s9_f_effects watch the screen: at about 10 seconds a message should show. Note only: did the sky or lighting change, did a message appear, and did your score or funds change?",
+  "Quit the game and say 'done' with those answers. Tell me only if a mission would not start."
+ ],
+ "missions": [
+  {
+   "mission": "s9_a_orders",
+   "question": "CompleteSome, InOrder, DestroyUnits on a late unit, a shared outcome, a double start",
+   "predict": "see EXPECTED",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "M_some",
+     "type": "MBT1",
+     "x": -26250,
+     "z": 1250,
+     "note": "marker",
+     "expect": "CompleteSome 50% over four timers (10, 20, 30, 40 s): at 20 s if 2 of 4 count, at 30 s if more are needed, never if unsupported"
+    },
+    {
+     "name": "M_ioOK",
+     "type": "MBT1",
+     "x": -24750,
+     "z": 16750,
+     "note": "marker",
+     "expect": "InOrder over timers 10 then 20 s: at 20 s (the order is met)"
+    },
+    {
+     "name": "M_ioRev",
+     "type": "MBT1",
+     "x": -23500,
+     "z": 17750,
+     "note": "marker",
+     "expect": "InOrder over timers 30 then 10 s (the wrong order): appears at 30 s if order is not enforced, never or later if it is"
+    },
+    {
+     "name": "M_dlate",
+     "type": "MBT1",
+     "x": -22500,
+     "z": -19000,
+     "note": "marker",
+     "expect": "DestroyUnits on X, spawned at 30 s and removed at 50 s, started at 0: at about 1 s if it completes on a not-yet-spawned unit, at about 50 s if it waits for X"
+    },
+    {
+     "name": "M_ds",
+     "type": "MBT1",
+     "x": -20250,
+     "z": -19500,
+     "note": "marker",
+     "expect": "WaitSeconds 30 started at 0 and started again at 10 s: at 30 s if the second start is ignored, at 40 s if it restarts"
+    },
+    {
+     "name": "X",
+     "type": "MBT1",
+     "x": -19500,
+     "z": 18750,
+     "note": "target of the late DestroyUnits",
+     "expect": "appears at 30 s and is removed at 50 s"
+    },
+    {
+     "name": "Y",
+     "type": "MBT1",
+     "x": -18500,
+     "z": 30000,
+     "note": "shared outcome",
+     "expect": "outcome 'Shared' (spawn Y) is listed by timers 10 and 20 s; Y is removed at 15 s: appears at 10 s, and again at 20 s only if the outcome fires for the second objective"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  },
+  {
+   "mission": "s9_b_sortie",
+   "question": "what do SuccessfulSortie and SpotUnit need?",
+   "predict": "see EXPECTED",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "E_spot",
+     "type": "MBT1",
+     "x": -13750,
+     "z": 0,
+     "note": "marker",
+     "expect": "enemy tank under the flight path (the aircraft passes overhead at about 40 s, 9,000 m up)"
+    },
+    {
+     "name": "E_far",
+     "type": "MBT1",
+     "x": 0,
+     "z": 22000,
+     "note": "marker",
+     "expect": "enemy tank 16 km off the flight path"
+    },
+    {
+     "name": "M_sa",
+     "type": "MBT1",
+     "x": -26250,
+     "z": 1250,
+     "note": "marker",
+     "expect": "SuccessfulSortie min 1, additive false, started at 0, after GiveScore at 10 s: appears if ever"
+    },
+    {
+     "name": "M_sb",
+     "type": "MBT1",
+     "x": -24750,
+     "z": 16750,
+     "note": "marker",
+     "expect": "SuccessfulSortie min 1, additive true, started at 0"
+    },
+    {
+     "name": "M_sc",
+     "type": "MBT1",
+     "x": -23500,
+     "z": 17750,
+     "note": "marker",
+     "expect": "SuccessfulSortie min 1, additive false, started at 60 s (after the score)"
+    },
+    {
+     "name": "M_sd",
+     "type": "MBT1",
+     "x": -22500,
+     "z": -19000,
+     "note": "marker",
+     "expect": "SuccessfulSortie min 0, started at 60 s (control; it completed at once in session 7)"
+    },
+    {
+     "name": "M_p1",
+     "type": "MBT1",
+     "x": -20250,
+     "z": -19500,
+     "note": "marker",
+     "expect": "SpotUnit E_spot started at 0: at 1 s as in earlier runs, or when the aircraft is overhead (40 s)"
+    },
+    {
+     "name": "M_p2",
+     "type": "MBT1",
+     "x": -19500,
+     "z": 18750,
+     "note": "marker",
+     "expect": "SpotUnit E_far started at 0: at 1 s too, or never"
+    },
+    {
+     "name": "M_p3",
+     "type": "MBT1",
+     "x": -18500,
+     "z": 30000,
+     "note": "marker",
+     "expect": "SpotUnit E_far started at 60 s: at 61 s, or never"
+    },
+    {
+     "name": "M_p4",
+     "type": "MBT1",
+     "x": -17500,
+     "z": 16750,
+     "note": "marker",
+     "expect": "SpotUnit E_spot started at 60 s (after the fly-over): at 61 s, or never"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  },
+  {
+   "mission": "s9_c_own_defeat",
+   "question": "does Defeat in the player's own objective end as a Defeat?",
+   "predict": "FinishGame Defeat at about 16 s",
+   "encoding": "utf-8",
+   "units": [],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  },
+  {
+   "mission": "s9_d_enemy_win",
+   "question": "does Victory in an enemy-faction objective end as a Defeat for the player?",
+   "predict": "FinishGame Defeat at about 16 s",
+   "encoding": "utf-8",
+   "units": [],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  },
+  {
+   "mission": "s9_e_defense",
+   "question": "does the compiled airbase_defense give the player a Defeat when Primeva captures Maris?",
+   "predict": "FinishGame Defeat at about 125 s",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "Player",
+     "type": "Fighter1",
+     "x": -20000.0,
+     "z": 0.0,
+     "note": "compiled unit",
+     "expect": "present from the start"
+    },
+    {
+     "name": "Taker",
+     "type": "6x6_1_APC",
+     "x": 13345.3,
+     "z": 19568.5,
+     "note": "compiled unit",
+     "expect": "appears at about 60 s (+1 s recorder offset)"
+    },
+    {
+     "name": "Escort",
+     "type": "MBT1",
+     "x": 13545.3,
+     "z": 19568.5,
+     "note": "compiled unit",
+     "expect": "appears at about 60 s (+1 s recorder offset)"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  },
+  {
+   "mission": "s9_f_effects",
+   "question": "what do ModifyEnvironment and GiveScore do on screen?",
+   "predict": "screen answers",
+   "encoding": "utf-8",
+   "units": [],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  },
+  {
+   "mission": "s9_g_relaunch",
+   "question": "is a landed carrier aircraft launched again without an enemy?",
+   "predict": "see EXPECTED",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "CARRIER",
+     "type": "FleetCarrier1",
+     "x": -38000.0,
+     "z": -5000.0,
+     "note": "carrier",
+     "expect": "present"
+    },
+    {
+     "name": "R1_3km",
+     "type": "Multirole1",
+     "x": -35000.0,
+     "z": -5750.0,
+     "note": "armed, tail hook, 3 km east",
+     "expect": "lands at about 140-170 s; a new aircraft appears on the deck 30-50 s later if no enemy is needed, after 250 s if one is"
+    },
+    {
+     "name": "R2_6km",
+     "type": "Multirole1",
+     "x": -32000.0,
+     "z": -5750.0,
+     "note": "armed, tail hook, 6 km east",
+     "expect": "lands at about 140-170 s; a new aircraft appears on the deck 30-50 s later if no enemy is needed, after 250 s if one is"
+    },
+    {
+     "name": "E1",
+     "type": "MBT1",
+     "x": -24750,
+     "z": 16750,
+     "note": "enemy vehicle spawned at 250 s",
+     "expect": "appears at about 250 s"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  },
+  {
+   "mission": "s9_h_bases",
+   "question": "do AI aircraft land at the other native airbases?",
+   "predict": "see EXPECTED",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "F_North",
+     "type": "Fighter1",
+     "x": -23632.0,
+     "z": 32049.0,
+     "note": "5 km west of North Boscali Airbase, heading east, airbase given to Boscali",
+     "expect": "comes to rest at the airbase, or ejects"
+    },
+    {
+     "name": "F_South",
+     "type": "Fighter1",
+     "x": -15054.9023,
+     "z": -6505.8,
+     "note": "5 km west of South Boscali General Aviation, heading east, airbase given to Boscali",
+     "expect": "comes to rest at the airbase, or ejects"
+    },
+    {
+     "name": "F_Vigil",
+     "type": "Fighter1",
+     "x": -38990.832,
+     "z": -12086.584,
+     "note": "5 km west of Vigil Cay Naval Airbase, heading east, airbase given to Boscali",
+     "expect": "comes to rest at the airbase, or ejects"
+    },
+    {
+     "name": "F_Agrapol",
+     "type": "Fighter1",
+     "x": -5989.0,
+     "z": -26894.0,
+     "note": "5 km west of Agrapol Airbase, heading east, airbase given to Boscali",
+     "expect": "comes to rest at the airbase, or ejects"
+    },
+    {
+     "name": "F_Sandrift",
+     "type": "Fighter1",
+     "x": 22810.69,
+     "z": -19056.1543,
+     "note": "5 km west of Sandrift Airbase, heading east, airbase given to Boscali",
+     "expect": "comes to rest at the airbase, or ejects"
+    },
+    {
+     "name": "F_K92",
+     "type": "Fighter1",
+     "x": 13983.6133,
+     "z": 12573.53,
+     "note": "5 km west of K92 Highway Strip, heading east, airbase given to Boscali",
+     "expect": "comes to rest at the airbase, or ejects"
+    },
+    {
+     "name": "F_Dustbowl",
+     "type": "Fighter1",
+     "x": 8326.0,
+     "z": -7450.0,
+     "note": "5 km west of Dustbowl Highway Strip, heading east, airbase given to Boscali",
+     "expect": "comes to rest at the airbase, or ejects"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": [
+     "ai-aircraft-landing-not-observed"
+    ]
+   },
+   "installed": true
+  }
+ ]
+}

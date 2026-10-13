@@ -1,0 +1,95 @@
+{
+  "id": "mission.environment",
+  "category": "mission",
+  "aliases": [
+    "environment"
+  ],
+  "summary": "Time of day, time factor, weather, wind, moon.",
+  "status": "verified",
+  "path": "$.environment",
+  "fields": [
+    {
+      "name": "timeOfDay",
+      "type": "number",
+      "required": true,
+      "default": 10.0,
+      "doc": "Editor label: Time of day. Decimal hours: 6.5 is 6:30."
+    },
+    {
+      "name": "timeFactor",
+      "type": "number",
+      "required": true,
+      "default": 0.0,
+      "doc": "Editor label: Time factor. Six stops in order: 0x, 0.5x, 1x, 10x, 30x, 60x. -2.0 shows 0x, -1.0 shows 0.5x, 0.0 shows 1x, 2.0 shows 30x and 3.0 shows 60x; the sixth stop (1.0) was not read."
+    },
+    {
+      "name": "weatherIntensity",
+      "type": "number",
+      "required": true,
+      "default": 0.0,
+      "doc": "Editor label: Conditions. Stops from Clear to Thunderstorm: Clear, Scattered Cloud, Moderate Cloud, Overcast, Thunderstorm. 0.25 shows Scattered Cloud."
+    },
+    {
+      "name": "cloudAltitude",
+      "type": "number",
+      "required": true,
+      "default": 1800.0,
+      "doc": "Editor label: Cloud Height, meters."
+    },
+    {
+      "name": "windSpeed",
+      "type": "number",
+      "required": true,
+      "default": 0.0,
+      "doc": "Editor label: Wind Speed. Stored in meters per second; the editor shows km/h (12 shows 43)."
+    },
+    {
+      "name": "windTurbulence",
+      "type": "number",
+      "required": true,
+      "default": 0.0,
+      "doc": "Editor label: Wind turbulence. Stored as a fraction (0.4 shows 40%)."
+    },
+    {
+      "name": "windHeading",
+      "type": "number",
+      "required": true,
+      "default": 0.0,
+      "doc": "Editor label: Wind direction (a dial). Degrees clockwise from north: 0 is north, 90 is east."
+    },
+    {
+      "name": "windRandomHeading",
+      "type": "number",
+      "required": true,
+      "default": 0.0,
+      "doc": "Editor label: Random, degrees."
+    },
+    {
+      "name": "moonPhase",
+      "type": "number",
+      "required": true,
+      "default": 14.0,
+      "doc": "Editor label: Moon Phase. -1.0 shows No Moon, 7.0 shows First Quarter, 28.0 shows New Moon."
+    }
+  ],
+  "lifecycle": "",
+  "requires": [],
+  "pitfalls": [
+    "timeFactor is one of six stops (the 10x stop was not read: unk.timefactor-10x).",
+    "ModifyEnvironment changes the sky and the wind pushes aircraft; other settings' effects: unk.environment."
+  ],
+  "refers_to": [],
+  "referred_to_by": [],
+  "rules": [],
+  "facts": [
+    "settings.timefactor"
+  ],
+  "unknowns": [
+    "unk.environment",
+    "unk.timefactor-10x"
+  ],
+  "builder": null,
+  "components": [
+    "settings"
+  ]
+}

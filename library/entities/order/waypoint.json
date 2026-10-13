@@ -1,0 +1,47 @@
+{
+  "id": "order.waypoint",
+  "category": "order",
+  "aliases": [
+    "waypoint"
+  ],
+  "summary": "A point a vehicle or ship drives to: {position, objective}.",
+  "status": "verified",
+  "path": "$.vehicles[].waypoints[] / $.ships[].waypoints[]",
+  "fields": [
+    {
+      "name": "position",
+      "type": "object",
+      "required": true,
+      "doc": "Meters. x east, z north, y altitude above sea level. See world/coordinates.json."
+    },
+    {
+      "name": "objective",
+      "type": "string",
+      "required": true
+    }
+  ],
+  "lifecycle": "",
+  "requires": [
+    "objective is a non-empty label (the editor writes 'Unit Spawn')",
+    "holdPosition false to move"
+  ],
+  "pitfalls": [
+    "An empty label stops the unit and floods the log."
+  ],
+  "refers_to": [],
+  "referred_to_by": [],
+  "rules": [
+    "waypoints-have-a-label"
+  ],
+  "facts": [
+    "unit.orders-label",
+    "unit.orders-work"
+  ],
+  "unknowns": [],
+  "builder": "mission_builder.waypoint",
+  "components": [
+    "unit.vehicle",
+    "unit.ship",
+    "group.convoy"
+  ]
+}

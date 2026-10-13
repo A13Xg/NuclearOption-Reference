@@ -1,0 +1,59 @@
+{
+  "id": "outcome.RevealUnit",
+  "category": "outcome",
+  "aliases": [
+    "outcome.RevealUnit"
+  ],
+  "summary": "Reveals units to the players.",
+  "status": "verified",
+  "path": "$.outcomes[]",
+  "fields": [
+    {
+      "name": "Type",
+      "type": "const",
+      "required": true,
+      "const": "RevealUnit"
+    },
+    {
+      "name": "UniqueName",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "UnitsToReveal",
+      "type": "array",
+      "required": true,
+      "items": "string"
+    }
+  ],
+  "lifecycle": "Fires when an objective that lists it completes (every outcome in the list fires).",
+  "requires": [],
+  "pitfalls": [
+    "An enemy unit not on the map appears on it."
+  ],
+  "refers_to": [
+    {
+      "field": "UnitsToReveal",
+      "to": [
+        "units"
+      ],
+      "relation": "reveal-units"
+    }
+  ],
+  "referred_to_by": [
+    {
+      "from": "objectives.Outcomes",
+      "relation": "objective-outcomes"
+    }
+  ],
+  "rules": [],
+  "facts": [
+    "obj.outcome-list",
+    "out.reveal-effect"
+  ],
+  "unknowns": [],
+  "builder": "mission_builder.reveal_unit",
+  "components": [
+    "action.reveal"
+  ]
+}

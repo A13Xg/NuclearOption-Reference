@@ -1,0 +1,146 @@
+{
+  "id": "airbase.custom",
+  "category": "airbase",
+  "aliases": [],
+  "summary": "An airbase the author makes: runways, vertical landing points, service points, capture settings.",
+  "status": "verified",
+  "path": "$.airbases[] (IsOverride false)",
+  "fields": [
+    {
+      "name": "IsOverride",
+      "type": "boolean",
+      "required": true,
+      "doc": "true for a native airbase of the map, as the editor writes it."
+    },
+    {
+      "name": "faction",
+      "type": "enum",
+      "required": true,
+      "enum": [
+        "Boscali",
+        "Primeva",
+        "Neutral",
+        "None",
+        ""
+      ],
+      "doc": "Boscali or Primeva, or a neutral unit: the Mission Editor writes Neutral, None or an empty string for neutral."
+    },
+    {
+      "name": "UniqueName",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "DisplayName",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "Disabled",
+      "type": "boolean",
+      "required": false
+    },
+    {
+      "name": "Capturable",
+      "type": "boolean",
+      "required": false
+    },
+    {
+      "name": "CaptureDefense",
+      "type": "number",
+      "required": false
+    },
+    {
+      "name": "CaptureRange",
+      "type": "number",
+      "required": false
+    },
+    {
+      "name": "Center",
+      "type": "object",
+      "required": false,
+      "doc": "Meters. x east, z north, y altitude above sea level. See world/coordinates.json."
+    },
+    {
+      "name": "SelectionPosition",
+      "type": "object",
+      "required": false,
+      "doc": "Meters. x east, z north, y altitude above sea level. See world/coordinates.json."
+    },
+    {
+      "name": "Tower",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "VerticalLandingPoints",
+      "type": "array",
+      "required": false,
+      "items": "any"
+    },
+    {
+      "name": "ServicePoints",
+      "type": "array",
+      "required": false,
+      "items": "any"
+    },
+    {
+      "name": "roads",
+      "type": "object",
+      "required": false
+    },
+    {
+      "name": "runways",
+      "type": "array",
+      "required": false,
+      "items": "object",
+      "item_fields": [
+        "Arrestor",
+        "End",
+        "Landing",
+        "Name",
+        "Reversable",
+        "SkiJump",
+        "Start",
+        "Takeoff",
+        "Width",
+        "exitPoints"
+      ]
+    }
+  ],
+  "lifecycle": "",
+  "requires": [
+    "a flat strip for the runway (1,600 m run)"
+  ],
+  "pitfalls": [
+    "A runway without a service point: landed aircraft were not launched again.",
+    "Vertical landing points, service points and capture of an author-made airbase are not tested: unk.vtol-service."
+  ],
+  "refers_to": [],
+  "referred_to_by": [
+    {
+      "from": "objectives[Type=CaptureAirbase].targetAirbases",
+      "relation": "capture-airbases"
+    },
+    {
+      "from": "outcomes[Type=ModifyAirbase].airbase",
+      "relation": "modify-airbase"
+    }
+  ],
+  "rules": [
+    "unique-names"
+  ],
+  "facts": [
+    "load.dup-names",
+    "ai.author-runway",
+    "airbase.custom-shape"
+  ],
+  "unknowns": [
+    "unk.vtol-service",
+    "unk.runway-length"
+  ],
+  "builder": "mission_builder.custom_airbase",
+  "components": [
+    "airbase.custom"
+  ]
+}

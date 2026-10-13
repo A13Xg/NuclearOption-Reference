@@ -1,0 +1,24 @@
+{
+  "id": "action.reveal",
+  "kind": "action",
+  "summary": "Reveal units to the players.",
+  "status": "verified",
+  "params": [
+    {
+      "name": "reveal",
+      "type": "array",
+      "required": true,
+      "doc": "Unit ids."
+    }
+  ],
+  "compiles_to": "a RevealUnit outcome",
+  "requires": [],
+  "pitfalls": [
+    "An enemy unit that was not on the map appeared on it when the outcome fired."
+  ],
+  "facts": [
+    "out.reveal-effect"
+  ],
+  "unknowns": [],
+  "produces": []
+}

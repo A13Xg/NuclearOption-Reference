@@ -1,0 +1,152 @@
+{
+  "id": "mission.settings",
+  "category": "mission",
+  "aliases": [
+    "missionSettings"
+  ],
+  "summary": "Rules of the mission: description, tags, player mode, ranks, escalation thresholds, roads and sea lanes.",
+  "status": "verified",
+  "path": "$.missionSettings",
+  "fields": [
+    {
+      "name": "description",
+      "type": "string",
+      "required": true,
+      "default": "",
+      "doc": "Editor label: Mission Summary."
+    },
+    {
+      "name": "allowEventContent",
+      "type": "boolean",
+      "required": true,
+      "default": false,
+      "doc": "Editor label: Allow Event Content (toggle)."
+    },
+    {
+      "name": "Tags",
+      "type": "array",
+      "required": true,
+      "default": []
+    },
+    {
+      "name": "playerMode",
+      "type": "enum",
+      "required": true,
+      "enum": [
+        "SingleAndMultiplayer",
+        "Singleplayer",
+        "Multiplayer"
+      ],
+      "default": "SingleAndMultiplayer",
+      "doc": "Editor dropdown labels: Single and Multiplayer, Singleplayer, Multiplayer."
+    },
+    {
+      "name": "allowRespawn",
+      "type": "boolean",
+      "required": true,
+      "default": false,
+      "doc": "Editor label: Allow Player Respawn (toggle)."
+    },
+    {
+      "name": "playerStartingRank",
+      "type": "integer",
+      "required": true,
+      "default": 0,
+      "doc": "Editor label: Player Starting Rank (slider 0-6)."
+    },
+    {
+      "name": "rankMultiplier",
+      "type": "number",
+      "required": true,
+      "default": 1.0,
+      "doc": "Editor label: Score Rank Multiplier (slider 0%-200%). Stored as a fraction: 1.0 is 100%."
+    },
+    {
+      "name": "successfulSortieBonus",
+      "type": "number",
+      "required": true,
+      "default": 0.25,
+      "doc": "Editor label: Successful Sortie Bonus (slider 0%-200%). Stored as a fraction: 0.25 is 25%."
+    },
+    {
+      "name": "nuclearEscalationThreshold",
+      "type": "number",
+      "required": true,
+      "default": 0.0,
+      "doc": "Editor label: Tactical Nuclear Threshold (slider 0-6000)."
+    },
+    {
+      "name": "minRankTacticalWarhead",
+      "type": "integer",
+      "required": true,
+      "default": 0,
+      "doc": "Editor label: Minimum Rank, under Tactical Nuclear Threshold (slider 0-6)."
+    },
+    {
+      "name": "strategicEscalationThreshold",
+      "type": "number",
+      "required": true,
+      "default": 0.0,
+      "doc": "Editor label: Strategic Nuclear Threshold (slider 0-6000)."
+    },
+    {
+      "name": "minRankStrategicWarhead",
+      "type": "integer",
+      "required": true,
+      "default": 0,
+      "doc": "Editor label: Minimum Rank, under Strategic Nuclear Threshold (slider 0-6)."
+    },
+    {
+      "name": "wrecksMaxNumber",
+      "type": "integer",
+      "required": true,
+      "default": 0,
+      "doc": "Editor label: Max Number of Wrecks (slider NoDespawn to 300)."
+    },
+    {
+      "name": "wrecksDecayTime",
+      "type": "number",
+      "required": true,
+      "default": 0.0,
+      "doc": "Editor label: Wrecks Despawn Time (slider NoDecay to 30 min; 15 min is stored as 15.0)."
+    },
+    {
+      "name": "cameraStartPosition",
+      "type": "object",
+      "required": true,
+      "doc": "Editor label: Camera Start Position (checkbox plus Position and Rotation cells). IsOverride is the checkbox, default false. The editor shows rotation as Euler degrees (Unity order) and stores a quaternion."
+    },
+    {
+      "name": "missionRoads",
+      "type": "object",
+      "required": true
+    },
+    {
+      "name": "missionSeaLanes",
+      "type": "object",
+      "required": true
+    }
+  ],
+  "lifecycle": "",
+  "requires": [],
+  "pitfalls": [
+    "Values outside the editor's ranges are kept (schema/editor-ranges.json gives the ranges)."
+  ],
+  "refers_to": [],
+  "referred_to_by": [],
+  "rules": [
+    "aircraft-event-content"
+  ],
+  "facts": [
+    "load.event-content",
+    "settings.ranges",
+    "out.sortie-payout"
+  ],
+  "unknowns": [
+    "unk.sortie-bonus"
+  ],
+  "builder": null,
+  "components": [
+    "settings"
+  ]
+}

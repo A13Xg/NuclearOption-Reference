@@ -1,0 +1,124 @@
+{
+  "id": "objective.ReachWaypoints",
+  "category": "objective",
+  "aliases": [
+    "objective.ReachWaypoints"
+  ],
+  "summary": "Completes when a player aircraft of the faction flies through the waypoints.",
+  "status": "verified",
+  "path": "$.objectives[]",
+  "fields": [
+    {
+      "name": "Type",
+      "type": "const",
+      "required": true,
+      "const": "ReachWaypoints"
+    },
+    {
+      "name": "UniqueName",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "Faction",
+      "type": "enum",
+      "required": true,
+      "enum": [
+        "Boscali",
+        "Primeva",
+        "Neutral",
+        "None",
+        ""
+      ],
+      "doc": "Boscali or Primeva, or a neutral unit: the Mission Editor writes Neutral, None or an empty string for neutral."
+    },
+    {
+      "name": "DisplayName",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "Hidden",
+      "type": "boolean",
+      "required": true
+    },
+    {
+      "name": "Outcomes",
+      "type": "array",
+      "required": true,
+      "items": "string"
+    },
+    {
+      "name": "completeOrder",
+      "type": "enum",
+      "required": true,
+      "enum": [
+        "CompleteAny",
+        "CompleteAll",
+        "InOrder",
+        "CompleteSome"
+      ]
+    },
+    {
+      "name": "completeSomePercent",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "completeOnEnterRange",
+      "type": "boolean",
+      "required": true
+    },
+    {
+      "name": "waypoints",
+      "type": "array",
+      "required": true,
+      "items": "object",
+      "item_fields": [
+        "Position",
+        "Range"
+      ]
+    }
+  ],
+  "lifecycle": "Active only after a StartObjective outcome starts it (Mission Start excepted); fires its Outcomes when it completes.",
+  "requires": [
+    "a player aircraft of the faction (an unattended one in a headless run completed it)"
+  ],
+  "pitfalls": [
+    "A position objective: keeps armed AI aircraft airborne."
+  ],
+  "refers_to": [
+    {
+      "field": "Outcomes",
+      "to": [
+        "outcomes"
+      ],
+      "relation": "objective-outcomes"
+    }
+  ],
+  "referred_to_by": [
+    {
+      "from": "outcomes[Type=StartObjective].objectivesToStart",
+      "relation": "start-objective"
+    },
+    {
+      "from": "outcomes[Type=StopOrCompleteObjective].objectivesToStart",
+      "relation": "stop-or-complete"
+    },
+    {
+      "from": "objectives[Type=CompleteOtherObjective].targetObjectives",
+      "relation": "complete-other"
+    }
+  ],
+  "rules": [],
+  "facts": [
+    "obj.reachwaypoints",
+    "ai.keepalive",
+    "obj.multi-reach"
+  ],
+  "unknowns": [],
+  "builder": "mission_builder.reach_waypoints",
+  "components": [
+    "trigger.reached"
+  ]
+}

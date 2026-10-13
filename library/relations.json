@@ -1,0 +1,275 @@
+{
+  "description": "Every place in a mission file where one object names another. 'owner' is the list that holds the referring object (and 'where' narrows it by field values), 'field' is the field with the name(s), 'item' is the key inside each list entry when the entries are objects, 'to' is the list(s) that must hold the named object. Tools use this table to rename, remove and check references; the cards and the graph analysis read it too. 'level' is what happens when the target is missing, as seen in the game.",
+  "unit_lists": [
+    "aircraft",
+    "vehicles",
+    "ships",
+    "containers",
+    "buildings",
+    "scenery",
+    "missiles",
+    "pilots"
+  ],
+  "relations": [
+    {
+      "id": "objective-outcomes",
+      "owner": "objectives",
+      "field": "Outcomes",
+      "to": [
+        "outcomes"
+      ],
+      "level": "error",
+      "effect": "the game refuses the mission (MissionLoadException, KeyNotFoundException)",
+      "rule": "objective-outcomes-exist"
+    },
+    {
+      "id": "start-objective",
+      "owner": "outcomes",
+      "where": {
+        "Type": "StartObjective"
+      },
+      "field": "objectivesToStart",
+      "to": [
+        "objectives"
+      ],
+      "level": "warning",
+      "effect": "not run",
+      "rule": "references-exist"
+    },
+    {
+      "id": "stop-or-complete",
+      "owner": "outcomes",
+      "where": {
+        "Type": "StopOrCompleteObjective"
+      },
+      "field": "objectivesToStart",
+      "to": [
+        "objectives"
+      ],
+      "level": "warning",
+      "effect": "not run",
+      "rule": "references-exist"
+    },
+    {
+      "id": "complete-other",
+      "owner": "objectives",
+      "where": {
+        "Type": "CompleteOtherObjective"
+      },
+      "field": "targetObjectives",
+      "to": [
+        "objectives"
+      ],
+      "level": "warning",
+      "effect": "not run",
+      "rule": "references-exist"
+    },
+    {
+      "id": "destroy-targets",
+      "owner": "objectives",
+      "where": {
+        "Type": "DestroyUnits"
+      },
+      "field": "targetUnits",
+      "to": [
+        "units"
+      ],
+      "level": "warning",
+      "effect": "not run",
+      "rule": "references-exist"
+    },
+    {
+      "id": "spot-targets",
+      "owner": "objectives",
+      "where": {
+        "Type": "SpotUnit"
+      },
+      "field": "targetUnits",
+      "to": [
+        "units"
+      ],
+      "level": "warning",
+      "effect": "not run",
+      "rule": "references-exist"
+    },
+    {
+      "id": "reach-units-targets",
+      "owner": "objectives",
+      "where": {
+        "Type": "ReachUnits"
+      },
+      "field": "targets",
+      "item": "TargetUnit",
+      "to": [
+        "units"
+      ],
+      "level": "warning",
+      "effect": "not run",
+      "rule": "references-exist"
+    },
+    {
+      "id": "capture-airbases",
+      "owner": "objectives",
+      "where": {
+        "Type": "CaptureAirbase"
+      },
+      "field": "targetAirbases",
+      "to": [
+        "airbases",
+        "native_airbases"
+      ],
+      "level": "warning",
+      "effect": "not run",
+      "rule": "references-exist"
+    },
+    {
+      "id": "spawn-units",
+      "owner": "outcomes",
+      "where": {
+        "Type": "SpawnUnit"
+      },
+      "field": "UnitsToSpawn",
+      "to": [
+        "units"
+      ],
+      "level": "warning",
+      "effect": "a missing name only logs a load warning; the mission ran",
+      "rule": "references-exist"
+    },
+    {
+      "id": "remove-units",
+      "owner": "outcomes",
+      "where": {
+        "Type": "RemoveUnit"
+      },
+      "field": "UnitsToRemove",
+      "to": [
+        "units"
+      ],
+      "level": "warning",
+      "effect": "not run",
+      "rule": "references-exist"
+    },
+    {
+      "id": "reveal-units",
+      "owner": "outcomes",
+      "where": {
+        "Type": "RevealUnit"
+      },
+      "field": "UnitsToReveal",
+      "to": [
+        "units"
+      ],
+      "level": "warning",
+      "effect": "not run",
+      "rule": "references-exist"
+    },
+    {
+      "id": "modify-airbase",
+      "owner": "outcomes",
+      "where": {
+        "Type": "ModifyAirbase"
+      },
+      "field": "airbase",
+      "scalar": true,
+      "to": [
+        "airbases",
+        "native_airbases"
+      ],
+      "level": "warning",
+      "effect": "not run",
+      "rule": "references-exist"
+    },
+    {
+      "id": "airbase-tower",
+      "owner": "airbases",
+      "field": "Tower",
+      "scalar": true,
+      "to": [
+        "buildings"
+      ],
+      "level": "warning",
+      "effect": "not run; names starting with '<' belong to the map's own buildings",
+      "rule": "references-exist"
+    },
+    {
+      "id": "missile-target",
+      "owner": "missiles",
+      "field": "targetUnitName",
+      "scalar": true,
+      "to": [
+        "units"
+      ],
+      "level": "warning",
+      "effect": "not run (missiles were never placed)",
+      "rule": "references-exist"
+    },
+    {
+      "id": "missile-guide",
+      "owner": "missiles",
+      "field": "guidingUnit",
+      "scalar": true,
+      "to": [
+        "units"
+      ],
+      "level": "warning",
+      "effect": "not run (missiles were never placed)",
+      "rule": "references-exist"
+    }
+  ],
+  "notes": [
+    "Names starting with '<' (for example <MAP_UNIT>++controlTower1_1 or <UNIT_AIRBASE>++ship) belong to the map's own objects and are not looked up in the mission.",
+    "A waypoint's 'objective' is a label, not a reference: any non-empty text works, the editor writes 'Unit Spawn'; an empty label stops the unit.",
+    "UniqueName must be unique inside each list; units that an event spawns must be named in exactly one or more SpawnUnit outcomes (a unit named in no SpawnUnit outcome exists from the start)."
+  ],
+  "registry_relations": [
+    {
+      "id": "unit-type",
+      "owner": "each unit list",
+      "field": "type",
+      "registry": "registries/<list>.json (aircraft, vehicles, ships, buildings, scenery, containers)",
+      "rule": "unit-type-in-registry",
+      "level": "error"
+    },
+    {
+      "id": "loadout-key",
+      "owner": "aircraft[].savedLoadout.Selected[]",
+      "field": "Key",
+      "registry": "registries/weapon-mounts.json; the station's option list in registries/aircraft-hardpoints.json",
+      "rule": "loadout-key-known / loadout-key-in-station-options",
+      "level": "error / warning"
+    },
+    {
+      "id": "supply-type",
+      "owner": "factions[].supplies[]",
+      "field": "UnitType",
+      "registry": "registries/supply-unit-types.json (aircraft and ground vehicles only)",
+      "rule": "faction-supply-types-known / faction-supply-aircraft-or-vehicle",
+      "level": "warning"
+    },
+    {
+      "id": "restriction-aircraft",
+      "owner": "factions[].restrictions.aircraft[]",
+      "field": "(key)",
+      "registry": "registries/aircraft.json",
+      "rule": "faction-restricted-aircraft-known",
+      "level": "warning"
+    },
+    {
+      "id": "native-airbase",
+      "owner": "airbases[] with IsOverride true",
+      "field": "UniqueName",
+      "registry": "registries/airbases.json (per map)",
+      "rule": "airbase-names-known",
+      "level": "warning"
+    },
+    {
+      "id": "unit-faction",
+      "owner": "each unit list",
+      "field": "faction",
+      "registry": "the factionName values Boscali / Primeva, or Neutral / None / '' for neutral",
+      "rule": "(schema)",
+      "level": "error"
+    }
+  ]
+}

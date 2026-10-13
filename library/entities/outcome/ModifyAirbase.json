@@ -1,0 +1,83 @@
+{
+  "id": "outcome.ModifyAirbase",
+  "category": "outcome",
+  "aliases": [
+    "outcome.ModifyAirbase"
+  ],
+  "summary": "Changes an airbase's owner, disabled flag, capturable flag or capture defense.",
+  "status": "verified",
+  "path": "$.outcomes[]",
+  "fields": [
+    {
+      "name": "Type",
+      "type": "const",
+      "required": true,
+      "const": "ModifyAirbase"
+    },
+    {
+      "name": "UniqueName",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "airbase",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "capturable",
+      "type": "object",
+      "required": true
+    },
+    {
+      "name": "captureDefense",
+      "type": "object",
+      "required": true
+    },
+    {
+      "name": "disabled",
+      "type": "object",
+      "required": true
+    },
+    {
+      "name": "faction",
+      "type": "object",
+      "required": true
+    }
+  ],
+  "lifecycle": "Fires when an objective that lists it completes (every outcome in the list fires).",
+  "requires": [
+    "the airbase exists (native or custom)"
+  ],
+  "pitfalls": [
+    "disabled true: new AI arrivals avoid it. The owner, capturable and capture defense changes are not tested: unk.modifyairbase-fields."
+  ],
+  "refers_to": [
+    {
+      "field": "airbase",
+      "to": [
+        "airbases",
+        "native_airbases"
+      ],
+      "relation": "modify-airbase"
+    }
+  ],
+  "referred_to_by": [
+    {
+      "from": "objectives.Outcomes",
+      "relation": "objective-outcomes"
+    }
+  ],
+  "rules": [],
+  "facts": [
+    "obj.outcome-list",
+    "out.modifyairbase-disabled"
+  ],
+  "unknowns": [
+    "unk.modifyairbase-fields"
+  ],
+  "builder": "mission_builder.modify_airbase",
+  "components": [
+    "action.airbase"
+  ]
+}

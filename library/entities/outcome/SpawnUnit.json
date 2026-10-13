@@ -1,0 +1,68 @@
+{
+  "id": "outcome.SpawnUnit",
+  "category": "outcome",
+  "aliases": [
+    "outcome.SpawnUnit"
+  ],
+  "summary": "Spawns units that are held back from the start.",
+  "status": "verified",
+  "path": "$.outcomes[]",
+  "fields": [
+    {
+      "name": "Type",
+      "type": "const",
+      "required": true,
+      "const": "SpawnUnit"
+    },
+    {
+      "name": "UniqueName",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "UnitsToSpawn",
+      "type": "array",
+      "required": true,
+      "items": "string"
+    }
+  ],
+  "lifecycle": "Fires when an objective that lists it completes (every outcome in the list fires).",
+  "requires": [
+    "each named unit exists in a unit list"
+  ],
+  "pitfalls": [
+    "Ships and containers were not run."
+  ],
+  "refers_to": [
+    {
+      "field": "UnitsToSpawn",
+      "to": [
+        "units"
+      ],
+      "relation": "spawn-units"
+    }
+  ],
+  "referred_to_by": [
+    {
+      "from": "objectives.Outcomes",
+      "relation": "objective-outcomes"
+    }
+  ],
+  "rules": [
+    "references-exist"
+  ],
+  "facts": [
+    "load.dangling-spawn",
+    "spawn.held-back",
+    "obj.destroy-spawned",
+    "obj.destroy-late"
+  ],
+  "unknowns": [
+    "unk.spawn-ships",
+    "unk.double-spawn"
+  ],
+  "builder": "mission_builder.spawn_unit",
+  "components": [
+    "action.spawn"
+  ]
+}

@@ -1,75 +1,77 @@
 # Roadmap
 
-What this project has verified, what it has not, and what to do next. `[x]` = verified in the game (evidence folder named), `[~]` = partly verified, `[ ]` = not done. Evidence lives in `test_cases/`; behaviours read only from the game's code are in `candidates/game-code-behaviours.md` and count as not verified. The regression suite (`python tools/test_validator.py`) covers the validator; the review record is `test_cases/block10_review/` (start with `OPUS_REVIEWS.md`).
+Everything here is either **verified** (seen in the game or written by the Mission Editor) or **not tested**. There is no third state: what a verified item leaves untested is listed as its own not-tested item in section 2. Everything verified is backed by a run in the game (replay or `Player.log`, in `test_cases/`) or by a mission the Mission Editor wrote; the facts with their evidence files are in `library/facts.json`. Behaviours read only from the game's code are in `candidates/game-code-behaviours.md` and count as not verified. Find any file with `INDEX.md` (`python tools/nom.py index TEXT`).
 
-Where facts come from, strongest first: (1) runs in the game read from replays and `Player.log` (`test_cases/`); (2) missions written by the Mission Editor (the editor saves in `test_cases/`, and Steam Workshop items written by people, read with `tools/survey_missions.py`; used for shapes, not behaviour); (3) the game's own data and code (extraction, decompile; behaviour is a prediction until a run shows it). Missions written by other AI tools (`*_claude`, `*_codex`, `*_google`, the `MH*` and `Operation_*` sets in the game's `ReferenceMaterial` folder) are not evidence of anything: they are unverified.
+Where knowledge comes from, strongest first: (1) runs in the game (`test_cases/`); (2) missions written by the Mission Editor (editor saves, and Steam Workshop items written by people, read with `tools/survey_missions.py`; shapes, not behaviour); (3) the game's own data and code (extraction, decompile; a prediction until a run shows it). Missions written by other AI tools are not evidence.
 
-## A. Done and verified
+## 1. Done (summary)
 
-### A1. Mission file and settings (`block01_*`)
-- [x] Blank-mission structure, the five new-mission options, defaults of every settings, environment and faction field, editor labels, scales and units; control limits from editor-saved extremes.
-- [x] Values outside the control limits are kept when re-saved untouched; reversed nuclear thresholds are kept and run; both factions unjoinable: the player cannot choose (`block07_runs/RESULTS.md`, tests 18a and 18b).
-- [~] `timeFactor`: five of the six stops read; the 10x stop (value 1) was not.
+### 1.1 Discovery phase (`test_cases/block*`, `test_cases/test_NN_*`)
+- **Mission file and settings:** blank-mission structure, defaults and editor ranges of every settings, environment and faction field; out-of-range values are kept; both factions unjoinable leaves the player no choice.
+- **Maps and terrain:** axes, origin, 1000 m grid, labels and extents on both maps; heightmaps of both maps (median 3 m low, 93% within 25 m of measured heights).
+- **Identity:** keys of 14 aircraft, 44 vehicles, 8 ships, 8 containers, 22 buildings, 38 scenery items; unspawnable keys; a wrong-category key aborts the mission start; buildings and scenery spawn at exactly the given `y`.
+- **Placement:** vehicles under the heightmap fall through, vanish over water; ships need 100 m or more from land; containers sit on the ground at +8 m; the heightmap is a guide only (the editor's own missions stand vehicles on bridges and decks).
+- **Loadouts:** stations and options of all 14 aircraft; 221 game mounts (13 disabled, 5 event-content refused); the editor's behaviour (wrong-station key shown empty, short list padded, exclusive stations emptied); in play a key on a station that does not list it is mounted, a short list gets the default loadout, both stations of an exclusive pair are carried.
+- **Airbases and AI:** native airbase names (8 Heartland, 9 Ignus); an `airbases` entry gives an airbase to a faction; only five ship types register as airbases; AI aircraft with nowhere to land eject at about 18-21 s; units named in a `SpawnUnit` outcome appear when it fires.
+- **What loads and what aborts:** duplicate names, a missing Mission Start, an objective naming a missing outcome and a ship key in `vehicles` stop the mission; omitted fields, unknown fields, Neutral owners and UTF-16 files load; JsonVersions 2, 4, 5 convert to 6.
 
-### A2. Maps, coordinates, terrain (`block02_grid`, `block05_terrain`)
-- [x] Axes, origin, 1000 m grid, labels and extents on both maps; the default `MapKey` loads Heartland.
-- [x] Heightmaps of both maps; accuracy against heights measured in replays (median 3 m low, 93% within 25 m, errors to 50 m both ways); negative pixels are a constant water fill.
+### 1.2 Sessions (`test_cases/session1..13`, each with `plan.json`, `missions/`, `results.json`, `RESULTS.md`)
+| Session | What it settled |
+|---|---|
+| 1 | Loads and aborts (see above) |
+| 2 | Clock-driven objectives and outcomes: WaitSeconds, CompleteOther, DestroyUnits, DialogueBox, ReachWaypoints, Start/StopOrComplete, SpawnUnit, RemoveUnit, ShowMessage |
+| 3 | Armed and hooked AI at Maris, a carrier and an author-made runway, a disabled airbase, ReachUnits, CrashAircraft, EndGame |
+| 4 | Loadouts and restrictions in play |
+| 5 | Editor saves: an untouched unit is neutral with every field written; defaults of the player-dependent types; a custom airbase; a road and a sea lane |
+| 6, 7 | Ignus airbase and carrier; vehicle capture of an airbase (one default APC is enough); an empty waypoint label freezes vehicles; orders work; roads and sea lanes show no effect; landed carrier aircraft are launched again |
+| 8 | Compiler play-test: chained timers, destroy on a spawned unit, `events_done` any/all, Primeva capture, `EndGame` read from the objective's faction, rough ground |
+| 9 (headless) | `CompleteSome`, `InOrder`, a destroy objective on a late unit, a second start, both end sides; aircraft that landed on a carrier launched again after an enemy appeared (what triggers a launch is open: `unk.relaunch-enemy`); AI Fighter1 at seven Heartland airbases: it came to rest at Sandrift, Vigil Cay and Agrapol (North Boscali was still rolling) and at none of K92, Dustbowl or South Boscali |
+| 10, 11 (flown) | `SpotUnit` completed when the player was 3.3-3.4 km away at 215-240 m above the ground and not on a 9,000 m fly-over (how close it needs is open: `unk.spot`); `SuccessfulSortie` completes when the pilot leaves the landed, stopped aircraft; `successfulSortieBonus`; `ModifyEnvironment`, `RevealUnit`, `GiveScore` funds (millions) seen on screen |
+| 12, 13 (headless) | Several targets and every order for destroy, reach and capture; a shared outcome fires each time; wind pushes aircraft; which aircraft types can use K92, Dustbowl and South Boscali |
 
-### A3. Unit identity and registries (tests 11-13, 19)
-- [x] Keys: 14 aircraft, 44 vehicles, 8 ships, 8 containers, 22 buildings, 38 scenery; unspawnable keys (UFO, two disabled vehicles, display names); a wrong-category key aborted the mission start (seen for a container).
-- [x] Buildings and scenery spawn at exactly the given `y` (180 of 180).
-- [x] (from the game's data, not a game run) All 221 game mounts are strings in the game's asset files; 196 sit on some station.
+### 1.3 Product and framework
+- Schema, registries, 34 rules (`error` = seen in the game, `warning` = editor constraint or precaution), validator, grid and terrain helpers, replay and log readers, extraction and decompile helpers, survey tool, regression suites with boundary and mutation testing, independent audits (`test_cases/block10_review/OPUS_REVIEWS.md`).
+- Framework (`library/`): 48 entity cards, 37 components with a status, 6 patterns (`single_tank`, `assault_phases`, `carrier_landing_group`, `timed_waves`, `naval_transit`, `airbase_defense`), 102 facts with evidence, the reference table `relations.json`; spec compiler, graph analysis, reference-preserving edit operations, bulk generation (`nom.py sweep`), the skill file, the repository index (`INDEX.md`, `library/index.json`), headless test runs (`tools/headless.py`), CI (`.github/workflows/tests.yml`).
+- Verified shapes and behaviours that leave a part untested (the untested part is in section 2): omitted fields load; Neutral, None and empty owners appear as coalition Neutral; one author-made runway took AI landings; five of the six `timeFactor` stops read; roads and sea lanes drawn in the editor had no visible effect on routes; the heightmap is a guide (heightmap-based placement rules are warnings).
+- Tests: `python tools/test_validator.py`, `test_tools.py`, `test_framework.py` and `pytest -q`; all pass before anything is called done.
 
-### A4. Placement (tests 04, 05, 15, 20; `block05_placement`)
-- [x] Vehicles fall through below the heightmap (3, 10, 30 m), vanish over water or at heightmap 6.4 m or less at the tested coast, settle when placed above (28-163 m).
-- [x] Ships: 23 of 24 survived 100 m or more offshore; at 30 m offshore 4 of 10 were destroyed and a fleet carrier ended up beached; a destroyer on land or 30 m offshore was destroyed every time.
-- [x] Containers buried 51-312 m below ground; on the ground at 8 m above the measured ground.
-- [~] The heightmap is a guide only: the editor's own missions stand vehicles on bridges, piers and decks, so heightmap-based placement rules are warnings.
+## 2. Not tested (every entry is in `library/unknowns.json` and `nom.py list unknowns`)
+`headless` = can be run with `tools/headless.py` and nobody at the game; `player` = the owner must fly or play; `mixed` = both. Value = how useful the answer is for generating missions. Do the headless ones first.
 
-### A5. Loadouts (tests 14, 16a, 16b, 17, 21, 21b)
-- [x] Stations and option lists of all 14 aircraft; the 13 disabled and 5 event-content mounts refused (20, 22 and 46 refusals predicted and logged).
-- [x] Mission Editor behaviour: wrong-station key shown empty, short list padded, exclusive stations greyed and emptied.
-- [x] Editor-saved missions carry lists of the wrong length and mounts that no station lists; the missions are published and load in the editor; what is mounted in play is unknown (some predate this game version: one carries a mount this build does not have).
+| Id | Question | Test | Value | How to settle it |
+|---|---|---|---|---|
+| `unk.keepalive-other` | Do DestroyUnits, CaptureAirbase and ReachUnits keep armed AI aircraft airborne as ReachWaypoints did? | headless | medium | AI Fighter1 with no airbase for its faction and the objective active: does it eject at about 18 s? |
+| `unk.relaunch-enemy` | What exactly launches aircraft that landed (a carrier launched after an enemy appeared, land airbases with none), what do they carry, how long is the turnaround? | headless | medium | Carrier with landed aircraft plus an enemy vehicle, an enemy aircraft or nothing, at different times |
+| `unk.spawn-ships` | Does SpawnUnit work for ships and containers? | headless | medium | A held-back ship and container named in a SpawnUnit outcome |
+| `unk.ground-start` | What does an aircraft that starts on the ground at an airbase do? | headless | low | Place it on a runway with an airbase for its faction |
+| `unk.committed-landing` | Do aircraft already committed to an airbase land or divert when it is disabled? | headless | low | ModifyAirbase disabled while aircraft are on final, several arrival times |
+| `unk.neutral-units` | Do neutral armed units shoot or get shot, and how long do they last? | headless | low | Neutral vehicle and aircraft beside Boscali and Primeva ones |
+| `unk.timefactor-10x` | What does the 10x stop of `timeFactor` do? | headless | low | Compare the replay clock with the timers |
+| `unk.roads` | Do roads and sea lanes change the route of vehicles and ships? | headless | low | Long routes along and across a road, a ship route with a detour past a lane |
+| `unk.spawn-points` | Can the player spawn at a ship, a runway-less airbase, or a native airbase other than Maris? | player | medium | Only those places as the faction's airbases; try to buy and spawn |
+| `unk.economy` | What do startingBalance, income, AI limits and reserves do in play? | player | medium | Change them; read the funds on the spawn screen and the AI count in the replay |
+| `unk.spot` | How close and how well must the player see a unit for SpotUnit? (3.3-3.4 km at about 215-240 m above ground did, a 9,000 m fly-over did not) | player | medium | Approach at several altitudes and ranges |
+| `unk.effects` | What does ModifyFaction do? (killReward 2000 and regularIncome 500 showed nothing on the funds) | player | low | playerJoinAllowance, preventJoin, playerTaxRate: spawn screen and costs |
+| `unk.sortie-bonus` | What does `successfulSortieBonus` scale (default 0.25), and how else can a sortie end? | player | low | A sortie at the default; one ending by ejection or a crash |
+| `unk.restrictions-purchase` | What do weapon and aircraft restrictions do to purchases and AI aircraft? | player | low | Restrict one aircraft and one weapon; purchase menu and AI aircraft |
+| `unk.givescore-faction` | What does GiveScore's faction score change? | player | low | GiveScore with faction score only, then read the faction values on the spawn screen and the rank. |
+| `unk.vtol-service` | Vertical landing points, service points and capture of an author-made airbase | mixed | low | AI QuadVTOL1 or helicopter to a custom airbase; capture it with an APC |
+| `unk.environment` | Weather, time of day, moon and cloud effects beyond the sky change and the wind's push | mixed | low | Screenshots; turbulence over a longer time |
+| `unk.omitted-defaults` | What does the game assume for a field omitted from a unit (holdPosition, skill, waypoints, capture fields, savedLoadout)? They load, the value used is not known. | headless | medium | Units with each field omitted next to units with the editor's default written; compare the replay |
+| `unk.modifyairbase-fields` | What does ModifyAirbase do with the owner, capturable and capture defense fields? (only disabled true was run) | headless | medium | Change an owner while AI aircraft approach; change capturable and defense and send an APC |
+| `unk.strip-armed-types` | Do armed aircraft of the types that came to rest unarmed also come to rest at the three short strips, and do the slow ones finish landing? | headless | medium | Armed and unarmed variants of each type, one strip at a time, a run of 480 s or more; read when each comes to rest or is destroyed. |
+| `unk.airbase-types-other` | Which aircraft types come to rest at the other native airbases (only Fighter1 was run at them)? | headless | medium | Eleven types placed 5 km from each airbase, that airbase the only one of the faction, 300 s; read the fates. |
+| `unk.runway-length` | How short can an author-made runway be for each type? | headless | medium | Author-made runways of 600, 900, 1,200 and 2,400 m, one per mission, with Fighter1, Multirole1 and CAS1 placed 5 km away; read which come to rest. |
+| `unk.duplicate-names` | Is the same name in two unit lists accepted, and which unit does an objective mean? | headless | low | An aircraft and a vehicle with the same name, an objective that names it; read the log and the replay. |
+| `unk.ignus-airbase-owner` | Who owns an Ignus native airbase when the mission says nothing? | headless | low | An Ignus mission with no airbases entry and an AI Fighter1 of each faction beside City Airport; read where they land. |
+| `unk.capture-any-all` | Do the two orders differ for airbases, and how does capture defense change the capture time? | headless | medium | Two airbases, one APC for one of them: CompleteAny against CompleteAll; capture defense 1, 10 and 50 with one APC. |
+| `unk.reachunits-range` | Does the range field behave as a distance at other values? | headless | low | ReachUnits with ranges 500, 1,000 and 2,000 m for a flight that passes at known distances. |
+| `unk.short-loadout-default` | Does a short loadout list keep the entries it has? | headless | low | A short list with an unusual weapon in station 0 and a flight that fires everything; compare the weapons in the replay with the list and the default. |
+| `unk.container-height` | Does a container fall and settle when placed high? | headless | low | Containers 20, 60 and 150 m above the measured terrain; read where they end. |
+| `unk.hold-false-drive` | Is it the fall or the placement that makes an unheld vehicle drive? | headless | low | Vehicles with holdPosition false, no waypoints, dropped from 60 m and placed on the ground; read their paths. |
+| `unk.double-spawn` | What does spawning a unit that is already present do? | headless | low | One held-back unit named in SpawnUnit outcomes fired at 10 s and 30 s; count the objects in the replay. |
+| `unk.player-triggers-headless` | Which player objectives can a headless run complete without anybody at the game? | headless | medium | One mission each: a SpotUnit target under the flight path at low altitude, a player aircraft that lands and stops, a crash into the ground, a DialogueBox; read which complete. |
+| `unk.misc-lists` | missiles, pilots, unitInventories, factoryOptions, indestructible, tags, camera, liveries, respawn, multiplayer | mixed | low | One small mission each |
+| `unk.headless-primeva` | Can a headless run play Primeva? | mixed | low | A mission where Boscali cannot be joined (preventJoin) and a ReachWaypoints objective for Primeva; read who the player becomes. |
 
-### A6. Airbases and AI (tests 22-25; `block07_runs`, `block08_airbases`, `block09_game_code`)
-- [x] Native airbase names (8 Heartland, 9 Ignus); an `airbases` entry with `IsOverride`, `faction`, `UniqueName` gives an airbase to a faction; a faction with an airbase lets the player buy and spawn (one run).
-- [x] Only five ship types register as airbases.
-- [x] AI aircraft with no target and nowhere to land eject (fixed-wing about 18-21 s); the code-based explanation (counter, landing state, no airbase) is in `candidates/game-code-behaviours.md`. An active Reach Waypoints objective stops it for armed Fighter1 (test 25) and its completion restarts it (17 s).
-- [x] Which aircraft types came to rest at a native airbase and beside which ships (`registries/ai-ship-landings.json`), with the caveats: empty loadouts only, helicopter within 150 m.
-- [x] Units named in a `SpawnUnit` outcome appear when it fires, not at the start; a `DestroyUnits` objective fired its outcome when the target unit stopped existing (`test_03/RESULTS.md`, `block07_runs/RESULTS.md` test 25). The rule for when ReachWaypoints completes (player inside the range, moving away unless `completeOnEnterRange`) is read from the code and listed in `candidates/game-code-behaviours.md`. Unarmed AI aircraft ejected even with the objective active (25a).
-
-### A7. Product and tooling
-- [x] Schema (root, settings, environment, faction, units, objectives and outcomes as the editor writes them), registries, rules, validator, grid and terrain helpers, replay and log tools, game-data extraction, decompile helper, mission survey tool.
-- [x] Regression suite with boundary and mutation testing; Workshop-mission regression (zero schema errors on the editor-written missions when installed); independent audits (`block10_review/`).
-
-## B. Partly verified, or shapes known but behaviour unknown
-- [~] Required fields: `holdPosition` and `skill` are written for every vehicle and ship, `waypoints` is an empty list for units without orders (one editor-written mission omits it); capture fields on aircraft, ships and containers are always written but omission was not tried; `savedLoadout` presence for untouched aircraft unknown.
-- [~] Neutral units and airbases: the editor writes `Neutral`, `None` or `""`; how each behaves in play is untested.
-- [~] Author-made airbases (`IsOverride` false with runways or vertical landing points): common in editor-written missions and counted by the rules as a place to land; never run here.
-- [~] Objectives and outcomes: field sets for 8 objective and 9 outcome types are in the schema from editor-written missions; only `None` (Mission Start), `ReachWaypoints`, `DestroyUnits`, `StartObjective` and `SpawnUnit` were run; the early test_01-05 replays (ShowMessage, DialogueBox, WaitSeconds, DestroyUnits, SpawnUnit) are unread except test_03's spawn time.
-- [~] Replay evidence that ended before the outcome (aircraft still flying) is listed in `block07_runs/RESULTS.md`; no conclusion rests on it.
-
-- [ ] Unknown, not yet listed elsewhere: a player buying and spawning at a ship, or at an air-spawn airbase (author-made, no runways) or any native airbase but Maris; whether an outcome fires more than once when several objectives list it; whether missions of JsonVersion 2, 4 and 5 (16 editor-written files exist) load in this build; what the game does with unknown fields; a ground start at an airbase; whether `SpawnUnit` works for vehicles and ships (only aircraft were seen).
-
-## C. Not started (ranked by value for generating working missions)
-1. [ ] Objective and outcome behaviour: effects, chaining, `SpawnUnit` details, `CompleteOtherObjective`, `SpotUnit`, `CaptureAirbase`, `CrashAircraft`, `SuccessfulSortie`, `ReachUnits`, `Modify*` outcomes.
-2. [ ] AI landing with armed aircraft and tail hooks (carriers), long recordings (350 s or more) at Maris and beside a carrier.
-3. [ ] Unit orders: `waypoints` and `holdPosition` for vehicles and ships (shape known, effect not), AI aircraft orders.
-4. [ ] Custom airbases: runways, vertical landing points, service points, capture, `Capturable`, `Disabled`.
-5. [ ] Road networks and sea lanes (`missionRoads`, `missionSeaLanes`; shape known).
-6. [ ] Weapon restrictions in play (key or asset name).
-7. [ ] Missiles, pilots, unit inventories and cargo, `factoryOptions`, building `Airbase` link, `indestructible`.
-8. [ ] Faction economy and AI limits in play; environment effects; tags; camera; wrecks; liveries; respawn and multiplayer.
-9. [ ] Ignus: ownership of airbases at start, ship placement, sea-lane use.
-10. [ ] A catalog of verified mission patterns (escort, SEAD, convoy, defence).
-
-## D. Next steps, in order (details in `test_cases/block10_review/VERIFICATION_PLAN.md`)
-1. [ ] **Batch A, loadouts in play (V1, V2):** editor look at models, three spawn-screen checks, restriction by key versus asset name.
-2. [ ] **V3, load aborts:** duplicate names, dangling outcome, unknown Type, missing Mission Start, wrong-category key, supply of a ship, a UTF-16 file. Each takes about 25 s.
-3. [ ] **V4, disabled airbase; V6, high placement and parachutes; V5, keep-alive limits (optional).**
-4. [ ] **V7/V8, editor saves:** one save with an aircraft, a vehicle and a ship never opened in a panel; one with a neutral overridden airbase.
-5. [ ] **Armed AI landing run (new):** Multirole1 and the trainer with tail hooks, armed Fighter1, beside a FleetCarrier1 and at Maris, 350 s or more.
-6. [ ] **Batch B, objectives and outcomes:** catalog mission with marker spawns; load test first, then behaviour.
-7. [ ] Later blocks from section C.
-   Tool work that Batch A and B need first (from the tools review, `test_cases/block10_review/review_8_tools_after.md`): a batch generator on `mission_builder` that validates each mission against its expected finding, writes manifests with positions and a play sheet; loadout builders made from `registries/aircraft-hardpoints.json` (full list, wrong station, short list, exclusive pair); builders for the objective and outcome types that have none; a build stamp and check mode for `extract_game_data.py` and `build_example.py`.
-8. [ ] Maintenance: after each game update re-run `python tools/test_validator.py` (it validates the Workshop missions written by people), `tools/survey_missions.py` and `tools/decompile_game.py`; keep logs and replays (`tools/evidence.py`).
+How an item is closed (a session, then facts, components, cards, index, tests) is in `ONBOARDING.md` section 5.

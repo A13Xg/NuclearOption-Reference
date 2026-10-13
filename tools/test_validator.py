@@ -108,7 +108,7 @@ check("JsonVersion 5 is a schema error", not r["ok"] and r["schema_errors"])
 r = vm.validate(mission(lambda m: m.pop("outcomes")))
 check("missing outcomes is a schema error", not r["ok"] and r["schema_errors"])
 r = vm.validate(mission(lambda m: m.__setitem__("extra", 1)))
-check("extra top-level key is a schema error", not r["ok"])
+check("an extra top-level key is ignored by the game: no schema error, one warning", r["ok"] and {w["id"] for w in r["rule_warnings"]} >= {"unknown-fields-ignored"} and not r["schema_errors"], str(r))
 case("both factions unjoinable", mission(lambda m: [f.__setitem__("preventJoin", True) for f in m["factions"]]), warnings={"joinable-faction-required"}, ok=True)
 case("reversed nuclear thresholds", mission(lambda m: m["missionSettings"].update(nuclearEscalationThreshold=2000, strategicEscalationThreshold=1000)), warnings={"nuclear-thresholds-ordered"}, ok=True)
 case("only Boscali in factions", mission(lambda m: m["factions"].pop()), warnings={"factions-boscali-and-primeva"}, ok=True)
@@ -154,9 +154,9 @@ case("vehicle outside the terrain data but inside the grid", mission(lambda m: m
 case("vehicle outside the grid", mission(lambda m: m["vehicles"].append(veh("MBT1", "V", 100000, 0, 0))), warnings={"units-inside-map-grid"}, unverified=1, ok=True)
 case("vehicle without capture fields", mission(lambda m: m["vehicles"].append({k: v for k, v in veh("MBT1", "V", lx, lh + 3, lz).items() if not k.startswith("Capture")})), clean=True, ok=True)
 r = vm.validate(mission(lambda m: m["aircraft"].append({k: v for k, v in air("Fighter1", "P", 0, 5000, 0, LOAD).items() if not k.startswith("Capture")})))
-check("aircraft without capture fields is a schema error", not r["ok"] and r["schema_errors"])
-case("duplicate UniqueName", mission(lambda m: [m["vehicles"].append(veh("MBT1", "V", lx + i * 60, lh + 3, lz)) for i in range(2)]), warnings={"unique-names"}, ok=True)
-case("duplicate UniqueName across two unit lists", mission(lambda m: (m["vehicles"].append(veh("MBT1", "Same", lx, lh + 3, lz)), m["ships"].append(veh("Destroyer1", "Same", wx, 3, wz)))), warnings={"unique-names"}, ok=True)
+check("aircraft without capture fields loaded and spawned: no schema error", r["ok"] and not r["schema_errors"], str(r["schema_errors"]))
+case("duplicate UniqueName", mission(lambda m: [m["vehicles"].append(veh("MBT1", "V", lx + i * 60, lh + 3, lz)) for i in range(2)]), errors={"unique-names"}, ok=False)
+case("duplicate UniqueName across two unit lists", mission(lambda m: (m["vehicles"].append(veh("MBT1", "Same", lx, lh + 3, lz)), m["ships"].append(veh("Destroyer1", "Same", wx, 3, wz)))), warnings={"unique-names-across-unit-lists"}, ok=True)
 cont = lambda name, y: (lambda m: m["containers"].append(mb.base_unit("FuelContainer1", name, "Boscali", lx, y, lz) | {"CaptureStrength": {"IsOverride": False, "Value": 0.0}, "CaptureDefense": {"IsOverride": False, "Value": 0.0}}))
 case("container 30 m above the heightmap", mission(cont("C", lh + 30)), clean=True, ok=True)
 case("container 8 m above the heightmap is not flagged", mission(cont("C", lh + 8)), clean=True, ok=True)
@@ -166,7 +166,7 @@ case("container 49 m below the heightmap", mission(cont("C", lh - 49)), clean=Tr
 case("container 51 m below the heightmap", mission(cont("C", lh - 51)), errors={"containers-not-buried"}, warnings=set(), ok=False)
 
 r = vm.validate(mission(lambda m: m["ships"].append({k: v for k, v in veh("Destroyer1", "S", wx, 3, wz).items() if not k.startswith("Capture")})))
-check("ship without capture fields is a schema error", not r["ok"] and r["schema_errors"])
+check("ship without capture fields loaded and spawned: no schema error", r["ok"] and not r["schema_errors"], str(r["schema_errors"]))
 case("destroyer in open water", mission(lambda m: m["ships"].append(veh("Destroyer1", "S", wx, 3, wz))), clean=True, ok=True)
 case("destroyer 30 m offshore (land within 30 m)", mission(lambda m: m["ships"].append(veh("Destroyer1", "S", shore30[0], 3, shore30[1]))), warnings={"destroyer-in-water", "ships-clear-of-land"}, ok=True)
 case("destroyer on land", mission(lambda m: m["ships"].append(veh("Destroyer1", "S", lx, 3, lz))), warnings={"destroyer-in-water", "ships-clear-of-land"}, ok=True)
@@ -341,15 +341,59 @@ check("an aircraft faction other than Boscali and Primeva is a schema error", no
 r = vm.validate(mission(lambda m: m["vehicles"].append({k: v for k, v in veh("MBT1", "V", lx, lh + 3, lz).items() if k != "waypoints"})))
 check("a vehicle without waypoints is accepted (the editor omits the field)", r["ok"], str(r["schema_errors"][:1]))
 r = vm.validate(mission(lambda m: m["vehicles"].append({k: v for k, v in veh("MBT1", "V", lx, lh + 3, lz).items() if k != "holdPosition"})))
-check("a vehicle without holdPosition is a schema error", not r["ok"])
+check("a vehicle without holdPosition loaded and spawned: no schema error", r["ok"] and not r["schema_errors"], str(r["schema_errors"]))
 custom = lambda name, faction="Boscali", **kw: (lambda m: m["airbases"].append({"UniqueName": name, "faction": faction, "IsOverride": False, **kw}))
 rwy = {"runways": [{"Name": "09", "Start": {"x": 0.0, "y": 0.0, "z": 0.0}, "End": {"x": 1000.0, "y": 0.0, "z": 0.0}, "Width": 30.0, "Landing": True, "Takeoff": True,
                     "Arrestor": False, "Reversable": True, "SkiJump": False, "exitPoints": []}]}
 case("an author-made airbase with a runway gives the faction a place to land and the player a place to spawn", mission(custom("My Strip", **rwy), player=False), warnings=set(), ok=True)
 case("an author-made airbase entry without runways still makes a player spawn possible (air-spawn airbases exist in editor-written missions)", mission(custom("My Strip"), player=False), clean=True, ok=True)
 ai_f = lambda m: m["aircraft"].append(air("Fighter1", "A", 0, 5000, 0, LOAD, player=False))
-case("AI beside an author-made airbase with a runway: a place exists, no run saw it", mission(lambda m: (custom("My Strip", **rwy)(m), ai_f(m))), warnings={"ai-aircraft-landing-not-observed"}, ok=True)
-case("AI at a native airbase that was not run (K92 Highway Strip) is not observed", mission(lambda m: (add_airbase("K92 Highway Strip")(m), ai_f(m))), warnings={"ai-aircraft-landing-not-observed"}, ok=True)
+case("AI Fighter1 beside an author-made airbase with a runway: Fighter1 was seen landing on one", mission(lambda m: (custom("My Strip", **rwy)(m), ai_f(m))), clean=True, ok=True)
+case("AI COIN beside an author-made airbase with a runway: COIN was not seen on one", mission(lambda m: (custom("My Strip", **rwy)(m), m["aircraft"].append(air("COIN", "A", 0, 5000, 0, [""] * vm.station_count("COIN"), player=False)))),
+     warnings={"ai-aircraft-landing-not-observed"}, ok=True)
+
+
+def hooked(hook, ship="FleetCarrier1"):
+    def f(m):
+        m["ships"].append(veh(ship, "S", wx, 3, wz))
+        lo = mb.loadout_for("Multirole1", True, hook)
+        m["aircraft"].append(air("Multirole1", "A", wx + 3000, 1500, wz, lo, player=False))
+    return f
+
+
+case("armed Multirole1 with its tail hook beside a FleetCarrier1: seen landing there", mission(hooked(True)), clean=True, ok=True)
+case("armed Multirole1 without the hook beside a FleetCarrier1: it did not land there", mission(hooked(False)), warnings={"ai-aircraft-landing-not-observed"}, ok=True)
+case("AI Fighter1 whose faction owns only K92 Highway Strip: destroyed at about 19 s in every run, so an error (and not an observed landing)", mission(lambda m: (add_airbase("K92 Highway Strip")(m), ai_f(m))),
+     errors={"ai-aircraft-only-refusing-airbase"}, warnings={"ai-aircraft-landing-not-observed"}, ok=False)
+case("the same Fighter1 when its faction also owns Maris Airport: no error", mission(lambda m: (add_airbase("K92 Highway Strip")(m), add_airbase("Maris Airport")(m), ai_f(m))), clean=True, ok=True)
+case("AI COIN at K92 Highway Strip only: COIN was not seen destroyed there (it was still moving), so no error", mission(lambda m: (add_airbase("K92 Highway Strip")(m), m["aircraft"].append(air("COIN", "A", 0, 5000, 0, [""] * vm.station_count("COIN"), player=False)))),
+     warnings={"ai-aircraft-landing-not-observed"}, ok=True)
+for _t in ("Darkreach", "FastBomber1", "Multirole1"):
+    for _ab in ("K92 Highway Strip", "Dustbowl Highway Strip", "South Boscali General Aviation"):
+        case(f"AI {_t} whose faction owns only {_ab} is an error", mission(lambda m, t=_t, ab=_ab: (add_airbase(ab)(m), m["aircraft"].append(air(t, "A", 0, 5000, 0, [""] * vm.station_count(t), player=False)))),
+             errors={"ai-aircraft-only-refusing-airbase"}, warnings={"ai-aircraft-landing-not-observed"}, ok=False)
+_extra_obj = mission(lambda m: (m["objectives"].append({**mb.wait_seconds("W", "Boscali", 5), "faction": "Primeva"}), m["outcomes"].append({**mb.show_message("M", "x"), "colour": 1})))
+_r = vm.validate(_extra_obj)
+check("a field the schema does not list on an objective or an outcome is warned about (ops used to write a lowercase faction beside Faction and the file was clean)",
+      "unknown-fields-ignored" in ids(_r["rule_warnings"]) and any("objectives/" in o and "faction" in o for o in vm.unknown_fields(_extra_obj)) and any("outcomes/" in o and "colour" in o for o in vm.unknown_fields(_extra_obj)), str(vm.unknown_fields(_extra_obj)))
+check("the fields every objective and outcome Type is allowed are not flagged (a mission built from every builder is clean)", not [u for u in vm.unknown_fields(mission(lambda m: (
+    m["objectives"].extend([mb.wait_seconds("W", "Boscali", 5), mb.destroy_units("D", "Boscali", ["x"]), mb.reach_waypoints("R", "Boscali", [(0, 0, 0)]), mb.capture_airbase("C", "Boscali", ["Maris Airport"]),
+                            mb.complete_other("CO", "Boscali", ["W"]), mb.dialogue_box("DB", "Boscali", "t", "b"), mb.reach_units("RU", "Boscali", ["x"]), mb.crash_aircraft("CA", "Boscali"),
+                            mb.spot_unit("SP", "Boscali", ["x"]), mb.successful_sortie("SS", "Boscali")]),
+    m["outcomes"].extend([mb.start_objective("o1", ["W"]), mb.spawn_unit("o2", ["x"]), mb.show_message("o3", "x"), mb.end_game("o4"), mb.give_score("o5"), mb.remove_unit("o6", ["x"]), mb.reveal_unit("o7", ["x"]),
+                          mb.stop_or_complete("o8", ["W"]), mb.modify_airbase("o9", "Maris Airport", disabled=True), mb.modify_environment("o10", weather=0.5), mb.modify_faction("o11", killReward=1)])))) if "objectives/" in u or "outcomes/" in u])
+_rules = {r["id"]: r for r in vm._data_init()["rules"]}
+check("rule ai-aircraft-landing-not-observed no longer says Maris Airport is the only native airbase run", "only native airbase run" not in _rules["ai-aircraft-landing-not-observed"]["description"] and "other native airbases were not run" not in _rules["ai-aircraft-landing-not-observed"]["description"])
+check("rule ai-aircraft-need-friendly-airbase no longer says the author-made airbase was not run, or that every landing run was empty-loaded", "not run here" not in _rules["ai-aircraft-need-friendly-airbase"]["description"] and "empty loadouts" not in _rules["ai-aircraft-need-friendly-airbase"]["description"])
+import ast as _ast
+_allowed = set(vm._HELPERS) | {"mission", "map_name", "all", "any", "len", "min", "max", "sum", "enumerate", "range", "abs", "set", "sorted", "not", "True", "False", "None"}
+_bad_names = []
+for _rid, _r2 in _rules.items():
+    _tree = _ast.parse(_r2["expr"], mode="eval")
+    _bound = {n.id for c in _ast.walk(_tree) if isinstance(c, _ast.comprehension) for n in _ast.walk(c.target) if isinstance(n, _ast.Name)}
+    _bad_names += [(_rid, n.id) for n in _ast.walk(_tree) if isinstance(n, _ast.Name) and n.id not in _allowed | _bound]
+check("rules.json names every helper the evaluator provides", all(h in vm._load("rules.json")["helpers"] for h in vm._HELPERS), str([h for h in vm._HELPERS if h not in vm._load("rules.json")["helpers"]]))
+check("every rule expression uses only the helpers, the mission and the few builtins the evaluator allows", not _bad_names, str(_bad_names[:5]))
 WPOBJ = {"Type": "ReachWaypoints", "UniqueName": "WP", "Faction": "Boscali", "DisplayName": "WP", "Hidden": False, "Outcomes": [], "completeOrder": "InOrder",
          "completeSomePercent": 0.5, "completeOnEnterRange": False, "waypoints": [{"Position": {"x": 0.0, "y": 0.0, "z": 0.0}, "Range": 1000.0}]}
 
@@ -415,14 +459,14 @@ def own_but_unjoinable(m):
 
 case("an airbase owned by a faction nobody can join gives the player no place", mission(own_but_unjoinable, player=False), warnings={"player-can-spawn"}, ok=True)
 case("a Heartland airbase name on Ignus Archipelago is unknown there and does not count", mission(add_airbase("Maris Airport"), map_path="Terrain_naval", player=False),
-     warnings={"airbase-names-known"}, unverified=1, ok=True)
-case("an Ignus airbase entry is unverified: it makes a spawn possible but is not a place the AI was seen to land", mission(add_airbase("City Airport"), map_path="Terrain_naval", player=False),
-     warnings=set(), unverified=1, ok=True)
+     warnings={"airbase-names-known"}, ok=True)
+case("an Ignus airbase entry gives the player a place to spawn (an entry on Ignus was run)", mission(add_airbase("City Airport"), map_path="Terrain_naval", player=False), clean=True, ok=True)
+case("AI Fighter1 beside City Airport on Ignus: Fighter1 was seen landing there", mission(lambda m: (add_airbase("City Airport")(m), ai_f(m)), map_path="Terrain_naval"), clean=True, ok=True)
 IGNUS = {"City Airport", "SE Airbase", "NW Airbase", "Island7 Airstrip", "Island9 Airstrip", "Island14 Airstrip", "SW Airbase", "NE Airbase", "Island5 Airstrip"}
 HEARTLAND = {"North Boscali Airbase", "South Boscali General Aviation", "Vigil Cay Naval Airbase", "Agrapol Airbase", "Sandrift Airbase", "Maris Airport",
              "K92 Highway Strip", "Dustbowl Highway Strip"}
 check("native airbase names (Player.log RegisterAirbase lines)", vm._data_init()["airbases"]["Terrain_naval"] == IGNUS and vm._data_init()["airbases"]["Terrain1"] == HEARTLAND)
-case("airbase names are unique", mission(lambda m: (add_airbase("Maris Airport")(m), add_airbase("Maris Airport", "Primeva")(m))), warnings={"unique-names"}, ok=True)
+case("airbase names are unique", mission(lambda m: (add_airbase("Maris Airport")(m), add_airbase("Maris Airport", "Primeva")(m))), errors={"unique-names"}, ok=False)
 
 
 # AI aircraft need a friendly airbase (test_22, 23, 24)
@@ -486,15 +530,15 @@ case("AI SmallFighter1 with a native airbase of its faction (landed in one of tw
      clean=True, ok=True)
 
 # ---- load-aborting mistakes and the other new rules ---------------------------------------------------------------------------
-case("no Mission Start objective", mission(lambda m: m["objectives"].clear()), warnings={"mission-start-objective"}, ok=True)
+case("no Mission Start objective", mission(lambda m: m["objectives"].clear()), errors={"mission-start-objective"}, ok=False)
 obj = lambda name, outcomes: {"Type": "WaitSeconds", "UniqueName": name, "Faction": "Boscali", "DisplayName": name, "Hidden": False, "Outcomes": outcomes, "seconds": 5.0}
 END = lambda n: {"Type": "EndGame", "UniqueName": n, "endType": "Victory", "endDelay": 0.0}
 MSG = lambda n: {"Type": "ShowMessage", "UniqueName": n, "Message": "", "PlaySound": False, "ObjectiveFactionOnly": False}
 MISSILE = lambda n: {"type": "bomb_250_1", "UniqueName": n, "globalPosition": {"x": 0.0, "y": 0.0, "z": 0.0}, "rotation": {"x": 0.0, "y": 0.0, "z": 0.0, "w": 1.0}}
-case("objective naming an outcome that does not exist", mission(lambda m: m["objectives"][0].__setitem__("Outcomes", ["Nope"])), warnings={"objective-outcomes-exist"}, ok=True)
+case("objective naming an outcome that does not exist", mission(lambda m: m["objectives"][0].__setitem__("Outcomes", ["Nope"])), errors={"objective-outcomes-exist"}, ok=False)
 case("objective naming an outcome that exists", mission(lambda m: (m["objectives"][0].__setitem__("Outcomes", ["End"]), m["outcomes"].append(END("End")))), clean=True, ok=True)
-case("duplicate objective names", mission(lambda m: m["objectives"].append(obj("Mission Start", []))), warnings={"unique-names"}, ok=True)
-case("duplicate outcome names", mission(lambda m: m["outcomes"].extend([END("E"), MSG("E")])), warnings={"unique-names"}, ok=True)
+case("duplicate objective names", mission(lambda m: m["objectives"].append(obj("Mission Start", []))), errors={"unique-names"}, ok=False)
+case("duplicate outcome names", mission(lambda m: m["outcomes"].extend([END("E"), MSG("E")])), errors={"unique-names"}, ok=False)
 r = vm.validate(mission(lambda m: m["objectives"].append(dict(obj("O", []), Type="Bogus"))))
 check("unknown objective Type is a schema error", not r["ok"] and any("Type" in e for e in r["schema_errors"]))
 r = vm.validate(mission(lambda m: m["outcomes"].append({"UniqueName": "X"})))
@@ -548,7 +592,7 @@ check("exclusive stations per aircraft are the ones the editor showed (pinned)",
       "QuadVTOL1": {0: [1, 2], 1: [0], 2: [0]}, "UtilityHelo1": {3: [4, 5], 4: [3], 5: [3]}, "VTOLTrainer1": {0: [1, 2], 1: [0], 2: [0]}}, str(hp_all))
 ai_ship = json.load(open(os.path.join(ROOT, "registries", "ai-ship-landings.json"), encoding="utf-8"))["seen_on_ship"]
 check("AI aircraft types seen resting on ships are pinned", {k: sorted(v["ships"]) for k, v in ai_ship.items()} == {"COIN": ["AssaultCarrier1", "FleetCarrier1", "SmallCarrier1"],
-      "QuadVTOL1": ["Destroyer1", "FleetCarrier1", "SmallCarrier1"], "UtilityHelo1": ["Destroyer1", "Frigate1"], "EW1": ["AssaultCarrier1"], "SmallFighter1": ["AssaultCarrier1"], "VTOLTrainer1": ["AssaultCarrier1"]}, str(ai_ship))
+      "QuadVTOL1": ["Destroyer1", "FleetCarrier1", "SmallCarrier1"], "UtilityHelo1": ["Destroyer1", "Frigate1"], "EW1": ["AssaultCarrier1"], "SmallFighter1": ["AssaultCarrier1"], "VTOLTrainer1": ["AssaultCarrier1"], "Multirole1": ["FleetCarrier1"], "trainer": ["FleetCarrier1"]}, str(ai_ship))
 
 case("strategic warhead rank below tactical", mission(lambda m: m["missionSettings"].update(minRankTacticalWarhead=3, minRankStrategicWarhead=1)), warnings={"warhead-ranks-ordered"}, ok=True)
 case("inventory on a unit is accepted",
@@ -562,10 +606,10 @@ check("a null coordinate reports the coordinate, not the valid unit fields", r["
 # pinned facts the registries must keep (a mutation of the data must fail one of these)
 sizes = [len(vm._data_init()["types"][c]) for c in vm.UNIT_CATEGORIES]
 dupe = lambda lst: (lambda m: m[lst].extend([MISSILE("same"), MISSILE("same")] if lst == "missiles" else [{"UniqueName": "same"}, {"UniqueName": "same"}]))
-case("duplicate names in missiles", mission(dupe("missiles")), warnings={"unique-names"}, ok=True)
-case("duplicate names in pilots", mission(dupe("pilots")), warnings={"unique-names"}, ok=True)
+case("duplicate names in missiles", mission(dupe("missiles")), errors={"unique-names"}, ok=False)
+case("duplicate names in pilots", mission(dupe("pilots")), errors={"unique-names"}, ok=False)
 case("an airbase named like a unit is a different list", mission(lambda m: (add_airbase("Maris Airport")(m), m["vehicles"].append(veh("MBT1", "Maris Airport", lx, lh + 3, lz)))), clean=True, ok=True)
-case("an objective listing another objective's name as an outcome is dangling", mission(lambda m: (m["objectives"].append(obj("Second", [])), m["objectives"][0].__setitem__("Outcomes", ["Second"]))), warnings={"objective-outcomes-exist"}, ok=True)
+case("an objective listing another objective's name as an outcome is dangling", mission(lambda m: (m["objectives"].append(obj("Second", [])), m["objectives"][0].__setitem__("Outcomes", ["Second"]))), errors={"objective-outcomes-exist"}, ok=False)
 case("an outcome named like an objective is a different list", mission(lambda m: m["outcomes"].append(END("Mission Start"))), clean=True, ok=True)
 case("supply key of a building type", mission(lambda m: m["factions"][0]["supplies"].append({"UnitType": sorted(vm._data_init()["types"]["buildings"])[0], "Count": 1})),
      warnings={"faction-supply-aircraft-or-vehicle", "faction-supply-types-known"}, ok=True)
@@ -728,6 +772,58 @@ for mp in ("Terrain1", "Terrain_naval"):
             check(f"grid.encode rejects the closed edge ({x}, {z}) on {mp}", False)
         except ValueError:
             check(f"grid.encode rejects the closed edge ({x}, {z}) on {mp}", vm.in_grid(mp, x, z) is False)
+
+# session 1 (played): the missions the game loaded or refused, as the validator sees them
+S1 = os.path.join(ROOT, "test_cases", "session1", "missions")
+if os.path.isdir(S1):
+    def s1(name):
+        return vm.validate(vm.load_mission(os.path.join(S1, name + ".json")))
+    r = s1("s1_00_keep")
+    check("session 1 keep mission (loaded, every unit spawned): no schema error, unknown fields only warned about", r["ok"] and not r["schema_errors"] and "unknown-fields-ignored" in ids(r["rule_warnings"]), str(r["schema_errors"]))
+    for name, rule in (("s1_a01_dup_unit", "unique-names"), ("s1_a02_dup_objective", "unique-names"), ("s1_a03_dup_outcome", "unique-names"), ("s1_a10_dup_airbase", "unique-names"),
+                       ("s1_a04_missing_outcome", "objective-outcomes-exist"), ("s1_a07_no_mission_start", "mission-start-objective"), ("s1_a08_ship_in_vehicles", "unit-type-in-registry")):
+        r = s1(name)
+        check(f"session 1 {name} (did not run): the validator fails it with {rule}", not r["ok"] and rule in ids(r["rule_failures"]), str(ids(r["rule_failures"])))
+    for name in ("s1_a05_unknown_objective_type", "s1_a06_unknown_outcome_type"):
+        r = s1(name)
+        check(f"session 1 {name} (refused when the list was read): schema error", not r["ok"] and r["schema_errors"])
+    for name, rule in (("s1_a09_ship_in_supplies", "faction-supply-aircraft-or-vehicle"), ("s1_a11_dangling_spawn", "references-exist")):
+        r = s1(name)
+        check(f"session 1 {name} (ran): ok with the warning {rule}", r["ok"] and rule in ids(r["rule_warnings"]), str(ids(r["rule_warnings"])))
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmpd:
+        fp = os.path.join(tmpd, "u16.json")
+        open(fp, "wb").write(json.dumps(mission()).encode("utf-16"))
+        check("a UTF-16 mission (the game loaded one) is read by the validator", vm.load_mission(fp)["JsonVersion"] == 6)
+
+# session 5: missions the Mission Editor itself saved (an untouched unit has faction "" and every field written; the new objective types validate)
+S5 = os.path.join(ROOT, "test_cases", "session5", "editor_saved")
+if os.path.isdir(S5):
+    for name in ("e1_untouched", "e2_objectives", "e3_world"):
+        r = vm.validate(vm.load_mission(os.path.join(S5, name, name + ".json")))
+        check(f"session 5 editor save {name}: no schema error, no rule failure", r["ok"] and not r["schema_errors"], str(r["schema_errors"][:3]))
+    r = vm.validate(vm.load_mission(os.path.join(S5, "e1_untouched", "e1_untouched.json")))
+    m5 = vm.load_mission(os.path.join(S5, "e1_untouched", "e1_untouched.json"))
+    check("session 5: an untouched aircraft is neutral, carries a loadout; an untouched vehicle does not hold position",
+          all(a["faction"] == "" and any(k["Key"] for k in a["savedLoadout"]["Selected"]) for a in m5["aircraft"]) and m5["vehicles"][0]["holdPosition"] is False)
+
+# sessions 6 and 7 (played): a vehicle with an empty waypoint label did not move, the same with the editor's label did
+def wp_vehicle(label):
+    def f(m):
+        u = veh("MBT1", "V", lx, lh + 3, lz)
+        u["holdPosition"] = False
+        u["waypoints"] = [{"position": {"x": lx + 500.0, "y": lh + 1.0, "z": lz}, "objective": label}]
+        m["vehicles"].append(u)
+    return f
+
+
+case("a waypoint with an empty objective label made the vehicle stay put and the game throw", mission(wp_vehicle("")), errors={"waypoints-have-a-label"}, ok=False)
+case("a waypoint labelled as the editor does (Unit Spawn) works", mission(wp_vehicle("Unit Spawn")), clean=True, ok=True)
+S6 = os.path.join(ROOT, "test_cases", "session6", "missions", "s6_a_orders.json")
+S7 = os.path.join(ROOT, "test_cases", "session7", "missions", "s7_a_roads.json")
+if os.path.exists(S6) and os.path.exists(S7):
+    check("session 6 orders mission (nothing moved) fails waypoints-have-a-label", "waypoints-have-a-label" in ids(vm.validate(vm.load_mission(S6))["rule_failures"]))
+    check("session 7 roads mission (vehicles moved) passes", vm.validate(vm.load_mission(S7))["ok"])
 
 for what in SKIPPED:
     print("SKIPPED:", what)

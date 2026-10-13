@@ -1,0 +1,52 @@
+{
+  "id": "unit.scenery",
+  "kind": "unit",
+  "summary": "One scenery object (trees, rocks, walls, ...).",
+  "status": "verified",
+  "params": [
+    {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "doc": "Unique name of this thing in the mission (becomes UniqueName). Letters, digits, space, underscore."
+    },
+    {
+      "name": "kind",
+      "type": "const",
+      "required": true,
+      "doc": "scenery",
+      "enum": [
+        "scenery"
+      ]
+    },
+    {
+      "name": "type",
+      "type": "ref:scenery",
+      "required": true,
+      "doc": "Scenery key from registries/scenery.json."
+    },
+    {
+      "name": "at",
+      "type": "position",
+      "required": true,
+      "doc": "Where. {x, z} metres; or a grid reference string such as 'Hj80'; or {unit: id, range: m, bearing: deg}; or {airbase: name, range: m, bearing: deg}; or {auto: 'land'|'water', near: {x, z}, radius: m, index: n} to let the compiler pick a flat-land / open-water site."
+    },
+    {
+      "name": "heading",
+      "type": "number",
+      "required": false,
+      "doc": "Compass degrees clockwise from north (0 north, 90 east). Default 0.",
+      "default": 0
+    }
+  ],
+  "compiles_to": "an entry in 'scenery' at ground height + 2",
+  "requires": [],
+  "pitfalls": [
+    "Holding it back with a SpawnUnit outcome was seen for vehicles and aircraft only (unk.spawn-ships)."
+  ],
+  "facts": [
+    "place.building-y"
+  ],
+  "unknowns": [],
+  "produces": []
+}

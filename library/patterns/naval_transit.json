@@ -1,0 +1,72 @@
+{
+  "spec": 1,
+  "name": "naval_transit",
+  "description": "Ignus Archipelago: two destroyers sail an open-water route while the player watches; ends after 150 s.",
+  "map": "Terrain_naval",
+  "player": {
+    "faction": "Boscali",
+    "aircraft": {
+      "type": "Fighter1",
+      "at": {
+        "x": -20000,
+        "z": -20000
+      },
+      "alt": 6000,
+      "heading": 0,
+      "speed": 150
+    }
+  },
+  "airbases": [
+    {
+      "name": "City Airport",
+      "owner": "Boscali"
+    }
+  ],
+  "units": [
+    {
+      "kind": "fleet",
+      "id": "Escort",
+      "type": "Destroyer1",
+      "faction": "Boscali",
+      "at": {
+        "x": -20000,
+        "z": -30000
+      },
+      "heading": 90,
+      "count": 2,
+      "spacing": 800,
+      "route": [
+        {
+          "x": -18500,
+          "z": -30000
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "Note",
+      "when": {
+        "start": true
+      },
+      "do": [
+        {
+          "message": "Naval transit"
+        }
+      ]
+    },
+    {
+      "id": "End",
+      "when": {
+        "seconds": 150
+      },
+      "do": [
+        {
+          "end": {
+            "result": "Victory"
+          }
+        }
+      ]
+    }
+  ]
+}

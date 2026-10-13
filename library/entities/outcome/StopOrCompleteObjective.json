@@ -1,0 +1,68 @@
+{
+  "id": "outcome.StopOrCompleteObjective",
+  "category": "outcome",
+  "aliases": [
+    "outcome.StopOrCompleteObjective"
+  ],
+  "summary": "Stops the named objectives (their outcomes never fire) or completes them now.",
+  "status": "verified",
+  "path": "$.outcomes[]",
+  "fields": [
+    {
+      "name": "Type",
+      "type": "const",
+      "required": true,
+      "const": "StopOrCompleteObjective"
+    },
+    {
+      "name": "UniqueName",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "objectivesToStart",
+      "type": "array",
+      "required": true,
+      "items": "string"
+    },
+    {
+      "name": "options",
+      "type": "enum",
+      "required": true,
+      "enum": [
+        "Stop",
+        "Complete"
+      ]
+    }
+  ],
+  "lifecycle": "Fires when an objective that lists it completes (every outcome in the list fires).",
+  "requires": [
+    "each named objective exists"
+  ],
+  "pitfalls": [],
+  "refers_to": [
+    {
+      "field": "objectivesToStart",
+      "to": [
+        "objectives"
+      ],
+      "relation": "stop-or-complete"
+    }
+  ],
+  "referred_to_by": [
+    {
+      "from": "objectives.Outcomes",
+      "relation": "objective-outcomes"
+    }
+  ],
+  "rules": [],
+  "facts": [
+    "obj.stop-complete"
+  ],
+  "unknowns": [],
+  "builder": "mission_builder.stop_or_complete",
+  "components": [
+    "action.stop",
+    "action.complete"
+  ]
+}

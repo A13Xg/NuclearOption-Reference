@@ -1,0 +1,142 @@
+[
+ {
+  "mission": "s10_a_sortie",
+  "predict": "see EXPECTED",
+  "question": "what do SuccessfulSortie (3 variants) and SpotUnit need?",
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-12T15-59-46_s10_a_sortie_Terrain1.zip.acmi",
+   "seconds": 367.154,
+   "objects": 189,
+   "air": 1
+  },
+  "weapons": {
+   "AGM-48  (Weapon+Missile)": {
+    "count": 1,
+    "first_t": 224.4
+   }
+  },
+  "units": [
+   {
+    "name": "E_target",
+    "note": "enemy tank 2-3.5 km from Maris",
+    "found": true,
+    "status": "removed (no destroyed message)",
+    "coalition": "Primeva",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": 229.386,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     10045,
+     17818
+    ],
+    "expect": "destroyed by you",
+    "final_alt": 18
+   },
+   {
+    "name": "M_s1",
+    "note": "marker",
+    "found": false,
+    "expect": "SuccessfulSortie min 1, additive false: appears if ever"
+   },
+   {
+    "name": "M_s2",
+    "note": "marker",
+    "found": false,
+    "expect": "SuccessfulSortie min 1, additive true: appears if ever"
+   },
+   {
+    "name": "M_s3",
+    "note": "marker",
+    "found": false,
+    "expect": "SuccessfulSortie min 0.1, additive false: appears if ever"
+   },
+   {
+    "name": "M_sp",
+    "note": "marker",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 193.8,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -17500,
+     16750
+    ],
+    "expect": "SpotUnit on the enemy tank: appears when you spot it, if ever",
+    "final_alt": 21
+   }
+  ],
+  "unplanned_air": [
+   {
+    "name": "CI-22 Cricket",
+    "t_first": 130.6,
+    "at": [
+     13219,
+     21021,
+     150
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   }
+  ],
+  "result": "ran clean"
+ },
+ {
+  "mission": "s10_b_effects",
+  "predict": "screen answers",
+  "question": "what do ModifyEnvironment, RevealUnit and GiveScore funds do on screen?",
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-12T16-07-08_s10_b_effects_Terrain1.zip.acmi",
+   "seconds": 91.748,
+   "objects": 123,
+   "air": 1
+  },
+  "weapons": {},
+  "units": [
+   {
+    "name": "Hidden",
+    "note": "enemy tank; RevealUnit at 30 s",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Primeva",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -23500,
+     17750
+    ],
+    "expect": "on your map from 30 s if reveal does anything",
+    "final_alt": 125
+   }
+  ],
+  "unplanned_air": [
+   {
+    "name": "FS-12 Revoker",
+    "t_first": 1.0,
+    "at": [
+     -19823,
+     0,
+     8994
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   }
+  ],
+  "result": "ran clean"
+ }
+]

@@ -1,0 +1,24 @@
+{
+  "id": "trigger.near_units",
+  "kind": "trigger",
+  "summary": "Fires when the player gets near units.",
+  "status": "verified",
+  "params": [
+    {
+      "name": "near_units",
+      "type": "object",
+      "required": true,
+      "doc": "{units: [ids], range: metres}."
+    }
+  ],
+  "compiles_to": "a ReachUnits objective",
+  "requires": [],
+  "pitfalls": [
+    "Range 4000 m completed overhead at 3,000 m; shorter ranges were not run."
+  ],
+  "facts": [
+    "obj.reachunits"
+  ],
+  "unknowns": [],
+  "produces": []
+}

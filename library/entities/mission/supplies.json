@@ -1,0 +1,40 @@
+{
+  "id": "faction.supplies",
+  "category": "mission",
+  "aliases": [
+    "supplies"
+  ],
+  "summary": "A faction's starting supply: rows {UnitType, Count} of aircraft and ground vehicle keys.",
+  "status": "verified",
+  "path": "$.factions[].supplies[]",
+  "fields": [
+    {
+      "name": "UnitType",
+      "type": "string",
+      "required": true,
+      "doc": "A key from registries/supply-unit-types.json (aircraft and ground vehicle keys)."
+    },
+    {
+      "name": "Count",
+      "type": "integer",
+      "required": true
+    }
+  ],
+  "lifecycle": "",
+  "requires": [
+    "UnitType is a key of registries/supply-unit-types.json (aircraft and ground vehicles only)"
+  ],
+  "pitfalls": [
+    "A ship key here let the mission run but threw hundreds of exceptions.",
+    "The effect of the supply on play is not tested: unk.economy."
+  ],
+  "refers_to": [],
+  "referred_to_by": [],
+  "rules": [],
+  "facts": [],
+  "unknowns": [],
+  "builder": null,
+  "components": [
+    "settings"
+  ]
+}

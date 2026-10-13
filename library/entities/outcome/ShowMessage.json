@@ -1,0 +1,57 @@
+{
+  "id": "outcome.ShowMessage",
+  "category": "outcome",
+  "aliases": [
+    "outcome.ShowMessage"
+  ],
+  "summary": "Shows text to the players.",
+  "status": "verified",
+  "path": "$.outcomes[]",
+  "fields": [
+    {
+      "name": "Type",
+      "type": "const",
+      "required": true,
+      "const": "ShowMessage"
+    },
+    {
+      "name": "UniqueName",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "Message",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "PlaySound",
+      "type": "boolean",
+      "required": true
+    },
+    {
+      "name": "ObjectiveFactionOnly",
+      "type": "boolean",
+      "required": true
+    }
+  ],
+  "lifecycle": "Fires when an objective that lists it completes (every outcome in the list fires).",
+  "requires": [],
+  "pitfalls": [],
+  "refers_to": [],
+  "referred_to_by": [
+    {
+      "from": "objectives.Outcomes",
+      "relation": "objective-outcomes"
+    }
+  ],
+  "rules": [],
+  "facts": [
+    "out.showmessage"
+  ],
+  "unknowns": [],
+  "builder": "mission_builder.show_message",
+  "components": [
+    "action.message"
+  ]
+}

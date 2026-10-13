@@ -1,0 +1,39 @@
+{
+  "id": "trigger.events_done",
+  "kind": "trigger",
+  "summary": "Fires when other events have fired.",
+  "status": "verified",
+  "params": [
+    {
+      "name": "events_done",
+      "type": "array",
+      "required": true,
+      "doc": "Event ids (each must have an objective: not a 'start' event)."
+    },
+    {
+      "name": "order",
+      "type": "enum",
+      "required": false,
+      "doc": "all (default), any or some (half).",
+      "default": "all",
+      "enum": [
+        "all",
+        "any",
+        "some"
+      ]
+    }
+  ],
+  "compiles_to": "a CompleteOtherObjective objective on their objectives",
+  "requires": [],
+  "pitfalls": [
+    "'all' fires with the last, 'any' with the first, 'some' with half (two of four); in_order is not offered because it did not enforce the order for timers."
+  ],
+  "facts": [
+    "obj.complete-any-all",
+    "obj.complete-inorder",
+    "obj.complete-other",
+    "obj.complete-some"
+  ],
+  "unknowns": [],
+  "produces": []
+}

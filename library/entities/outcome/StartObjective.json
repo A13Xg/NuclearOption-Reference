@@ -1,0 +1,58 @@
+{
+  "id": "outcome.StartObjective",
+  "category": "outcome",
+  "aliases": [
+    "outcome.StartObjective"
+  ],
+  "summary": "Activates the named objectives.",
+  "status": "verified",
+  "path": "$.outcomes[]",
+  "fields": [
+    {
+      "name": "Type",
+      "type": "const",
+      "required": true,
+      "const": "StartObjective"
+    },
+    {
+      "name": "UniqueName",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "objectivesToStart",
+      "type": "array",
+      "required": true,
+      "items": "string"
+    }
+  ],
+  "lifecycle": "Fires when an objective that lists it completes (every outcome in the list fires).",
+  "requires": [
+    "each named objective exists"
+  ],
+  "pitfalls": [],
+  "refers_to": [
+    {
+      "field": "objectivesToStart",
+      "to": [
+        "objectives"
+      ],
+      "relation": "start-objective"
+    }
+  ],
+  "referred_to_by": [
+    {
+      "from": "objectives.Outcomes",
+      "relation": "objective-outcomes"
+    }
+  ],
+  "rules": [],
+  "facts": [
+    "obj.double-start"
+  ],
+  "unknowns": [],
+  "builder": "mission_builder.start_objective",
+  "components": [
+    "action.start"
+  ]
+}

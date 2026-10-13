@@ -1,0 +1,202 @@
+{
+  "spec": 1,
+  "name": "timed_waves",
+  "description": "Three waves of Primeva tanks appear at 30, 60 and 90 s; destroy each wave to win, or lose at 400 s. Each wave's victory check starts after its spawn. The three start sites are flat ground (a first version on rough ground lost one tank to a fall and left another unable to move).",
+  "map": "Terrain1",
+  "player": {
+    "faction": "Boscali",
+    "aircraft": {
+      "type": "Fighter1",
+      "at": {
+        "x": -20000,
+        "z": 0
+      },
+      "alt": 9000,
+      "heading": 90,
+      "speed": 150
+    }
+  },
+  "units": [
+    {
+      "kind": "convoy",
+      "id": "WaveA",
+      "type": "MBT1",
+      "faction": "Primeva",
+      "count": 2,
+      "route": [
+        {
+          "x": -24400,
+          "z": 17000
+        },
+        {
+          "x": -23900,
+          "z": 17000
+        }
+      ]
+    },
+    {
+      "kind": "convoy",
+      "id": "WaveB",
+      "type": "MBT1",
+      "faction": "Primeva",
+      "count": 2,
+      "route": [
+        {
+          "x": -24000,
+          "z": 33650
+        },
+        {
+          "x": -23500,
+          "z": 33650
+        }
+      ]
+    },
+    {
+      "kind": "convoy",
+      "id": "WaveC",
+      "type": "MBT1",
+      "faction": "Primeva",
+      "count": 2,
+      "route": [
+        {
+          "x": -20550,
+          "z": 32050
+        },
+        {
+          "x": -20050,
+          "z": 32050
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "SpawnA",
+      "when": {
+        "seconds": 30
+      },
+      "do": [
+        {
+          "message": "Wave A"
+        },
+        {
+          "spawn": [
+            "WaveA"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SpawnB",
+      "when": {
+        "seconds": 60
+      },
+      "do": [
+        {
+          "message": "Wave B"
+        },
+        {
+          "spawn": [
+            "WaveB"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SpawnC",
+      "when": {
+        "seconds": 90
+      },
+      "do": [
+        {
+          "message": "Wave C"
+        },
+        {
+          "spawn": [
+            "WaveC"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ClearA",
+      "after": "SpawnA",
+      "when": {
+        "destroyed": [
+          "WaveA"
+        ]
+      },
+      "do": [
+        {
+          "message": "Wave A destroyed"
+        }
+      ]
+    },
+    {
+      "id": "ClearB",
+      "after": "SpawnB",
+      "when": {
+        "destroyed": [
+          "WaveB"
+        ]
+      },
+      "do": [
+        {
+          "message": "Wave B destroyed"
+        }
+      ]
+    },
+    {
+      "id": "ClearC",
+      "after": "SpawnC",
+      "when": {
+        "destroyed": [
+          "WaveC"
+        ]
+      },
+      "do": [
+        {
+          "message": "Wave C destroyed"
+        }
+      ]
+    },
+    {
+      "id": "Win",
+      "when": {
+        "events_done": [
+          "ClearA",
+          "ClearB",
+          "ClearC"
+        ]
+      },
+      "do": [
+        {
+          "message": "VICTORY"
+        },
+        {
+          "end": {
+            "result": "Victory",
+            "delay": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "Lose",
+      "when": {
+        "seconds": 400
+      },
+      "do": [
+        {
+          "message": "Too slow"
+        },
+        {
+          "end": {
+            "result": "Defeat",
+            "delay": 3
+          }
+        }
+      ]
+    }
+  ]
+}

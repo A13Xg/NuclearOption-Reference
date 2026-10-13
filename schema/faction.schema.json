@@ -163,7 +163,7 @@
           "items": {
             "type": "string"
           },
-          "description": "Weapon mounts the faction is restricted from. Whether the entries are loadout keys or the mounts' asset names (they differ for 23 mounts) has not been tested."
+          "description": "Weapon mounts the faction is restricted from. A restriction written as a loadout key and one written as the mount's asset name (they differ for 23 mounts) both left that weapon on a player's mission-placed aircraft."
         }
       }
     }

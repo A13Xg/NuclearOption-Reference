@@ -1,5 +1,5 @@
 """Parse an ACMI replay (Tacview-format text) into per-object records.
-Usage: python tools/acmi_objects.py <replay name fragment or path> [--air]
+Usage: python tools/acmi_objects.py <replay name fragment or path> [--air] [--json]
 
 Prints one row per object: id, header properties, first position, lifetime.
 Importable:
@@ -32,16 +32,23 @@ def replays(fragment):
     return sorted(files, key=os.path.getmtime)
 
 
+REPLAY_NAME = re.compile(r"^(\d{4}-\d\d-\d\dT[\d-]+)_(.+?)_(Terrain\w+)\.(?:zip\.)?acmi$")   # <date>_<mission>_<map>[.zip].acmi
+
+
 def mission_of(path):
     """The mission name in a replay file name: <date>_<mission>_<map>[.zip].acmi."""
-    m = re.match(r"^\d{4}-\d\d-\d\dT[\d-]+_(.+?)_Terrain\w+\.(?:zip\.)?acmi$", os.path.basename(path))
-    return m.group(1) if m else None
+    m = REPLAY_NAME.match(os.path.basename(path))
+    return m.group(2) if m else None
 
 
 def read_text(path):
     """Replay text. A '.zip.acmi' normally holds one text file; a broken zip falls back to the raw '.acmi' of the same run if it exists."""
     with open(path, "rb") as f:
         head = f.read(4)
+    if not head and path.endswith(".zip.acmi"):  # an empty zip: the game was closed before it finished the archive; the raw recording next to it is complete
+        sibling = path.replace(".zip.acmi", ".acmi")
+        if os.path.exists(sibling) and os.path.getsize(sibling):
+            return read_text(sibling)
     if head[:2] == b"PK":
         try:
             with zipfile.ZipFile(path) as z:
@@ -197,21 +204,36 @@ def fates(objs, events, speed_window=3.0):
     return out
 
 
-def main():
+def main(argv=None):
+    import argparse
+    import json
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
-    if len(sys.argv) < 2:
-        sys.exit(__doc__)
-    path, objs, events, _ = load(sys.argv[1])
-    print(os.path.basename(path), len(objs), "objects,", len(events), "global events")
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("replay", help="a replay file name fragment or a path")
+    ap.add_argument("--air", action="store_true", help="only aircraft")
+    ap.add_argument("--json", action="store_true", help="print the rows as JSON")
+    a = ap.parse_args(argv)
+    try:
+        path, objs, events, _ = load(a.replay)
+    except (FileNotFoundError, ValueError) as e:
+        sys.exit(str(e))
+    rows = []
     for oid, o in objs.items():
         p = o["props"]
-        if "--air" in sys.argv and "Air" not in p.get("Type", ""):
+        if a.air and "Air" not in p.get("Type", ""):
             continue
-        print(oid, p.get("Name"), "|", p.get("Type"), "|", p.get("Coalition"), "|", p.get("CallSign"),
-              "|", o["first"][:3] if o["first"] else None, "| t", o["t_first"], "-", o["t_last"])
+        rows.append({"id": oid, "name": p.get("Name"), "type": p.get("Type"), "coalition": p.get("Coalition"), "callsign": p.get("CallSign"),
+                     "first": o["first"][:3] if o["first"] else None, "t_first": o["t_first"], "t_last": o["t_last"]})
+    if a.json:
+        print(json.dumps(rows, indent=1))
+        return 0
+    print(os.path.basename(path), len(objs), "objects,", len(events), "global events")
+    for r in rows:
+        print(r["id"], r["name"], "|", r["type"], "|", r["coalition"], "|", r["callsign"], "|", r["first"], "| t", r["t_first"], "-", r["t_last"])
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

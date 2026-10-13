@@ -1,0 +1,1236 @@
+{
+  "description": "Behaviour seen in the game (or written by the Mission Editor) with the evidence files (an array) for each. status: observed = a game run; editor = a mission the editor wrote; data = the game's data. 'rule' names the rule in rules.json that encodes it. 'runs' notes a thin basis. Nothing here is read from the game's code alone.",
+  "facts": [
+    {
+      "id": "load.dup-names",
+      "text": "A repeated UniqueName inside one list (two vehicles, two objectives, two outcomes, two airbase entries) throws ArgumentException ('an item with the same key has already been added') when the mission starts; the mission does not run (no replay).",
+      "entities": [
+        "file.names",
+        "vehicle",
+        "airbase.native",
+        "airbase.custom"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session1/RESULTS.md"
+      ],
+      "rule": "unique-names"
+    },
+    {
+      "id": "load.missing-outcome",
+      "text": "An objective whose Outcomes names an outcome that does not exist makes the game refuse the mission (MissionLoadException, KeyNotFoundException).",
+      "entities": [
+        "mission.root"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session1/RESULTS.md"
+      ],
+      "rule": "objective-outcomes-exist"
+    },
+    {
+      "id": "load.unknown-type",
+      "text": "An objective or outcome Type that does not exist is logged as 'Unexpected error when loading' when the mission list is opened; the mission cannot be started.",
+      "entities": [
+        "mission.root"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session1/RESULTS.md"
+      ]
+    },
+    {
+      "id": "load.no-mission-start",
+      "text": "Without an objective named 'Mission Start' the game logs a warning, throws a NullReferenceException when the mission starts, and the mission does not run.",
+      "entities": [
+        "objective.None"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session1/RESULTS.md"
+      ],
+      "rule": "mission-start-objective"
+    },
+    {
+      "id": "load.ship-in-vehicles",
+      "text": "A ship key in the vehicles list throws a NullReferenceException at the start; the vehicle listed after it and the player's aircraft do not spawn.",
+      "entities": [
+        "vehicle",
+        "ship"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session1/RESULTS.md"
+      ],
+      "rule": "unit-type-in-registry"
+    },
+    {
+      "id": "load.ship-in-supply",
+      "text": "A ship key in a faction's starting supply lets the mission run but throws an ArgumentException hundreds of times within seconds.",
+      "entities": [
+        "faction"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session1/RESULTS.md"
+      ],
+      "rule": "faction-supply-aircraft-or-vehicle"
+    },
+    {
+      "id": "load.dangling-spawn",
+      "text": "A SpawnUnit outcome naming a unit that does not exist only logs a load warning; the mission runs.",
+      "entities": [
+        "outcome.SpawnUnit"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session1/RESULTS.md"
+      ],
+      "rule": "references-exist"
+    },
+    {
+      "id": "load.omitted-fields",
+      "text": "Vehicles and ships without waypoints, skill or holdPosition, units without capture fields, and an aircraft without savedLoadout all load and spawn. What the game assumes for an omitted field is not known.",
+      "entities": [
+        "vehicle",
+        "ship",
+        "aircraft",
+        "container"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session1/RESULTS.md"
+      ]
+    },
+    {
+      "id": "load.unknown-fields",
+      "text": "Fields the schema does not list (root, missionSettings, environment, a unit) are ignored by the game without a message; a misspelt field name does nothing.",
+      "entities": [
+        "mission"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session1/RESULTS.md"
+      ],
+      "rule": "unknown-fields-ignored"
+    },
+    {
+      "id": "load.utf16",
+      "text": "A mission file saved as UTF-16 with a BOM loads and runs.",
+      "entities": [
+        "mission"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session1/RESULTS.md"
+      ]
+    },
+    {
+      "id": "load.old-versions",
+      "text": "Missions of JsonVersion 2, 4 and 5 are converted step by step to 6 when loaded (the log lists each step) and run.",
+      "entities": [
+        "mission"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session1/RESULTS.md"
+      ]
+    },
+    {
+      "id": "load.list-parse",
+      "text": "The game reads every mission file when the mission list is opened; JSON that does not convert to its classes is logged then, everything else only when the mission starts.",
+      "entities": [
+        "mission"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session1/RESULTS.md"
+      ]
+    },
+    {
+      "id": "load.wrong-category-key",
+      "text": "A game key that is not a container, placed in the containers list, aborted the whole mission start. A key that is not a game key is skipped.",
+      "entities": [
+        "container",
+        "vehicle",
+        "aircraft"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/block03_game_data/IDENTITY_RESULTS.md"
+      ],
+      "rule": "unit-type-in-registry"
+    },
+    {
+      "id": "load.event-content",
+      "text": "The UFO and event-content mounts need missionSettings.allowEventContent true or they do not spawn / are refused. The vehicles RadarContainer1 and SAMTurret1 are disabled in the game data and never spawn.",
+      "entities": [
+        "aircraft",
+        "mount",
+        "missionSettings"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/block03_game_data/IDENTITY_RESULTS.md"
+      ],
+      "rule": "aircraft-event-content"
+    },
+    {
+      "id": "load.neutral-faction",
+      "text": "The faction values 'Neutral', 'None' and '' give the same coalition (Neutral) in the replay. A unit placed in the editor and never edited is saved with faction '' (aircraft too).",
+      "entities": [
+        "vehicle",
+        "ship",
+        "aircraft",
+        "building",
+        "airbase.native"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session1/RESULTS.md",
+        "test_cases/session5/RESULTS.md"
+      ]
+    },
+    {
+      "id": "time.recorder-offset",
+      "text": "Replays start about 1 s after mission time 0: units placed at the start are first recorded at 1.0 s. A timer of N seconds reads about 1.0 + 1.02 N s in the replay (5 s -> 6.1, 10 -> 11.2, 20 -> 21.4, 30 -> 31.6, 40 -> 41.8, 60 -> 62.2, 90 -> 92.8), so the offset grows about 0.02 s per second.",
+      "entities": [
+        "objective.WaitSeconds"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session2/RESULTS.md",
+        "test_cases/session8/RESULTS.md"
+      ]
+    },
+    {
+      "id": "spawn.held-back",
+      "text": "Units named in a SpawnUnit outcome are absent from the start and appear when it fires (vehicles and aircraft seen). A unit named in no SpawnUnit outcome exists from the start.",
+      "entities": [
+        "outcome.SpawnUnit",
+        "vehicle",
+        "aircraft"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session2/RESULTS.md",
+        "test_cases/test_03_unit_destruction_and_spawn/RESULTS.md"
+      ]
+    },
+    {
+      "id": "spawn.remove",
+      "text": "A RemoveUnit outcome removes the unit at once without a destroyed message; a DestroyUnits objective on it then completes.",
+      "entities": [
+        "outcome.RemoveUnit",
+        "objective.DestroyUnits"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session2/RESULTS.md"
+      ]
+    },
+    {
+      "id": "obj.waitseconds",
+      "text": "WaitSeconds fires its outcomes the stated number of seconds after Mission Start when it is started by Mission Start (5 s read as 6.1 s, 10 s as 11.2 s in the replay).",
+      "entities": [
+        "objective.WaitSeconds"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session2/RESULTS.md"
+      ]
+    },
+    {
+      "id": "obj.complete-other",
+      "text": "CompleteOtherObjective completes in the same moment as the objective it targets.",
+      "entities": [
+        "objective.CompleteOtherObjective"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session2/RESULTS.md"
+      ]
+    },
+    {
+      "id": "obj.destroy",
+      "text": "DestroyUnits completes when its target unit stops existing, whether a player destroyed it or a RemoveUnit outcome removed it (marker at 101.0 s after a tank removed at 100.1 s).",
+      "entities": [
+        "objective.DestroyUnits"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session2/RESULTS.md",
+        "test_cases/session7/RESULTS.md"
+      ]
+    },
+    {
+      "id": "obj.stop-complete",
+      "text": "StopOrCompleteObjective with options Stop prevented the stopped objective's outcomes; with Complete it fired the objective's outcomes at once (a 600 s wait completed at 15 s).",
+      "entities": [
+        "outcome.StopOrCompleteObjective"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session2/RESULTS.md"
+      ]
+    },
+    {
+      "id": "obj.outcome-list",
+      "text": "Every outcome in an objective's list fires; GiveScore, ModifyFaction, ModifyEnvironment, ModifyAirbase and RevealUnit in the middle of a list caused no exception and the outcomes after them still fired.",
+      "entities": [
+        "objective.WaitSeconds",
+        "outcome.GiveScore",
+        "outcome.ModifyFaction",
+        "outcome.ModifyEnvironment",
+        "outcome.ModifyAirbase",
+        "outcome.RevealUnit"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session2/RESULTS.md"
+      ]
+    },
+    {
+      "id": "obj.dialogue",
+      "text": "A DialogueBox objective shows its box when started; the player's click on the button completes it.",
+      "entities": [
+        "objective.DialogueBox"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session2/RESULTS.md"
+      ]
+    },
+    {
+      "id": "obj.reachwaypoints",
+      "text": "ReachWaypoints completes when a player of the objective's faction flies through a waypoint's range. It is a position objective: while it is active, armed AI Fighter1 of that faction keep flying instead of ejecting.",
+      "entities": [
+        "objective.ReachWaypoints"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session3/RESULTS.md",
+        "test_cases/block07_runs/RESULTS.md"
+      ]
+    },
+    {
+      "id": "obj.reachunits",
+      "text": "ReachUnits with range 4000 m completed when the player's aircraft passed overhead at 3,000 m.",
+      "entities": [
+        "objective.ReachUnits"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session3/RESULTS.md"
+      ],
+      "runs": "one run"
+    },
+    {
+      "id": "obj.crash",
+      "text": "CrashAircraft (extraLives 1, includeDestroy and includeEject true) completed 1 s after the player's aircraft was destroyed.",
+      "entities": [
+        "objective.CrashAircraft"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session3/RESULTS.md"
+      ],
+      "runs": "one run"
+    },
+    {
+      "id": "obj.capture",
+      "text": "CaptureAirbase completes when ground vehicles capture the airbase: one Boscali APC with the default capture strength within 1500 m of a Primeva airbase with capture defense 1 captured it in about 3 s ('AIRBASE ... TOTAL CAPTURE' in the log, the airbase moves to the capturing faction).",
+      "entities": [
+        "objective.CaptureAirbase",
+        "airbase.native"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session6/RESULTS.md",
+        "test_cases/session7/RESULTS.md"
+      ]
+    },
+    {
+      "id": "obj.sortie-default",
+      "text": "SuccessfulSortie with the editor's default values (minimumScore 0, additive false) completed at the start of the mission.",
+      "entities": [
+        "objective.SuccessfulSortie"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session6/RESULTS.md"
+      ]
+    },
+    {
+      "id": "obj.sortie-min1",
+      "text": "SuccessfulSortie with minimumScore 1.0 (additive false or true) did not complete after a flight that took off from Maris, destroyed a tank and landed and stopped.",
+      "entities": [
+        "objective.SuccessfulSortie"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session7/RESULTS.md"
+      ],
+      "runs": "one run"
+    },
+    {
+      "id": "obj.spot",
+      "text": "SpotUnit completed at the moment it was started (the player had been near the target); why is not explained. Explained in session 10: it completes when the player gets close enough to see the unit (obj.spot-range).",
+      "entities": [
+        "objective.SpotUnit"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session3/RESULTS.md",
+        "test_cases/session10/RESULTS.md"
+      ],
+      "runs": "one run"
+    },
+    {
+      "id": "out.endgame",
+      "text": "EndGame ends the mission at its time (Victory seen); the replay ends there.",
+      "entities": [
+        "outcome.EndGame"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session4/RESULTS.md"
+      ]
+    },
+    {
+      "id": "out.showmessage",
+      "text": "ShowMessage text appears on the player's screen.",
+      "entities": [
+        "outcome.ShowMessage"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session2/RESULTS.md"
+      ]
+    },
+    {
+      "id": "out.modifyairbase-disabled",
+      "text": "ModifyAirbase with disabled true made aircraft that spawned afterwards avoid the airbase; one aircraft already circling it still landed.",
+      "entities": [
+        "outcome.ModifyAirbase",
+        "airbase.native"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session3/RESULTS.md"
+      ],
+      "runs": "two aircraft, one run"
+    },
+    {
+      "id": "unit.orders-label",
+      "text": "A vehicle or ship with waypoints moves toward them only if every waypoint's objective label is non-empty (the editor writes 'Unit Spawn'). With an empty label the unit does not move and the game throws a NullReferenceException in GroundVehicle.CheckObstacles about 40 times.",
+      "entities": [
+        "waypoint",
+        "vehicle",
+        "ship"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session7/RESULTS.md"
+      ],
+      "rule": "waypoints-have-a-label"
+    },
+    {
+      "id": "unit.orders-work",
+      "text": "Labelled waypoints work: a tank covered about 1,500 m in 100 s, a destroyer 846 m in 100 s.",
+      "entities": [
+        "waypoint",
+        "vehicle",
+        "ship"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session7/RESULTS.md"
+      ]
+    },
+    {
+      "id": "unit.hold-false-idle",
+      "text": "A vehicle with holdPosition false and no waypoints stayed where it was in three runs; two vehicles dropped from 60 m with holdPosition false then drove away (cause unknown, possibly the fall). The editor's default for a new vehicle or ship is holdPosition false.",
+      "entities": [
+        "vehicle",
+        "ship"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session7/RESULTS.md",
+        "test_cases/session3/RESULTS.md"
+      ]
+    },
+    {
+      "id": "unit.roads-no-effect",
+      "text": "A road or a sea lane drawn along a route had no visible effect: both ships covered 846 m in 100 s; the tanks' paths differed by about 80 m.",
+      "entities": [
+        "road",
+        "sea_lane"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session7/RESULTS.md"
+      ]
+    },
+    {
+      "id": "unit.editor-untouched",
+      "text": "A unit placed in the editor and never edited is saved with every field written: faction '', capture fields (IsOverride false, Value 0), vehicle/ship holdPosition false, skill 0.7, waypoints []; aircraft playerControlled false, a full default loadout (not empty), fuel 1.0, skill 1.0, bravery 0.5, startingSpeed 0.",
+      "entities": [
+        "aircraft",
+        "vehicle",
+        "ship"
+      ],
+      "status": "editor",
+      "evidence": [
+        "test_cases/session5/RESULTS.md"
+      ]
+    },
+    {
+      "id": "place.vehicle-below",
+      "text": "A vehicle placed 3, 10 or 30 m below the heightmap fell through the ground; one placed where the heightmap reads 6.4 m or less (over water or just inland of one coast) was removed within 2 s; one placed above the heightmap fell and settled (28-163 m above survived); one 3 m above flat ground rested about 2 m above the heightmap.",
+      "entities": [
+        "vehicle"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/block05_placement/PLACEMENT_RESULTS.md"
+      ]
+    },
+    {
+      "id": "place.vehicle-drop",
+      "text": "Vehicles placed 60 m above the ground fell, survived and came to rest within 5 s.",
+      "entities": [
+        "vehicle"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session3/RESULTS.md"
+      ],
+      "runs": "four vehicles, one run"
+    },
+    {
+      "id": "place.ship",
+      "text": "Ships 100 m or more offshore nearly always survived (23 of 24); 30 m offshore 4 of 10 were destroyed and a fleet carrier ended up beached; a destroyer on land or 30 m offshore was destroyed every time. A ship placed over water at y 3 or 8 settled at its waterline.",
+      "entities": [
+        "ship"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/block05_placement/PLACEMENT_RESULTS.md"
+      ]
+    },
+    {
+      "id": "place.container",
+      "text": "Containers placed 51-312 m below the terrain were buried; placed 8 m above the terrain measured in a replay they sat on the ground. The heightmap read from 27 m low to 10 m high along the tested row. Containers are not recorded in replays.",
+      "entities": [
+        "container"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/block05_placement/PLACEMENT_RESULTS.md"
+      ]
+    },
+    {
+      "id": "place.building-y",
+      "text": "Buildings and scenery appear at exactly the y given (180 of 180); they are not moved onto the terrain. The heightmap reads a median 2 m below the altitudes of the map's own buildings.",
+      "entities": [
+        "building",
+        "scenery"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/block03_game_data/IDENTITY_RESULTS.md"
+      ]
+    },
+    {
+      "id": "place.aircraft",
+      "text": "Aircraft placed in the air with startingSpeed 150-250 m/s spawn and fly (startingSpeed is metres per second; the identity rotation points north). An aircraft placed 1.5 m above flat ground with speed 0 was recorded once and removed within 2 s.",
+      "entities": [
+        "aircraft"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/block07_runs/RESULTS.md"
+      ]
+    },
+    {
+      "id": "map.grid",
+      "text": "x is east, z north, y altitude, metres, (0,0) the map centre. The in-game grid names 1000 m cells: 160 x 160 on Heartland (x -80000..80000, z -80000..80000) and 240 columns x 160 rows on Ignus (x -120000..120000, z -80000..80000); a reference is <letter><letter><column>, e.g. Hj80 is the cell centred on (500, 500) on Heartland. The terrain data is smaller than the grid (world/terrain/terrain.json).",
+      "entities": [
+        "map"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/block02_grid/RESULTS.md"
+      ]
+    },
+    {
+      "id": "map.terrain",
+      "text": "The heightmaps read a median 3 m low on Terrain1 (93% of samples within 25 m, errors to 50 m both ways) and 0.7 m on Terrain_naval; negative values are a constant water fill.",
+      "entities": [
+        "map",
+        "terrain"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/block05_terrain/HEIGHTMAP_CHECK.txt"
+      ]
+    },
+    {
+      "id": "ai.eject",
+      "text": "An AI aircraft (playerControlled false) with no target ejects its pilot (the replay shows 'destroyed') about 18-21 s after spawn (fixed wing) unless its faction owns a place it can land; helicopters and VTOLs 15 s to over 2 minutes.",
+      "entities": [
+        "aircraft"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/block07_runs/RESULTS.md"
+      ],
+      "rule": "ai-aircraft-need-friendly-airbase"
+    },
+    {
+      "id": "ai.native-landing",
+      "text": "With an airbases entry (IsOverride true) giving Maris Airport to the aircraft's faction, 12 aircraft types came to rest at it (stopped on the ground, then removed) within about six minutes; UtilityHelo1 ejected at 25 s; an armed Fighter1 and an armed trainer with its tail hook also landed.",
+      "entities": [
+        "airbase.native",
+        "aircraft"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/block07_runs/RESULTS.md",
+        "test_cases/session3/RESULTS.md"
+      ],
+      "rule": "ai-aircraft-landing-not-observed"
+    },
+    {
+      "id": "ai.ship-landing",
+      "text": "Only ship types AssaultCarrier1, Destroyer1, FleetCarrier1, Frigate1 and SmallCarrier1 register as airbases; Corvette1, PatrolBoat1 and LandingCraft1 never did. Which aircraft came to rest on which ship is in registries/ai-ship-landings.json.",
+      "entities": [
+        "ship",
+        "aircraft"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/block07_runs/RESULTS.md"
+      ],
+      "rule": "ai-aircraft-need-friendly-airbase"
+    },
+    {
+      "id": "ai.tail-hook",
+      "text": "The tail hook is a loadout item (TailHook_Multirole1, TailHook_Trainer; Fighter1 has none). With it mounted, an armed Multirole1, a Multirole1 carrying only the hook and an armed trainer landed on a FleetCarrier1; an armed Multirole1 without the hook and an armed Fighter1 did not and flew 37 km to an author-made runway.",
+      "entities": [
+        "aircraft",
+        "mount",
+        "ship"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session3/RESULTS.md"
+      ],
+      "runs": "one aircraft per variant"
+    },
+    {
+      "id": "ai.author-runway",
+      "text": "An airbase the author makes (IsOverride false, one 1,600 m runway, owned by the aircraft's faction) accepted armed and empty Fighter1 and an armed Multirole1; AI aircraft found it from 37 km away when no nearer airbase accepted them.",
+      "entities": [
+        "airbase.custom"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session3/RESULTS.md"
+      ]
+    },
+    {
+      "id": "ai.ignus",
+      "text": "An airbases entry works on Ignus: City Airport given to Boscali took an armed and an empty Fighter1 within 100 s; a Multirole1 with its hook landed on a FleetCarrier1 in open water.",
+      "entities": [
+        "airbase.native",
+        "map"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session6/RESULTS.md"
+      ]
+    },
+    {
+      "id": "ai.relaunch",
+      "text": "Aircraft that came to rest on a carrier reappeared at its deck 31-50 s later as aircraft the mission did not place; the first three carried bombs and attacked an enemy tank. Aircraft that landed at a disabled airbase and on an author runway without a service point were not launched again. With no AI aircraft landing, nothing was launched in 265 s. In session 9 no launch followed two landings on a carrier until an enemy unit appeared (see ai.carrier-relaunch-enemy); at land airbases new fighters appeared with no enemy (ai.airbase-relaunch).",
+      "entities": [
+        "ship",
+        "aircraft"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session6/RESULTS.md",
+        "test_cases/session7/RESULTS.md",
+        "test_cases/session9/RESULTS.md"
+      ],
+      "runs": "two runs"
+    },
+    {
+      "id": "ai.neutral-lifetime",
+      "text": "A neutral AI Fighter1 (faction '') with an empty loadout and no airbase for anyone lasted 46.8 s before it was destroyed; a Boscali one 20.0 s.",
+      "entities": [
+        "aircraft"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session6/RESULTS.md"
+      ],
+      "runs": "one aircraft"
+    },
+    {
+      "id": "ai.keepalive",
+      "text": "An active position objective (ReachWaypoints seen) for the AI's faction kept armed Fighter1 flying until a player of that faction completed it; the AI ejected 17 s later. Fighter1 with empty loadouts in the same mission ejected at 25-26 s.",
+      "entities": [
+        "aircraft",
+        "objective.ReachWaypoints"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/block07_runs/RESULTS.md"
+      ]
+    },
+    {
+      "id": "airbase.entry",
+      "text": "An airbases entry with UniqueName, faction and IsOverride true gives a native airbase to a faction; airbases you do not list stay as the map has them (neutral on Heartland). A player of a faction that owns an airbase can buy an airframe and spawn there (Maris Airport).",
+      "entities": [
+        "airbase.native"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/block07_runs/RESULTS.md",
+        "test_cases/block08_airbases/RESULTS.md"
+      ]
+    },
+    {
+      "id": "airbase.custom-shape",
+      "text": "The editor writes an author-made airbase with IsOverride false, faction '', DisplayName, Disabled, Capturable true, CaptureDefense 10, CaptureRange 1000, Center, SelectionPosition, Tower '', VerticalLandingPoints [{x,y,z}], ServicePoints [{x,y,z}], roads {roads: []} and runways [{Name 'runway1', Reversable, Takeoff, Landing, Arrestor true, SkiJump, Width 15, Start, End}].",
+      "entities": [
+        "airbase.custom",
+        "runway"
+      ],
+      "status": "editor",
+      "evidence": [
+        "test_cases/session5/RESULTS.md"
+      ]
+    },
+    {
+      "id": "airbase.road-shape",
+      "text": "Roads and sea lanes are stored in missionSettings.missionRoads / missionSeaLanes as {roads: [{points: [{x,y,z}...], length (sum of segments), bounds {}, bridge false}]}; the editor accepted a sea lane drawn over land.",
+      "entities": [
+        "road",
+        "sea_lane"
+      ],
+      "status": "editor",
+      "evidence": [
+        "test_cases/session5/RESULTS.md"
+      ]
+    },
+    {
+      "id": "loadout.wrong-station",
+      "text": "A real mount key written on a station that does not list it is mounted in play (a missile key on the gun station was fired); the Mission Editor shows that station empty.",
+      "entities": [
+        "loadout",
+        "station"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session4/RESULTS.md"
+      ],
+      "rule": "loadout-key-in-station-options"
+    },
+    {
+      "id": "loadout.short-list",
+      "text": "A list shorter than the station count gives the stations it does not reach the aircraft's default loadout (a two-entry Fighter1 list fired 6 AAM-29 and 4 MMR-S3); whether the default replaces the whole list cannot be told. A station written '' stays empty.",
+      "entities": [
+        "loadout"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session4/RESULTS.md"
+      ],
+      "rule": "loadout-length-matches-stations"
+    },
+    {
+      "id": "loadout.exclusive",
+      "text": "Two stations that exclude each other were both carried in play (rotary gun pod and 500 kg bomb on a CAS1); the editor empties the whole group when the file is opened and re-saved.",
+      "entities": [
+        "loadout",
+        "station"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session4/RESULTS.md"
+      ],
+      "rule": "loadout-exclusive-stations"
+    },
+    {
+      "id": "loadout.restrictions",
+      "text": "A weapon restriction written as the loadout key or as the mount's asset name both left the chin turret firing on a player's mission-placed AttackHelo1.",
+      "entities": [
+        "faction"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session4/RESULTS.md"
+      ],
+      "runs": "one run each"
+    },
+    {
+      "id": "loadout.refused",
+      "text": "Mounts flagged disabled (13) and event-content mounts without allowEventContent (5) are refused; a key that is not a game mount is logged 'not found' and skipped. 221 mounts exist, 196 sit on some station.",
+      "entities": [
+        "mount",
+        "loadout"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/block04_loadouts/BULK_RESULTS.md"
+      ],
+      "rule": "loadout-no-disabled-mounts"
+    },
+    {
+      "id": "loadout.editor-normalizes",
+      "text": "The Mission Editor pads a short list with the default loadout, trims a long one, empties a key a station does not list and empties exclusive groups, when the aircraft panel is opened.",
+      "entities": [
+        "loadout"
+      ],
+      "status": "editor",
+      "evidence": [
+        "test_cases/block07_runs/RESULTS.md"
+      ]
+    },
+    {
+      "id": "settings.ranges",
+      "text": "The editor accepts and keeps values outside its controls' ranges; reversed nuclear thresholds are kept and run; two unjoinable factions leave the player no choice.",
+      "entities": [
+        "missionSettings",
+        "faction"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/block01_confirm/RESULTS.md",
+        "test_cases/block07_runs/RESULTS.md"
+      ]
+    },
+    {
+      "id": "settings.timefactor",
+      "text": "timeFactor is one of six stops the editor offers: -2, -1, 0, 2, 3 read as 0x, 0.5x, 1x, 30x, 60x; the sixth stop (1) was not read.",
+      "entities": [
+        "environment"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/block01_editor_saves/RESULTS.md"
+      ]
+    },
+    {
+      "id": "obj.wait-chain",
+      "text": "A WaitSeconds started by another event counts from its own start: timers of 20 s chained after each other spawned units at 21.4, 41.8 and 62.2 s in the replay (20, 40 and 60 s on the drift).",
+      "entities": [
+        "objective.WaitSeconds"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session8/RESULTS.md"
+      ]
+    },
+    {
+      "id": "obj.destroy-spawned",
+      "text": "A DestroyUnits started by the event that spawns its target did not complete at once: it completed 1 s after the target was removed by a RemoveUnit outcome (target removed 20 s after the spawn).",
+      "entities": [
+        "objective.DestroyUnits",
+        "outcome.SpawnUnit"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session8/RESULTS.md"
+      ]
+    },
+    {
+      "id": "obj.complete-any-all",
+      "text": "CompleteOtherObjective over two timers (15 s and 45 s): with CompleteAny it fired at the first (16.3 s in the replay), with CompleteAll at the last (46.9 s), in the same moment as the timer it waited for.",
+      "entities": [
+        "objective.CompleteOtherObjective"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session8/RESULTS.md"
+      ]
+    },
+    {
+      "id": "obj.capture-primeva",
+      "text": "A Primeva APC with the default capture strength, placed on hold about 300 m from Maris Airport (owned by Boscali through an airbases entry) with a tank escort, captured it: the airbase moved from BoscaliHQ to PrimevaHQ about a minute after the APC appeared (earlier Boscali captures took 3 s).",
+      "entities": [
+        "objective.CaptureAirbase",
+        "airbase.native"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session8/RESULTS.md"
+      ]
+    },
+    {
+      "id": "out.endgame-side",
+      "text": "An EndGame outcome listed by an objective for the other faction is read from that faction's side: Defeat in a Primeva objective ended as FinishGame Victory for the Boscali player (session 8), Victory in a Primeva objective as FinishGame Defeat (session 9).",
+      "entities": [
+        "outcome.EndGame"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session8/RESULTS.md",
+        "test_cases/session9/RESULTS.md"
+      ]
+    },
+    {
+      "id": "ai.carrier-landing",
+      "text": "An armed hooked Multirole1 and a hooked trainer, started 3 to 6 km from a FleetCarrier1, came to rest on the deck (speed 0 at 18 m) and left the replay 117 s and 139 s in; an unarmed hooked Multirole1 was still flying at 204 s. No aircraft appeared on the deck afterwards in a mission with no hostile unit (65 s and 87 s of recording).",
+      "entities": [
+        "ship",
+        "aircraft"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session8/RESULTS.md"
+      ],
+      "rule": "ai-aircraft-need-friendly-airbase"
+    },
+    {
+      "id": "spawn.rough-ground",
+      "text": "Two tanks spawned on ground with 37 m and 43 m of height relief within 60 m: the one on 43 m fell from 80 m to 21 m within 2 s and was removed after 4 s, the one on 37 m never moved; tanks on 30-34 m and 50-53 m of relief drove normally, so relief alone does not predict it. Flat sites (6 m or less) were used without trouble.",
+      "entities": [
+        "unit.vehicle"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session8/RESULTS.md"
+      ]
+    },
+    {
+      "id": "ai.hold-fires-buildings",
+      "text": "A Primeva tank on hold near Maris Airport destroyed the Boscali Helipad building of the airbase (message 'Has been destroyed.' at 91.8 s): units on hold shoot enemy buildings in range.",
+      "entities": [
+        "unit.vehicle",
+        "unit.building"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session8/RESULTS.md"
+      ]
+    },
+    {
+      "id": "obj.complete-some",
+      "text": "CompleteOtherObjective with CompleteSome (completeSomePercent 0.5) over four timers of 10, 20, 30 and 40 s fired with the second one (21.4 s in the replay, as a 20 s timer): half of the targets were enough.",
+      "entities": [
+        "objective.CompleteOtherObjective"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session9/RESULTS.md"
+      ]
+    },
+    {
+      "id": "obj.complete-inorder",
+      "text": "CompleteOtherObjective with InOrder over timers listed 10 then 20 s fired with the second (21.4 s); listed 30 then 10 s (the wrong order) it fired with the later timer (31.6 s). With timers that finish by themselves, InOrder behaved like CompleteAll: the order was not enforced. Session 12: DestroyUnits InOrder did not enforce the order either; ReachWaypoints InOrder did.",
+      "entities": [
+        "objective.CompleteOtherObjective"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session9/RESULTS.md",
+        "test_cases/session12/RESULTS.md"
+      ]
+    },
+    {
+      "id": "obj.destroy-late",
+      "text": "A DestroyUnits started at Mission Start whose target unit was spawned at 30 s and removed at 50 s did not complete at the start; it completed at 52.0 s, 1 s after the removal. A target that does not exist yet is not counted as destroyed.",
+      "entities": [
+        "objective.DestroyUnits",
+        "outcome.SpawnUnit"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session9/RESULTS.md"
+      ]
+    },
+    {
+      "id": "obj.double-start",
+      "text": "Starting an objective that is already active did nothing: a WaitSeconds of 30 s started at 0 and started again at 10 s fired once, at 30 s (its marker appeared at 30.6 s).",
+      "entities": [
+        "objective.WaitSeconds",
+        "outcome.StartObjective"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session9/RESULTS.md"
+      ]
+    },
+    {
+      "id": "obj.sortie-score",
+      "text": "SuccessfulSortie with minimumScore 1 (additive false or true, started at 0 and at 60 s) did not complete in 100 s although a GiveScore of 5 player score had raised the player's rank from 0 to 1 at 10 s; with minimumScore 0 started at 60 s it completed at once (62.2 s).",
+      "entities": [
+        "objective.SuccessfulSortie",
+        "outcome.GiveScore"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session9/RESULTS.md"
+      ]
+    },
+    {
+      "id": "obj.spot-fly-over",
+      "text": "SpotUnit on an enemy tank directly under the flight path (aircraft passing at 9,000 m at about 40 s) and on one 16 km away, each started at 0 and at 60 s, never completed in 100 s: it does not complete on start or on a fly-over.",
+      "entities": [
+        "objective.SpotUnit"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session9/RESULTS.md"
+      ]
+    },
+    {
+      "id": "out.givescore-rank",
+      "text": "A GiveScore outcome with player score 500 (and faction score, player funds and faction funds) raised the player's rank from 0 to 6 at once (log: 'Player rank up old=0 new=6'); a player score of 5 raised it to 1.",
+      "entities": [
+        "outcome.GiveScore"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session9/RESULTS.md"
+      ]
+    },
+    {
+      "id": "ai.native-landings-heartland",
+      "text": "Seven AI Fighter1 (armed), each placed 5 km from a different native airbase of Heartland with all seven given to Boscali, all came to rest at an airbase within 200 s: at Sandrift Airbase (three: its own, and the ones placed at K92 and Dustbowl), Vigil Cay Naval Airbase (two: its own and the one from South Boscali General Aviation), Agrapol Airbase and North Boscali Airbase (on the ground and still rolling at the end of the recording). None came to rest at K92 Highway Strip, Dustbowl Highway Strip or South Boscali General Aviation.",
+      "entities": [
+        "airbase.native",
+        "aircraft"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session9/RESULTS.md"
+      ],
+      "rule": "ai-aircraft-need-friendly-airbase"
+    },
+    {
+      "id": "ai.airbase-relaunch",
+      "text": "At a land airbase with no enemy unit anywhere, five new Fighter1 the mission did not place appeared at North Boscali Airbase between 168 and 209 s, 5.1 s apart in two groups, after six fighters had landed at four airbases from 118 s on; they took off or taxied (two were still on the ground at the end).",
+      "entities": [
+        "airbase.native",
+        "aircraft"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session9/RESULTS.md"
+      ]
+    },
+    {
+      "id": "ai.carrier-relaunch-enemy",
+      "text": "A hooked Multirole1 landed on a carrier at 150.7 s and nothing appeared on the deck for 104 s; the enemy tank appeared at 255 s, a second hooked Multirole1 landed at 256.4 s and a new aircraft appeared on the deck at 265.2 s. Together with session 8 (landings without an enemy, no launch in 65 s and 87 s) the carrier launch followed the appearance of an enemy unit.",
+      "entities": [
+        "ship",
+        "aircraft"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session9/RESULTS.md"
+      ]
+    },
+    {
+      "id": "out.endgame-both-ways",
+      "text": "EndGame is read from the side of the objective's faction in both directions: Defeat in a Boscali objective and Victory in a Primeva objective both ended the game as FinishGame Defeat for the Boscali player (15 s timers); the compiled airbase_defense, whose Lost event is for Primeva, ended as FinishGame Defeat at 123 s.",
+      "entities": [
+        "outcome.EndGame"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session9/RESULTS.md"
+      ]
+    },
+    {
+      "id": "obj.spot-range",
+      "text": "SpotUnit on an enemy tank completed at 193.8 s when the player's aircraft, flying toward it at about 240 m above the ground, was 3.3 km away (marker 193.8 s in the replay); in session 9 it did not complete for an aircraft passing 9,000 m overhead. It completes when the player sees the unit, not at a fixed time. Session 11 again: complete at 81.6 s with the aircraft 3.4 km away at about 215 m above the ground, approaching.",
+      "entities": [
+        "objective.SpotUnit"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session10/RESULTS.md",
+        "test_cases/session11/RESULTS.md"
+      ]
+    },
+    {
+      "id": "out.environment-effect",
+      "text": "ModifyEnvironment (weather 1.0, time of day 22, cloud altitude 900, wind speed 25) changed the sky and light on screen at once, and moved an unattended aircraft: its heading went from 90.05 to about 97.7 degrees within 4 s and its roll to -1.8, the same in three runs (two played, one headless); the run without the outcome kept 90.05 for 85 s. The wind pushes aircraft.",
+      "entities": [
+        "outcome.ModifyEnvironment"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session10/RESULTS.md"
+      ]
+    },
+    {
+      "id": "out.reveal-effect",
+      "text": "RevealUnit made an enemy tank that was not on the player's map appear on it when the outcome fired.",
+      "entities": [
+        "outcome.RevealUnit"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session10/RESULTS.md"
+      ]
+    },
+    {
+      "id": "out.funds-units",
+      "text": "GiveScore funds are in millions: 5000 shows as $5.0b for the player (player funds and faction funds were both 5000).",
+      "entities": [
+        "outcome.GiveScore"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session10/RESULTS.md"
+      ]
+    },
+    {
+      "id": "obj.sortie-long",
+      "text": "A player sortie (spawn at Maris, a kill with one AGM-48, back over Maris and landing, still rolling at 10 m/s when the 360 s mission ended) completed none of SuccessfulSortie minimum 1 (additive false and true) and minimum 0.1; the kill did not raise the player's rank.",
+      "entities": [
+        "objective.SuccessfulSortie"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session10/RESULTS.md"
+      ]
+    },
+    {
+      "id": "obj.sortie-exit",
+      "text": "SuccessfulSortie completes when the player leaves the aircraft after landing at an airbase and stopping (the 'graceful pilot exit'): the aircraft left the replay at 222.6 s, the markers of three objectives (minimum 1 additive false, minimum 1 additive true, minimum 0.1 additive true) appeared 1 s later, and the player's rank went from 0 to 6 in the same moment. Landing and stopping without leaving the aircraft did not complete it (sessions 7 and 10).",
+      "entities": [
+        "objective.SuccessfulSortie",
+        "aircraft"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session11/RESULTS.md"
+      ]
+    },
+    {
+      "id": "out.sortie-payout",
+      "text": "With the mission setting successfulSortieBonus at 1000 (the editor's default is 0.25) the finished sortie paid so much that the player went to rank 6 and $7.87b, and the log printed '[CrashAircraftObjective] sortie = 7900000'; the faction funds shown stayed 0. The default payout was not run.",
+      "entities": [
+        "mission.settings",
+        "objective.SuccessfulSortie"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session11/RESULTS.md"
+      ]
+    },
+    {
+      "id": "out.faction-no-visible",
+      "text": "ModifyFaction with killReward 2000 and regularIncome 500 at 30 s showed no change in the player's funds during the flight or after a kill that was made 65 s later; no notification appeared (the mission's message did).",
+      "entities": [
+        "outcome.ModifyFaction"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session11/RESULTS.md"
+      ]
+    },
+    {
+      "id": "obj.multi-destroy",
+      "text": "DestroyUnits over three units removed at 10, 20 and 30 s: CompleteAll fired at 30.7 s, CompleteAny at 10.2 s, CompleteSome (50%) at 20.5 s (two of three), InOrder [X1, X2, X3] at 30.7 s, and InOrder listed as [X3, X1, X2] (the removals come in the other order) also at 30.7 s: the order is not enforced for destroy targets.",
+      "entities": [
+        "objective.DestroyUnits"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session12/RESULTS.md"
+      ]
+    },
+    {
+      "id": "obj.multi-reach",
+      "text": "ReachWaypoints over three points that the player passes in turn: CompleteAny fired at 26.6 s (the first), CompleteSome (50%) at 45.0 s (the second), CompleteAll and InOrder at 61.5 s (the third); InOrder with the points listed in the reverse order never completed: for position objectives the order is enforced.",
+      "entities": [
+        "objective.ReachWaypoints"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session12/RESULTS.md"
+      ]
+    },
+    {
+      "id": "obj.multi-capture",
+      "text": "CaptureAirbase over K92 Highway Strip and Dustbowl Highway Strip (Primeva, one Boscali APC 360 m from each): each APC took its own airbase and both objectives (CompleteAll and CompleteAny) completed at 3.1 s, so the two orders were not told apart.",
+      "entities": [
+        "objective.CaptureAirbase"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session12/RESULTS.md"
+      ]
+    },
+    {
+      "id": "out.shared-outcome",
+      "text": "One GiveScore outcome (30) listed by three timers at 10, 20 and 30 s raised the rank to 3 at 10 s and to 4 at 20 s, ending at rank 4, the same as a single GiveScore of 90 (rank 4 at 10 s): an outcome fires each time an objective lists it (the second firing was seen; the third did not change the rank). A unit removed by RemoveUnit does not come back when a SpawnUnit outcome fires again (session 9).",
+      "entities": [
+        "outcome.GiveScore",
+        "objective.WaitSeconds"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session12/RESULTS.md"
+      ]
+    },
+    {
+      "id": "out.wind-push",
+      "text": "ModifyEnvironment wind speed 20 pushed the unattended aircraft's heading and roll (heading 90.1 to 97.2 and roll -1.6 with the wind from heading 0; to 81.3 and roll up to 4.6 from heading 180; 83.8 to 94.2 from heading 90); turbulence 1.0 with no wind and weather 1.0 alone changed it by less than 3 degrees in 20 s.",
+      "entities": [
+        "outcome.ModifyEnvironment"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session12/RESULTS.md"
+      ]
+    },
+    {
+      "id": "ai.single-airbase",
+      "text": "With only K92 Highway Strip, only Dustbowl Highway Strip or only South Boscali General Aviation given to Boscali, an armed Fighter1 placed 5 km away was destroyed 18.4 to 18.9 s after the start, the same as with no airbase for its faction: an AI Fighter1 does not use those three airbases.",
+      "entities": [
+        "airbase.native",
+        "aircraft"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session12/RESULTS.md"
+      ]
+    },
+    {
+      "id": "format.aircraft-no-orders",
+      "text": "The mission format has no waypoint or order field for aircraft: only ground vehicles and ships take `waypoints`, and ReachWaypoints objectives carry their own list. AI aircraft take only their start position, heading, speed, loadout, skill and bravery.",
+      "entities": [
+        "aircraft"
+      ],
+      "status": "observed",
+      "evidence": [
+        "schema/mission.schema.json"
+      ]
+    },
+    {
+      "id": "ai.airbase-types",
+      "text": "Eleven unarmed AI aircraft types placed 5 km from K92 Highway Strip, Dustbowl Highway Strip or South Boscali General Aviation (the only airbase given to Boscali): Darkreach, FastBomber1 and Multirole1 were destroyed at about 19 s at all three (as Fighter1 was), so they cannot use them; CAS1, EW1 and trainer came to rest and were removed at all three; AttackHelo1, SmallFighter1, COIN, QuadVTOL1 and VTOLTrainer1 did at some of them (QuadVTOL1 and VTOLTrainer1 not at K92, where one was destroyed at 19 s and one at 60 s) or were still moving when the 240 s mission ended. Short strips take slower and smaller aircraft, not the fast jets.",
+      "entities": [
+        "airbase.native",
+        "aircraft"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session13/RESULTS.md"
+      ],
+      "rule": "ai-aircraft-only-refusing-airbase"
+    }
+  ]
+}

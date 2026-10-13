@@ -1,0 +1,127 @@
+{
+  "id": "objective.DestroyUnits",
+  "category": "objective",
+  "aliases": [
+    "objective.DestroyUnits"
+  ],
+  "summary": "Completes when its target units no longer exist (destroyed or removed).",
+  "status": "verified",
+  "path": "$.objectives[]",
+  "fields": [
+    {
+      "name": "Type",
+      "type": "const",
+      "required": true,
+      "const": "DestroyUnits"
+    },
+    {
+      "name": "UniqueName",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "Faction",
+      "type": "enum",
+      "required": true,
+      "enum": [
+        "Boscali",
+        "Primeva",
+        "Neutral",
+        "None",
+        ""
+      ],
+      "doc": "Boscali or Primeva, or a neutral unit: the Mission Editor writes Neutral, None or an empty string for neutral."
+    },
+    {
+      "name": "DisplayName",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "Hidden",
+      "type": "boolean",
+      "required": true
+    },
+    {
+      "name": "Outcomes",
+      "type": "array",
+      "required": true,
+      "items": "string"
+    },
+    {
+      "name": "completeOrder",
+      "type": "enum",
+      "required": true,
+      "enum": [
+        "CompleteAny",
+        "CompleteAll",
+        "InOrder",
+        "CompleteSome"
+      ]
+    },
+    {
+      "name": "completeSomePercent",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "targetUnits",
+      "type": "array",
+      "required": true,
+      "items": "string"
+    }
+  ],
+  "lifecycle": "Active only after a StartObjective outcome starts it (Mission Start excepted); fires its Outcomes when it completes.",
+  "requires": [
+    "its targets: units present at the start or held back and spawned later"
+  ],
+  "pitfalls": [
+    "Whether it keeps armed AI aircraft airborne like ReachWaypoints did was not tested.",
+    "A target that does not exist yet is not counted as destroyed: the objective waits for the unit to appear and then to be destroyed or removed (a RemoveUnit completes it too). A target that nothing ever spawns never completes it."
+  ],
+  "refers_to": [
+    {
+      "field": "Outcomes",
+      "to": [
+        "outcomes"
+      ],
+      "relation": "objective-outcomes"
+    },
+    {
+      "field": "targetUnits",
+      "to": [
+        "units"
+      ],
+      "relation": "destroy-targets"
+    }
+  ],
+  "referred_to_by": [
+    {
+      "from": "outcomes[Type=StartObjective].objectivesToStart",
+      "relation": "start-objective"
+    },
+    {
+      "from": "outcomes[Type=StopOrCompleteObjective].objectivesToStart",
+      "relation": "stop-or-complete"
+    },
+    {
+      "from": "objectives[Type=CompleteOtherObjective].targetObjectives",
+      "relation": "complete-other"
+    }
+  ],
+  "rules": [],
+  "facts": [
+    "spawn.remove",
+    "obj.destroy",
+    "obj.destroy-spawned",
+    "obj.destroy-late",
+    "obj.multi-destroy"
+  ],
+  "unknowns": [
+    "unk.keepalive-other"
+  ],
+  "builder": "mission_builder.destroy_units",
+  "components": [
+    "trigger.destroyed"
+  ]
+}

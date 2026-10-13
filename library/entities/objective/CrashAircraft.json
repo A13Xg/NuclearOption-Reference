@@ -1,0 +1,109 @@
+{
+  "id": "objective.CrashAircraft",
+  "category": "objective",
+  "aliases": [
+    "objective.CrashAircraft"
+  ],
+  "summary": "Completes when the player's aircraft crashes.",
+  "status": "verified",
+  "path": "$.objectives[]",
+  "fields": [
+    {
+      "name": "Type",
+      "type": "const",
+      "required": true,
+      "const": "CrashAircraft"
+    },
+    {
+      "name": "UniqueName",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "Faction",
+      "type": "enum",
+      "required": true,
+      "enum": [
+        "Boscali",
+        "Primeva",
+        "Neutral",
+        "None",
+        ""
+      ],
+      "doc": "Boscali or Primeva, or a neutral unit: the Mission Editor writes Neutral, None or an empty string for neutral."
+    },
+    {
+      "name": "DisplayName",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "Hidden",
+      "type": "boolean",
+      "required": true
+    },
+    {
+      "name": "Outcomes",
+      "type": "array",
+      "required": true,
+      "items": "string"
+    },
+    {
+      "name": "livesPerPlayer",
+      "type": "integer",
+      "required": true
+    },
+    {
+      "name": "extraLives",
+      "type": "integer",
+      "required": true
+    },
+    {
+      "name": "includeDestroy",
+      "type": "boolean",
+      "required": true
+    },
+    {
+      "name": "includeEject",
+      "type": "boolean",
+      "required": true
+    }
+  ],
+  "lifecycle": "Active only after a StartObjective outcome starts it (Mission Start excepted); fires its Outcomes when it completes.",
+  "requires": [],
+  "pitfalls": [],
+  "refers_to": [
+    {
+      "field": "Outcomes",
+      "to": [
+        "outcomes"
+      ],
+      "relation": "objective-outcomes"
+    }
+  ],
+  "referred_to_by": [
+    {
+      "from": "outcomes[Type=StartObjective].objectivesToStart",
+      "relation": "start-objective"
+    },
+    {
+      "from": "outcomes[Type=StopOrCompleteObjective].objectivesToStart",
+      "relation": "stop-or-complete"
+    },
+    {
+      "from": "objectives[Type=CompleteOtherObjective].targetObjectives",
+      "relation": "complete-other"
+    }
+  ],
+  "rules": [],
+  "facts": [
+    "obj.crash"
+  ],
+  "unknowns": [
+    "unk.player-triggers-headless"
+  ],
+  "builder": "mission_builder.crash_aircraft",
+  "components": [
+    "trigger.crash"
+  ]
+}

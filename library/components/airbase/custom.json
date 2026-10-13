@@ -1,0 +1,65 @@
+{
+  "id": "airbase.custom",
+  "kind": "airbase",
+  "summary": "An airbase the author makes, with one runway.",
+  "status": "verified",
+  "params": [
+    {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "doc": "Unique airbase name."
+    },
+    {
+      "name": "owner",
+      "type": "enum",
+      "required": true,
+      "doc": "Faction.",
+      "enum": [
+        "Boscali",
+        "Primeva",
+        "Neutral"
+      ]
+    },
+    {
+      "name": "start",
+      "type": "position",
+      "required": true,
+      "doc": "{x, z} of the runway start."
+    },
+    {
+      "name": "end",
+      "type": "position",
+      "required": true,
+      "doc": "{x, z} of the runway end."
+    },
+    {
+      "name": "width",
+      "type": "number",
+      "required": false,
+      "doc": "Runway width in metres (editor default 15).",
+      "default": 40.0
+    },
+    {
+      "name": "capturable",
+      "type": "boolean",
+      "required": false,
+      "doc": "Capturable (editor default true).",
+      "default": true
+    }
+  ],
+  "compiles_to": "an 'airbases' entry with IsOverride false and one runway at the heightmap height",
+  "requires": [],
+  "pitfalls": [
+    "Aircraft that landed on a runway with no service point were not launched again.",
+    "Use a flat strip at least 1,600 m long; the tested strip was flat to 6 m."
+  ],
+  "facts": [
+    "ai.author-runway",
+    "airbase.custom-shape"
+  ],
+  "unknowns": [
+    "unk.vtol-service"
+  ],
+  "produces": []
+}

@@ -1,0 +1,320 @@
+{
+ "session": "session13",
+ "play": [
+  "Close the game, then run: python tools/headless.py --session session13 (about 13 minutes), hands off the keyboard."
+ ],
+ "missions": [
+  {
+   "mission": "s13_a_k92",
+   "question": "which aircraft types come to rest at K92 Highway Strip when it is the only airbase?",
+   "predict": "see EXPECTED",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "A_AttackHelo1",
+     "type": "AttackHelo1",
+     "x": 13983.6133,
+     "z": 9573.53,
+     "note": "5 km west of K92 Highway Strip, the only airbase given to Boscali",
+     "expect": "comes to rest and is removed, or is destroyed at about 18 s"
+    },
+    {
+     "name": "A_CAS1",
+     "type": "CAS1",
+     "x": 13983.6133,
+     "z": 10173.53,
+     "note": "5 km west of K92 Highway Strip, the only airbase given to Boscali",
+     "expect": "comes to rest and is removed, or is destroyed at about 18 s"
+    },
+    {
+     "name": "A_COIN",
+     "type": "COIN",
+     "x": 13983.6133,
+     "z": 10773.53,
+     "note": "5 km west of K92 Highway Strip, the only airbase given to Boscali",
+     "expect": "comes to rest and is removed, or is destroyed at about 18 s"
+    },
+    {
+     "name": "A_Darkreach",
+     "type": "Darkreach",
+     "x": 13983.6133,
+     "z": 11373.53,
+     "note": "5 km west of K92 Highway Strip, the only airbase given to Boscali",
+     "expect": "comes to rest and is removed, or is destroyed at about 18 s"
+    },
+    {
+     "name": "A_EW1",
+     "type": "EW1",
+     "x": 13983.6133,
+     "z": 11973.53,
+     "note": "5 km west of K92 Highway Strip, the only airbase given to Boscali",
+     "expect": "comes to rest and is removed, or is destroyed at about 18 s"
+    },
+    {
+     "name": "A_FastBomber1",
+     "type": "FastBomber1",
+     "x": 13983.6133,
+     "z": 12573.53,
+     "note": "5 km west of K92 Highway Strip, the only airbase given to Boscali",
+     "expect": "comes to rest and is removed, or is destroyed at about 18 s"
+    },
+    {
+     "name": "A_Multirole1",
+     "type": "Multirole1",
+     "x": 13983.6133,
+     "z": 13173.53,
+     "note": "5 km west of K92 Highway Strip, the only airbase given to Boscali",
+     "expect": "comes to rest and is removed, or is destroyed at about 18 s"
+    },
+    {
+     "name": "A_QuadVTOL1",
+     "type": "QuadVTOL1",
+     "x": 13983.6133,
+     "z": 13773.53,
+     "note": "5 km west of K92 Highway Strip, the only airbase given to Boscali",
+     "expect": "comes to rest and is removed, or is destroyed at about 18 s"
+    },
+    {
+     "name": "A_SmallFighter1",
+     "type": "SmallFighter1",
+     "x": 13983.6133,
+     "z": 14373.53,
+     "note": "5 km west of K92 Highway Strip, the only airbase given to Boscali",
+     "expect": "comes to rest and is removed, or is destroyed at about 18 s"
+    },
+    {
+     "name": "A_VTOLTrainer1",
+     "type": "VTOLTrainer1",
+     "x": 13983.6133,
+     "z": 14973.53,
+     "note": "5 km west of K92 Highway Strip, the only airbase given to Boscali",
+     "expect": "comes to rest and is removed, or is destroyed at about 18 s"
+    },
+    {
+     "name": "A_trainer",
+     "type": "trainer",
+     "x": 13983.6133,
+     "z": 15573.53,
+     "note": "5 km west of K92 Highway Strip, the only airbase given to Boscali",
+     "expect": "comes to rest and is removed, or is destroyed at about 18 s"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": [
+     "ai-aircraft-landing-not-observed"
+    ]
+   },
+   "installed": true
+  },
+  {
+   "mission": "s13_b_dustbowl",
+   "question": "which aircraft types come to rest at Dustbowl Highway Strip when it is the only airbase?",
+   "predict": "see EXPECTED",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "A_AttackHelo1",
+     "type": "AttackHelo1",
+     "x": 8326.0,
+     "z": -10450.0,
+     "note": "5 km west of Dustbowl Highway Strip, the only airbase given to Boscali",
+     "expect": "comes to rest and is removed, or is destroyed at about 18 s"
+    },
+    {
+     "name": "A_CAS1",
+     "type": "CAS1",
+     "x": 8326.0,
+     "z": -9850.0,
+     "note": "5 km west of Dustbowl Highway Strip, the only airbase given to Boscali",
+     "expect": "comes to rest and is removed, or is destroyed at about 18 s"
+    },
+    {
+     "name": "A_COIN",
+     "type": "COIN",
+     "x": 8326.0,
+     "z": -9250.0,
+     "note": "5 km west of Dustbowl Highway Strip, the only airbase given to Boscali",
+     "expect": "comes to rest and is removed, or is destroyed at about 18 s"
+    },
+    {
+     "name": "A_Darkreach",
+     "type": "Darkreach",
+     "x": 8326.0,
+     "z": -8650.0,
+     "note": "5 km west of Dustbowl Highway Strip, the only airbase given to Boscali",
+     "expect": "comes to rest and is removed, or is destroyed at about 18 s"
+    },
+    {
+     "name": "A_EW1",
+     "type": "EW1",
+     "x": 8326.0,
+     "z": -8050.0,
+     "note": "5 km west of Dustbowl Highway Strip, the only airbase given to Boscali",
+     "expect": "comes to rest and is removed, or is destroyed at about 18 s"
+    },
+    {
+     "name": "A_FastBomber1",
+     "type": "FastBomber1",
+     "x": 8326.0,
+     "z": -7450.0,
+     "note": "5 km west of Dustbowl Highway Strip, the only airbase given to Boscali",
+     "expect": "comes to rest and is removed, or is destroyed at about 18 s"
+    },
+    {
+     "name": "A_Multirole1",
+     "type": "Multirole1",
+     "x": 8326.0,
+     "z": -6850.0,
+     "note": "5 km west of Dustbowl Highway Strip, the only airbase given to Boscali",
+     "expect": "comes to rest and is removed, or is destroyed at about 18 s"
+    },
+    {
+     "name": "A_QuadVTOL1",
+     "type": "QuadVTOL1",
+     "x": 8326.0,
+     "z": -6250.0,
+     "note": "5 km west of Dustbowl Highway Strip, the only airbase given to Boscali",
+     "expect": "comes to rest and is removed, or is destroyed at about 18 s"
+    },
+    {
+     "name": "A_SmallFighter1",
+     "type": "SmallFighter1",
+     "x": 8326.0,
+     "z": -5650.0,
+     "note": "5 km west of Dustbowl Highway Strip, the only airbase given to Boscali",
+     "expect": "comes to rest and is removed, or is destroyed at about 18 s"
+    },
+    {
+     "name": "A_VTOLTrainer1",
+     "type": "VTOLTrainer1",
+     "x": 8326.0,
+     "z": -5050.0,
+     "note": "5 km west of Dustbowl Highway Strip, the only airbase given to Boscali",
+     "expect": "comes to rest and is removed, or is destroyed at about 18 s"
+    },
+    {
+     "name": "A_trainer",
+     "type": "trainer",
+     "x": 8326.0,
+     "z": -4450.0,
+     "note": "5 km west of Dustbowl Highway Strip, the only airbase given to Boscali",
+     "expect": "comes to rest and is removed, or is destroyed at about 18 s"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": [
+     "ai-aircraft-landing-not-observed"
+    ]
+   },
+   "installed": true
+  },
+  {
+   "mission": "s13_c_south",
+   "question": "which aircraft types come to rest at South Boscali General Aviation when it is the only airbase?",
+   "predict": "see EXPECTED",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "A_AttackHelo1",
+     "type": "AttackHelo1",
+     "x": -15054.9023,
+     "z": -9505.8,
+     "note": "5 km west of South Boscali General Aviation, the only airbase given to Boscali",
+     "expect": "comes to rest and is removed, or is destroyed at about 18 s"
+    },
+    {
+     "name": "A_CAS1",
+     "type": "CAS1",
+     "x": -15054.9023,
+     "z": -8905.8,
+     "note": "5 km west of South Boscali General Aviation, the only airbase given to Boscali",
+     "expect": "comes to rest and is removed, or is destroyed at about 18 s"
+    },
+    {
+     "name": "A_COIN",
+     "type": "COIN",
+     "x": -15054.9023,
+     "z": -8305.8,
+     "note": "5 km west of South Boscali General Aviation, the only airbase given to Boscali",
+     "expect": "comes to rest and is removed, or is destroyed at about 18 s"
+    },
+    {
+     "name": "A_Darkreach",
+     "type": "Darkreach",
+     "x": -15054.9023,
+     "z": -7705.8,
+     "note": "5 km west of South Boscali General Aviation, the only airbase given to Boscali",
+     "expect": "comes to rest and is removed, or is destroyed at about 18 s"
+    },
+    {
+     "name": "A_EW1",
+     "type": "EW1",
+     "x": -15054.9023,
+     "z": -7105.8,
+     "note": "5 km west of South Boscali General Aviation, the only airbase given to Boscali",
+     "expect": "comes to rest and is removed, or is destroyed at about 18 s"
+    },
+    {
+     "name": "A_FastBomber1",
+     "type": "FastBomber1",
+     "x": -15054.9023,
+     "z": -6505.8,
+     "note": "5 km west of South Boscali General Aviation, the only airbase given to Boscali",
+     "expect": "comes to rest and is removed, or is destroyed at about 18 s"
+    },
+    {
+     "name": "A_Multirole1",
+     "type": "Multirole1",
+     "x": -15054.9023,
+     "z": -5905.8,
+     "note": "5 km west of South Boscali General Aviation, the only airbase given to Boscali",
+     "expect": "comes to rest and is removed, or is destroyed at about 18 s"
+    },
+    {
+     "name": "A_QuadVTOL1",
+     "type": "QuadVTOL1",
+     "x": -15054.9023,
+     "z": -5305.8,
+     "note": "5 km west of South Boscali General Aviation, the only airbase given to Boscali",
+     "expect": "comes to rest and is removed, or is destroyed at about 18 s"
+    },
+    {
+     "name": "A_SmallFighter1",
+     "type": "SmallFighter1",
+     "x": -15054.9023,
+     "z": -4705.8,
+     "note": "5 km west of South Boscali General Aviation, the only airbase given to Boscali",
+     "expect": "comes to rest and is removed, or is destroyed at about 18 s"
+    },
+    {
+     "name": "A_VTOLTrainer1",
+     "type": "VTOLTrainer1",
+     "x": -15054.9023,
+     "z": -4105.8,
+     "note": "5 km west of South Boscali General Aviation, the only airbase given to Boscali",
+     "expect": "comes to rest and is removed, or is destroyed at about 18 s"
+    },
+    {
+     "name": "A_trainer",
+     "type": "trainer",
+     "x": -15054.9023,
+     "z": -3505.8,
+     "note": "5 km west of South Boscali General Aviation, the only airbase given to Boscali",
+     "expect": "comes to rest and is removed, or is destroyed at about 18 s"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": [
+     "ai-aircraft-landing-not-observed"
+    ]
+   },
+   "installed": true
+  }
+ ]
+}

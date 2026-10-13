@@ -1,0 +1,117 @@
+{
+ "session": "session2",
+ "play": [
+  "Start s2_a_shapes. Wait until you are in the cockpit, then exit to the mission list. (If the game refuses it, go on.)",
+  "Start s2_b_catalog and stay in it. Do nothing for about 25 seconds. At about 5 s a message 'CATALOG MESSAGE' should appear on screen; around 25 s a dialogue box 'CATALOG DIALOGUE' appears: click its button 'CLICK ME'. The mission ends by itself at about 100 s (Victory). Tell me only two things: did you see the message, and did the dialogue box appear.",
+  "Quit the game and say 'done' with those two answers."
+ ],
+ "missions": [
+  {
+   "mission": "s2_a_shapes",
+   "question": "do ReachUnits, CrashAircraft, SuccessfulSortie, CaptureAirbase, SpotUnit and RevealUnit load with the fields the game's code lists?",
+   "predict": "loads; a refusal names the objectives it cannot build",
+   "encoding": "utf-8",
+   "units": [],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  },
+  {
+   "mission": "s2_b_catalog",
+   "question": "what do WaitSeconds, CompleteOtherObjective, DestroyUnits, RemoveUnit, StopOrCompleteObjective (both options), SpawnUnit, ShowMessage, DialogueBox, GiveScore, ModifyFaction, ModifyEnvironment, ModifyAirbase, RevealUnit and EndGame do?",
+   "predict": "see the EXPECTED lines for each marker",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "M_wait",
+     "type": "MBT1",
+     "x": -30000,
+     "z": 25000,
+     "note": "marker, held back by a SpawnUnit outcome",
+     "expect": "appears at about 5 s (WaitSeconds 5)"
+    },
+    {
+     "name": "M_complete_other",
+     "type": "MBT1",
+     "x": -30000,
+     "z": 29000,
+     "note": "marker, held back by a SpawnUnit outcome",
+     "expect": "appears at about 5 s (CompleteOtherObjective on the 5 s wait)"
+    },
+    {
+     "name": "M_destroy",
+     "type": "MBT1",
+     "x": -29750,
+     "z": 10000,
+     "note": "marker, held back by a SpawnUnit outcome",
+     "expect": "appears at about 10 s (DestroyUnits: T_target removed)"
+    },
+    {
+     "name": "M_stop_failed",
+     "type": "MBT1",
+     "x": -29750,
+     "z": 17750,
+     "note": "marker, held back by a SpawnUnit outcome",
+     "expect": "NEVER (its 25 s wait is stopped at 15 s)"
+    },
+    {
+     "name": "M_forced",
+     "type": "MBT1",
+     "x": -29750,
+     "z": 19750,
+     "note": "marker, held back by a SpawnUnit outcome",
+     "expect": "appears at about 15 s (its 600 s wait is completed by StopOrComplete)"
+    },
+    {
+     "name": "M_multi",
+     "type": "MBT1",
+     "x": -29500,
+     "z": 23000,
+     "note": "marker, held back by a SpawnUnit outcome",
+     "expect": "appears at about 20 s (it follows 5 other outcomes in the same list)"
+    },
+    {
+     "name": "M_dialog",
+     "type": "MBT1",
+     "x": -29250,
+     "z": 24250,
+     "note": "marker, held back by a SpawnUnit outcome",
+     "expect": "appears when you click the dialogue button (shown from about 25 s)"
+    },
+    {
+     "name": "M_hidden",
+     "type": "MBT1",
+     "x": -29000,
+     "z": 21000,
+     "note": "marker, held back by a SpawnUnit outcome",
+     "expect": "NEVER (nothing starts it): a control for stray spawns"
+    },
+    {
+     "name": "T_target",
+     "type": "MBT1",
+     "x": -28750,
+     "z": -27000,
+     "note": "enemy vehicle removed by RemoveUnit at 10 s",
+     "expect": "present from the start, gone at about 10 s"
+    },
+    {
+     "name": "T_hidden",
+     "type": "MBT1",
+     "x": -28500,
+     "z": -21500,
+     "note": "enemy vehicle for RevealUnit",
+     "expect": "present from the start"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  }
+ ]
+}

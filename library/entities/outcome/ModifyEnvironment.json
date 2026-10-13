@@ -1,0 +1,76 @@
+{
+  "id": "outcome.ModifyEnvironment",
+  "category": "outcome",
+  "aliases": [
+    "outcome.ModifyEnvironment"
+  ],
+  "summary": "Changes weather, time of day or wind.",
+  "status": "verified",
+  "path": "$.outcomes[]",
+  "fields": [
+    {
+      "name": "Type",
+      "type": "const",
+      "required": true,
+      "const": "ModifyEnvironment"
+    },
+    {
+      "name": "UniqueName",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "cloudAltitude",
+      "type": "object",
+      "required": true
+    },
+    {
+      "name": "timeOfDay",
+      "type": "object",
+      "required": true
+    },
+    {
+      "name": "weather",
+      "type": "object",
+      "required": true
+    },
+    {
+      "name": "windHeading",
+      "type": "object",
+      "required": true
+    },
+    {
+      "name": "windSpeed",
+      "type": "object",
+      "required": true
+    },
+    {
+      "name": "windTurbulence",
+      "type": "object",
+      "required": true
+    }
+  ],
+  "lifecycle": "Fires when an objective that lists it completes (every outcome in the list fires).",
+  "requires": [],
+  "pitfalls": [
+    "Changes the sky and light on screen; wind speed and heading push aircraft."
+  ],
+  "refers_to": [],
+  "referred_to_by": [
+    {
+      "from": "objectives.Outcomes",
+      "relation": "objective-outcomes"
+    }
+  ],
+  "rules": [],
+  "facts": [
+    "obj.outcome-list",
+    "out.environment-effect",
+    "out.wind-push"
+  ],
+  "unknowns": [],
+  "builder": "mission_builder.modify_environment",
+  "components": [
+    "action.environment"
+  ]
+}

@@ -1,0 +1,192 @@
+{
+ "session": "session3",
+ "play": [
+  "Start s3_run and spawn in the Fighter1 (it is already placed in the air). Fly lazy circles near where you spawned for about 3 minutes and do not fly east or west for more than a few km. Nothing else is needed until a message 'TASKS START' appears on screen (at about 190 s).",
+  "When 'TASKS START' appears, follow the four task messages one after the other: (1) fly to the waypoint, (2) fly over the friendly tank, (3) find and identify the enemy tank, (4) crash into the ground. Do each as soon as its message shows; if a task seems stuck after about a minute, go on to the next one anyway and tell me which.",
+  "The mission ends by itself at about 7 minutes (Victory). Quit the game and say 'done'. Tell me only: which tasks showed a message, and whether any task seemed not to complete."
+ ],
+ "missions": [
+  {
+   "mission": "s3_run",
+   "question": "armed and tail-hook AI landing at an airbase, on a carrier and at an author-made airbase; does a disabled airbase refuse AI; vehicles dropped from 60 m; ReachUnits, SpotUnit, CrashAircraft and EndGame in play",
+   "predict": "see the EXPECTED lines",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "MA_fighter_armed",
+     "type": "Fighter1",
+     "x": 21045.3,
+     "z": 17000.0,
+     "note": "wave 1 at Maris (enabled)",
+     "expect": "unknown: lands at Maris (stops at about 136 m, then is removed) or ejects"
+    },
+    {
+     "name": "MA_multirole_armed_hook",
+     "type": "Multirole1",
+     "x": 21045.3,
+     "z": 17400.0,
+     "note": "wave 1 at Maris (enabled)",
+     "expect": "unknown: lands at Maris (stops at about 136 m, then is removed) or ejects"
+    },
+    {
+     "name": "MA_trainer_armed_hook",
+     "type": "trainer",
+     "x": 21045.3,
+     "z": 17800.0,
+     "note": "wave 1 at Maris (enabled)",
+     "expect": "unknown: lands at Maris (stops at about 136 m, then is removed) or ejects"
+    },
+    {
+     "name": "MA_fighter_empty",
+     "type": "Fighter1",
+     "x": 21045.3,
+     "z": 18200.0,
+     "note": "wave 1 at Maris (enabled)",
+     "expect": "unknown: lands at Maris (stops at about 136 m, then is removed) or ejects"
+    },
+    {
+     "name": "MB_fighter_armed",
+     "type": "Fighter1",
+     "x": 21045.3,
+     "z": 14800,
+     "note": "wave 2 at Maris, spawned at 135 s after the airbase is disabled at 130 s",
+     "expect": "if the disabled airbase refuses them, they eject at about 18-21 s after appearing; otherwise they land as wave 1 did"
+    },
+    {
+     "name": "MB_fighter_empty",
+     "type": "Fighter1",
+     "x": 21045.3,
+     "z": 15200,
+     "note": "wave 2 at Maris, spawned at 135 s after the airbase is disabled at 130 s",
+     "expect": "if the disabled airbase refuses them, they eject at about 18-21 s after appearing; otherwise they land as wave 1 did"
+    },
+    {
+     "name": "CA_multirole_hook_only",
+     "type": "Multirole1",
+     "x": -35000.0,
+     "z": -5750.0,
+     "note": "beside a FleetCarrier1 (3 km east of it)",
+     "expect": "unknown: lands on the carrier (stops at deck height, then is removed) or ejects; the tail hook may decide"
+    },
+    {
+     "name": "CA_multirole_armed_hook",
+     "type": "Multirole1",
+     "x": -35000.0,
+     "z": -5950.0,
+     "note": "beside a FleetCarrier1 (3 km east of it)",
+     "expect": "unknown: lands on the carrier (stops at deck height, then is removed) or ejects; the tail hook may decide"
+    },
+    {
+     "name": "CA_multirole_armed_nohook",
+     "type": "Multirole1",
+     "x": -35000.0,
+     "z": -6150.0,
+     "note": "beside a FleetCarrier1 (3 km east of it)",
+     "expect": "unknown: lands on the carrier (stops at deck height, then is removed) or ejects; the tail hook may decide"
+    },
+    {
+     "name": "CA_trainer_armed_hook",
+     "type": "trainer",
+     "x": -35000.0,
+     "z": -6350.0,
+     "note": "beside a FleetCarrier1 (3 km east of it)",
+     "expect": "unknown: lands on the carrier (stops at deck height, then is removed) or ejects; the tail hook may decide"
+    },
+    {
+     "name": "CA_fighter_armed",
+     "type": "Fighter1",
+     "x": -35000.0,
+     "z": -6550.0,
+     "note": "beside a FleetCarrier1 (3 km east of it)",
+     "expect": "unknown: lands on the carrier (stops at deck height, then is removed) or ejects; the tail hook may decide"
+    },
+    {
+     "name": "ST_fighter_armed",
+     "type": "Fighter1",
+     "x": 9600.0,
+     "z": -19000,
+     "note": "6 km east of an author-made runway at height 130 m",
+     "expect": "unknown: lands on the runway or ejects"
+    },
+    {
+     "name": "ST_fighter_empty",
+     "type": "Fighter1",
+     "x": 9600.0,
+     "z": -18600,
+     "note": "6 km east of an author-made runway at height 130 m",
+     "expect": "unknown: lands on the runway or ejects"
+    },
+    {
+     "name": "DR_hold_1",
+     "type": "MBT1",
+     "x": -29000,
+     "z": 21000,
+     "note": "placed 60 m above the ground (ground 237 m), holdPosition True",
+     "expect": "falls (a parachute may slow it); final altitude near ground+3 if it survives"
+    },
+    {
+     "name": "DR_hold_2",
+     "type": "MBT1",
+     "x": -28750,
+     "z": -27000,
+     "note": "placed 60 m above the ground (ground 100 m), holdPosition True",
+     "expect": "falls (a parachute may slow it); final altitude near ground+3 if it survives"
+    },
+    {
+     "name": "DR_free_1",
+     "type": "MBT1",
+     "x": -28500,
+     "z": -21500,
+     "note": "placed 60 m above the ground (ground 146 m), holdPosition False",
+     "expect": "falls (a parachute may slow it); final altitude near ground+3 if it survives"
+    },
+    {
+     "name": "DR_free_2",
+     "type": "MBT1",
+     "x": -28500,
+     "z": 16000,
+     "note": "placed 60 m above the ground (ground 58 m), holdPosition False",
+     "expect": "falls (a parachute may slow it); final altitude near ground+3 if it survives"
+    },
+    {
+     "name": "M_wp",
+     "type": "MBT1",
+     "x": -29750,
+     "z": 10000,
+     "note": "marker spawned when the task is completed",
+     "expect": "appears when you complete the task (never, if not)"
+    },
+    {
+     "name": "M_reachu",
+     "type": "MBT1",
+     "x": -29750,
+     "z": 17750,
+     "note": "marker spawned when the task is completed",
+     "expect": "appears when you complete the task (never, if not)"
+    },
+    {
+     "name": "M_spot",
+     "type": "MBT1",
+     "x": -29750,
+     "z": 19750,
+     "note": "marker spawned when the task is completed",
+     "expect": "appears when you complete the task (never, if not)"
+    },
+    {
+     "name": "M_crash",
+     "type": "MBT1",
+     "x": -29500,
+     "z": 23000,
+     "note": "marker spawned when the task is completed",
+     "expect": "appears when you complete the task (never, if not)"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+[
+ {
+  "mission": "s11_a_sortie",
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-12T16-32-08_s11_a_sortie_Terrain1.zip.acmi",
+   "seconds": 228.6,
+   "objects": 7,
+   "air": 1
+  },
+  "units": [
+   {
+    "name": "E_target",
+    "found": true,
+    "removed": 104.52,
+    "note": "killed by the player's AGM-48 at 104.5 s"
+   },
+   {
+    "name": "M_sp",
+    "found": true,
+    "t_first": 81.6,
+    "note": "SpotUnit marker, aircraft 3.4 km away"
+   },
+   {
+    "name": "M_s1",
+    "found": true,
+    "t_first": 223.5,
+    "note": "SuccessfulSortie min 1, additive false"
+   },
+   {
+    "name": "M_s2",
+    "found": true,
+    "t_first": 223.5,
+    "note": "SuccessfulSortie min 1, additive true"
+   },
+   {
+    "name": "M_s3",
+    "found": true,
+    "t_first": 223.5,
+    "note": "SuccessfulSortie min 0.1, additive true"
+   }
+  ],
+  "player": {
+   "spawned": 17.4,
+   "missile_fired": 95.9,
+   "stopped": 199.5,
+   "left_aircraft": 222.6
+  },
+  "note": "hand-made from the replay (check_session picks the newest replay of the name, which is a 0-object restart replay); log lines: Player rank up old=0 new=6 and '[CrashAircraftObjective] sortie = 7900000' at the exit"
+ }
+]

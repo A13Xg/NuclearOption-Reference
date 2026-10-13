@@ -1,0 +1,162 @@
+{
+  "id": "mission.root",
+  "category": "mission",
+  "aliases": [
+    "mission",
+    "file.names"
+  ],
+  "summary": "The whole file: JsonVersion 6, MapKey, settings, environment, two factions, the unit lists, airbases, objectives, outcomes.",
+  "status": "verified",
+  "path": "$",
+  "fields": [
+    {
+      "name": "JsonVersion",
+      "type": "const",
+      "required": true,
+      "const": 6
+    },
+    {
+      "name": "MapKey",
+      "type": "any",
+      "required": true,
+      "doc": "Heartland is {GameWorldPrefab, Terrain1}; Ignus Archipelago is {GameWorldPrefab, Terrain_naval}; {None, \"\"} loads Heartland (world/maps.json)."
+    },
+    {
+      "name": "missionSettings",
+      "type": "any",
+      "required": true
+    },
+    {
+      "name": "environment",
+      "type": "any",
+      "required": true
+    },
+    {
+      "name": "factions",
+      "type": "array",
+      "required": true,
+      "items": "any"
+    },
+    {
+      "name": "aircraft",
+      "type": "array",
+      "required": true,
+      "items": "any"
+    },
+    {
+      "name": "vehicles",
+      "type": "array",
+      "required": true,
+      "items": "any"
+    },
+    {
+      "name": "ships",
+      "type": "array",
+      "required": true,
+      "items": "any"
+    },
+    {
+      "name": "containers",
+      "type": "array",
+      "required": true,
+      "items": "any"
+    },
+    {
+      "name": "buildings",
+      "type": "array",
+      "required": true,
+      "items": "any"
+    },
+    {
+      "name": "scenery",
+      "type": "array",
+      "required": true,
+      "items": "any"
+    },
+    {
+      "name": "missiles",
+      "type": "array",
+      "required": true,
+      "items": "object",
+      "item_fields": [
+        "CaptureDefense",
+        "CaptureStrength",
+        "UniqueName",
+        "faction",
+        "globalPosition",
+        "guidingUnit",
+        "rotation",
+        "startingSpeed",
+        "targetUnitName",
+        "type"
+      ]
+    },
+    {
+      "name": "pilots",
+      "type": "array",
+      "required": true,
+      "items": "object"
+    },
+    {
+      "name": "airbases",
+      "type": "array",
+      "required": true,
+      "items": "any"
+    },
+    {
+      "name": "objectives",
+      "type": "array",
+      "required": true,
+      "items": "any"
+    },
+    {
+      "name": "outcomes",
+      "type": "array",
+      "required": true,
+      "items": "any"
+    },
+    {
+      "name": "WorkshopId",
+      "type": "integer",
+      "required": false
+    },
+    {
+      "name": "unitInventories",
+      "type": "array",
+      "required": false
+    }
+  ],
+  "lifecycle": "Read when the mission list is opened (shape) and when the mission starts (references, names).",
+  "requires": [
+    "an objective named 'Mission Start'",
+    "both factions in factions",
+    "unique UniqueName inside every list"
+  ],
+  "pitfalls": [
+    "Unknown fields are ignored silently.",
+    "Write JsonVersion 6."
+  ],
+  "refers_to": [],
+  "referred_to_by": [],
+  "rules": [
+    "objective-outcomes-exist",
+    "unique-names",
+    "unknown-fields-ignored"
+  ],
+  "facts": [
+    "load.dup-names",
+    "load.missing-outcome",
+    "load.unknown-type",
+    "load.unknown-fields",
+    "load.utf16",
+    "load.old-versions",
+    "load.list-parse"
+  ],
+  "unknowns": [
+    "unk.misc-lists"
+  ],
+  "builder": "mission_builder.new_mission",
+  "components": [
+    "settings"
+  ]
+}

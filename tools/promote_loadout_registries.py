@@ -1,13 +1,18 @@
 """Write registries/aircraft-hardpoints.json and registries/weapon-mounts.json (all game mounts, flagged on_station) from candidates/, after checking that
 the bulk loadout missions (test_16a, test_16b, test_17) carried every station option on the station it belongs to.
-Run: python tools/promote_loadout_registries.py          (check: says whether the two registry files match what the candidates give)
-     python tools/promote_loadout_registries.py --write  (rewrite them)
+Usage: python tools/promote_loadout_registries.py          (check: says whether the two registry files match what the candidates give; exit 1 when they differ)
+       python tools/promote_loadout_registries.py --write  (rewrite them)
 """
+import argparse
 import json
 import os
 import sys
 
 import paths
+
+_ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
+_ap.add_argument("--write", action="store_true", help="rewrite the two registry files")
+_args = _ap.parse_args()
 
 ROOT = paths.REPO
 load = lambda *p: json.load(open(os.path.join(ROOT, *p), encoding="utf-8"))
@@ -50,7 +55,7 @@ for k in sorted(mounts):
 # (they are in the game data and some are used by Workshop missions), so a loadout can name them but no station offers them
 outputs = {os.path.join(ROOT, "registries", "aircraft-hardpoints.json"): {"aircraft": stations_out},
            os.path.join(ROOT, "registries", "weapon-mounts.json"): {"mounts": mounts_out}}
-write = "--write" in sys.argv[1:]
+write = _args.write
 differs = []
 for path, data in outputs.items():
     current = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else None

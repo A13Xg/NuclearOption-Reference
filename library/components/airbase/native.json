@@ -1,0 +1,48 @@
+{
+  "id": "airbase.native",
+  "kind": "airbase",
+  "summary": "Give a native airbase of the map to a faction.",
+  "status": "verified",
+  "params": [
+    {
+      "name": "name",
+      "type": "ref:airbase",
+      "required": true,
+      "doc": "Native airbase name from registries/airbases.json."
+    },
+    {
+      "name": "owner",
+      "type": "enum",
+      "required": true,
+      "doc": "Faction that owns it from the start.",
+      "enum": [
+        "Boscali",
+        "Primeva",
+        "Neutral"
+      ]
+    }
+  ],
+  "compiles_to": "an 'airbases' entry {UniqueName, faction, IsOverride true}",
+  "requires": [],
+  "pitfalls": [
+    "Airbases you do not list stay as the map has them (neutral on Heartland).",
+    "Only Maris Airport (Heartland) and City Airport (Ignus) were run for AI landing and spawning.",
+    "K92 Highway Strip, Dustbowl Highway Strip and South Boscali General Aviation took CAS1, EW1 and trainer (and most of the slow aircraft) but not Fighter1, Multirole1, Darkreach or FastBomber1, which were destroyed at about 19 s (see registries/ai-airbase-landings.json)."
+  ],
+  "facts": [
+    "ai.airbase-relaunch",
+    "ai.airbase-types",
+    "ai.ignus",
+    "ai.native-landing",
+    "ai.native-landings-heartland",
+    "ai.single-airbase",
+    "airbase.entry",
+    "obj.capture",
+    "out.modifyairbase-disabled"
+  ],
+  "unknowns": [
+    "unk.spawn-points",
+    "unk.committed-landing"
+  ],
+  "produces": []
+}

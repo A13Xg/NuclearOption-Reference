@@ -1,0 +1,22 @@
+{
+  "id": "action.complete",
+  "kind": "action",
+  "summary": "Force events to complete now (their outcomes fire).",
+  "status": "verified",
+  "params": [
+    {
+      "name": "complete",
+      "type": "array",
+      "required": true,
+      "doc": "Event ids."
+    }
+  ],
+  "compiles_to": "a StopOrCompleteObjective outcome (Complete)",
+  "requires": [],
+  "pitfalls": [],
+  "facts": [
+    "obj.stop-complete"
+  ],
+  "unknowns": [],
+  "produces": []
+}

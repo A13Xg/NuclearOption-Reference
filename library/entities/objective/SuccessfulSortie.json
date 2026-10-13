@@ -1,0 +1,107 @@
+{
+  "id": "objective.SuccessfulSortie",
+  "category": "objective",
+  "aliases": [
+    "objective.SuccessfulSortie"
+  ],
+  "summary": "Completes when the player completes a sortie (lands, stops and leaves the aircraft).",
+  "status": "verified",
+  "path": "$.objectives[]",
+  "fields": [
+    {
+      "name": "Type",
+      "type": "const",
+      "required": true,
+      "const": "SuccessfulSortie"
+    },
+    {
+      "name": "UniqueName",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "Faction",
+      "type": "enum",
+      "required": true,
+      "enum": [
+        "Boscali",
+        "Primeva",
+        "Neutral",
+        "None",
+        ""
+      ],
+      "doc": "Boscali or Primeva, or a neutral unit: the Mission Editor writes Neutral, None or an empty string for neutral."
+    },
+    {
+      "name": "DisplayName",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "Hidden",
+      "type": "boolean",
+      "required": true
+    },
+    {
+      "name": "Outcomes",
+      "type": "array",
+      "required": true,
+      "items": "string"
+    },
+    {
+      "name": "minimumScore",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "additive",
+      "type": "boolean",
+      "required": true
+    }
+  ],
+  "lifecycle": "Active only after a StartObjective outcome starts it (Mission Start excepted); fires its Outcomes when it completes.",
+  "requires": [],
+  "pitfalls": [
+    "Default values complete at the start; otherwise it completes 1 s after the pilot leaves the aircraft once it has landed and stopped (needs a player flying; a headless run's unattended aircraft was not tested)."
+  ],
+  "refers_to": [
+    {
+      "field": "Outcomes",
+      "to": [
+        "outcomes"
+      ],
+      "relation": "objective-outcomes"
+    }
+  ],
+  "referred_to_by": [
+    {
+      "from": "outcomes[Type=StartObjective].objectivesToStart",
+      "relation": "start-objective"
+    },
+    {
+      "from": "outcomes[Type=StopOrCompleteObjective].objectivesToStart",
+      "relation": "stop-or-complete"
+    },
+    {
+      "from": "objectives[Type=CompleteOtherObjective].targetObjectives",
+      "relation": "complete-other"
+    }
+  ],
+  "rules": [],
+  "facts": [
+    "obj.sortie-default",
+    "obj.sortie-min1",
+    "obj.sortie-score",
+    "obj.sortie-long",
+    "obj.sortie-exit",
+    "out.sortie-payout"
+  ],
+  "unknowns": [
+    "unk.sortie-bonus",
+    "unk.player-triggers-headless"
+  ],
+  "builder": "mission_builder.successful_sortie",
+  "components": [
+    "trigger.sortie"
+  ]
+}

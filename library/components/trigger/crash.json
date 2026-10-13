@@ -1,0 +1,22 @@
+{
+  "id": "trigger.crash",
+  "kind": "trigger",
+  "summary": "Fires when the player's aircraft crashes.",
+  "status": "verified",
+  "params": [
+    {
+      "name": "crash",
+      "type": "boolean",
+      "required": true,
+      "doc": "true"
+    }
+  ],
+  "compiles_to": "a CrashAircraft objective (extraLives 1, includeDestroy and includeEject true)",
+  "requires": [],
+  "pitfalls": [],
+  "facts": [
+    "obj.crash"
+  ],
+  "unknowns": [],
+  "produces": []
+}

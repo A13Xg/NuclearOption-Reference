@@ -1,0 +1,105 @@
+{
+  "id": "outcome.GiveScore",
+  "category": "outcome",
+  "aliases": [
+    "outcome.GiveScore"
+  ],
+  "summary": "Gives score, funds or rank.",
+  "status": "verified",
+  "path": "$.outcomes[]",
+  "fields": [
+    {
+      "name": "Type",
+      "type": "const",
+      "required": true,
+      "const": "GiveScore"
+    },
+    {
+      "name": "UniqueName",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "bothFactions",
+      "type": "boolean",
+      "required": true
+    },
+    {
+      "name": "factionFunds",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "factionFundsType",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "factionScore",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "factionScoreType",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "playerFunds",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "playerFundsType",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "playerScore",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "playerScoreType",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "rank",
+      "type": "integer",
+      "required": true
+    },
+    {
+      "name": "rankType",
+      "type": "string",
+      "required": true
+    }
+  ],
+  "lifecycle": "Fires when an objective that lists it completes (every outcome in the list fires).",
+  "requires": [],
+  "pitfalls": [
+    "Player score raises the rank; funds count in millions; faction score was not seen."
+  ],
+  "refers_to": [],
+  "referred_to_by": [
+    {
+      "from": "objectives.Outcomes",
+      "relation": "objective-outcomes"
+    }
+  ],
+  "rules": [],
+  "facts": [
+    "obj.outcome-list",
+    "obj.sortie-score",
+    "out.givescore-rank",
+    "out.funds-units",
+    "out.shared-outcome"
+  ],
+  "unknowns": [
+    "unk.givescore-faction"
+  ],
+  "builder": "mission_builder.give_score",
+  "components": [
+    "action.score"
+  ]
+}

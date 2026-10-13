@@ -1,0 +1,28 @@
+{
+  "id": "trigger.spot",
+  "kind": "trigger",
+  "summary": "Fires when the player spots units.",
+  "status": "verified",
+  "params": [
+    {
+      "name": "spot",
+      "type": "array",
+      "required": true,
+      "doc": "Unit ids."
+    }
+  ],
+  "compiles_to": "a SpotUnit objective",
+  "requires": [],
+  "pitfalls": [
+    "Completes when the player sees the unit (3.3 km away at 240 m above the ground did; a 9,000 m fly-over did not). Do not use it where the player may not come near."
+  ],
+  "facts": [
+    "obj.spot",
+    "obj.spot-fly-over",
+    "obj.spot-range"
+  ],
+  "unknowns": [
+    "unk.spot"
+  ],
+  "produces": []
+}

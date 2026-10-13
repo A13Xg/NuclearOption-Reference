@@ -1,0 +1,22 @@
+{
+  "id": "action.message",
+  "kind": "action",
+  "summary": "Show text to the players.",
+  "status": "verified",
+  "params": [
+    {
+      "name": "message",
+      "type": "string",
+      "required": true,
+      "doc": "Text."
+    }
+  ],
+  "compiles_to": "a ShowMessage outcome",
+  "requires": [],
+  "pitfalls": [],
+  "facts": [
+    "out.showmessage"
+  ],
+  "unknowns": [],
+  "produces": []
+}

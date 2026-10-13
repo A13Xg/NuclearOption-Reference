@@ -1,0 +1,121 @@
+{
+  "id": "objective.CompleteOtherObjective",
+  "category": "objective",
+  "aliases": [
+    "objective.CompleteOtherObjective"
+  ],
+  "summary": "Completes when its target objectives complete.",
+  "status": "verified",
+  "path": "$.objectives[]",
+  "fields": [
+    {
+      "name": "Type",
+      "type": "const",
+      "required": true,
+      "const": "CompleteOtherObjective"
+    },
+    {
+      "name": "UniqueName",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "Faction",
+      "type": "enum",
+      "required": true,
+      "enum": [
+        "Boscali",
+        "Primeva",
+        "Neutral",
+        "None",
+        ""
+      ],
+      "doc": "Boscali or Primeva, or a neutral unit: the Mission Editor writes Neutral, None or an empty string for neutral."
+    },
+    {
+      "name": "DisplayName",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "Hidden",
+      "type": "boolean",
+      "required": true
+    },
+    {
+      "name": "Outcomes",
+      "type": "array",
+      "required": true,
+      "items": "string"
+    },
+    {
+      "name": "completeOrder",
+      "type": "enum",
+      "required": true,
+      "enum": [
+        "CompleteAny",
+        "CompleteAll",
+        "InOrder",
+        "CompleteSome"
+      ]
+    },
+    {
+      "name": "completeSomePercent",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "targetObjectives",
+      "type": "array",
+      "required": true,
+      "items": "string"
+    }
+  ],
+  "lifecycle": "Active only after a StartObjective outcome starts it (Mission Start excepted); fires its Outcomes when it completes.",
+  "requires": [],
+  "pitfalls": [
+    "All, any and some fire with the last, first and half of the targets; in order does not enforce the order for timers."
+  ],
+  "refers_to": [
+    {
+      "field": "Outcomes",
+      "to": [
+        "outcomes"
+      ],
+      "relation": "objective-outcomes"
+    },
+    {
+      "field": "targetObjectives",
+      "to": [
+        "objectives"
+      ],
+      "relation": "complete-other"
+    }
+  ],
+  "referred_to_by": [
+    {
+      "from": "outcomes[Type=StartObjective].objectivesToStart",
+      "relation": "start-objective"
+    },
+    {
+      "from": "outcomes[Type=StopOrCompleteObjective].objectivesToStart",
+      "relation": "stop-or-complete"
+    },
+    {
+      "from": "objectives[Type=CompleteOtherObjective].targetObjectives",
+      "relation": "complete-other"
+    }
+  ],
+  "rules": [],
+  "facts": [
+    "obj.complete-other",
+    "obj.complete-any-all",
+    "obj.complete-some",
+    "obj.complete-inorder"
+  ],
+  "unknowns": [],
+  "builder": "mission_builder.complete_other",
+  "components": [
+    "trigger.events_done"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "action.start",
+  "kind": "action",
+  "summary": "Activate other events.",
+  "status": "verified",
+  "params": [
+    {
+      "name": "start",
+      "type": "array",
+      "required": true,
+      "doc": "Event ids."
+    }
+  ],
+  "compiles_to": "a StartObjective outcome",
+  "requires": [],
+  "pitfalls": [
+    "Events with 'after' are started automatically; use this to start an event without waiting for its parent."
+  ],
+  "facts": [
+    "obj.outcome-list"
+  ],
+  "unknowns": [],
+  "produces": []
+}

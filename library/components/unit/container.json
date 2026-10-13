@@ -1,0 +1,68 @@
+{
+  "id": "unit.container",
+  "kind": "unit",
+  "summary": "One cargo container.",
+  "status": "verified",
+  "params": [
+    {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "doc": "Unique name of this thing in the mission (becomes UniqueName). Letters, digits, space, underscore."
+    },
+    {
+      "name": "kind",
+      "type": "const",
+      "required": true,
+      "doc": "container",
+      "enum": [
+        "container"
+      ]
+    },
+    {
+      "name": "type",
+      "type": "ref:container",
+      "required": true,
+      "doc": "Container key from registries/containers.json."
+    },
+    {
+      "name": "faction",
+      "type": "enum",
+      "required": true,
+      "doc": "Who owns it: Boscali, Primeva, or Neutral (saved as an empty string).",
+      "enum": [
+        "Boscali",
+        "Primeva",
+        "Neutral"
+      ]
+    },
+    {
+      "name": "at",
+      "type": "position",
+      "required": true,
+      "doc": "Where. {x, z} metres; or a grid reference string such as 'Hj80'; or {unit: id, range: m, bearing: deg}; or {airbase: name, range: m, bearing: deg}; or {auto: 'land'|'water', near: {x, z}, radius: m, index: n} to let the compiler pick a flat-land / open-water site."
+    },
+    {
+      "name": "above_ground",
+      "type": "number",
+      "required": false,
+      "doc": "Metres above the heightmap. 8 sat on the ground in the one test; the heightmap is not exact, so check by eye.",
+      "default": 8.0
+    }
+  ],
+  "compiles_to": "an entry in 'containers'",
+  "requires": [],
+  "pitfalls": [
+    "Containers are not recorded in replays; a container 51 m or more below the terrain was buried.",
+    "Holding it back with a SpawnUnit outcome was seen for vehicles and aircraft only (unk.spawn-ships)."
+  ],
+  "facts": [
+    "place.container",
+    "load.wrong-category-key"
+  ],
+  "unknowns": [
+    "unk.misc-lists",
+    "unk.spawn-ships"
+  ],
+  "produces": []
+}

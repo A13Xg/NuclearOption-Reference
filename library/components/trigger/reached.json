@@ -1,0 +1,42 @@
+{
+  "id": "trigger.reached",
+  "kind": "trigger",
+  "summary": "Fires when a player of the faction flies through the points.",
+  "status": "verified",
+  "params": [
+    {
+      "name": "reached",
+      "type": "array",
+      "required": true,
+      "doc": "Points [{x, z, alt, range}] (range default 1000 m)."
+    },
+    {
+      "name": "order",
+      "type": "enum",
+      "required": false,
+      "doc": "in_order (default; enforced), all, any or some.",
+      "default": "in_order",
+      "enum": [
+        "in_order",
+        "all",
+        "any",
+        "some"
+      ]
+    }
+  ],
+  "compiles_to": "a ReachWaypoints objective",
+  "requires": [
+    "A player aircraft of that faction (an unattended player aircraft in a headless run completed it by flying through the waypoint)."
+  ],
+  "pitfalls": [
+    "Never completes in a mission with no player flying.",
+    "With three points: any fired at the first, some at the second, all and in_order at the third; in_order with the points in the reverse order never completed (session 12)."
+  ],
+  "facts": [
+    "ai.keepalive",
+    "obj.multi-reach",
+    "obj.reachwaypoints"
+  ],
+  "unknowns": [],
+  "produces": []
+}

@@ -1,0 +1,160 @@
+{
+  "id": "unit.ship",
+  "category": "unit",
+  "aliases": [
+    "ship"
+  ],
+  "summary": "A ship (same fields as a vehicle).",
+  "status": "verified",
+  "path": "$.ships[]",
+  "fields": [
+    {
+      "name": "type",
+      "type": "string",
+      "required": true,
+      "doc": "A key from the registry for the unit's category (registries/)."
+    },
+    {
+      "name": "faction",
+      "type": "enum",
+      "required": true,
+      "enum": [
+        "Boscali",
+        "Primeva",
+        "Neutral",
+        "None",
+        ""
+      ],
+      "doc": "Boscali or Primeva, or a neutral unit: the Mission Editor writes Neutral, None or an empty string for neutral."
+    },
+    {
+      "name": "UniqueName",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "globalPosition",
+      "type": "object",
+      "required": true,
+      "doc": "Meters. x east, z north, y altitude above sea level. See world/coordinates.json."
+    },
+    {
+      "name": "rotation",
+      "type": "object",
+      "required": true,
+      "doc": "Orientation. The identity (0, 0, 0, 1) points an aircraft north (+z)."
+    },
+    {
+      "name": "CaptureStrength",
+      "type": "object",
+      "required": false
+    },
+    {
+      "name": "CaptureDefense",
+      "type": "object",
+      "required": false
+    },
+    {
+      "name": "inventory",
+      "type": "object",
+      "required": false,
+      "doc": "Cargo the editor stores for a unit that carries units: {\"StoredList\": [{\"UnitType\": key, \"Count\": n}]}."
+    },
+    {
+      "name": "holdPosition",
+      "type": "boolean",
+      "required": false
+    },
+    {
+      "name": "skill",
+      "type": "number",
+      "required": false,
+      "doc": "Editor default 0.7 for vehicles and ships."
+    },
+    {
+      "name": "waypoints",
+      "type": "array",
+      "required": false,
+      "items": "object",
+      "item_fields": [
+        "objective",
+        "position"
+      ],
+      "doc": "Orders: a list of {position, objective} (objective is a free text label). The editor writes an empty list for a unit without orders (one editor-written mission omits the field)."
+    }
+  ],
+  "lifecycle": "Exists from mission start. Holding it back with a SpawnUnit outcome was seen for vehicles and aircraft only.",
+  "requires": [
+    "UniqueName unique inside its own list",
+    "type is a key of that list's registry",
+    "open water, no land within 100 m, y about 3"
+  ],
+  "pitfalls": [
+    "Only five ship types are places for AI aircraft to land."
+  ],
+  "refers_to": [],
+  "referred_to_by": [
+    {
+      "from": "objectives[Type=DestroyUnits].targetUnits",
+      "relation": "destroy-targets"
+    },
+    {
+      "from": "objectives[Type=SpotUnit].targetUnits",
+      "relation": "spot-targets"
+    },
+    {
+      "from": "objectives[Type=ReachUnits].targets",
+      "relation": "reach-units-targets"
+    },
+    {
+      "from": "outcomes[Type=SpawnUnit].UnitsToSpawn",
+      "relation": "spawn-units"
+    },
+    {
+      "from": "outcomes[Type=RemoveUnit].UnitsToRemove",
+      "relation": "remove-units"
+    },
+    {
+      "from": "outcomes[Type=RevealUnit].UnitsToReveal",
+      "relation": "reveal-units"
+    },
+    {
+      "from": "missiles.targetUnitName",
+      "relation": "missile-target"
+    },
+    {
+      "from": "missiles.guidingUnit",
+      "relation": "missile-guide"
+    }
+  ],
+  "rules": [
+    "ai-aircraft-need-friendly-airbase",
+    "unit-type-in-registry",
+    "waypoints-have-a-label"
+  ],
+  "facts": [
+    "load.ship-in-vehicles",
+    "load.omitted-fields",
+    "load.neutral-faction",
+    "unit.orders-label",
+    "unit.orders-work",
+    "unit.hold-false-idle",
+    "unit.editor-untouched",
+    "place.ship",
+    "ai.ship-landing",
+    "ai.tail-hook",
+    "ai.relaunch",
+    "ai.carrier-landing",
+    "ai.carrier-relaunch-enemy"
+  ],
+  "unknowns": [
+    "unk.relaunch-enemy",
+    "unk.neutral-units",
+    "unk.spawn-points"
+  ],
+  "builder": "mission_builder.place_ship",
+  "components": [
+    "unit.ship",
+    "group.fleet"
+  ]
+}

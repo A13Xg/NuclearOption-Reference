@@ -1,0 +1,23 @@
+{
+  "id": "mission.workshopId",
+  "category": "mission",
+  "aliases": [
+    "WorkshopId"
+  ],
+  "summary": "Steam Workshop item id written into a published mission (optional integer).",
+  "status": "verified",
+  "path": "$.WorkshopId",
+  "fields": [],
+  "lifecycle": "",
+  "requires": [],
+  "pitfalls": [
+    "Leave it out for a new mission."
+  ],
+  "refers_to": [],
+  "referred_to_by": [],
+  "rules": [],
+  "facts": [],
+  "unknowns": [],
+  "builder": null,
+  "components": []
+}

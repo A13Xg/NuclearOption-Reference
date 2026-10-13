@@ -1,0 +1,26 @@
+{
+  "id": "action.spawn",
+  "kind": "action",
+  "summary": "Spawn held-back units.",
+  "status": "verified",
+  "params": [
+    {
+      "name": "spawn",
+      "type": "array",
+      "required": true,
+      "doc": "Unit ids; they are absent from the start."
+    }
+  ],
+  "compiles_to": "a SpawnUnit outcome",
+  "requires": [],
+  "pitfalls": [
+    "Ships and containers were not run as spawned units."
+  ],
+  "facts": [
+    "spawn.held-back"
+  ],
+  "unknowns": [
+    "unk.spawn-ships"
+  ],
+  "produces": []
+}

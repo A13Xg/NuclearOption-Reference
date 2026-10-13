@@ -1,0 +1,56 @@
+{
+  "id": "outcome.RemoveUnit",
+  "category": "outcome",
+  "aliases": [
+    "outcome.RemoveUnit"
+  ],
+  "summary": "Removes units at once without a destroyed message.",
+  "status": "verified",
+  "path": "$.outcomes[]",
+  "fields": [
+    {
+      "name": "Type",
+      "type": "const",
+      "required": true,
+      "const": "RemoveUnit"
+    },
+    {
+      "name": "UniqueName",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "UnitsToRemove",
+      "type": "array",
+      "required": true,
+      "items": "string"
+    }
+  ],
+  "lifecycle": "Fires when an objective that lists it completes (every outcome in the list fires).",
+  "requires": [],
+  "pitfalls": [],
+  "refers_to": [
+    {
+      "field": "UnitsToRemove",
+      "to": [
+        "units"
+      ],
+      "relation": "remove-units"
+    }
+  ],
+  "referred_to_by": [
+    {
+      "from": "objectives.Outcomes",
+      "relation": "objective-outcomes"
+    }
+  ],
+  "rules": [],
+  "facts": [
+    "spawn.remove"
+  ],
+  "unknowns": [],
+  "builder": "mission_builder.remove_unit",
+  "components": [
+    "action.remove"
+  ]
+}

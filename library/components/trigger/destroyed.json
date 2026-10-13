@@ -1,0 +1,44 @@
+{
+  "id": "trigger.destroyed",
+  "kind": "trigger",
+  "summary": "Fires when the listed units no longer exist (destroyed or removed).",
+  "status": "verified",
+  "params": [
+    {
+      "name": "destroyed",
+      "type": "array",
+      "required": true,
+      "doc": "Unit ids."
+    },
+    {
+      "name": "order",
+      "type": "enum",
+      "required": false,
+      "doc": "all (default), any or some (half of the targets). The order of the list is not enforced.",
+      "default": "all",
+      "enum": [
+        "all",
+        "any",
+        "some"
+      ]
+    }
+  ],
+  "compiles_to": "a DestroyUnits objective",
+  "requires": [],
+  "pitfalls": [
+    "Counts a RemoveUnit as destroyed.",
+    "A target that is not spawned yet does not count as destroyed: the objective waits until the unit has existed and stops existing (session 9).",
+    "With several targets: all fired with the last, any with the first, some with half (two of three); the list order is not enforced (session 12).",
+    "Whether it keeps armed AI aircraft airborne like ReachWaypoints did was not tested."
+  ],
+  "facts": [
+    "ai.keepalive",
+    "obj.destroy",
+    "obj.destroy-late",
+    "obj.destroy-spawned",
+    "obj.multi-destroy",
+    "spawn.remove"
+  ],
+  "unknowns": [],
+  "produces": []
+}

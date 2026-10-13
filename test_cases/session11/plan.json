@@ -1,0 +1,65 @@
+{
+ "session": "session11",
+ "play": [
+  "s11_a_sortie (12 minutes, you fly): pick Boscali, buy an aircraft with weapons, spawn at Maris. At about 30 seconds after the mission starts a message says NOW: look at your funds before and after it (they may start rising by themselves).",
+  "Take off, find the enemy tank on your map, fly toward it low enough to see it, and destroy it with any weapon. Look at your funds right after the kill.",
+  "Fly back, land at Maris, taxi to a parking spot or the hangar and stop completely. Wait 30 seconds. Look at your funds again. Then open the spawn menu and wait for the mission to end at 12 minutes.",
+  "Quit the game and say 'done' with: funds right before the message, a minute after it, right after the kill, and after parking (rough numbers are enough)."
+ ],
+ "missions": [
+  {
+   "mission": "s11_a_sortie",
+   "question": "what does SuccessfulSortie need, and what do ModifyFaction's kill reward and income do?",
+   "predict": "see EXPECTED",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "E_target",
+     "type": "MBT1",
+     "x": 10045.3,
+     "z": 17818.5,
+     "note": "enemy tank 2-3.5 km from Maris",
+     "expect": "destroyed by you"
+    },
+    {
+     "name": "M_s1",
+     "type": "MBT1",
+     "x": -20250,
+     "z": -19500,
+     "note": "marker",
+     "expect": "SuccessfulSortie min 1, additive false: appears if ever"
+    },
+    {
+     "name": "M_s2",
+     "type": "MBT1",
+     "x": -19500,
+     "z": 18750,
+     "note": "marker",
+     "expect": "SuccessfulSortie min 1, additive true: appears if ever"
+    },
+    {
+     "name": "M_s3",
+     "type": "MBT1",
+     "x": -18500,
+     "z": 30000,
+     "note": "marker",
+     "expect": "SuccessfulSortie min 0.1, additive true: appears if ever"
+    },
+    {
+     "name": "M_sp",
+     "type": "MBT1",
+     "x": -17500,
+     "z": 16750,
+     "note": "marker",
+     "expect": "SpotUnit on the enemy tank: appears when you spot it, if ever"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  }
+ ]
+}

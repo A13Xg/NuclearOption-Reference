@@ -1,0 +1,89 @@
+{
+  "id": "unit.scenery",
+  "category": "unit",
+  "aliases": [
+    "scenery"
+  ],
+  "summary": "A scenery object (needs only type, UniqueName, position, rotation).",
+  "status": "verified",
+  "path": "$.scenery[]",
+  "fields": [
+    {
+      "name": "type",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "UniqueName",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "faction",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "globalPosition",
+      "type": "object",
+      "required": true,
+      "doc": "Meters. x east, z north, y altitude above sea level. See world/coordinates.json."
+    },
+    {
+      "name": "rotation",
+      "type": "object",
+      "required": true,
+      "doc": "Orientation. The identity (0, 0, 0, 1) points an aircraft north (+z)."
+    }
+  ],
+  "lifecycle": "Exists from mission start. Holding it back with a SpawnUnit outcome was seen for vehicles and aircraft only.",
+  "requires": [
+    "UniqueName unique inside its own list",
+    "type is a key of that list's registry"
+  ],
+  "pitfalls": [],
+  "refers_to": [],
+  "referred_to_by": [
+    {
+      "from": "objectives[Type=DestroyUnits].targetUnits",
+      "relation": "destroy-targets"
+    },
+    {
+      "from": "objectives[Type=SpotUnit].targetUnits",
+      "relation": "spot-targets"
+    },
+    {
+      "from": "objectives[Type=ReachUnits].targets",
+      "relation": "reach-units-targets"
+    },
+    {
+      "from": "outcomes[Type=SpawnUnit].UnitsToSpawn",
+      "relation": "spawn-units"
+    },
+    {
+      "from": "outcomes[Type=RemoveUnit].UnitsToRemove",
+      "relation": "remove-units"
+    },
+    {
+      "from": "outcomes[Type=RevealUnit].UnitsToReveal",
+      "relation": "reveal-units"
+    },
+    {
+      "from": "missiles.targetUnitName",
+      "relation": "missile-target"
+    },
+    {
+      "from": "missiles.guidingUnit",
+      "relation": "missile-guide"
+    }
+  ],
+  "rules": [],
+  "facts": [
+    "place.building-y"
+  ],
+  "unknowns": [],
+  "builder": null,
+  "components": [
+    "unit.scenery"
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "id": "outcome.ModifyFaction",
+  "category": "outcome",
+  "aliases": [
+    "outcome.ModifyFaction"
+  ],
+  "summary": "Changes faction settings mid-mission.",
+  "status": "not tested",
+  "path": "$.outcomes[]",
+  "fields": [
+    {
+      "name": "Type",
+      "type": "const",
+      "required": true,
+      "const": "ModifyFaction"
+    },
+    {
+      "name": "UniqueName",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "bothFactions",
+      "type": "boolean",
+      "required": true
+    },
+    {
+      "name": "addAIPerEnemyPlayer",
+      "type": "object",
+      "required": true
+    },
+    {
+      "name": "aiAircraftLimit",
+      "type": "object",
+      "required": true
+    },
+    {
+      "name": "excessFundsDistributePercent",
+      "type": "object",
+      "required": true
+    },
+    {
+      "name": "excessFundsThreshold",
+      "type": "object",
+      "required": true
+    },
+    {
+      "name": "extraReservesPerPlayer",
+      "type": "object",
+      "required": true
+    },
+    {
+      "name": "killReward",
+      "type": "object",
+      "required": true
+    },
+    {
+      "name": "playerJoinAllowance",
+      "type": "object",
+      "required": true
+    },
+    {
+      "name": "playerTaxRate",
+      "type": "object",
+      "required": true
+    },
+    {
+      "name": "reduceAIPerFriendlyPlayer",
+      "type": "object",
+      "required": true
+    },
+    {
+      "name": "regularIncome",
+      "type": "object",
+      "required": true
+    },
+    {
+      "name": "reserveAirframes",
+      "type": "object",
+      "required": true
+    },
+    {
+      "name": "warheadsReserve",
+      "type": "object",
+      "required": true
+    },
+    {
+      "name": "preventDonation",
+      "type": "object",
+      "required": true
+    },
+    {
+      "name": "preventJoin",
+      "type": "object",
+      "required": true
+    }
+  ],
+  "lifecycle": "Fires when an objective that lists it completes (every outcome in the list fires).",
+  "requires": [],
+  "pitfalls": [
+    "killReward 2000 and regularIncome 500 showed no change in the funds; no effect seen: unk.effects."
+  ],
+  "refers_to": [],
+  "referred_to_by": [
+    {
+      "from": "objectives.Outcomes",
+      "relation": "objective-outcomes"
+    }
+  ],
+  "rules": [],
+  "facts": [
+    "obj.outcome-list",
+    "out.faction-no-visible"
+  ],
+  "unknowns": [
+    "unk.effects"
+  ],
+  "builder": "mission_builder.modify_faction",
+  "components": [
+    "action.faction"
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "spec": 1,
+  "name": "airbase_defense",
+  "description": "Primeva sends an APC to take Maris Airport from Boscali at 60 s (it is spawned with its own tank escort). Destroy the attackers before they capture it. Played in sessions 8 and 9: Primeva's APC took Maris Airport about a minute after it appeared and the player saw a Defeat at about 123 s (the end of an event for Primeva is read from Primeva's side; the compiler handles it).",
+  "map": "Terrain1",
+  "player": {
+    "faction": "Boscali",
+    "aircraft": {
+      "type": "Fighter1",
+      "at": {
+        "x": -20000,
+        "z": 0
+      },
+      "alt": 9000,
+      "heading": 90,
+      "speed": 150
+    }
+  },
+  "airbases": [
+    {
+      "name": "Maris Airport",
+      "owner": "Boscali"
+    }
+  ],
+  "units": [
+    {
+      "kind": "vehicle",
+      "id": "Taker",
+      "type": "6x6_1_APC",
+      "faction": "Primeva",
+      "at": {
+        "airbase": "Maris Airport",
+        "range": 300,
+        "bearing": 90
+      },
+      "hold": true
+    },
+    {
+      "kind": "vehicle",
+      "id": "Escort",
+      "type": "MBT1",
+      "faction": "Primeva",
+      "at": {
+        "airbase": "Maris Airport",
+        "range": 700,
+        "bearing": 90
+      },
+      "hold": true
+    }
+  ],
+  "events": [
+    {
+      "id": "Attack",
+      "when": {
+        "seconds": 60
+      },
+      "do": [
+        {
+          "message": "Primeva is attacking Maris Airport"
+        },
+        {
+          "spawn": [
+            "Taker",
+            "Escort"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Held",
+      "after": "Attack",
+      "when": {
+        "destroyed": [
+          "Taker"
+        ]
+      },
+      "do": [
+        {
+          "message": "The attack is stopped"
+        },
+        {
+          "end": {
+            "result": "Victory",
+            "delay": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "Lost",
+      "after": "Attack",
+      "for": "Primeva",
+      "when": {
+        "captured": [
+          "Maris Airport"
+        ]
+      },
+      "do": [
+        {
+          "message": "Maris Airport is lost"
+        },
+        {
+          "end": {
+            "result": "Defeat",
+            "delay": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "Timeout",
+      "when": {
+        "seconds": 400
+      },
+      "do": [
+        {
+          "end": {
+            "result": "Victory"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,22 +1,15 @@
 # Behaviours read from the game's code, not yet seen in play
 
-Source: a read of the decompiled game (0.34.1) in the full review, `test_cases/block10_review/review_3a_code_schema.md` and `review_3b_code_behaviour.md` (class and method names there; no source is kept in this repo). Each item below is what the code says should happen. None has been observed in the game; the number in brackets is its test in `test_cases/block10_review/VERIFICATION_PLAN.md`. An item moves into the product (GUIDE, rules, schema) only after the test has been run.
+Source: a read of the decompiled game (0.34.1) in the project review (reports 3a and 3b, kept in the local archive, not in the repo; they name classes and methods; no source is kept in this repo). Each item below is what the code says should happen. None has been observed in the game; the number in brackets is its test in `test_cases/block10_review/VERIFICATION_PLAN.md`. An item moves into the product (GUIDE, rules, schema) only after the test has been run.
 
 ## Loadouts (the product already states these cautiously)
-- A real mount key that is not in the station's option list is logged and then looked up among all mounts; the mount is fitted to that station. The editor shows "Empty" because its dropdown cannot show a foreign mount. [V1]
-- A `Selected` list whose length differs from the station count is replaced in play by the aircraft's default loadout (the second entry of the aircraft's loadout list); the editor pads or trims the list when the aircraft panel is opened. [V1]
-- Exclusive stations: the spawn path has no exclusion check, so both mounts load in play; the editor clears the group in the file when the aircraft panel is opened. [V1]
-- `restrictions.weapons` is compared with the mount's asset name, not the loadout key, and strips the mount from mission-placed aircraft too. Aircraft restrictions only affect the purchase menu. [V2]
+- `restrictions.weapons` is compared with the mount's asset name, not the loadout key; the code says it strips the mount from mission-placed aircraft, but neither form removed the chin turret from a player's aircraft in play. Aircraft restrictions only affect the purchase menu (not run).
 - Mission-placed aircraft skip the nuclear-threshold, rank and purchase checks, so they can carry a nuclear mount from the start; warheads are taken from the nearest friendly airbase if there is one.
 
 ## Loading and starting
-- (rules `unique-names`, `objective-outcomes-exist`, `mission-start-objective`, `faction-supply-aircraft-or-vehicle` are warnings until these are seen.) A duplicate `UniqueName` among the unit lists, airbases, objectives or outcomes, an objective naming a missing outcome, an unknown objective or outcome `Type`, or a missing `Type` aborts the load. [V3]
-- A missing `Mission Start` objective does not abort the load but fails when the mission starts. [V3]
-- A key of another category in a unit list throws while that unit spawns; later categories are lost (spawn order: scenery, buildings, containers, pilots, ships, vehicles, missiles, aircraft). [V3]
-- A starting-supply `UnitType` that is a known key but not an aircraft or ground vehicle throws at load. [V3]
+- A key of another category in a unit list throws while that unit spawns; later categories are lost (spawn order: scenery, buildings, containers, pilots, ships, vehicles, missiles, aircraft). A ship key in `vehicles` was run (the vehicle listed after it and the player's aircraft did not spawn); the other categories were not run in this form.
 - A unit whose `UniqueName` equals a map unit's name becomes an override of that map unit and is not spawned. Names with the prefixes `<MAP_UNIT>++` and `<UNIT_AIRBASE>++` are used by the game.
-- Newtonsoft matches property names case-insensitively and accepts integers for enums; the schema is stricter. Unknown keys are ignored silently, so a misspelling loads as the default.
-- A missing `JsonVersion` or a value below 6 sends the file through the legacy converter.
+- Newtonsoft matches property names case-insensitively and accepts integers for enums; the schema is stricter. A misspelt key that differs only in case would therefore still work.
 - A saved unit whose rotation is the all-zero quaternion gets the identity rotation.
 
 ## Airbases
@@ -47,5 +40,3 @@ Source: a read of the decompiled game (0.34.1) in the full review, `test_cases/b
 
 ## SpawnUnit
 - Every unit named in any `SpawnUnit` outcome is held back from the start and spawned when the outcome fires; every other mission unit is spawned by an implicit Mission Start outcome. Observed once: in test_03 the two Primeva Fighter1 named in the SpawnUnit outcome appeared at 12.4 s, every other aircraft at 1.2 s (the replay is in the game's Replays folder; the stored test_03 JSON uses the display name Spearhead and is not the as-run version). A unit named in two SpawnUnit outcomes, or one spawned before its faction exists, is untested. [batch B]
-## Carrier runways
-- Carrier runway use: the code scan found that a carrier runway is given only to an aircraft with a tail hook, so aircraft that ejected near a ship with empty loadouts may still use a carrier. Settled by the armed tail-hook AI landing run in `ROADMAP.md` section D.

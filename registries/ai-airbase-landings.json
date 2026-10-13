@@ -1,5 +1,5 @@
 {
-  "description": "For a native airbase, the AI aircraft types seen to come to rest at it (stopped on the ground and then removed) after being placed 8 km away with no orders. All aircraft had empty loadouts.",
+  "description": "For a native airbase, the AI aircraft types seen to come to rest at it (stopped on the ground and then removed) after being placed 8 km away with no orders. Most aircraft had empty loadouts; an armed Fighter1 and an armed trainer with a tail hook also came to rest at Maris Airport. City Airport (Ignus Archipelago): an armed and an empty Fighter1 came to rest there within 100 s. Heartland (session 9): an armed Fighter1 placed 5 km from each of seven airbases, all given to Boscali, came to rest and was removed at Vigil Cay Naval Airbase, Agrapol Airbase and Sandrift Airbase (three there); the one at North Boscali Airbase was on the ground and still rolling at the end; the ones placed at K92 Highway Strip, Dustbowl Highway Strip and South Boscali General Aviation came to rest at Sandrift (two) and Vigil Cay (one), so those three were not seen in use. Session 13: eleven unarmed types placed 5 km from K92, Dustbowl or South Boscali with that airbase the only one for their faction; the types listed for them came to rest and were removed within 240 s. Darkreach, FastBomber1, Multirole1 (and Fighter1) were destroyed at about 19 s at all three; COIN, AttackHelo1 and SmallFighter1 were still moving at some when the mission ended (not listed).",
   "seen_at_rest": {
     "Maris Airport": [
       "AttackHelo1",
@@ -14,6 +14,57 @@
       "SmallFighter1",
       "VTOLTrainer1",
       "trainer"
+    ],
+    "City Airport": [
+      "Fighter1"
+    ],
+    "Vigil Cay Naval Airbase": [
+      "Fighter1"
+    ],
+    "Agrapol Airbase": [
+      "Fighter1"
+    ],
+    "Sandrift Airbase": [
+      "Fighter1"
+    ],
+    "K92 Highway Strip": [
+      "AttackHelo1",
+      "CAS1",
+      "EW1",
+      "SmallFighter1",
+      "trainer"
+    ],
+    "Dustbowl Highway Strip": [
+      "AttackHelo1",
+      "CAS1",
+      "EW1",
+      "QuadVTOL1",
+      "SmallFighter1",
+      "VTOLTrainer1",
+      "trainer"
+    ],
+    "South Boscali General Aviation": [
+      "CAS1",
+      "COIN",
+      "EW1",
+      "QuadVTOL1",
+      "VTOLTrainer1",
+      "trainer"
+    ]
+  },
+  "seen_destroyed_when_only_airbase": {
+    "description": "Types seen destroyed about 19 s after the start when the airbase was the only one their faction owned (placed 5 km away; Fighter1 armed, the others unarmed): they do not use it. The same types at the other two strips, and at no airbase, gave the same result.",
+    "types_by_airbase": {
+      "K92 Highway Strip": ["Darkreach", "FastBomber1", "Fighter1", "Multirole1"],
+      "Dustbowl Highway Strip": ["Darkreach", "FastBomber1", "Fighter1", "Multirole1"],
+      "South Boscali General Aviation": ["Darkreach", "FastBomber1", "Fighter1", "Multirole1"]
+    }
+  },
+  "seen_at_author_runway": {
+    "description": "Types seen to come to rest on the runway of an airbase the author made (IsOverride false, one runway, owned by the aircraft's faction), starting 6 km away at 1500 m. Fighter1 armed and empty, Multirole1 armed without a hook (it had flown from a carrier 37 km away).",
+    "types": [
+      "Fighter1",
+      "Multirole1"
     ]
   }
 }

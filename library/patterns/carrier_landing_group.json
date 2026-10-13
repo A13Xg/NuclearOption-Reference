@@ -1,0 +1,97 @@
+{
+  "spec": 1,
+  "name": "carrier_landing_group",
+  "description": "A Boscali FleetCarrier1 in open water and three hooked aircraft (two Multirole1 and a trainer) approaching it from different distances; the AI land on it. Ends after 300 s.",
+  "map": "Terrain1",
+  "player": {
+    "faction": "Boscali",
+    "aircraft": {
+      "type": "Fighter1",
+      "at": {
+        "x": -20000,
+        "z": 0
+      },
+      "alt": 9000,
+      "heading": 90,
+      "speed": 150
+    }
+  },
+  "units": [
+    {
+      "kind": "ship",
+      "id": "Carrier",
+      "type": "FleetCarrier1",
+      "faction": "Boscali",
+      "at": {
+        "x": -38000,
+        "z": -5000
+      },
+      "heading": 90
+    },
+    {
+      "kind": "aircraft",
+      "id": "Hook1",
+      "type": "Multirole1",
+      "faction": "Boscali",
+      "at": {
+        "x": -35000,
+        "z": -5750
+      },
+      "alt": 1500,
+      "heading": 270,
+      "loadout": "armed_hook"
+    },
+    {
+      "kind": "aircraft",
+      "id": "Hook2",
+      "type": "Multirole1",
+      "faction": "Boscali",
+      "at": {
+        "x": -29000,
+        "z": -5750
+      },
+      "alt": 1560,
+      "heading": 270,
+      "loadout": "hook"
+    },
+    {
+      "kind": "aircraft",
+      "id": "Trainer1",
+      "type": "trainer",
+      "faction": "Boscali",
+      "at": {
+        "x": -35000,
+        "z": -6150
+      },
+      "alt": 1620,
+      "heading": 270,
+      "loadout": "armed_hook"
+    }
+  ],
+  "events": [
+    {
+      "id": "Begin",
+      "when": {
+        "start": true
+      },
+      "do": [
+        {
+          "message": "Carrier landing group: watch the hooked aircraft land"
+        }
+      ]
+    },
+    {
+      "id": "Over",
+      "when": {
+        "seconds": 300
+      },
+      "do": [
+        {
+          "end": {
+            "result": "Victory"
+          }
+        }
+      ]
+    }
+  ]
+}

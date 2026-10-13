@@ -1,0 +1,764 @@
+"""Compile a mission spec into a JsonVersion 6 mission (see library/DESIGN.md and library/components/).
+
+    from nomlib.compile import compile_spec, SpecError
+    result = compile_spec(spec)          # raises SpecError(problems) when the spec cannot be built
+    result["mission"]                    # the mission dict
+    result["report"]                     # warnings, notes, event -> objective map, validator result
+
+A spec: {"name", "description", "map", "settings", "player", "airbases", "units", "events"}. Units and groups share the "units" list (the kind decides);
+events are {"id", "after"?, "for"?, "when": {<trigger>}, "do": [{<action>}, ...]}. Every parameter is defined in library/components/*.json.
+"""
+import copy
+import difflib
+import math
+import re
+
+import grid
+import mission_builder as mb
+import terrain
+import validate_mission as vm
+from nomlib import graph, library, ops
+
+NAME_RE = ops.NAME_RE
+FACTIONS = {"Boscali": "Boscali", "Primeva": "Primeva", "Neutral": ""}
+TRIGGERS = ("start", "seconds", "destroyed", "captured", "reached", "events_done", "dialogue", "near_units", "crash", "spot", "sortie")
+ACTIONS = ("spawn", "remove", "message", "score", "airbase", "environment", "faction", "reveal", "stop", "complete", "start", "end")
+ORDER = {"all": "CompleteAll", "any": "CompleteAny", "some": "CompleteSome", "in_order": "InOrder"}
+UNIT_KINDS = ("aircraft", "vehicle", "ship", "building", "scenery", "container")
+GROUP_KINDS = ("formation", "convoy", "fleet", "cluster")
+LIST_OF = {"aircraft": "aircraft", "vehicle": "vehicles", "ship": "ships", "building": "buildings", "scenery": "scenery", "container": "containers"}
+POSITION_TRIGGERS = ("destroyed", "captured", "reached", "near_units")
+PLAYER_TRIGGERS = ("reached", "near_units", "dialogue", "crash", "spot", "sortie")   # objectives only a player's aircraft can complete (graph.PLAYER_TYPES)
+
+
+class SpecError(Exception):
+    def __init__(self, problems):
+        self.problems = list(problems)
+        super().__init__("; ".join(self.problems[:8]) + (f" (+{len(self.problems) - 8} more)" if len(self.problems) > 8 else ""))
+
+
+def _near(word, options):
+    m = difflib.get_close_matches(str(word), [str(o) for o in options], n=3)
+    return f" Did you mean: {', '.join(m)}?" if m else ""
+
+
+class Compiler:
+    def __init__(self, spec):
+        self.spec = spec
+        self.problems, self.warnings, self.notes = [], [], []
+        self.comps = library.components()
+        self.map = spec.get("map", "Terrain1")
+        self.positions = {}      # unit id -> (x, z)
+        self.members = {}        # group id -> [member ids]
+        self.unit_kind = {}      # unit id -> list name
+        self.airbase_pos = {}    # airbase name -> (x, z)
+        self.custom_airbases = set()
+        self.auto_used = []
+        self.player_faction = "Boscali"
+        self.lists = {k: [] for k in ("aircraft", "vehicles", "ships", "containers", "buildings", "scenery")}
+
+    # ---- parameter checking against library/components ----------------------------------------------------------------------------
+    def err(self, where, msg):
+        self.problems.append(f"{where}: {msg}")
+
+    def check(self, obj, comp_id, where, allow=()):
+        comp = self.comps[comp_id]
+        names = {p["name"] for p in comp["params"]} | set(allow)
+        if not isinstance(obj, dict):
+            self.err(where, f"expected an object for {comp_id}")
+            return False
+        ok = True
+        for k in obj:
+            if k not in names:
+                self.err(where, f"unknown parameter {k!r} for {comp_id}.{_near(k, sorted(names))} Parameters: {', '.join(sorted(names))}")
+                ok = False
+        for p in comp["params"]:
+            n = p["name"]
+            if n not in obj:
+                if p.get("required"):
+                    self.err(where, f"missing required parameter {n!r} ({p['doc']})")
+                    ok = False
+                continue
+            if not self._type_ok(obj[n], p, where):
+                ok = False
+        return ok
+
+    def _type_ok(self, v, p, where):
+        t, n = p["type"], p["name"]
+        good = {"string": lambda x: isinstance(x, str) and x != "", "number": lambda x: isinstance(x, (int, float)) and not isinstance(x, bool),
+                "integer": lambda x: isinstance(x, int) and not isinstance(x, bool), "boolean": lambda x: isinstance(x, bool), "array": lambda x: isinstance(x, list) and len(x) > 0,
+                "object": lambda x: isinstance(x, dict), "position": lambda x: isinstance(x, (dict, str)), "route": lambda x: isinstance(x, list) and all(isinstance(e, dict) and "x" in e and "z" in e for e in x),
+                "loadout": lambda x: isinstance(x, (str, list)), "const": lambda x: True, "enum": lambda x: True}
+        if t.startswith("ref:"):
+            reg = t[4:]
+            keys = self._registry(reg)
+            if v not in keys:
+                self.err(where, f"{n}={v!r} is not a {reg} key.{_near(v, keys)} See registries/{reg}s.json" if reg != "scenery" else f"{n}={v!r} is not a scenery key.{_near(v, keys)}")
+                return False
+            return True
+        if t in ("enum", "const") and v not in p.get("enum", []):
+            self.err(where, f"{n}={v!r} must be one of {p.get('enum')}")
+            return False
+        if t in good and not good[t](v):
+            self.err(where, f"{n}={v!r} must be a {t}")
+            return False
+        return True
+
+    def _registry(self, reg):
+        d = vm._data_init()
+        if reg == "airbase":
+            return sorted(d["airbases"].get(self.map, set()))
+        cat = {"aircraft": "aircraft", "vehicle": "vehicles", "ship": "ships", "building": "buildings", "scenery": "scenery", "container": "containers"}[reg]
+        return sorted(d["types"][cat])
+
+    # ---- positions -------------------------------------------------------------------------------------------------------------------
+    def center_of_airbase(self, name):
+        if name in self.airbase_pos:
+            return self.airbase_pos[name]
+        c = vm.airbase_center(self.map, name)
+        return (c["x"], c["z"]) if c else None
+
+    def resolve(self, at, where):
+        """(x, z) for an `at` value, or None after recording a problem."""
+        try:
+            if isinstance(at, str):
+                return grid.decode(at, self.map)
+            if not isinstance(at, dict):
+                raise ValueError("position must be {x, z}, a grid reference, or a reference form")
+            if "x" in at and "z" in at:
+                return float(at["x"]), float(at["z"])
+            polar = lambda base: (base[0] + at.get("range", 0.0) * math.sin(math.radians(at.get("bearing", 0.0))), base[1] + at.get("range", 0.0) * math.cos(math.radians(at.get("bearing", 0.0))))
+            if "unit" in at:
+                if at["unit"] not in self.positions:
+                    raise ValueError(f"unit {at['unit']!r} is not defined before this entry (define it earlier in 'units')")
+                return polar(self.positions[at["unit"]])
+            if "airbase" in at:
+                c = self.center_of_airbase(at["airbase"])
+                if c is None:
+                    raise ValueError(f"airbase {at['airbase']!r} is not a native airbase of {self.map} nor a custom one defined earlier")
+                return polar(c)
+            if "auto" in at:
+                return self.auto_site(at)
+            raise ValueError("unknown position form; use x/z, a grid reference, unit, airbase or auto")
+        except ValueError as e:
+            self.err(where, str(e))
+            return None
+
+    def auto_site(self, at):
+        want = at["auto"]
+        if want not in ("land", "water"):
+            raise ValueError("auto must be 'land' or 'water'")
+        near = at.get("near", {"x": 0, "z": 0})
+        base = self.resolve(near, "auto.near") if not (isinstance(near, dict) and "x" in near) else (float(near["x"]), float(near["z"]))
+        if base is None:
+            raise ValueError("auto.near could not be resolved (see the problem named auto.near)")
+        cx, cz = base
+        radius = float(at.get("radius", 15000.0))
+        clear = float(at.get("clear", 300.0))
+        index = int(at.get("index", 0))
+        step = 250
+        found = []
+        for r in range(0, int(radius) + 1, step):
+            pts = [(cx, cz)] if r == 0 else [(cx + r * math.cos(a * math.pi / 18), cz + r * math.sin(a * math.pi / 18)) for a in range(36)]
+            for x, z in pts:
+                x, z = round(x / 250) * 250, round(z / 250) * 250
+                if not terrain.in_bounds(self.map, x, z):
+                    continue
+                if want == "land" and not terrain.is_flat_land(self.map, x, z):
+                    continue
+                if want == "water" and not terrain.is_open_water(self.map, x, z, clear):
+                    continue
+                if any(math.hypot(x - a, z - b) < 600 for a, b in self.auto_used) or any(math.hypot(x - a, z - b) < 600 for a, b in found):
+                    continue
+                found.append((x, z))
+                if len(found) > index:
+                    self.auto_used.append(found[index])
+                    return found[index]
+        raise ValueError(f"no free {want} site found within {int(radius)} m of ({cx:.0f}, {cz:.0f}); raise radius or move 'near'")
+
+    def heading_of(self, d, x, z, where):
+        if "toward" in d:
+            t = self.resolve(d["toward"], where)
+            if t is None:
+                return 0.0
+            return math.degrees(math.atan2(t[0] - x, t[1] - z)) % 360
+        return float(d.get("heading", 0.0))
+
+    def loadout(self, typ, spec, where):
+        try:
+            if isinstance(spec, list):
+                keys = spec
+            else:
+                armed, hook = {"armed": (True, False), "empty": (False, False), "hook": (False, True), "armed_hook": (True, True)}.get(spec, (None, None))
+                if armed is None:
+                    self.err(where, f"loadout {spec!r} must be armed, empty, hook, armed_hook or a list of keys")
+                    return None
+                keys = mb.loadout_for(typ, armed, hook)
+            n = vm.station_count(typ)
+            if len(keys) != n:
+                self.err(where, f"{typ} has {n} stations; the loadout has {len(keys)} entries")
+                return None
+            bad = [k for k in keys if k and not vm.known_mount(k)]
+            if bad:
+                self.err(where, f"not weapon mounts: {bad}.{_near(bad[0], sorted(vm._data_init()['mounts']))}")
+                return None
+            return keys
+        except StopIteration:
+            self.err(where, f"{typ} has no entry in registries/aircraft-hardpoints.json")
+            return None
+
+    def route_points(self, route, kind, where):
+        out = []
+        for p in route or []:
+            x, z = float(p["x"]), float(p["z"])
+            h = terrain.height_at(self.map, x, z)
+            if kind == "ship" and not terrain.is_open_water(self.map, x, z, 100.0):
+                self.err(where, f"route point ({x:.0f}, {z:.0f}) is not open water (land within 100 m or outside the terrain data)")
+            if kind != "ship" and (h is None or h <= 15.0):
+                self.err(where, f"route point ({x:.0f}, {z:.0f}) is not inland enough for a vehicle (heightmap {h}); vehicles over water or near a coast vanished")
+            if kind == "ship":
+                y = 0.0
+            else:
+                y = (h if h is not None else 0.0) + 1.0
+            out.append(mb.waypoint(x, y, z))
+        return out
+
+    # ---- units -------------------------------------------------------------------------------------------------------------------------
+    def name_ok(self, name, where):
+        if not isinstance(name, str) or not NAME_RE.match(name) or name == "Mission Start":
+            self.err(where, f"id {name!r} must start with a letter or digit, use letters, digits, space, _ . - and be at most 60 characters")
+            return False
+        if name in self.unit_kind or name in self.members:
+            self.err(where, f"id {name!r} is used twice")
+            return False
+        return True
+
+    def add_unit(self, kind, d, where, uid=None, at_override=None):
+        uid = uid or d["id"]
+        comp = self.comps[f"unit.{kind}"]
+        if kind == "scenery":
+            fac = ""
+        else:
+            fname = d.get("faction", "Neutral" if kind == "building" else None)
+            if fname not in FACTIONS:
+                self.err(where, f"faction {fname!r} must be Boscali, Primeva or Neutral")
+                return
+            fac = FACTIONS[fname]
+        pos = at_override or self.resolve(d["at"], where + ".at")
+        if pos is None:
+            return
+        x, z = pos
+        rot = mb.heading(self.heading_of(d, x, z, where))
+        mp = self.map
+        try:
+            if kind == "aircraft":
+                keys = self.loadout(d["type"], d.get("loadout", "armed"), where)
+                if keys is None:
+                    return
+                u = mb.aircraft_unit(d["type"], uid, x, float(d["alt"]), z, keys, speed=float(d.get("speed", 200.0)), player=bool(d.get("player", False)), faction=fac, rotation=rot,
+                                     fuel=float(d.get("fuel", 1.0)), skill=float(d.get("skill", 1.0)))
+            elif kind == "vehicle":
+                u = mb.place_vehicle(d["type"], uid, x, z, mp, faction=fac, rotation=rot)
+                u["holdPosition"] = bool(d.get("hold", True))
+                u["skill"] = float(d.get("skill", 0.7))
+                rough = terrain.relief(mp, x, z, 60.0)
+                if rough is not None and rough > 25.0:
+                    self.warnings.append(f"{where}: {uid} stands on rough ground ({rough:.0f} m of relief within 60 m); in one run a tank on 43 m was lost within 4 s and one on 37 m never moved. Use at: {{auto: 'land', near: {{x, z}}}} for a flat site")
+                u["waypoints"] = self.route_points(d.get("route"), "vehicle", where)
+                if u["waypoints"] and u["holdPosition"]:
+                    self.warnings.append(f"{where}: {uid} has a route but hold is true, so it will not move (set hold false)")
+            elif kind == "ship":
+                u = mb.place_ship(d["type"], uid, x, z, mp, faction=fac, rotation=rot)
+                u["holdPosition"] = bool(d.get("hold", True))
+                u["waypoints"] = self.route_points(d.get("route"), "ship", where)
+                if u["waypoints"] and u["holdPosition"]:
+                    self.warnings.append(f"{where}: {uid} has a route but hold is true, so it will not move (set hold false)")
+            else:
+                h = terrain.height_at(mp, x, z)
+                if h is None:
+                    raise ValueError(f"({x:.0f}, {z:.0f}) is outside the {mp} terrain data")
+                if kind == "container":
+                    u = mb.container_unit(d["type"], uid, x, h + float(d.get("above_ground", 8.0)), z, fac, rot)
+                    self.warnings.append(f"{where}: containers are not recorded in replays and the heightmap is not exact; check {uid} by eye")
+                elif kind == "building":
+                    u = mb.base_unit(d["type"], uid, fac, x, h + 2.0, z, rot)
+                    u["capturable"] = bool(d.get("capturable", False))
+                else:
+                    u = {"type": d["type"], "UniqueName": uid, "globalPosition": {"x": x, "y": h + 2.0, "z": z}, "rotation": rot}
+        except ValueError as e:
+            self.err(where, f"{e}. Use at: {{auto: 'land'|'water', near: {{x, z}}}} to let the compiler choose a site")
+            return
+        self.positions[uid] = (x, z)
+        self.unit_kind[uid] = LIST_OF[kind]
+        self.lists[LIST_OF[kind]].append(u)
+
+    def add_group(self, kind, d, where):
+        gid = d["id"]
+        comp_ok = self.check(d, f"group.{kind}", where)
+        if not comp_ok:
+            return
+        n = int(d.get("count", 1))
+        if n < 1 or n > 60:
+            self.err(where, "count must be 1-60")
+            return
+        ids = [f"{gid}_{i + 1}" for i in range(n)]
+        for i in ids:
+            if not self.name_ok(i, where):
+                return
+        fac = d.get("faction", "Neutral")
+        self.members[gid] = ids
+        if kind == "formation":
+            pos = self.resolve(d["at"], where + ".at")
+            if pos is None:
+                return
+            hd = self.heading_of(d, pos[0], pos[1], where)
+            across = (math.cos(math.radians(hd)), -math.sin(math.radians(hd)))
+            for i, uid in enumerate(ids):
+                x, z = pos[0] + across[0] * d.get("spacing", 400.0) * i, pos[1] + across[1] * d.get("spacing", 400.0) * i
+                self.add_unit("aircraft", {"type": d["type"], "faction": fac, "alt": d["alt"] + d.get("alt_step", 60.0) * i, "heading": hd, "speed": d.get("speed", 150.0), "loadout": d.get("loadout", "armed")}, where, uid, (x, z))
+        elif kind == "fleet":
+            pos = self.resolve(d["at"], where + ".at")
+            if pos is None:
+                return
+            hd = self.heading_of(d, pos[0], pos[1], where)
+            across = (math.cos(math.radians(hd)), -math.sin(math.radians(hd)))
+            for i, uid in enumerate(ids):
+                x, z = pos[0] + across[0] * d.get("spacing", 800.0) * i, pos[1] + across[1] * d.get("spacing", 800.0) * i
+                self.add_unit("ship", {"type": d["type"], "faction": fac, "heading": hd, "hold": not d.get("route"), "route": d.get("route")}, where, uid, (x, z))
+        elif kind == "convoy":
+            route = d["route"]
+            if len(route) < 2:
+                self.err(where, "a convoy route needs at least 2 points")
+                return
+            dx, dz = route[1]["x"] - route[0]["x"], route[1]["z"] - route[0]["z"]
+            ln = math.hypot(dx, dz) or 1.0
+            ux, uz = dx / ln, dz / ln
+            hd = math.degrees(math.atan2(ux, uz)) % 360
+            for i, uid in enumerate(ids):
+                x, z = route[0]["x"] - ux * d.get("spacing", 40.0) * i, route[0]["z"] - uz * d.get("spacing", 40.0) * i
+                self.add_unit("vehicle", {"type": d["type"], "faction": fac, "heading": hd, "hold": False, "route": route[1:]}, where, uid, (x, z))
+        elif kind == "cluster":
+            pos = self.resolve(d["at"], where + ".at")
+            if pos is None:
+                return
+            cat = d.get("category", "buildings")
+            for i, uid in enumerate(ids):
+                a = 2 * math.pi * i / n
+                x, z = pos[0] + d.get("radius", 150.0) * math.cos(a), pos[1] + d.get("radius", 150.0) * math.sin(a)
+                key = d["types"][i % len(d["types"])]
+                if key not in self._registry("building" if cat == "buildings" else "scenery"):
+                    self.err(where, f"{key!r} is not a {cat} key.{_near(key, self._registry('building' if cat == 'buildings' else 'scenery'))}")
+                    return
+                self.add_unit("building" if cat == "buildings" else "scenery", {"type": key, "faction": fac, "heading": math.degrees(a) % 360}, where, uid, (x, z))
+
+    # ---- build -------------------------------------------------------------------------------------------------------------------------
+    def check_shape(self):
+        """Every section has the container type the build code iterates (a null or a string where a list belongs would be a traceback)."""
+        spec = self.spec
+        for key, kind in (("settings", dict), ("player", dict), ("airbases", list), ("units", list), ("events", list)):
+            if key in spec and not isinstance(spec[key], kind):
+                self.err(key, f"must be {'an object' if kind is dict else 'a list'}, not {type(spec[key]).__name__}")
+        for key in ("airbases", "units", "events"):
+            if isinstance(spec.get(key), list):
+                for i, item in enumerate(spec[key]):
+                    if not isinstance(item, dict):
+                        self.err(f"{key}[{i}]", f"must be an object, not {type(item).__name__}")
+        for i, e in enumerate(spec.get("events") if isinstance(spec.get("events"), list) else []):
+            if not isinstance(e, dict):
+                continue
+            w = f"events[{i}]"
+            if "when" in e and not isinstance(e["when"], dict):
+                self.err(w, "'when' must be an object with one trigger")
+            if "do" in e and (not isinstance(e["do"], list) or not all(isinstance(a, dict) for a in e["do"])):
+                self.err(w, "'do' must be a list of action objects")
+            if e.get("after") is not None and not isinstance(e["after"], str):
+                self.err(w, "'after' must be an event id (a string)")
+            if "for" in e and not isinstance(e["for"], str):
+                self.err(w, "'for' must be Boscali or Primeva")
+        if self.problems:
+            raise SpecError(self.problems)
+
+    def build(self):
+        spec = self.spec
+        self.check_shape()
+        if spec.get("map", "Terrain1") not in ("Terrain1", "Terrain_naval"):
+            self.err("map", "must be Terrain1 (Heartland) or Terrain_naval (Ignus Archipelago)")
+            raise SpecError(self.problems)
+        for k in spec:
+            if k not in ("spec", "name", "description", "map", "settings", "player", "airbases", "units", "events", "notes"):
+                self.err("spec", f"unknown top-level key {k!r}.{_near(k, ['name', 'description', 'map', 'settings', 'player', 'airbases', 'units', 'events'])}")
+        name = spec.get("name", "")
+        if not NAME_RE.match(name or ""):
+            self.err("name", "required: the mission/folder name (letters, digits, space, _ . -)")
+        m = mb.new_mission(spec.get("description", ""), ai_limit=16, map_name=self.map)
+        st = spec.get("settings", {})
+        if st:
+            self.check(st, "settings", "settings")
+            m["missionSettings"].update(st.get("missionSettings", {}))
+            m["environment"].update(st.get("environment", {}))
+            for fname, over in st.get("factions", {}).items():
+                for f in m["factions"]:
+                    if f["factionName"] == fname:
+                        f.update(over)
+                        break
+                else:
+                    self.err("settings.factions", f"{fname!r} is not a faction (Boscali, Primeva)")
+        pl = spec.get("player")
+        if pl is not None:
+            if self.check(pl, "player", "player"):
+                self.player_faction = pl["faction"]
+        # airbases
+        for i, a in enumerate(spec.get("airbases", [])):
+            w = f"airbases[{i}]"
+            if "start" in a:
+                if not self.check(a, "airbase.custom", w):
+                    continue
+                s, e = self.resolve(a["start"], w + ".start"), self.resolve(a["end"], w + ".end")
+                if s is None or e is None:
+                    continue
+                y = terrain.height_at(self.map, (s[0] + e[0]) / 2, (s[1] + e[1]) / 2)
+                if y is None:
+                    self.err(w, "the runway is outside the terrain data")
+                    continue
+                length = math.hypot(e[0] - s[0], e[1] - s[1])
+                hs = [terrain.height_at(self.map, s[0] + (e[0] - s[0]) * k / 20 + dz * (e[1] - s[1]) / (length or 1), s[1] + (e[1] - s[1]) * k / 20 - dz * (e[0] - s[0]) / (length or 1)) for k in range(21) for dz in (-40, 0, 40)]
+                if any(h is None for h in hs):
+                    self.err(w, "part of the runway is outside the terrain data")
+                    continue
+                if max(hs) - min(hs) > 6.0:
+                    self.warnings.append(f"{w}: the heightmap varies by {max(hs) - min(hs):.0f} m along and beside this runway; the tested strip varied by under 6 m (the heightmap is only a guide)")
+                if min(hs) <= 15.0:
+                    self.warnings.append(f"{w}: part of the runway is at or below 15 m on the heightmap (near water?)")
+                if length < 1000:
+                    self.warnings.append(f"{w}: the runway is under 1,000 m long; only a 1,600 m runway was run")
+                m["airbases"].append(mb.custom_airbase(a["name"], FACTIONS[a["owner"]], s, e, y, a.get("width", 40.0), capturable=a.get("capturable", True)))
+                self.airbase_pos[a["name"]] = ((s[0] + e[0]) / 2, (s[1] + e[1]) / 2)
+                self.custom_airbases.add(a["name"])
+            else:
+                if not self.check(a, "airbase.native", w):
+                    continue
+                m["airbases"].append(mb.airbase_entry(a["name"], FACTIONS[a["owner"]]))
+        # player aircraft
+        if pl is not None and pl.get("aircraft"):
+            d = dict(pl["aircraft"])
+            d.setdefault("id", "Player")
+            d.setdefault("kind", "aircraft")
+            d.setdefault("faction", pl["faction"])
+            d["player"] = True
+            d.setdefault("loadout", "armed")
+            if self.check(d, "unit.aircraft", "player.aircraft"):
+                self.add_unit("aircraft", d, "player.aircraft", "Player")
+        # units and groups
+        for i, d in enumerate(spec.get("units", [])):
+            w = f"units[{i}]"
+            if not isinstance(d, dict) or "kind" not in d:
+                self.err(w, f"needs a 'kind': {', '.join(UNIT_KINDS + GROUP_KINDS)}")
+                continue
+            k = d["kind"]
+            if k in UNIT_KINDS:
+                if self.check(d, f"unit.{k}", w) and self.name_ok(d["id"], w):
+                    self.add_unit(k, d, w)
+            elif k in GROUP_KINDS:
+                if "id" in d and self.name_ok(d["id"], w):
+                    self.add_group(k, d, w)
+            else:
+                self.err(w, f"unknown kind {k!r}.{_near(k, UNIT_KINDS + GROUP_KINDS)}")
+        if self.problems:
+            raise SpecError(self.problems)
+        for k, lst in self.lists.items():
+            m[k] = lst
+        self.compile_events(m)
+        if self.problems:
+            raise SpecError(self.problems)
+        return m
+
+    # ---- events ----------------------------------------------------------------------------------------------------------------------------
+    def expand(self, ids, where):
+        out = []
+        for i in ids:
+            if i in self.members:
+                out += self.members[i]
+            elif i in self.unit_kind:
+                out.append(i)
+            else:
+                self.err(where, f"{i!r} is not a unit or group id.{_near(i, list(self.unit_kind) + list(self.members))}")
+        return out
+
+    def compile_events(self, m):
+        evs = self.spec.get("events", [])
+        by = {}
+        for i, e in enumerate(evs):
+            w = f"events[{i}]"
+            if not isinstance(e, dict) or not isinstance(e.get("id"), str):
+                self.err(w, "needs an 'id'")
+                continue
+            if not NAME_RE.match(e["id"]) or e["id"] == "Mission Start" or e["id"] in by:
+                self.err(w, f"event id {e['id']!r} is invalid or used twice")
+                continue
+            for k in e:
+                if k not in ("id", "after", "for", "when", "do", "note"):
+                    self.err(w, f"unknown key {k!r} in an event.{_near(k, ['id', 'after', 'for', 'when', 'do'])}")
+            tk = [k for k in (e.get("when") or {}) if k in TRIGGERS]
+            if len(tk) != 1:
+                self.err(w, f"'when' needs exactly one trigger of: {', '.join(TRIGGERS)}")
+                continue
+            e["_trigger"] = tk[0]
+            by[e["id"]] = e
+        if self.problems:
+            return
+        for eid, e in by.items():
+            a = e.get("after")
+            if a is not None and a not in by:
+                self.err(eid, f"after={a!r} is not an event id.{_near(a, list(by))}")
+            if a is not None and e["_trigger"] == "start":
+                self.err(eid, "a 'start' event cannot have 'after'")
+        if self.problems:
+            return
+
+        started_by = {}
+        for eid, e in by.items():
+            if e.get("after") is not None and by[e["after"]]["_trigger"] != "start":
+                started_by.setdefault(eid, []).append(e["after"])
+            elif e["_trigger"] != "start":
+                started_by.setdefault(eid, []).append("Mission Start")
+            for a in e.get("do", []):
+                for t in (a.get("start") or []) if isinstance(a.get("start"), list) else []:
+                    started_by.setdefault(t, []).append(eid)
+                if "complete" in a and eid in (a["complete"] if isinstance(a["complete"], list) else []):
+                    self.err(eid, "an event cannot 'complete' itself")
+        for eid, srcs in started_by.items():
+            if len(srcs) > 1:
+                self.notes.append(f"event {eid} is started more than once ({', '.join(srcs)}); starting an objective that is already active does nothing (fact obj.double-start), so only the first start counts")
+        for eid, e in by.items():
+            if e["_trigger"] == "events_done" and eid in (e["when"].get("events_done") or []):
+                self.err(eid, "events_done lists the event itself")
+
+        def ancestors(eid):
+            seen, cur = [], by[eid].get("after")
+            while cur is not None:
+                if cur in seen or cur == eid:
+                    self.err(eid, f"'after' forms a cycle through {cur!r}")
+                    return seen
+                seen.append(cur)
+                cur = by[cur].get("after")
+            return seen
+        anc = {eid: ancestors(eid) for eid in by}
+        if self.problems:
+            return
+        pf = self.player_faction
+        mission_start = m["objectives"][0]
+        spawners = {}
+        for eid, e in by.items():
+            for a in e.get("do", []):
+                if "spawn" in a:
+                    for u in self.expand(a["spawn"], eid):
+                        spawners.setdefault(u, set()).add(eid)
+        for u, evs in sorted(spawners.items()):
+            if len(evs) > 1:
+                self.warnings.append(f"unit {u} is spawned by more than one event ({', '.join(sorted(evs))}); a second SpawnUnit for a unit that is already present was not tested")
+        has_player_aircraft = any(a.get("playerControlled") for a in m["aircraft"])
+        owners = {a.get("owner") for a in self.spec.get("airbases", []) if isinstance(a, dict)}
+        oc = {}      # event id -> list of outcome names
+        outcomes = []
+        objectives = []
+        objname = {eid: ("Mission Start" if e["_trigger"] == "start" else eid) for eid, e in by.items()}
+        children = {None: []}
+        for eid, e in by.items():
+            if e["_trigger"] == "start":
+                continue
+            parent = e.get("after")
+            if parent is not None and by[parent]["_trigger"] == "start":
+                parent = None
+            children.setdefault(parent, []).append(eid)
+        for eid, e in by.items():
+            w = f"event {eid}"
+            if e.get("for", pf) not in ("Boscali", "Primeva"):
+                self.err(w, f"for={e.get('for')!r} must be Boscali or Primeva (the faction the objective is for)")
+                continue
+            fac = e.get("for", pf)
+            trig, wh = e["_trigger"], e["when"]
+            if not self.check(wh, f"trigger.{trig}", w):
+                continue
+            cs = self.comps[f"trigger.{trig}"]
+            if cs["status"] != "verified":
+                self.warnings.append(f"{w}: trigger '{trig}' is {cs['status']} (see {', '.join(cs.get('facts', []) + cs.get('unknowns', []))})")
+            outs = []
+            n = 0
+            for a in e.get("do", []):
+                ak = [k for k in a if k in ACTIONS]
+                if len(ak) != 1:
+                    self.err(w, f"each action needs exactly one of: {', '.join(ACTIONS)}")
+                    continue
+                k = ak[0]
+                if not self.check(a, f"action.{k}", w):
+                    continue
+                ca = self.comps[f"action.{k}"]
+                if ca["status"] != "verified":
+                    self.warnings.append(f"{w}: action '{k}' is {ca['status']}")
+                n += 1
+                oname = f"{eid}.{n}"
+                v = a[k]
+                if k == "spawn":
+                    outcomes.append(mb.spawn_unit(oname, self.expand(v, w)))
+                elif k == "remove":
+                    outcomes.append(mb.remove_unit(oname, self.expand(v, w)))
+                elif k == "message":
+                    outcomes.append(mb.show_message(oname, v))
+                elif k == "score":
+                    outcomes.append(mb.give_score(oname, v.get("faction_score", 0.0), v.get("player_score", 0.0), v.get("faction_funds", 0.0), v.get("player_funds", 0.0), v.get("rank", 0), v.get("both_factions", False)))
+                elif k == "airbase":
+                    if v.get("name") not in self._registry("airbase") and v.get("name") not in self.custom_airbases:
+                        self.err(w, f"airbase {v.get('name')!r} is not a native airbase or a custom one.{_near(v.get('name'), self._registry('airbase') + sorted(self.custom_airbases))}")
+                        continue
+                    outcomes.append(mb.modify_airbase(oname, v["name"], faction=(None if "owner" not in v else FACTIONS.get(v["owner"], v["owner"]) or "Neutral"), disabled=v.get("disabled"), capturable=v.get("capturable"), capture_defense=v.get("capture_defense")))
+                elif k == "environment":
+                    outcomes.append(mb.modify_environment(oname, v.get("weather"), v.get("time_of_day"), v.get("cloud_altitude"), v.get("wind_speed"), v.get("wind_turbulence"), v.get("wind_heading")))
+                elif k == "faction":
+                    try:
+                        fields = {kk: vv for kk, vv in v.items() if kk != "both_factions"}
+                        outcomes.append(mb.modify_faction(oname, v.get("both_factions", False), **fields))
+                    except ValueError as ex:
+                        self.err(w, str(ex))
+                        continue
+                elif k == "reveal":
+                    outcomes.append(mb.reveal_unit(oname, self.expand(v, w)))
+                elif k in ("stop", "complete"):
+                    bad = [x for x in v if x not in by or by[x]["_trigger"] == "start"]
+                    if bad:
+                        self.err(w, f"{k}: {bad} are not events with an objective")
+                        continue
+                    outcomes.append(mb.stop_or_complete(oname, [objname[x] for x in v], complete=(k == "complete")))
+                elif k == "start":
+                    bad = [x for x in v if x not in by or by[x]["_trigger"] == "start"]
+                    if bad:
+                        self.err(w, f"start: {bad} are not events with an objective")
+                        continue
+                    outcomes.append(mb.start_objective(oname, [objname[x] for x in v]))
+                elif k == "end":
+                    delay = v.get("delay", 0)
+                    if v.get("result", "Victory") not in ("Victory", "Defeat") or not isinstance(delay, (int, float)) or isinstance(delay, bool) or delay < 0:
+                        self.err(w, "end: result must be Victory or Defeat and delay >= 0")
+                        continue
+                    result = v.get("result", "Victory")
+                    if fac != pf:
+                        # observed both ways: Defeat in a Primeva objective gave the Boscali player a Victory, Victory in one a Defeat
+                        self.warnings.append(f"{w}: the event is for {fac}, so the game reads the end from {fac}'s side; the compiler writes {'Defeat' if result == 'Victory' else 'Victory'} so that the player sees {result}")
+                        result = "Defeat" if result == "Victory" else "Victory"
+                    outcomes.append(mb.end_game(oname, result == "Victory", v.get("delay", 0.0)))
+                outs.append(oname)
+            oc[eid] = outs
+            # the objective that implements the trigger
+            if trig == "start":
+                continue
+            order = ORDER[wh.get("order", "in_order" if trig == "reached" else "all")]
+            if trig == "seconds":
+                if wh["seconds"] < 0:
+                    self.err(w, "seconds must be >= 0")
+                    continue
+            if trig == "seconds":
+                ob = mb.wait_seconds(eid, fac, wh["seconds"], outs)
+            elif trig == "destroyed":
+                tg = self.expand(wh["destroyed"], w)
+                ob = mb.destroy_units(eid, fac, tg, outs, order)
+            elif trig == "captured":
+                ob = mb.capture_airbase(eid, fac, wh["captured"], outs, order)
+                for ab in wh["captured"]:
+                    if ab not in self._registry("airbase") and ab not in self.custom_airbases:
+                        self.err(w, f"captured: {ab!r} is not a native airbase of {self.map} or a custom one")
+            elif trig == "reached":
+                pts = []
+                for j, p in enumerate(wh["reached"]):
+                    if not isinstance(p, dict) or "alt" not in p or "x" not in p or "z" not in p:
+                        self.err(w, f"reached[{j}] needs x, z, alt (metres) and optionally range")
+                        break
+                    pts.append((p["x"], p["alt"], p["z"], p.get("range", 1000.0)))
+                if len(pts) != len(wh["reached"]):
+                    continue
+                ob = mb.reach_waypoints(eid, fac, [(x, y, z) for x, y, z, _ in pts], range_m=pts[0][3], outcomes=outs, order=order)
+                for wp_, (_, _, _, r) in zip(ob["waypoints"], pts):
+                    wp_["Range"] = float(r)
+            elif trig == "events_done":
+                bad = [x for x in wh["events_done"] if x not in by or by[x]["_trigger"] == "start"]
+                if bad:
+                    self.err(w, f"events_done: {bad} are not events with an objective")
+                    continue
+                ob = mb.complete_other(eid, fac, [objname[x] for x in wh["events_done"]], outs, order)
+            elif trig == "dialogue":
+                dd = wh["dialogue"]
+                ob = mb.dialogue_box(eid, fac, dd.get("title", ""), dd.get("body", ""), dd.get("button", "OK"), outs)
+            elif trig == "near_units":
+                nu = wh["near_units"]
+                ob = mb.reach_units(eid, fac, self.expand(nu.get("units", []), w), nu.get("range", 4000.0), outs)
+            elif trig == "crash":
+                ob = mb.crash_aircraft(eid, fac, outs)
+            elif trig == "spot":
+                ob = mb.spot_unit(eid, fac, self.expand(wh["spot"], w), outs)
+            elif trig == "sortie":
+                so = wh["sortie"]
+                ob = mb.successful_sortie(eid, fac, outs, so.get("minimum_score", 0.0), so.get("additive", False))
+            if trig in PLAYER_TRIGGERS:
+                if isinstance(self.spec.get("player"), dict) and fac != pf:
+                    self.warnings.append(f"{w}: '{trig}' is for {fac} but the player flies for {pf}; ReachWaypoints is completed only by a player of the objective's faction (fact obj.reachwaypoints), "
+                                         f"and for the other player triggers a player of the other faction was not tested")
+                if not has_player_aircraft and fac not in owners:
+                    self.warnings.append(f"{w}: '{trig}' needs a player aircraft of {fac} to complete it; the spec places no player aircraft and {fac} owns no airbase to spawn at")
+            if trig == "sortie" and not wh["sortie"].get("minimum_score", 0.0) > 0:
+                self.warnings.append(f"{w}: a sortie with minimum_score 0 (the default) completes at the start of the mission (fact obj.sortie-default); set minimum_score above 0")
+            objectives.append(ob)
+            if trig == "reached" and any(a["faction"] == FACTIONS.get(fac, fac) and not a.get("playerControlled") for a in m["aircraft"]):
+                self.notes.append(f"{w}: while this ReachWaypoints objective is active, armed Fighter1 of {fac} kept flying instead of ejecting (one run); other objective types were not tested for this")
+        if self.problems:
+            return
+        # activation: Mission Start (and start events) start the root events; every parent starts its children
+        def start_outcome(parent):
+            kids = [objname[c] for c in children.get(parent, [])]
+            if not kids:
+                return None
+            nm = ("Mission Start" if parent is None else parent) + ".activate"
+            return mb.start_objective(nm, kids)
+        ms_outs = []
+        for eid, e in by.items():
+            if e["_trigger"] == "start":
+                ms_outs += oc[eid]
+        so = start_outcome(None)
+        if so:
+            outcomes.append(so)
+            ms_outs.append(so["UniqueName"])
+        mission_start["Outcomes"] = ms_outs
+        for ob in objectives:
+            so = start_outcome(ob["UniqueName"])
+            if so:
+                outcomes.append(so)
+                ob["Outcomes"].append(so["UniqueName"])
+        m["objectives"] += objectives
+        m["outcomes"] += outcomes
+        # units that an event spawns but that nothing activates
+        self.report_events = {eid: {"objective": objname[eid], "outcomes": oc.get(eid, []), "after": by[eid].get("after"), "trigger": by[eid]["_trigger"]} for eid in by}
+        unreachable = [eid for eid in by if eid not in oc]
+        if unreachable:
+            self.err("events", f"not compiled: {unreachable}")
+
+
+def compile_spec(spec):
+    """Compile a spec. Returns {"mission", "report"}; raises SpecError listing every problem found (spec problems, a failed validation, or graph problems:
+    something that can never start or complete)."""
+    if not isinstance(spec, dict):
+        raise SpecError([f"the spec must be an object (a JSON object with name, map, player, units, events), not {type(spec).__name__}"])
+    c = Compiler(copy.deepcopy(spec))
+    try:
+        m = c.build()
+    except SpecError:
+        raise
+    except (AttributeError, TypeError, KeyError, IndexError, ValueError) as ex:  # a shape the explicit checks did not foresee: a message, not a traceback
+        raise SpecError(c.problems + [f"the spec has a shape the compiler did not expect ({type(ex).__name__}: {ex}); check each section against library/components/"])
+    res = vm.validate(m)
+    g = graph.analyze(m)
+    report = {"warnings": c.warnings, "notes": c.notes, "graph_notes": g["notes"], "events": getattr(c, "report_events", {}), "validator": {"ok": res["ok"], "schema_errors": res["schema_errors"],
+              "errors": [{"id": f["id"], "offenders": f["offenders"]} for f in res["rule_failures"]], "warnings": [{"id": w["id"], "offenders": w["offenders"]} for w in res["rule_warnings"]],
+              "unverified": res["unverified"]}}
+    if not res["ok"]:
+        raise SpecError(["the compiled mission failed validation (schema): " + e for e in res["schema_errors"][:3]]
+                        + [f"the compiled mission failed rule {f['id']}: {f['description']}" + (f" Offenders: {', '.join(map(str, f['offenders'][:6]))}." if f["offenders"] else "") for f in res["rule_failures"]])
+    if g["problems"]:
+        raise SpecError(["graph: " + p for p in g["problems"]])
+    return {"mission": m, "report": report}

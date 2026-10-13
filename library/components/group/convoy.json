@@ -1,0 +1,68 @@
+{
+  "id": "group.convoy",
+  "kind": "group",
+  "summary": "N vehicles on a shared route, one behind the other.",
+  "status": "verified",
+  "params": [
+    {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "doc": "Unique name of this thing in the mission (becomes UniqueName). Letters, digits, space, underscore."
+    },
+    {
+      "name": "kind",
+      "type": "const",
+      "required": true,
+      "doc": "convoy",
+      "enum": [
+        "convoy"
+      ]
+    },
+    {
+      "name": "type",
+      "type": "ref:vehicle",
+      "required": true,
+      "doc": "Vehicle type."
+    },
+    {
+      "name": "faction",
+      "type": "enum",
+      "required": true,
+      "doc": "Who owns it: Boscali, Primeva, or Neutral (saved as an empty string).",
+      "enum": [
+        "Boscali",
+        "Primeva",
+        "Neutral"
+      ]
+    },
+    {
+      "name": "route",
+      "type": "route",
+      "required": true,
+      "doc": "Waypoints [{x, z}]; the first is the start."
+    },
+    {
+      "name": "count",
+      "type": "integer",
+      "required": true,
+      "doc": "How many."
+    },
+    {
+      "name": "spacing",
+      "type": "number",
+      "required": false,
+      "doc": "Metres between vehicles along the first leg.",
+      "default": 40.0
+    }
+  ],
+  "compiles_to": "count vehicles <id>_1 .. <id>_n, holdPosition false, waypoints from the second point of the route on",
+  "requires": [],
+  "pitfalls": [],
+  "facts": [
+    "unit.orders-label",
+    "unit.orders-work"
+  ],
+  "unknowns": [],
+  "produces": []
+}

@@ -2,13 +2,13 @@
 
 Usage:  python tools/decompile_game.py            # decompile (about a minute), print the folder
         python tools/decompile_game.py grep REGEX [--ignore-case]   # search the decompiled source
+        python tools/decompile_game.py --json            # print the folder as JSON
 
 The decompiled folder is stamped with the sha256 of Assembly-CSharp.dll; after a game update it is not reused and grep asks for a new decompile.
 Needs ilspycmd (dotnet tool install -g ilspycmd) and the game installed (set NUCLEAR_OPTION_DIR if it is not in the default Steam folder).
 The decompiled source is the game developer's code: read it for understanding, write findings as class names and paraphrased logic
 (see test_cases/block09_game_code/FINDINGS.md), and never copy it into this repo or commit it.
 """
-import hashlib
 import os
 import re
 import shutil
@@ -27,13 +27,10 @@ DLL = os.path.join(MANAGED, "Assembly-CSharp.dll")
 
 
 def dll_hash():
-    if not os.path.exists(DLL):
+    h = paths.build_stamp()
+    if h is None:
         sys.exit(f"not found: {DLL} (set NUCLEAR_OPTION_DIR to the game's install folder)")
-    h = hashlib.sha256()
-    with open(DLL, "rb") as f:
-        for block in iter(lambda: f.read(1 << 20), b""):
-            h.update(block)
-    return h.hexdigest()
+    return h
 
 
 def folder():
@@ -92,10 +89,23 @@ def grep(pattern, flags):
                             return
 
 
+def main(argv=None):
+    import argparse
+    import json
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = ap.add_subparsers(dest="cmd")
+    g = sub.add_parser("grep", help="search the decompiled source")
+    g.add_argument("pattern")
+    g.add_argument("--ignore-case", action="store_true")
+    ap.add_argument("--json", action="store_true", help="print the decompiled folder as JSON")
+    a = ap.parse_args(argv)
+    if a.cmd == "grep":
+        grep(a.pattern, re.I if a.ignore_case else 0)
+        return 0
+    path = folder() or decompile()
+    print(json.dumps({"decompiled_source": path, "assembly_csharp_sha256": dll_hash()}) if a.json else "decompiled source: " + path)
+    return 0
+
+
 if __name__ == "__main__":
-    args = sys.argv[1:]
-    if args and args[0] == "grep" and len(args) >= 2:
-        grep(args[1], re.I if "--ignore-case" in args else 0)
-    else:
-        path = folder() or decompile()
-        print("decompiled source:", path)
+    sys.exit(main())

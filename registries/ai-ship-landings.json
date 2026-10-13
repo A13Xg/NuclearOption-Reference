@@ -1,5 +1,5 @@
 {
-  "description": "For an AI aircraft type, the ship types of its faction beside which an aircraft of that type was seen to come to rest (and then be removed). A type that is not listed was not seen to rest on any ship. All of these runs used aircraft with empty loadouts. within_m: the aircraft started within this distance of the ship; null where aircraft flew to a ship from far away.",
+  "description": "For an AI aircraft type, the ship types of its faction beside which an aircraft of that type was seen to come to rest (and then be removed). A type that is not listed was not seen to rest on any ship. The entries without needs_loadout_key were seen with empty loadouts. Multirole1 and trainer came to rest on a FleetCarrier1 with their tail hook mounted (armed or with only the hook); an armed Multirole1 without the hook and an armed Fighter1 (which has no tail hook mount) did not land on it and flew to an author-made runway instead. within_m: the aircraft started within this distance of the ship; null where aircraft flew to a ship from far away.",
   "seen_on_ship": {
     "COIN": {
       "ships": [
@@ -41,6 +41,20 @@
         "AssaultCarrier1"
       ],
       "within_m": null
+    },
+    "Multirole1": {
+      "ships": [
+        "FleetCarrier1"
+      ],
+      "within_m": null,
+      "needs_loadout_key": "TailHook_Multirole1"
+    },
+    "trainer": {
+      "ships": [
+        "FleetCarrier1"
+      ],
+      "within_m": null,
+      "needs_loadout_key": "TailHook_Trainer"
     }
   }
 }

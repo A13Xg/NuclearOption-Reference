@@ -1,0 +1,27 @@
+{
+  "id": "action.environment",
+  "kind": "action",
+  "summary": "Change weather, time of day, wind.",
+  "status": "verified",
+  "params": [
+    {
+      "name": "environment",
+      "type": "object",
+      "required": true,
+      "doc": "{weather, time_of_day, cloud_altitude, wind_speed, wind_turbulence, wind_heading}."
+    }
+  ],
+  "compiles_to": "a ModifyEnvironment outcome",
+  "requires": [],
+  "pitfalls": [
+    "Changes the sky and light at once and the wind pushes aircraft (an unattended aircraft turned about 7.7 degrees in 4 s with wind speed 25); only one setting was tried."
+  ],
+  "facts": [
+    "out.environment-effect",
+    "out.wind-push"
+  ],
+  "unknowns": [
+    "unk.environment"
+  ],
+  "produces": []
+}

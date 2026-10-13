@@ -1,0 +1,26 @@
+{
+  "id": "action.end",
+  "kind": "action",
+  "summary": "End the mission; the result is what the player sees.",
+  "status": "verified",
+  "params": [
+    {
+      "name": "end",
+      "type": "object",
+      "required": true,
+      "doc": "{result: Victory|Defeat, delay: seconds}."
+    }
+  ],
+  "compiles_to": "an EndGame outcome",
+  "requires": [],
+  "pitfalls": [
+    "The game reads the end type from the side of the event's faction (Defeat in a Primeva objective gave the Boscali player a Victory, Victory in one a Defeat), so for an event 'for' the other faction the compiler writes the opposite type."
+  ],
+  "facts": [
+    "out.endgame",
+    "out.endgame-side",
+    "out.endgame-both-ways"
+  ],
+  "unknowns": [],
+  "produces": []
+}

@@ -1,0 +1,352 @@
+{
+  "description": "Questions the evidence does not answer. An agent should avoid depending on any of these, or build a small test mission first (tools/session.py). Each entry says how it could be settled: test = headless (tools/headless.py, nobody at the game) | player (the owner flies or plays) | mixed; value = how useful the answer is for generating missions; how = the test.",
+  "unknowns": [
+    {
+      "id": "unk.spot",
+      "text": "How close and how well the player must see a unit for SpotUnit to complete (3.3 km at 240 m above the ground did; a 9,000 m fly-over did not)",
+      "entities": [
+        "objective.SpotUnit"
+      ],
+      "test": "player",
+      "value": "medium",
+      "how": "Approach an enemy unit at several altitudes and ranges; note when SpotUnit completes (3.3 km at 240 m above the ground did)."
+    },
+    {
+      "id": "unk.relaunch-enemy",
+      "text": "What exactly triggers the launch of aircraft that landed (a carrier launched after an enemy appeared; land airbases launched with none), what the launched aircraft carry, and the turnaround",
+      "entities": [
+        "ship",
+        "aircraft"
+      ],
+      "test": "headless",
+      "value": "medium",
+      "how": "Carrier with landed aircraft plus an enemy vehicle, an enemy aircraft or nothing, appearing at different times; read what appears on the deck, what it carries and when."
+    },
+    {
+      "id": "unk.effects",
+      "text": "What ModifyFaction does (kill reward 2000 and income 500 showed nothing on the funds; ModifyEnvironment, RevealUnit and GiveScore were seen)",
+      "entities": [
+        "outcome.ModifyFaction"
+      ],
+      "test": "player",
+      "value": "low",
+      "how": "ModifyFaction playerJoinAllowance, preventJoin, playerTaxRate: look at the spawn screen and the purchase costs."
+    },
+    {
+      "id": "unk.neutral-units",
+      "text": "How neutral units and aircraft behave beyond appearing as coalition Neutral (a neutral AI Fighter1 lasted 46.8 s)",
+      "entities": [
+        "vehicle",
+        "ship",
+        "aircraft"
+      ],
+      "test": "headless",
+      "value": "low",
+      "how": "Neutral armed vehicle and aircraft beside Boscali and Primeva ones: who shoots whom, how long do they last."
+    },
+    {
+      "id": "unk.vtol-service",
+      "text": "Vertical landing points, service points and capture of an author-made airbase",
+      "entities": [
+        "airbase.custom"
+      ],
+      "test": "mixed",
+      "value": "low",
+      "how": "AI QuadVTOL1 or helicopter to a custom airbase with a vertical landing point and a service point; capture of that airbase by an APC."
+    },
+    {
+      "id": "unk.spawn-points",
+      "text": "Player spawn at a ship, at an airbase with no runway, or at any native airbase except Maris",
+      "entities": [
+        "airbase.native",
+        "ship"
+      ],
+      "test": "player",
+      "value": "medium",
+      "how": "Join Boscali with a carrier, a native airbase other than Maris, and an air-spawn custom airbase as the only places; try to buy and spawn."
+    },
+    {
+      "id": "unk.ground-start",
+      "text": "An aircraft that starts on the ground at an airbase",
+      "entities": [
+        "aircraft"
+      ],
+      "test": "headless",
+      "value": "low",
+      "how": "An aircraft placed on the ground at a runway with an airbase for its faction; does it taxi, take off or sit?"
+    },
+    {
+      "id": "unk.spawn-ships",
+      "text": "Whether SpawnUnit works for ships and containers",
+      "entities": [
+        "outcome.SpawnUnit"
+      ],
+      "test": "headless",
+      "value": "medium",
+      "how": "SpawnUnit naming a held-back ship and a held-back container; read the replay for the ship."
+    },
+    {
+      "id": "unk.restrictions-purchase",
+      "text": "What weapon and aircraft restrictions do to purchases and to AI aircraft",
+      "entities": [
+        "faction"
+      ],
+      "test": "player",
+      "value": "low",
+      "how": "Restrict an aircraft and a weapon in a faction; look at the purchase menu and at what the AI flies."
+    },
+    {
+      "id": "unk.roads",
+      "text": "Whether roads change the route of ground vehicles or sea lanes the route of ships",
+      "entities": [
+        "road",
+        "sea_lane"
+      ],
+      "test": "headless",
+      "value": "low",
+      "how": "A long vehicle route along and across a drawn road, and a ship route along a sea lane with a detour; compare the path with the lane."
+    },
+    {
+      "id": "unk.committed-landing",
+      "text": "Whether aircraft already committed to an airbase that is then disabled land or divert (one landed, one left)",
+      "entities": [
+        "airbase.native"
+      ],
+      "test": "headless",
+      "value": "low",
+      "how": "Aircraft on final approach, then ModifyAirbase disabled true; repeat with several arrival times."
+    },
+    {
+      "id": "unk.economy",
+      "text": "Faction economy (startingBalance, income, AIAircraftLimit, reserves, starting supply) and AI limits in play",
+      "entities": [
+        "faction"
+      ],
+      "test": "player",
+      "value": "medium",
+      "how": "Change startingBalance, income and AI limits; read the funds on the spawn screen and the number of AI aircraft in the replay."
+    },
+    {
+      "id": "unk.environment",
+      "text": "Weather, turbulence, time of day, moon and cloud effects beyond the sky change and the wind's push on aircraft (turbulence and weather alone showed little in 20 s)",
+      "entities": [
+        "environment"
+      ],
+      "test": "mixed",
+      "value": "low",
+      "how": "Time of day, moon, cloud altitude and weather intensity: screenshots; turbulence effect on a flying aircraft over a longer time."
+    },
+    {
+      "id": "unk.misc-lists",
+      "text": "missiles, pilots, unitInventories, factoryOptions, indestructible, tags, camera, liveries, respawn, multiplayer",
+      "entities": [
+        "mission"
+      ],
+      "test": "mixed",
+      "value": "low",
+      "how": "missiles, pilots, unitInventories, factoryOptions, indestructible, tags, camera, liveries, respawn, multiplayer: one small mission each."
+    },
+    {
+      "id": "unk.timefactor-10x",
+      "text": "The 10x stop of timeFactor",
+      "entities": [
+        "environment"
+      ],
+      "test": "headless",
+      "value": "low",
+      "how": "timeFactor value 1 (10x): compare the replay clock with the timers."
+    },
+    {
+      "id": "unk.keepalive-other",
+      "text": "Whether DestroyUnits, CaptureAirbase and ReachUnits objectives keep armed AI aircraft airborne the way ReachWaypoints did",
+      "entities": [
+        "objective.DestroyUnits",
+        "objective.CaptureAirbase",
+        "objective.ReachUnits",
+        "aircraft"
+      ],
+      "test": "headless",
+      "value": "medium",
+      "how": "AI Fighter1 with no airbase for its faction and an active DestroyUnits / CaptureAirbase / ReachUnits objective: does it still eject at about 18 s?"
+    },
+    {
+      "id": "unk.sortie-bonus",
+      "text": "What successfulSortieBonus scales (1000 gave $7.87b and rank 6; the default 0.25 payout, whether it applies to every sortie, was not run), and other ways a sortie can end (ejection, a crash)",
+      "entities": [
+        "objective.SuccessfulSortie",
+        "mission.settings"
+      ],
+      "test": "player",
+      "value": "low",
+      "how": "A sortie with the default successfulSortieBonus 0.25; a sortie that ends by ejection or a crash."
+    },
+    {
+      "id": "unk.omitted-defaults",
+      "text": "What the game assumes for a field that is omitted from a unit (holdPosition, skill, waypoints, capture fields, savedLoadout): it loads, but the value used is not known",
+      "entities": [
+        "unit.vehicle",
+        "unit.aircraft"
+      ],
+      "test": "headless",
+      "value": "medium",
+      "how": "Units with each field omitted next to units with the editor's default written; compare their behaviour in the replay (movement, fire, loadout)."
+    },
+    {
+      "id": "unk.modifyairbase-fields",
+      "text": "What ModifyAirbase does with the owner, capturable and capture defense fields (only disabled true was run)",
+      "entities": [
+        "outcome.ModifyAirbase"
+      ],
+      "test": "headless",
+      "value": "medium",
+      "how": "Change an airbase's owner while AI aircraft approach; change capturable and defense and send an APC."
+    },
+    {
+      "id": "unk.strip-armed-types",
+      "text": "Armed variants of the aircraft types at K92 Highway Strip, Dustbowl Highway Strip and South Boscali General Aviation, and what COIN, AttackHelo1 and SmallFighter1 do there (they were still moving when the 240 s runs ended)",
+      "entities": [
+        "airbase.native",
+        "unit.aircraft"
+      ],
+      "test": "headless",
+      "value": "medium",
+      "how": "Armed and unarmed variants of each type, one strip at a time, a run of 480 s or more; read when each comes to rest or is destroyed."
+    },
+    {
+      "id": "unk.airbase-types-other",
+      "text": "Which aircraft types other than Fighter1 use Sandrift, Vigil Cay Naval, Agrapol and North Boscali airbases (North Boscali was still rolling at the end), and the Ignus airbases other than City Airport",
+      "entities": [
+        "airbase.native",
+        "unit.aircraft"
+      ],
+      "test": "headless",
+      "value": "medium",
+      "how": "Eleven types placed 5 km from each airbase, that airbase the only one of the faction, 300 s; read the fates."
+    },
+    {
+      "id": "unk.runway-length",
+      "text": "What runway length an aircraft type needs: why the three short strips refuse the fast jets, and how author-made runways other than the one 1,600 m strip behave (the compiler warns under 1,000 m)",
+      "entities": [
+        "airbase.custom",
+        "airbase.runway"
+      ],
+      "test": "headless",
+      "value": "medium",
+      "how": "Author-made runways of 600, 900, 1,200 and 2,400 m, one per mission, with Fighter1, Multirole1 and CAS1 placed 5 km away; read which come to rest."
+    },
+    {
+      "id": "unk.duplicate-names",
+      "text": "Whether the same UniqueName in two unit lists (an aircraft and a vehicle, say) loads and works; the validator only warns (rule unique-names-across-unit-lists) because it was not run",
+      "entities": [
+        "unit.aircraft",
+        "unit.vehicle"
+      ],
+      "test": "headless",
+      "value": "low",
+      "how": "An aircraft and a vehicle with the same name, an objective that names it; read the log and the replay."
+    },
+    {
+      "id": "unk.ignus-airbase-owner",
+      "text": "The starting faction of a native airbase on the Ignus Archipelago (Heartland's start neutral); it was not checked",
+      "entities": [
+        "airbase.native"
+      ],
+      "test": "headless",
+      "value": "low",
+      "how": "An Ignus mission with no airbases entry and an AI Fighter1 of each faction beside City Airport; read where they land."
+    },
+    {
+      "id": "unk.capture-any-all",
+      "text": "Whether CaptureAirbase CompleteAny and CompleteAll differ (each APC took its own airbase and both completed together), and what a stronger capture defense does to the time to capture",
+      "entities": [
+        "objective.CaptureAirbase"
+      ],
+      "test": "headless",
+      "value": "medium",
+      "how": "Two airbases, one APC for one of them: CompleteAny against CompleteAll; capture defense 1, 10 and 50 with one APC."
+    },
+    {
+      "id": "unk.givescore-faction",
+      "text": "What the faction score of GiveScore does (no effect was seen; the player score raised the rank)",
+      "entities": [
+        "outcome.GiveScore"
+      ],
+      "test": "player",
+      "value": "low",
+      "how": "GiveScore with faction score only, then read the faction values on the spawn screen and the rank."
+    },
+    {
+      "id": "unk.reachunits-range",
+      "text": "ReachUnits at ranges other than 4000 m",
+      "entities": [
+        "objective.ReachUnits"
+      ],
+      "test": "headless",
+      "value": "low",
+      "how": "ReachUnits with ranges 500, 1,000 and 2,000 m for a flight that passes at known distances."
+    },
+    {
+      "id": "unk.short-loadout-default",
+      "text": "Whether the aircraft's default loadout replaces the whole list or only the stations a short list does not reach",
+      "entities": [
+        "aircraft.loadout"
+      ],
+      "test": "headless",
+      "value": "low",
+      "how": "A short list with an unusual weapon in station 0 and a flight that fires everything; compare the weapons in the replay with the list and the default."
+    },
+    {
+      "id": "unk.container-height",
+      "text": "A container placed well above the ground (it sat on the ground when 8 m above the measured terrain; placements below buried it)",
+      "entities": [
+        "unit.container"
+      ],
+      "test": "headless",
+      "value": "low",
+      "how": "Containers 20, 60 and 150 m above the measured terrain; read where they end."
+    },
+    {
+      "id": "unk.hold-false-drive",
+      "text": "Why two vehicles dropped from 60 m with holdPosition false drove away, when vehicles with holdPosition false and no waypoints stayed put in three runs",
+      "entities": [
+        "unit.vehicle"
+      ],
+      "test": "headless",
+      "value": "low",
+      "how": "Vehicles with holdPosition false, no waypoints, dropped from 60 m and placed on the ground; read their paths."
+    },
+    {
+      "id": "unk.double-spawn",
+      "text": "A unit named in two SpawnUnit outcomes: whether the second spawn does anything or duplicates the unit (the compiler warns; the format allows it)",
+      "entities": [
+        "outcome.SpawnUnit"
+      ],
+      "test": "headless",
+      "value": "low",
+      "how": "One held-back unit named in SpawnUnit outcomes fired at 10 s and 30 s; count the objects in the replay."
+    },
+    {
+      "id": "unk.headless-primeva",
+      "text": "Headless runs with a Primeva player: -autoHost joins Boscali, so Primeva-faction player objectives (ReachWaypoints, SpotUnit) could not be completed in a headless run",
+      "entities": [
+        "mission.faction"
+      ],
+      "test": "mixed",
+      "value": "low",
+      "how": "A mission where Boscali cannot be joined (preventJoin) and a ReachWaypoints objective for Primeva; read who the player becomes."
+    },
+    {
+      "id": "unk.player-triggers-headless",
+      "text": "Whether a headless run's unattended player aircraft can complete SpotUnit, SuccessfulSortie, CrashAircraft or DialogueBox (ReachWaypoints was completed that way)",
+      "entities": [
+        "objective.SpotUnit",
+        "objective.SuccessfulSortie",
+        "objective.CrashAircraft",
+        "objective.DialogueBox"
+      ],
+      "test": "headless",
+      "value": "medium",
+      "how": "One mission each: a SpotUnit target under the flight path at low altitude, a player aircraft that lands and stops, a crash into the ground, a DialogueBox; read which complete."
+    }
+  ]
+}

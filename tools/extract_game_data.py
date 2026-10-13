@@ -1,14 +1,14 @@
 """Extract the weapon mounts and the aircraft hardpoint sets from the installed game into candidates/weapon-mounts.json and candidates/aircraft-hardpoints.json.
 
+Usage: python tools/extract_game_data.py           # extract and write both files and candidates/extraction-build.json
+       python tools/extract_game_data.py --check   # extract again and compare with the files and the stamp; exit 1 on a difference, 2 when the game or UnityPy is missing
+The stamp records the sha256 of the game's Assembly-CSharp.dll (the game build) and the sha256 of each written file, so a game update shows up as a failed --check.
 Requires UnityPy (pip install UnityPy). Reads NuclearOption_Data/resources.assets and globalgamemanagers.assets.
-Run: python tools/extract_game_data.py
 """
+import hashlib
 import json
 import os
 import sys
-
-import UnityPy
-from UnityPy.helpers.TypeTreeGenerator import TypeTreeGenerator
 
 import paths
 
@@ -16,7 +16,7 @@ GAME = paths.GAME_INSTALL
 UNITY_VERSION = "2022.3.62f2"
 ROOT = paths.REPO
 OUT = os.path.join(ROOT, "candidates")
-UnityPy.config.FALLBACK_UNITY_VERSION = UNITY_VERSION
+STAMP = "extraction-build.json"
 
 DEFINITION_CLASSES = {
     "AircraftDefinition": "aircraft", "VehicleDefinition": "vehicles", "ShipDefinition": "ships",
@@ -35,8 +35,20 @@ def vec(v):
     return v
 
 
-def main():
-    data = os.path.join(GAME, "NuclearOption_Data")
+def extract(game=None):
+    """{file name: data} for the two candidate files, read from the installed game. Raises SystemExit(2) when UnityPy or the game is missing."""
+    game = game or GAME
+    try:
+        import UnityPy
+        from UnityPy.helpers.TypeTreeGenerator import TypeTreeGenerator
+    except ImportError:
+        print("UnityPy is not installed (pip install UnityPy)")
+        raise SystemExit(2)
+    if not os.path.isdir(os.path.join(game, "NuclearOption_Data")):
+        print(f"the game was not found at {game}; set NUCLEAR_OPTION_DIR to its install folder")
+        raise SystemExit(2)
+    UnityPy.config.FALLBACK_UNITY_VERSION = UNITY_VERSION
+    data = os.path.join(game, "NuclearOption_Data")
     ggm = UnityPy.load(os.path.join(data, "globalgamemanagers.assets"))
     class_by_script = {}
     for obj in ggm.objects:
@@ -48,7 +60,7 @@ def main():
 
     env = UnityPy.load(os.path.join(data, "resources.assets"))
     gen = TypeTreeGenerator(UNITY_VERSION)
-    gen.load_local_game(GAME)
+    gen.load_local_game(game)
     env.typetree_generator = gen
 
     wanted = set(DEFINITION_CLASSES) | {"WeaponManager"}
@@ -74,7 +86,7 @@ def main():
             except Exception as ex:
                 print("read failed", cls, obj.path_id, type(ex).__name__, file=sys.stderr)
 
-    os.makedirs(OUT, exist_ok=True)
+    outputs = {}
     mount_key_by_path = {}
     for path_id, d in trees.get("WeaponMount", []):
         mount_key_by_path[path_id] = d["jsonKey"]
@@ -103,8 +115,7 @@ def main():
         rows.sort(key=lambda r: r["key"])
         if cls != "WeaponMount":  # the other definitions only supply the aircraft keys for the hardpoint sets below
             continue
-        with open(os.path.join(OUT, filename + ".json"), "w", encoding="utf-8") as f:
-            json.dump({cls: rows}, f, indent=1)
+        outputs[filename + ".json"] = {cls: rows}
         print(f"{filename}: {len(rows)}")
 
     # aircraft hardpoint sets (Selected[i] in a saved loadout corresponds to hardpointSets[i])
@@ -135,11 +146,64 @@ def main():
                 "precluding_hardpoint_sets": hs["precludingHardpointSets"],
             })
         aircraft[key] = sets
-    with open(os.path.join(OUT, "aircraft-hardpoints.json"), "w", encoding="utf-8") as f:
-        json.dump({"WeaponManager": {k: aircraft[k] for k in sorted(aircraft, key=str)}}, f, indent=1)
+    outputs["aircraft-hardpoints.json"] = {"WeaponManager": {k: aircraft[k] for k in sorted(aircraft, key=str)}}
     print("aircraft hardpoint sets:", {k: len(v) for k, v in sorted(aircraft.items(), key=lambda x: str(x[0]))})
     print("unresolved weapon option references:", unresolved)
+    return outputs
+
+
+def file_text(data):
+    return json.dumps(data, indent=1)
+
+
+def digest(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def stamp_document(build, outputs):
+    return {"assembly_csharp_sha256": build, "unity_version": UNITY_VERSION, "files": {name: digest(file_text(d)) for name, d in sorted(outputs.items())}}
+
+
+def main(argv=None, extractor=None, build=None, out_dir=None):
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--check", action="store_true", help="extract again and compare with the files and the stamp; exit 1 on a difference, 2 when the game or UnityPy is missing")
+    a = ap.parse_args(argv)
+    extractor, build, out_dir = extractor or extract, build or paths.build_stamp, out_dir or OUT
+    now = build()
+    if now is None:
+        print(f"the game was not found at {GAME}: no Assembly-CSharp.dll to stamp the extraction with; set NUCLEAR_OPTION_DIR")
+        return 2
+    outputs = extractor(GAME)
+    if a.check:
+        problems = []
+        for name, data in sorted(outputs.items()):
+            try:
+                with open(os.path.join(out_dir, name), encoding="utf-8", newline=None) as f:
+                    if f.read() != file_text(data):
+                        problems.append(f"{name} differs from a fresh extraction")
+            except OSError:
+                problems.append(f"{name} is missing")
+        try:
+            with open(os.path.join(out_dir, STAMP), encoding="utf-8") as f:
+                stamp = json.load(f)
+            if stamp.get("assembly_csharp_sha256") != now:
+                problems.append("the game build differs from the one the files were extracted from (the game was updated): " + str(stamp.get("assembly_csharp_sha256"))[:12] + " -> " + now[:12])
+        except (OSError, ValueError):
+            problems.append(f"{STAMP} is missing: run without --check once to write the files and the stamp")
+        for p in problems:
+            print("STALE", p)
+        print("candidates are current for this game build" if not problems else "run python tools/extract_game_data.py to refresh them (then python tools/promote_loadout_registries.py to see whether the registries still match)")
+        return 1 if problems else 0
+    os.makedirs(out_dir, exist_ok=True)
+    for name, data in outputs.items():
+        with open(os.path.join(out_dir, name), "w", encoding="utf-8", newline=chr(10)) as f:
+            f.write(file_text(data))
+    with open(os.path.join(out_dir, STAMP), "w", encoding="utf-8", newline=chr(10)) as f:
+        f.write(json.dumps(stamp_document(now, outputs), indent=1) + chr(10))
+    print("wrote", ", ".join(sorted(outputs)), "and", STAMP)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -1,0 +1,219 @@
+{
+  "spec": 1,
+  "name": "assault_phases",
+  "description": "A three-phase ground assault: destroy a moving convoy, hold off a reinforcement wave, capture an airbase. Timed and event-driven, ends in Victory or Defeat. The capturing APC is spawned when phase 2 begins so the airbase cannot be taken earlier. Primeva also owns Sandrift Airbase: its Fighter1 wave needs an airbase it can use, and K92 Highway Strip is one that Fighter1 does not use. The convoy starts on flat ground (a tank on 37 to 43 m of relief was lost or never moved).",
+  "map": "Terrain1",
+  "player": {
+    "faction": "Boscali",
+    "aircraft": {
+      "type": "Fighter1",
+      "at": {
+        "x": -20000,
+        "z": 0
+      },
+      "alt": 9000,
+      "heading": 90,
+      "speed": 150
+    }
+  },
+  "airbases": [
+    {
+      "name": "Maris Airport",
+      "owner": "Boscali"
+    },
+    {
+      "name": "K92 Highway Strip",
+      "owner": "Primeva"
+    },
+    {
+      "name": "Sandrift Airbase",
+      "owner": "Primeva"
+    }
+  ],
+  "units": [
+    {
+      "kind": "convoy",
+      "id": "Convoy",
+      "type": "MBT1",
+      "faction": "Primeva",
+      "count": 3,
+      "spacing": 60,
+      "route": [
+        {
+          "x": -34250,
+          "z": 25500
+        },
+        {
+          "x": -33750,
+          "z": 25500
+        },
+        {
+          "x": -33250,
+          "z": 25500
+        }
+      ]
+    },
+    {
+      "kind": "vehicle",
+      "id": "Capturer",
+      "type": "6x6_1_APC",
+      "faction": "Boscali",
+      "at": {
+        "airbase": "K92 Highway Strip",
+        "range": 300,
+        "bearing": 90
+      },
+      "hold": true
+    },
+    {
+      "kind": "formation",
+      "id": "Reinforcement",
+      "type": "Fighter1",
+      "faction": "Primeva",
+      "count": 2,
+      "at": {
+        "airbase": "K92 Highway Strip",
+        "range": 8000,
+        "bearing": 90
+      },
+      "alt": 2500,
+      "heading": 270,
+      "loadout": "armed"
+    },
+    {
+      "kind": "vehicle",
+      "id": "Defender1",
+      "type": "MBT1",
+      "faction": "Primeva",
+      "at": {
+        "auto": "land",
+        "near": {
+          "x": 18983,
+          "z": 12573
+        },
+        "radius": 4000
+      },
+      "hold": true
+    },
+    {
+      "kind": "vehicle",
+      "id": "Defender2",
+      "type": "MBT1",
+      "faction": "Primeva",
+      "at": {
+        "auto": "land",
+        "near": {
+          "x": 18983,
+          "z": 12573
+        },
+        "radius": 4000,
+        "index": 1
+      },
+      "hold": true
+    }
+  ],
+  "events": [
+    {
+      "id": "Briefing",
+      "when": {
+        "start": true
+      },
+      "do": [
+        {
+          "message": "PHASE 1: destroy the convoy"
+        }
+      ]
+    },
+    {
+      "id": "Wave",
+      "when": {
+        "seconds": 90
+      },
+      "do": [
+        {
+          "message": "Enemy reinforcements are arriving"
+        },
+        {
+          "spawn": [
+            "Reinforcement"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ConvoyDown",
+      "when": {
+        "destroyed": [
+          "Convoy"
+        ]
+      },
+      "do": [
+        {
+          "message": "PHASE 2: take K92 Highway Strip"
+        },
+        {
+          "spawn": [
+            "Capturer"
+          ]
+        },
+        {
+          "airbase": {
+            "name": "K92 Highway Strip",
+            "capturable": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "Taken",
+      "after": "ConvoyDown",
+      "when": {
+        "captured": [
+          "K92 Highway Strip"
+        ]
+      },
+      "do": [
+        {
+          "message": "K92 captured"
+        }
+      ]
+    },
+    {
+      "id": "Win",
+      "when": {
+        "events_done": [
+          "ConvoyDown",
+          "Taken"
+        ]
+      },
+      "do": [
+        {
+          "message": "VICTORY"
+        },
+        {
+          "end": {
+            "result": "Victory",
+            "delay": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "Timeout",
+      "when": {
+        "seconds": 600
+      },
+      "do": [
+        {
+          "message": "Out of time"
+        },
+        {
+          "end": {
+            "result": "Defeat",
+            "delay": 3
+          }
+        }
+      ]
+    }
+  ]
+}

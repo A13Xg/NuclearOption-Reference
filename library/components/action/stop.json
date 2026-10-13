@@ -1,0 +1,22 @@
+{
+  "id": "action.stop",
+  "kind": "action",
+  "summary": "Stop active events (their outcomes never fire).",
+  "status": "verified",
+  "params": [
+    {
+      "name": "stop",
+      "type": "array",
+      "required": true,
+      "doc": "Event ids."
+    }
+  ],
+  "compiles_to": "a StopOrCompleteObjective outcome (Stop)",
+  "requires": [],
+  "pitfalls": [],
+  "facts": [
+    "obj.stop-complete"
+  ],
+  "unknowns": [],
+  "produces": []
+}

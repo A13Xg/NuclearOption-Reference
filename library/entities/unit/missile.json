@@ -1,0 +1,56 @@
+{
+  "id": "unit.missile",
+  "category": "unit",
+  "aliases": [
+    "missile"
+  ],
+  "summary": "A missile placed in the mission (list present in every file; contents not run).",
+  "status": "not tested",
+  "path": "$.missiles[]",
+  "fields": [],
+  "lifecycle": "",
+  "requires": [],
+  "pitfalls": [
+    "Leave empty."
+  ],
+  "refers_to": [],
+  "referred_to_by": [
+    {
+      "from": "objectives[Type=DestroyUnits].targetUnits",
+      "relation": "destroy-targets"
+    },
+    {
+      "from": "objectives[Type=SpotUnit].targetUnits",
+      "relation": "spot-targets"
+    },
+    {
+      "from": "objectives[Type=ReachUnits].targets",
+      "relation": "reach-units-targets"
+    },
+    {
+      "from": "outcomes[Type=SpawnUnit].UnitsToSpawn",
+      "relation": "spawn-units"
+    },
+    {
+      "from": "outcomes[Type=RemoveUnit].UnitsToRemove",
+      "relation": "remove-units"
+    },
+    {
+      "from": "outcomes[Type=RevealUnit].UnitsToReveal",
+      "relation": "reveal-units"
+    },
+    {
+      "from": "missiles.targetUnitName",
+      "relation": "missile-target"
+    },
+    {
+      "from": "missiles.guidingUnit",
+      "relation": "missile-guide"
+    }
+  ],
+  "rules": [],
+  "facts": [],
+  "unknowns": [],
+  "builder": null,
+  "components": []
+}

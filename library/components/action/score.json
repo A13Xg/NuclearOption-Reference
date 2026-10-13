@@ -1,0 +1,27 @@
+{
+  "id": "action.score",
+  "kind": "action",
+  "summary": "Give score / funds / rank.",
+  "status": "verified",
+  "params": [
+    {
+      "name": "score",
+      "type": "object",
+      "required": true,
+      "doc": "{faction_score, player_score, faction_funds, player_funds, rank, both_factions}."
+    }
+  ],
+  "compiles_to": "a GiveScore outcome",
+  "requires": [],
+  "pitfalls": [
+    "Player score raised the rank (500 -> rank 6, 5 -> rank 1); funds are in millions (5000 shows as $5.0b). Faction score was not seen."
+  ],
+  "facts": [
+    "obj.outcome-list",
+    "out.funds-units",
+    "out.givescore-rank",
+    "out.shared-outcome"
+  ],
+  "unknowns": [],
+  "produces": []
+}

@@ -1,0 +1,586 @@
+[
+ {
+  "mission": "s8_a_chain",
+  "predict": "graph timeline: Mission Start starts 0.0 fires 0.0; End starts 0.0 fires 100.0; All starts 0.0 fires None; Any starts 0.0 fires None; E2 starts 0.0 fires 45.0; E1 starts 0.0 fires 15.0; A starts 0.0 fires 20.0; B starts 20.0 fires 40.0; C starts 40.0 fires 60.0; S1 starts 0.0 fires 10.0; D starts 10.0 fires None; R starts 10.0 fires 30.0",
+  "question": "do timers started by other events, a destroy trigger on a spawned unit and events_done any/all behave as the compiler assumes?",
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-09T10-17-46_s8_a_chain_Terrain1.zip.acmi",
+   "seconds": 102.011,
+   "objects": 193,
+   "air": 1
+  },
+  "weapons": {},
+  "units": [
+   {
+    "name": "Player",
+    "note": "compiled unit",
+    "found": true,
+    "status": "still moving at the end",
+    "coalition": "Boscali",
+    "type": "Air+FixedWing",
+    "off_m": 179,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 27229,
+    "net_m": 12738,
+    "end": [
+     -12486,
+     10414
+    ],
+    "expect": "present from the start",
+    "final_alt": 2460
+   },
+   {
+    "name": "T",
+    "note": "compiled unit",
+    "found": true,
+    "status": "removed (no destroyed message)",
+    "coalition": "Primeva",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 11.2,
+    "removed": 30.611,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -30000,
+     25000
+    ],
+    "expect": "appears at about 10 s (+1 s recorder offset)",
+    "final_alt": 32
+   },
+   {
+    "name": "M_destroyed",
+    "note": "compiled unit",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Primeva",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 31.6,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -29250,
+     24250
+    ],
+    "expect": "appears when its event fires",
+    "final_alt": 118
+   },
+   {
+    "name": "M_a",
+    "note": "compiled unit",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Primeva",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 21.4,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -28000,
+     23500
+    ],
+    "expect": "appears at about 20 s (+1 s recorder offset)",
+    "final_alt": 79
+   },
+   {
+    "name": "M_b",
+    "note": "compiled unit",
+    "found": true,
+    "status": "still moving at the end",
+    "coalition": "Primeva",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 41.8,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -23000,
+     24000
+    ],
+    "expect": "appears at about 40 s (+1 s recorder offset)",
+    "final_alt": 62
+   },
+   {
+    "name": "M_c",
+    "note": "compiled unit",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Primeva",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 62.2,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -22500,
+     23250
+    ],
+    "expect": "appears at about 60 s (+1 s recorder offset)",
+    "final_alt": 45
+   },
+   {
+    "name": "M_any",
+    "note": "compiled unit",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Primeva",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 16.3,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -20750,
+     24750
+    ],
+    "expect": "appears when its event fires",
+    "final_alt": 107
+   },
+   {
+    "name": "M_all",
+    "note": "compiled unit",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Primeva",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 46.9,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -20500,
+     25500
+    ],
+    "expect": "appears when its event fires",
+    "final_alt": 107
+   }
+  ],
+  "unplanned_air": [],
+  "result": "ran clean"
+ },
+ {
+  "mission": "s8_b_waves",
+  "predict": "graph timeline: Mission Start starts 0.0 fires 0.0; Lose starts 0.0 fires 130.0; Win starts 0.0 fires None; SpawnC starts 0.0 fires 90.0; ClearC starts 90.0 fires None; SpawnB starts 0.0 fires 60.0; ClearB starts 60.0 fires None; SpawnA starts 0.0 fires 30.0; ClearA starts 30.0 fires None",
+  "question": "do the three waves appear at 30, 60 and 90 s with two tanks each?",
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-09T10-19-39_s8_b_waves_Terrain1.zip.acmi",
+   "seconds": 135.661,
+   "objects": 128,
+   "air": 1
+  },
+  "weapons": {},
+  "units": [
+   {
+    "name": "Player",
+    "note": "compiled unit",
+    "found": true,
+    "status": "still moving at the end",
+    "coalition": "Boscali",
+    "type": "Air+FixedWing",
+    "off_m": 178,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 34325,
+    "net_m": 34325,
+    "end": [
+     14503,
+     -8
+    ],
+    "expect": "present from the start",
+    "final_alt": 7398
+   },
+   {
+    "name": "WaveA_1",
+    "note": "compiled unit",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Primeva",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 31.6,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -29000,
+     25000
+    ],
+    "expect": "appears at about 30 s (+1 s recorder offset)",
+    "final_alt": 95
+   },
+   {
+    "name": "WaveA_2",
+    "note": "compiled unit",
+    "found": true,
+    "status": "removed (no destroyed message)",
+    "coalition": "Primeva",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 31.6,
+    "removed": 35.463,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -29040,
+     25000
+    ],
+    "expect": "appears at about 30 s (+1 s recorder offset)",
+    "final_alt": 22
+   },
+   {
+    "name": "WaveB_1",
+    "note": "compiled unit",
+    "found": true,
+    "status": "still moving at the end",
+    "coalition": "Primeva",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 62.2,
+    "removed": null,
+    "path_m": 1017,
+    "net_m": 1002,
+    "end": [
+     -28953,
+     26801
+    ],
+    "expect": "appears at about 60 s (+1 s recorder offset)",
+    "final_alt": 133
+   },
+   {
+    "name": "WaveB_2",
+    "note": "compiled unit",
+    "found": true,
+    "status": "still moving at the end",
+    "coalition": "Primeva",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 1,
+    "t_first": 62.2,
+    "removed": null,
+    "path_m": 978,
+    "net_m": 949,
+    "end": [
+     -29010,
+     26748
+    ],
+    "expect": "appears at about 60 s (+1 s recorder offset)",
+    "final_alt": 125
+   },
+   {
+    "name": "WaveC_1",
+    "note": "compiled unit",
+    "found": true,
+    "status": "still moving at the end",
+    "coalition": "Primeva",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 92.8,
+    "removed": null,
+    "path_m": 447,
+    "net_m": 399,
+    "end": [
+     -29022,
+     26998
+    ],
+    "expect": "appears at about 90 s (+1 s recorder offset)",
+    "final_alt": 191
+   },
+   {
+    "name": "WaveC_2",
+    "note": "compiled unit",
+    "found": true,
+    "status": "still moving at the end",
+    "coalition": "Primeva",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 92.8,
+    "removed": null,
+    "path_m": 438,
+    "net_m": 394,
+    "end": [
+     -29080,
+     26992
+    ],
+    "expect": "appears at about 90 s (+1 s recorder offset)",
+    "final_alt": 182
+   }
+  ],
+  "unplanned_air": [],
+  "result": "ran clean"
+ },
+ {
+  "mission": "s8_c_carrier",
+  "predict": "graph timeline: Mission Start starts 0.0 fires 0.0; Over starts 0.0 fires 200.0",
+  "question": "do the hooked aircraft land on the carrier?",
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-09T10-23-11_s8_c_carrier_Terrain1.zip.acmi",
+   "seconds": 204.003,
+   "objects": 126,
+   "air": 4
+  },
+  "weapons": {},
+  "units": [
+   {
+    "name": "Player",
+    "note": "compiled unit",
+    "found": true,
+    "status": "still moving at the end",
+    "coalition": "Boscali",
+    "type": "Air+FixedWing",
+    "off_m": 180,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 58498,
+    "net_m": 46709,
+    "end": [
+     17172,
+     28519
+    ],
+    "expect": "present from the start",
+    "final_alt": 4667
+   },
+   {
+    "name": "Hook1",
+    "note": "compiled unit",
+    "found": true,
+    "status": "removed (no destroyed message)",
+    "coalition": "Boscali",
+    "type": "Air+FixedWing",
+    "off_m": 238,
+    "t_first": 1.0,
+    "removed": 139.267,
+    "path_m": 19788,
+    "net_m": 2794,
+    "end": [
+     -37930,
+     -5001
+    ],
+    "expect": "present from the start",
+    "final_alt": 18
+   },
+   {
+    "name": "Hook2",
+    "note": "compiled unit",
+    "found": true,
+    "status": "still moving at the end",
+    "coalition": "Boscali",
+    "type": "Air+FixedWing",
+    "off_m": 238,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 38072,
+    "net_m": 14624,
+    "end": [
+     -43643,
+     -3226
+    ],
+    "expect": "present from the start",
+    "final_alt": 324
+   },
+   {
+    "name": "Trainer1",
+    "note": "compiled unit",
+    "found": true,
+    "status": "removed (no destroyed message)",
+    "coalition": "Boscali",
+    "type": "Air+FixedWing",
+    "off_m": 237,
+    "t_first": 1.0,
+    "removed": 117.201,
+    "path_m": 13671,
+    "net_m": 2924,
+    "end": [
+     -37929,
+     -5007
+    ],
+    "expect": "present from the start",
+    "final_alt": 18
+   },
+   {
+    "name": "Carrier",
+    "note": "compiled unit",
+    "found": true,
+    "status": "still moving at the end",
+    "coalition": "Boscali",
+    "type": "Sea+Watercraft+Heavy+AircraftCarrier",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 5,
+    "net_m": 5,
+    "end": [
+     -38000,
+     -4995
+    ],
+    "expect": "present from the start",
+    "final_alt": 6
+   }
+  ],
+  "unplanned_air": [],
+  "result": "ran clean"
+ },
+ {
+  "mission": "s8_d_naval",
+  "predict": "graph timeline: Mission Start starts 0.0 fires 0.0; End starts 0.0 fires 150.0",
+  "question": "do the two destroyers sail their route on Ignus?",
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-09T10-26-50_s8_d_naval_Terrain_naval.zip.acmi",
+   "seconds": 152.854,
+   "objects": 109,
+   "air": 1
+  },
+  "weapons": {},
+  "units": [
+   {
+    "name": "Player",
+    "note": "compiled unit",
+    "found": true,
+    "status": "still moving at the end",
+    "coalition": "Boscali",
+    "type": "Air+FixedWing",
+    "off_m": 178,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 31469,
+    "net_m": 31469,
+    "end": [
+     -19994,
+     11648
+    ],
+    "expect": "present from the start",
+    "final_alt": 4472
+   },
+   {
+    "name": "Escort_1",
+    "note": "compiled unit",
+    "found": true,
+    "status": "still moving at the end",
+    "coalition": "Boscali",
+    "type": "Sea+Watercraft+Medium+Warship",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 1600,
+    "net_m": 1597,
+    "end": [
+     -18404,
+     -29944
+    ],
+    "expect": "present from the start",
+    "final_alt": 8
+   },
+   {
+    "name": "Escort_2",
+    "note": "compiled unit",
+    "found": true,
+    "status": "still moving at the end",
+    "coalition": "Boscali",
+    "type": "Sea+Watercraft+Medium+Warship",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 1768,
+    "net_m": 1763,
+    "end": [
+     -18412,
+     -30035
+    ],
+    "expect": "present from the start",
+    "final_alt": 8
+   }
+  ],
+  "unplanned_air": [],
+  "result": "ran clean"
+ },
+ {
+  "mission": "s8_e_defense",
+  "predict": "graph timeline: Mission Start starts 0.0 fires 0.0; Timeout starts 0.0 fires 150.0; Attack starts 0.0 fires 60.0; Lost starts 60.0 fires None; Held starts 60.0 fires None",
+  "question": "does a Primeva APC capture a Boscali airbase (symmetry of capture), and does the Defeat end fire?",
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-09T10-30-08_s8_e_defense_Terrain1.zip.acmi",
+   "seconds": 129.014,
+   "objects": 271,
+   "air": 1
+  },
+  "weapons": {},
+  "units": [
+   {
+    "name": "Player",
+    "note": "compiled unit",
+    "found": true,
+    "status": "still moving at the end",
+    "coalition": "Boscali",
+    "type": "Air+FixedWing",
+    "off_m": 179,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 33292,
+    "net_m": 33005,
+    "end": [
+     13108,
+     2236
+    ],
+    "expect": "present from the start",
+    "final_alt": 7099
+   },
+   {
+    "name": "Taker",
+    "note": "compiled unit",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Primeva",
+    "type": "Ground+Medium+Vehicle",
+    "off_m": 0,
+    "t_first": 62.2,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     13345,
+     19568
+    ],
+    "expect": "appears at about 60 s (+1 s recorder offset)",
+    "final_alt": 142
+   },
+   {
+    "name": "Escort",
+    "note": "compiled unit",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Primeva",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 62.2,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     13545,
+     19569
+    ],
+    "expect": "appears at about 60 s (+1 s recorder offset)",
+    "final_alt": 142
+   }
+  ],
+  "unplanned_air": [],
+  "result": "ran clean"
+ }
+]

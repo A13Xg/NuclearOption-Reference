@@ -1,0 +1,217 @@
+{
+  "id": "unit.aircraft",
+  "category": "unit",
+  "aliases": [
+    "aircraft"
+  ],
+  "summary": "An aircraft: the player's start aircraft or an AI aircraft, with a loadout, fuel, skill and starting speed.",
+  "status": "verified",
+  "path": "$.aircraft[]",
+  "fields": [
+    {
+      "name": "type",
+      "type": "string",
+      "required": true,
+      "doc": "A key from the registry for the unit's category (registries/)."
+    },
+    {
+      "name": "faction",
+      "type": "enum",
+      "required": true,
+      "enum": [
+        "Boscali",
+        "Primeva",
+        ""
+      ],
+      "doc": "A unit placed in the editor and never edited has faction \"\" (neutral); the editor writes Boscali or Primeva once a faction is chosen."
+    },
+    {
+      "name": "UniqueName",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "globalPosition",
+      "type": "object",
+      "required": true,
+      "doc": "Meters. x east, z north, y altitude above sea level. See world/coordinates.json."
+    },
+    {
+      "name": "rotation",
+      "type": "object",
+      "required": true,
+      "doc": "Orientation. The identity (0, 0, 0, 1) points an aircraft north (+z)."
+    },
+    {
+      "name": "CaptureStrength",
+      "type": "object",
+      "required": false
+    },
+    {
+      "name": "CaptureDefense",
+      "type": "object",
+      "required": false
+    },
+    {
+      "name": "inventory",
+      "type": "object",
+      "required": false,
+      "doc": "Cargo the editor stores for a unit that carries units: {\"StoredList\": [{\"UnitType\": key, \"Count\": n}]}."
+    },
+    {
+      "name": "playerControlled",
+      "type": "boolean",
+      "required": true,
+      "doc": "true on the aircraft the player starts in."
+    },
+    {
+      "name": "playerControlledPriority",
+      "type": "integer",
+      "required": true
+    },
+    {
+      "name": "savedLoadout",
+      "type": "object",
+      "required": false,
+      "doc": "One entry per hardpoint set of the aircraft type, in the order of registries/aircraft-hardpoints.json."
+    },
+    {
+      "name": "livery",
+      "type": "integer",
+      "required": true
+    },
+    {
+      "name": "liveryType",
+      "type": "enum",
+      "required": true,
+      "enum": [
+        "Builtin",
+        "AppData",
+        "Workshop"
+      ],
+      "doc": "Builtin for the aircraft's own liveries."
+    },
+    {
+      "name": "liveryName",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "fuel",
+      "type": "number",
+      "required": true,
+      "doc": "Fraction of a full tank, 0 to 1."
+    },
+    {
+      "name": "skill",
+      "type": "number",
+      "required": true,
+      "doc": "Editor default 1.0 for aircraft."
+    },
+    {
+      "name": "bravery",
+      "type": "number",
+      "required": true,
+      "doc": "Editor default 0.5."
+    },
+    {
+      "name": "startingSpeed",
+      "type": "number",
+      "required": true,
+      "doc": "Meters per second at spawn."
+    }
+  ],
+  "lifecycle": "Exists from mission start unless a SpawnUnit outcome names it; then it appears when that outcome fires.",
+  "requires": [
+    "UniqueName unique inside its own list",
+    "type is a key of that list's registry",
+    "savedLoadout.Selected has one entry per station",
+    "an AI aircraft needs a place to land owned by its faction or it ejects at about 20 s"
+  ],
+  "pitfalls": [
+    "Mounts: disabled and event-content mounts are refused.",
+    "Neutral (faction '') AI aircraft lasted 46.8 s with no airbase."
+  ],
+  "refers_to": [],
+  "referred_to_by": [
+    {
+      "from": "objectives[Type=DestroyUnits].targetUnits",
+      "relation": "destroy-targets"
+    },
+    {
+      "from": "objectives[Type=SpotUnit].targetUnits",
+      "relation": "spot-targets"
+    },
+    {
+      "from": "objectives[Type=ReachUnits].targets",
+      "relation": "reach-units-targets"
+    },
+    {
+      "from": "outcomes[Type=SpawnUnit].UnitsToSpawn",
+      "relation": "spawn-units"
+    },
+    {
+      "from": "outcomes[Type=RemoveUnit].UnitsToRemove",
+      "relation": "remove-units"
+    },
+    {
+      "from": "outcomes[Type=RevealUnit].UnitsToReveal",
+      "relation": "reveal-units"
+    },
+    {
+      "from": "missiles.targetUnitName",
+      "relation": "missile-target"
+    },
+    {
+      "from": "missiles.guidingUnit",
+      "relation": "missile-guide"
+    }
+  ],
+  "rules": [
+    "ai-aircraft-landing-not-observed",
+    "ai-aircraft-need-friendly-airbase",
+    "ai-aircraft-only-refusing-airbase",
+    "aircraft-event-content",
+    "unit-type-in-registry"
+  ],
+  "facts": [
+    "load.omitted-fields",
+    "load.wrong-category-key",
+    "load.event-content",
+    "load.neutral-faction",
+    "spawn.held-back",
+    "unit.editor-untouched",
+    "place.aircraft",
+    "ai.eject",
+    "ai.native-landing",
+    "ai.ship-landing",
+    "ai.tail-hook",
+    "ai.relaunch",
+    "ai.neutral-lifetime",
+    "ai.keepalive",
+    "ai.carrier-landing",
+    "ai.native-landings-heartland",
+    "ai.airbase-relaunch",
+    "ai.carrier-relaunch-enemy",
+    "obj.sortie-exit",
+    "ai.single-airbase",
+    "format.aircraft-no-orders",
+    "ai.airbase-types"
+  ],
+  "unknowns": [
+    "unk.relaunch-enemy",
+    "unk.neutral-units",
+    "unk.ground-start",
+    "unk.keepalive-other",
+    "unk.omitted-defaults",
+    "unk.strip-armed-types",
+    "unk.airbase-types-other",
+    "unk.duplicate-names"
+  ],
+  "builder": "mission_builder.aircraft_unit",
+  "components": [
+    "unit.aircraft",
+    "group.formation",
+    "player"
+  ]
+}

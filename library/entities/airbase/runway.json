@@ -1,0 +1,88 @@
+{
+  "id": "airbase.runway",
+  "category": "airbase",
+  "aliases": [
+    "runway"
+  ],
+  "summary": "One runway of a custom airbase: Start, End, Width, Landing, Takeoff, Arrestor, Reversable, SkiJump.",
+  "status": "verified",
+  "path": "$.airbases[].runways[]",
+  "fields": [
+    {
+      "name": "Name",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "Start",
+      "type": "object",
+      "required": false,
+      "doc": "Meters. x east, z north, y altitude above sea level. See world/coordinates.json."
+    },
+    {
+      "name": "End",
+      "type": "object",
+      "required": false,
+      "doc": "Meters. x east, z north, y altitude above sea level. See world/coordinates.json."
+    },
+    {
+      "name": "Width",
+      "type": "number",
+      "required": false
+    },
+    {
+      "name": "Landing",
+      "type": "boolean",
+      "required": false
+    },
+    {
+      "name": "Takeoff",
+      "type": "boolean",
+      "required": false
+    },
+    {
+      "name": "Arrestor",
+      "type": "boolean",
+      "required": false
+    },
+    {
+      "name": "Reversable",
+      "type": "boolean",
+      "required": false
+    },
+    {
+      "name": "SkiJump",
+      "type": "boolean",
+      "required": false
+    },
+    {
+      "name": "exitPoints",
+      "type": "array",
+      "required": false,
+      "items": "any"
+    }
+  ],
+  "lifecycle": "",
+  "requires": [],
+  "pitfalls": [],
+  "refers_to": [],
+  "referred_to_by": [
+    {
+      "from": "objectives[Type=CaptureAirbase].targetAirbases",
+      "relation": "capture-airbases"
+    },
+    {
+      "from": "outcomes[Type=ModifyAirbase].airbase",
+      "relation": "modify-airbase"
+    }
+  ],
+  "rules": [],
+  "facts": [
+    "airbase.custom-shape"
+  ],
+  "unknowns": [
+    "unk.runway-length"
+  ],
+  "builder": null,
+  "components": []
+}

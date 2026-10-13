@@ -1,0 +1,35 @@
+{
+  "id": "player",
+  "kind": "shell",
+  "summary": "The player's faction and starting aircraft.",
+  "status": "verified",
+  "params": [
+    {
+      "name": "faction",
+      "type": "enum",
+      "required": true,
+      "doc": "Faction the objectives are for by default.",
+      "enum": [
+        "Boscali",
+        "Primeva"
+      ]
+    },
+    {
+      "name": "aircraft",
+      "type": "object",
+      "required": false,
+      "doc": "A unit.aircraft definition without id/faction (id 'Player'); omit to let the player buy at an airbase the faction owns."
+    }
+  ],
+  "compiles_to": "a playerControlled aircraft, or nothing",
+  "requires": [],
+  "pitfalls": [
+    "With no player aircraft and no airbase owned by a joinable faction the player has nothing to spawn in (the validator warns)."
+  ],
+  "facts": [
+    "airbase.entry",
+    "load.ship-in-vehicles"
+  ],
+  "unknowns": [],
+  "produces": []
+}

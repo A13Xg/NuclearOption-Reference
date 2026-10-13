@@ -1,0 +1,717 @@
+{
+  "JsonVersion": 6,
+  "MapKey": {
+    "Type": "GameWorldPrefab",
+    "Path": "Terrain1"
+  },
+  "missionSettings": {
+    "description": "session 9b: SuccessfulSortie after a GiveScore, SpotUnit under the flight path",
+    "allowEventContent": false,
+    "Tags": [],
+    "playerMode": "SingleAndMultiplayer",
+    "allowRespawn": false,
+    "playerStartingRank": 0,
+    "rankMultiplier": 1.0,
+    "successfulSortieBonus": 0.25,
+    "nuclearEscalationThreshold": 0.0,
+    "strategicEscalationThreshold": 0.0,
+    "minRankTacticalWarhead": 0,
+    "minRankStrategicWarhead": 0,
+    "cameraStartPosition": {
+      "IsOverride": false,
+      "Value": {
+        "Position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "Rotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        }
+      }
+    },
+    "missionRoads": {
+      "roads": []
+    },
+    "missionSeaLanes": {
+      "roads": []
+    },
+    "wrecksMaxNumber": 0,
+    "wrecksDecayTime": 0.0
+  },
+  "environment": {
+    "timeOfDay": 10.0,
+    "timeFactor": 0.0,
+    "weatherIntensity": 0.0,
+    "cloudAltitude": 1800.0,
+    "windSpeed": 0.0,
+    "windTurbulence": 0.0,
+    "windHeading": 0.0,
+    "windRandomHeading": 0.0,
+    "moonPhase": 14.0
+  },
+  "aircraft": [
+    {
+      "type": "Fighter1",
+      "faction": "Boscali",
+      "UniqueName": "Player",
+      "globalPosition": {
+        "x": -20000.0,
+        "y": 9000.0,
+        "z": 0.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.7071068,
+        "z": 0.0,
+        "w": 0.7071068
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "playerControlled": true,
+      "playerControlledPriority": 0,
+      "savedLoadout": {
+        "Selected": [
+          {
+            "Key": "gun_20mm_internal"
+          },
+          {
+            "Key": "AAM2_double_internal"
+          },
+          {
+            "Key": "AAM1_double"
+          },
+          {
+            "Key": "AAM2_single"
+          }
+        ]
+      },
+      "livery": 0,
+      "liveryType": "Builtin",
+      "liveryName": "",
+      "fuel": 1.0,
+      "skill": 1.0,
+      "bravery": 0.5,
+      "startingSpeed": 150.0
+    }
+  ],
+  "vehicles": [
+    {
+      "type": "MBT1",
+      "faction": "Primeva",
+      "UniqueName": "E_spot",
+      "globalPosition": {
+        "x": -13750.0,
+        "y": 29.600990653977988,
+        "z": 0.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": true,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "MBT1",
+      "faction": "Primeva",
+      "UniqueName": "E_far",
+      "globalPosition": {
+        "x": 0.0,
+        "y": 82.86920747681779,
+        "z": 22000.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": true,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "MBT1",
+      "faction": "Boscali",
+      "UniqueName": "M_sa",
+      "globalPosition": {
+        "x": -26250.0,
+        "y": 19.958136047410626,
+        "z": 1250.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": true,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "MBT1",
+      "faction": "Boscali",
+      "UniqueName": "M_sb",
+      "globalPosition": {
+        "x": -24750.0,
+        "y": 133.0,
+        "z": 16750.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": true,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "MBT1",
+      "faction": "Boscali",
+      "UniqueName": "M_sc",
+      "globalPosition": {
+        "x": -23500.0,
+        "y": 126.0,
+        "z": 17750.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": true,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "MBT1",
+      "faction": "Boscali",
+      "UniqueName": "M_sd",
+      "globalPosition": {
+        "x": -22500.0,
+        "y": 120.52445203925879,
+        "z": -19000.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": true,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "MBT1",
+      "faction": "Boscali",
+      "UniqueName": "M_p1",
+      "globalPosition": {
+        "x": -20250.0,
+        "y": 146.0,
+        "z": -19500.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": true,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "MBT1",
+      "faction": "Boscali",
+      "UniqueName": "M_p2",
+      "globalPosition": {
+        "x": -19500.0,
+        "y": 22.907740017302785,
+        "z": 18750.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": true,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "MBT1",
+      "faction": "Boscali",
+      "UniqueName": "M_p3",
+      "globalPosition": {
+        "x": -18500.0,
+        "y": 135.44761597231536,
+        "z": 30000.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": true,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "MBT1",
+      "faction": "Boscali",
+      "UniqueName": "M_p4",
+      "globalPosition": {
+        "x": -17500.0,
+        "y": 23.0,
+        "z": 16750.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": true,
+      "skill": 0.7,
+      "waypoints": []
+    }
+  ],
+  "ships": [],
+  "buildings": [],
+  "scenery": [],
+  "containers": [],
+  "missiles": [],
+  "pilots": [],
+  "factions": [
+    {
+      "factionName": "Boscali",
+      "preventJoin": false,
+      "preventDonation": false,
+      "supplies": [],
+      "startingBalance": 0.0,
+      "playerJoinAllowance": 20.0,
+      "playerTaxRate": 0.2,
+      "regularIncome": 5.0,
+      "excessFundsDistributePercent": 0.25,
+      "killReward": 1.0,
+      "airSkillMultiplier": 1.0,
+      "surfaceSkillMultiplier": 1.0,
+      "startingWarheads": 0,
+      "reserveWarheads": 0,
+      "reserveAirframes": 0,
+      "extraReservesPerPlayer": 1,
+      "AIAircraftLimit": 16,
+      "reduceAIPerFriendlyPlayer": 1.0,
+      "addAIPerEnemyPlayer": 1.0,
+      "cameraStartPosition": {
+        "IsOverride": false,
+        "Value": {
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 0.0
+          }
+        }
+      }
+    },
+    {
+      "factionName": "Primeva",
+      "preventJoin": false,
+      "preventDonation": false,
+      "supplies": [],
+      "startingBalance": 0.0,
+      "playerJoinAllowance": 20.0,
+      "playerTaxRate": 0.2,
+      "regularIncome": 5.0,
+      "excessFundsDistributePercent": 0.25,
+      "killReward": 1.0,
+      "airSkillMultiplier": 1.0,
+      "surfaceSkillMultiplier": 1.0,
+      "startingWarheads": 0,
+      "reserveWarheads": 0,
+      "reserveAirframes": 0,
+      "extraReservesPerPlayer": 1,
+      "AIAircraftLimit": 16,
+      "reduceAIPerFriendlyPlayer": 1.0,
+      "addAIPerEnemyPlayer": 1.0,
+      "cameraStartPosition": {
+        "IsOverride": false,
+        "Value": {
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 0.0
+          }
+        }
+      }
+    }
+  ],
+  "airbases": [],
+  "objectives": [
+    {
+      "Type": "None",
+      "UniqueName": "Mission Start",
+      "Faction": "",
+      "DisplayName": "Mission Start",
+      "Hidden": true,
+      "Outcomes": [
+        "Start timers"
+      ]
+    },
+    {
+      "Type": "SuccessfulSortie",
+      "UniqueName": "Sa",
+      "Faction": "Boscali",
+      "DisplayName": "Sa",
+      "Hidden": false,
+      "Outcomes": [
+        "Spawn sa"
+      ],
+      "minimumScore": 1.0,
+      "additive": false
+    },
+    {
+      "Type": "SuccessfulSortie",
+      "UniqueName": "Sb",
+      "Faction": "Boscali",
+      "DisplayName": "Sb",
+      "Hidden": false,
+      "Outcomes": [
+        "Spawn sb"
+      ],
+      "minimumScore": 1.0,
+      "additive": true
+    },
+    {
+      "Type": "SuccessfulSortie",
+      "UniqueName": "Sc",
+      "Faction": "Boscali",
+      "DisplayName": "Sc",
+      "Hidden": false,
+      "Outcomes": [
+        "Spawn sc"
+      ],
+      "minimumScore": 1.0,
+      "additive": false
+    },
+    {
+      "Type": "SuccessfulSortie",
+      "UniqueName": "Sd",
+      "Faction": "Boscali",
+      "DisplayName": "Sd",
+      "Hidden": false,
+      "Outcomes": [
+        "Spawn sd"
+      ],
+      "minimumScore": 0.0,
+      "additive": false
+    },
+    {
+      "Type": "SpotUnit",
+      "UniqueName": "P1",
+      "Faction": "Boscali",
+      "DisplayName": "P1",
+      "Hidden": false,
+      "Outcomes": [
+        "Spawn p1"
+      ],
+      "completeOrder": "InOrder",
+      "completeSomePercent": 0.5,
+      "targetUnits": [
+        "E_spot"
+      ]
+    },
+    {
+      "Type": "SpotUnit",
+      "UniqueName": "P2",
+      "Faction": "Boscali",
+      "DisplayName": "P2",
+      "Hidden": false,
+      "Outcomes": [
+        "Spawn p2"
+      ],
+      "completeOrder": "InOrder",
+      "completeSomePercent": 0.5,
+      "targetUnits": [
+        "E_far"
+      ]
+    },
+    {
+      "Type": "SpotUnit",
+      "UniqueName": "P3",
+      "Faction": "Boscali",
+      "DisplayName": "P3",
+      "Hidden": false,
+      "Outcomes": [
+        "Spawn p3"
+      ],
+      "completeOrder": "InOrder",
+      "completeSomePercent": 0.5,
+      "targetUnits": [
+        "E_far"
+      ]
+    },
+    {
+      "Type": "SpotUnit",
+      "UniqueName": "P4",
+      "Faction": "Boscali",
+      "DisplayName": "P4",
+      "Hidden": false,
+      "Outcomes": [
+        "Spawn p4"
+      ],
+      "completeOrder": "InOrder",
+      "completeSomePercent": 0.5,
+      "targetUnits": [
+        "E_spot"
+      ]
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "T10",
+      "Faction": "Boscali",
+      "DisplayName": "T10",
+      "Hidden": false,
+      "Outcomes": [
+        "Score"
+      ],
+      "seconds": 10.0
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "T60",
+      "Faction": "Boscali",
+      "DisplayName": "T60",
+      "Hidden": false,
+      "Outcomes": [
+        "Late"
+      ],
+      "seconds": 60.0
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "W_end",
+      "Faction": "Boscali",
+      "DisplayName": "W_end",
+      "Hidden": false,
+      "Outcomes": [
+        "End"
+      ],
+      "seconds": 100.0
+    }
+  ],
+  "outcomes": [
+    {
+      "Type": "GiveScore",
+      "UniqueName": "Score",
+      "bothFactions": false,
+      "playerFundsType": "Add",
+      "playerFunds": 0.0,
+      "factionFundsType": "Add",
+      "factionFunds": 0.0,
+      "playerScoreType": "Add",
+      "playerScore": 5.0,
+      "rankType": "Add",
+      "rank": 0,
+      "factionScoreType": "Add",
+      "factionScore": 5.0
+    },
+    {
+      "Type": "SpawnUnit",
+      "UniqueName": "Spawn sa",
+      "UnitsToSpawn": [
+        "M_sa"
+      ]
+    },
+    {
+      "Type": "SpawnUnit",
+      "UniqueName": "Spawn sb",
+      "UnitsToSpawn": [
+        "M_sb"
+      ]
+    },
+    {
+      "Type": "SpawnUnit",
+      "UniqueName": "Spawn sc",
+      "UnitsToSpawn": [
+        "M_sc"
+      ]
+    },
+    {
+      "Type": "SpawnUnit",
+      "UniqueName": "Spawn sd",
+      "UnitsToSpawn": [
+        "M_sd"
+      ]
+    },
+    {
+      "Type": "SpawnUnit",
+      "UniqueName": "Spawn p1",
+      "UnitsToSpawn": [
+        "M_p1"
+      ]
+    },
+    {
+      "Type": "SpawnUnit",
+      "UniqueName": "Spawn p2",
+      "UnitsToSpawn": [
+        "M_p2"
+      ]
+    },
+    {
+      "Type": "SpawnUnit",
+      "UniqueName": "Spawn p3",
+      "UnitsToSpawn": [
+        "M_p3"
+      ]
+    },
+    {
+      "Type": "SpawnUnit",
+      "UniqueName": "Spawn p4",
+      "UnitsToSpawn": [
+        "M_p4"
+      ]
+    },
+    {
+      "Type": "StartObjective",
+      "UniqueName": "Late",
+      "objectivesToStart": [
+        "Sc",
+        "Sd",
+        "P3",
+        "P4"
+      ]
+    },
+    {
+      "Type": "StartObjective",
+      "UniqueName": "Start timers",
+      "objectivesToStart": [
+        "W_end",
+        "Sa",
+        "Sb",
+        "P1",
+        "P2",
+        "T10",
+        "T60"
+      ]
+    },
+    {
+      "Type": "EndGame",
+      "UniqueName": "End",
+      "endType": "Victory",
+      "endDelay": 0.0
+    }
+  ]
+}

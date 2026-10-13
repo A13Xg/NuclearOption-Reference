@@ -1,6 +1,6 @@
 """Survey the shape of many mission files: which fields exist, how often, with what types and values. Read-only.
 
-Usage: python tools/survey_missions.py [DIR_OR_FILE ...] [--json OUT.json] [--grep REGEX] [--min-version 6] [--include-ai]
+Usage: python tools/survey_missions.py [DIR_OR_FILE ...] [--json [OUT.json]] [--grep REGEX] [--min-version 6] [--include-ai]
   With no path it reads the Steam Workshop items for Nuclear Option (if installed) and the game's Missions folder.
   Output: one line per field path:  path  present/parent  types  [example values]
   Objectives and outcomes are split by Type (objectives[ReachWaypoints].waypoints[].Range) and list items are written as [].
@@ -88,7 +88,7 @@ def main():
             stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("paths", nargs="*")
-    ap.add_argument("--json", help="write the survey to this file")
+    ap.add_argument("--json", nargs="?", const="-", metavar="OUT.json", help="print the survey as JSON, or write it to this file")
     ap.add_argument("--grep", help="only paths matching this regular expression")
     ap.add_argument("--min-version", type=int, default=6)
     ap.add_argument("--exclude", help="skip files whose path matches this regular expression")
@@ -110,7 +110,8 @@ def main():
         if m["JsonVersion"] >= a.min_version:
             n += 1
             shape.walk(m, "")
-    print(f"missions read: {n} (versions {dict(versions)})")
+    if a.json != "-":
+        print(f"missions read: {n} (versions {dict(versions)})")
     rx = re.compile(a.grep) if a.grep else None
     out = {}
     for path in sorted(shape.count):
@@ -122,8 +123,11 @@ def main():
         vals = shape.values.get(path)
         ex = [k for k, _ in vals.most_common(6)] if vals and len(vals) <= 12 else []
         out[path] = {"present": shape.count[path], "parent": total, "types": types, "values": ex}
-        print(f"{path}  {shape.count[path]}/{total}  {'|'.join(types)}  {' '.join(ex)}")
-    if a.json:
+        if not a.json or a.json != "-":
+            print(f"{path}  {shape.count[path]}/{total}  {'|'.join(types)}  {' '.join(ex)}")
+    if a.json == "-":
+        print(json.dumps({"missions": n, "versions": dict(versions), "paths": out}, indent=1))
+    elif a.json:
         with open(a.json, "w", encoding="utf-8") as fh:
             json.dump({"missions": n, "versions": dict(versions), "paths": out}, fh, indent=1)
 

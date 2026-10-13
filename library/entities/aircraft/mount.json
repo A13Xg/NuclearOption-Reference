@@ -1,0 +1,30 @@
+{
+  "id": "aircraft.mount",
+  "category": "aircraft",
+  "aliases": [
+    "mount"
+  ],
+  "summary": "A weapon mount key: display name, disabled, requires_event_content, on_station.",
+  "status": "verified",
+  "path": "registries/weapon-mounts.json",
+  "fields": [],
+  "lifecycle": "",
+  "requires": [],
+  "pitfalls": [
+    "TailHook_* keys are mounts and decide carrier landings."
+  ],
+  "refers_to": [],
+  "referred_to_by": [],
+  "rules": [
+    "aircraft-event-content",
+    "loadout-no-disabled-mounts"
+  ],
+  "facts": [
+    "load.event-content",
+    "ai.tail-hook",
+    "loadout.refused"
+  ],
+  "unknowns": [],
+  "builder": null,
+  "components": []
+}

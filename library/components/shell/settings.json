@@ -1,0 +1,39 @@
+{
+  "id": "settings",
+  "kind": "shell",
+  "summary": "Mission settings, environment and faction overrides.",
+  "status": "verified",
+  "params": [
+    {
+      "name": "missionSettings",
+      "type": "object",
+      "required": false,
+      "doc": "Partial missionSettings (schema/mission-settings.schema.json)."
+    },
+    {
+      "name": "environment",
+      "type": "object",
+      "required": false,
+      "doc": "Partial environment."
+    },
+    {
+      "name": "factions",
+      "type": "object",
+      "required": false,
+      "doc": "Per faction name, fields to override (schema/faction.schema.json)."
+    }
+  ],
+  "compiles_to": "values merged into the blank editor mission",
+  "requires": [],
+  "pitfalls": [],
+  "facts": [
+    "settings.ranges",
+    "settings.timefactor"
+  ],
+  "unknowns": [
+    "unk.economy",
+    "unk.environment",
+    "unk.timefactor-10x"
+  ],
+  "produces": []
+}

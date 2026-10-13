@@ -1,0 +1,385 @@
+{
+  "JsonVersion": 6,
+  "MapKey": {
+    "Type": "GameWorldPrefab",
+    "Path": "Terrain1"
+  },
+  "missionSettings": {
+    "description": "Primeva sends an APC to take Maris Airport from Boscali at 60 s (it is spawned with its own tank escort). Destroy the attackers before they capture it. Assumes capture by Primeva works like capture by Boscali (only Boscali captures were run).",
+    "allowEventContent": false,
+    "Tags": [],
+    "playerMode": "SingleAndMultiplayer",
+    "allowRespawn": false,
+    "playerStartingRank": 0,
+    "rankMultiplier": 1.0,
+    "successfulSortieBonus": 0.25,
+    "nuclearEscalationThreshold": 0.0,
+    "strategicEscalationThreshold": 0.0,
+    "minRankTacticalWarhead": 0,
+    "minRankStrategicWarhead": 0,
+    "cameraStartPosition": {
+      "IsOverride": false,
+      "Value": {
+        "Position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "Rotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        }
+      }
+    },
+    "missionRoads": {
+      "roads": []
+    },
+    "missionSeaLanes": {
+      "roads": []
+    },
+    "wrecksMaxNumber": 0,
+    "wrecksDecayTime": 0.0
+  },
+  "environment": {
+    "timeOfDay": 10.0,
+    "timeFactor": 0.0,
+    "weatherIntensity": 0.0,
+    "cloudAltitude": 1800.0,
+    "windSpeed": 0.0,
+    "windTurbulence": 0.0,
+    "windHeading": 0.0,
+    "windRandomHeading": 0.0,
+    "moonPhase": 14.0
+  },
+  "aircraft": [
+    {
+      "type": "Fighter1",
+      "faction": "Boscali",
+      "UniqueName": "Player",
+      "globalPosition": {
+        "x": -20000.0,
+        "y": 9000.0,
+        "z": 0.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.7071068,
+        "z": 0.0,
+        "w": 0.7071068
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "playerControlled": true,
+      "playerControlledPriority": 0,
+      "savedLoadout": {
+        "Selected": [
+          {
+            "Key": "gun_20mm_internal"
+          },
+          {
+            "Key": "AAM2_double_internal"
+          },
+          {
+            "Key": "AAM1_single"
+          },
+          {
+            "Key": "AAM2_single"
+          }
+        ]
+      },
+      "livery": 0,
+      "liveryType": "Builtin",
+      "liveryName": "",
+      "fuel": 1.0,
+      "skill": 1.0,
+      "bravery": 0.5,
+      "startingSpeed": 150.0
+    }
+  ],
+  "vehicles": [
+    {
+      "type": "6x6_1_APC",
+      "faction": "Primeva",
+      "UniqueName": "Taker",
+      "globalPosition": {
+        "x": 13345.3,
+        "y": 145.0,
+        "z": 19568.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": true,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "MBT1",
+      "faction": "Primeva",
+      "UniqueName": "Escort",
+      "globalPosition": {
+        "x": 13545.3,
+        "y": 158.31396565734266,
+        "z": 19568.5
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": true,
+      "skill": 0.7,
+      "waypoints": []
+    }
+  ],
+  "ships": [],
+  "buildings": [],
+  "scenery": [],
+  "containers": [],
+  "missiles": [],
+  "pilots": [],
+  "factions": [
+    {
+      "factionName": "Boscali",
+      "preventJoin": false,
+      "preventDonation": false,
+      "supplies": [],
+      "startingBalance": 0.0,
+      "playerJoinAllowance": 20.0,
+      "playerTaxRate": 0.2,
+      "regularIncome": 5.0,
+      "excessFundsDistributePercent": 0.25,
+      "killReward": 1.0,
+      "airSkillMultiplier": 1.0,
+      "surfaceSkillMultiplier": 1.0,
+      "startingWarheads": 0,
+      "reserveWarheads": 0,
+      "reserveAirframes": 0,
+      "extraReservesPerPlayer": 1,
+      "AIAircraftLimit": 16,
+      "reduceAIPerFriendlyPlayer": 1.0,
+      "addAIPerEnemyPlayer": 1.0,
+      "cameraStartPosition": {
+        "IsOverride": false,
+        "Value": {
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 0.0
+          }
+        }
+      }
+    },
+    {
+      "factionName": "Primeva",
+      "preventJoin": false,
+      "preventDonation": false,
+      "supplies": [],
+      "startingBalance": 0.0,
+      "playerJoinAllowance": 20.0,
+      "playerTaxRate": 0.2,
+      "regularIncome": 5.0,
+      "excessFundsDistributePercent": 0.25,
+      "killReward": 1.0,
+      "airSkillMultiplier": 1.0,
+      "surfaceSkillMultiplier": 1.0,
+      "startingWarheads": 0,
+      "reserveWarheads": 0,
+      "reserveAirframes": 0,
+      "extraReservesPerPlayer": 1,
+      "AIAircraftLimit": 16,
+      "reduceAIPerFriendlyPlayer": 1.0,
+      "addAIPerEnemyPlayer": 1.0,
+      "cameraStartPosition": {
+        "IsOverride": false,
+        "Value": {
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 0.0
+          }
+        }
+      }
+    }
+  ],
+  "airbases": [
+    {
+      "UniqueName": "Maris Airport",
+      "faction": "Boscali",
+      "IsOverride": true
+    }
+  ],
+  "objectives": [
+    {
+      "Type": "None",
+      "UniqueName": "Mission Start",
+      "Faction": "",
+      "DisplayName": "Mission Start",
+      "Hidden": true,
+      "Outcomes": [
+        "Mission Start.activate"
+      ]
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Attack",
+      "Faction": "Boscali",
+      "DisplayName": "Attack",
+      "Hidden": false,
+      "Outcomes": [
+        "Attack.1",
+        "Attack.2",
+        "Attack.activate"
+      ],
+      "seconds": 60.0
+    },
+    {
+      "Type": "DestroyUnits",
+      "UniqueName": "Held",
+      "Faction": "Boscali",
+      "DisplayName": "Held",
+      "Hidden": false,
+      "Outcomes": [
+        "Held.1",
+        "Held.2"
+      ],
+      "completeOrder": "CompleteAll",
+      "completeSomePercent": 0.5,
+      "targetUnits": [
+        "Taker"
+      ]
+    },
+    {
+      "Type": "CaptureAirbase",
+      "UniqueName": "Lost",
+      "Faction": "Primeva",
+      "DisplayName": "Lost",
+      "Hidden": false,
+      "Outcomes": [
+        "Lost.1",
+        "Lost.2"
+      ],
+      "completeOrder": "CompleteAll",
+      "completeSomePercent": 0.5,
+      "targetAirbases": [
+        "Maris Airport"
+      ]
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Timeout",
+      "Faction": "Boscali",
+      "DisplayName": "Timeout",
+      "Hidden": false,
+      "Outcomes": [
+        "Timeout.1"
+      ],
+      "seconds": 150.0
+    }
+  ],
+  "outcomes": [
+    {
+      "Type": "ShowMessage",
+      "UniqueName": "Attack.1",
+      "Message": "Primeva is attacking Maris Airport",
+      "PlaySound": false,
+      "ObjectiveFactionOnly": false
+    },
+    {
+      "Type": "SpawnUnit",
+      "UniqueName": "Attack.2",
+      "UnitsToSpawn": [
+        "Taker",
+        "Escort"
+      ]
+    },
+    {
+      "Type": "ShowMessage",
+      "UniqueName": "Held.1",
+      "Message": "The attack is stopped",
+      "PlaySound": false,
+      "ObjectiveFactionOnly": false
+    },
+    {
+      "Type": "EndGame",
+      "UniqueName": "Held.2",
+      "endType": "Victory",
+      "endDelay": 3.0
+    },
+    {
+      "Type": "ShowMessage",
+      "UniqueName": "Lost.1",
+      "Message": "Maris Airport is lost",
+      "PlaySound": false,
+      "ObjectiveFactionOnly": false
+    },
+    {
+      "Type": "EndGame",
+      "UniqueName": "Lost.2",
+      "endType": "Defeat",
+      "endDelay": 3.0
+    },
+    {
+      "Type": "EndGame",
+      "UniqueName": "Timeout.1",
+      "endType": "Victory",
+      "endDelay": 0.0
+    },
+    {
+      "Type": "StartObjective",
+      "UniqueName": "Mission Start.activate",
+      "objectivesToStart": [
+        "Attack",
+        "Timeout"
+      ]
+    },
+    {
+      "Type": "StartObjective",
+      "UniqueName": "Attack.activate",
+      "objectivesToStart": [
+        "Held",
+        "Lost"
+      ]
+    }
+  ]
+}

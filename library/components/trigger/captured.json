@@ -1,0 +1,43 @@
+{
+  "id": "trigger.captured",
+  "kind": "trigger",
+  "summary": "Fires when the listed airbases are captured by the objective's faction.",
+  "status": "verified",
+  "params": [
+    {
+      "name": "captured",
+      "type": "array",
+      "required": true,
+      "doc": "Airbase names (native or custom)."
+    },
+    {
+      "name": "order",
+      "type": "enum",
+      "required": false,
+      "doc": "all (default), any or some.",
+      "default": "all",
+      "enum": [
+        "all",
+        "any",
+        "some"
+      ]
+    }
+  ],
+  "compiles_to": "a CaptureAirbase objective",
+  "requires": [
+    "An airbase entry that gives the airbase to the OTHER faction, and ground vehicles of the capturing faction within its range."
+  ],
+  "pitfalls": [
+    "Capture took about 3 s with one APC against capture defense 1 at K92 Highway Strip and about a minute for a Primeva APC at Maris Airport; stronger defenses were not run.",
+    "Whether it keeps armed AI aircraft airborne like ReachWaypoints did was not tested.",
+    "The capturing faction needs ground vehicles within range from the moment the event is activated: a vehicle that is already in range captures the airbase at once, even before this event starts, if the airbase is capturable.",
+    "Two airbases, one APC each, both captured at 3.1 s (all and any not told apart)."
+  ],
+  "facts": [
+    "obj.capture",
+    "obj.capture-primeva",
+    "obj.multi-capture"
+  ],
+  "unknowns": [],
+  "produces": []
+}

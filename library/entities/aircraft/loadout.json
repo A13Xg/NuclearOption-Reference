@@ -1,0 +1,53 @@
+{
+  "id": "aircraft.loadout",
+  "category": "aircraft",
+  "aliases": [
+    "loadout"
+  ],
+  "summary": "The mounts on an aircraft's stations: Selected, one {Key} per station in registry order.",
+  "status": "verified",
+  "path": "$.aircraft[].savedLoadout",
+  "fields": [
+    {
+      "name": "Selected",
+      "type": "array",
+      "required": true,
+      "items": "object",
+      "item_fields": [
+        "Key"
+      ]
+    }
+  ],
+  "lifecycle": "",
+  "requires": [
+    "exactly one entry per station",
+    "each key a mount on that station's option list"
+  ],
+  "pitfalls": [
+    "A key on a station that does not list it is mounted in play although the editor shows the station empty.",
+    "A short list gets the default loadout for the stations it does not reach.",
+    "Exclusive stations carried both mounts in play but the editor empties the group."
+  ],
+  "refers_to": [],
+  "referred_to_by": [],
+  "rules": [
+    "loadout-exclusive-stations",
+    "loadout-key-in-station-options",
+    "loadout-length-matches-stations",
+    "loadout-no-disabled-mounts"
+  ],
+  "facts": [
+    "loadout.wrong-station",
+    "loadout.short-list",
+    "loadout.exclusive",
+    "loadout.refused",
+    "loadout.editor-normalizes"
+  ],
+  "unknowns": [
+    "unk.short-loadout-default"
+  ],
+  "builder": "mission_builder.loadout_for",
+  "components": [
+    "unit.aircraft"
+  ]
+}

@@ -1,0 +1,246 @@
+{
+ "session": "session6",
+ "play": [
+  "Start each s6_* mission in list order and wait for it to end by itself (a Victory/EndGame screen or a return to the list); you need not fly in s6_a, s6_b and s6_d (your aircraft flies on its own). They last about 3, 4.5 and 2.5 minutes.",
+  "s6_c_sortie is the one where you act: pick Boscali, buy an aircraft and spawn at Maris Airport, take off, fly a loop for about a minute, land back at Maris and stop on the ground for 30 seconds. A message 'SORTIE COMPLETE' should appear (tell me if it does, or if nothing happens). If you land earlier than 5 minutes you can quit.",
+  "In s6_a a message 'K92 CAPTURED' may appear on screen; in s6_c 'SORTIE COMPLETE'. Quit the game and say 'done' with those two yes/no answers."
+ ],
+ "missions": [
+  {
+   "mission": "s6_a_orders",
+   "question": "do vehicles and ships follow waypoints, roads and sea lanes; what do neutral units do; can vehicles capture an airbase?",
+   "predict": "see EXPECTED",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "V_wp_go",
+     "type": "MBT1",
+     "x": -26250,
+     "z": 1250,
+     "note": "holdPosition false, three waypoints east at 500/1000/1500 m",
+     "expect": "drives to the waypoints (path about 1500 m, net about 1500 m)"
+    },
+    {
+     "name": "V_wp_hold",
+     "type": "MBT1",
+     "x": -24750,
+     "z": 16750,
+     "note": "holdPosition true, the same waypoints",
+     "expect": "stays (net near 0)"
+    },
+    {
+     "name": "V_road",
+     "type": "MBT1",
+     "x": -23500,
+     "z": 17750,
+     "note": "one waypoint 1500 m east, a road drawn along the line",
+     "expect": "arrives sooner or straighter than V_noroad if roads matter"
+    },
+    {
+     "name": "V_noroad",
+     "type": "MBT1",
+     "x": -22500,
+     "z": -19000,
+     "note": "the same waypoint, no road",
+     "expect": "control for V_road"
+    },
+    {
+     "name": "V_free",
+     "type": "MBT1",
+     "x": -20250,
+     "z": -19500,
+     "note": "holdPosition false, no waypoints (session 3: drove away)",
+     "expect": "drives away on its own"
+    },
+    {
+     "name": "V_neutral",
+     "type": "MBT1",
+     "x": -19500,
+     "z": 18750,
+     "note": "faction \"\" (neutral), holdPosition false, no waypoints",
+     "expect": "unknown: drives like V_free or stays"
+    },
+    {
+     "name": "S_lane",
+     "type": "Destroyer1",
+     "x": -30000,
+     "z": -18000,
+     "note": "holdPosition false, one waypoint 1500 m east, a sea lane along the line",
+     "expect": "sails to the waypoint (compare with S_nolane)"
+    },
+    {
+     "name": "S_nolane",
+     "type": "Destroyer1",
+     "x": -30000,
+     "z": -16000,
+     "note": "holdPosition false, one waypoint 1500 m east",
+     "expect": "sails to the waypoint"
+    },
+    {
+     "name": "S_neutral",
+     "type": "Destroyer1",
+     "x": -30000,
+     "z": -14000,
+     "note": "faction \"\", holdPosition false, no waypoints",
+     "expect": "unknown"
+    },
+    {
+     "name": "A_neutral",
+     "type": "Fighter1",
+     "x": -20000,
+     "z": -20000,
+     "note": "AI Fighter1, faction \"\", empty loadout, no airbase for anyone",
+     "expect": "Boscali: ejects at about 18-21 s; neutral: unknown"
+    },
+    {
+     "name": "A_boscali",
+     "type": "Fighter1",
+     "x": -18000,
+     "z": -20000,
+     "note": "AI Fighter1, faction \"Boscali\", empty loadout, no airbase for anyone",
+     "expect": "Boscali: ejects at about 18-21 s; neutral: unknown"
+    },
+    {
+     "name": "APC_cap",
+     "type": "6x6_1_APC",
+     "x": 19183.6133,
+     "z": 12873.53,
+     "note": "beside K92 Highway Strip (owned by Primeva, capture defense 1, range 1500 m), CaptureStrength override 100",
+     "expect": "the airbase is captured by one of them or by neither"
+    },
+    {
+     "name": "APC_plain",
+     "type": "6x6_1_APC",
+     "x": 19183.6133,
+     "z": 12273.53,
+     "note": "beside K92 Highway Strip (owned by Primeva, capture defense 1, range 1500 m), default capture strength",
+     "expect": "the airbase is captured by one of them or by neither"
+    },
+    {
+     "name": "M_capture",
+     "type": "MBT1",
+     "x": -18500,
+     "z": 30000,
+     "note": "marker spawned when the CaptureAirbase objective completes",
+     "expect": "appears if K92 is captured"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": [
+     "ai-aircraft-landing-not-observed"
+    ]
+   },
+   "installed": true
+  },
+  {
+   "mission": "s6_b_launch",
+   "question": "does the game launch its own aircraft, when, and from where, with and without an enemy ground unit?",
+   "predict": "none before 100 s; some after if the enemy unit is the cause",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "E1",
+     "type": "MBT1",
+     "x": -26250,
+     "z": 1250,
+     "note": "enemy vehicle spawned at 100 s",
+     "expect": "appears at about 100 s"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  },
+  {
+   "mission": "s6_c_sortie",
+   "question": "does SuccessfulSortie complete after take-off and landing?",
+   "predict": "marker M_sortie appears and the message shows",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "M_sortie",
+     "type": "MBT1",
+     "x": -26250,
+     "z": 1250,
+     "note": "marker spawned when SuccessfulSortie completes",
+     "expect": "appears after you take off, fly and land back at Maris"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  },
+  {
+   "mission": "s6_d_ignus",
+   "question": "do an airbase entry, ship placement and AI landing work on Ignus?",
+   "predict": "see EXPECTED",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "IG_fighter_armed",
+     "type": "Fighter1",
+     "x": 10206.0,
+     "z": 4153.0,
+     "note": "8 km east of City Airport (Ignus), owned by Boscali",
+     "expect": "lands at City Airport (an airbase entry on Ignus works) or ejects"
+    },
+    {
+     "name": "IG_fighter_empty",
+     "type": "Fighter1",
+     "x": 10206.0,
+     "z": 4553.0,
+     "note": "8 km east of City Airport (Ignus), owned by Boscali",
+     "expect": "lands at City Airport (an airbase entry on Ignus works) or ejects"
+    },
+    {
+     "name": "SH_FleetCarrier1",
+     "type": "FleetCarrier1",
+     "x": -20000,
+     "z": -30000,
+     "note": "ship in open water on Ignus",
+     "expect": "survives (not destroyed)"
+    },
+    {
+     "name": "IG_multirole_hook",
+     "type": "Multirole1",
+     "x": -17000,
+     "z": -30750,
+     "note": "3 km east of the carrier on Ignus",
+     "expect": "Multirole1 with hook lands on the carrier; Fighter1 does not"
+    },
+    {
+     "name": "IG_fighter",
+     "type": "Fighter1",
+     "x": -17000,
+     "z": -30950,
+     "note": "3 km east of the carrier on Ignus",
+     "expect": "Multirole1 with hook lands on the carrier; Fighter1 does not"
+    },
+    {
+     "name": "SH_Destroyer1",
+     "type": "Destroyer1",
+     "x": -20000,
+     "z": -28000,
+     "note": "ship in open water on Ignus",
+     "expect": "survives (not destroyed)"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": [
+     "ai-aircraft-landing-not-observed"
+    ]
+   },
+   "installed": true
+  }
+ ]
+}

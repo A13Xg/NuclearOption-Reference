@@ -26,16 +26,16 @@ def sha256_of(path):
         return hashlib.sha256(f.read()).hexdigest()
 
 
-def _json_bytes(mission):
-    return json.dumps(mission, indent=2).encode("utf-8")
+def _json_bytes(mission, encoding="utf-8"):
+    return json.dumps(mission, indent=2).encode(encoding)
 
 
-def install_mission(name, mission, dest_root, generator="mission_builder", force=False):
+def install_mission(name, mission, dest_root, generator="mission_builder", force=False, encoding="utf-8"):
     """Write a mission folder under dest_root; returns the folder path. Raises RefusedOverwrite instead of replacing a folder that is not ours."""
     if not re.fullmatch(r"[\w][\w .+()-]*", name) or ".." in name:
         raise ValueError(f"not a usable mission folder name: {name!r} (letters, digits, space and _ . + ( ) - only)")
     folder = os.path.join(dest_root, name)
-    data = _json_bytes(mission)
+    data = _json_bytes(mission, encoding)
     if os.path.isdir(folder):
         marker = os.path.join(folder, MARKER)
         mission_file = os.path.join(folder, name + ".json")

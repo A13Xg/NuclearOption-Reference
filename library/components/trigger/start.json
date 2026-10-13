@@ -1,0 +1,22 @@
+{
+  "id": "trigger.start",
+  "kind": "trigger",
+  "summary": "Fires at mission start.",
+  "status": "verified",
+  "params": [
+    {
+      "name": "start",
+      "type": "boolean",
+      "required": true,
+      "doc": "true"
+    }
+  ],
+  "compiles_to": "the actions become outcomes of the 'Mission Start' objective",
+  "requires": [],
+  "pitfalls": [],
+  "facts": [
+    "obj.outcome-list"
+  ],
+  "unknowns": [],
+  "produces": []
+}

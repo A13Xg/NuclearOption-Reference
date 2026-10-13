@@ -1,0 +1,119 @@
+{
+  "id": "unit.aircraft",
+  "kind": "unit",
+  "summary": "One aircraft: the player's, or an AI aircraft.",
+  "status": "verified",
+  "params": [
+    {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "doc": "Unique name of this thing in the mission (becomes UniqueName). Letters, digits, space, underscore."
+    },
+    {
+      "name": "kind",
+      "type": "const",
+      "required": true,
+      "doc": "aircraft",
+      "enum": [
+        "aircraft"
+      ]
+    },
+    {
+      "name": "type",
+      "type": "ref:aircraft",
+      "required": true,
+      "doc": "Aircraft type key from registries/aircraft.json."
+    },
+    {
+      "name": "faction",
+      "type": "enum",
+      "required": true,
+      "doc": "Who owns it: Boscali, Primeva, or Neutral (saved as an empty string).",
+      "enum": [
+        "Boscali",
+        "Primeva",
+        "Neutral"
+      ]
+    },
+    {
+      "name": "at",
+      "type": "position",
+      "required": true,
+      "doc": "Where. {x, z} metres; or a grid reference string such as 'Hj80'; or {unit: id, range: m, bearing: deg}; or {airbase: name, range: m, bearing: deg}; or {auto: 'land'|'water', near: {x, z}, radius: m, index: n} to let the compiler pick a flat-land / open-water site."
+    },
+    {
+      "name": "alt",
+      "type": "number",
+      "required": true,
+      "doc": "Altitude above sea level in metres (aircraft are placed in the air)."
+    },
+    {
+      "name": "heading",
+      "type": "number",
+      "required": false,
+      "doc": "Compass degrees clockwise from north (0 north, 90 east). Default 0.",
+      "default": 0
+    },
+    {
+      "name": "speed",
+      "type": "number",
+      "required": false,
+      "doc": "Starting speed in m/s (150-250 flew on normally). 0 on the ground is untested.",
+      "default": 200.0
+    },
+    {
+      "name": "loadout",
+      "type": "loadout",
+      "required": false,
+      "doc": "'armed' (first option on every station), 'empty', 'hook' (only the tail hook), 'armed_hook', or a full list of keys, one per station.",
+      "default": "armed"
+    },
+    {
+      "name": "player",
+      "type": "boolean",
+      "required": false,
+      "doc": "True for the aircraft the player starts in (use the top-level 'player' instead for the usual case).",
+      "default": false
+    },
+    {
+      "name": "skill",
+      "type": "number",
+      "required": false,
+      "doc": "AI skill 0-1 (editor default 1.0).",
+      "default": 1.0
+    },
+    {
+      "name": "fuel",
+      "type": "number",
+      "required": false,
+      "doc": "Fuel fraction (editor default 1.0).",
+      "default": 1.0
+    }
+  ],
+  "compiles_to": "an entry in 'aircraft' (playerControlled false unless player), savedLoadout from the registry",
+  "requires": [
+    "An AI aircraft needs a place to land owned by its faction (airbase.native / airbase.custom / a carrier-class ship) or it ejects at about 20 s; a hooked loadout is needed for carriers (Multirole1, trainer)."
+  ],
+  "pitfalls": [
+    "Fighter1 has no tail hook mount and did not land on a FleetCarrier1.",
+    "Whether it keeps armed AI aircraft airborne like ReachWaypoints did was not tested.",
+    "Held back from the start when an event action 'spawn' names this id.",
+    "The format has no waypoint or order field for aircraft: an AI aircraft flies straight from its start position, heading and speed (only ground vehicles and ships take waypoints)."
+  ],
+  "facts": [
+    "ai.eject",
+    "ai.native-landing",
+    "ai.tail-hook",
+    "format.aircraft-no-orders",
+    "load.event-content",
+    "loadout.exclusive",
+    "loadout.short-list",
+    "loadout.wrong-station",
+    "place.aircraft"
+  ],
+  "unknowns": [
+    "unk.ground-start"
+  ],
+  "produces": []
+}

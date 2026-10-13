@@ -1,0 +1,258 @@
+{
+ "session": "session7",
+ "play": [
+  "Start each s7_* mission in list order. s7_a_roads and s7_b_capture last about 100 seconds, s7_c_relaunch about 4.5 minutes; in those three your aircraft flies by itself, so just wait for each to end by itself.",
+  "s7_d_sortie: pick Boscali, buy any aircraft with bombs or guns and spawn at Maris. Take off, destroy the enemy tank shown on your map (any weapon), fly back, land at Maris and stop; the mission ends by itself at 6 minutes. If you cannot kill it, still fly a loop and land.",
+  "Quit the game and say 'done'. Tell me only if something went wrong (a mission would not start, the aircraft could not take off)."
+ ],
+ "missions": [
+  {
+   "mission": "s7_a_roads",
+   "question": "do vehicles and ships follow waypoints when a road and a sea lane exist?",
+   "predict": "see EXPECTED",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "V_free",
+     "type": "MBT1",
+     "x": -26250,
+     "z": 1250,
+     "note": "holdPosition false, no waypoints",
+     "expect": "drives away (it did in session 3)"
+    },
+    {
+     "name": "V_wp",
+     "type": "MBT1",
+     "x": -24750,
+     "z": 16750,
+     "note": "three waypoints east, no road",
+     "expect": "drives to the waypoints"
+    },
+    {
+     "name": "V_road",
+     "type": "MBT1",
+     "x": -23500,
+     "z": 17750,
+     "note": "one waypoint 1500 m east, a road drawn along the line",
+     "expect": "drives; compare with V_noroad"
+    },
+    {
+     "name": "V_noroad",
+     "type": "MBT1",
+     "x": -22500,
+     "z": -19000,
+     "note": "the same, no road",
+     "expect": "drives"
+    },
+    {
+     "name": "S_lane",
+     "type": "Destroyer1",
+     "x": -30000,
+     "z": -18000,
+     "note": "waypoint 1500 m east and a sea lane along the line",
+     "expect": "sails to its waypoint"
+    },
+    {
+     "name": "S_nolane",
+     "type": "Destroyer1",
+     "x": -30000,
+     "z": -16000,
+     "note": "the same waypoint, no sea lane",
+     "expect": "sails to its waypoint"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  },
+  {
+   "mission": "s7_b_capture",
+   "question": "does one default APC capture an airbase, and do vehicles still move afterwards?",
+   "predict": "see EXPECTED",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "V_free",
+     "type": "MBT1",
+     "x": -26250,
+     "z": 1250,
+     "note": "holdPosition false, no waypoints",
+     "expect": "drives away unless capturing freezes vehicles"
+    },
+    {
+     "name": "V_wp",
+     "type": "MBT1",
+     "x": -24750,
+     "z": 16750,
+     "note": "three waypoints east",
+     "expect": "drives to the waypoints unless capturing freezes vehicles"
+    },
+    {
+     "name": "APC_plain",
+     "type": "6x6_1_APC",
+     "x": 19183.6133,
+     "z": 12873.53,
+     "note": "one APC with the default capture strength beside K92 (Primeva, defense 1, range 1500 m)",
+     "expect": "captures the airbase or not"
+    },
+    {
+     "name": "M_capture",
+     "type": "MBT1",
+     "x": -20250,
+     "z": -19500,
+     "note": "marker of the CaptureAirbase objective",
+     "expect": "appears if a default APC captures K92"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  },
+  {
+   "mission": "s7_c_relaunch",
+   "question": "are aircraft that landed on a carrier launched again, with or without an enemy; do baseline vehicles move?",
+   "predict": "see EXPECTED",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "R1_3km",
+     "type": "Multirole1",
+     "x": -35000.0,
+     "z": -5750.0,
+     "note": "armed, tail hook, 3 km east of the carrier",
+     "expect": "lands on the carrier; then is launched again 30-40 s later?"
+    },
+    {
+     "name": "R2_9km",
+     "type": "Multirole1",
+     "x": -29000.0,
+     "z": -5750.0,
+     "note": "armed, tail hook, 9 km east of the carrier",
+     "expect": "lands on the carrier; then is launched again 30-40 s later?"
+    },
+    {
+     "name": "R3_15km",
+     "type": "Multirole1",
+     "x": -23000.0,
+     "z": -5750.0,
+     "note": "armed, tail hook, 15 km east of the carrier",
+     "expect": "lands on the carrier; then is launched again 30-40 s later?"
+    },
+    {
+     "name": "R4_21km",
+     "type": "Multirole1",
+     "x": -17000.0,
+     "z": -5750.0,
+     "note": "armed, tail hook, 21 km east of the carrier",
+     "expect": "lands on the carrier; then is launched again 30-40 s later?"
+    },
+    {
+     "name": "V_free",
+     "type": "MBT1",
+     "x": -26250,
+     "z": 1250,
+     "note": "baseline: holdPosition false, no waypoints",
+     "expect": "drives away"
+    },
+    {
+     "name": "V_wp",
+     "type": "MBT1",
+     "x": -24750,
+     "z": 16750,
+     "note": "baseline: three labelled waypoints",
+     "expect": "drives to the waypoints"
+    },
+    {
+     "name": "V_wp_empty",
+     "type": "MBT1",
+     "x": -23500,
+     "z": 17750,
+     "note": "three waypoints with an empty label (session 6 used this)",
+     "expect": "unknown: drives or not"
+    },
+    {
+     "name": "S_wp",
+     "type": "Destroyer1",
+     "x": -10000,
+     "z": -10500,
+     "note": "baseline: one labelled waypoint",
+     "expect": "sails to its waypoint"
+    },
+    {
+     "name": "E1",
+     "type": "MBT1",
+     "x": -22500,
+     "z": -19000,
+     "note": "enemy vehicle spawned at 110 s",
+     "expect": "appears at about 110 s"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  },
+  {
+   "mission": "s7_d_sortie",
+   "question": "what does SuccessfulSortie need?",
+   "predict": "see EXPECTED",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "M_s0",
+     "type": "MBT1",
+     "x": -26250,
+     "z": 1250,
+     "note": "marker",
+     "expect": "appears at the start (sortie with minimum 0)"
+    },
+    {
+     "name": "M_s1",
+     "type": "MBT1",
+     "x": -24750,
+     "z": 16750,
+     "note": "marker",
+     "expect": "appears after a sortie that scored at least 1, if ever"
+    },
+    {
+     "name": "M_s2",
+     "type": "MBT1",
+     "x": -23500,
+     "z": 17750,
+     "note": "marker",
+     "expect": "appears if an additive sortie reaches 1"
+    },
+    {
+     "name": "M_kill",
+     "type": "MBT1",
+     "x": -22500,
+     "z": -19000,
+     "note": "marker",
+     "expect": "appears when you destroy E_target"
+    },
+    {
+     "name": "E_target",
+     "type": "MBT1",
+     "x": 10045.3,
+     "z": 17818.5,
+     "note": "enemy tank 2-3.5 km from Maris",
+     "expect": "destroyed by you"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  }
+ ]
+}

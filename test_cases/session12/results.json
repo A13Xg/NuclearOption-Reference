@@ -1,0 +1,576 @@
+[
+ {
+  "mission": "s12_a_multi",
+  "predict": "see EXPECTED",
+  "question": "how do DestroyUnits, ReachWaypoints and CaptureAirbase behave with several targets and each order?",
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-12T17-13-29_s12_a_multi_Terrain1.acmi",
+   "seconds": 136.162,
+   "objects": 138,
+   "air": 1
+  },
+  "weapons": {},
+  "units": [
+   {
+    "name": "X1",
+    "note": "destroy target",
+    "found": true,
+    "status": "removed (no destroyed message)",
+    "coalition": "Primeva",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": 10.028,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -26250,
+     1250
+    ],
+    "expect": "removed at 10, 20 and 30 s",
+    "final_alt": 19
+   },
+   {
+    "name": "X2",
+    "note": "destroy target",
+    "found": true,
+    "status": "removed (no destroyed message)",
+    "coalition": "Primeva",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": 20.184,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -24750,
+     16750
+    ],
+    "expect": "removed at 10, 20 and 30 s",
+    "final_alt": 133
+   },
+   {
+    "name": "X3",
+    "note": "destroy target",
+    "found": true,
+    "status": "removed (no destroyed message)",
+    "coalition": "Primeva",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": 30.329,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -23500,
+     17750
+    ],
+    "expect": "removed at 10, 20 and 30 s",
+    "final_alt": 125
+   },
+   {
+    "name": "M_D_CompleteAll",
+    "note": "marker",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 30.7,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -22500,
+     -19000
+    ],
+    "expect": "DestroyUnits [X1, X2, X3] CompleteAll: 30 s (all three gone)",
+    "final_alt": 117
+   },
+   {
+    "name": "M_D_CompleteAny",
+    "note": "marker",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 10.2,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -20250,
+     -19500
+    ],
+    "expect": "DestroyUnits [X1, X2, X3] CompleteAny: 10 s (the first gone)",
+    "final_alt": 145
+   },
+   {
+    "name": "M_D_CompleteSome",
+    "note": "marker",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 20.5,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -19500,
+     18750
+    ],
+    "expect": "DestroyUnits [X1, X2, X3] CompleteSome: 20 s (half, two of three) or 10 s",
+    "final_alt": 21
+   },
+   {
+    "name": "M_D_InOrder",
+    "note": "marker",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 30.7,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -18500,
+     30000
+    ],
+    "expect": "DestroyUnits [X1, X2, X3] InOrder: 30 s",
+    "final_alt": 135
+   },
+   {
+    "name": "M_D_InOrderRev",
+    "note": "marker",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 30.7,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -17500,
+     16750
+    ],
+    "expect": "DestroyUnits [X3, X1, X2] InOrder (the removals come in the other order): 30 s if the order is not enforced, never if it is",
+    "final_alt": 21
+   },
+   {
+    "name": "M_R_CompleteAll",
+    "note": "marker",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 61.5,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -17500,
+     17750
+    ],
+    "expect": "ReachWaypoints A, B, C (x -15000, -10000, -5000 at 9000 m, range 1000) CompleteAll: about 100 s (all three points)",
+    "final_alt": 21
+   },
+   {
+    "name": "M_R_CompleteAny",
+    "note": "marker",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 26.6,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -16750,
+     -16500
+    ],
+    "expect": "ReachWaypoints A, B, C (x -15000, -10000, -5000 at 9000 m, range 1000) CompleteAny: about 33 s",
+    "final_alt": 20
+   },
+   {
+    "name": "M_R_CompleteSome",
+    "note": "marker",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 45.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -14750,
+     -15500
+    ],
+    "expect": "ReachWaypoints A, B, C (x -15000, -10000, -5000 at 9000 m, range 1000) CompleteSome: about 66 s (two of three)",
+    "final_alt": 20
+   },
+   {
+    "name": "M_R_InOrder",
+    "note": "marker",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 61.5,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -14500,
+     -19500
+    ],
+    "expect": "ReachWaypoints A, B, C (x -15000, -10000, -5000 at 9000 m, range 1000) InOrder: about 100 s",
+    "final_alt": 140
+   },
+   {
+    "name": "M_R_InOrderRev",
+    "note": "marker",
+    "found": false,
+    "expect": "ReachWaypoints C, B, A InOrder (reverse order): about 100 s if the order is not enforced, never if it is"
+   },
+   {
+    "name": "APC_K92",
+    "note": "one APC beside K92 Highway Strip",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Medium+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     19184,
+     12874
+    ],
+    "expect": "captures it at about 3 s",
+    "final_alt": 134
+   },
+   {
+    "name": "APC_Dust",
+    "note": "one APC beside Dustbowl Highway Strip",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Medium+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     13526,
+     -7150
+    ],
+    "expect": "captures it at about 3 s",
+    "final_alt": 144
+   },
+   {
+    "name": "M_C_All",
+    "note": "marker",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 3.1,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -14000,
+     -18000
+    ],
+    "expect": "CaptureAirbase [K92, Dustbowl] CompleteAll: when both are captured",
+    "final_alt": 105
+   },
+   {
+    "name": "M_C_Any",
+    "note": "marker",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 3.1,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -11000,
+     -6500
+    ],
+    "expect": "CaptureAirbase [K92, Dustbowl] CompleteAny: when the first is captured",
+    "final_alt": 138
+   }
+  ],
+  "unplanned_air": [
+   {
+    "name": "FS-12 Revoker",
+    "t_first": 1.0,
+    "at": [
+     -19821,
+     0,
+     8994
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   }
+  ],
+  "result": "ran clean"
+ },
+ {
+  "mission": "s12_b_twice",
+  "predict": "rank-up lines in the log",
+  "question": "does an outcome listed by several objectives fire each time?",
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-12T16-59-25_s12_b_twice_Terrain1.acmi",
+   "seconds": 54.162,
+   "objects": 122,
+   "air": 1
+  },
+  "weapons": {},
+  "units": [],
+  "unplanned_air": [
+   {
+    "name": "FS-12 Revoker",
+    "t_first": 1.0,
+    "at": [
+     -19821,
+     0,
+     8994
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   }
+  ],
+  "result": "ran clean"
+ },
+ {
+  "mission": "s12_c_once",
+  "predict": "rank-up lines in the log",
+  "question": "control for s12_b: the rank after one GiveScore of 90",
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-12T17-15-51_s12_c_once_Terrain1.acmi",
+   "seconds": 54.493,
+   "objects": 122,
+   "air": 1
+  },
+  "weapons": {},
+  "units": [],
+  "unplanned_air": [
+   {
+    "name": "FS-12 Revoker",
+    "t_first": 1.0,
+    "at": [
+     -19822,
+     0,
+     8994
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   }
+  ],
+  "result": "ran clean"
+ },
+ {
+  "mission": "s12_d_wind",
+  "predict": "yaw and roll in the replay",
+  "question": "what do wind speed, heading, turbulence and weather do to an aircraft?",
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-12T17-01-29_s12_d_wind_Terrain1.acmi",
+   "seconds": 117.192,
+   "objects": 122,
+   "air": 1
+  },
+  "weapons": {},
+  "units": [],
+  "unplanned_air": [
+   {
+    "name": "FS-12 Revoker",
+    "t_first": 1.0,
+    "at": [
+     -19821,
+     0,
+     8994
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   }
+  ],
+  "result": "ran clean"
+ },
+ {
+  "mission": "s12_e_k92",
+  "predict": "see EXPECTED",
+  "question": "does an AI Fighter1 land at K92 Highway Strip when it is the only airbase?",
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-12T17-16-59_s12_e_k92_Terrain1.acmi",
+   "seconds": 206.8,
+   "objects": 123,
+   "air": 2
+  },
+  "weapons": {},
+  "units": [
+   {
+    "name": "F1",
+    "note": "5 km west of K92 Highway Strip, the only airbase given to Boscali",
+    "found": true,
+    "status": "destroyed",
+    "coalition": "Boscali",
+    "type": "Air+FixedWing",
+    "off_m": 179,
+    "t_first": 1.0,
+    "removed": 18.362,
+    "path_m": 2814,
+    "net_m": 1778,
+    "end": [
+     15672,
+     13513
+    ],
+    "expect": "lands there (as at Maris) or ejects; new aircraft later?",
+    "final_alt": 860
+   }
+  ],
+  "unplanned_air": [
+   {
+    "name": "FS-12 Revoker",
+    "t_first": 1.0,
+    "at": [
+     -19821,
+     0,
+     8994
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   }
+  ],
+  "result": "ran clean"
+ },
+ {
+  "mission": "s12_f_dustbowl",
+  "predict": "see EXPECTED",
+  "question": "does an AI Fighter1 land at Dustbowl Highway Strip when it is the only airbase?",
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-12T17-06-19_s12_f_dustbowl_Terrain1.acmi",
+   "seconds": 206.834,
+   "objects": 123,
+   "air": 2
+  },
+  "weapons": {},
+  "units": [
+   {
+    "name": "F1",
+    "note": "5 km west of Dustbowl Highway Strip, the only airbase given to Boscali",
+    "found": true,
+    "status": "destroyed",
+    "coalition": "Boscali",
+    "type": "Air+FixedWing",
+    "off_m": 178,
+    "t_first": 1.0,
+    "removed": 18.47,
+    "path_m": 3031,
+    "net_m": 2214,
+    "end": [
+     10504,
+     -8399
+    ],
+    "expect": "lands there (as at Maris) or ejects; new aircraft later?",
+    "final_alt": 1150
+   }
+  ],
+  "unplanned_air": [
+   {
+    "name": "FS-12 Revoker",
+    "t_first": 1.0,
+    "at": [
+     -19821,
+     0,
+     8994
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   }
+  ],
+  "result": "ran clean"
+ },
+ {
+  "mission": "s12_g_south",
+  "predict": "see EXPECTED",
+  "question": "does an AI Fighter1 land at South Boscali General Aviation when it is the only airbase?",
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-12T17-09-51_s12_g_south_Terrain1.acmi",
+   "seconds": 206.799,
+   "objects": 123,
+   "air": 2
+  },
+  "weapons": {},
+  "units": [
+   {
+    "name": "F1",
+    "note": "5 km west of South Boscali General Aviation, the only airbase given to Boscali",
+    "found": true,
+    "status": "destroyed",
+    "coalition": "Boscali",
+    "type": "Air+FixedWing",
+    "off_m": 179,
+    "t_first": 1.0,
+    "removed": 18.88,
+    "path_m": 3279,
+    "net_m": 2363,
+    "end": [
+     -12899,
+     -5212
+    ],
+    "expect": "lands there (as at Maris) or ejects; new aircraft later?",
+    "final_alt": 1058
+   }
+  ],
+  "unplanned_air": [
+   {
+    "name": "FS-12 Revoker",
+    "t_first": 1.0,
+    "at": [
+     -19821,
+     0,
+     8994
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   }
+  ],
+  "result": "ran clean"
+ }
+]

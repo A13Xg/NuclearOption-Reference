@@ -1,9 +1,9 @@
 # Opus reviews (pause point of 2026-10-08)
 
-Each section is one consultation of an independent Opus reviewer, with what it found and what was done about it. Full reports: `review_5_opus_check1.md` and the later `review_6_*`, `review_7_*`, `review_8_*` files in this folder.
+Each section is one consultation of an independent Opus reviewer, with what it found and what was done about it. The full reports (review_1 .. review_11 and REVIEW.md) are kept in the local archive `~/Documents/NuclearOption-Reference-archive/block10_review_raw/`, not in the repo; this file is their summary.
 
 ## 1. Opus check 1: "did we miss anything?" (before the roadmap and cleanup)
-Report: `review_5_opus_check1.md` (46 claims sampled, coverage table, evidence classification, tooling and process gaps).
+Report: review_5 (the full report is kept in the local archive `~/Documents/NuclearOption-Reference-archive/block10_review_raw/`, not in the repo) (46 claims sampled, coverage table, evidence classification, tooling and process gaps).
 
 | Finding | Action taken |
 |---|---|
@@ -22,13 +22,13 @@ Report: `review_5_opus_check1.md` (46 claims sampled, coverage table, evidence c
 | M6 single-run claims | Run counts added to the sentences that rest on one run |
 | M7 evidence files with superseded conclusions | Banners added in the cleanup pass |
 | M8 tools overwrite user files | Guard added in the tools pass |
-| M9 coverage gaps | In `ROADMAP.md` section C |
+| M9 coverage gaps | In `ROADMAP.md` (now section 3, open edge items) |
 | L1-L8 | Wording fixes; Legacy retired in the cleanup pass |
 
 Also found while acting on this review: the Mission Editor's own missions contain many airbases the author made (`IsOverride` false, with runways or vertical landing points). The airbase and AI rules now count such an airbase as a place to land or spawn, and `airbase-names-known` no longer flags them.
 
 ## 2. Opus check 2: a different angle (cold-start agent, false positives on real missions, roadmap audit, hygiene)
-Report: `review_6_opus_check2.md`. The reviewer built five missions from the guide alone, ran every rule over the 17 human-authored Workshop missions, audited ROADMAP.md and scanned the files to be committed.
+Report: review_6. The reviewer built five missions from the guide alone, ran every rule over the 17 human-authored Workshop missions, audited ROADMAP.md and scanned the files to be committed.
 
 | Finding | Action taken |
 |---|---|
@@ -49,7 +49,7 @@ Report: `review_6_opus_check2.md`. The reviewer built five missions from the gui
 Open for the owner: the licence of the 10.5 MB heightmap pack (the README credits the author; "released for community use" is not a licence).
 
 ## 3. Opus check 3: the tools, after the tools pass
-Full report: `review_8_tools_after.md` (20 findings, 7 missing capabilities). Result of acting on it:
+Full report: review_8 (20 findings, 7 missing capabilities). Result of acting on it:
 
 | # | Finding | Action |
 |---|---|---|
@@ -78,9 +78,12 @@ Missing capabilities 1 (a Batch A staging helper), 5 (V1 loadout builders) and 6
 Mutation testing after the pass: see section 4.
 
 ## 4. Opus check 4: final commit-readiness audit
-Full report: `review_9_final.md`. Test runs matched (719 + 33 checks, registries match candidates, examples validate). Mutation testing of the current rules: 36 mutations, 35 caught, 1 equivalent change.
+Full report: review_9. Test runs matched (719 + 33 checks, registries match candidates, examples validate). Mutation testing of the current rules: 36 mutations, 35 caught, 1 equivalent change.
 Acted on: the username fragment in review_8 (blocker); the carrier tail-hook sentence, the ReachWaypoints completion rule, the unknown-supply and ship-airbase-name clauses were moved out of product wording (GUIDE, rules.json) into `candidates/game-code-behaviours.md` or reworded to what was observed; the schema's `waypoints` wording; a test id in `schema/editor-ranges.json`; ROADMAP's reference to test 06 (which never ran) and its list of objective/outcome types that were run; the misattributed Terrain_naval accuracy figure in GUIDE; the stale V7 note; the early 'defaulted to AAM' report in test_04 notes is now marked unverified.
 Left as they are, with reasons: `status.txt` becomes `DONE.txt` in the repo root as the user asked; `Heartland-MixedSettings.notes.md` holds the user's own notes and is listed in the final report for the user to confirm.
 
 ## 5. After the audit (user decisions)
 The user asked to keep the heightmaps without any credit or licence wording, to delete everything unused, and to delete the hand-written notes file. Removed: the credits section and third-party recorder/pack names in README, GUIDE, ROADMAP and tool docstrings; `Heartland-MixedSettings.notes.md`; the missions of tests 07-10 (their readings are in `block02_grid/RESULTS.md`), 18a/b, 22a/b/d, 23b, 25a/b; the candidate extractions that only served to build the registries (aircraft, vehicles, ships, buildings, scenery, containers, weapon types, terrain samples) and `COMPARISON.txt`; `tools/extract_terrain_samples.py`. `extract_game_data.py` now writes only the two candidate files the registries are checked against. Everything removed is in git history (commit 07477f4).
+
+## 6. Opus check 6: the framework (review_11)
+Found 4 blockers and 10 should-fix items; acted on: `nom ops` now refuses to write a change that leaves the mission invalid (`--force` overrides); `remove --cascade` refuses to leave an objective without targets and does not treat native airbase names as removable references; a cloned player aircraft is no longer a player; `move` shifts waypoints; the claim that every position objective keeps AI aircraft airborne was cut back to ReachWaypoints (the one that was run) with a new unknown; timers started by another event, multi-target objectives, the `Defeat` result and containers/ships held back by SpawnUnit are labelled assumed / not run in the components, cards and compiler warnings; the `assault_phases` pattern spawns the capturing APC with phase 2 so the airbase cannot be taken early; bad `for`, `end.result`, negative timers, a missing player position and routes into water are refused; the CLI creates output folders, explains missing arguments and accepts any JSON or text sweep value; SKILL.md and DESIGN.md corrected. Still open (listed in ROADMAP E): relations for Tower, missile targets, unitInventories, supplies and restrictions; activation checks across branches (a destroy objective started by another branch before its unit spawns); evidence lists as arrays; runway flatness check.

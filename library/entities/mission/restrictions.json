@@ -1,0 +1,41 @@
+{
+  "id": "faction.restrictions",
+  "category": "mission",
+  "aliases": [
+    "restrictions"
+  ],
+  "summary": "Aircraft and weapon mounts a faction is restricted from (present only when set).",
+  "status": "verified",
+  "path": "$.factions[].restrictions",
+  "fields": [
+    {
+      "name": "aircraft",
+      "type": "array",
+      "required": true,
+      "items": "string",
+      "doc": "Aircraft type keys the faction is restricted from."
+    },
+    {
+      "name": "weapons",
+      "type": "array",
+      "required": true,
+      "items": "string",
+      "doc": "Weapon mounts the faction is restricted from. A restriction written as a loadout key and one written as the mount's asset name (they differ for 23 mounts) both left that weapon on a player's mission-placed aircraft."
+    }
+  ],
+  "lifecycle": "",
+  "requires": [],
+  "pitfalls": [
+    "Neither the loadout key nor the mount's asset name removed a weapon from a mission-placed aircraft.",
+    "The effect on purchases is not tested: unk.restrictions-purchase."
+  ],
+  "refers_to": [],
+  "referred_to_by": [],
+  "rules": [],
+  "facts": [],
+  "unknowns": [],
+  "builder": null,
+  "components": [
+    "settings"
+  ]
+}

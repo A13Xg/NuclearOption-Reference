@@ -1,0 +1,287 @@
+{
+ "session": "session8",
+ "play": [
+  "Start each s8_* mission in list order and just wait: you do not need to do anything. They end by themselves after about 100, 130, 200, 150 and 150 seconds. Your aircraft flies on its own.",
+  "Quit the game and say 'done'. Mention only if a mission would not start or ended much earlier than the times above."
+ ],
+ "missions": [
+  {
+   "mission": "s8_a_chain",
+   "question": "do timers started by other events, a destroy trigger on a spawned unit and events_done any/all behave as the compiler assumes?",
+   "predict": "graph timeline: Mission Start starts 0.0 fires 0.0; End starts 0.0 fires 100.0; All starts 0.0 fires None; Any starts 0.0 fires None; E2 starts 0.0 fires 45.0; E1 starts 0.0 fires 15.0; A starts 0.0 fires 20.0; B starts 20.0 fires 40.0; C starts 40.0 fires 60.0; S1 starts 0.0 fires 10.0; D starts 10.0 fires None; R starts 10.0 fires 30.0",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "Player",
+     "type": "Fighter1",
+     "x": -20000.0,
+     "z": 0.0,
+     "note": "compiled unit",
+     "expect": "present from the start"
+    },
+    {
+     "name": "T",
+     "type": "MBT1",
+     "x": -30000.0,
+     "z": 25000.0,
+     "note": "compiled unit",
+     "expect": "appears at about 10 s (+1 s recorder offset)"
+    },
+    {
+     "name": "M_destroyed",
+     "type": "MBT1",
+     "x": -29250.0,
+     "z": 24250.0,
+     "note": "compiled unit",
+     "expect": "appears when its event fires"
+    },
+    {
+     "name": "M_a",
+     "type": "MBT1",
+     "x": -28000.0,
+     "z": 23500.0,
+     "note": "compiled unit",
+     "expect": "appears at about 20 s (+1 s recorder offset)"
+    },
+    {
+     "name": "M_b",
+     "type": "MBT1",
+     "x": -23000.0,
+     "z": 24000.0,
+     "note": "compiled unit",
+     "expect": "appears at about 40 s (+1 s recorder offset)"
+    },
+    {
+     "name": "M_c",
+     "type": "MBT1",
+     "x": -22500.0,
+     "z": 23250.0,
+     "note": "compiled unit",
+     "expect": "appears at about 60 s (+1 s recorder offset)"
+    },
+    {
+     "name": "M_any",
+     "type": "MBT1",
+     "x": -20750.0,
+     "z": 24750.0,
+     "note": "compiled unit",
+     "expect": "appears when its event fires"
+    },
+    {
+     "name": "M_all",
+     "type": "MBT1",
+     "x": -20500.0,
+     "z": 25500.0,
+     "note": "compiled unit",
+     "expect": "appears when its event fires"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  },
+  {
+   "mission": "s8_b_waves",
+   "question": "do the three waves appear at 30, 60 and 90 s with two tanks each?",
+   "predict": "graph timeline: Mission Start starts 0.0 fires 0.0; Lose starts 0.0 fires 130.0; Win starts 0.0 fires None; SpawnC starts 0.0 fires 90.0; ClearC starts 90.0 fires None; SpawnB starts 0.0 fires 60.0; ClearB starts 60.0 fires None; SpawnA starts 0.0 fires 30.0; ClearA starts 30.0 fires None",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "Player",
+     "type": "Fighter1",
+     "x": -20000.0,
+     "z": 0.0,
+     "note": "compiled unit",
+     "expect": "present from the start"
+    },
+    {
+     "name": "WaveA_1",
+     "type": "MBT1",
+     "x": -29000.0,
+     "z": 25000.0,
+     "note": "compiled unit",
+     "expect": "appears at about 30 s (+1 s recorder offset)"
+    },
+    {
+     "name": "WaveA_2",
+     "type": "MBT1",
+     "x": -29040.0,
+     "z": 25000.0,
+     "note": "compiled unit",
+     "expect": "appears at about 30 s (+1 s recorder offset)"
+    },
+    {
+     "name": "WaveB_1",
+     "type": "MBT1",
+     "x": -29000.0,
+     "z": 25800.0,
+     "note": "compiled unit",
+     "expect": "appears at about 60 s (+1 s recorder offset)"
+    },
+    {
+     "name": "WaveB_2",
+     "type": "MBT1",
+     "x": -29040.0,
+     "z": 25800.0,
+     "note": "compiled unit",
+     "expect": "appears at about 60 s (+1 s recorder offset)"
+    },
+    {
+     "name": "WaveC_1",
+     "type": "MBT1",
+     "x": -29000.0,
+     "z": 26600.0,
+     "note": "compiled unit",
+     "expect": "appears at about 90 s (+1 s recorder offset)"
+    },
+    {
+     "name": "WaveC_2",
+     "type": "MBT1",
+     "x": -29040.0,
+     "z": 26600.0,
+     "note": "compiled unit",
+     "expect": "appears at about 90 s (+1 s recorder offset)"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  },
+  {
+   "mission": "s8_c_carrier",
+   "question": "do the hooked aircraft land on the carrier?",
+   "predict": "graph timeline: Mission Start starts 0.0 fires 0.0; Over starts 0.0 fires 200.0",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "Player",
+     "type": "Fighter1",
+     "x": -20000.0,
+     "z": 0.0,
+     "note": "compiled unit",
+     "expect": "present from the start"
+    },
+    {
+     "name": "Hook1",
+     "type": "Multirole1",
+     "x": -35000.0,
+     "z": -5750.0,
+     "note": "compiled unit",
+     "expect": "present from the start"
+    },
+    {
+     "name": "Hook2",
+     "type": "Multirole1",
+     "x": -29000.0,
+     "z": -5750.0,
+     "note": "compiled unit",
+     "expect": "present from the start"
+    },
+    {
+     "name": "Trainer1",
+     "type": "trainer",
+     "x": -35000.0,
+     "z": -6150.0,
+     "note": "compiled unit",
+     "expect": "present from the start"
+    },
+    {
+     "name": "Carrier",
+     "type": "FleetCarrier1",
+     "x": -38000.0,
+     "z": -5000.0,
+     "note": "compiled unit",
+     "expect": "present from the start"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  },
+  {
+   "mission": "s8_d_naval",
+   "question": "do the two destroyers sail their route on Ignus?",
+   "predict": "graph timeline: Mission Start starts 0.0 fires 0.0; End starts 0.0 fires 150.0",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "Player",
+     "type": "Fighter1",
+     "x": -20000.0,
+     "z": -20000.0,
+     "note": "compiled unit",
+     "expect": "present from the start"
+    },
+    {
+     "name": "Escort_1",
+     "type": "Destroyer1",
+     "x": -20000.0,
+     "z": -30000.0,
+     "note": "compiled unit",
+     "expect": "present from the start"
+    },
+    {
+     "name": "Escort_2",
+     "type": "Destroyer1",
+     "x": -20000.0,
+     "z": -30800.0,
+     "note": "compiled unit",
+     "expect": "present from the start"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  },
+  {
+   "mission": "s8_e_defense",
+   "question": "does a Primeva APC capture a Boscali airbase (symmetry of capture), and does the Defeat end fire?",
+   "predict": "graph timeline: Mission Start starts 0.0 fires 0.0; Timeout starts 0.0 fires 150.0; Attack starts 0.0 fires 60.0; Lost starts 60.0 fires None; Held starts 60.0 fires None",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "Player",
+     "type": "Fighter1",
+     "x": -20000.0,
+     "z": 0.0,
+     "note": "compiled unit",
+     "expect": "present from the start"
+    },
+    {
+     "name": "Taker",
+     "type": "6x6_1_APC",
+     "x": 13345.3,
+     "z": 19568.5,
+     "note": "compiled unit",
+     "expect": "appears at about 60 s (+1 s recorder offset)"
+    },
+    {
+     "name": "Escort",
+     "type": "MBT1",
+     "x": 13545.3,
+     "z": 19568.5,
+     "note": "compiled unit",
+     "expect": "appears at about 60 s (+1 s recorder offset)"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  }
+ ]
+}

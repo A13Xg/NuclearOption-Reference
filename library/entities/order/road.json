@@ -1,0 +1,28 @@
+{
+  "id": "order.road",
+  "category": "order",
+  "aliases": [
+    "road"
+  ],
+  "summary": "Roads drawn in the editor: points, length, bounds, bridge.",
+  "status": "verified",
+  "path": "$.missionSettings.missionRoads",
+  "fields": [],
+  "lifecycle": "",
+  "requires": [],
+  "pitfalls": [
+    "No visible effect on routes was seen (unk.roads for longer routes)."
+  ],
+  "refers_to": [],
+  "referred_to_by": [],
+  "rules": [],
+  "facts": [
+    "unit.roads-no-effect",
+    "airbase.road-shape"
+  ],
+  "unknowns": [
+    "unk.roads"
+  ],
+  "builder": null,
+  "components": []
+}

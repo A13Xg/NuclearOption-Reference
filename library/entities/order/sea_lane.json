@@ -1,0 +1,28 @@
+{
+  "id": "order.sea_lane",
+  "category": "order",
+  "aliases": [
+    "sea_lane"
+  ],
+  "summary": "Sea lanes drawn in the editor (same shape as roads).",
+  "status": "verified",
+  "path": "$.missionSettings.missionSeaLanes",
+  "fields": [],
+  "lifecycle": "",
+  "requires": [],
+  "pitfalls": [
+    "No visible effect on routes was seen (unk.roads for longer routes)."
+  ],
+  "refers_to": [],
+  "referred_to_by": [],
+  "rules": [],
+  "facts": [
+    "unit.roads-no-effect",
+    "airbase.road-shape"
+  ],
+  "unknowns": [
+    "unk.roads"
+  ],
+  "builder": null,
+  "components": []
+}

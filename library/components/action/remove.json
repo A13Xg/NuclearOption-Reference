@@ -1,0 +1,22 @@
+{
+  "id": "action.remove",
+  "kind": "action",
+  "summary": "Remove units at once.",
+  "status": "verified",
+  "params": [
+    {
+      "name": "remove",
+      "type": "array",
+      "required": true,
+      "doc": "Unit ids."
+    }
+  ],
+  "compiles_to": "a RemoveUnit outcome",
+  "requires": [],
+  "pitfalls": [],
+  "facts": [
+    "spawn.remove"
+  ],
+  "unknowns": [],
+  "produces": []
+}

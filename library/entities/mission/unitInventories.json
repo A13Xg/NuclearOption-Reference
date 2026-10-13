@@ -1,0 +1,23 @@
+{
+  "id": "mission.unitInventories",
+  "category": "mission",
+  "aliases": [
+    "unitInventories"
+  ],
+  "summary": "Cargo lists attached to units (an optional array; one Workshop mission had an inventory that matched no unit and only logged a warning).",
+  "status": "not tested",
+  "path": "$.unitInventories",
+  "fields": [],
+  "lifecycle": "",
+  "requires": [],
+  "pitfalls": [
+    "The Mission Editor offered no way to fill a container; leave it out."
+  ],
+  "refers_to": [],
+  "referred_to_by": [],
+  "rules": [],
+  "facts": [],
+  "unknowns": [],
+  "builder": null,
+  "components": []
+}

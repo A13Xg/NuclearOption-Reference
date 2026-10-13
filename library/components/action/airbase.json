@@ -1,0 +1,27 @@
+{
+  "id": "action.airbase",
+  "kind": "action",
+  "summary": "Change an airbase.",
+  "status": "verified",
+  "params": [
+    {
+      "name": "airbase",
+      "type": "object",
+      "required": true,
+      "doc": "{name, disabled, owner, capturable, capture_defense}; leave out what should not change."
+    }
+  ],
+  "compiles_to": "a ModifyAirbase outcome",
+  "requires": [],
+  "pitfalls": [
+    "disabled true was run (new AI arrivals avoid the airbase); changing the owner, capturable or capture defense is not tested (unk.modifyairbase-fields)."
+  ],
+  "facts": [
+    "out.modifyairbase-disabled"
+  ],
+  "unknowns": [
+    "unk.committed-landing",
+    "unk.modifyairbase-fields"
+  ],
+  "produces": []
+}

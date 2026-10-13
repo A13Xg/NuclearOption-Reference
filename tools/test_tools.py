@@ -1,6 +1,7 @@
 """Tests for the tools other than the validator (replay reader, game-log reader, install guard, mission builder, survey, diff).
 Run: python tools/test_tools.py   (exit code 1 on any failure). Uses small synthetic fixtures in a temp folder; touches no game or repo file.
 """
+import copy
 import json
 import os
 import subprocess
@@ -12,6 +13,7 @@ import acmi_objects as ac
 import gamelog
 import install
 import mission_builder as mb
+import paths
 import terrain
 import validate_mission as vm
 
@@ -67,6 +69,10 @@ with tempfile.TemporaryDirectory() as tmp:
     open(broken, "wb").write(b"PK\x03\x04truncated")
     open(os.path.join(tmp, "b_Terrain1.acmi"), "w", encoding="utf-8", newline=chr(10)).write(ACMI)
     check("a truncated zip falls back to its raw sibling", ac.read_text(broken) == ACMI)
+    empty = os.path.join(tmp, "e_Terrain1.zip.acmi")
+    open(empty, "wb").close()
+    open(os.path.join(tmp, "e_Terrain1.acmi"), "w", encoding="utf-8", newline=chr(10)).write(ACMI)
+    check("an empty zip (game closed before it finished) falls back to its raw sibling", ac.read_text(empty) == ACMI)
     lone = os.path.join(tmp, "c_Terrain1.zip.acmi")
     open(lone, "wb").write(b"PK\x03\x04truncated")
     try:
@@ -93,6 +99,280 @@ with tempfile.TemporaryDirectory() as tmp:
     at = gamelog.attempts(lp2)
     check("gamelog sees a load that failed before AfterLoad, with its exception", any(x["failed"] for x in at) and any(x["exceptions"] for x in at), str(at))
     check("gamelog verdicts", gamelog.verdict("bad_one", [lp2]) == "header failed" and gamelog.verdict("good_one", [lp2]) == "loaded" and gamelog.verdict("nope", [lp2]) == "no attempt in these logs")
+
+LOG3 = nl.join(["1.0: [MissionEditorLoadMenuV2] SelectMission: [User,x_ab]", "1.1: Failed to quick load mission header: [User,x_ab]", "5.0: [MissionManager] AfterLoad for mission x_abc"])
+with tempfile.TemporaryDirectory() as tmp:
+    lp3 = os.path.join(tmp, "Player.log")
+    open(lp3, "w", encoding="utf-8").write(LOG3)
+    check("gamelog verdict matches the mission name exactly: x_a is not x_abc (loaded) and not x_ab (header failed)", gamelog.verdict("x_a", [lp3]) == "no attempt in these logs", gamelog.verdict("x_a", [lp3]))
+    check("gamelog verdict still finds the exact names", gamelog.verdict("x_abc", [lp3]) == "loaded" and gamelog.verdict("x_ab", [lp3]) == "header failed")
+    check("gamelog verdict ignores case differences only", gamelog.verdict("X_ABC", [lp3]) == "loaded")
+
+# ---- check_session: which replay is read ------------------------------------------------------------------------------------------------
+import check_session
+
+_rp = tempfile.mkdtemp()
+_old_replays = (paths.REPLAYS, ac.REPLAYS)
+paths.REPLAYS = ac.REPLAYS = _rp
+
+
+def put_replay(stamp, mission, copies, mtime):
+    name = f"2026-10-12T{stamp}_{mission}_Terrain1.acmi"
+    with open(os.path.join(_rp, name), "w", encoding="utf-8") as fh:
+        fh.write(ACMI + (nl + "#3.0" + nl + "B2,T=||10") * copies)
+    os.utime(os.path.join(_rp, name), (mtime, mtime))
+    return name
+
+
+_ra = put_replay("10-00-00", "m", 2000, 1_000_000)   # the real run: oldest, longest
+_rb = put_replay("10-05-00", "m", 1000, 2_000_000)   # a rerun
+_rc = put_replay("10-06-00", "m", 0, 3_000_000)     # a restart: newest, tiny
+put_replay("10-07-00", "m_other", 1000, 4_000_000)    # another mission whose name starts with m
+_p = lambda n: os.path.join(_rp, n)
+check("replay choice: with no record the newest replay that is not a tiny restart is read (the old rule read the tiny newest one)", check_session.choose_replay("m")[0] == _p(_rb), check_session.choose_replay("m")[0])
+check("replay choice: the replay named in the headless record wins over a newer one", check_session.choose_replay("m", record={"runs": [{"mission": "m", "replay": _ra}]})[0] == _p(_ra))
+check("replay choice: the latest run of the record is used, and a run without a replay is skipped", check_session.choose_replay("m", record={"runs": [{"mission": "m", "replay": _ra}, {"mission": "m", "replay": None}]})[0] == _p(_ra))
+check("replay choice: a record entry whose file is gone falls back to the other rules", check_session.choose_replay("m", record={"runs": [{"mission": "m", "replay": "gone.acmi"}]})[0] == _p(_rb))
+check("replay choice: --replay NAME=path overrides everything", check_session.choose_replay("m", override=_p(_rc), record={"runs": [{"mission": "m", "replay": _ra}]})[0] == _p(_rc))
+check("replay choice: the log's time window picks the replay recorded during that log (the largest in it)", check_session.choose_replay("m", windows=[(1_999_000, 2_001_000)])[0] == _p(_rb))
+check("replay choice: a window that holds no replay falls back to the newest non-tiny", check_session.choose_replay("m", windows=[(10, 20)])[0] == _p(_rb))
+check("replay choice: says how it chose", check_session.choose_replay("m", record={"runs": [{"mission": "m", "replay": _ra}]})[1] == "headless record" and check_session.choose_replay("m")[1].startswith("newest"))
+try:
+    check_session.choose_replay("nothing_here")
+    check("replay choice: a mission with no replay is FileNotFoundError", False)
+except FileNotFoundError:
+    check("replay choice: a mission with no replay is FileNotFoundError", True)
+_lg = os.path.join(_rp, "run.log")
+open(_lg, "w", encoding="utf-8").write(nl.join(["0.5: start", "100.0: end"]))
+os.utime(_lg, (5_000_000, 5_000_000))
+_w = check_session.log_window(_lg)
+check("replay choice: a log's window runs from (its end - its duration - slack) to (its end + slack)", _w[0] < 5_000_000 - 100 and _w[1] >= 5_000_000, str(_w))
+_plan_rows = check_session.read_rows([{"mission": "m"}, {"mission": "m", "predict": "p", "question": "q", "units": []}], logs=[_lg], tol=400.0, record=None, overrides={})
+check("check_session: one mission's error is recorded on its row and the others are still read", _plan_rows[0].get("error", "").startswith("KeyError") and "error" not in _plan_rows[1] and _plan_rows[1]["replay"] is not None, str(_plan_rows))
+paths.REPLAYS, ac.REPLAYS = _old_replays
+
+# ---- evidence: headless logs are archived and hashed; the replay file-name pattern and the generated-marker name are shared (review 13, T11) ----------------------------------
+import evidence
+
+_ev = tempfile.mkdtemp()
+_saved = (paths.PLAYER_LOG, paths.PLAYER_LOG_PREV, paths.REPLAYS, paths.MISSIONS, paths.HEADLESS_LOGS if hasattr(paths, "HEADLESS_LOGS") else None, evidence.DEST, evidence.MANIFEST)
+paths.PLAYER_LOG, paths.PLAYER_LOG_PREV = os.path.join(_ev, "none.log"), os.path.join(_ev, "none-prev.log")
+paths.REPLAYS, paths.MISSIONS = os.path.join(_ev, "Replays"), os.path.join(_ev, "Missions")
+paths.HEADLESS_LOGS = os.path.join(_ev, "headless-logs")
+evidence.DEST, evidence.MANIFEST = os.path.join(_ev, "dest"), os.path.join(_ev, "manifest.json")
+for d in (paths.REPLAYS, paths.MISSIONS, os.path.join(paths.HEADLESS_LOGS, "sessZ")):
+    os.makedirs(d)
+open(os.path.join(paths.HEADLESS_LOGS, "sessZ", "mZ-20261012T101010.log"), "w").write("0.1: log" + nl)
+open(os.path.join(paths.HEADLESS_LOGS, "old_flat.log"), "w").write("0.2: log" + nl)
+open(os.path.join(paths.REPLAYS, "2026-10-12T10-10-10_mZ_Terrain1.zip.acmi"), "wb").write(b"x" * 10)
+import io, contextlib
+with contextlib.redirect_stdout(io.StringIO()):
+    evidence.archive()
+_man = json.load(open(evidence.MANIFEST, encoding="utf-8"))["files"]
+_hl = {k: v for k, v in _man.items() if v.get("kind") == "headless-log"}
+check("evidence archive copies and hashes the headless logs (the folder per session and the old flat logs)", set(_hl) == {"headless-logs/sessZ/mZ-20261012T101010.log", "headless-logs/old_flat.log"}, str(sorted(_man)))
+check("a headless log entry names its session and mission", _hl.get("headless-logs/sessZ/mZ-20261012T101010.log", {}).get("session") == "sessZ" and _hl.get("headless-logs/sessZ/mZ-20261012T101010.log", {}).get("mission") == "mZ", str(_hl))
+with contextlib.redirect_stdout(io.StringIO()):
+    _ok = evidence.verify()
+check("evidence verify passes on the untouched archive", _ok == 0)
+open(os.path.join(evidence.DEST, "headless-logs", "old_flat.log"), "a").write("tampered")
+with contextlib.redirect_stdout(io.StringIO()):
+    _bad = evidence.verify()
+check("evidence verify notices a changed headless log", _bad == 1)
+check("evidence reads a replay's mission with the pattern of acmi_objects.mission_of", all(evidence._replay_info(n)["mission"] == ac.mission_of(n) for n in ("2026-10-07T21-45-47_test_25c_objective_primeva_Terrain1.zip.acmi", "2026-10-12T10-10-10_mZ_Terrain_naval.acmi")))
+os.makedirs(os.path.join(paths.MISSIONS, "mG"))
+open(os.path.join(paths.MISSIONS, "mG", install.MARKER), "w").write("x")
+_replay = "2026-10-12T10-10-10_mG_Terrain1.zip.acmi"
+check("a replay of a mission that carries the install marker is a test", evidence._replay_info(_replay)["kind"] == "test")
+_old_marker, install.MARKER = install.MARKER, ".other-marker"
+check("the marker name is install.MARKER, not a copy of it", evidence._replay_info(_replay)["kind"] == "other")
+install.MARKER = _old_marker
+paths.PLAYER_LOG, paths.PLAYER_LOG_PREV, paths.REPLAYS, paths.MISSIONS, _hlogs, evidence.DEST, evidence.MANIFEST = _saved
+if _hlogs is not None:
+    paths.HEADLESS_LOGS = _hlogs
+
+# ---- session generators: shared helpers, no generator imports another, regeneration is byte-identical (review 13, T12) -----------------------------------------------------
+import glob
+import importlib
+import re
+import session as session_mod
+
+import sessionlib as sl
+
+check("sessionlib holds the helpers the generators share", all(hasattr(sl, n) for n in ("MAP", "B", "P", "LEN", "land_sites", "land_lines", "water_lines", "flat_near", "center_of", "base", "wp", "road", "native_entry",
+      "timers", "player_idle", "ai", "Marks", "variant", "set_seconds", "units_for", "sortie_s7", "sortie_s10")))
+_gens = sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "gen_session*.py")))
+_cross = [os.path.basename(g) for g in _gens if re.search(r"^\s*(import|from)\s+gen_session", open(g, encoding="utf-8").read(), re.M)]
+check("no generator imports another generator (they import sessionlib)", not _cross, str(_cross))
+check("vm.airbase_center reads the registry (one reader instead of three)", vm.airbase_center("Terrain1", "Maris Airport") == {"x": 13045.3, "y": vm.airbase_center("Terrain1", "Maris Airport")["y"], "z": 19568.5} and vm.airbase_center("Terrain1", "Nowhere") is None, str(vm.airbase_center("Terrain1", "Maris Airport")))
+
+# Sessions 8 and 9 compile some missions from patterns; the patterns were corrected after those sessions were played (a convoy on rough ground, an airbase Fighter1 does not use), so
+# those four missions are expected to differ from the as-played files; every other mission must regenerate byte for byte.
+_PATTERN_FIXED = {"session8": {"s8_b_waves.json", "s8_c_carrier.json", "s8_e_defense.json"}, "session9": {"s9_e_defense.json"}}
+_orig_session = session_mod.Session
+_regen = tempfile.mkdtemp()
+
+
+class _TempSession(_orig_session):
+    def __init__(self, name, force=False, root=None, game=True):
+        super().__init__(name, force=True, root=_regen, game=False)
+
+
+session_mod.Session = _TempSession
+_diff, _count = [], 0
+_old_argv = sys.argv
+for _g in _gens:
+    _n = re.search(r"gen_session(\d+)\.py$", _g).group(1)
+    _mod = importlib.import_module(f"gen_session{_n}")
+    sys.argv = [_g]
+    with contextlib.redirect_stdout(io.StringIO()):
+        _mod.main()
+    _played = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "test_cases", f"session{_n}", "missions")
+    for _f in sorted(os.listdir(os.path.join(_regen, f"session{_n}", "missions"))):
+        _count += 1
+        if _f in _PATTERN_FIXED.get(f"session{_n}", ()):
+            continue
+        if open(os.path.join(_regen, f"session{_n}", "missions", _f), "rb").read() != open(os.path.join(_played, _f), "rb").read():
+            _diff.append(f"session{_n}/{_f}")
+sys.argv = _old_argv
+session_mod.Session = _orig_session
+check("every generator regenerates its as-played missions byte for byte (checked %d missions)" % _count, not _diff and _count >= 50, str(_diff))
+
+# ---- session runner: stage, run headless, record, read, results.json ---------------------------------------------------------------------------------------------------------
+import check_session
+import headless as hl
+
+_rt = tempfile.mkdtemp()
+_calls = []
+
+
+def _stage(name, force):
+    _calls.append("stage")
+    s = session_mod.Session(name, root=_rt, game=False)
+    s.add("rA", mb.new_mission("a"), "qa", "pa")
+    s.add("rB", mb.new_mission("b"), "qb", "pb")
+    s.finish(["play it"])
+
+
+def _runner(mission, cap=None, session=None, **kw):
+    _calls.append(f"run {mission} cap={cap}")
+    return {"mission": mission, "session": session, "stamp": "20261012T100000", "cap": 99.0, "log": os.path.join(hl.LOGS, session, mission + "-x.log"), "seconds": 1.0, "loaded": True,
+            "finish": "Victory", "finish_at": 5.0, "exceptions": [], "exit": 1, "replay": None, "replays": []}
+
+
+_old_logs = hl.LOGS
+hl.LOGS = os.path.join(_rt, "hl")
+_removed = []
+with contextlib.redirect_stdout(io.StringIO()):
+    _rows = session_mod.run_session("sessT", root=_rt, cap=77.0, stage=_stage, runner=_runner, archive=lambda: _calls.append("archive"), remover=lambda names: _removed.append(names))
+check("run_session: archive, stage, one headless run per planned mission with the cap, archive, then remove the missions from the game", _calls == ["archive", "stage", "run rA cap=77.0", "run rB cap=77.0", "archive"] and _removed == [["rA", "rB"]], str(_calls) + str(_removed))
+_res = json.load(open(os.path.join(_rt, "sessT", "results.json"), encoding="utf-8"))
+check("run_session: results.json has one row per mission, as check_session would write it", [r["mission"] for r in _res] == ["rA", "rB"] and _rows == _res and all("result" in r for r in _res), str(_res)[:300])
+_rec = json.load(open(os.path.join(_rt, "sessT", "headless.json"), encoding="utf-8"))
+check("run_session: headless.json holds both runs", [r["mission"] for r in _rec["runs"]] == ["rA", "rB"])
+try:
+    session_mod.run_session("sessT", root=_rt, stage=_stage, runner=_runner, archive=lambda: None, remover=lambda names: None)
+    check("run_session refuses a session that already has results unless forced", False)
+except install.RefusedOverwrite:
+    check("run_session refuses a session that already has results unless forced", True)
+_calls.clear()
+with contextlib.redirect_stdout(io.StringIO()):
+    _flown = session_mod.run_session("sessF", root=_rt, headless=False, stage=lambda n, f: (_stage(n, f)), runner=_runner, archive=lambda: None, remover=lambda names: None)
+check("run_session without headless only stages the session (the owner plays it)", _flown is None and _calls == ["stage"] and not os.path.exists(os.path.join(_rt, "sessF", "results.json")), str(_calls))
+hl.LOGS = _old_logs
+
+# ---- generated data: mission_builder.write is gone; build_example and extract_game_data have a check mode and a build stamp (review 13, T14 and T15) ---------------------------------
+import build_example
+import extract_game_data
+import subprocess as _subp
+
+check("mission_builder.write (the old test_cases writer) is removed; install is the one install path", not hasattr(mb, "write") and "write()" not in (mb.__doc__ or ""))
+_ex = build_example.build_examples()
+check("build_example builds both examples without writing anything", set(_ex) == {"heartland-units.json", "objective-chain.json"} and all(isinstance(v, dict) for v in _ex.values()))
+_old_validate = build_example.vm.validate
+build_example.vm.validate = lambda m: {"clean": False, "ok": False, "schema_errors": ["x"], "rule_failures": [], "rule_warnings": []}
+try:
+    build_example.build_examples()
+    check("build_example refuses an invalid example with an explicit error (an assert vanishes under python -O)", False)
+except build_example.ExampleInvalid:
+    check("build_example refuses an invalid example with an explicit error (an assert vanishes under python -O)", True)
+except AssertionError:
+    check("build_example refuses an invalid example with an explicit error (an assert vanishes under python -O)", False, "AssertionError")
+build_example.vm.validate = _old_validate
+_exd = tempfile.mkdtemp()
+with contextlib.redirect_stdout(io.StringIO()):
+    check("build_example --check passes after the examples were written", build_example.main(["--write"], out_dir=_exd) == 0 and build_example.main(["--check"], out_dir=_exd) == 0)
+    _p = os.path.join(_exd, "objective-chain.json")
+    open(_p, "a", encoding="utf-8").write(" ")
+    _bad = build_example.main(["--check"], out_dir=_exd)
+    os.remove(os.path.join(_exd, "heartland-units.json"))
+    _gone = build_example.main(["--check"], out_dir=_exd)
+check("build_example --check fails when a committed example differs from what the script builds, or is missing", _bad == 1 and _gone == 1)
+with contextlib.redirect_stdout(io.StringIO()):
+    check("the committed examples are what build_example builds (python tools/build_example.py --write to refresh)", build_example.main(["--check"]) == 0)
+
+_fake_out = {"weapon-mounts.json": {"WeaponMount": [{"key": "a"}]}, "aircraft-hardpoints.json": {"WeaponManager": {"X": []}}}
+_cd = tempfile.mkdtemp()
+with contextlib.redirect_stdout(io.StringIO()) as _buf:
+    _w = extract_game_data.main([], extractor=lambda game: copy.deepcopy(_fake_out), build=lambda: "b" * 64, out_dir=_cd)
+    _stamp = json.load(open(os.path.join(_cd, "extraction-build.json"), encoding="utf-8"))
+    _c0 = extract_game_data.main(["--check"], extractor=lambda game: copy.deepcopy(_fake_out), build=lambda: "b" * 64, out_dir=_cd)
+    _changed = copy.deepcopy(_fake_out)
+    _changed["weapon-mounts.json"]["WeaponMount"].append({"key": "b"})
+    _c1 = extract_game_data.main(["--check"], extractor=lambda game: _changed, build=lambda: "b" * 64, out_dir=_cd)
+    _c2 = extract_game_data.main(["--check"], extractor=lambda game: copy.deepcopy(_fake_out), build=lambda: "c" * 64, out_dir=_cd)
+    os.remove(os.path.join(_cd, "extraction-build.json"))
+    _c3 = extract_game_data.main(["--check"], extractor=lambda game: copy.deepcopy(_fake_out), build=lambda: "b" * 64, out_dir=_cd)
+check("extract_game_data writes the files and a build stamp (Assembly-CSharp.dll sha256, the sha256 of each file)", _w == 0 and _stamp["assembly_csharp_sha256"] == "b" * 64 and set(_stamp["files"]) == set(_fake_out), str(_stamp))
+check("extract_game_data --check passes when nothing changed", _c0 == 0)
+check("extract_game_data --check fails when the extraction differs from the files", _c1 == 1)
+check("extract_game_data --check fails when the game build differs from the stamp, even if the data is equal", _c2 == 1)
+check("extract_game_data --check fails when there is no stamp yet", _c3 == 1)
+_env = dict(os.environ, NUCLEAR_OPTION_DIR=os.path.join(tempfile.gettempdir(), "no_such_game_folder_xyz"))
+_r = _subp.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "extract_game_data.py"), "--check"], capture_output=True, text=True, env=_env)
+check("extract_game_data --check without the game exits 2 with a message (no traceback)", _r.returncode == 2 and "Traceback" not in _r.stderr and "game" in (_r.stdout + _r.stderr).lower(), _r.stdout + _r.stderr)
+
+# ---- one command-line convention (review 13, T16): Usage line, argparse (--help exits 0, a bad flag exits 2), --json where results are printed, positional session ------------------
+import ast as _ast
+_HERE = os.path.dirname(os.path.abspath(__file__))
+CLI_TOOLS = ("acmi_check", "acmi_objects", "build_example", "check_run", "check_session", "decompile_game", "evidence", "extract_game_data", "gamelog", "headless", "index", "mission_diff",
+             "nom", "paths", "promote_loadout_registries", "session", "survey_missions", "validate_mission")
+
+
+def cli(tool, *args):
+    return _subp.run([sys.executable, os.path.join(_HERE, tool + ".py")] + list(args), capture_output=True, text=True, timeout=120)
+
+
+for _t in CLI_TOOLS:
+    _doc = _ast.get_docstring(_ast.parse(open(os.path.join(_HERE, _t + ".py"), encoding="utf-8").read())) or ""
+    check(f"{_t}: the docstring has a 'Usage: python tools/{_t}.py' line", re.search(r"^\s*(Usage|CLI):\s+python tools/" + _t + r"\.py", _doc, re.M) is not None, _doc[:120])
+    _h = cli(_t, "--help")
+    check(f"{_t}: --help exits 0 and prints usage (argparse)", _h.returncode == 0 and "usage:" in _h.stdout.lower(), _h.stdout[:100] + _h.stderr[:200])
+    _b = cli(_t, "--no-such-flag-xyz")
+    check(f"{_t}: an unknown flag is a usage error (exit 2) without a traceback", _b.returncode == 2 and "Traceback" not in _b.stderr, f"{_b.returncode} {_b.stderr[-200:]}")
+for _t in ("acmi_objects", "check_session", "evidence", "gamelog", "headless", "mission_diff", "nom", "paths", "survey_missions", "validate_mission", "session"):
+    _sub = {"evidence": ["list"], "nom": ["list"], "session": ["read"]}.get(_t, [])
+    check(f"{_t}: --json is a documented flag", "--json" in cli(_t, *_sub, "--help").stdout)
+_pj = cli("paths", "--json")
+check("paths --json prints the folders as JSON", _pj.returncode == 0 and {"REPO", "GAME_DATA", "ARCHIVE"} <= {r["name"] for r in json.loads(_pj.stdout)}, _pj.stdout[:200] + _pj.stderr[:200])
+_ej = cli("evidence", "list", "--json")
+check("evidence list --json prints the manifest rows as JSON", _ej.returncode == 0 and isinstance(json.loads(_ej.stdout), list) and json.loads(_ej.stdout), _ej.stderr[:200])
+with tempfile.TemporaryDirectory() as _tj:
+    _lg = os.path.join(_tj, "Player.log")
+    open(_lg, "w", encoding="utf-8").write("1.0: [MissionManager] AfterLoad for mission m_one" + nl + "2.0: Could not find bogus" + nl)
+    _gj = cli("gamelog", "m_one", "--log", _lg, "--json")
+    _gd = json.loads(_gj.stdout) if _gj.stdout.strip().startswith(("{", "[")) else {}
+    check("gamelog MISSION --log FILE --json prints the verdict and the loads as JSON", _gj.returncode == 0 and _gd.get("verdicts", {}).get("m_one") == "loaded" and _gd.get("loads"), _gj.stdout[:200] + _gj.stderr[:200])
+    _gl = cli("gamelog", "--log", _lg, "--json")
+    check("gamelog --log FILE --json lists the loads", _gl.returncode == 0 and json.loads(_gl.stdout)["loads"][0]["mission"] == "m_one", _gl.stdout[:200] + _gl.stderr[:200])
+    _rp = os.path.join(_tj, "x_Terrain1.acmi")
+    open(_rp, "w", encoding="utf-8").write(ACMI)
+    _oj = cli("acmi_objects", _rp, "--json")
+    check("acmi_objects PATH --json prints one row per object", _oj.returncode == 0 and len(json.loads(_oj.stdout)) == 3, _oj.stdout[:200] + _oj.stderr[:200])
+import headless as _hl2
+check("headless takes the session name as a positional argument (like check_session) and still accepts --session", _hl2.resolve_targets(["session9"], None)[0] == "session9" and _hl2.resolve_targets(["session9"], None)[1] == [e["mission"] for e in json.load(open(os.path.join(_HERE, "..", "test_cases", "session9", "plan.json"), encoding="utf-8"))["missions"]]
+      and _hl2.resolve_targets([], "session9") == _hl2.resolve_targets(["session9"], None) and _hl2.resolve_targets(["some_mission", "other"], None) == (None, ["some_mission", "other"]))
+check("a headless target that is neither a session nor given as a mission name list stays a mission name", _hl2.resolve_targets(["session999_nonexistent"], None) == (None, ["session999_nonexistent"]))
 
 # ---- install guard -----------------------------------------------------------------------------------------------------------------------
 m1, m2 = mb.new_mission("one"), mb.new_mission("two")
@@ -148,6 +428,50 @@ check("builder objective chain validates with no schema error or dangling refere
 check("new_mission can build for Ignus", mb.new_mission("n", map_name="Terrain_naval")["MapKey"]["Path"] == "Terrain_naval")
 check("terrain.is_open_water agrees with the validator rule on open sea", terrain.is_open_water("Terrain_naval", -90000, -50000, 100) is True or terrain.in_bounds("Terrain_naval", -90000, -50000) is False)
 
+# ---- session staging and reading ------------------------------------------------------------------------------------------------------
+import session
+import check_session
+with tempfile.TemporaryDirectory() as tmp:
+    ss = session.Session("sx", root=tmp, game=False)
+    ent = ss.add("sx_a", mb.new_mission("one"), "q", "p", units=[{"name": "U", "type": "MBT1", "x": 0, "z": 0, "note": "n"}])
+    ss.finish(["step"])
+    plan = json.load(open(os.path.join(tmp, "sx", "plan.json")))
+    check("session plan lists the mission with the validator's findings", plan["missions"][0]["mission"] == "sx_a" and "warnings" in plan["missions"][0]["validator"] and os.path.exists(os.path.join(tmp, "sx", "missions", "sx_a.json")))
+    open(os.path.join(tmp, "sx", "results.json"), "w").write("{}")
+    try:
+        session.Session("sx", root=tmp, game=False)
+        check("a session with results is not rewritten", False)
+    except install.RefusedOverwrite:
+        check("a session with results is not rewritten", True)
+    row = check_session.read_mission(ent, [lp], 400.0)
+    check("check_session reports 'no attempt' and no replay for a mission that was never played", row["log"] == "no attempt in these logs" and row["replay"] is None, str(row))
+    install.install_mission("u16", m1, tmp, encoding="utf-16")
+    check("a mission written as UTF-16 is installed as UTF-16", open(os.path.join(tmp, "u16", "u16.json"), "rb").read(2) in (bytes([255, 254]), bytes([254, 255])))
+
+# ---- every objective and outcome builder produces a mission the schema accepts ----------------------------------------------------------------------
+mt = mb.new_mission("all builders")
+mb.add_player(mt)
+mt["objectives"] += [mb.destroy_units("a", "Boscali", []), mb.spot_unit("b", "Boscali", []), mb.capture_airbase("c", "Boscali", ["Maris Airport"]), mb.complete_other("d", "Boscali", ["a"]),
+                     mb.dialogue_box("e", "Boscali", "t", "b"), mb.reach_units("f", "Boscali", ["x"]), mb.crash_aircraft("g", "Boscali"), mb.successful_sortie("h", "Boscali"),
+                     mb.wait_seconds("w", "Boscali", 1), mb.reach_waypoints("r", "Boscali", [(0, 0, 0)])]
+mt["outcomes"] += [mb.stop_or_complete("o1", ["a"]), mb.remove_unit("o2", []), mb.reveal_unit("o3", []), mb.give_score("o4", 5000), mb.modify_airbase("o5", "Maris Airport", capturable=True),
+                   mb.modify_environment("o6", weather=0.5), mb.modify_faction("o7", aiAircraftLimit=8.0), mb.show_message("o8", "hi"), mb.end_game("o9"), mb.spawn_unit("o10", []),
+                   mb.start_objective("o11", ["a"])]
+rt = vm.validate(mt)
+check("every builder's objective and outcome passes the schema", rt["ok"] and not rt["schema_errors"], str(rt["schema_errors"]))
+try:
+    mb.modify_faction("bad", notAField=1.0)
+    check("modify_faction refuses an unknown field", False)
+except ValueError:
+    check("modify_faction refuses an unknown field", True)
+
+try:
+    mb.waypoint(0, 0, 0, "")
+    check("mission_builder.waypoint refuses an empty label", False)
+except ValueError:
+    check("mission_builder.waypoint refuses an empty label", True)
+check("mission_builder.waypoint writes the editor's label by default", mb.waypoint(1, 2, 3)["objective"] == "Unit Spawn")
+
 # ---- survey and diff -----------------------------------------------------------------------------------------------------------------------
 with tempfile.TemporaryDirectory() as tmp:
     for name in ("good", "x_claude"):
@@ -189,6 +513,157 @@ try:
 except ValueError:
     check("replay selection refuses nth 0", True)
 check("mission_of reads the mission from a replay file name", ac.mission_of("2026-10-07T21-45-47_test_25c_objective_primeva_Terrain1.zip.acmi") == "test_25c_objective_primeva")
+
+import headless
+import io
+import contextlib
+from nomlib import graph as ngraph
+
+
+def chain_mission(n=3, secs=20.0, delay=0.0, end_after_last=True):
+    """Mission Start -> W1 -> W2 -> ... -> Wn (each WaitSeconds secs), the last one lists an EndGame outcome."""
+    m = mb.new_mission("chain fixture")
+    names = [f"W{i + 1}" for i in range(n)]
+    m["objectives"][0]["Outcomes"] = ["start W1"]
+    m["outcomes"].append(mb.start_objective("start W1", ["W1"]))
+    for i, w in enumerate(names):
+        outs = []
+        if i + 1 < n:
+            m["outcomes"].append(mb.start_objective(f"start {names[i + 1]}", [names[i + 1]]))
+            outs = [f"start {names[i + 1]}"]
+        elif end_after_last:
+            m["outcomes"].append(mb.end_game("end", True, delay))
+            outs = ["end"]
+        m["objectives"].append(mb.wait_seconds(w, "Boscali", secs, outs))
+    return m
+
+
+check("headless: the end time of a 3 x 20 s chain is 60 s, not 20 s (the old cap used the longest single timer)", headless.mission_end_time(chain_mission()) == 60.0)
+check("headless: the end time adds the EndGame delay", headless.mission_end_time(chain_mission(delay=7.0)) == 67.0)
+check("headless: no EndGame outcome means the end time is unknown (None), so a cap is required", headless.mission_end_time(chain_mission(end_after_last=False)) is None)
+_player_end = chain_mission(2, 10.0, end_after_last=False)
+_player_end["objectives"].append(mb.reach_waypoints("R", "Boscali", [(0, 0, 0)], outcomes=["end"]))
+_player_end["outcomes"].append(mb.start_objective("start R", ["R"]))
+_player_end["outcomes"].append(mb.end_game("end", True, 0.0))
+_player_end["objectives"][2]["Outcomes"].append("start R")
+check("headless: an EndGame that only a player can fire (time unknown) makes the end time None", headless.mission_end_time(_player_end) is None)
+_player_end["objectives"].append(mb.wait_seconds("Failsafe", "Boscali", 90.0, ["end"]))
+_player_end["objectives"][0]["Outcomes"].append("start failsafe")
+_player_end["outcomes"].append(mb.start_objective("start failsafe", ["Failsafe"]))
+check("headless: a timed EndGame path bounds the end even when a player path also exists (the first one that fires ends the game)", headless.mission_end_time(_player_end) == 90.0)
+
+_tmp = tempfile.mkdtemp()
+_old = (paths.MISSIONS, paths.REPLAYS, headless.LOGS)
+paths.MISSIONS, paths.REPLAYS, headless.LOGS = (os.path.join(_tmp, "Missions"), os.path.join(_tmp, "Replays"), os.path.join(_tmp, "logs"))
+os.makedirs(paths.MISSIONS)
+os.makedirs(paths.REPLAYS)
+
+
+def put_mission(name, m):
+    os.makedirs(os.path.join(paths.MISSIONS, name), exist_ok=True)
+    with open(os.path.join(paths.MISSIONS, name, name + ".json"), "w", encoding="utf-8") as f:
+        json.dump(m, f)
+
+
+put_mission("chain3", chain_mission())
+check("headless: the cap for the 3 x 20 s chain is 60 + 30 = 90 s", headless.cap_for("chain3", None) == 90.0)
+check("headless: an explicit cap wins", headless.cap_for("chain3", 200.0) == 200.0)
+put_mission("noend", chain_mission(end_after_last=False))
+try:
+    headless.cap_for("noend", None)
+    check("headless: a mission whose end time is unknown needs --cap", False)
+except SystemExit as e:
+    check("headless: a mission whose end time is unknown needs --cap", "--cap" in str(e))
+try:
+    headless.cap_for("no_such_mission_xyz", None)
+    check("headless: a mission that is not in the Missions folder is refused", False)
+except SystemExit as e:
+    check("headless: a mission that is not in the Missions folder is refused", "not in the game's Missions folder" in str(e))
+check("headless: it can tell whether a process runs (the check is a function that returns a bool)", isinstance(headless.process_running("NuclearOption.exe"), bool))
+
+
+class FakeProc:
+    """Stands in for the game: writes the log and a replay the way a finished run would, and can refuse to die."""
+    hang = False
+    finish = True
+    count = 0
+
+    def __init__(self, cmd, **kw):
+        self.cmd = cmd
+        self.log = cmd[cmd.index("-logFile") + 1]
+        self.mission = cmd[cmd.index("-mission") + 1]
+        os.makedirs(os.path.dirname(self.log), exist_ok=True)
+        lines = [f"1.0: [MissionManager] OnSceneLoaded for mission {self.mission}"]
+        if self.finish:
+            lines.append("61.5: [GameResolution] FinishGame Victory")
+        with open(self.log, "w", encoding="utf-8") as f:
+            f.write(chr(10).join(lines) + chr(10))
+        FakeProc.count += 1
+        self.replay = os.path.join(paths.REPLAYS, f"2026-10-12T10-{FakeProc.count:02d}-00_{self.mission}_Terrain1.zip.acmi")
+        with open(self.replay, "wb") as f:
+            f.write(b"x" * 5000)
+        with open(os.path.join(paths.REPLAYS, f"2026-10-12T10-{FakeProc.count:02d}-01_{self.mission}_Terrain1.zip.acmi"), "wb") as f:  # a restart makes a tiny second replay
+            f.write(b"x" * 10)
+        self.returncode = None
+        self.killed = False
+        self.term_calls = 0
+
+    def poll(self):
+        return self.returncode
+
+    def terminate(self):
+        self.term_calls += 1
+
+    def kill(self):
+        self.killed = True
+
+    def wait(self, timeout=None):
+        if self.hang and not self.killed:
+            raise subprocess.TimeoutExpired("game", timeout)
+        self.returncode = -9 if self.killed else 1
+        return self.returncode
+
+
+def fake_run(mission, **kw):
+    box = {}
+
+    def popen(cmd, **k):
+        box["p"] = FakeProc(cmd, **k)
+        return box["p"]
+    res = headless.run(mission, session=kw.pop("session", "sessX"), quiet=True, popen=popen, running=lambda image: image == "steam.exe", poll=0.01, settle=0.0, grace=kw.pop("grace", 0.0), **kw)
+    return res, box["p"]
+
+
+FakeProc.hang = True
+_res, _p = fake_run("chain3")
+check("headless: a game that does not exit after terminate is killed, waited for, and has an exit code (no TimeoutExpired escapes)", _p.killed and _res["exit"] == -9, str(_res))
+FakeProc.hang = False
+_res1, _p1 = fake_run("chain3")
+_res2, _p2 = fake_run("chain3")
+check("headless: a rerun never deletes the earlier log (the log name carries a time stamp)", os.path.exists(_res1["log"]) and os.path.exists(_res2["log"]) and _res1["log"] != _res2["log"])
+check("headless: the log sits under the session's folder", os.path.basename(os.path.dirname(_res1["log"])) == "sessX")
+FakeProc.finish = False
+_res3, _p3 = fake_run("chain3", cap=1.0, grace=0.05)
+check("headless: a run that never logs FinishGame is killed at the cap and still gets an exit code", _p3.killed and _res3["exit"] == -9 and _res3["finish"] is None, str(_res3))
+FakeProc.finish = True
+check("headless: the replay of the run is recorded by diffing the Replays folder (the larger one, not the restart stub)", _res1["replay"] == os.path.basename(_p1.replay), str(_res1.get("replay")))
+check("headless: every new replay of the mission is listed", len(_res1["replays"]) == 2)
+check("headless: the finish and its time are read from the log", _res1["finish"] == "Victory" and _res1["finish_at"] == 60.5, str(_res1))
+rec_dir = os.path.join(_tmp, "rec")
+os.makedirs(rec_dir)
+headless.write_record(rec_dir, [_res1])
+headless.write_record(rec_dir, [_res2])
+_rec = json.load(open(os.path.join(rec_dir, "headless.json"), encoding="utf-8"))
+check("headless: headless.json keeps every run (a rerun appends)", len(_rec["runs"]) == 2 and _rec["runs"][0]["mission"] == "chain3")
+check("headless: headless.json holds no absolute path (the repo is public)", ":" + chr(92) not in json.dumps(_rec) and _tmp not in json.dumps(_rec), json.dumps(_rec)[:300])
+_buf = io.StringIO()
+with contextlib.redirect_stdout(_buf):
+    try:
+        headless.main(["no_such_mission_xyz"])
+    except SystemExit:
+        pass
+check("headless: the keyboard warning is printed before anything else", "KEYBOARD" in _buf.getvalue().upper() and "hands off" in _buf.getvalue())
+paths.MISSIONS, paths.REPLAYS, headless.LOGS = _old
 
 print(f"{passed} checks passed, {len(failures)} failed")
 sys.exit(1 if failures else 0)

@@ -1,0 +1,1193 @@
+{
+  "description": "Hand-written meaning of every entity card (summary, lifecycle, requirements, pitfalls, which builder and components make it). tools/nomlib/cards.py joins this with the schema fields, facts, unknowns, relations and rules into library/entities/.",
+  "entities": [
+    {
+      "id": "mission.root",
+      "category": "mission",
+      "path": "$",
+      "schema": {
+        "file": "mission.schema.json",
+        "root": true
+      },
+      "summary": "The whole file: JsonVersion 6, MapKey, settings, environment, two factions, the unit lists, airbases, objectives, outcomes.",
+      "aliases": [
+        "mission",
+        "file.names"
+      ],
+      "status": "verified",
+      "lifecycle": "Read when the mission list is opened (shape) and when the mission starts (references, names).",
+      "requires": [
+        "an objective named 'Mission Start'",
+        "both factions in factions",
+        "unique UniqueName inside every list"
+      ],
+      "pitfalls": [
+        "Unknown fields are ignored silently.",
+        "Write JsonVersion 6."
+      ],
+      "builder": "mission_builder.new_mission",
+      "components": [
+        "settings"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "mission.settings",
+      "category": "mission",
+      "path": "$.missionSettings",
+      "schema": {
+        "file": "mission-settings.schema.json",
+        "root": true
+      },
+      "summary": "Rules of the mission: description, tags, player mode, ranks, escalation thresholds, roads and sea lanes.",
+      "aliases": [
+        "missionSettings"
+      ],
+      "status": "verified",
+      "lifecycle": "",
+      "requires": [],
+      "pitfalls": [
+        "Values outside the editor's ranges are kept (schema/editor-ranges.json gives the ranges)."
+      ],
+      "builder": null,
+      "components": [
+        "settings"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "mission.environment",
+      "category": "mission",
+      "path": "$.environment",
+      "schema": {
+        "file": "environment.schema.json",
+        "root": true
+      },
+      "summary": "Time of day, time factor, weather, wind, moon.",
+      "aliases": [
+        "environment"
+      ],
+      "status": "verified",
+      "lifecycle": "",
+      "requires": [],
+      "pitfalls": [
+        "timeFactor is one of six stops (the 10x stop was not read: unk.timefactor-10x).",
+        "ModifyEnvironment changes the sky and the wind pushes aircraft; other settings' effects: unk.environment."
+      ],
+      "builder": null,
+      "components": [
+        "settings"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "mission.faction",
+      "category": "mission",
+      "path": "$.factions[]",
+      "schema": {
+        "file": "faction.schema.json",
+        "root": true
+      },
+      "summary": "One of the two factions (Boscali, Primeva): economy, AI limits, starting supply, restrictions.",
+      "aliases": [
+        "faction"
+      ],
+      "status": "verified",
+      "lifecycle": "",
+      "requires": [
+        "both factions present",
+        "at least one joinable faction (preventJoin false)"
+      ],
+      "pitfalls": [
+        "A ship key in supplies throws hundreds of exceptions.",
+        "Weapon restrictions did not remove a mission-placed weapon.",
+        "The economy fields (startingBalance, income, limits, reserves) were not tested in play: unk.economy."
+      ],
+      "builder": null,
+      "components": [
+        "settings"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "unit.aircraft",
+      "category": "unit",
+      "path": "$.aircraft[]",
+      "schema": {
+        "def": "aircraftUnit"
+      },
+      "summary": "An aircraft: the player's start aircraft or an AI aircraft, with a loadout, fuel, skill and starting speed.",
+      "aliases": [
+        "aircraft"
+      ],
+      "status": "verified",
+      "lifecycle": "Exists from mission start unless a SpawnUnit outcome names it; then it appears when that outcome fires.",
+      "requires": [
+        "UniqueName unique inside its own list",
+        "type is a key of that list's registry",
+        "savedLoadout.Selected has one entry per station",
+        "an AI aircraft needs a place to land owned by its faction or it ejects at about 20 s"
+      ],
+      "pitfalls": [
+        "Mounts: disabled and event-content mounts are refused.",
+        "Neutral (faction '') AI aircraft lasted 46.8 s with no airbase."
+      ],
+      "builder": "mission_builder.aircraft_unit",
+      "components": [
+        "unit.aircraft",
+        "group.formation",
+        "player"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "unit.vehicle",
+      "category": "unit",
+      "path": "$.vehicles[]",
+      "schema": {
+        "def": "groundUnit"
+      },
+      "summary": "A ground vehicle with holdPosition, skill and optional waypoints.",
+      "aliases": [
+        "vehicle"
+      ],
+      "status": "verified",
+      "lifecycle": "Exists from mission start unless a SpawnUnit outcome names it; then it appears when that outcome fires.",
+      "requires": [
+        "UniqueName unique inside its own list",
+        "type is a key of that list's registry",
+        "on land: heightmap above 15 m and y at least 3 m above it",
+        "waypoints each carry a non-empty objective label"
+      ],
+      "pitfalls": [
+        "Ship keys here abort the spawn.",
+        "holdPosition false without waypoints did not move it."
+      ],
+      "builder": "mission_builder.place_vehicle",
+      "components": [
+        "unit.vehicle",
+        "group.convoy"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "unit.ship",
+      "category": "unit",
+      "path": "$.ships[]",
+      "schema": {
+        "def": "shipUnit"
+      },
+      "summary": "A ship (same fields as a vehicle).",
+      "aliases": [
+        "ship"
+      ],
+      "status": "verified",
+      "lifecycle": "Exists from mission start. Holding it back with a SpawnUnit outcome was seen for vehicles and aircraft only.",
+      "requires": [
+        "UniqueName unique inside its own list",
+        "type is a key of that list's registry",
+        "open water, no land within 100 m, y about 3"
+      ],
+      "pitfalls": [
+        "Only five ship types are places for AI aircraft to land."
+      ],
+      "builder": "mission_builder.place_ship",
+      "components": [
+        "unit.ship",
+        "group.fleet"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "unit.building",
+      "category": "unit",
+      "path": "$.buildings[]",
+      "schema": {
+        "def": "staticUnit"
+      },
+      "summary": "A building (storage tank, bunker, tower, ...).",
+      "aliases": [
+        "building"
+      ],
+      "status": "verified",
+      "lifecycle": "Exists from mission start. Holding it back with a SpawnUnit outcome was seen for vehicles and aircraft only.",
+      "requires": [
+        "UniqueName unique inside its own list",
+        "type is a key of that list's registry",
+        "y = ground height + about 2"
+      ],
+      "pitfalls": [
+        "Stays at exactly the y given."
+      ],
+      "builder": null,
+      "components": [
+        "unit.building",
+        "group.cluster"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "unit.scenery",
+      "category": "unit",
+      "path": "$.scenery[]",
+      "schema": {
+        "def": "placedObject"
+      },
+      "summary": "A scenery object (needs only type, UniqueName, position, rotation).",
+      "aliases": [
+        "scenery"
+      ],
+      "status": "verified",
+      "lifecycle": "Exists from mission start. Holding it back with a SpawnUnit outcome was seen for vehicles and aircraft only.",
+      "requires": [
+        "UniqueName unique inside its own list",
+        "type is a key of that list's registry"
+      ],
+      "pitfalls": [],
+      "builder": null,
+      "components": [
+        "unit.scenery"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "unit.container",
+      "category": "unit",
+      "path": "$.containers[]",
+      "schema": {
+        "def": "staticUnit"
+      },
+      "summary": "A cargo container.",
+      "aliases": [
+        "container"
+      ],
+      "status": "verified",
+      "lifecycle": "Exists from mission start. Holding it back with a SpawnUnit outcome was seen for vehicles and aircraft only.",
+      "requires": [
+        "UniqueName unique inside its own list",
+        "type is a key of that list's registry"
+      ],
+      "pitfalls": [
+        "Not recorded in replays; a wrong-category key aborts the start.",
+        "No cargo can be set in the editor.",
+        "Holding it back with a SpawnUnit outcome is not tested: unk.spawn-ships."
+      ],
+      "builder": null,
+      "components": [
+        "unit.container"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "unit.missile",
+      "category": "unit",
+      "path": "$.missiles[]",
+      "schema": {
+        "file": "mission.schema.json",
+        "list": "missiles"
+      },
+      "summary": "A missile placed in the mission (list present in every file; contents not run).",
+      "aliases": [
+        "missile"
+      ],
+      "status": "not tested",
+      "lifecycle": "",
+      "requires": [],
+      "pitfalls": [
+        "Leave empty."
+      ],
+      "builder": null,
+      "components": [],
+      "editor_default": null
+    },
+    {
+      "id": "unit.pilot",
+      "category": "unit",
+      "path": "$.pilots[]",
+      "schema": {
+        "file": "mission.schema.json",
+        "list": "pilots"
+      },
+      "summary": "A pilot placed in the mission (list present in every file; contents not run).",
+      "aliases": [
+        "pilot"
+      ],
+      "status": "not tested",
+      "lifecycle": "",
+      "requires": [],
+      "pitfalls": [
+        "Leave empty."
+      ],
+      "builder": null,
+      "components": [],
+      "editor_default": null
+    },
+    {
+      "id": "aircraft.loadout",
+      "category": "aircraft",
+      "path": "$.aircraft[].savedLoadout",
+      "schema": {
+        "def": "aircraftUnit",
+        "field": "savedLoadout"
+      },
+      "summary": "The mounts on an aircraft's stations: Selected, one {Key} per station in registry order.",
+      "aliases": [
+        "loadout"
+      ],
+      "status": "verified",
+      "lifecycle": "",
+      "requires": [
+        "exactly one entry per station",
+        "each key a mount on that station's option list"
+      ],
+      "pitfalls": [
+        "A key on a station that does not list it is mounted in play although the editor shows the station empty.",
+        "A short list gets the default loadout for the stations it does not reach.",
+        "Exclusive stations carried both mounts in play but the editor empties the group."
+      ],
+      "builder": "mission_builder.loadout_for",
+      "components": [
+        "unit.aircraft"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "aircraft.station",
+      "category": "aircraft",
+      "path": "registries/aircraft-hardpoints.json",
+      "schema": {
+        "registry": "aircraft-hardpoints.json"
+      },
+      "summary": "A hardpoint set of an aircraft type: index, name, option list, stations it excludes.",
+      "aliases": [
+        "station"
+      ],
+      "status": "verified",
+      "lifecycle": "",
+      "requires": [],
+      "pitfalls": [],
+      "builder": null,
+      "components": [],
+      "editor_default": null
+    },
+    {
+      "id": "aircraft.mount",
+      "category": "aircraft",
+      "path": "registries/weapon-mounts.json",
+      "schema": {
+        "registry": "weapon-mounts.json"
+      },
+      "summary": "A weapon mount key: display name, disabled, requires_event_content, on_station.",
+      "aliases": [
+        "mount"
+      ],
+      "status": "verified",
+      "lifecycle": "",
+      "requires": [],
+      "pitfalls": [
+        "TailHook_* keys are mounts and decide carrier landings."
+      ],
+      "builder": null,
+      "components": [],
+      "editor_default": null
+    },
+    {
+      "id": "airbase.native",
+      "category": "airbase",
+      "path": "$.airbases[] (IsOverride true)",
+      "schema": {
+        "def": "airbase"
+      },
+      "summary": "A native airbase of the map given to a faction by an entry {UniqueName, faction, IsOverride true}.",
+      "aliases": [
+        "airbase"
+      ],
+      "status": "verified",
+      "lifecycle": "Exists on the map; the entry changes its owner (and other fields) from the start.",
+      "requires": [
+        "UniqueName is a native name (registries/airbases.json)"
+      ],
+      "pitfalls": [
+        "Unlisted airbases stay as the map has them.",
+        "Only Maris Airport and City Airport were run for AI landing."
+      ],
+      "builder": "mission_builder.airbase_entry",
+      "components": [
+        "airbase.native"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "airbase.custom",
+      "category": "airbase",
+      "path": "$.airbases[] (IsOverride false)",
+      "schema": {
+        "def": "airbase"
+      },
+      "summary": "An airbase the author makes: runways, vertical landing points, service points, capture settings.",
+      "aliases": [],
+      "status": "verified",
+      "lifecycle": "",
+      "requires": [
+        "a flat strip for the runway (1,600 m run)"
+      ],
+      "pitfalls": [
+        "A runway without a service point: landed aircraft were not launched again.",
+        "Vertical landing points, service points and capture of an author-made airbase are not tested: unk.vtol-service."
+      ],
+      "builder": "mission_builder.custom_airbase",
+      "components": [
+        "airbase.custom"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "airbase.runway",
+      "category": "airbase",
+      "path": "$.airbases[].runways[]",
+      "schema": {
+        "def": "airbase",
+        "field": "runways"
+      },
+      "summary": "One runway of a custom airbase: Start, End, Width, Landing, Takeoff, Arrestor, Reversable, SkiJump.",
+      "aliases": [
+        "runway"
+      ],
+      "status": "verified",
+      "lifecycle": "",
+      "requires": [],
+      "pitfalls": [],
+      "builder": null,
+      "components": [],
+      "editor_default": null
+    },
+    {
+      "id": "order.waypoint",
+      "category": "order",
+      "path": "$.vehicles[].waypoints[] / $.ships[].waypoints[]",
+      "schema": {
+        "def": "groundUnit",
+        "field": "waypoints"
+      },
+      "summary": "A point a vehicle or ship drives to: {position, objective}.",
+      "aliases": [
+        "waypoint"
+      ],
+      "status": "verified",
+      "lifecycle": "",
+      "requires": [
+        "objective is a non-empty label (the editor writes 'Unit Spawn')",
+        "holdPosition false to move"
+      ],
+      "pitfalls": [
+        "An empty label stops the unit and floods the log."
+      ],
+      "builder": "mission_builder.waypoint",
+      "components": [
+        "unit.vehicle",
+        "unit.ship",
+        "group.convoy"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "order.road",
+      "category": "order",
+      "path": "$.missionSettings.missionRoads",
+      "schema": {
+        "file": "mission-settings.schema.json",
+        "field": "missionRoads"
+      },
+      "summary": "Roads drawn in the editor: points, length, bounds, bridge.",
+      "aliases": [
+        "road"
+      ],
+      "status": "verified",
+      "lifecycle": "",
+      "requires": [],
+      "pitfalls": [
+        "No visible effect on routes was seen (unk.roads for longer routes)."
+      ],
+      "builder": null,
+      "components": [],
+      "editor_default": null
+    },
+    {
+      "id": "order.sea_lane",
+      "category": "order",
+      "path": "$.missionSettings.missionSeaLanes",
+      "schema": {
+        "file": "mission-settings.schema.json",
+        "field": "missionSeaLanes"
+      },
+      "summary": "Sea lanes drawn in the editor (same shape as roads).",
+      "aliases": [
+        "sea_lane"
+      ],
+      "status": "verified",
+      "lifecycle": "",
+      "requires": [],
+      "pitfalls": [
+        "No visible effect on routes was seen (unk.roads for longer routes)."
+      ],
+      "builder": null,
+      "components": [],
+      "editor_default": null
+    },
+    {
+      "id": "objective.None",
+      "category": "objective",
+      "path": "$.objectives[]",
+      "schema": {
+        "def": "objective",
+        "type": "None"
+      },
+      "summary": "Mission Start: always present, fires at the start.",
+      "aliases": [
+        "objective.None"
+      ],
+      "status": "verified",
+      "lifecycle": "Active only after a StartObjective outcome starts it (Mission Start excepted); fires its Outcomes when it completes.",
+      "requires": [
+        "named exactly 'Mission Start'"
+      ],
+      "pitfalls": [
+        "Without it the mission does not run."
+      ],
+      "builder": "mission_builder.objective",
+      "components": [
+        "trigger.start"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "objective.WaitSeconds",
+      "category": "objective",
+      "path": "$.objectives[]",
+      "schema": {
+        "def": "objective",
+        "type": "WaitSeconds"
+      },
+      "summary": "Completes a number of seconds after it is started.",
+      "aliases": [
+        "objective.WaitSeconds"
+      ],
+      "status": "verified",
+      "lifecycle": "Active only after a StartObjective outcome starts it (Mission Start excepted); fires its Outcomes when it completes.",
+      "requires": [],
+      "pitfalls": [
+        "Counts from its own start, also when started by another objective; the replay clock reads about 1 s + 2% more."
+      ],
+      "builder": "mission_builder.wait_seconds",
+      "components": [
+        "trigger.seconds"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "objective.DestroyUnits",
+      "category": "objective",
+      "path": "$.objectives[]",
+      "schema": {
+        "def": "objective",
+        "type": "DestroyUnits"
+      },
+      "summary": "Completes when its target units no longer exist (destroyed or removed).",
+      "aliases": [
+        "objective.DestroyUnits"
+      ],
+      "status": "verified",
+      "lifecycle": "Active only after a StartObjective outcome starts it (Mission Start excepted); fires its Outcomes when it completes.",
+      "requires": [
+        "its targets: units present at the start or held back and spawned later"
+      ],
+      "pitfalls": [
+        "Whether it keeps armed AI aircraft airborne like ReachWaypoints did was not tested.",
+        "A target that does not exist yet is not counted as destroyed: the objective waits for the unit to appear and then to be destroyed or removed (a RemoveUnit completes it too). A target that nothing ever spawns never completes it."
+      ],
+      "builder": "mission_builder.destroy_units",
+      "components": [
+        "trigger.destroyed"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "objective.CaptureAirbase",
+      "category": "objective",
+      "path": "$.objectives[]",
+      "schema": {
+        "def": "objective",
+        "type": "CaptureAirbase"
+      },
+      "summary": "Completes when ground vehicles capture the target airbases.",
+      "aliases": [
+        "objective.CaptureAirbase"
+      ],
+      "status": "verified",
+      "lifecycle": "Active only after a StartObjective outcome starts it (Mission Start excepted); fires its Outcomes when it completes.",
+      "requires": [
+        "an airbase of the other faction and capturing vehicles in range"
+      ],
+      "pitfalls": [
+        "Whether it keeps armed AI aircraft airborne like ReachWaypoints did was not tested."
+      ],
+      "builder": "mission_builder.capture_airbase",
+      "components": [
+        "trigger.captured"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "objective.ReachWaypoints",
+      "category": "objective",
+      "path": "$.objectives[]",
+      "schema": {
+        "def": "objective",
+        "type": "ReachWaypoints"
+      },
+      "summary": "Completes when a player aircraft of the faction flies through the waypoints.",
+      "aliases": [
+        "objective.ReachWaypoints"
+      ],
+      "status": "verified",
+      "lifecycle": "Active only after a StartObjective outcome starts it (Mission Start excepted); fires its Outcomes when it completes.",
+      "requires": [
+        "a player aircraft of the faction (an unattended one in a headless run completed it)"
+      ],
+      "pitfalls": [
+        "A position objective: keeps armed AI aircraft airborne."
+      ],
+      "builder": "mission_builder.reach_waypoints",
+      "components": [
+        "trigger.reached"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "objective.CompleteOtherObjective",
+      "category": "objective",
+      "path": "$.objectives[]",
+      "schema": {
+        "def": "objective",
+        "type": "CompleteOtherObjective"
+      },
+      "summary": "Completes when its target objectives complete.",
+      "aliases": [
+        "objective.CompleteOtherObjective"
+      ],
+      "status": "verified",
+      "lifecycle": "Active only after a StartObjective outcome starts it (Mission Start excepted); fires its Outcomes when it completes.",
+      "requires": [],
+      "pitfalls": [
+        "All, any and some fire with the last, first and half of the targets; in order does not enforce the order for timers."
+      ],
+      "builder": "mission_builder.complete_other",
+      "components": [
+        "trigger.events_done"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "objective.DialogueBox",
+      "category": "objective",
+      "path": "$.objectives[]",
+      "schema": {
+        "def": "objective",
+        "type": "DialogueBox"
+      },
+      "summary": "Shows a box; completes when the player clicks the button.",
+      "aliases": [
+        "objective.DialogueBox"
+      ],
+      "status": "verified",
+      "lifecycle": "Active only after a StartObjective outcome starts it (Mission Start excepted); fires its Outcomes when it completes.",
+      "requires": [
+        "a player who clicks the button (a headless run was not tested)"
+      ],
+      "pitfalls": [],
+      "builder": "mission_builder.dialogue_box",
+      "components": [
+        "trigger.dialogue"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "objective.ReachUnits",
+      "category": "objective",
+      "path": "$.objectives[]",
+      "schema": {
+        "def": "objective",
+        "type": "ReachUnits"
+      },
+      "summary": "Completes when the player gets within a range of target units.",
+      "aliases": [
+        "objective.ReachUnits"
+      ],
+      "status": "verified",
+      "lifecycle": "Active only after a StartObjective outcome starts it (Mission Start excepted); fires its Outcomes when it completes.",
+      "requires": [],
+      "pitfalls": [],
+      "builder": "mission_builder.reach_units",
+      "components": [
+        "trigger.near_units"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "objective.CrashAircraft",
+      "category": "objective",
+      "path": "$.objectives[]",
+      "schema": {
+        "def": "objective",
+        "type": "CrashAircraft"
+      },
+      "summary": "Completes when the player's aircraft crashes.",
+      "aliases": [
+        "objective.CrashAircraft"
+      ],
+      "status": "verified",
+      "lifecycle": "Active only after a StartObjective outcome starts it (Mission Start excepted); fires its Outcomes when it completes.",
+      "requires": [],
+      "pitfalls": [],
+      "builder": "mission_builder.crash_aircraft",
+      "components": [
+        "trigger.crash"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "objective.SpotUnit",
+      "category": "objective",
+      "path": "$.objectives[]",
+      "schema": {
+        "def": "objective",
+        "type": "SpotUnit"
+      },
+      "summary": "Completes when the player sees the target units.",
+      "aliases": [
+        "objective.SpotUnit"
+      ],
+      "status": "verified",
+      "lifecycle": "Active only after a StartObjective outcome starts it (Mission Start excepted); fires its Outcomes when it completes.",
+      "requires": [],
+      "pitfalls": [
+        "Completes when the player gets within about 3.4 km of the unit at low altitude and sees it; a 9,000 m fly-over did not complete it (unk.spot for other ranges)."
+      ],
+      "builder": "mission_builder.spot_unit",
+      "components": [
+        "trigger.spot"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "objective.SuccessfulSortie",
+      "category": "objective",
+      "path": "$.objectives[]",
+      "schema": {
+        "def": "objective",
+        "type": "SuccessfulSortie"
+      },
+      "summary": "Completes when the player completes a sortie (lands, stops and leaves the aircraft).",
+      "aliases": [
+        "objective.SuccessfulSortie"
+      ],
+      "status": "verified",
+      "lifecycle": "Active only after a StartObjective outcome starts it (Mission Start excepted); fires its Outcomes when it completes.",
+      "requires": [],
+      "pitfalls": [
+        "Default values complete at the start; otherwise it completes 1 s after the pilot leaves the aircraft once it has landed and stopped (needs a player flying; a headless run's unattended aircraft was not tested)."
+      ],
+      "builder": "mission_builder.successful_sortie",
+      "components": [
+        "trigger.sortie"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "outcome.StartObjective",
+      "category": "outcome",
+      "path": "$.outcomes[]",
+      "schema": {
+        "def": "outcome",
+        "type": "StartObjective"
+      },
+      "summary": "Activates the named objectives.",
+      "aliases": [
+        "outcome.StartObjective"
+      ],
+      "status": "verified",
+      "lifecycle": "Fires when an objective that lists it completes (every outcome in the list fires).",
+      "requires": [
+        "each named objective exists"
+      ],
+      "pitfalls": [],
+      "builder": "mission_builder.start_objective",
+      "components": [
+        "action.start"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "outcome.StopOrCompleteObjective",
+      "category": "outcome",
+      "path": "$.outcomes[]",
+      "schema": {
+        "def": "outcome",
+        "type": "StopOrCompleteObjective"
+      },
+      "summary": "Stops the named objectives (their outcomes never fire) or completes them now.",
+      "aliases": [
+        "outcome.StopOrCompleteObjective"
+      ],
+      "status": "verified",
+      "lifecycle": "Fires when an objective that lists it completes (every outcome in the list fires).",
+      "requires": [
+        "each named objective exists"
+      ],
+      "pitfalls": [],
+      "builder": "mission_builder.stop_or_complete",
+      "components": [
+        "action.stop",
+        "action.complete"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "outcome.ShowMessage",
+      "category": "outcome",
+      "path": "$.outcomes[]",
+      "schema": {
+        "def": "outcome",
+        "type": "ShowMessage"
+      },
+      "summary": "Shows text to the players.",
+      "aliases": [
+        "outcome.ShowMessage"
+      ],
+      "status": "verified",
+      "lifecycle": "Fires when an objective that lists it completes (every outcome in the list fires).",
+      "requires": [],
+      "pitfalls": [],
+      "builder": "mission_builder.show_message",
+      "components": [
+        "action.message"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "outcome.GiveScore",
+      "category": "outcome",
+      "path": "$.outcomes[]",
+      "schema": {
+        "def": "outcome",
+        "type": "GiveScore"
+      },
+      "summary": "Gives score, funds or rank.",
+      "aliases": [
+        "outcome.GiveScore"
+      ],
+      "status": "verified",
+      "lifecycle": "Fires when an objective that lists it completes (every outcome in the list fires).",
+      "requires": [],
+      "pitfalls": [
+        "Player score raises the rank; funds count in millions; faction score was not seen."
+      ],
+      "builder": "mission_builder.give_score",
+      "components": [
+        "action.score"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "outcome.SpawnUnit",
+      "category": "outcome",
+      "path": "$.outcomes[]",
+      "schema": {
+        "def": "outcome",
+        "type": "SpawnUnit"
+      },
+      "summary": "Spawns units that are held back from the start.",
+      "aliases": [
+        "outcome.SpawnUnit"
+      ],
+      "status": "verified",
+      "lifecycle": "Fires when an objective that lists it completes (every outcome in the list fires).",
+      "requires": [
+        "each named unit exists in a unit list"
+      ],
+      "pitfalls": [
+        "Ships and containers were not run."
+      ],
+      "builder": "mission_builder.spawn_unit",
+      "components": [
+        "action.spawn"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "outcome.RemoveUnit",
+      "category": "outcome",
+      "path": "$.outcomes[]",
+      "schema": {
+        "def": "outcome",
+        "type": "RemoveUnit"
+      },
+      "summary": "Removes units at once without a destroyed message.",
+      "aliases": [
+        "outcome.RemoveUnit"
+      ],
+      "status": "verified",
+      "lifecycle": "Fires when an objective that lists it completes (every outcome in the list fires).",
+      "requires": [],
+      "pitfalls": [],
+      "builder": "mission_builder.remove_unit",
+      "components": [
+        "action.remove"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "outcome.RevealUnit",
+      "category": "outcome",
+      "path": "$.outcomes[]",
+      "schema": {
+        "def": "outcome",
+        "type": "RevealUnit"
+      },
+      "summary": "Reveals units to the players.",
+      "aliases": [
+        "outcome.RevealUnit"
+      ],
+      "status": "verified",
+      "lifecycle": "Fires when an objective that lists it completes (every outcome in the list fires).",
+      "requires": [],
+      "pitfalls": [
+        "An enemy unit not on the map appears on it."
+      ],
+      "builder": "mission_builder.reveal_unit",
+      "components": [
+        "action.reveal"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "outcome.EndGame",
+      "category": "outcome",
+      "path": "$.outcomes[]",
+      "schema": {
+        "def": "outcome",
+        "type": "EndGame"
+      },
+      "summary": "Ends the mission (Victory or Defeat) after a delay.",
+      "aliases": [
+        "outcome.EndGame"
+      ],
+      "status": "verified",
+      "lifecycle": "Fires when an objective that lists it completes (every outcome in the list fires).",
+      "requires": [],
+      "pitfalls": [
+        "Read from the side of the objective's faction (Defeat in a Primeva objective gave the Boscali player a Victory)."
+      ],
+      "builder": "mission_builder.end_game",
+      "components": [
+        "action.end"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "outcome.ModifyAirbase",
+      "category": "outcome",
+      "path": "$.outcomes[]",
+      "schema": {
+        "def": "outcome",
+        "type": "ModifyAirbase"
+      },
+      "summary": "Changes an airbase's owner, disabled flag, capturable flag or capture defense.",
+      "aliases": [
+        "outcome.ModifyAirbase"
+      ],
+      "status": "verified",
+      "lifecycle": "Fires when an objective that lists it completes (every outcome in the list fires).",
+      "requires": [
+        "the airbase exists (native or custom)"
+      ],
+      "pitfalls": [
+        "disabled true: new AI arrivals avoid it. The owner, capturable and capture defense changes are not tested: unk.modifyairbase-fields."
+      ],
+      "builder": "mission_builder.modify_airbase",
+      "components": [
+        "action.airbase"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "outcome.ModifyEnvironment",
+      "category": "outcome",
+      "path": "$.outcomes[]",
+      "schema": {
+        "def": "outcome",
+        "type": "ModifyEnvironment"
+      },
+      "summary": "Changes weather, time of day or wind.",
+      "aliases": [
+        "outcome.ModifyEnvironment"
+      ],
+      "status": "verified",
+      "lifecycle": "Fires when an objective that lists it completes (every outcome in the list fires).",
+      "requires": [],
+      "pitfalls": [
+        "Changes the sky and light on screen; wind speed and heading push aircraft."
+      ],
+      "builder": "mission_builder.modify_environment",
+      "components": [
+        "action.environment"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "outcome.ModifyFaction",
+      "category": "outcome",
+      "path": "$.outcomes[]",
+      "schema": {
+        "def": "outcome",
+        "type": "ModifyFaction"
+      },
+      "summary": "Changes faction settings mid-mission.",
+      "aliases": [
+        "outcome.ModifyFaction"
+      ],
+      "status": "not tested",
+      "lifecycle": "Fires when an objective that lists it completes (every outcome in the list fires).",
+      "requires": [],
+      "pitfalls": [
+        "killReward 2000 and regularIncome 500 showed no change in the funds; no effect seen: unk.effects."
+      ],
+      "builder": "mission_builder.modify_faction",
+      "components": [
+        "action.faction"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "faction.supplies",
+      "category": "mission",
+      "path": "$.factions[].supplies[]",
+      "schema": {
+        "file": "faction.schema.json",
+        "field": "supplies"
+      },
+      "summary": "A faction's starting supply: rows {UnitType, Count} of aircraft and ground vehicle keys.",
+      "aliases": [
+        "supplies"
+      ],
+      "status": "verified",
+      "lifecycle": "",
+      "requires": [
+        "UnitType is a key of registries/supply-unit-types.json (aircraft and ground vehicles only)"
+      ],
+      "pitfalls": [
+        "A ship key here let the mission run but threw hundreds of exceptions.",
+        "The effect of the supply on play is not tested: unk.economy."
+      ],
+      "builder": null,
+      "components": [
+        "settings"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "faction.restrictions",
+      "category": "mission",
+      "path": "$.factions[].restrictions",
+      "schema": {
+        "file": "faction.schema.json",
+        "field": "restrictions"
+      },
+      "summary": "Aircraft and weapon mounts a faction is restricted from (present only when set).",
+      "aliases": [
+        "restrictions"
+      ],
+      "status": "verified",
+      "lifecycle": "",
+      "requires": [],
+      "pitfalls": [
+        "Neither the loadout key nor the mount's asset name removed a weapon from a mission-placed aircraft.",
+        "The effect on purchases is not tested: unk.restrictions-purchase."
+      ],
+      "builder": null,
+      "components": [
+        "settings"
+      ],
+      "editor_default": null
+    },
+    {
+      "id": "mission.unitInventories",
+      "category": "mission",
+      "path": "$.unitInventories",
+      "schema": {
+        "file": "mission.schema.json",
+        "list": "unitInventories"
+      },
+      "summary": "Cargo lists attached to units (an optional array; one Workshop mission had an inventory that matched no unit and only logged a warning).",
+      "aliases": [
+        "unitInventories"
+      ],
+      "status": "not tested",
+      "lifecycle": "",
+      "requires": [],
+      "pitfalls": [
+        "The Mission Editor offered no way to fill a container; leave it out."
+      ],
+      "builder": null,
+      "components": [],
+      "editor_default": null
+    },
+    {
+      "id": "mission.workshopId",
+      "category": "mission",
+      "path": "$.WorkshopId",
+      "schema": {
+        "file": "mission.schema.json",
+        "list": "WorkshopId"
+      },
+      "summary": "Steam Workshop item id written into a published mission (optional integer).",
+      "aliases": [
+        "WorkshopId"
+      ],
+      "status": "verified",
+      "lifecycle": "",
+      "requires": [],
+      "pitfalls": [
+        "Leave it out for a new mission."
+      ],
+      "builder": null,
+      "components": [],
+      "editor_default": null
+    },
+    {
+      "id": "mission.map",
+      "category": "mission",
+      "path": "$.MapKey",
+      "schema": {
+        "registry": "maps.json"
+      },
+      "summary": "Which map: MapKey {Type, Path}. Terrain1 = Heartland (160 x 160 km grid), Terrain_naval = Ignus Archipelago (240 x 160 km grid); Path '' loads Heartland. Coordinates x east, z north, metres; world/ holds the grid, heightmaps and native airbases.",
+      "aliases": [
+        "map",
+        "terrain"
+      ],
+      "status": "verified",
+      "lifecycle": "",
+      "requires": [
+        "a MapKey whose Path is Terrain1 or Terrain_naval"
+      ],
+      "pitfalls": [
+        "The terrain data is smaller than the grid; units outside it get no placement checks.",
+        "The heightmap is a guide (median 3 m low on Terrain1, errors to 50 m)."
+      ],
+      "builder": null,
+      "components": [],
+      "editor_default": null
+    }
+  ]
+}

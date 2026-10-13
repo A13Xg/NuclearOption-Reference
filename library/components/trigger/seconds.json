@@ -1,0 +1,26 @@
+{
+  "id": "trigger.seconds",
+  "kind": "trigger",
+  "summary": "Fires N seconds after the event is activated (after Mission Start for a root event, after its parent otherwise); the replay reads about 1 s + 2% later.",
+  "status": "verified",
+  "params": [
+    {
+      "name": "seconds",
+      "type": "number",
+      "required": true,
+      "doc": "Delay in seconds."
+    }
+  ],
+  "compiles_to": "a WaitSeconds objective",
+  "requires": [],
+  "pitfalls": [
+    "The replay clock runs about 1.0 s + 2% ahead of the timer: a 60 s timer reads 62.2 s."
+  ],
+  "facts": [
+    "obj.waitseconds",
+    "obj.wait-chain",
+    "time.recorder-offset"
+  ],
+  "unknowns": [],
+  "produces": []
+}

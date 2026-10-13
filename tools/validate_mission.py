@@ -53,11 +53,14 @@ def _data_init():
     _data["rules"] = _load("rules.json")["rules"]
     _data["types"] = {cat: {u["key"]: u for u in _load("registries", cat + ".json")["unit_types"]} for cat in UNIT_CATEGORIES}
     _data["airbases"] = {m: {a["key"] for a in lst} for m, lst in _load("registries", "airbases.json")["maps"].items()}
+    _data["airbase_centers"] = {m: {a["key"]: a["center"] for a in lst} for m, lst in _load("registries", "airbases.json")["maps"].items()}
     _data["supply"] = {u["key"] for u in _load("registries", "supply-unit-types.json")["unit_types"]}
     _data["airbase_ships"] = set(_load("registries", "airbase-ships.json")["ship_types"])
     _data["ship_landings"] = _load("registries", "ai-ship-landings.json")["seen_on_ship"]
     _data["entries_supported"] = set(_load("registries", "airbases.json")["ownership_entries_supported"])
     _data["airbase_landings"] = _load("registries", "ai-airbase-landings.json")["seen_at_rest"]
+    _data["airbase_refusals"] = _load("registries", "ai-airbase-landings.json")["seen_destroyed_when_only_airbase"]["types_by_airbase"]
+    _data["author_runway_types"] = set(_load("registries", "ai-airbase-landings.json")["seen_at_author_runway"]["types"])
     _data["stations"] = {a["key"]: a["stations"] for a in _load("registries", "aircraft-hardpoints.json")["aircraft"]}
     _data["mounts"] = {m["key"]: m for m in _load("registries", "weapon-mounts.json")["mounts"]}
     _data["grids"] = {name: m["grid"] for name, m in _load("world", "coordinates.json")["maps"].items()}
@@ -151,6 +154,12 @@ def exclusive_station_conflicts(mission):
     return out
 
 
+def airbase_center(map_name, name):
+    """The centre {x, y, z} of a native airbase of the map (registries/airbases.json), or None. The one reader of the centres (compile, nom and the session generators use it)."""
+    c = _data_init()["airbase_centers"].get(map_name, {}).get(name)
+    return dict(c) if c else None
+
+
 def known_airbase(map_name, name):
     """True if the name is a native airbase of the map, or the airbase of a ship (<UNIT_AIRBASE>++ plus the ship's name, as the editor writes it);
     True for maps with no airbase list (cannot tell)."""
@@ -236,8 +245,8 @@ def ai_without_place(mission):
 
 def ai_landing_unobserved(mission):
     """UniqueNames of AI aircraft whose type was not seen coming to rest at the places the mission gives its faction:
-    a native airbase it was seen at (registries/ai-airbase-landings.json), or a ship (registries/ai-ship-landings.json; UtilityHelo1 only within
-    the listed distance)."""
+    a native airbase it was seen at (registries/ai-airbase-landings.json), an author-made airbase with a runway (types listed there), or a ship
+    (registries/ai-ship-landings.json; UtilityHelo1 only within the listed distance; Multirole1 and trainer only with their tail hook mounted)."""
     d = _data_init()
     name = map_name_of(mission)
     natives = d["airbases"].get(name, set())
@@ -256,13 +265,36 @@ def ai_landing_unobserved(mission):
                 return math.hypot(pos["x"] - sp["x"], pos["z"] - sp["z"]) <= near
             except (KeyError, TypeError):
                 return False
-        on_ship = any(isinstance(s, dict) and s.get("faction") == f and s.get("type") in seen["ships"] and (near is None or close(s))
-                      for s in mission.get("ships", []))
+        need = seen.get("needs_loadout_key")
+        has_need = need is None or any(isinstance(k, dict) and k.get("Key") == need for k in selected(a))
+        on_ship = has_need and any(isinstance(s, dict) and s.get("faction") == f and s.get("type") in seen["ships"] and (near is None or close(s))
+                                   for s in mission.get("ships", []))
         at_airbase = name in d["entries_supported"] and any(
             isinstance(b, dict) and b.get("faction") == f and b.get("UniqueName") in natives and t in d["airbase_landings"].get(b.get("UniqueName"), ())
             for b in mission.get("airbases", []))
-        if not (on_ship or at_airbase):
+        at_author = t in d["author_runway_types"] and any(
+            isinstance(b, dict) and b.get("faction") == f and b.get("IsOverride") is False and b.get("runways") for b in mission.get("airbases", []))
+        if not (on_ship or at_airbase or at_author):
             out.append(str(a.get("UniqueName")))
+    return out
+
+
+def ai_at_refusing_airbase(mission):
+    """'UniqueName: Type at Airbase[, Airbase]' for AI aircraft whose faction's only places to land are native airbases that this type was seen destroyed
+    at (about 19 s after the start) when it was its faction's only airbase (registries/ai-airbase-landings.json seen_destroyed_when_only_airbase).
+    A faction with a ship that registers as an airbase, an author-made airbase, or any native airbase that is not listed for the type is not flagged."""
+    d = _data_init()
+    name = map_name_of(mission)
+    if name not in d["entries_supported"] or name not in d["airbases"]:
+        return []
+    natives, refused, ships = d["airbases"][name], d["airbase_refusals"], ship_factions(mission)
+    out = []
+    for a in mission.get("aircraft", []):
+        if not isinstance(a, dict) or a.get("playerControlled") or a.get("faction") in ships:
+            continue
+        entries = [b for b in mission.get("airbases", []) if isinstance(b, dict) and b.get("faction") == a.get("faction") and _own_airbase_entry(b, natives)]
+        if entries and all(b.get("UniqueName") in natives and a.get("type") in refused.get(b.get("UniqueName"), ()) for b in entries):
+            out.append(f"{a.get('UniqueName')}: {a.get('type')} at {', '.join(str(b.get('UniqueName')) for b in entries)}")
     return out
 
 
@@ -330,15 +362,65 @@ def _names(items):
     return [u.get("UniqueName") for u in items if isinstance(u, dict) and isinstance(u.get("UniqueName"), str) and u.get("UniqueName") != ""]
 
 
+def selected(aircraft):
+    """The Selected list of an aircraft's savedLoadout ([] when the aircraft has no savedLoadout: it loaded and spawned without one)."""
+    return (aircraft.get("savedLoadout") or {}).get("Selected") or []
+
+
 def duplicate_names(mission):
-    """Names used more than once within the unit lists taken together (aircraft, vehicles, ships, containers, buildings, scenery,
-    missiles, pilots) or within airbases, objectives or outcomes. The game skips empty names."""
-    groups = [[n for c in UNIT_CATEGORIES + ("missiles", "pilots") for n in _names(mission.get(c, []))]]
-    groups += [_names(mission.get(c, [])) for c in ("airbases", "objectives", "outcomes")]
+    """Names used more than once within one unit list (aircraft, vehicles, ships, containers, buildings, scenery, missiles, pilots) or within
+    airbases, objectives or outcomes. The game skips empty names."""
+    groups = [_names(mission.get(c, [])) for c in UNIT_CATEGORIES + ("missiles", "pilots", "airbases", "objectives", "outcomes")]
     out = []
     for g in groups:
         out += [str(n) for n, c in collections.Counter(g).items() if c > 1]
     return sorted(out)
+
+
+def waypoints_without_label(mission):
+    """'unit: waypoint index' for every waypoint of a vehicle or ship whose objective label is empty (such a unit did not move and the game threw)."""
+    out = []
+    for cat in ("vehicles", "ships"):
+        for u in mission.get(cat, []) if isinstance(mission.get(cat), list) else []:
+            for i, w in enumerate(u.get("waypoints") or [] if isinstance(u, dict) else []):
+                if isinstance(w, dict) and w.get("objective") == "":
+                    out.append(f"{u.get('UniqueName')}: waypoint {i}")
+    return out
+
+
+def duplicate_names_across_lists(mission):
+    """Names that appear in two or more different unit lists (and not repeated inside a single list: duplicate_names reports those)."""
+    seen = collections.defaultdict(set)
+    for c in UNIT_CATEGORIES + ("missiles", "pilots"):
+        for n in set(_names(mission.get(c, []))):
+            seen[n].add(c)
+    return sorted(str(n) for n, cats in seen.items() if len(cats) > 1)
+
+
+def _typed_item_fields(mission):
+    """Fields an objective or an outcome has that the schema lists for neither all objectives (outcomes) nor its Type. The schema checks these through if/then
+    clauses, which do not report unknown properties, so they are compared here."""
+    defs = _data_init()["schema_root"]["$defs"]
+    out = []
+    for key, name in (("objectives", "objective"), ("outcomes", "outcome")):
+        base = set(defs[name]["properties"])
+        by_type = {}
+        for clause in defs[name].get("allOf", []):
+            t = clause.get("if", {}).get("properties", {}).get("Type", {}).get("const")
+            if t:
+                by_type.setdefault(t, set()).update(clause.get("then", {}).get("properties", {}))
+        items = mission.get(key)
+        for i, o in enumerate(items if isinstance(items, list) else []):
+            if isinstance(o, dict):
+                allowed = base | by_type.get(o.get("Type"), set())
+                out += [f"{key}/{i}: Additional properties are not allowed ({k!r} was unexpected)" for k in o if k not in allowed]
+    return out
+
+
+def unknown_fields(mission):
+    """'path: property' for every field the schema does not list (the game ignored such fields in the mission it loaded), including fields of objectives and
+    outcomes that their Type does not have."""
+    return _schema_split(mission)[1] + _typed_item_fields(mission)
 
 
 def missing_outcomes(mission):
@@ -357,9 +439,9 @@ def supply_in_other_category(mission):
 
 _HELPERS = {f.__name__: f for f in (
     terrain_known, terrain_height, max_terrain_height_within, in_grid, station_count, station_options, mount_flag,
-    aircraft_requires_event_content, known_type, known_supply, all_units, unknown_types, duplicate_names,
+    aircraft_requires_event_content, known_type, known_supply, all_units, unknown_types, selected, waypoints_without_label, duplicate_names, duplicate_names_across_lists, unknown_fields,
     exclusive_station_conflicts, known_airbase, factions_with_airbase, airbase_entry_factions, known_mount, missing_outcomes,
-    supply_in_other_category, ai_landing_unobserved, ai_without_place, player_spawn_possible, dangling_references)}
+    supply_in_other_category, ai_landing_unobserved, ai_without_place, ai_at_refusing_airbase, player_spawn_possible, dangling_references)}
 
 
 # ---- rule evaluation ---------------------------------------------------------------------------------------------
@@ -495,13 +577,10 @@ def _range_warnings(mission):
     return out
 
 
-def _validate(mission):
+def _schema_split(mission):
+    """(schema errors, unknown fields): both as 'path: message' lists. Unknown fields (additionalProperties / unevaluatedProperties) are reported apart because the
+    game ignores them."""
     d = _data_init()
-    result = {"ok": False, "clean": False, "map": None, "schema_errors": [], "rule_failures": [], "rule_warnings": [],
-              "range_warnings": [], "rule_errors": [], "rules_skipped": [], "unverified": []}
-    if not isinstance(mission, dict):
-        result["schema_errors"].append("(root): a mission must be a JSON object")
-        return result
     validator = jsonschema.Draft202012Validator(d["schema_root"], registry=d["schema_registry"])
     errs = sorted(validator.iter_errors(mission), key=lambda e: list(map(str, e.absolute_path)))
     # a failing property inside a unit makes jsonschema also report that unit's valid properties as "unevaluated"; drop those
@@ -509,7 +588,19 @@ def _validate(mission):
     errs = [e for e in errs if not (e.validator == "unevaluatedProperties" and any(
         o is not e and o.validator != "unevaluatedProperties" and list(o.absolute_path)[:len(e.absolute_path)] == list(e.absolute_path)
         for o in errs))]
-    result["schema_errors"] = [f"{_path(e)}: {e.message[:200]}" for e in errs] + _non_finite(mission)
+    msg = lambda e: f"{_path(e)}: {e.message[:200]}"
+    unknown = [msg(e) for e in errs if e.validator in ("additionalProperties", "unevaluatedProperties")]
+    return [msg(e) for e in errs if e.validator not in ("additionalProperties", "unevaluatedProperties")], unknown
+
+
+def _validate(mission):
+    d = _data_init()
+    result = {"ok": False, "clean": False, "map": None, "schema_errors": [], "rule_failures": [], "rule_warnings": [],
+              "range_warnings": [], "rule_errors": [], "rules_skipped": [], "unverified": []}
+    if not isinstance(mission, dict):
+        result["schema_errors"].append("(root): a mission must be a JSON object")
+        return result
+    result["schema_errors"] = _schema_split(mission)[0] + _non_finite(mission)
     map_name = map_name_of(mission)
     result["map"] = map_name
     structure_ok = not result["schema_errors"]
@@ -557,9 +648,10 @@ def _reject_constant(name):
 
 
 def load_mission(path):
-    """Parse a mission file (UTF-8, with or without BOM); NaN and Infinity are rejected."""
+    """Parse a mission file (UTF-8 with or without BOM, or UTF-16 with a BOM: the game loaded a UTF-16 mission); NaN and Infinity are rejected."""
     with open(path, "rb") as f:
-        text = f.read().decode("utf-8-sig")
+        raw = f.read()
+    text = raw.decode("utf-16") if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else raw.decode("utf-8-sig")
     return json.loads(text, parse_constant=_reject_constant)
 
 

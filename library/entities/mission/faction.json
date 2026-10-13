@@ -1,0 +1,192 @@
+{
+  "id": "mission.faction",
+  "category": "mission",
+  "aliases": [
+    "faction"
+  ],
+  "summary": "One of the two factions (Boscali, Primeva): economy, AI limits, starting supply, restrictions.",
+  "status": "verified",
+  "path": "$.factions[]",
+  "fields": [
+    {
+      "name": "factionName",
+      "type": "enum",
+      "required": true,
+      "enum": [
+        "Boscali",
+        "Primeva"
+      ]
+    },
+    {
+      "name": "preventJoin",
+      "type": "boolean",
+      "required": true,
+      "default": false,
+      "doc": "Editor label: Prevent Players Joining Faction. The new-mission dialog sets it from the Joinable Factions checkboxes (an unchecked faction is true)."
+    },
+    {
+      "name": "preventDonation",
+      "type": "boolean",
+      "required": true,
+      "default": false,
+      "doc": "Editor label: Prevent Players Donating Vehicles."
+    },
+    {
+      "name": "supplies",
+      "type": "array",
+      "required": true,
+      "default": [],
+      "items": "object",
+      "item_fields": [
+        "Count",
+        "UnitType"
+      ],
+      "doc": "Editor: Starting Supply. One row per unit type with a count of 1 or more; a type with no row has none."
+    },
+    {
+      "name": "startingBalance",
+      "type": "number",
+      "required": true,
+      "default": 0.0,
+      "doc": "Editor label: Faction Starting Balance. Stored in millions of dollars (3333.0 shows $3.33b)."
+    },
+    {
+      "name": "regularIncome",
+      "type": "number",
+      "required": true,
+      "default": 5.0,
+      "doc": "Editor label: Player Regular Income. Stored in millions of dollars (41.0 shows $41.0m)."
+    },
+    {
+      "name": "excessFundsDistributePercent",
+      "type": "number",
+      "required": true,
+      "default": 0.25,
+      "doc": "Editor label: Distribute Excess Funds. Stored as a fraction (0.61 shows 61%)."
+    },
+    {
+      "name": "playerJoinAllowance",
+      "type": "number",
+      "required": true,
+      "default": 20.0,
+      "doc": "Editor label: Player Allocation on Join. Stored in millions of dollars (777.0 shows $777.0m)."
+    },
+    {
+      "name": "killReward",
+      "type": "number",
+      "required": true,
+      "default": 1.0,
+      "doc": "Editor label: Kill Reward Multiplier. Stored as a multiplier (6.3 shows 630%)."
+    },
+    {
+      "name": "playerTaxRate",
+      "type": "number",
+      "required": true,
+      "default": 0.2,
+      "doc": "Editor label: Contribution Amount. Stored as a fraction (0.37 shows 37%)."
+    },
+    {
+      "name": "airSkillMultiplier",
+      "type": "number",
+      "required": true,
+      "default": 1.0,
+      "doc": "Editor label: Aircraft Skill Multiplier. The editor shows one decimal (1.31 shows 1.3)."
+    },
+    {
+      "name": "surfaceSkillMultiplier",
+      "type": "number",
+      "required": true,
+      "default": 1.0,
+      "doc": "Editor label: Surface Units Skill Multiplier. The editor shows one decimal (1.47 shows 1.5)."
+    },
+    {
+      "name": "startingWarheads",
+      "type": "integer",
+      "required": true,
+      "default": 0,
+      "doc": "Editor label: Starting Nuclear Warheads."
+    },
+    {
+      "name": "reserveWarheads",
+      "type": "integer",
+      "required": true,
+      "default": 0,
+      "doc": "Editor label: Warheads to keep in reserve."
+    },
+    {
+      "name": "reserveAirframes",
+      "type": "integer",
+      "required": true,
+      "default": 0,
+      "doc": "Editor label: Airframes to keep in reserve."
+    },
+    {
+      "name": "extraReservesPerPlayer",
+      "type": "integer",
+      "required": true,
+      "default": 1,
+      "doc": "Editor label: Additional airframes reserved per player."
+    },
+    {
+      "name": "AIAircraftLimit",
+      "type": "integer",
+      "required": true,
+      "default": 6,
+      "doc": "Editor label: Active AI aircraft."
+    },
+    {
+      "name": "reduceAIPerFriendlyPlayer",
+      "type": "number",
+      "required": true,
+      "default": 1.0,
+      "doc": "Editor label: Reduce AI Aircraft per friendly player."
+    },
+    {
+      "name": "addAIPerEnemyPlayer",
+      "type": "number",
+      "required": true,
+      "default": 1.0,
+      "doc": "Editor label: Add AI Aircraft per enemy Player."
+    },
+    {
+      "name": "cameraStartPosition",
+      "type": "any",
+      "required": true
+    },
+    {
+      "name": "restrictions",
+      "type": "object",
+      "required": false,
+      "doc": "Editor: Restrictions. Present only when a restriction is set. Aircraft and weapons the faction is restricted from."
+    }
+  ],
+  "lifecycle": "",
+  "requires": [
+    "both factions present",
+    "at least one joinable faction (preventJoin false)"
+  ],
+  "pitfalls": [
+    "A ship key in supplies throws hundreds of exceptions.",
+    "Weapon restrictions did not remove a mission-placed weapon.",
+    "The economy fields (startingBalance, income, limits, reserves) were not tested in play: unk.economy."
+  ],
+  "refers_to": [],
+  "referred_to_by": [],
+  "rules": [
+    "faction-supply-aircraft-or-vehicle"
+  ],
+  "facts": [
+    "load.ship-in-supply",
+    "loadout.restrictions",
+    "settings.ranges"
+  ],
+  "unknowns": [
+    "unk.restrictions-purchase",
+    "unk.economy",
+    "unk.headless-primeva"
+  ],
+  "builder": null,
+  "components": [
+    "settings"
+  ]
+}

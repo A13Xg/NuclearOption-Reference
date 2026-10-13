@@ -355,10 +355,7 @@
         }
       ],
       "unevaluatedProperties": false,
-      "required": [
-        "CaptureStrength",
-        "CaptureDefense"
-      ]
+      "description": "The Mission Editor writes holdPosition, skill, waypoints and the capture fields for every unit and the schema describes them, but a mission that left them out loaded and the unit spawned; what the game assumes for an omitted field is not known, so write them."
     },
     "groundUnit": {
       "allOf": [
@@ -367,10 +364,6 @@
         }
       ],
       "unevaluatedProperties": false,
-      "required": [
-        "holdPosition",
-        "skill"
-      ],
       "properties": {
         "holdPosition": {
           "type": "boolean"
@@ -398,7 +391,8 @@
             }
           }
         }
-      }
+      },
+      "description": "The Mission Editor writes holdPosition, skill, waypoints and the capture fields for every unit and the schema describes them, but a mission that left them out loaded and the unit spawned; what the game assumes for an omitted field is not known, so write them."
     },
     "shipUnit": {
       "allOf": [
@@ -406,10 +400,7 @@
           "$ref": "#/$defs/groundUnit"
         }
       ],
-      "required": [
-        "CaptureStrength",
-        "CaptureDefense"
-      ]
+      "description": "The Mission Editor writes holdPosition, skill, waypoints and the capture fields for every unit and the schema describes them, but a mission that left them out loaded and the unit spawned; what the game assumes for an omitted field is not known, so write them."
     },
     "aircraftUnit": {
       "allOf": [
@@ -419,11 +410,8 @@
       ],
       "unevaluatedProperties": false,
       "required": [
-        "CaptureStrength",
-        "CaptureDefense",
         "playerControlled",
         "playerControlledPriority",
-        "savedLoadout",
         "livery",
         "liveryType",
         "liveryName",
@@ -497,9 +485,15 @@
           "description": "Meters per second at spawn."
         },
         "faction": {
-          "$ref": "#/$defs/factionName"
+          "enum": [
+            "Boscali",
+            "Primeva",
+            ""
+          ],
+          "description": "A unit placed in the editor and never edited has faction \"\" (neutral); the editor writes Boscali or Primeva once a faction is chosen."
         }
-      }
+      },
+      "description": "Capture fields and savedLoadout may be left out (an aircraft without them loaded and spawned); the editor writes them, so write them. What the game assumes for an omitted field is not known."
     },
     "airbase": {
       "description": "A native airbase of the map whose settings the mission overrides. UniqueName is the map's name for it (registries/airbases.json); airbases that are not listed keep the map's settings and have no faction. Fields as the Mission Editor writes them.",
@@ -936,7 +930,27 @@
             ]
           },
           "then": {
-            "properties": {}
+            "properties": {
+              "completeOrder": {
+                "enum": [
+                  "CompleteAny",
+                  "CompleteAll",
+                  "InOrder",
+                  "CompleteSome"
+                ]
+              },
+              "completeSomePercent": {
+                "type": "number"
+              },
+              "targets": {
+                "type": "array"
+              }
+            },
+            "required": [
+              "completeOrder",
+              "completeSomePercent",
+              "targets"
+            ]
           }
         },
         {
@@ -951,7 +965,26 @@
             ]
           },
           "then": {
-            "properties": {}
+            "properties": {
+              "livesPerPlayer": {
+                "type": "integer"
+              },
+              "extraLives": {
+                "type": "integer"
+              },
+              "includeDestroy": {
+                "type": "boolean"
+              },
+              "includeEject": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "livesPerPlayer",
+              "extraLives",
+              "includeDestroy",
+              "includeEject"
+            ]
           }
         },
         {
@@ -966,7 +999,18 @@
             ]
           },
           "then": {
-            "properties": {}
+            "properties": {
+              "minimumScore": {
+                "type": "number"
+              },
+              "additive": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "minimumScore",
+              "additive"
+            ]
           }
         },
         {
@@ -1164,7 +1208,17 @@
             ]
           },
           "then": {
-            "properties": {}
+            "properties": {
+              "UnitsToReveal": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "UnitsToReveal"
+            ]
           }
         },
         {

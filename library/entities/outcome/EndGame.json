@@ -1,0 +1,60 @@
+{
+  "id": "outcome.EndGame",
+  "category": "outcome",
+  "aliases": [
+    "outcome.EndGame"
+  ],
+  "summary": "Ends the mission (Victory or Defeat) after a delay.",
+  "status": "verified",
+  "path": "$.outcomes[]",
+  "fields": [
+    {
+      "name": "Type",
+      "type": "const",
+      "required": true,
+      "const": "EndGame"
+    },
+    {
+      "name": "UniqueName",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "endType",
+      "type": "enum",
+      "required": true,
+      "enum": [
+        "Victory",
+        "Defeat"
+      ]
+    },
+    {
+      "name": "endDelay",
+      "type": "number",
+      "required": true
+    }
+  ],
+  "lifecycle": "Fires when an objective that lists it completes (every outcome in the list fires).",
+  "requires": [],
+  "pitfalls": [
+    "Read from the side of the objective's faction (Defeat in a Primeva objective gave the Boscali player a Victory)."
+  ],
+  "refers_to": [],
+  "referred_to_by": [
+    {
+      "from": "objectives.Outcomes",
+      "relation": "objective-outcomes"
+    }
+  ],
+  "rules": [],
+  "facts": [
+    "out.endgame",
+    "out.endgame-side",
+    "out.endgame-both-ways"
+  ],
+  "unknowns": [],
+  "builder": "mission_builder.end_game",
+  "components": [
+    "action.end"
+  ]
+}

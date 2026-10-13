@@ -1,0 +1,27 @@
+{
+  "id": "aircraft.station",
+  "category": "aircraft",
+  "aliases": [
+    "station"
+  ],
+  "summary": "A hardpoint set of an aircraft type: index, name, option list, stations it excludes.",
+  "status": "verified",
+  "path": "registries/aircraft-hardpoints.json",
+  "fields": [],
+  "lifecycle": "",
+  "requires": [],
+  "pitfalls": [],
+  "refers_to": [],
+  "referred_to_by": [],
+  "rules": [
+    "loadout-exclusive-stations",
+    "loadout-key-in-station-options"
+  ],
+  "facts": [
+    "loadout.wrong-station",
+    "loadout.exclusive"
+  ],
+  "unknowns": [],
+  "builder": null,
+  "components": []
+}

@@ -1,0 +1,495 @@
+"""Tests for the mission framework (library/, tools/nomlib, tools/nom.py). Run: python tools/test_framework.py   (exit code 1 on any failure).
+
+Checks: the library is consistent (ids resolve, evidence files exist, cards equal a rebuild), the patterns compile and pass the graph analysis, the compiler refuses what
+the evidence says fails, the edit operations keep references intact, the graph analysis finds what it should, and the command line works.
+"""
+import copy
+import glob
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
+import terrain
+import validate_mission as vm
+from nomlib import cards as cardmod, graph, library
+from nomlib.compile import SpecError, compile_spec
+from nomlib.ops import Mission, OpError
+
+ROOT = vm.ROOT
+passed, failures = 0, []
+
+
+def check(name, cond, detail=""):
+    global passed
+    if cond:
+        passed += 1
+    else:
+        failures.append(name)
+        print("FAIL", name, detail)
+
+
+def raises(fn, exc, contains=None):
+    try:
+        fn()
+    except exc as e:
+        return contains is None or contains in str(e)
+    return False
+
+
+# ---- library consistency ------------------------------------------------------------------------------------------------------------------------
+facts, unknowns, comps = library.facts(), library.unknowns(), library.components()
+check("facts have unique ids and every evidence file exists", all(f["evidence"] and all(os.path.exists(os.path.join(ROOT, p)) for p in f["evidence"]) for f in facts.values()),
+      str([f["id"] for f in facts.values() if not all(os.path.exists(os.path.join(ROOT, p)) for p in f["evidence"])]))
+rule_ids = {r["id"] for r in vm._data_init()["rules"]}
+check("every rule named by a fact exists in rules.json", all(f.get("rule") in rule_ids for f in facts.values() if f.get("rule")), str([f["rule"] for f in facts.values() if f.get("rule") and f["rule"] not in rule_ids]))
+check("every rule named by a relation exists", all(r["rule"] in rule_ids for r in json.load(open(os.path.join(ROOT, "library", "relations.json"), encoding="utf-8"))["relations"]))
+bad = [(c["id"], x) for c in comps.values() for x in c["facts"] if x not in facts] + [(c["id"], x) for c in comps.values() for x in c["unknowns"] if x not in unknowns]
+check("every fact and unknown a component names exists", not bad, str(bad))
+check("every component has the fields a spec author needs", all({"id", "kind", "summary", "status", "params", "compiles_to"} <= set(c) and c["status"] in ("verified", "not tested") for c in comps.values()))
+over = json.load(open(os.path.join(ROOT, "library", "overlay.json"), encoding="utf-8"))["entities"]
+check("every component an overlay entry names exists", all(x in comps for e in over for x in e["components"]), str([x for e in over for x in e["components"] if x not in comps]))
+fresh = cardmod.build()
+on_disk = library.cards()
+check("the committed entity cards equal a rebuild (run python tools/nomlib/cards.py)", fresh == on_disk, str(set(fresh) ^ set(on_disk) or [k for k in fresh if fresh[k] != on_disk.get(k)][:5]))
+check("every objective and outcome Type of the schema has a card", all(f"objective.{t}" in on_disk for t in ("None", "WaitSeconds", "DestroyUnits", "CaptureAirbase", "ReachWaypoints", "CompleteOtherObjective", "DialogueBox", "ReachUnits", "CrashAircraft", "SpotUnit", "SuccessfulSortie"))
+      and all(f"outcome.{t}" in on_disk for t in ("StartObjective", "StopOrCompleteObjective", "ShowMessage", "GiveScore", "SpawnUnit", "RemoveUnit", "RevealUnit", "EndGame", "ModifyAirbase", "ModifyEnvironment", "ModifyFaction")))
+check("a card lists the fields of its schema (DestroyUnits has targetUnits)", "targetUnits" in [f["name"] for f in on_disk["objective.DestroyUnits"]["fields"]])
+
+# ---- patterns ---------------------------------------------------------------------------------------------------------------------------------------
+for name, spec in library.patterns().items():
+    try:
+        r = compile_spec(copy.deepcopy(spec))
+        g = graph.analyze(r["mission"])
+        check(f"pattern {name} compiles and has no graph problem", r["report"]["validator"]["ok"] and not g["problems"], str(g["problems"]))
+        check(f"pattern {name} has no vehicle on rough ground (a tank on 37 to 43 m of relief was lost or never moved)", not any("rough ground" in w for w in r["report"]["warnings"]), str([w for w in r["report"]["warnings"] if "rough" in w]))
+        check(f"pattern {name} gives no AI aircraft a known eject case (compile would refuse it) and has no warning about a player needing an aircraft", not any("needs a player aircraft" in w for w in r["report"]["warnings"]))
+        r2 = compile_spec(copy.deepcopy(spec))
+        check(f"pattern {name} compiles to the same mission twice", r["mission"] == r2["mission"])
+    except SpecError as e:
+        check(f"pattern {name} compiles", False, str(e))
+
+# ---- compiler semantics -------------------------------------------------------------------------------------------------------------------------------
+base = {"name": "t", "map": "Terrain1", "player": {"faction": "Boscali", "aircraft": {"type": "Fighter1", "at": {"x": -20000, "z": 0}, "alt": 9000}},
+        "units": [{"kind": "vehicle", "id": "A", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land", "near": {"x": -30000, "z": 25000}}},
+                  {"kind": "vehicle", "id": "B", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land", "near": {"x": -30000, "z": 25000}, "index": 1}}],
+        "events": [{"id": "Go", "when": {"start": True}, "do": [{"message": "hi"}]}]}
+
+
+def spec(**kw):
+    s = copy.deepcopy(base)
+    s.update(kw)
+    return s
+
+
+def problems(s):
+    try:
+        compile_spec(s)
+        return []
+    except SpecError as e:
+        return e.problems
+
+
+def has(ps, text):
+    return any(text in p for p in ps)
+
+
+check("a minimal spec compiles", compile_spec(spec())["report"]["validator"]["ok"])
+check("an unknown parameter is refused with the parameter list", has(problems(spec(units=[{"kind": "vehicle", "id": "A", "type": "MBT1", "faction": "Primeva", "at": {"x": 0, "z": 0}, "colour": 1}])), "unknown parameter 'colour'"))
+check("a wrong unit key is refused with a suggestion", has(problems(spec(units=[{"kind": "vehicle", "id": "A", "type": "MBT2", "faction": "Primeva", "at": {"auto": "land"}}])), "MBT1"))
+check("a ship key as a vehicle is refused", has(problems(spec(units=[{"kind": "vehicle", "id": "A", "type": "Destroyer1", "faction": "Primeva", "at": {"auto": "land"}}])), "not a vehicle key"))
+check("a duplicate id is refused", has(problems(spec(units=[base["units"][0], dict(base["units"][0])])), "used twice"))
+check("a vehicle over water is refused", has(problems(spec(units=[{"kind": "vehicle", "id": "A", "type": "MBT1", "faction": "Primeva", "at": {"x": 500, "z": 500}}])), "not inland enough"))
+check("an event naming an unknown unit is refused", has(problems(spec(events=[{"id": "E", "when": {"seconds": 5}, "do": [{"spawn": ["Nope"]}]}])), "not a unit or group id"))
+check("an event with two triggers is refused", has(problems(spec(events=[{"id": "E", "when": {"seconds": 5, "start": True}, "do": []}])), "exactly one trigger"))
+check("an 'after' cycle is refused", has(problems(spec(events=[{"id": "E", "after": "F", "when": {"seconds": 5}, "do": []}, {"id": "F", "after": "E", "when": {"seconds": 5}, "do": []}])), "cycle"))
+check("a destroy trigger on a unit spawned later needs no 'after' (session 9: it waited for the unit)", compile_spec(spec(events=[
+    {"id": "S", "when": {"seconds": 10}, "do": [{"spawn": ["A"]}]}, {"id": "D", "when": {"destroyed": ["A"]}, "do": []}]))["report"]["validator"]["ok"])
+r = compile_spec(spec(events=[{"id": "S", "when": {"seconds": 10}, "do": [{"spawn": ["A"]}]}, {"id": "D", "after": "S", "when": {"destroyed": ["A"]}, "do": [{"end": {"result": "Victory"}}]}]))
+m = r["mission"]
+check("a spawned unit is named in a SpawnUnit outcome (held back)", any(o["Type"] == "SpawnUnit" and o["UnitsToSpawn"] == ["A"] for o in m["outcomes"]))
+check("an 'after' event is started by its parent's completion, not by Mission Start", "D" not in next(o for o in m["outcomes"] if o["UniqueName"] == "Mission Start.activate")["objectivesToStart"]
+      and "D" in next(o for o in m["outcomes"] if o["UniqueName"] == "S.activate")["objectivesToStart"])
+check("start-event actions are outcomes of Mission Start", any("Go.1" in o["Outcomes"] for o in compile_spec(spec())["mission"]["objectives"] if o["UniqueName"] == "Mission Start"))
+g = graph.analyze(m)
+check("the graph timeline puts the 10 s timer's spawn at 10 s", any(u["unit"] == "A" and u["at"] == 10.0 for u in g["units"]), str(g["units"]))
+mv = compile_spec(spec(units=[{"kind": "vehicle", "id": "A", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land", "near": {"x": -30000, "z": 25000}}, "hold": False,
+                               "route": [{"x": -29500, "z": 25000}]}]))["mission"]
+check("compiled waypoints carry the editor's label", mv["vehicles"][0]["waypoints"][0]["objective"] == "Unit Spawn" and mv["vehicles"][0]["holdPosition"] is False)
+conv = compile_spec(spec(units=[{"kind": "convoy", "id": "C", "type": "MBT1", "faction": "Primeva", "count": 3, "route": [{"x": -29000, "z": 25000}, {"x": -28500, "z": 25000}]}]))["mission"]
+check("a convoy has one vehicle per count, all moving", len(conv["vehicles"]) == 3 and all(not v["holdPosition"] and v["waypoints"] for v in conv["vehicles"]))
+fm = compile_spec(spec(units=[{"kind": "formation", "id": "F", "type": "Fighter1", "faction": "Boscali", "count": 2, "at": {"x": 0, "z": 0}, "alt": 2000, "loadout": "armed"}],
+                       airbases=[{"name": "Maris Airport", "owner": "Boscali"}]))["mission"]
+check("a formation has distinct altitudes and the armed loadout of the registry", len({a["globalPosition"]["y"] for a in fm["aircraft"] if a["UniqueName"].startswith("F_")}) == 2)
+check("the Ignus map compiles with a native airbase", compile_spec({"name": "ig", "map": "Terrain_naval", "airbases": [{"name": "City Airport", "owner": "Boscali"}], "units": [], "events": []})["report"]["validator"]["ok"])
+
+# ---- compiler: malformed input is a message, never a traceback (review 13, T06) ----------------------------------------------------------------------------
+def safe_problems(s):
+    """problems of a spec; 'CRASH ...' when compile_spec raised anything but SpecError."""
+    try:
+        compile_spec(s)
+        return []
+    except SpecError as e:
+        return e.problems
+    except Exception as e:  # the point of these tests
+        return [f"CRASH {type(e).__name__}: {e}"]
+
+
+_tank = {"kind": "vehicle", "id": "T", "type": "MBT1", "faction": "Primeva"}
+_malformed = {
+    "spec is a list": [1, 2], "spec is a string": "x", "spec is null": None,
+    "units is null": spec(units=None), "settings is a list": spec(settings=[1]), "player is a string": spec(player="x"),
+    "airbases entries are numbers": spec(airbases=[1]), "events is null": spec(events=None),
+    "do is a string": spec(events=[{"id": "E", "when": {"seconds": 1}, "do": "x"}]), "do entries are numbers": spec(events=[{"id": "E", "when": {"seconds": 1}, "do": [1]}]),
+    "end delay is a string": spec(events=[{"id": "E", "when": {"seconds": 1}, "do": [{"end": {"delay": "x"}}]}]),
+    "after is a list": spec(events=[{"id": "E", "after": ["x"], "when": {"seconds": 1}, "do": []}]),
+    "auto.near names an unknown unit": spec(units=[dict(_tank, at={"auto": "land", "near": {"unit": "nope"}})]),
+    "auto.near is a bad grid reference": spec(units=[dict(_tank, at={"auto": "land", "near": "zz"})]),
+}
+for _label, _s in _malformed.items():
+    _ps = safe_problems(_s)
+    check(f"malformed spec ({_label}) gives a problem message, not a traceback", _ps and not any(p.startswith("CRASH") for p in _ps), str(_ps))
+check("auto.near that names an unknown unit says which unit", has(safe_problems(_malformed["auto.near names an unknown unit"]), "nope"))
+check("a spec that is not an object says so", has(safe_problems([1, 2]), "must be an object"))
+
+# ---- compiler: warnings for verified traps (review 13, T06) ------------------------------------------------------------------------------------------
+def warns(s):
+    return compile_spec(s)["report"]["warnings"]
+
+
+def notes(s):
+    return compile_spec(s)["report"]["notes"]
+
+
+_two_starts = spec(events=[{"id": "E", "when": {"seconds": 5}, "do": [{"start": ["F"]}]}, {"id": "F", "when": {"seconds": 9}, "do": []}])
+check("starting an event that Mission Start already starts is a note that says it does nothing (fact obj.double-start), not an 'unknown' warning",
+      any("does nothing" in n and "F" in n for n in notes(_two_starts)) and not any("not known" in w for w in warns(_two_starts)), str(notes(_two_starts)))
+check("a sortie with the default minimum score warns that it completes at the start", has(warns(spec(events=[{"id": "So", "when": {"sortie": {}}, "do": []}])), "minimum_score"))
+check("a sortie with a positive minimum score does not warn about the minimum", not has(warns(spec(events=[{"id": "So", "when": {"sortie": {"minimum_score": 0.1}}, "do": []}])), "minimum_score"))
+for _t, _w in (("reached", [{"x": 0, "z": 0, "alt": 1000}]), ("sortie", {"minimum_score": 1}), ("crash", True), ("spot", ["A"]), ("dialogue", {"title": "t", "body": "b"}), ("near_units", {"units": ["A"]})):
+    _ev = spec(events=[{"id": "P", "for": "Primeva", "when": {_t: _w}, "do": []}])
+    check(f"a '{_t}' event for Primeva with a Boscali player warns that only a Primeva player can complete it", has(warns(_ev), "Primeva player") or has(warns(_ev), "the player flies for Boscali"), str(warns(_ev)))
+    _ok = spec(events=[{"id": "P", "for": "Boscali", "when": {_t: _w}, "do": []}])
+    check(f"a '{_t}' event for the player's own faction has no faction warning", not has(warns(_ok), "player flies for"), str(warns(_ok)))
+    _noplayer = spec(player={"faction": "Boscali"}, airbases=[{"name": "Maris Airport", "owner": "Primeva"}], events=[{"id": "P", "when": {_t: _w}, "do": []}])
+    try:
+        _wn = warns(_noplayer)
+    except SpecError as e:
+        _wn = e.problems
+    check(f"a '{_t}' event with no player aircraft and no airbase of its faction is reported", has(_wn, "player aircraft"), str(_wn))
+_twice = spec(events=[{"id": "S1", "when": {"seconds": 5}, "do": [{"spawn": ["A"]}]}, {"id": "S2", "when": {"seconds": 9}, "do": [{"spawn": ["A"]}]}])
+check("a unit that two events spawn is reported with both events", has(warns(_twice), "A") and any("S1" in w and "S2" in w for w in warns(_twice)), str(warns(_twice)))
+_jets = lambda ab: spec(player={"faction": "Boscali"}, airbases=ab, units=[{"kind": "formation", "id": "F", "type": "Fighter1", "faction": "Primeva", "count": 1, "at": {"x": 30000, "z": 0}, "alt": 2000, "loadout": "armed"}], events=[])
+_jps = safe_problems(_jets([{"name": "K92 Highway Strip", "owner": "Primeva"}]))
+check("a Fighter1 whose faction owns only K92 Highway Strip is refused with the unit, the airbase and the rule's reason (destroyed at about 19 s in every run)", has(_jps, "F_1: Fighter1 at K92 Highway Strip") and has(_jps, "destroyed about 19 s"), str(_jps))
+check("the same Fighter1 compiles when its faction also owns Maris Airport", compile_spec(_jets([{"name": "K92 Highway Strip", "owner": "Primeva"}, {"name": "Maris Airport", "owner": "Primeva"}]))["report"]["validator"]["ok"])
+_ng = spec(player={"faction": "Boscali"}, units=[], events=[{"id": "R", "when": {"reached": [{"x": 0, "z": 0, "alt": 1000}]}, "do": []}])
+check("compile_spec runs the graph analysis: a reached event that nothing can complete is refused", has(safe_problems(_ng), "needs a player aircraft"), str(safe_problems(_ng)))
+check("compile_spec reports the graph's notes", isinstance(compile_spec(spec())["report"].get("graph_notes"), list))
+
+# ---- graph analysis ----------------------------------------------------------------------------------------------------------------------------------
+gm = copy.deepcopy(m)
+gm["objectives"].append({"Type": "WaitSeconds", "UniqueName": "Orphan", "Faction": "Boscali", "DisplayName": "Orphan", "Hidden": False, "Outcomes": ["Lonely"], "seconds": 5.0})
+gm["outcomes"].append({"Type": "SpawnUnit", "UniqueName": "Lonely", "UnitsToSpawn": ["B"]})
+gg = graph.analyze(gm)
+check("an objective nothing starts is reported", any("'Orphan' is never started" in p for p in gg["problems"]))
+check("a unit held back by an outcome that can never fire is reported", any("'B'" in p and "never appears" in p for p in gg["problems"]), str(gg["problems"]))
+# review 13, T09
+import mission_builder as mb
+_gt = mb.new_mission("graph fixture")
+_gt["objectives"][0]["Outcomes"] = ["start both"]
+_gt["outcomes"].append(mb.start_objective("start both", ["Early", "Late"]))
+_gt["objectives"] += [mb.wait_seconds("Late", "Boscali", 30), mb.wait_seconds("Early", "Boscali", 5)]
+_times = [t["fires_at"] for t in graph.analyze(_gt)["timeline"]]
+check("the graph timeline is in time order (it was in depth-first order: 0, 30, 5)", _times == sorted(_times), str(_times))
+check("the timeline rows carry no 'time_basis' (it was always 'measured') and the text no '[time assumed]'", all("time_basis" not in t for t in graph.analyze(_gt)["timeline"]) and "[time assumed]" not in graph.to_text(graph.analyze(_gt)))
+_gd = copy.deepcopy(gm)
+_gd["objectives"].append(mb.destroy_units("Kill B", "Boscali", ["B"], ["Win"]))
+_gd["outcomes"].append(mb.end_game("Win", True))
+_gd["objectives"][0]["Outcomes"].append("Go kill")
+_gd["outcomes"].append(mb.start_objective("Go kill", ["Kill B"]))
+check("a DestroyUnits whose only target is never spawned is reported as one that never completes", any("Kill B" in p and "never" in p and "DestroyUnits" in p for p in graph.analyze(_gd)["problems"]), str(graph.analyze(_gd)["problems"]))
+_gq = mb.new_mission("quote fixture")
+_gq["objectives"].append(mb.wait_seconds('say "hi"', "Boscali", 1))
+check("DOT labels escape double quotes", 'say \\"hi\\"' in graph.to_dot(graph.analyze(_gq)), graph.to_dot(graph.analyze(_gq))[:300])
+_gj = mb.new_mission("joinable fixture")
+_gj["objectives"][0]["Outcomes"] = ["go"]
+_gj["outcomes"].append(mb.start_objective("go", ["R"]))
+_gj["objectives"].append(mb.reach_waypoints("R", "Boscali", [(0, 100, 0)]))
+_gj["airbases"] = [mb.airbase_entry("Maris Airport", "Boscali")]
+check("an airbase of a faction that can join gives the player a place to spawn (no graph problem)", not any("needs a player aircraft" in p for p in graph.analyze(_gj)["problems"]))
+for _f in _gj["factions"]:
+    _f["preventJoin"] = True
+check("an airbase of a faction nobody can join does not (the old check accepted any airbases entry)", any("needs a player aircraft" in p for p in graph.analyze(_gj)["problems"]), str(graph.analyze(_gj)["problems"]))
+_gf = mb.new_mission("faction fixture")
+_gf["aircraft"].append(mb.aircraft_unit("Fighter1", "Player", 0, 3000, 0, mb.loadout_for("Fighter1", True), player=True, faction="Boscali"))
+_gf["objectives"][0]["Outcomes"] = ["go"]
+_gf["outcomes"].append(mb.start_objective("go", ["R"]))
+_gf["objectives"].append(mb.reach_waypoints("R", "Primeva", [(0, 100, 0)]))
+check("a player objective for the faction no player flies for, with no airbase of it, is noted", any("'R'" in n and "Primeva" in n for n in graph.analyze(_gf)["notes"]), str(graph.analyze(_gf)["notes"]))
+_gf["objectives"][1]["Faction"] = "Boscali"
+check("a player objective for the player's own faction has no such note", not any("only a player of" in n for n in graph.analyze(_gf)["notes"]))
+check("the graph reports no problem for a clean compiled mission", not graph.analyze(compile_spec(spec())["mission"])["problems"])
+
+# ---- edit operations -------------------------------------------------------------------------------------------------------------------------------------
+ap = compile_spec(library.patterns()["assault_phases"])["mission"]
+e = Mission(copy.deepcopy(ap))
+n = e.rename("objectives", "ConvoyDown", "Convoy gone")
+check("rename updates every reference", n >= 2 and not e.dangling() and "Convoy gone" in e.names("objectives"), str(e.dangling()))
+check("rename onto an existing name is refused", raises(lambda: e.rename("objectives", "Wave", "Win"), OpError, "already has"))
+check("remove refuses while something refers to the object, cascade drops the names", raises(lambda: e.remove("objectives", "Taken"), OpError, "is named by") and e.remove("objectives", "Taken", cascade=True) >= 1 and not e.dangling())
+cl = e.clone("vehicles", "Defender1", 2, dx=30)
+check("clone adds numbered copies shifted by dx", cl == ["Defender1_1", "Defender1_2"] and abs(e.get("vehicles", "Defender1_2")["globalPosition"]["x"] - e.get("vehicles", "Defender1")["globalPosition"]["x"] - 60) < 1e-6)
+x0 = e.get("vehicles", "Defender1")["globalPosition"]["x"]
+e.move({"kind": "vehicles", "name": "Defender1"}, dx=100)
+check("move shifts the selected units", abs(e.get("vehicles", "Defender1")["globalPosition"]["x"] - x0 - 100) < 1e-6)
+check("set_loadout validates the length and keys", raises(lambda: e.set_loadout({"kind": "aircraft", "name": "Reinforcement_1"}, ["x"]), OpError, "stations") and e.set_loadout({"kind": "aircraft", "name": "Reinforcement_1"}, "empty") == 1)
+check("a ship key in the loadout is refused", raises(lambda: e.set_loadout({"kind": "aircraft", "name": "Reinforcement_1"}, ["", "", "", "Nope"]), OpError, "not mounts"))
+f2 = Mission(copy.deepcopy(ap))
+f2.set_faction({"kind": "objectives", "name": "Wave"}, "Boscali")
+check("set_faction on an objective writes Faction (not a lowercase faction beside it)", f2.get("objectives", "Wave")["Faction"] == "Boscali" and "faction" not in f2.get("objectives", "Wave"))
+f2.set_faction({"kind": "vehicles", "name": "Defender1"}, "Neutral")
+check("set_faction Neutral writes the editor's empty faction on a unit", f2.get("vehicles", "Defender1")["faction"] == "")
+check("set_faction refuses a value that is not a faction, changing nothing", raises(lambda: f2.set_faction({"kind": "vehicles", "name": "Defender2"}, "Prime"), OpError, "Boscali") and f2.get("vehicles", "Defender2")["faction"] == "Primeva")
+check("set_faction refuses outcomes, scenery and a Neutral objective", raises(lambda: f2.set_faction({"kind": "outcomes"}, "Boscali"), OpError, "no faction") and raises(lambda: f2.set_faction({"kind": "objectives", "name": "Wave"}, "Neutral"), OpError, "Boscali or Primeva"))
+f3 = Mission(copy.deepcopy(ap))
+check("rename refuses a name the game's editor would not write (empty, slash, over 60 characters)", all(raises(lambda n=n: f3.rename("vehicles", "Defender1", n), OpError, "name") for n in ("", "a/b", "x" * 61)))
+check("rename refuses a name that another unit list already uses", raises(lambda: f3.rename("vehicles", "Defender1", "Player"), OpError, "already used"))
+check("rename refuses Mission Start in either direction", raises(lambda: f3.rename("objectives", "Wave", "Mission Start"), OpError, "Mission Start") and raises(lambda: f3.rename("objectives", "Mission Start", "Begin"), OpError, "Mission Start"))
+check("rename still renames a unit to a free name with a space", f3.rename("vehicles", "Defender1", "Lead tank") >= 0 and "Lead tank" in f3.names("vehicles"))
+
+t = Mission(copy.deepcopy(ap))
+p0 = t.get("vehicles", "Defender1")["globalPosition"]["x"]
+t.translate_all(500, -250)
+check("translate_all moves units, airbase points and waypoints", abs(t.get("vehicles", "Defender1")["globalPosition"]["x"] - p0 - 500) < 1e-6)
+chk = e.check()
+check("check() reports only findings that are new compared with the file as loaded", isinstance(chk["new"], list) and chk["ok"])
+bad_m = Mission(copy.deepcopy(ap))
+bad_m.data["objectives"][1]["Outcomes"].append("NoSuchOutcome")
+check("dangling() finds a name no list holds", any(d["name"] == "NoSuchOutcome" for d in bad_m.dangling()))
+with tempfile.TemporaryDirectory() as tmp:
+    pth = os.path.join(tmp, "a.json")
+    Mission(copy.deepcopy(ap)).save(pth)
+    check("save refuses to replace another file unless forced", raises(lambda: Mission(copy.deepcopy(ap)).save(pth), OpError, "exists") and Mission(copy.deepcopy(ap)).save(pth, force=True))
+
+# ---- command line -------------------------------------------------------------------------------------------------------------------------------------------
+def run(*args):
+    return subprocess.run([sys.executable, os.path.join(ROOT, "tools", "nom.py")] + list(args), capture_output=True, cwd=ROOT)
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    p = run("list", "patterns")
+    check("nom list patterns names the patterns", p.returncode == 0 and b"assault_phases" in p.stdout)
+    p = run("show", "objective.ReachWaypoints")
+    check("nom show prints a card with its facts", p.returncode == 0 and b"obj.reachwaypoints" in p.stdout)
+    p = run("show", "nonsense")
+    check("nom show of an unknown id fails with suggestions", p.returncode != 0 and b"Did you mean" in p.stderr)
+    out_path = os.path.join(tmp, "m.json")
+    p = run("compile", os.path.join(ROOT, "library", "patterns", "single_tank.json"), "-o", out_path)
+    check("nom compile writes a mission", p.returncode == 0 and os.path.exists(out_path), p.stderr.decode("utf-8", "replace"))
+    p = run("check", out_path)
+    check("nom check passes a compiled mission", p.returncode == 0, p.stdout.decode("utf-8", "replace"))
+    p = run("graph", out_path, "--json")
+    check("nom graph --json is JSON", p.returncode == 0 and "timeline" in json.loads(p.stdout))
+    p = run("ops", out_path, "rename", "vehicles", "Tank", "Lead", "-o", os.path.join(tmp, "m2.json"))
+    check("nom ops rename writes the changed mission", p.returncode == 0 and os.path.exists(os.path.join(tmp, "m2.json")), p.stderr.decode("utf-8", "replace"))
+    p = run("ops", out_path, "rename", "vehicles", "Nope", "X")
+    check("nom ops reports an impossible edit without a traceback", p.returncode != 0 and b"Traceback" not in p.stderr)
+    p = run("sweep", os.path.join(ROOT, "library", "patterns", "single_tank.json"), "--vary", "units.0.heading=0;90", "-o", os.path.join(tmp, "sw"))
+    check("nom sweep writes one mission per value and an index", p.returncode == 0 and len([f for f in os.listdir(os.path.join(tmp, "sw")) if f.endswith(".json")]) == 3)
+    bad_spec = os.path.join(tmp, "bad.json")
+    json.dump(spec(units=[{"kind": "vehicle", "id": "A", "type": "Nope", "faction": "Primeva", "at": {"auto": "land"}}]), open(bad_spec, "w"))
+    p = run("compile", bad_spec, "-o", os.path.join(tmp, "x.json"))
+    check("nom compile of a bad spec lists the problems and writes nothing", p.returncode != 0 and not os.path.exists(os.path.join(tmp, "x.json")) and b"not a vehicle key" in p.stdout)
+
+# ---- command line (review 13, T07) -------------------------------------------------------------------------------------------------------------------------
+def text(p):
+    return p.stdout.decode("utf-8", "replace") + p.stderr.decode("utf-8", "replace")
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    for _id in ("fact:ai.single-airbase", "component:trigger.reached", "entity:objective.ReachWaypoints", "pattern:single_tank", "unknown:unk.spot", "rule:ai-aircraft-need-friendly-airbase"):
+        p = run("show", _id)
+        check(f"nom show accepts the index id {_id}", p.returncode == 0 and b"Traceback" not in p.stderr, text(p)[:200])
+    p = run("show", "fact:objective.ReachWaypoints")
+    check("nom show with a kind that does not match the id fails", p.returncode != 0)
+    bad_json = os.path.join(tmp, "bad.json")
+    open(bad_json, "w").write("{bad")
+    for cmd in (("compile", bad_json), ("check", bad_json), ("graph", bad_json), ("ops", bad_json, "list"), ("compile", os.path.join(tmp, "missing.json"))):
+        p = run(*cmd)
+        check(f"nom {cmd[0]} of an unreadable or invalid JSON file gives a message, not a traceback", p.returncode != 0 and b"Traceback" not in p.stderr and p.stderr.strip(), text(p)[:300])
+    m_path = os.path.join(tmp, "m.json")
+    run("compile", os.path.join(ROOT, "library", "patterns", "single_tank.json"), "-o", m_path)
+    pos0 = Mission.load(m_path).get("vehicles", "Tank")["globalPosition"]
+    p = run("ops", m_path, "move", "Tank", "100", "200", "-o", os.path.join(tmp, "mv.json"))
+    pos1 = Mission.load(os.path.join(tmp, "mv.json")).get("vehicles", "Tank")["globalPosition"] if p.returncode == 0 else {}
+    check("nom ops move SELECTOR DX DZ moves east and north and puts the vehicle back on the ground (it used to raise the unit by DZ and leave Z alone)",
+          p.returncode == 0 and abs(pos1["x"] - pos0["x"] - 100) < 1e-6 and abs(pos1["z"] - pos0["z"] - 200) < 1e-6 and abs(pos1["y"] - (terrain.height_at("Terrain1", pos1["x"], pos1["z"]) + 3.0)) < 1e-6, text(p)[:300] + str(pos1))
+    p = run("ops", m_path, "move", "Tank", "0", "0", "--dy", "5", "-o", os.path.join(tmp, "mv2.json"))
+    pos2 = Mission.load(os.path.join(tmp, "mv2.json")).get("vehicles", "Tank")["globalPosition"] if p.returncode == 0 else {}
+    check("nom ops move --dy raises the unit", p.returncode == 0 and abs(pos2["y"] - pos0["y"] - 5) < 1e-6, text(p)[:300])
+    for cmd in (("height", "Tank"), ("heading", "Tank"), ("faction", "Tank"), ("move", "Tank", "5"), ("clone", "vehicles", "Tank"), ("rename", "vehicles", "Tank"), ("height", "Tank", "abc")):
+        p = run("ops", m_path, *cmd)
+        check(f"nom ops {' '.join(cmd)} with a missing or bad argument is a message, not a traceback", p.returncode != 0 and b"Traceback" not in p.stderr and p.stderr.strip(), text(p)[:300])
+    p = run("compile", os.path.join(ROOT, "library", "patterns", "single_tank.json"), "--json")
+    j = json.loads(p.stdout) if p.stdout.strip().startswith(b"{") else {}
+    check("nom compile --json prints the report as JSON", p.returncode == 0 and j.get("ok") is True and "warnings" in j and "notes" in j and "graph_notes" in j, text(p)[:300])
+    p = run("check", m_path, "--json")
+    j = json.loads(p.stdout) if p.stdout.strip().startswith(b"[") else []
+    check("nom check --json prints one object per mission with ok, schema_errors, errors, warnings, dangling, graph", p.returncode == 0 and j and j[0]["ok"] is True and {"mission", "schema_errors", "errors", "warnings", "dangling", "graph_problems"} <= set(j[0]), text(p)[:300])
+    sp_bad = os.path.join(tmp, "sp_bad.json")
+    json.dump(spec(units=[{"kind": "vehicle", "id": "A", "type": "Nope", "faction": "Primeva", "at": {"auto": "land"}}]), open(sp_bad, "w"))
+    p = run("compile", sp_bad, "--json")
+    j = json.loads(p.stdout) if p.stdout.strip().startswith(b"{") else {}
+    check("nom compile --json of a bad spec prints ok false and the problems, and exits 1", p.returncode == 1 and j.get("ok") is False and j.get("problems"), text(p)[:300])
+    p = run("sweep", os.path.join(ROOT, "library", "patterns", "single_tank.json"), "--vary", "units.0.heading=0,90", "-o", os.path.join(tmp, "sw2"))
+    check("nom sweep accepts commas between values as the docstring says (and semicolons)", p.returncode == 0 and len([f for f in os.listdir(os.path.join(tmp, "sw2")) if f.endswith(".json")]) == 3, text(p)[:300])
+    nom_doc = open(os.path.join(ROOT, "tools", "nom.py"), encoding="utf-8").read().split('"""')[1]
+    check("the nom docstring describes the sweep separator the code uses", "v1,v2" in nom_doc or "v1;v2" in nom_doc)
+
+# ---- review fixes (review_11) ------------------------------------------------------------------------------------------------------------------------------
+check("a bad 'for' faction is refused", has(problems(spec(events=[{"id": "E", "for": "Bogus", "when": {"seconds": 5}, "do": []}])), "must be Boscali or Primeva"))
+check("an EndGame result other than Victory/Defeat is refused", has(problems(spec(events=[{"id": "E", "when": {"seconds": 5}, "do": [{"end": {"result": "Draw"}}]}])), "Victory or Defeat"))
+check("a negative timer is refused", has(problems(spec(events=[{"id": "E", "when": {"seconds": -1}, "do": []}])), "seconds must be >= 0"))
+check("a player aircraft without a position is refused", has(problems(spec(player={"faction": "Boscali", "aircraft": {"type": "Fighter1", "alt": 9000}})), "missing required parameter 'at'"))
+check("a vehicle route into water is refused", has(problems(spec(units=[{"kind": "vehicle", "id": "A", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land", "near": {"x": -30000, "z": 25000}}, "hold": False, "route": [{"x": 500, "z": 500}]}])), "not inland enough"))
+rr = compile_spec(spec(events=[{"id": "S", "when": {"seconds": 10}, "do": [{"spawn": ["A"]}]}, {"id": "T", "after": "S", "when": {"seconds": 5}, "do": []}]))
+check("a timer started by another event has no 'assumed' warning (session 8 timed it)", not any("assumed" in w for w in rr["report"]["warnings"]))
+check("the graph starts that timer at its parent's time", next(t for t in graph.analyze(rr["mission"])["timeline"] if t["objective"] == "T")["fires_at"] == 15.0)
+ap2 = compile_spec(library.patterns()["assault_phases"])["mission"]
+check("in assault_phases the capturing APC is spawned by the phase-2 event, not present at the start", any(o["Type"] == "SpawnUnit" and "Capturer" in o["UnitsToSpawn"] for o in ap2["outcomes"]))
+mm = Mission(copy.deepcopy(ap2))
+check("remove --cascade refuses to leave an objective with no targets", raises(lambda: [mm.remove("vehicles", n, cascade=True) for n in ("Convoy_1", "Convoy_2", "Convoy_3")], OpError, "no targetUnits"))
+mm2 = Mission(copy.deepcopy(ap2))
+mm2.data["objectives"][0]["UniqueName"] = "Renamed start"
+check("check() blocks a change that removes Mission Start", any(b.startswith(("schema", "error")) for b in mm2.check()["blocking"]) or mm2.check()["blocking"] != [], str(mm2.check()["blocking"]))
+mm3 = Mission(copy.deepcopy(ap2))
+mm3.clone("aircraft", "Player", 1)
+check("a cloned player aircraft is not a second player aircraft", sum(1 for a in mm3.data["aircraft"] if a.get("playerControlled")) == 1)
+with tempfile.TemporaryDirectory() as tmp:
+    pth = os.path.join(tmp, "a.json")
+    Mission(copy.deepcopy(ap2)).save(pth)
+    p = run("ops", pth, "field", '{"kind":"vehicles","name":"Defender1"}', "faction", '"Bogus"', "-o", os.path.join(tmp, "b.json"))
+    check("nom ops refuses to write a change that leaves the mission invalid", p.returncode != 0 and not os.path.exists(os.path.join(tmp, "b.json")) and b"NOT WRITTEN" in (p.stdout + p.stderr), (p.stdout + p.stderr).decode("utf-8", "replace")[-300:])
+    p = run("ops", pth, "faction", '{"kind":"vehicles","name":"Defender1"}', "Bogus", "-o", os.path.join(tmp, "c.json"))
+    check("nom ops faction with a value that is not a faction says which values exist and writes nothing", p.returncode != 0 and not os.path.exists(os.path.join(tmp, "c.json")) and b"Boscali, Primeva, Neutral" in (p.stdout + p.stderr))
+    p = run("ops", pth, "get", "vehicles")
+    check("nom ops get without a name says what to type", p.returncode != 0 and b"Traceback" not in p.stderr)
+    p = run("compile", os.path.join(ROOT, "library", "patterns", "single_tank.json"), "-o", os.path.join(tmp, "newdir", "m.json"))
+    check("nom compile creates the output folder", p.returncode == 0 and os.path.exists(os.path.join(tmp, "newdir", "m.json")))
+
+# ---- evidence arrays, runway flatness, re-grounding -----------------------------------------------------------------------------------------------------------
+check("every fact's evidence is an array of paths", all(isinstance(f["evidence"], list) and f["evidence"] for f in facts.values()))
+rw = compile_spec(spec(airbases=[{"name": "Strip", "owner": "Boscali", "start": {"x": 2000, "z": -19000}, "end": {"x": 3600, "z": -19000}}]))
+check("a flat runway compiles without a flatness warning", not any("varies" in w for w in rw["report"]["warnings"]), str(rw["report"]["warnings"]))
+rb = compile_spec(spec(airbases=[{"name": "Strip", "owner": "Boscali", "start": {"x": -30000, "z": 28000}, "end": {"x": -28500, "z": 28000}}]))
+check("a runway over uneven terrain gets a flatness warning", any("varies" in w or "below 15 m" in w for w in rb["report"]["warnings"]), str(rb["report"]["warnings"]))
+mg = Mission(copy.deepcopy(ap2))
+v0 = mg.get("vehicles", "Defender1")
+mg.move({"kind": "vehicles", "name": "Defender1"}, dx=300, dz=0)
+import terrain as _t
+check("ops move puts a vehicle back on the heightmap at its new place", abs(mg.get("vehicles", "Defender1")["globalPosition"]["y"] - (_t.height_at("Terrain1", mg.get("vehicles", "Defender1")["globalPosition"]["x"], mg.get("vehicles", "Defender1")["globalPosition"]["z"]) + 3.0)) < 1e-6)
+# ---- session 8 pins ---------------------------------------------------------------------------------------------------------------------------------------
+dfe = compile_spec(spec(events=[{"id": "L", "for": "Primeva", "when": {"seconds": 5}, "do": [{"end": {"result": "Defeat"}}]}, {"id": "W", "when": {"seconds": 6}, "do": [{"end": {"result": "Victory"}}]}]))
+eg = {o["UniqueName"]: o["endType"] for o in dfe["mission"]["outcomes"] if o["Type"] == "EndGame"}
+check("end result in an enemy-faction event is written as the opposite type (session 8)", eg["L.1"] == "Victory" and eg["W.1"] == "Victory", str(eg))
+check("that flip is reported as a warning", any("reads the end from Primeva" in w for w in dfe["report"]["warnings"]))
+rg = compile_spec(spec(units=[{"kind": "vehicle", "id": "R", "type": "MBT1", "faction": "Primeva", "at": {"x": -29040, "z": 25000}}]))
+check("a vehicle on rough ground gets a warning (session 8)", any("rough ground" in w for w in rg["report"]["warnings"]), str(rg["report"]["warnings"]))
+tw = compile_spec(library.patterns()["timed_waves"])
+check("timed_waves stands on flat ground (no rough-ground warning)", not any("rough ground" in w for w in tw["report"]["warnings"]))
+check("a destroy objective started with the spawn of its target has no graph note", not any("same objective that spawns" in n for n in graph.analyze(tw["mission"])["notes"]))
+s8 = {r["mission"]: r for r in json.load(open(os.path.join(ROOT, "test_cases", "session8", "results.json"), encoding="utf-8"))}
+check("session 8: all five missions loaded without an exception", len(s8) == 5 and all(r["log"] == "loaded" and not r["exceptions"] for r in s8.values()))
+s8t = {u["name"]: u["t_first"] for u in s8["s8_a_chain"]["units"]}
+check("session 8: chained timers spawned at 20, 40 and 60 s on the replay drift (1 s + 2%)", all(abs(s8t[n] - (1.0 + 1.02 * t)) < 0.6 for n, t in (("M_a", 20), ("M_b", 40), ("M_c", 60))), str(s8t))
+check("session 8: events_done any fired with the first timer and all with the last", abs(s8t["M_any"] - (1.0 + 1.02 * 15)) < 0.6 and abs(s8t["M_all"] - (1.0 + 1.02 * 45)) < 0.6, str(s8t))
+s9 = {r["mission"]: r for r in json.load(open(os.path.join(ROOT, "test_cases", "session9", "results.json"), encoding="utf-8"))}
+check("session 9: all eight missions loaded without an exception", len(s9) == 8 and all(r["log"] == "loaded" and not r["exceptions"] for r in s9.values()))
+s9t = {u["name"]: u["t_first"] for u in s9["s9_a_orders"]["units"]}
+check("session 9: CompleteSome fired with the second of four timers, InOrder with the last", abs(s9t["M_some"] - 21.4) < 0.6 and abs(s9t["M_ioOK"] - 21.4) < 0.6 and abs(s9t["M_ioRev"] - 31.6) < 0.6, str(s9t))
+check("session 9: a DestroyUnits on a later-spawned unit waited for the unit (marker after its removal at about 51 s)", s9t["M_dlate"] > 51.0, str(s9t))
+check("session 9: a second start of an active objective was ignored (marker at 30 s, not 40 s)", abs(s9t["M_ds"] - 30.6) < 0.6, str(s9t))
+s9b = {u["name"]: u["found"] for u in s9["s9_b_sortie"]["units"]}
+check("session 9: SpotUnit and SuccessfulSortie with minimum 1 never completed; minimum 0 did", not any(s9b[k] for k in ("M_sa", "M_sb", "M_sc", "M_p1", "M_p2", "M_p3", "M_p4")) and s9b["M_sd"])
+s10 = {r["mission"]: r for r in json.load(open(os.path.join(ROOT, "test_cases", "session10", "results.json"), encoding="utf-8"))}
+s10a = {u["name"]: u for u in s10["s10_a_sortie"]["units"]}
+check("session 10: SpotUnit completed once the player was near (marker at about 194 s); SuccessfulSortie did not complete", s10a["M_sp"]["found"] and abs(s10a["M_sp"]["t_first"] - 193.8) < 1.0 and not any(s10a[k]["found"] for k in ("M_s1", "M_s2", "M_s3")))
+s11 = json.load(open(os.path.join(ROOT, "test_cases", "session11", "results.json"), encoding="utf-8"))[0]
+s11u = {u["name"]: u for u in s11["units"]}
+check("session 11: SuccessfulSortie completed 1 s after the pilot left the stopped aircraft, all three variants", all(abs(s11u[k]["t_first"] - (s11["player"]["left_aircraft"] + 1.0)) < 0.6 for k in ("M_s1", "M_s2", "M_s3")))
+s12 = {r["mission"]: r for r in json.load(open(os.path.join(ROOT, "test_cases", "session12", "results.json"), encoding="utf-8"))}
+s12t = {u["name"]: u for u in s12["s12_a_multi"]["units"]}
+check("session 12: destroy orders any 10 s, some 20 s, all and in-order 30 s, reverse order not enforced", abs(s12t["M_D_CompleteAny"]["t_first"] - 10.2) < 0.6 and abs(s12t["M_D_CompleteSome"]["t_first"] - 20.5) < 0.6 and all(abs(s12t[k]["t_first"] - 30.7) < 0.6 for k in ("M_D_CompleteAll", "M_D_InOrder", "M_D_InOrderRev")))
+check("session 12: reach orders any, some, all in turn; reverse in-order never completed", s12t["M_R_CompleteAny"]["t_first"] < s12t["M_R_CompleteSome"]["t_first"] < s12t["M_R_CompleteAll"]["t_first"] and not s12t["M_R_InOrderRev"]["found"])
+check("session 12: Fighter1 was destroyed at 18 s at each of K92, Dustbowl and South Boscali when it was the only airbase", all(next(u for u in s12[m]["units"] if u["name"] == "F1")["status"] == "destroyed" for m in ("s12_e_k92", "s12_f_dustbowl", "s12_g_south")))
+rs = compile_spec(spec(units=[{"kind": "vehicle", "id": "A", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land"}}, {"kind": "vehicle", "id": "B", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land"}}],
+                       events=[{"id": "E", "when": {"destroyed": ["A", "B"], "order": "some"}, "do": []}]))
+check("the order 'some' compiles to CompleteSome without a warning about unrun orders", any(o.get("completeOrder") == "CompleteSome" for o in rs["mission"]["objectives"]) and not any("was not run" in w for w in rs["report"]["warnings"]))
+s13 = {r["mission"]: r for r in json.load(open(os.path.join(ROOT, "test_cases", "session13", "results.json"), encoding="utf-8"))}
+check("session 13: Darkreach, FastBomber1 and Multirole1 were destroyed at all three short airbases, CAS1/EW1/trainer came to rest at all three",
+      all(next(u for u in s13[m]["units"] if u["name"] == "A_" + t)["status"] == "destroyed" for m in s13 for t in ("Darkreach", "FastBomber1", "Multirole1"))
+      and all(next(u for u in s13[m]["units"] if u["name"] == "A_" + t)["status"].startswith("removed") for m in s13 for t in ("CAS1", "EW1", "trainer")))
+# ---- documentation and index ------------------------------------------------------------------------------------------------------------------------------
+import subprocess as _sp
+_ix = _sp.run([sys.executable, os.path.join(ROOT, "tools", "index.py"), "--check"], capture_output=True, text=True)
+check("INDEX.md and library/index.json are current (run python tools/index.py)", _ix.returncode == 0, _ix.stdout + _ix.stderr)
+_road = open(os.path.join(ROOT, "ROADMAP.md"), encoding="utf-8").read()
+_unk = json.load(open(os.path.join(ROOT, "library", "unknowns.json"), encoding="utf-8"))["unknowns"]
+check("ROADMAP section 3 names every unknown, and only unknowns", all(u["id"] in _road for u in _unk) and all(i in {u["id"] for u in _unk} for i in re.findall(r"`(unk\.[a-z0-9-]+)`", _road)), str([u["id"] for u in _unk if u["id"] not in _road]))
+check("every unknown says how it could be settled (test, value, how)", all(u.get("test") in ("headless", "player", "mixed") and u.get("value") in ("high", "medium", "low") and u.get("how") for u in _unk))
+_onb = open(os.path.join(ROOT, "ONBOARDING.md"), encoding="utf-8").read()
+check("ONBOARDING points to the index and to headless runs", "INDEX.md" in _onb and "tools/index.py" in _onb and "headless.py" in _onb)
+_ixj = json.load(open(os.path.join(ROOT, "library", "index.json"), encoding="utf-8"))
+check("every index entry has an id of the form kind:name, a path that exists and a summary or title", all(re.match(r"^[a-z]+:.+", e["id"]) and os.path.exists(os.path.join(ROOT, e["path"])) and (e["summary"] or e["title"]) for e in _ixj["entries"] if e["id"] != "doc:INDEX"))
+check("every tool and every test_cases folder is indexed", all(("tool:" + os.path.basename(f)[:-3]) in {e["id"] for e in _ixj["entries"]} for f in glob.glob(os.path.join(ROOT, "tools", "*.py"))) and all(("evidence:" + d) in {e["id"] for e in _ixj["entries"]} for d in os.listdir(os.path.join(ROOT, "test_cases")) if os.path.isdir(os.path.join(ROOT, "test_cases", d))))
+_guide = open(os.path.join(ROOT, "GUIDE.md"), encoding="utf-8").read()
+check("GUIDE no longer says only Maris Airport was run, and states what the other native airbases and the short strips showed", "Only Maris Airport was run" not in _guide and "Sandrift" in _guide and "Dustbowl Highway Strip" in _guide and "destroyed" in _guide[_guide.index("Sandrift") - 600:_guide.index("Sandrift") + 900])
+check("GUIDE keeps speculation out: no 'probably' about what the game assumes for an omitted field", "is probably not held in place" not in _guide)
+_over = {e["id"]: e for e in json.load(open(os.path.join(ROOT, "library", "overlay.json"), encoding="utf-8"))["entities"]}
+_dp = " ".join(_over["objective.DestroyUnits"]["pitfalls"] + _over["objective.DestroyUnits"]["requires"])
+check("the DestroyUnits card does not call a not-yet-spawned target unknown or required to exist (it waits: obj.destroy-late)", "unknown" not in _dp and "does not exist yet" in _dp and "targets exist when it is started" not in _dp, _dp)
+check("the DestroyUnits entity card carries that fact", "obj.destroy-late" in library.cards()["objective.DestroyUnits"]["facts"])
+_skill = open(os.path.join(ROOT, "skills", "nuclear-option-missions", "SKILL.md"), encoding="utf-8").read()
+_human = [f for f in ("skills/nuclear-option-missions/SKILL.md", "ONBOARDING.md", "library/overlay.json", "library/components/trigger/reached.json", "library/components/trigger/dialogue.json", "library/components/trigger/sortie.json",
+                      "library/components/shell/player.json", "tools/nomlib/graph.py") if "human" in open(os.path.join(ROOT, f), encoding="utf-8").read().lower()]
+check("player-only triggers are described as needing a player aircraft, not a human (a headless run's unattended player aircraft completed ReachWaypoints)", not _human, str(_human))
+check("SKILL and ONBOARDING say a headless run completed ReachWaypoints and that SpotUnit and SuccessfulSortie headless are not tested", "unattended" in _skill and "headless" in _skill and "not tested" in _skill[_skill.index("need a player"):_skill.index("need a player") + 700]
+      and all(w in next(l for l in _onb.splitlines() if "SpotUnit" in l) for w in ("ReachWaypoints", "headless", "not tested")), _skill[_skill.index("need a player") - 100:_skill.index("need a player") + 300] if "need a player" in _skill else "no 'need a player' in SKILL")
+_nk = _skill[_skill.index("## Not known"):_skill.index("## Adding knowledge")]
+check("the SKILL 'Not known' list names every unknown of unknowns.json and nothing verified (no K92 strip types, no funds scale)", all(f"`{u['id']}`" in _nk for u in _unk) and "K92" not in _nk and "millions" not in _nk and "3.3 km" not in _nk, str([u["id"] for u in _unk if f"`{u['id']}`" not in _nk]))
+check("the verified items that used to sit in that list are in the hard requirements instead (short strips, funds in millions)", "Dustbowl Highway Strip" in _skill[:_skill.index("## Not known")] and "millions" in _skill[:_skill.index("## Not known")])
+_new_unknowns = ("unk.strip-armed-types", "unk.airbase-types-other", "unk.runway-length", "unk.duplicate-names", "unk.ignus-airbase-owner", "unk.capture-any-all", "unk.givescore-faction", "unk.reachunits-range",
+                 "unk.short-loadout-default", "unk.container-height", "unk.hold-false-drive", "unk.double-spawn", "unk.headless-primeva", "unk.player-triggers-headless")
+check("the not-tested items that product files state (review 13 section 2) are unknowns, and each is a row of ROADMAP section 2", all(i in {u["id"] for u in _unk} for i in _new_unknowns) and all(f"`{i}`" in _road[_road.index("## 2."):] for i in _new_unknowns),
+      str([i for i in _new_unknowns if i not in {u["id"] for u in _unk}]))
+check("the unknowns' entities all resolve to a card or alias", all(e in library.cards() or any(e in c["aliases"] for c in library.cards().values()) for u in _unk for e in u["entities"]))
+_readme = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
+check("the counts of unknowns in prose match unknowns.json", f"({len(_unk)} edge items" in _onb and f"the {len(_unk)} not-tested items" in _readme, str(len(_unk)))
+_sec12 = _road[_road.index("### 1.2"):_road.index("### 1.3")]
+_row9 = next(l for l in _sec12.splitlines() if l.startswith("| 9 "))
+_row10 = next(l for l in _sec12.splitlines() if l.startswith("| 10, 11"))
+check("ROADMAP 1.2 row 9 no longer claims carrier relaunch after an enemy or landing at seven airbases as settled", "AI landing at seven airbases" not in _row9 and "unk.relaunch-enemy" in _row9 and "Sandrift" in _row9 and "K92" in _row9, _row9)
+check("ROADMAP 1.2 row 10/11 states the two SpotUnit completions and points at unk.spot", "needs the player within about 3.4 km" not in _row10 and "unk.spot" in _row10 and "9,000 m" in _row10, _row10)
+_cards_now = library.cards()
+_known_ent = set(_cards_now) | {a for c in _cards_now.values() for a in c["aliases"]}
+_unresolved = [(f["id"], e) for f in facts.values() for e in f["entities"] if e not in _known_ent]
+check("every entity a fact names resolves to a card or an alias (objective, outcome and replay matched nothing)", not _unresolved, str(_unresolved))
+_attached = {fid for c in _cards_now.values() for fid in c["facts"]}
+check("every fact is attached to at least one entity card", set(facts) <= _attached, str(sorted(set(facts) - _attached)))
+_entries = _ixj["entries"]
+check("doc ids follow one rule: doc:<path without .md> (two README files, so a bare name would clash)", all(e["id"] == "doc:" + e["path"][:-3] for e in _entries if e["kind"] == "doc") and len({e["id"] for e in _entries}) == len(_entries), str([e["id"] for e in _entries if e["kind"] == "doc"]))
+check("no index id has more than one colon (kind:name)", all(e["id"].count(":") == 1 for e in _entries), str([e["id"] for e in _entries if e["id"].count(":") != 1][:5]))
+_need = ("library/relations.json", "library/overlay.json", "tests/test_suites.py", ".github/workflows/tests.yml", "pytest.ini", "requirements.txt", "world/terrain/Terrain1.heightmap.raw.gz", "world/terrain/Terrain_naval.heightmap.raw.gz")
+check("the index covers the framework data, the pytest entry, the CI file and the heightmaps", all(any(e["path"] == p for e in _entries) for p in _need), str([p for p in _need if not any(e["path"] == p for e in _entries)]))
+check("the ROADMAP is described as what is verified and not tested, not as a list of tool items", "tool items" not in next(e["summary"] for e in _entries if e["id"] == "doc:ROADMAP").lower())
+check("nom index finds a heightmap and the CI file", all(_sp.run([sys.executable, os.path.join(ROOT, "tools", "nom.py"), "index", w], capture_output=True, text=True).stdout.count("match") and "0 match" not in _sp.run([sys.executable, os.path.join(ROOT, "tools", "nom.py"), "index", w], capture_output=True, text=True).stdout for w in ("heightmap", "workflows")))
+_todo = open(os.path.join(ROOT, "TODO.md"), encoding="utf-8").read().splitlines()
+_items = [l for l in _todo if l.startswith("- [")]
+_tids = [re.match(r"- \[[ x-]\] ([TOP]\d+) ", l).group(1) if re.match(r"- \[[ x-]\] ([TOP]\d+) ", l) else None for l in _items]
+check("TODO.md: every item is a checkbox with a unique id (T, O or P number)", _items and None not in _tids and len(set(_tids)) == len(_tids), str([l for l, t in zip(_items, _tids) if t is None]))
+check("ONBOARDING names TODO.md as the task list", "TODO.md" in _onb)
+print(f"{passed} checks passed, {len(failures)} failed")
+sys.exit(1 if failures else 0)
