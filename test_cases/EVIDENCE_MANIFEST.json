@@ -973,6 +973,111 @@
    "sha256": "781bc75aefc83a859b71c7aa9ebdc5a8204f8e21305a8cd74e9907559dfe35f2",
    "size": 1698272
   },
+  "Replays/2026-10-12T20-15-07_s14_control_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s14_control",
+   "recorded": "2026-10-12T20-15-07",
+   "sha256": "63da745751aa862b486dd4f5f0c9ff78a27843329c08bf3d6908bf458c8f6ba4",
+   "size": 145551
+  },
+  "Replays/2026-10-12T20-16-18_s14_destroy_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s14_destroy",
+   "recorded": "2026-10-12T20-16-18",
+   "sha256": "20ab32a866946c7a70e956f401127f52e5c4bd339adbb7a2c69c90eca929f3dd",
+   "size": 138443
+  },
+  "Replays/2026-10-12T20-17-25_s14_capture_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s14_capture",
+   "recorded": "2026-10-12T20-17-25",
+   "sha256": "dc93f58604fb02d3a93f64843204e5feab208d1e57d6af95a136e542bebb3c3e",
+   "size": 152605
+  },
+  "Replays/2026-10-12T20-18-37_s14_reach_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s14_reach",
+   "recorded": "2026-10-12T20-18-37",
+   "sha256": "27597cd33b386e9364dbf662eb68b9649eee0d76ecdca441414b29be2b4e6685",
+   "size": 156765
+  },
+  "Replays/2026-10-12T20-29-41_s14_control_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s14_control",
+   "recorded": "2026-10-12T20-29-41",
+   "sha256": "01adcbab952e6db5551e9034b080c559ae2aa3da480b351356ce2890a38f16d7",
+   "size": 147521
+  },
+  "Replays/2026-10-12T20-30-54_s14_destroy_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s14_destroy",
+   "recorded": "2026-10-12T20-30-54",
+   "sha256": "263fca5a2ee2dd9fceaf3d865db2c8b0eae60b7bbcc4beaa02e71b7182a8170d",
+   "size": 148027
+  },
+  "Replays/2026-10-12T20-32-06_s14_capture_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s14_capture",
+   "recorded": "2026-10-12T20-32-06",
+   "sha256": "dbd3ddea82d5bf042d267d6c438c46928356fa25c12a306fde97a768b71bd3c8",
+   "size": 148283
+  },
+  "Replays/2026-10-12T20-33-18_s14_reach_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s14_reach",
+   "recorded": "2026-10-12T20-33-18",
+   "sha256": "e444b5990f4541cc77931f735aad3386fa19793e538d6c91ae9330d1866bb0a2",
+   "size": 148209
+  },
+  "Replays/2026-10-12T20-35-16_s14_destroy_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s14_destroy",
+   "recorded": "2026-10-12T20-35-16",
+   "sha256": "4c21d0ffd7895b782beef3aa9257b2bd5cbb000fbdb31a016132c0006b99f79c",
+   "size": 154063
+  },
+  "Replays/2026-10-12T20-39-23_s14_destroy_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s14_destroy",
+   "recorded": "2026-10-12T20-39-23",
+   "sha256": "f847c5b0faca3e926d43911cb10afee7ec9f22ecba871eae66f1ece1684fa6e2",
+   "size": 147992
+  },
+  "Replays/2026-10-12T20-40-43_s14_destroy_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s14_destroy",
+   "recorded": "2026-10-12T20-40-43",
+   "sha256": "67db53a2ca6f1d93fc8094e5d4fc208b9acb0ca6324977f07acad6e8198b7201",
+   "size": 147470
+  },
+  "Replays/2026-10-12T20-48-01_s15_a_enemy_air_relaunch_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s15_a_enemy_air_relaunch",
+   "recorded": "2026-10-12T20-48-01",
+   "sha256": "ccf322cc1025980f09e954f7e8660a20198e15939af4cfec6d2502a1f974c918",
+   "size": 488922
+  },
+  "headless-logs/adhoc/s14_destroy-20261012T203920.log": {
+   "kind": "headless-log",
+   "mission": "s14_destroy",
+   "session": "adhoc",
+   "sha256": "eb4f56b376917988b9a2b24e091738cfc2c97572c30694079ce95796b99dad8e",
+   "size": 56772
+  },
+  "headless-logs/adhoc/s14_destroy-20261012T204039.log": {
+   "kind": "headless-log",
+   "mission": "s14_destroy",
+   "session": "adhoc",
+   "sha256": "a63c00f118315f2447ccc992b985c267b0e942cbea978e88cce3fc0f3e80eb58",
+   "size": 56774
+  },
+  "headless-logs/adhoc/s15_a_enemy_air_relaunch-20261012T204757.log": {
+   "kind": "headless-log",
+   "mission": "s15_a_enemy_air_relaunch",
+   "session": "adhoc",
+   "sha256": "357af233d478e575f0e19c1bfa03c5bd51cf53b7099d51f41e7d5ad7c73f785d",
+   "size": 56865
+  },
   "headless-logs/s12_a_multi.log": {
    "kind": "headless-log",
    "mission": "s12_a_multi",
@@ -1098,6 +1203,69 @@
    "session": null,
    "sha256": "86b26a088dd3d26d2cb2d6bf5d51a8833dfaf7bd0ffa9e27ed1564961fd73a93",
    "size": 57385
+  },
+  "headless-logs/session14/s14_capture-20261012T201721.log": {
+   "kind": "headless-log",
+   "mission": "s14_capture",
+   "session": "session14",
+   "sha256": "bdf00c69824a80afe1d818767722c8e6f169b11e5e4b080c418e49cac099aa29",
+   "size": 56583
+  },
+  "headless-logs/session14/s14_capture-20261012T203202.log": {
+   "kind": "headless-log",
+   "mission": "s14_capture",
+   "session": "session14",
+   "sha256": "3ab8262a4d8851de6287f18124f159ac0c283622efb0ace7c8a6893bc8f46418",
+   "size": 56691
+  },
+  "headless-logs/session14/s14_control-20261012T201504.log": {
+   "kind": "headless-log",
+   "mission": "s14_control",
+   "session": "session14",
+   "sha256": "6fd5d55924867dc8e2f8ae538aac13ce0b848ff74b9bc956a76402d9689765d5",
+   "size": 56979
+  },
+  "headless-logs/session14/s14_control-20261012T202938.log": {
+   "kind": "headless-log",
+   "mission": "s14_control",
+   "session": "session14",
+   "sha256": "adcd2303fb2905c832c027dfe943e33da473551a5bee710cf02fd75374a0f1a4",
+   "size": 56688
+  },
+  "headless-logs/session14/s14_destroy-20261012T201614.log": {
+   "kind": "headless-log",
+   "mission": "s14_destroy",
+   "session": "session14",
+   "sha256": "3baaa732d1d57fdcfac4418592a39c3a9253cee91668d9faabbfdc31b4377739",
+   "size": 57068
+  },
+  "headless-logs/session14/s14_destroy-20261012T203050.log": {
+   "kind": "headless-log",
+   "mission": "s14_destroy",
+   "session": "session14",
+   "sha256": "683337f14a0eec54a73ef0037100dce78917ccc79afb0d39d096a736fa0c0d66",
+   "size": 56777
+  },
+  "headless-logs/session14/s14_destroy-20261012T203512.log": {
+   "kind": "headless-log",
+   "mission": "s14_destroy",
+   "session": "session14",
+   "sha256": "8b76d21d099e2e72112747ca1bba7ccc041ee5a17f0c192d78b47070ef6552f3",
+   "size": 57026
+  },
+  "headless-logs/session14/s14_reach-20261012T201834.log": {
+   "kind": "headless-log",
+   "mission": "s14_reach",
+   "session": "session14",
+   "sha256": "6b383dfbec1e217601bc35a441bc164fa69b5bf0b8dec3f32941571541c45cb7",
+   "size": 57118
+  },
+  "headless-logs/session14/s14_reach-20261012T203315.log": {
+   "kind": "headless-log",
+   "mission": "s14_reach",
+   "session": "session14",
+   "sha256": "f250d14451b7b21acb0717ea0801d0e3a1f7f3a3d95c432fa34ac8c77d85cc57",
+   "size": 56763
   }
  }
 }

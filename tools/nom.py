@@ -6,7 +6,7 @@ Look things up
   list [cards|components|patterns|facts|unknowns|rules]   what exists
   show ID                      an entity card, component, pattern, fact, unknown or rule (cards: unit.aircraft, objective.DestroyUnits, ...);
                                the index form  kind:id  works too (fact:ai.eject, entity:unit.aircraft, component:trigger.reached, unknown:unk.spot)
-  search TEXT                  search cards, components, facts and unknowns
+  search TEXT                  search cards, components, patterns, facts, unknowns and rules
   unit KEY | mount KEY | airbase NAME | where X Z [--map Terrain_naval]
 Build
   compile SPEC [-o FILE] [--install NAME] [--force] [--json]   spec -> mission (checked); --install also writes the game's Missions folder
@@ -175,6 +175,10 @@ def cmd_search(a):
         if t in json.dumps(c).lower():
             print(f"component {c['id']:30} {c['summary'][:80]}")
             n += 1
+    for name, pattern in library.patterns().items():
+        if t in json.dumps(pattern).lower():
+            print(f"pattern   {name:30} {pattern.get('description', '')[:80]}")
+            n += 1
     for f in library.facts().values():
         if t in f["text"].lower():
             print(f"fact      {f['id']:30} {f['text'][:80]}")
@@ -182,6 +186,10 @@ def cmd_search(a):
     for u in library.unknowns().values():
         if t in u["text"].lower():
             print(f"unknown   {u['id']:30} {u['text'][:80]}")
+            n += 1
+    for rule in vm._data_init()["rules"]:
+        if t in (rule["id"] + " " + rule["description"]).lower():
+            print(f"rule      {rule['id']:30} {rule['description'][:80]}")
             n += 1
     if not n:
         print("no match")

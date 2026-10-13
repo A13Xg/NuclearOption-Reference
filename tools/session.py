@@ -21,7 +21,9 @@ import importlib
 import json
 import os
 import shutil
+import subprocess
 import sys
+from datetime import datetime, timezone
 
 import install as guard
 import paths
@@ -56,7 +58,10 @@ class Session:
         return entry
 
     def finish(self, steps=None):
-        plan = {"session": self.name, "play": steps or [], "missions": self.entries}
+        revision = subprocess.run(["git", "rev-parse", "HEAD"], cwd=paths.REPO, capture_output=True, text=True)
+        plan = {"session": self.name, "created_utc": datetime.now(timezone.utc).isoformat(),
+                "git_commit": revision.stdout.strip() if revision.returncode == 0 else None,
+                "game_assembly_sha256": paths.build_stamp(), "play": steps or [], "missions": self.entries}
         with open(os.path.join(self.folder, "plan.json"), "w", encoding="utf-8") as f:
             json.dump(plan, f, indent=1)
         return plan
@@ -65,10 +70,24 @@ class Session:
     def remove_from_game(names):
         """Take staged missions out of the game's Missions folder again (only folders this tool generated)."""
         missions = guard.game_missions_dir()
+        removed = []
         for n in names:
             d = os.path.join(missions or "", n)
-            if missions and os.path.exists(os.path.join(d, guard.MARKER)):
-                shutil.rmtree(d)
+            marker = os.path.join(d, guard.MARKER)
+            mission_file = os.path.join(d, n + ".json")
+            meta_file = os.path.join(d, "meta.json")
+            if missions and os.path.isfile(marker) and os.path.isfile(mission_file) and os.path.isfile(meta_file):
+                try:
+                    recorded = json.load(open(marker, encoding="utf-8"))
+                    metadata = json.load(open(meta_file, encoding="utf-8"))
+                    owned = (recorded.get("generator", "").startswith("session.") and recorded.get("sha256") == guard.sha256_of(mission_file)
+                             and metadata == {"FileName": n} and set(os.listdir(d)) == {n + ".json", "meta.json", guard.MARKER})
+                except (OSError, ValueError):
+                    owned = False
+                if owned:
+                    shutil.rmtree(d)
+                    removed.append(n)
+        return removed
 
 
 def _stage_by_generator(name, force):
@@ -129,7 +148,8 @@ def run_session(name, root=None, headless=True, force=False, cap=None, keep=Fals
     archive()
     rows = read_session(name, root)
     if not keep:
-        remover([e["mission"] for e in plan["missions"]])
+        removed = remover([e["mission"] for e in plan["missions"]]) or []
+        print("Removed staged missions from the game: " + (", ".join(removed) if removed else "none"))
     return rows
 
 
@@ -157,7 +177,10 @@ def main(argv=None):
     elif rows:
         for row in rows:
             print(f"{row['mission']:32} {row['result']}")
-    return 1 if rows and any("error" in row for row in rows) else 0
+    if rows is not None:
+        import check_session
+        return 1 if check_session.has_problem(rows) else 0
+    return 0
 
 
 if __name__ == "__main__":

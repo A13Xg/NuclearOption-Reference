@@ -145,7 +145,8 @@
     "ai.tail-hook",
     "ai.relaunch",
     "ai.carrier-landing",
-    "ai.carrier-relaunch-enemy"
+    "ai.carrier-relaunch-enemy",
+    "ai.carrier-enemy-air-no-launch"
   ],
   "unknowns": [
     "unk.relaunch-enemy",

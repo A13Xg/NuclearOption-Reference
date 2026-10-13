@@ -1,0 +1,91 @@
+[
+ {
+  "mission": "s15_a_enemy_air_relaunch",
+  "predict": "the carrier should launch only if aircraft can trigger its enemy response; record launch time, type, and payload evidence",
+  "question": "does a newly appearing enemy aircraft trigger a carrier replacement-aircraft launch?",
+  "player_altitude_drops": [],
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-12T20-48-01_s15_a_enemy_air_relaunch_Terrain1.acmi",
+   "choice": "latest headless run",
+   "seconds": 333.145,
+   "objects": 125,
+   "air": 3
+  },
+  "weapons": {},
+  "units": [
+   {
+    "name": "CARRIER",
+    "note": "Boscali carrier",
+    "found": true,
+    "status": "still moving at the end",
+    "coalition": "Boscali",
+    "type": "Sea+Watercraft+Heavy+AircraftCarrier",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 11,
+    "net_m": 11,
+    "end": [
+     -38000,
+     -4989
+    ],
+    "expect": "present throughout",
+    "final_alt": 6
+   },
+   {
+    "name": "R1",
+    "note": "armed, hooked Boscali aircraft; should land before the enemy appears",
+    "found": true,
+    "status": "removed (no destroyed message)",
+    "coalition": "Boscali",
+    "type": "Air+FixedWing",
+    "off_m": 179,
+    "t_first": 1.0,
+    "removed": 137.675,
+    "path_m": 19457,
+    "net_m": 2848,
+    "end": [
+     -37923,
+     -4986
+    ],
+    "expect": "lands about 140-170 s; note any replacement aircraft appearing on deck",
+    "final_alt": 18
+   },
+   {
+    "name": "E_air",
+    "note": "Primeva Fighter1 spawned at 250 s; no hostile unit exists earlier",
+    "found": true,
+    "status": "destroyed",
+    "coalition": "Primeva",
+    "type": "Air+FixedWing",
+    "off_m": 76,
+    "t_first": 255.0,
+    "removed": 273.845,
+    "path_m": 3580,
+    "net_m": 3106,
+    "end": [
+     -21093,
+     5737
+    ],
+    "expect": "appears around 250 s",
+    "final_alt": 5578
+   }
+  ],
+  "unplanned_air": [
+   {
+    "name": "FS-12 Revoker",
+    "t_first": 1.0,
+    "at": [
+     -19821,
+     0,
+     8994
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   }
+  ],
+  "result": "ran clean"
+ }
+]

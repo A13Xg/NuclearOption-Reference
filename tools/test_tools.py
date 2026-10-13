@@ -2,6 +2,8 @@
 Run: python tools/test_tools.py   (exit code 1 on any failure). Uses small synthetic fixtures in a temp folder; touches no game or repo file.
 """
 import copy
+import contextlib
+import io
 import json
 import os
 import subprocess
@@ -57,6 +59,9 @@ check("altitude-only records keep the position and update the altitude", b2["sam
 check("'-id' marks an object removed", objs["C3"]["removed"] == 2.0)
 fa = ac.fates(objs, events)
 check("fates: destroyed, removed, still moving", fa["A1"]["status"] == "destroyed" and fa["C3"]["status"].startswith("removed"), str({k: v["status"] for k, v in fa.items()}))
+import acmi_check
+_replay_report = acmi_check.report("fixture.acmi", objs, events, objs)
+check("acmi --json report includes structured sufficiency counts", _replay_report["sufficiency"]["shown"] == 3 and "C3" in _replay_report["sufficiency"]["no_position"] and _replay_report["replay"] == "fixture.acmi")
 check("fates: an object whose last update is long before the end is stopped", fa["B2"]["status"] in ("still moving at the end", "stopped moving before the end"))
 with tempfile.TemporaryDirectory() as tmp:
     raw = os.path.join(tmp, "a_Terrain1.acmi")
@@ -131,12 +136,23 @@ put_replay("10-07-00", "m_other", 1000, 4_000_000)    # another mission whose na
 _p = lambda n: os.path.join(_rp, n)
 check("replay choice: with no record the newest replay that is not a tiny restart is read (the old rule read the tiny newest one)", check_session.choose_replay("m")[0] == _p(_rb), check_session.choose_replay("m")[0])
 check("replay choice: the replay named in the headless record wins over a newer one", check_session.choose_replay("m", record={"runs": [{"mission": "m", "replay": _ra}]})[0] == _p(_ra))
-check("replay choice: the latest run of the record is used, and a run without a replay is skipped", check_session.choose_replay("m", record={"runs": [{"mission": "m", "replay": _ra}, {"mission": "m", "replay": None}]})[0] == _p(_ra))
-check("replay choice: a record entry whose file is gone falls back to the other rules", check_session.choose_replay("m", record={"runs": [{"mission": "m", "replay": "gone.acmi"}]})[0] == _p(_rb))
+for _title, _record in [
+    ("latest run without a replay", {"runs": [{"mission": "m", "replay": _ra}, {"mission": "m", "replay": None}]}),
+    ("latest run whose replay is missing", {"runs": [{"mission": "m", "replay": "gone.acmi"}]}),
+]:
+    try:
+        check_session.choose_replay("m", record=_record)
+        check(f"replay choice: {_title} fails instead of reading stale evidence", False)
+    except FileNotFoundError:
+        check(f"replay choice: {_title} fails instead of reading stale evidence", True)
 check("replay choice: --replay NAME=path overrides everything", check_session.choose_replay("m", override=_p(_rc), record={"runs": [{"mission": "m", "replay": _ra}]})[0] == _p(_rc))
+_drop_record = {"runs": [{"mission": "m", "replay": _rb, "player_altitude_drops": [{"name": "Player", "drop_m": 700, "from_s": 0, "to_s": 8}]},
+                         {"mission": "m", "replay": _ra, "player_altitude_drops": []}]}
+_drop_row = check_session.read_mission({"mission": "m", "predict": "p", "question": "q", "units": []}, logs=[], tol=400.0, record=_drop_record, override=_p(_rb))
+check("check_session shows altitude drops for the selected replay's run", _drop_row.get("player_altitude_drops", [{}])[0].get("drop_m") == 700, str(_drop_row.get("player_altitude_drops")))
 check("replay choice: the log's time window picks the replay recorded during that log (the largest in it)", check_session.choose_replay("m", windows=[(1_999_000, 2_001_000)])[0] == _p(_rb))
 check("replay choice: a window that holds no replay falls back to the newest non-tiny", check_session.choose_replay("m", windows=[(10, 20)])[0] == _p(_rb))
-check("replay choice: says how it chose", check_session.choose_replay("m", record={"runs": [{"mission": "m", "replay": _ra}]})[1] == "headless record" and check_session.choose_replay("m")[1].startswith("newest"))
+check("replay choice: says how it chose", check_session.choose_replay("m", record={"runs": [{"mission": "m", "replay": _ra}]})[1] == "latest headless run" and check_session.choose_replay("m")[1].startswith("newest"))
 try:
     check_session.choose_replay("nothing_here")
     check("replay choice: a mission with no replay is FileNotFoundError", False)
@@ -145,6 +161,57 @@ except FileNotFoundError:
 _lg = os.path.join(_rp, "run.log")
 open(_lg, "w", encoding="utf-8").write(nl.join(["0.5: start", "100.0: end"]))
 os.utime(_lg, (5_000_000, 5_000_000))
+_old_logs = check_session.headless.LOGS
+check_session.headless.LOGS = _rp
+check("check_session: only the latest run's log is selected", check_session.record_logs({"runs": [{"mission": "m", "log": "old.log"}, {"mission": "m", "log": "run.log"}]}, "m") == [_lg])
+_good_log = os.path.join(_rp, "loaded.log")
+open(_good_log, "w", encoding="utf-8").write("1.0: [MissionManager] AfterLoad for mission m\n2.0: [MissionManager] OnSceneLoaded for mission m\n")
+_entry = {"mission": "m", "predict": "p", "question": "q", "units": []}
+_run_record = {"runs": [{"mission": "m", "replay": _ra, "log": "loaded.log", "loaded": False, "exceptions": []}]}
+_failed_load_row = check_session.read_rows([_entry], logs=None, tol=400.0, record=_run_record)[0]
+check("check_session: headless loaded=false prevents a clean result even with replay and log", _failed_load_row["result"] == "headless run did not load")
+_run_record["runs"][0]["loaded"] = True
+_run_record["runs"][0]["exceptions"] = ["recorded exception after load"]
+_record_exception_row = check_session.read_rows([_entry], logs=None, tol=400.0, record=_run_record)[0]
+check("check_session: headless record exceptions prevent a clean result", "with 1 exception" in _record_exception_row["result"])
+_run_record["runs"][0]["exceptions"] = []
+_clean_record_row = check_session.read_rows([_entry], logs=None, tol=400.0, record=_run_record)[0]
+check("check_session: a matching replay and loaded log are clean", _clean_record_row["result"] == "ran clean")
+_cli_root = tempfile.mkdtemp()
+_cli_dir = os.path.join(_cli_root, "test_cases", "cli_session")
+os.makedirs(_cli_dir)
+open(os.path.join(_cli_dir, "plan.json"), "w", encoding="utf-8").write(json.dumps({"missions": [_entry]}))
+_run_record["runs"][0]["loaded"] = False
+open(os.path.join(_cli_dir, "headless.json"), "w", encoding="utf-8").write(json.dumps(_run_record))
+_old_repo, _old_argv = paths.REPO, sys.argv
+import session as session_for_cli
+paths.REPO = _cli_root
+sys.argv = ["check_session.py", "cli_session", "--json"]
+with contextlib.redirect_stdout(io.StringIO()) as _cli_output:
+    _check_exit = check_session.main()
+    _read_exit = session_for_cli.main(["read", "cli_session", "--json"])
+sys.argv, paths.REPO = _old_argv, _old_repo
+_saved_rows = json.load(open(os.path.join(_cli_dir, "results.json"), encoding="utf-8"))
+check("check_session and session read CLIs both fail and preserve the failed result", _check_exit == 1 and _read_exit == 1 and _saved_rows[0]["result"] == "headless run did not load")
+for _title, _record in [("no log", {"runs": [{"mission": "m", "log": None}]}),
+                        ("missing log", {"runs": [{"mission": "m", "log": "gone.log"}]})]:
+    try:
+        check_session.record_logs(_record, "m")
+        check(f"check_session: latest headless run with {_title} fails", False)
+    except FileNotFoundError:
+        check(f"check_session: latest headless run with {_title} fails", True)
+check_session.headless.LOGS = _old_logs
+_explicit_row = check_session.read_rows([{"mission": "m", "predict": "p", "question": "q", "units": []}], logs=[_lg], tol=400.0,
+                                        record={"runs": [{"mission": "m", "replay": _ra, "log": "old.log"}]})[0]
+check("check_session: explicit --log selects evidence independently of the headless record", _explicit_row["replay"]["choice"] != "latest headless run", str(_explicit_row.get("replay")))
+check("check_session: a replay without logged load is not classified clean", _explicit_row["result"] == "replay exists, but the available logs do not confirm a load")
+_missing_log_row = check_session.read_rows([{"mission": "m", "predict": "p", "question": "q", "units": []}], logs=[os.path.join(_rp, "gone.log")], tol=400.0)[0]
+check("check_session: missing explicit log fails instead of reading another replay", "--log file not found" in _missing_log_row.get("error", ""))
+check("check_session: missing or non-clean results fail the command", check_session.has_problem([]) and check_session.has_problem([{"result": "refused"}]) and not check_session.has_problem([{"result": "ran clean"}]))
+_empty_replay = _p("empty.acmi")
+open(_empty_replay, "w", encoding="utf-8").write("FileType=text/acmi/tacview\nFileVersion=2.2\n")
+_empty_row = check_session.read_mission({"mission": "m", "predict": "p", "question": "q", "units": []}, logs=[], tol=400.0, override=_empty_replay)
+check("check_session: a replay with no objects is an error", "recorded no objects" in _empty_row.get("error", ""))
 _w = check_session.log_window(_lg)
 check("replay choice: a log's window runs from (its end - its duration - slack) to (its end + slack)", _w[0] < 5_000_000 - 100 and _w[1] >= 5_000_000, str(_w))
 _plan_rows = check_session.read_rows([{"mission": "m"}, {"mission": "m", "predict": "p", "question": "q", "units": []}], logs=[_lg], tol=400.0, record=None, overrides={})
@@ -165,7 +232,6 @@ for d in (paths.REPLAYS, paths.MISSIONS, os.path.join(paths.HEADLESS_LOGS, "sess
 open(os.path.join(paths.HEADLESS_LOGS, "sessZ", "mZ-20261012T101010.log"), "w").write("0.1: log" + nl)
 open(os.path.join(paths.HEADLESS_LOGS, "old_flat.log"), "w").write("0.2: log" + nl)
 open(os.path.join(paths.REPLAYS, "2026-10-12T10-10-10_mZ_Terrain1.zip.acmi"), "wb").write(b"x" * 10)
-import io, contextlib
 with contextlib.redirect_stdout(io.StringIO()):
     evidence.archive()
 _man = json.load(open(evidence.MANIFEST, encoding="utf-8"))["files"]
@@ -437,6 +503,7 @@ with tempfile.TemporaryDirectory() as tmp:
     ss.finish(["step"])
     plan = json.load(open(os.path.join(tmp, "sx", "plan.json")))
     check("session plan lists the mission with the validator's findings", plan["missions"][0]["mission"] == "sx_a" and "warnings" in plan["missions"][0]["validator"] and os.path.exists(os.path.join(tmp, "sx", "missions", "sx_a.json")))
+    check("session plan records creation time, Git commit and installed game build hash", bool(plan.get("created_utc")) and len(plan.get("git_commit") or "") == 40 and "game_assembly_sha256" in plan)
     open(os.path.join(tmp, "sx", "results.json"), "w").write("{}")
     try:
         session.Session("sx", root=tmp, game=False)
@@ -540,6 +607,14 @@ def chain_mission(n=3, secs=20.0, delay=0.0, end_after_last=True):
 
 check("headless: the end time of a 3 x 20 s chain is 60 s, not 20 s (the old cap used the longest single timer)", headless.mission_end_time(chain_mission()) == 60.0)
 check("headless: the end time adds the EndGame delay", headless.mission_end_time(chain_mission(delay=7.0)) == 67.0)
+_complete = chain_mission(2, 20.0, end_after_last=False)
+_complete["objectives"].append(mb.complete_other("Both", "Boscali", ["W1", "W2"], ["end"]))
+_complete["objectives"][0]["Outcomes"].append("start both")
+_complete["outcomes"].extend([mb.start_objective("start both", ["Both"]), mb.end_game("end", True)])
+check("headless: CompleteOtherObjective with timed targets gives an automatic cap", headless.mission_end_time(_complete) == 40.0)
+_fall = {"a": {"props": {"Name": "display name", "Type": "Air+FixedWing"}, "first": (100, 200, 1000, 0), "samples": [(0, 100, 200, 1000), (4, 100, 200, 700), (8, 100, 200, 300)]}}
+_player = [{"UniqueName": "Player", "globalPosition": {"x": 100, "z": 200}}]
+check("headless: replay flags a steep player altitude drop by spawn position, even when its display name differs", headless.player_altitude_drops(_fall, _player)[0]["drop_m"] == 700)
 check("headless: no EndGame outcome means the end time is unknown (None), so a cap is required", headless.mission_end_time(chain_mission(end_after_last=False)) is None)
 _player_end = chain_mission(2, 10.0, end_after_last=False)
 _player_end["objectives"].append(mb.reach_waypoints("R", "Boscali", [(0, 0, 0)], outcomes=["end"]))
@@ -579,7 +654,14 @@ try:
     check("headless: a mission that is not in the Missions folder is refused", False)
 except SystemExit as e:
     check("headless: a mission that is not in the Missions folder is refused", "not in the game's Missions folder" in str(e))
-check("headless: it can tell whether a process runs (the check is a function that returns a bool)", isinstance(headless.process_running("NuclearOption.exe"), bool))
+if os.name == "nt":
+    check("headless: it can tell whether a process runs", isinstance(headless.process_running("NuclearOption.exe"), bool))
+else:
+    try:
+        headless.process_running("NuclearOption.exe")
+        check("headless: a non-Windows host gets an explicit prerequisite error", False)
+    except SystemExit as ex:
+        check("headless: a non-Windows host gets an explicit prerequisite error", "Windows" in str(ex))
 
 
 class FakeProc:
@@ -663,7 +745,36 @@ with contextlib.redirect_stdout(_buf):
     except SystemExit:
         pass
 check("headless: the keyboard warning is printed before anything else", "KEYBOARD" in _buf.getvalue().upper() and "hands off" in _buf.getvalue())
+_saved_headless_cli = (headless.cap_for, headless.run)
+headless.cap_for = lambda mission, cap: 90.0
+_headless_row = {"mission": "chain3", "loaded": True, "replay": "run.acmi", "exceptions": [], "finish": "Victory", "finish_at": 60.0, "exit": 0}
+headless.run = lambda mission, cap, session=None, quiet=True: dict(_headless_row)
+with contextlib.redirect_stdout(io.StringIO()):
+    _headless_clean_exit = headless.main(["chain3"])
+    _headless_row["replay"] = None
+    _headless_missing_exit = headless.main(["chain3"])
+    _headless_row["replay"] = "run.acmi"
+    _headless_row["exceptions"] = ["Exception: test"]
+    _headless_exception_exit = headless.main(["chain3"])
+headless.cap_for, headless.run = _saved_headless_cli
+check("headless CLI exits 1 for missing replay or exceptions and 0 for a complete run", (_headless_clean_exit, _headless_missing_exit, _headless_exception_exit) == (0, 1, 1))
 paths.MISSIONS, paths.REPLAYS, headless.LOGS = _old
+
+_cleanup_root = tempfile.mkdtemp()
+_old_game_dir = install.game_missions_dir
+install.game_missions_dir = lambda: _cleanup_root
+install.install_mission("staged", mb.new_mission("staged"), _cleanup_root, generator="session.test")
+_staged_file = os.path.join(_cleanup_root, "staged", "staged.json")
+with open(_staged_file, "a", encoding="utf-8") as _f:
+    _f.write("\n")
+check("session cleanup preserves a staged mission edited since installation", session.Session.remove_from_game(["staged"]) == [] and os.path.exists(_staged_file))
+install.install_mission("with_note", mb.new_mission("with_note"), _cleanup_root, generator="session.test")
+_note = os.path.join(_cleanup_root, "with_note", "owner-note.txt")
+open(_note, "w", encoding="utf-8").write("keep")
+check("session cleanup preserves a staged folder with an added file", session.Session.remove_from_game(["with_note"]) == [] and os.path.exists(_note))
+install.install_mission("untouched", mb.new_mission("untouched"), _cleanup_root, generator="session.test")
+check("session cleanup reports and removes an unchanged session mission", session.Session.remove_from_game(["untouched"]) == ["untouched"] and not os.path.exists(os.path.join(_cleanup_root, "untouched")))
+install.game_missions_dir = _old_game_dir
 
 print(f"{passed} checks passed, {len(failures)} failed")
 sys.exit(1 if failures else 0)

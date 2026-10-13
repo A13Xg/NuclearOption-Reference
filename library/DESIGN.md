@@ -9,7 +9,7 @@ One place from which an agent or a program can **create, iterate on and modify**
 3. **An authoring surface above raw JSON**: a *spec* (units, groups, routes, events) that a compiler turns into a valid mission, generating the objectives, outcomes and unique names the game needs. Raw JSON remains available for fine control and for modifying existing files.
 4. **Immediate, specific feedback**: schema, rules, reference integrity and a *graph* analysis (is every event reachable, is every held-back unit ever spawned, which objectives keep AI aircraft flying), each message naming the object and the fix.
 5. **Safe edit operations**: rename, move, clone, remove, set, bulk-change on an existing mission that keep every reference consistent and report only the new findings.
-6. **Honest scope**: for each mechanic, whether it was seen to work, partly seen, or is not known, with the evidence; a list of unknowns an agent must avoid or treat as experiments.
+6. **Honest scope**: for each mechanic, whether it was verified or is not tested, with the evidence; a list of unknowns an agent must avoid or treat as experiments.
 7. **A playbook**: the order of steps, the commands, and the mistakes that cost a game run, in one short file an agent reads first (`skills/nuclear-option-missions/SKILL.md`).
 
 ## Layers (bottom to top)
@@ -26,7 +26,7 @@ One place from which an agent or a program can **create, iterate on and modify**
 | Evidence | `test_cases/` | the runs and editor saves behind every fact |
 
 ## Spec -> mission
-A spec has: `name`, `description`, `map`, `settings` (missionSettings, environment, per-faction overrides), `player`, `airbases`, `units` (single units and groups share this list; the `kind` decides) and `events`. An event is `{id, after?, when: <trigger>, do: [<actions>]}`. The compiler:
+A spec has: `name`, `description`, `map`, `settings` (missionSettings, environment, per-faction overrides), `player`, `airbases`, `units` (single units and groups share this list; the `kind` decides) and `events`. An event is `{id, after?, dormant?, when: <trigger>, do: [<actions>]}`. A dormant event is activated only by an explicit `start` action. The compiler:
 - gives every event the objective that implements its trigger (WaitSeconds, DestroyUnits, CaptureAirbase, ReachWaypoints, CompleteOtherObjective, DialogueBox) and turns its actions into outcomes listed on that objective;
 - activates events with `StartObjective` outcomes (from Mission Start, or from the event named in `after`);
 - keeps units that an event spawns out of the start (they are named in a SpawnUnit outcome);

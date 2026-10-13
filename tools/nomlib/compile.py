@@ -6,7 +6,8 @@
     result["report"]                     # warnings, notes, event -> objective map, validator result
 
 A spec: {"name", "description", "map", "settings", "player", "airbases", "units", "events"}. Units and groups share the "units" list (the kind decides);
-events are {"id", "after"?, "for"?, "when": {<trigger>}, "do": [{<action>}, ...]}. Every parameter is defined in library/components/*.json.
+events are {"id", "after"?, "dormant"?, "for"?, "when": {<trigger>}, "do": [{<action>}, ...]}. `dormant: true` waits for an explicit `start` action.
+Every parameter is defined in library/components/*.json.
 """
 import copy
 import difflib
@@ -496,8 +497,10 @@ class Compiler:
                 self.err(w, f"event id {e['id']!r} is invalid or used twice")
                 continue
             for k in e:
-                if k not in ("id", "after", "for", "when", "do", "note"):
-                    self.err(w, f"unknown key {k!r} in an event.{_near(k, ['id', 'after', 'for', 'when', 'do'])}")
+                if k not in ("id", "after", "dormant", "for", "when", "do", "note"):
+                    self.err(w, f"unknown key {k!r} in an event.{_near(k, ['id', 'after', 'dormant', 'for', 'when', 'do'])}")
+            if "dormant" in e and not isinstance(e["dormant"], bool):
+                self.err(w, "dormant must be a boolean")
             tk = [k for k in (e.get("when") or {}) if k in TRIGGERS]
             if len(tk) != 1:
                 self.err(w, f"'when' needs exactly one trigger of: {', '.join(TRIGGERS)}")
@@ -512,6 +515,8 @@ class Compiler:
                 self.err(eid, f"after={a!r} is not an event id.{_near(a, list(by))}")
             if a is not None and e["_trigger"] == "start":
                 self.err(eid, "a 'start' event cannot have 'after'")
+            if e.get("dormant") and (a is not None or e["_trigger"] == "start"):
+                self.err(eid, "dormant cannot be combined with after or a start trigger")
         if self.problems:
             return
 
@@ -519,7 +524,7 @@ class Compiler:
         for eid, e in by.items():
             if e.get("after") is not None and by[e["after"]]["_trigger"] != "start":
                 started_by.setdefault(eid, []).append(e["after"])
-            elif e["_trigger"] != "start":
+            elif e["_trigger"] != "start" and not e.get("dormant"):
                 started_by.setdefault(eid, []).append("Mission Start")
             for a in e.get("do", []):
                 for t in (a.get("start") or []) if isinstance(a.get("start"), list) else []:
@@ -569,7 +574,8 @@ class Compiler:
             parent = e.get("after")
             if parent is not None and by[parent]["_trigger"] == "start":
                 parent = None
-            children.setdefault(parent, []).append(eid)
+            if not e.get("dormant"):
+                children.setdefault(parent, []).append(eid)
         for eid, e in by.items():
             w = f"event {eid}"
             if e.get("for", pf) not in ("Boscali", "Primeva"):

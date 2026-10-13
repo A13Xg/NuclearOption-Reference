@@ -193,7 +193,9 @@
     "ai.native-landings-heartland",
     "ai.airbase-relaunch",
     "ai.carrier-relaunch-enemy",
+    "ai.carrier-enemy-air-no-launch",
     "obj.sortie-exit",
+    "ai.objective-keepalive",
     "ai.single-airbase",
     "format.aircraft-no-orders",
     "ai.airbase-types"
@@ -202,7 +204,6 @@
     "unk.relaunch-enemy",
     "unk.neutral-units",
     "unk.ground-start",
-    "unk.keepalive-other",
     "unk.omitted-defaults",
     "unk.strip-armed-types",
     "unk.airbase-types-other",
