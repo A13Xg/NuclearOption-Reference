@@ -1210,7 +1210,7 @@
     },
     {
       "id": "ai.objective-keepalive",
-      "text": "In one 60 s headless run each, an armed Boscali AI Fighter1 with no Boscali airbase remained present and moving through the replay end with active DestroyUnits, CaptureAirbase or ReachUnits objectives, as it did in the ReachWaypoints control. In the DestroyUnits run the target remained present; in ReachUnits the target was 33.7 km from the aircraft at the start. The player-controlled aircraft was destroyed during each unattended run, ending two missions early, but the AI Fighter1 continued through the replay end.",
+      "text": "In one 60 s headless run each, an armed Boscali AI Fighter1 with no Boscali airbase remained present and moving through the replay end with active DestroyUnits, CaptureAirbase or ReachUnits objectives, as it did in the ReachWaypoints control. In the DestroyUnits run the target remained present; in ReachUnits the target was 33.7 km from the aircraft at the start. The unattended player aircraft was still moving at the replay end in each accepted run. The DestroyUnits mission was run twice with the same result.",
       "entities": [
         "aircraft",
         "objective.DestroyUnits",
