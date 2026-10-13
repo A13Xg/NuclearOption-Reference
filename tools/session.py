@@ -177,7 +177,7 @@ def main(argv=None):
     elif rows:
         for row in rows:
             print(f"{row['mission']:32} {row['result']}")
-    if rows:
+    if rows is not None:
         import check_session
         return 1 if check_session.has_problem(rows) else 0
     return 0

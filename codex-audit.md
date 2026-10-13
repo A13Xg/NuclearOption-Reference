@@ -26,7 +26,11 @@ The graph left `CompleteOtherObjective` fire time unknown even when every target
 
 ### Moderate — Check commands returned success for incomplete evidence
 
-`tools/check_session.py` and `tools/session.py` exited 0 for rows classified as refused or incomplete; `tools/headless.py` exited 0 after a failed load or logged exception; `tools/check_run.py` exited 0 for a replay with no objects. Scripts using those commands as gates could accept a failed run. **Fixed:** those states now exit 1; `check_session.py` also rejects a replay with no objects.
+`tools/check_session.py` and `tools/session.py` exited 0 for rows classified as refused or incomplete, or for an empty plan; `tools/headless.py` exited 0 after a failed load or logged exception; `tools/check_run.py` exited 0 for a replay with no objects. Scripts using those commands as gates could accept a failed run. **Fixed:** those states now exit 1; `check_session.py` also rejects a replay with no objects.
+
+### Moderate — A replay could be classified clean without a confirmed mission load
+
+`tools/check_session.py` called a replay clean when the available logs showed no load, and ignored `loaded: false` or exception lines in the latest headless record. Re-running the read-only checker on session13 reproduced this: its old replay was reported clean even though the current logs no longer covered the run. **Fixed:** missing load confirmation and failed headless status produce non-clean rows; recorded exceptions are included. The stored session13 results remain untouched.
 
 ## Verification limits
 

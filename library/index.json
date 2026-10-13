@@ -4,7 +4,7 @@
   "component": 37,
   "config": 4,
   "data": 33,
-  "doc": 14,
+  "doc": 15,
   "entity": 48,
   "evidence": 47,
   "fact": 102,
@@ -612,6 +612,13 @@
    "path": "GUIDE.md",
    "title": "Building a mission",
    "summary": "Every verified fact an agent needs to build, install and check a mission (the narrative)"
+  },
+  {
+   "id": "doc:HANDOFF",
+   "kind": "doc",
+   "path": "HANDOFF.md",
+   "title": "Work handoff (2026-10-12)",
+   "summary": "Current branch, PR, verification and remaining work for the next contributor"
   },
   {
    "id": "doc:INDEX",

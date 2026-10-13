@@ -3,7 +3,7 @@
 Usage: python tools/check_session.py <session> [--log PATH ...] [--replay MISSION=FILE ...] [--tol M] [--json]
   <session> is a folder under test_cases/ with a plan.json written by tools/session.py. A headless.json next to it (written by tools/headless.py) names the
   log and the replay of each run; without --log the latest run's log is read. An explicit --log overrides the record for log and replay selection.
-  Result: refused (list read / load) | started, threw, no replay | ran with exceptions | ran clean. AfterLoad alone does not mean the mission ran.
+  Result: refused (list read / load) | started, threw, no replay | ran with exceptions | unconfirmed load | ran clean. AfterLoad alone does not mean the mission ran.
   Log:    gamelog verdict (loaded / header failed / attempted, never reached AfterLoad / no attempt), exception lines of the load.
   Replay: one replay whose mission name is exactly the mission's name: duration, object count, air objects. Which one: --replay MISSION=FILE, else the
           latest run in headless.json (including a run with no replay), else the largest replay in an explicit --log's time window, else the newest
@@ -104,6 +104,7 @@ def read_mission(entry, logs, tol, record=None, override=None, windows=None):
     row = {"mission": name, "predict": entry["predict"], "question": entry["question"]}
     row["player_altitude_drops"] = []
     row["log"] = gamelog.verdict(name, logs)
+    latest_run = record_runs[-1] if record_runs and not override else None
     exc = []
     for ld in gamelog.all_loads(logs):
         if ld["mission"] == name:
@@ -112,6 +113,8 @@ def read_mission(entry, logs, tol, record=None, override=None, windows=None):
         for at in gamelog.attempts(p):
             if at["mission"] == name:
                 exc += at["exceptions"]
+    if latest_run:
+        exc += [line for line in latest_run.get("exceptions", []) if line not in exc]
     row["exceptions"] = exc
     parse_err = any(at["kind"] == "ParseError" and at["mission"] == name for lp in (logs or [paths.PLAYER_LOG_PREV, paths.PLAYER_LOG]) for at in gamelog.attempts(lp))
     load_err = any(ld["mission"] == name and any("MissionLoadException" in l or "Failed to load mission" in l for l in ld["lines"]) for ld in gamelog.all_loads(logs))
@@ -165,8 +168,12 @@ def read_mission(entry, logs, tol, record=None, override=None, windows=None):
         row["result"] = "started, threw, no replay: the mission did not run"
     elif row["replay"] is None:
         row["result"] = "no sign of a run"
+    elif latest_run and latest_run.get("loaded") is False:
+        row["result"] = "headless run did not load"
     elif exc:
         row["result"] = f"ran, with {len(exc)} exception lines"
+    elif row["log"] != "loaded":
+        row["result"] = "replay exists, but the available logs do not confirm a load"
     else:
         row["result"] = "ran clean"
     return row
@@ -193,7 +200,7 @@ def read_rows(entries, logs, tol, record=None, overrides=None):
 
 def has_problem(rows):
     """A missing, refused or exception-bearing run is a failed check, even without a parser error."""
-    return any("error" in row or row.get("result") != "ran clean" for row in rows)
+    return not rows or any("error" in row or row.get("result") != "ran clean" for row in rows)
 
 
 def main():

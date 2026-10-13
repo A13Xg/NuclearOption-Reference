@@ -2,6 +2,8 @@
 Run: python tools/test_tools.py   (exit code 1 on any failure). Uses small synthetic fixtures in a temp folder; touches no game or repo file.
 """
 import copy
+import contextlib
+import io
 import json
 import os
 import subprocess
@@ -162,6 +164,35 @@ os.utime(_lg, (5_000_000, 5_000_000))
 _old_logs = check_session.headless.LOGS
 check_session.headless.LOGS = _rp
 check("check_session: only the latest run's log is selected", check_session.record_logs({"runs": [{"mission": "m", "log": "old.log"}, {"mission": "m", "log": "run.log"}]}, "m") == [_lg])
+_good_log = os.path.join(_rp, "loaded.log")
+open(_good_log, "w", encoding="utf-8").write("1.0: [MissionManager] AfterLoad for mission m\n2.0: [MissionManager] OnSceneLoaded for mission m\n")
+_entry = {"mission": "m", "predict": "p", "question": "q", "units": []}
+_run_record = {"runs": [{"mission": "m", "replay": _ra, "log": "loaded.log", "loaded": False, "exceptions": []}]}
+_failed_load_row = check_session.read_rows([_entry], logs=None, tol=400.0, record=_run_record)[0]
+check("check_session: headless loaded=false prevents a clean result even with replay and log", _failed_load_row["result"] == "headless run did not load")
+_run_record["runs"][0]["loaded"] = True
+_run_record["runs"][0]["exceptions"] = ["recorded exception after load"]
+_record_exception_row = check_session.read_rows([_entry], logs=None, tol=400.0, record=_run_record)[0]
+check("check_session: headless record exceptions prevent a clean result", "with 1 exception" in _record_exception_row["result"])
+_run_record["runs"][0]["exceptions"] = []
+_clean_record_row = check_session.read_rows([_entry], logs=None, tol=400.0, record=_run_record)[0]
+check("check_session: a matching replay and loaded log are clean", _clean_record_row["result"] == "ran clean")
+_cli_root = tempfile.mkdtemp()
+_cli_dir = os.path.join(_cli_root, "test_cases", "cli_session")
+os.makedirs(_cli_dir)
+open(os.path.join(_cli_dir, "plan.json"), "w", encoding="utf-8").write(json.dumps({"missions": [_entry]}))
+_run_record["runs"][0]["loaded"] = False
+open(os.path.join(_cli_dir, "headless.json"), "w", encoding="utf-8").write(json.dumps(_run_record))
+_old_repo, _old_argv = paths.REPO, sys.argv
+import session as session_for_cli
+paths.REPO = _cli_root
+sys.argv = ["check_session.py", "cli_session", "--json"]
+with contextlib.redirect_stdout(io.StringIO()) as _cli_output:
+    _check_exit = check_session.main()
+    _read_exit = session_for_cli.main(["read", "cli_session", "--json"])
+sys.argv, paths.REPO = _old_argv, _old_repo
+_saved_rows = json.load(open(os.path.join(_cli_dir, "results.json"), encoding="utf-8"))
+check("check_session and session read CLIs both fail and preserve the failed result", _check_exit == 1 and _read_exit == 1 and _saved_rows[0]["result"] == "headless run did not load")
 for _title, _record in [("no log", {"runs": [{"mission": "m", "log": None}]}),
                         ("missing log", {"runs": [{"mission": "m", "log": "gone.log"}]})]:
     try:
@@ -173,9 +204,10 @@ check_session.headless.LOGS = _old_logs
 _explicit_row = check_session.read_rows([{"mission": "m", "predict": "p", "question": "q", "units": []}], logs=[_lg], tol=400.0,
                                         record={"runs": [{"mission": "m", "replay": _ra, "log": "old.log"}]})[0]
 check("check_session: explicit --log selects evidence independently of the headless record", _explicit_row["replay"]["choice"] != "latest headless run", str(_explicit_row.get("replay")))
+check("check_session: a replay without logged load is not classified clean", _explicit_row["result"] == "replay exists, but the available logs do not confirm a load")
 _missing_log_row = check_session.read_rows([{"mission": "m", "predict": "p", "question": "q", "units": []}], logs=[os.path.join(_rp, "gone.log")], tol=400.0)[0]
 check("check_session: missing explicit log fails instead of reading another replay", "--log file not found" in _missing_log_row.get("error", ""))
-check("check_session: non-clean results fail the command", check_session.has_problem([{"result": "refused"}]) and not check_session.has_problem([{"result": "ran clean"}]))
+check("check_session: missing or non-clean results fail the command", check_session.has_problem([]) and check_session.has_problem([{"result": "refused"}]) and not check_session.has_problem([{"result": "ran clean"}]))
 _empty_replay = _p("empty.acmi")
 open(_empty_replay, "w", encoding="utf-8").write("FileType=text/acmi/tacview\nFileVersion=2.2\n")
 _empty_row = check_session.read_mission({"mission": "m", "predict": "p", "question": "q", "units": []}, logs=[], tol=400.0, override=_empty_replay)
@@ -200,7 +232,6 @@ for d in (paths.REPLAYS, paths.MISSIONS, os.path.join(paths.HEADLESS_LOGS, "sess
 open(os.path.join(paths.HEADLESS_LOGS, "sessZ", "mZ-20261012T101010.log"), "w").write("0.1: log" + nl)
 open(os.path.join(paths.HEADLESS_LOGS, "old_flat.log"), "w").write("0.2: log" + nl)
 open(os.path.join(paths.REPLAYS, "2026-10-12T10-10-10_mZ_Terrain1.zip.acmi"), "wb").write(b"x" * 10)
-import io, contextlib
 with contextlib.redirect_stdout(io.StringIO()):
     evidence.archive()
 _man = json.load(open(evidence.MANIFEST, encoding="utf-8"))["files"]
@@ -714,6 +745,19 @@ with contextlib.redirect_stdout(_buf):
     except SystemExit:
         pass
 check("headless: the keyboard warning is printed before anything else", "KEYBOARD" in _buf.getvalue().upper() and "hands off" in _buf.getvalue())
+_saved_headless_cli = (headless.cap_for, headless.run)
+headless.cap_for = lambda mission, cap: 90.0
+_headless_row = {"mission": "chain3", "loaded": True, "replay": "run.acmi", "exceptions": [], "finish": "Victory", "finish_at": 60.0, "exit": 0}
+headless.run = lambda mission, cap, session=None, quiet=True: dict(_headless_row)
+with contextlib.redirect_stdout(io.StringIO()):
+    _headless_clean_exit = headless.main(["chain3"])
+    _headless_row["replay"] = None
+    _headless_missing_exit = headless.main(["chain3"])
+    _headless_row["replay"] = "run.acmi"
+    _headless_row["exceptions"] = ["Exception: test"]
+    _headless_exception_exit = headless.main(["chain3"])
+headless.cap_for, headless.run = _saved_headless_cli
+check("headless CLI exits 1 for missing replay or exceptions and 0 for a complete run", (_headless_clean_exit, _headless_missing_exit, _headless_exception_exit) == (0, 1, 1))
 paths.MISSIONS, paths.REPLAYS, headless.LOGS = _old
 
 _cleanup_root = tempfile.mkdtemp()

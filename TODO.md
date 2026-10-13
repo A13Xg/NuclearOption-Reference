@@ -45,6 +45,6 @@ Item format: `- [ ] T01 text`. Tool ids start with T, other work with O, process
 - [x] O11 Documented CLI conventions, session tools, extraction stamp, check modes and index ids in ONBOARDING and README; corrected pytest wording. (index regenerated and framework suite passed)
 
 ## Process
-- [x] P01 After the tools edit: a Codex-only review of the tools, written to `test_cases/block10_review/CODEX_REVIEW_14_post_tools.md` at the owner's request. (two moderate findings resolved; the earlier Opus attempt stopped at its session limit and was not resumed)
+- [x] P01 After the tools edit: a Codex-only review of the tools, written to `test_cases/block10_review/CODEX_REVIEW_14_post_tools.md` at the owner's request. (three moderate findings resolved; the earlier Opus attempt stopped at its session limit and was not resumed)
 - [ ] P02 After a game update: re-run the three test scripts, `tools/survey_missions.py` and `tools/decompile_game.py`; archive logs and replays (`tools/evidence.py archive`).
 - [x] P03 Commit only when the owner asks. (the owner requested a new branch and PR in this turn)
