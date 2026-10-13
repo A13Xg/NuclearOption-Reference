@@ -595,7 +595,14 @@ try:
     check("headless: a mission that is not in the Missions folder is refused", False)
 except SystemExit as e:
     check("headless: a mission that is not in the Missions folder is refused", "not in the game's Missions folder" in str(e))
-check("headless: it can tell whether a process runs (the check is a function that returns a bool)", isinstance(headless.process_running("NuclearOption.exe"), bool))
+if os.name == "nt":
+    check("headless: it can tell whether a process runs", isinstance(headless.process_running("NuclearOption.exe"), bool))
+else:
+    try:
+        headless.process_running("NuclearOption.exe")
+        check("headless: a non-Windows host gets an explicit prerequisite error", False)
+    except SystemExit as ex:
+        check("headless: a non-Windows host gets an explicit prerequisite error", "Windows" in str(ex))
 
 
 class FakeProc:
