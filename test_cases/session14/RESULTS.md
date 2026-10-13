@@ -6,19 +6,21 @@ Without a Boscali airbase, do active `DestroyUnits`, `CaptureAirbase` and `Reach
 
 ## Runs and observations
 
-Each mission ran with an armed AI Fighter1 5 km west of K92 Highway Strip. K92 belonged to Primeva; no airbase belonged to Boscali. The objective was started by Mission Start. The three unit objective targets were far enough away to remain incomplete during the initial 21 s ejection window. Each run was intended to last 60 s.
+Each mission used an armed AI Fighter1 5 km west of K92 Highway Strip. K92 belonged to Primeva; Boscali had no airbase. Mission Start activated the objective. Unit targets were placed far enough away to keep the objectives incomplete through the initial 21 s ejection window. Each run was intended to last 60 s.
 
-| Mission | Active objective | FinishGame | Fighter1 replay observation |
-|---|---|---:|---|
-| `s14_control` | `ReachWaypoints` (control) | Defeat, 57.8 s | Present and moving through replay end, 65.29 s; final altitude 656 m |
-| `s14_destroy` | `DestroyUnits` | Defeat, 55.0 s | Present and moving through replay end, 61.21 s; final altitude 733 m; target remained present |
-| `s14_capture` | `CaptureAirbase` | Victory, 60.0 s | Present and moving through replay end, 67.33 s; final altitude 942 m |
-| `s14_reach` | `ReachUnits` | Victory, 60.0 s | Present and moving through replay end, 67.56 s; final altitude 834 m; target remained about 33.7 km from its start point |
+Only clean runs are included below and in `headless.json`: the mission loaded, reached Victory at 60 s, had no exceptions, and showed no player-aircraft altitude-drop warning. The owner confirmed leaving controls untouched during the two DestroyUnits retries.
 
-All four logs show the mission loaded and no exception lines. The player controlled aircraft was destroyed around 55–62 s in the unattended runs; this caused the early Defeat endings in two missions. The separate AI Fighter1 object remained active in every replay past the normal 18–21 s ejection window. No ejection marker was present in the logs or replay events.
+| Mission | Active objective | Accepted runs | Fighter1 replay observation |
+|---|---|---|---|
+| `s14_control` | `ReachWaypoints` control | `20261012T202938` | Moving through replay end (67.95 s); final altitude 679 m |
+| `s14_destroy` | `DestroyUnits` | `20261012T203920`, `20261012T204039` | Moving through both replay ends; final altitudes 700 m and 809 m; target remained present |
+| `s14_capture` | `CaptureAirbase` | `20261012T203202` | Moving through replay end (67.96 s); final altitude 638 m |
+| `s14_reach` | `ReachUnits` | `20261012T203315` | Moving through replay end (67.93 s); final altitude 754 m; target remained present |
+
+All accepted logs show one Victory at 60 s and no exceptions. In every accepted replay the separate AI Fighter1 remained present and moving well past the normal 18–21 s ejection window. The two DestroyUnits retries also show the player aircraft level above 8 km through replay end. The archived logs and replays are hashed in `../EVIDENCE_MANIFEST.json`.
 
 ## Finding
 
-In one headless run per objective, all three tested objective types kept an armed AI Fighter1 present and moving without a friendly airbase for at least 55 s. This matches the `ReachWaypoints` control and confirms the prior unknown for these configurations. The evidence is limited to one aircraft and one run per objective type; it does not establish behavior for empty loadouts, other aircraft, or objectives that complete early.
+Across the accepted clean runs, all three tested objective types kept an armed Boscali AI Fighter1 present and moving without a friendly airbase beyond the normal 18–21 s ejection window. This matches the `ReachWaypoints` control and supports resolving the prior unknown for these configurations. The evidence is limited to one aircraft and one configuration; it does not establish behavior for empty loadouts, other aircraft, or objectives that complete early.
 
 Structured mission rows are in `results.json`, run records and replay names in `headless.json`. The logs and replay files were archived outside the repository; their hashes and paths are in `../EVIDENCE_MANIFEST.json`.

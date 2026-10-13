@@ -655,7 +655,7 @@
     },
     {
       "id": "ai.relaunch",
-      "text": "Aircraft that came to rest on a carrier reappeared at its deck 31-50 s later as aircraft the mission did not place; the first three carried bombs and attacked an enemy tank. Aircraft that landed at a disabled airbase and on an author runway without a service point were not launched again. With no AI aircraft landing, nothing was launched in 265 s. In session 9 no launch followed two landings on a carrier until an enemy unit appeared (see ai.carrier-relaunch-enemy); at land airbases new fighters appeared with no enemy (ai.airbase-relaunch).",
+      "text": "Aircraft that came to rest on a carrier reappeared at its deck 31-50 s later as aircraft the mission did not place; the first three carried bombs and attacked an enemy tank. Aircraft that landed at a disabled airbase and on an author runway without a service point were not launched again. With no AI aircraft landing, nothing was launched in 265 s. At land airbases new fighters appeared with no enemy (ai.airbase-relaunch). Carrier launch triggers remain unclear: see ai.carrier-relaunch-enemy and ai.carrier-enemy-air-no-launch.",
       "entities": [
         "ship",
         "aircraft"
@@ -1028,7 +1028,7 @@
     },
     {
       "id": "ai.carrier-relaunch-enemy",
-      "text": "A hooked Multirole1 landed on a carrier at 150.7 s and nothing appeared on the deck for 104 s; the enemy tank appeared at 255 s, a second hooked Multirole1 landed at 256.4 s and a new aircraft appeared on the deck at 265.2 s. Together with session 8 (landings without an enemy, no launch in 65 s and 87 s) the carrier launch followed the appearance of an enemy unit.",
+      "text": "In session 9 a hooked Multirole1 landed at 150.7 s; no replacement appeared for 104 s. An enemy tank appeared at 255 s, a second hooked Multirole1 landed at 256.4 s, and a new aircraft appeared at 265.2 s. The new aircraft followed both the enemy spawn and second landing, so the trigger was not isolated. Session 8 had no launch within 65 s and 87 s after carrier landings without enemies.",
       "entities": [
         "ship",
         "aircraft"
@@ -1036,6 +1036,18 @@
       "status": "observed",
       "evidence": [
         "test_cases/session9/RESULTS.md"
+      ]
+    },
+    {
+      "id": "ai.carrier-enemy-air-no-launch",
+      "text": "In one headless run, a hooked Multirole1 landed on a FleetCarrier1 at 137.7 s. A Primeva Fighter1 spawned at 255.2 s and was destroyed at 273.8 s; no replacement aircraft appeared on the carrier by replay end at 333.1 s (78 s after the enemy appeared). This setup did not produce a relaunch in that window; persistence and enemy-class effects remain open.",
+      "entities": [
+        "ship",
+        "aircraft"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session15/RESULTS.md"
       ]
     },
     {

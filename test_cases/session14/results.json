@@ -3,20 +3,13 @@
   "mission": "s14_control",
   "predict": "F1 should remain present and airborne beyond 21 s if the objective keeps it active",
   "question": "does an active ReachWaypoints objective keep armed Boscali AI Fighter1 airborne without a Boscali airbase?",
-  "player_altitude_drops": [
-   {
-    "name": "FS-12 Revoker",
-    "drop_m": 2507,
-    "from_s": 48.8,
-    "to_s": 58.8
-   }
-  ],
+  "player_altitude_drops": [],
   "log": "loaded",
   "exceptions": [],
   "replay": {
-   "file": "2026-10-12T20-15-07_s14_control_Terrain1.acmi",
+   "file": "2026-10-12T20-29-41_s14_control_Terrain1.acmi",
    "choice": "latest headless run",
-   "seconds": 65.29,
+   "seconds": 67.945,
    "objects": 123,
    "air": 2
   },
@@ -29,17 +22,17 @@
     "status": "still moving at the end",
     "coalition": "Boscali",
     "type": "Air+FixedWing",
-    "off_m": 178,
+    "off_m": 179,
     "t_first": 1.0,
     "removed": null,
-    "path_m": 10433,
-    "net_m": 4423,
+    "path_m": 10911,
+    "net_m": 4872,
     "end": [
-     18580,
-     12389
+     19029,
+     12353
     ],
     "expect": "stays airborne past 21 s while its objective is active",
-    "final_alt": 656
+    "final_alt": 679
    }
   ],
   "unplanned_air": [
@@ -51,8 +44,8 @@
      0,
      8994
     ],
-    "status": "destroyed",
-    "removed": 58.929
+    "status": "still moving at the end",
+    "removed": null
    }
   ],
   "result": "ran clean"
@@ -61,20 +54,13 @@
   "mission": "s14_destroy",
   "predict": "F1 should remain present and airborne beyond 21 s if the objective keeps it active",
   "question": "does an active DestroyUnits objective keep armed Boscali AI Fighter1 airborne without a Boscali airbase?",
-  "player_altitude_drops": [
-   {
-    "name": "FS-12 Revoker",
-    "drop_m": 2948,
-    "from_s": 45.9,
-    "to_s": 55.9
-   }
-  ],
+  "player_altitude_drops": [],
   "log": "loaded",
   "exceptions": [],
   "replay": {
-   "file": "2026-10-12T20-16-18_s14_destroy_Terrain1.acmi",
+   "file": "2026-10-12T20-40-43_s14_destroy_Terrain1.acmi",
    "choice": "latest headless run",
-   "seconds": 61.21,
+   "seconds": 67.945,
    "objects": 124,
    "air": 2
   },
@@ -90,14 +76,14 @@
     "off_m": 179,
     "t_first": 1.0,
     "removed": null,
-    "path_m": 10000,
-    "net_m": 5125,
+    "path_m": 11610,
+    "net_m": 4563,
     "end": [
-     19276,
-     12223
+     18720,
+     12796
     ],
     "expect": "stays airborne past 21 s while its objective is active",
-    "final_alt": 733
+    "final_alt": 809
    },
    {
     "name": "E_target",
@@ -128,8 +114,8 @@
      0,
      8994
     ],
-    "status": "destroyed",
-    "removed": 56.008
+    "status": "still moving at the end",
+    "removed": null
    }
   ],
   "result": "ran clean"
@@ -138,20 +124,13 @@
   "mission": "s14_capture",
   "predict": "F1 should remain present and airborne beyond 21 s if the objective keeps it active",
   "question": "does an active CaptureAirbase objective keep armed Boscali AI Fighter1 airborne without a Boscali airbase?",
-  "player_altitude_drops": [
-   {
-    "name": "FS-12 Revoker",
-    "drop_m": 1559,
-    "from_s": 51.0,
-    "to_s": 61.0
-   }
-  ],
+  "player_altitude_drops": [],
   "log": "loaded",
   "exceptions": [],
   "replay": {
-   "file": "2026-10-12T20-17-25_s14_capture_Terrain1.acmi",
+   "file": "2026-10-12T20-32-06_s14_capture_Terrain1.acmi",
    "choice": "latest headless run",
-   "seconds": 67.333,
+   "seconds": 67.964,
    "objects": 123,
    "air": 2
   },
@@ -167,14 +146,14 @@
     "off_m": 178,
     "t_first": 1.0,
     "removed": null,
-    "path_m": 11863,
-    "net_m": 5628,
+    "path_m": 11332,
+    "net_m": 5014,
     "end": [
-     19766,
-     13093
+     19102,
+     13432
     ],
     "expect": "stays airborne past 21 s while its objective is active",
-    "final_alt": 942
+    "final_alt": 638
    }
   ],
   "unplanned_air": [
@@ -196,21 +175,14 @@
   "mission": "s14_reach",
   "predict": "F1 should remain present and airborne beyond 21 s if the objective keeps it active",
   "question": "does an active ReachUnits objective keep armed Boscali AI Fighter1 airborne without a Boscali airbase?",
-  "player_altitude_drops": [
-   {
-    "name": "FS-12 Revoker",
-    "drop_m": 2438,
-    "from_s": 55.9,
-    "to_s": 65.9
-   }
-  ],
+  "player_altitude_drops": [],
   "log": "loaded",
   "exceptions": [],
   "replay": {
-   "file": "2026-10-12T20-18-37_s14_reach_Terrain1.acmi",
+   "file": "2026-10-12T20-33-18_s14_reach_Terrain1.acmi",
    "choice": "latest headless run",
-   "seconds": 67.557,
-   "objects": 132,
+   "seconds": 67.933,
+   "objects": 124,
    "air": 2
   },
   "weapons": {},
@@ -222,17 +194,17 @@
     "status": "still moving at the end",
     "coalition": "Boscali",
     "type": "Air+FixedWing",
-    "off_m": 179,
+    "off_m": 176,
     "t_first": 1.0,
     "removed": null,
-    "path_m": 24160,
-    "net_m": 13508,
+    "path_m": 11214,
+    "net_m": 4425,
     "end": [
-     19103,
-     1
+     18556,
+     12073
     ],
     "expect": "stays airborne past 21 s while its objective is active",
-    "final_alt": 834
+    "final_alt": 754
    },
    {
     "name": "E_target",
@@ -259,12 +231,12 @@
     "name": "FS-12 Revoker",
     "t_first": 1.0,
     "at": [
-     -19821,
+     -19823,
      0,
      8994
     ],
-    "status": "destroyed",
-    "removed": 67.387
+    "status": "still moving at the end",
+    "removed": null
    }
   ],
   "result": "ran clean"

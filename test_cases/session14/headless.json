@@ -3,102 +3,92 @@
   {
    "mission": "s14_control",
    "session": "session14",
-   "stamp": "20261012T201504",
+   "stamp": "20261012T202938",
    "cap": 90.0,
-   "log": "session14/s14_control-20261012T201504.log",
-   "seconds": 70.1,
+   "log": "session14/s14_control-20261012T202938.log",
+   "seconds": 72.2,
    "loaded": true,
-   "finish": "Defeat",
-   "finish_at": 57.8,
+   "finish": "Victory",
+   "finish_at": 60.0,
    "exceptions": [],
    "exit": 1,
-   "replay": "2026-10-12T20-15-07_s14_control_Terrain1.acmi",
+   "replay": "2026-10-12T20-29-41_s14_control_Terrain1.acmi",
    "replays": [
-    "2026-10-12T20-15-07_s14_control_Terrain1.acmi"
+    "2026-10-12T20-29-41_s14_control_Terrain1.acmi"
    ],
-   "player_altitude_drops": [
-    {
-     "name": "FS-12 Revoker",
-     "drop_m": 2507,
-     "from_s": 48.8,
-     "to_s": 58.8
-    }
-   ]
-  },
-  {
-   "mission": "s14_destroy",
-   "session": "session14",
-   "stamp": "20261012T201614",
-   "cap": 90.0,
-   "log": "session14/s14_destroy-20261012T201614.log",
-   "seconds": 67.1,
-   "loaded": true,
-   "finish": "Defeat",
-   "finish_at": 55.0,
-   "exceptions": [],
-   "exit": 1,
-   "replay": "2026-10-12T20-16-18_s14_destroy_Terrain1.acmi",
-   "replays": [
-    "2026-10-12T20-16-18_s14_destroy_Terrain1.acmi"
-   ],
-   "player_altitude_drops": [
-    {
-     "name": "FS-12 Revoker",
-     "drop_m": 2948,
-     "from_s": 45.9,
-     "to_s": 55.9
-    }
-   ]
+   "player_altitude_drops": []
   },
   {
    "mission": "s14_capture",
    "session": "session14",
-   "stamp": "20261012T201721",
+   "stamp": "20261012T203202",
    "cap": 90.0,
-   "log": "session14/s14_capture-20261012T201721.log",
+   "log": "session14/s14_capture-20261012T203202.log",
    "seconds": 72.1,
    "loaded": true,
    "finish": "Victory",
    "finish_at": 60.0,
    "exceptions": [],
    "exit": 1,
-   "replay": "2026-10-12T20-17-25_s14_capture_Terrain1.acmi",
+   "replay": "2026-10-12T20-32-06_s14_capture_Terrain1.acmi",
    "replays": [
-    "2026-10-12T20-17-25_s14_capture_Terrain1.acmi"
+    "2026-10-12T20-32-06_s14_capture_Terrain1.acmi"
    ],
-   "player_altitude_drops": [
-    {
-     "name": "FS-12 Revoker",
-     "drop_m": 1559,
-     "from_s": 51.0,
-     "to_s": 61.0
-    }
-   ]
+   "player_altitude_drops": []
   },
   {
    "mission": "s14_reach",
    "session": "session14",
-   "stamp": "20261012T201834",
+   "stamp": "20261012T203315",
    "cap": 90.0,
-   "log": "session14/s14_reach-20261012T201834.log",
+   "log": "session14/s14_reach-20261012T203315.log",
    "seconds": 72.1,
    "loaded": true,
    "finish": "Victory",
    "finish_at": 60.0,
    "exceptions": [],
    "exit": 1,
-   "replay": "2026-10-12T20-18-37_s14_reach_Terrain1.acmi",
+   "replay": "2026-10-12T20-33-18_s14_reach_Terrain1.acmi",
    "replays": [
-    "2026-10-12T20-18-37_s14_reach_Terrain1.acmi"
+    "2026-10-12T20-33-18_s14_reach_Terrain1.acmi"
    ],
-   "player_altitude_drops": [
-    {
-     "name": "FS-12 Revoker",
-     "drop_m": 2438,
-     "from_s": 55.9,
-     "to_s": 65.9
-    }
-   ]
+   "player_altitude_drops": []
+  },
+  {
+   "mission": "s14_destroy",
+   "session": "session14",
+   "stamp": "20261012T203920",
+   "cap": 90.0,
+   "log": "adhoc/s14_destroy-20261012T203920.log",
+   "seconds": 72.1,
+   "loaded": true,
+   "finish": "Victory",
+   "finish_at": 60.0,
+   "exceptions": [],
+   "exit": 1,
+   "replay": "2026-10-12T20-39-23_s14_destroy_Terrain1.acmi",
+   "replays": [
+    "2026-10-12T20-39-23_s14_destroy_Terrain1.acmi"
+   ],
+   "player_altitude_drops": []
+  },
+  {
+   "mission": "s14_destroy",
+   "session": "session14",
+   "stamp": "20261012T204039",
+   "cap": 90.0,
+   "log": "adhoc/s14_destroy-20261012T204039.log",
+   "seconds": 72.1,
+   "loaded": true,
+   "finish": "Victory",
+   "finish_at": 60.0,
+   "exceptions": [],
+   "exit": 1,
+   "replay": "2026-10-12T20-40-43_s14_destroy_Terrain1.acmi",
+   "replays": [
+    "2026-10-12T20-40-43_s14_destroy_Terrain1.acmi"
+   ],
+   "player_altitude_drops": []
   }
  ]
 }

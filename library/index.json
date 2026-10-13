@@ -6,11 +6,11 @@
   "data": 33,
   "doc": 15,
   "entity": 48,
-  "evidence": 48,
-  "fact": 103,
+  "evidence": 49,
+  "fact": 104,
   "pattern": 6,
   "rule": 34,
-  "tool": 45,
+  "tool": 46,
   "unknown": 32
  },
  "entries": [
@@ -617,7 +617,7 @@
    "id": "doc:HANDOFF",
    "kind": "doc",
    "path": "HANDOFF.md",
-   "title": "Work handoff (2026-10-12, updated after session14)",
+   "title": "Work handoff (2026-10-12, updated after session15)",
    "summary": "Current branch, PR, verification and remaining work for the next contributor"
   },
   {
@@ -1662,6 +1662,22 @@
    ]
   },
   {
+   "id": "evidence:session15",
+   "kind": "evidence",
+   "path": "test_cases/session15",
+   "title": "Session 15: carrier response to an enemy aircraft (headless, 2026-10-12)",
+   "summary": "1 mission(s): s15_a_enemy_air_relaunch",
+   "phase": "session",
+   "files": {
+    "results": true,
+    "plan": true,
+    "results_json": true
+   },
+   "cited_by_facts": [
+    "ai.carrier-enemy-air-no-launch"
+   ]
+  },
+  {
    "id": "evidence:test_03_unit_destruction_and_spawn",
    "kind": "evidence",
    "path": "test_cases/test_03_unit_destruction_and_spawn",
@@ -2002,6 +2018,21 @@
    ]
   },
   {
+   "id": "fact:ai.carrier-enemy-air-no-launch",
+   "kind": "fact",
+   "path": "library/facts.json",
+   "title": "ai.carrier-enemy-air-no-launch",
+   "summary": "In one headless run, a hooked Multirole1 landed on a FleetCarrier1 at 137.7 s. A Primeva Fighter1 spawned at 255.2 s and was destroyed at 2…",
+   "status": "observed",
+   "evidence": [
+    "test_cases/session15/RESULTS.md"
+   ],
+   "entities": [
+    "ship",
+    "aircraft"
+   ]
+  },
+  {
    "id": "fact:ai.carrier-landing",
    "kind": "fact",
    "path": "library/facts.json",
@@ -2021,7 +2052,7 @@
    "kind": "fact",
    "path": "library/facts.json",
    "title": "ai.carrier-relaunch-enemy",
-   "summary": "A hooked Multirole1 landed on a carrier at 150.7 s and nothing appeared on the deck for 104 s; the enemy tank appeared at 255 s, a second h…",
+   "summary": "In session 9 a hooked Multirole1 landed at 150.7 s; no replacement appeared for 104 s. An enemy tank appeared at 255 s, a second hooked Mul…",
    "status": "observed",
    "evidence": [
     "test_cases/session9/RESULTS.md"
@@ -3950,6 +3981,13 @@
    "summary": "Session 14 (headless): test whether active Boscali objectives keep an armed AI Fighter1 airborne without a Boscali airbase."
   },
   {
+   "id": "tool:gen_session15",
+   "kind": "tool",
+   "path": "tools/gen_session15.py",
+   "title": "gen_session15.py",
+   "summary": "Session 15: does an enemy aircraft trigger a carrier's replacement-aircraft launch?"
+  },
+  {
    "id": "tool:grid",
    "kind": "tool",
    "path": "tools/grid.py",
@@ -4363,7 +4401,7 @@
    "kind": "unknown",
    "path": "library/unknowns.json",
    "title": "unk.relaunch-enemy",
-   "summary": "What exactly triggers the launch of aircraft that landed (a carrier launched after an enemy appeared; land airbases launched with none), wh…",
+   "summary": "What exactly triggers carrier relaunches? A replacement appeared after an enemy tank spawned, but a second aircraft landed at nearly the sa…",
    "test": "headless",
    "value": "medium",
    "entities": [

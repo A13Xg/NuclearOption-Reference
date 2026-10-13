@@ -443,6 +443,9 @@ s12t = {u["name"]: u for u in s12["s12_a_multi"]["units"]}
 check("session 12: destroy orders any 10 s, some 20 s, all and in-order 30 s, reverse order not enforced", abs(s12t["M_D_CompleteAny"]["t_first"] - 10.2) < 0.6 and abs(s12t["M_D_CompleteSome"]["t_first"] - 20.5) < 0.6 and all(abs(s12t[k]["t_first"] - 30.7) < 0.6 for k in ("M_D_CompleteAll", "M_D_InOrder", "M_D_InOrderRev")))
 check("session 12: reach orders any, some, all in turn; reverse in-order never completed", s12t["M_R_CompleteAny"]["t_first"] < s12t["M_R_CompleteSome"]["t_first"] < s12t["M_R_CompleteAll"]["t_first"] and not s12t["M_R_InOrderRev"]["found"])
 check("session 12: Fighter1 was destroyed at 18 s at each of K92, Dustbowl and South Boscali when it was the only airbase", all(next(u for u in s12[m]["units"] if u["name"] == "F1")["status"] == "destroyed" for m in ("s12_e_k92", "s12_f_dustbowl", "s12_g_south")))
+s15 = json.load(open(os.path.join(ROOT, "test_cases", "session15", "results.json"), encoding="utf-8"))[0]
+s15u = {u["name"]: u for u in s15["units"]}
+check("session 15: enemy Fighter1 spawned after carrier landing; no replacement aircraft appeared by replay end", s15["result"] == "ran clean" and s15["player_altitude_drops"] == [] and abs(s15u["E_air"]["t_first"] - 255.0) < 0.2 and abs(s15u["E_air"]["removed"] - 273.845) < 0.2 and not any("KR-67" in a["name"] for a in s15["unplanned_air"]))
 rs = compile_spec(spec(units=[{"kind": "vehicle", "id": "A", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land"}}, {"kind": "vehicle", "id": "B", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land"}}],
                        events=[{"id": "E", "when": {"destroyed": ["A", "B"], "order": "some"}, "do": []}]))
 check("the order 'some' compiles to CompleteSome without a warning about unrun orders", any(o.get("completeOrder") == "CompleteSome" for o in rs["mission"]["objectives"]) and not any("was not run" in w for w in rs["report"]["warnings"]))
@@ -494,9 +497,9 @@ check("the unknowns' entities all resolve to a card or alias", all(e in library.
 _readme = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
 check("the counts of unknowns in prose match unknowns.json", f"({len(_unk)} edge items" in _onb and f"the {len(_unk)} not-tested items" in _readme, str(len(_unk)))
 _sec12 = _road[_road.index("### 1.2"):_road.index("### 1.3")]
-_row9 = next(l for l in _sec12.splitlines() if l.startswith("| 9 "))
+_row9 = next(l for l in _sec12.splitlines() if l.startswith("| 9, 15 "))
 _row10 = next(l for l in _sec12.splitlines() if l.startswith("| 10, 11"))
-check("ROADMAP 1.2 row 9 no longer claims carrier relaunch after an enemy or landing at seven airbases as settled", "AI landing at seven airbases" not in _row9 and "unk.relaunch-enemy" in _row9 and "Sandrift" in _row9 and "K92" in _row9, _row9)
+check("ROADMAP 1.2 row 9/15 keeps the carrier trigger open and records the AI-airbase results", "trigger not isolated" in _row9 and "unk.relaunch-enemy" in _row9 and "Sandrift" in _row9 and "K92" in _row9, _row9)
 check("ROADMAP 1.2 row 10/11 states the two SpotUnit completions and points at unk.spot", "needs the player within about 3.4 km" not in _row10 and "unk.spot" in _row10 and "9,000 m" in _row10, _row10)
 _cards_now = library.cards()
 _known_ent = set(_cards_now) | {a for c in _cards_now.values() for a in c["aliases"]}

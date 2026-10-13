@@ -193,6 +193,7 @@
     "ai.native-landings-heartland",
     "ai.airbase-relaunch",
     "ai.carrier-relaunch-enemy",
+    "ai.carrier-enemy-air-no-launch",
     "obj.sortie-exit",
     "ai.objective-keepalive",
     "ai.single-airbase",
