@@ -111,3 +111,7 @@ This is an architecture comparison, **not a benchmark**. We did not compile, exe
 ## Source verification / caveats
 
 Inspected GitHub repository trees and the specific linked source files through GitHub. Public statements about game-code-derived models and built-in assets are **third-party claims** unless separately reproduced. No source code was copied. No local tests were run against the public projects or an installed version of Nuclear Option. The comparison ranks suitability for **the user's stated goal**, not overall project quality.
+
+## Focused follow-up: direct MASK map JSON / Horus non-GUI capabilities
+
+See [mapCapabilityCompare.md](mapCapabilityCompare.md) for the direct metadata comparison, precision and coverage tradeoffs, built-in scene-object differences, accuracy verification protocol, and a detailed Horus runtime capabilities assessment. **Decision:** keep our current heightmaps; verify and supplement them with MASK-style built-in entity surveys rather than replace them. Prioritize Horus-style tri-state unit availability and logistics/service capability metadata. GUI comparison deferred to future work.
