@@ -14,7 +14,7 @@ KEEP YOUR HANDS OFF THE KEYBOARD AND RUN NOTHING ELSE while it runs: stray keyst
 Needs Windows (tasklist), the game closed (it refuses to start while NuclearOption.exe runs) and Steam running.
 Logs go to <archive>/headless-logs/<session or adhoc>/<mission>-<time stamp>.log (outside the repo, they name the Steam user; an old log is never
 deleted); read them with  python tools/check_session.py <session> --log <that log>  or, simply, python tools/check_session.py <session> (it uses headless.json).
-headless.json holds one entry per run: {mission, log, replay, replays, finish, finish_at, exceptions, exit, cap, stamp}: names only, no absolute path.
+headless.json holds one entry per run: {mission, log, replay, replays, player_altitude_drops, finish, finish_at, exceptions, exit, cap, stamp}: names only, no absolute path.
 Replays go to the game's Replays folder as always; the run's replay is the largest new replay of that mission (a restart makes a tiny extra one); the raw
 .acmi is complete when the zip is empty (acmi_objects reads it).
 """
@@ -106,6 +106,34 @@ def new_replays(before, mission):
     return sorted(new, key=lambda fn: (-after[fn], fn))
 
 
+def player_altitude_drops(objects, player_aircraft, window=10.0, threshold=500.0):
+    """Steep falls by a player aircraft paired by spawn position; a warning, not a crash verdict."""
+    found = []
+    selected = set()
+    for aircraft in player_aircraft:
+        pos = aircraft.get("globalPosition", {})
+        near = [(abs(obj["first"][0] - pos.get("x", float("inf"))) + abs(obj["first"][1] - pos.get("z", float("inf"))), oid)
+                for oid, obj in objects.items() if obj["first"] and obj["props"].get("Type", "").startswith("Air")]
+        if near:
+            distance, oid = min(near)
+            if distance <= 1000:
+                selected.add(oid)
+    for oid in selected:
+        obj = objects[oid]
+        name = obj["props"].get("Name")
+        samples = [(t, alt) for t, _, _, alt in obj["samples"] if alt is not None]
+        worst = (0.0, None, None)
+        for i, (start, high) in enumerate(samples):
+            for end, low in samples[i + 1:]:
+                if end - start > window:
+                    break
+                if high - low > worst[0]:
+                    worst = (high - low, start, end)
+        if worst[0] >= threshold:
+            found.append({"name": name, "drop_m": round(worst[0]), "from_s": round(worst[1], 1), "to_s": round(worst[2], 1)})
+    return found
+
+
 def _unique_log(session, mission, stamp):
     folder = os.path.join(LOGS, session or "adhoc")
     os.makedirs(folder, exist_ok=True)
@@ -161,10 +189,19 @@ def run(mission, cap=None, quiet=False, session=None, popen=subprocess.Popen, ru
     fin = re.search(r"^([\d.]+): \[GameResolution\] FinishGame (\w+)", text, re.M)
     loaded = re.search(r"^([\d.]+): \[MissionManager\] OnSceneLoaded for mission " + re.escape(mission) + r"\s*$", text, re.M)
     replays = new_replays(before, mission)
+    drops = []
+    if replays:
+        try:
+            import acmi_objects as ac
+            player_aircraft = [a for a in load_mission(mission_path(mission)).get("aircraft", []) if a.get("playerControlled")]
+            objects, _ = ac.parse(ac.read_text(os.path.join(paths.REPLAYS, replays[0])))
+            drops = player_altitude_drops(objects, player_aircraft)
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
     res = {"mission": mission, "session": session, "stamp": stamp, "cap": cap, "log": log, "seconds": round(time.time() - t0, 1), "loaded": bool(loaded),
            "finish": fin.group(2) if fin else None, "finish_at": round(float(fin.group(1)) - float(loaded.group(1)), 1) if fin and loaded else None,
            "exceptions": [_clean(l) for l in text.splitlines() if "Exception" in l][:5], "exit": p.returncode,
-           "replay": replays[0] if replays else None, "replays": replays}
+           "replay": replays[0] if replays else None, "replays": replays, "player_altitude_drops": drops}
     if not quiet:
         print(json.dumps(res))
     return res

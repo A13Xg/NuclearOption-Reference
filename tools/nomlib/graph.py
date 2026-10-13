@@ -8,6 +8,8 @@ An objective is *activated* when Mission Start (or an activated objective's comp
 earliest-possible seconds from mission start where every step before is a WaitSeconds; a step that depends on a player or on an event in the world makes the
 time unknown (None). The recorder reads about 1 s later than these times.
 """
+import math
+
 import validate_mission as vm
 from nomlib.ops import UNIT_LISTS
 
@@ -54,6 +56,31 @@ def analyze(mission):
             return ts
         if o.get("Type") == "WaitSeconds" and ts is not None:
             return ts + float(o.get("seconds", 0.0))
+        if o.get("Type") == "CompleteOtherObjective" and ts is not None:
+            targets = o.get("targetObjectives", [])
+            if not targets or any(t not in objs for t in targets):
+                return None
+            times = sorted(t_fire[t] for t in targets if t in t_fire and t_fire[t] is not None)
+            order = o.get("completeOrder", "CompleteAll")
+            if order == "CompleteAny":
+                if not times:
+                    return None
+                done = times[0]
+            elif order == "CompleteSome":
+                share = float(o.get("completeSomePercent", 0.5))
+                if not 0 < share <= 1:
+                    return None
+                count = math.ceil(share * len(targets))
+                if len(times) < count:
+                    return None
+                done = times[count - 1]
+            else:  # CompleteAll and InOrder: both require every target to finish.
+                if len(times) != len(targets):
+                    return None
+                done = times[-1]
+            # Whether an objective activated after its targets completed observes those
+            # earlier completions is untested; leave such a cap for the caller to set.
+            return done if ts <= done else None
         return None
     for _ in range(len(order) + 1):
         for n in order:

@@ -4,7 +4,7 @@
   "component": 37,
   "config": 4,
   "data": 33,
-  "doc": 12,
+  "doc": 13,
   "entity": 48,
   "evidence": 47,
   "fact": 102,
@@ -659,8 +659,15 @@
    "id": "doc:candidates/game-code-behaviours",
    "kind": "doc",
    "path": "candidates/game-code-behaviours.md",
-   "title": "Behaviours read from the game's code, not yet seen in play",
+   "title": "Behaviours read from the game's code",
    "summary": "Behaviours read only from the game's code: predictions, not facts"
+  },
+  {
+   "id": "doc:codex-audit",
+   "kind": "doc",
+   "path": "codex-audit.md",
+   "title": "Codex audit",
+   "summary": "Moderate and severe findings from the Codex review of the tool work"
   },
   {
    "id": "doc:library/DESIGN",

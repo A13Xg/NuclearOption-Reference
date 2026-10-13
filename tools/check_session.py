@@ -94,6 +94,7 @@ def choose_replay(name, override=None, record=None, windows=None):
 def read_mission(entry, logs, tol, record=None, override=None, windows=None):
     name = entry["mission"]
     row = {"mission": name, "predict": entry["predict"], "question": entry["question"]}
+    row["player_altitude_drops"] = []
     row["log"] = gamelog.verdict(name, logs)
     exc = []
     for ld in gamelog.all_loads(logs):
@@ -109,6 +110,9 @@ def read_mission(entry, logs, tol, record=None, override=None, windows=None):
     started = any(ld["mission"] == name and any("OnSceneLoaded for mission" in l for l in ld["lines"]) for ld in gamelog.all_loads(logs))
     try:
         path, how = choose_replay(name, override, record, windows)
+        runs = [r for r in (record or {}).get("runs", []) if r.get("mission") == name and r.get("replay") == os.path.basename(path)]
+        if runs:
+            row["player_altitude_drops"] = runs[-1].get("player_altitude_drops", [])
         objs, events = ac.parse(ac.read_text(path))
         fa = ac.fates(objs, events)
         row["replay"] = {"file": os.path.basename(path), "choice": how, "seconds": max((f["end"] for f in fa.values()), default=0.0), "objects": len(objs),
@@ -137,9 +141,13 @@ def read_mission(entry, logs, tol, record=None, override=None, windows=None):
         row["unplanned_air"] = [{"name": o["props"].get("Name"), "t_first": round(o["t_first"], 1), "at": [round(o["first"][0]), round(o["first"][1]), round(o["first"][2])] if o["first"] else None,
                                  "status": fa[k]["status"], "removed": fa[k]["removed"]}
                                 for k, o in objs.items() if k not in paired_ids and o["props"].get("Type", "").startswith("Air")]
-    except (FileNotFoundError, ValueError):
+    except (FileNotFoundError, ValueError) as ex:
         row["replay"] = None
-    if parse_err:
+        if override:
+            row["error"] = f"{type(ex).__name__}: {ex}"
+    if "error" in row:
+        row["result"] = "error while reading the selected replay"
+    elif parse_err:
         row["result"] = "refused when the mission list was read (JSON does not convert)"
     elif load_err:
         row["result"] = "refused at load (MissionLoadException)"
@@ -201,6 +209,8 @@ def main():
         rep = f"replay {rp['seconds']:.0f} s, {rp['objects']} objects, {rp['air']} air ({rp['choice']})" if rp else "no replay"
         print(f"{r['mission']:32} {r['result']}")
         print(f"{'':32} log: {r['log']}; exceptions {len(r['exceptions'])}; {rep}")
+        for drop in r.get("player_altitude_drops", []):
+            print(f"{'':32} ! player aircraft {drop['name']} fell {drop['drop_m']} m from {drop['from_s']} to {drop['to_s']} s; inspect this run for stray input or a crash")
         print(f"{'':32} predicted: {r['predict']}")
         for ua in r.get("unplanned_air", []):
             print(f"{'':36}aircraft not in the plan: {ua['name']} first at {ua['t_first']} s at {ua['at']}; {ua['status']}" + (f", gone at {ua['removed']:.1f} s" if ua.get("removed") else ""))

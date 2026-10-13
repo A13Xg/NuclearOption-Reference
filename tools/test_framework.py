@@ -166,6 +166,11 @@ def notes(s):
 _two_starts = spec(events=[{"id": "E", "when": {"seconds": 5}, "do": [{"start": ["F"]}]}, {"id": "F", "when": {"seconds": 9}, "do": []}])
 check("starting an event that Mission Start already starts is a note that says it does nothing (fact obj.double-start), not an 'unknown' warning",
       any("does nothing" in n and "F" in n for n in notes(_two_starts)) and not any("not known" in w for w in warns(_two_starts)), str(notes(_two_starts)))
+_dormant = spec(events=[{"id": "Kick", "when": {"seconds": 1}, "do": [{"start": ["Later"]}]},
+                        {"id": "Later", "dormant": True, "when": {"seconds": 5}, "do": [{"end": {}}]}])
+_dormant_compiled = compile_spec(_dormant)
+check("a dormant event waits for an explicit start action", next(t for t in graph.analyze(_dormant_compiled["mission"])["timeline"] if t["objective"] == "Later")["starts_at"] == 1.0)
+check("dormant requires a boolean", has(safe_problems(spec(events=[{"id": "E", "dormant": "yes", "when": {"seconds": 1}, "do": []}])), "dormant must be a boolean"))
 check("a sortie with the default minimum score warns that it completes at the start", has(warns(spec(events=[{"id": "So", "when": {"sortie": {}}, "do": []}])), "minimum_score"))
 check("a sortie with a positive minimum score does not warn about the minimum", not has(warns(spec(events=[{"id": "So", "when": {"sortie": {"minimum_score": 0.1}}, "do": []}])), "minimum_score"))
 for _t, _w in (("reached", [{"x": 0, "z": 0, "alt": 1000}]), ("sortie", {"minimum_score": 1}), ("crash", True), ("spot", ["A"]), ("dialogue", {"title": "t", "body": "b"}), ("near_units", {"units": ["A"]})):
@@ -204,6 +209,15 @@ _gt["outcomes"].append(mb.start_objective("start both", ["Early", "Late"]))
 _gt["objectives"] += [mb.wait_seconds("Late", "Boscali", 30), mb.wait_seconds("Early", "Boscali", 5)]
 _times = [t["fires_at"] for t in graph.analyze(_gt)["timeline"]]
 check("the graph timeline is in time order (it was in depth-first order: 0, 30, 5)", _times == sorted(_times), str(_times))
+_gc = copy.deepcopy(_gt)
+_gc["objectives"].append(mb.complete_other("Both", "Boscali", ["Early", "Late"], ["End"], order="CompleteAll"))
+_gc["outcomes"].append(mb.end_game("End", True))
+_gc["outcomes"][0]["objectivesToStart"].append("Both")
+check("CompleteOtherObjective all fires with the last timed target", next(t for t in graph.analyze(_gc)["timeline"] if t["objective"] == "Both")["fires_at"] == 30.0)
+_gc["objectives"][-1]["completeOrder"] = "CompleteAny"
+check("CompleteOtherObjective any fires with the first timed target", next(t for t in graph.analyze(_gc)["timeline"] if t["objective"] == "Both")["fires_at"] == 5.0)
+_gc["objectives"][-1]["completeOrder"] = "CompleteSome"
+check("CompleteOtherObjective some uses the completion percentage", next(t for t in graph.analyze(_gc)["timeline"] if t["objective"] == "Both")["fires_at"] == 5.0)
 check("the timeline rows carry no 'time_basis' (it was always 'measured') and the text no '[time assumed]'", all("time_basis" not in t for t in graph.analyze(_gt)["timeline"]) and "[time assumed]" not in graph.to_text(graph.analyze(_gt)))
 _gd = copy.deepcopy(gm)
 _gd["objectives"].append(mb.destroy_units("Kill B", "Boscali", ["B"], ["Win"]))
@@ -282,6 +296,10 @@ def run(*args):
 with tempfile.TemporaryDirectory() as tmp:
     p = run("list", "patterns")
     check("nom list patterns names the patterns", p.returncode == 0 and b"assault_phases" in p.stdout)
+    p = run("search", "assault_phases")
+    check("nom text search includes patterns", p.returncode == 0 and b"pattern" in p.stdout and b"assault_phases" in p.stdout)
+    p = run("search", "ai-aircraft-only-refusing-airbase")
+    check("nom text search includes rules", p.returncode == 0 and b"rule" in p.stdout and b"ai-aircraft-only-refusing-airbase" in p.stdout)
     p = run("show", "objective.ReachWaypoints")
     check("nom show prints a card with its facts", p.returncode == 0 and b"obj.reachwaypoints" in p.stdout)
     p = run("show", "nonsense")
@@ -438,7 +456,14 @@ _ix = _sp.run([sys.executable, os.path.join(ROOT, "tools", "index.py"), "--check
 check("INDEX.md and library/index.json are current (run python tools/index.py)", _ix.returncode == 0, _ix.stdout + _ix.stderr)
 _road = open(os.path.join(ROOT, "ROADMAP.md"), encoding="utf-8").read()
 _unk = json.load(open(os.path.join(ROOT, "library", "unknowns.json"), encoding="utf-8"))["unknowns"]
-check("ROADMAP section 3 names every unknown, and only unknowns", all(u["id"] in _road for u in _unk) and all(i in {u["id"] for u in _unk} for i in re.findall(r"`(unk\.[a-z0-9-]+)`", _road)), str([u["id"] for u in _unk if u["id"] not in _road]))
+_sec2 = _road.split("## 2.", 1)[1].split("\n## ", 1)[0]
+_rows = {}
+for _line in _sec2.splitlines():
+    _parts = [p.strip().strip("`") for p in _line.strip().strip("|").split("|")]
+    if len(_parts) >= 4 and re.fullmatch(r"unk\.[a-z0-9-]+", _parts[0]):
+        _rows[_parts[0]] = (_parts[2], _parts[3])
+_expected = {u["id"]: (u["test"], u["value"]) for u in _unk}
+check("ROADMAP section 2 table has exactly the unknown ids, tests and values in unknowns.json", _rows == _expected, str({"missing": sorted(_expected.keys() - _rows.keys()), "extra": sorted(_rows.keys() - _expected.keys()), "mismatch": {k: (_rows[k], v) for k, v in _expected.items() if k in _rows and _rows[k] != v}}))
 check("every unknown says how it could be settled (test, value, how)", all(u.get("test") in ("headless", "player", "mixed") and u.get("value") in ("high", "medium", "low") and u.get("how") for u in _unk))
 _onb = open(os.path.join(ROOT, "ONBOARDING.md"), encoding="utf-8").read()
 check("ONBOARDING points to the index and to headless runs", "INDEX.md" in _onb and "tools/index.py" in _onb and "headless.py" in _onb)

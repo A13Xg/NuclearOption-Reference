@@ -1,6 +1,6 @@
 """Read one game run: the replay, the game log and (if there is one) the test's manifest, and say what happened. Replaces the per-test checkers.
 
-Usage: python tools/check_run.py <mission name or fragment> [--replay PATH|FRAGMENT] [--nth N] [--log PATH ...] [--manifest PATH] [--type REGEX] [--all]
+Usage: python tools/check_run.py <mission name or fragment> [--replay PATH|FRAGMENT] [--nth N] [--log PATH ...] [--manifest PATH] [--type REGEX] [--all] [--json]
   Log:      the load of the mission in Player-prev.log / Player.log (exceptions, refusals, warnings), see tools/gamelog.py
   Replay:   fates of the objects (destroyed / removed / stopped / still moving), with the sufficiency report: what the recording cannot show
   Manifest: test_cases/<mission>/manifest.json when its entries have x and z: each entry is paired with the replay object whose first position is
@@ -59,6 +59,37 @@ def pair(entries, objs, tol):
     return out
 
 
+def json_report(a):
+    """Structured log, replay, manifest and recording-limit report."""
+    log = {"verdict": gamelog.verdict(a.mission, a.log),
+           "loads": [{"mission": ld["mission"], "file": os.path.basename(ld["log"]), "first_line": ld["first_line"],
+                      "exceptions": ld["exceptions"]} for ld in gamelog.all_loads(a.log)
+                     if a.mission.lower() in ld["mission"].lower()]}
+    try:
+        path = ac.find(a.replay or a.mission, a.nth)
+        objs, events = ac.parse(ac.read_text(path))
+    except (FileNotFoundError, ValueError) as ex:
+        return {"mission": a.mission, "log": log, "error": str(ex)}, 1
+    fa = ac.fates(objs, events)
+    ty = re.compile(a.type, re.I) if a.type else None
+    shown = {k: o for k, o in objs.items() if (not ty or ty.search(o["props"].get("Type", ""))) and not o["props"].get("Type", "").startswith(("Ground+Static", "Misc"))}
+    manifest = load_manifest(a.manifest, ac.mission_of(path) or a.mission) or []
+    matches = pair(manifest, objs, a.tol)
+    entries = []
+    for i, e in enumerate(manifest):
+        hit = matches.get(i)
+        entries.append({"name": e.get("name") or e.get("UniqueName") or f"#{i}", "object_id": hit[0] if hit else None,
+                        "distance_m": hit[1] if hit else None, "status": fa[hit[0]]["status"] if hit else None,
+                        "final_altitude_m": objs[hit[0]]["last"][2] if hit and objs[hit[0]]["last"] else None})
+    return {"mission": a.mission, "log": log,
+            "replay": {"file": os.path.basename(path), "seconds": max((f["end"] for f in fa.values()), default=0.0),
+                       "objects": len(objs), "events": len(events),
+                       "fates": [{"id": k, "name": o["props"].get("Name"), "type": o["props"].get("Type"), "status": fa[k]["status"]} for k, o in shown.items()]},
+            "manifest": entries,
+            "sufficiency": {"still_moving": [k for k in shown if fa[k]["status"] == "still moving at the end"],
+                            "not_recorded": ["pilots", "parachutes", "landings", "ejections", "weapons loaded", "reason for removal"]}}, 0
+
+
 def main():
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -72,7 +103,13 @@ def main():
     ap.add_argument("--type")
     ap.add_argument("--tol", type=float, default=600.0)
     ap.add_argument("--all", action="store_true", help="list every object, not just a summary")
+    ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
+
+    if a.json:
+        report, code = json_report(a)
+        print(json.dumps(report, indent=2))
+        return code
 
     print("== log")
     print(f"  verdict: {gamelog.verdict(a.mission, a.log)}")

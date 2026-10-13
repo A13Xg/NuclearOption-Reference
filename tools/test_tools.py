@@ -57,6 +57,9 @@ check("altitude-only records keep the position and update the altitude", b2["sam
 check("'-id' marks an object removed", objs["C3"]["removed"] == 2.0)
 fa = ac.fates(objs, events)
 check("fates: destroyed, removed, still moving", fa["A1"]["status"] == "destroyed" and fa["C3"]["status"].startswith("removed"), str({k: v["status"] for k, v in fa.items()}))
+import acmi_check
+_replay_report = acmi_check.report("fixture.acmi", objs, events, objs)
+check("acmi --json report includes structured sufficiency counts", _replay_report["sufficiency"]["shown"] == 3 and "C3" in _replay_report["sufficiency"]["no_position"] and _replay_report["replay"] == "fixture.acmi")
 check("fates: an object whose last update is long before the end is stopped", fa["B2"]["status"] in ("still moving at the end", "stopped moving before the end"))
 with tempfile.TemporaryDirectory() as tmp:
     raw = os.path.join(tmp, "a_Terrain1.acmi")
@@ -134,6 +137,10 @@ check("replay choice: the replay named in the headless record wins over a newer 
 check("replay choice: the latest run of the record is used, and a run without a replay is skipped", check_session.choose_replay("m", record={"runs": [{"mission": "m", "replay": _ra}, {"mission": "m", "replay": None}]})[0] == _p(_ra))
 check("replay choice: a record entry whose file is gone falls back to the other rules", check_session.choose_replay("m", record={"runs": [{"mission": "m", "replay": "gone.acmi"}]})[0] == _p(_rb))
 check("replay choice: --replay NAME=path overrides everything", check_session.choose_replay("m", override=_p(_rc), record={"runs": [{"mission": "m", "replay": _ra}]})[0] == _p(_rc))
+_drop_record = {"runs": [{"mission": "m", "replay": _rb, "player_altitude_drops": [{"name": "Player", "drop_m": 700, "from_s": 0, "to_s": 8}]},
+                         {"mission": "m", "replay": _ra, "player_altitude_drops": []}]}
+_drop_row = check_session.read_rows([{"mission": "m", "predict": "p", "question": "q", "units": []}], logs=[], tol=400.0, record=_drop_record, overrides={"m": _p(_rb)})[0]
+check("check_session shows altitude drops for the selected replay's run", _drop_row.get("player_altitude_drops", [{}])[0].get("drop_m") == 700, str(_drop_row.get("player_altitude_drops")))
 check("replay choice: the log's time window picks the replay recorded during that log (the largest in it)", check_session.choose_replay("m", windows=[(1_999_000, 2_001_000)])[0] == _p(_rb))
 check("replay choice: a window that holds no replay falls back to the newest non-tiny", check_session.choose_replay("m", windows=[(10, 20)])[0] == _p(_rb))
 check("replay choice: says how it chose", check_session.choose_replay("m", record={"runs": [{"mission": "m", "replay": _ra}]})[1] == "headless record" and check_session.choose_replay("m")[1].startswith("newest"))
@@ -437,6 +444,7 @@ with tempfile.TemporaryDirectory() as tmp:
     ss.finish(["step"])
     plan = json.load(open(os.path.join(tmp, "sx", "plan.json")))
     check("session plan lists the mission with the validator's findings", plan["missions"][0]["mission"] == "sx_a" and "warnings" in plan["missions"][0]["validator"] and os.path.exists(os.path.join(tmp, "sx", "missions", "sx_a.json")))
+    check("session plan records creation time, Git commit and installed game build hash", bool(plan.get("created_utc")) and len(plan.get("git_commit") or "") == 40 and "game_assembly_sha256" in plan)
     open(os.path.join(tmp, "sx", "results.json"), "w").write("{}")
     try:
         session.Session("sx", root=tmp, game=False)
@@ -540,6 +548,14 @@ def chain_mission(n=3, secs=20.0, delay=0.0, end_after_last=True):
 
 check("headless: the end time of a 3 x 20 s chain is 60 s, not 20 s (the old cap used the longest single timer)", headless.mission_end_time(chain_mission()) == 60.0)
 check("headless: the end time adds the EndGame delay", headless.mission_end_time(chain_mission(delay=7.0)) == 67.0)
+_complete = chain_mission(2, 20.0, end_after_last=False)
+_complete["objectives"].append(mb.complete_other("Both", "Boscali", ["W1", "W2"], ["end"]))
+_complete["objectives"][0]["Outcomes"].append("start both")
+_complete["outcomes"].extend([mb.start_objective("start both", ["Both"]), mb.end_game("end", True)])
+check("headless: CompleteOtherObjective with timed targets gives an automatic cap", headless.mission_end_time(_complete) == 40.0)
+_fall = {"a": {"props": {"Name": "display name", "Type": "Air+FixedWing"}, "first": (100, 200, 1000, 0), "samples": [(0, 100, 200, 1000), (4, 100, 200, 700), (8, 100, 200, 300)]}}
+_player = [{"UniqueName": "Player", "globalPosition": {"x": 100, "z": 200}}]
+check("headless: replay flags a steep player altitude drop by spawn position, even when its display name differs", headless.player_altitude_drops(_fall, _player)[0]["drop_m"] == 700)
 check("headless: no EndGame outcome means the end time is unknown (None), so a cap is required", headless.mission_end_time(chain_mission(end_after_last=False)) is None)
 _player_end = chain_mission(2, 10.0, end_after_last=False)
 _player_end["objectives"].append(mb.reach_waypoints("R", "Boscali", [(0, 0, 0)], outcomes=["end"]))
@@ -664,6 +680,22 @@ with contextlib.redirect_stdout(_buf):
         pass
 check("headless: the keyboard warning is printed before anything else", "KEYBOARD" in _buf.getvalue().upper() and "hands off" in _buf.getvalue())
 paths.MISSIONS, paths.REPLAYS, headless.LOGS = _old
+
+_cleanup_root = tempfile.mkdtemp()
+_old_game_dir = install.game_missions_dir
+install.game_missions_dir = lambda: _cleanup_root
+install.install_mission("staged", mb.new_mission("staged"), _cleanup_root, generator="session.test")
+_staged_file = os.path.join(_cleanup_root, "staged", "staged.json")
+with open(_staged_file, "a", encoding="utf-8") as _f:
+    _f.write("\n")
+check("session cleanup preserves a staged mission edited since installation", session.Session.remove_from_game(["staged"]) == [] and os.path.exists(_staged_file))
+install.install_mission("with_note", mb.new_mission("with_note"), _cleanup_root, generator="session.test")
+_note = os.path.join(_cleanup_root, "with_note", "owner-note.txt")
+open(_note, "w", encoding="utf-8").write("keep")
+check("session cleanup preserves a staged folder with an added file", session.Session.remove_from_game(["with_note"]) == [] and os.path.exists(_note))
+install.install_mission("untouched", mb.new_mission("untouched"), _cleanup_root, generator="session.test")
+check("session cleanup reports and removes an unchanged session mission", session.Session.remove_from_game(["untouched"]) == ["untouched"] and not os.path.exists(os.path.join(_cleanup_root, "untouched")))
+install.game_missions_dir = _old_game_dir
 
 print(f"{passed} checks passed, {len(failures)} failed")
 sys.exit(1 if failures else 0)

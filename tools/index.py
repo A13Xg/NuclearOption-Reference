@@ -33,6 +33,7 @@ DOCS = [
     ("GUIDE.md", "Every verified fact an agent needs to build, install and check a mission (the narrative)"),
     ("ROADMAP.md", "What is verified (summary) and what is not tested (every unknown with how to settle it)"),
     ("TODO.md", "The working task list: tool edits, other work, process items (kept current by whoever works here)"),
+    ("codex-audit.md", "Moderate and severe findings from the Codex review of the tool work"),
     ("skills/nuclear-option-missions/SKILL.md", "The file an agent reads to use the framework: workflow, hard requirements, unknowns"),
     ("library/DESIGN.md", "Architecture of the framework: layers, what an agent needs, spec to mission rules"),
     ("candidates/README.md", "What the unverified extractions are and how they are used"),
