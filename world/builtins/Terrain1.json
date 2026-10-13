@@ -10,7 +10,9 @@
     "survey_file": "Free Flight - Heartland.survey.json",
     "survey_taken_utc": "2026-09-11T09:06:57.1074835Z",
     "game_build": null,
-    "notes": "No build ID is embedded in the source building survey; do not assume the terrain capture build applies. observed_side is a one-run observation, not a fixed faction assignment."
+    "notes": "No build ID is embedded in the source building survey; do not assume the terrain capture build applies. observed_side is a one-run observation, not a fixed faction assignment.",
+    "upstream_tree_sha": "097db225e81c2bff378e4b97b19a99d3dedc06eb",
+    "upstream_blob_sha": "5a24e0cfd5e355279ab966e7404b723aadac4c2a"
   },
   "counts": {
     "aircraft": 0,
