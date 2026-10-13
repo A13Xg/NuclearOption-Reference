@@ -84,3 +84,69 @@ Source: [Steam community guide](https://steamcommunity.com/sharedfiles/filedetai
 - No recommendation here should erase, reinterpret or supersede stronger in-repo gameplay evidence without a fresh run.
 
 **Audit outcome:** no confirmed critical runtime defect from this source-inspection pass; the highest-priority actionable issue is verification/provenance against the newer game build, followed by explicit schema coverage and automated round-trip/integration assurance.
+
+
+## Follow-up research — 2026-10-13 (external changelog and cross-layer checks)
+
+This follow-up uses [official Steam game announcements](https://steamcommunity.com/app/2168680/announcements/), the [Nuclear Option wiki version history](https://nuclearoption.wiki.gg/wiki/Development), and a [third-party analysis of original built-in missions](https://github.com/9138noms/no-mission-analysis). Public changelogs are evidence of changes, **not proof of the resulting serialized fields or a reproduced failure in this repository**. Specific code and registry references below were inspected on the original base tree.
+
+### A10 — P1 / Targeted compatibility risk: five aircraft have 0.34.1 loadout migration warnings
+
+The official **July 31, 2026, 0.34.1** notes explicitly warn that older custom mission loadouts must be reassigned for **CI-22 Cricket (`COIN`), A-19 Brawler (`CAS1`), SAH-46 Chicane (`AttackHelo1`), UH-90 Ibis (`UtilityHelo1`), and VL-49 Tarantula (`QuadVTOL1`)** because pylons were added/split. `registries/aircraft-hardpoints.json` and associated tests document current station sets, but schema/validation of current station counts cannot determine whether an *imported old mission* still semantically mounts what its author intended.
+
+**Action:** add a loadout migration audit for these five types: compare actual pre-0.34.1 editor saves with 0.34.1/0.34.2 post-editor reloads, assert station-to-weapon mapping and exclusion indices, and report a **semantic-migration warning** on affected older source files. Do not auto-repair without the prior hardpoint layout and explicit user approval; a list with a valid current length can still represent a different intended arrangement.
+
+Source: [Official 0.34.1 release notes](https://steamcommunity.com/app/2168680/announcements/), “Known Issues” under 0.34.1.
+
+### A11 — P1 / Version-specific acceptance test: VT-7 player spawn at South Boscali
+
+The official **August 12, 2026, 0.34.2** patch specifically fixes a **VT-7 Vagrant** being unspawnable from the **South Boscali General Aviation hangar**. The repository includes `VTOLTrainer1` in `registries/ai-airbase-landings.json` for that airbase; however, this registry is explicitly about **unattended AI aircraft coming to rest after being spawned in the air**, not player selection/hangar spawn. These are different capabilities. Do **not** treat the existing AI landing result as proof of player-spawn availability, or mislabel it an inconsistency.
+
+**Action:** introduce independent, versioned capability predicates `can_ai_land`, `can_player_spawn`, `can_ai_launch`, and `can_service` (unknown is an explicit possible value). Test VT-7 player spawn at this airbase on 0.34.1 and 0.34.2 when executable builds are accessible. Validate whether compiler or user-facing selection logic currently conflates these different capabilities.
+
+Source: [Official 0.34.2 release notes](https://steamcommunity.com/app/2168680/announcements/).
+
+### A12 — P2 / High-value semantic regression targets explicitly named in release notes
+
+The 0.34 release on July 26 added an **aircraft skill/bravery editor setting, faction skill multipliers, missile faction/target/guiding-radar fields, RevealUnits, and ReachWaypoints completeOnEnterRange**, as well as a fundamental move from objective/outcome `Data` lists to directly serialized fields. These are particularly important for cross-layer equality because they change parser semantics, not just cosmetic UI. The current `schema/mission.schema.json` already includes `completeOnEnterRange`, missile `faction`, `targetUnitName`, `guidingUnit`, and `RevealUnit`, so **do not file those as wholly missing**. `tools/nomlib/compile.py` already handles aircraft skill. Outstanding verification is correct field naming, defaults, cross-field references, and whether the compiler/validator round-trips all relevant values; also inspect whether there is full *bravery* and faction-multiplier authoring exposure rather than assuming missing from a filename scan.
+
+**Action:** generate a matrix of each published change → editor-authored V6 fixture → JSON Schema path → registry/card path → compiler parameter → validator rule → test; require an explicit status at each hop. Compare editor saves for each modifier to avoid inferring serialized keys from release-note display names.
+
+Source: [Official Update 0.34 notes](https://steamcommunity.com/app/2168680/announcements/).
+
+### A13 — P2 / Ecosystem interoperability: built-in missions provide a separate evidence channel
+
+The third-party project [9138noms/no-mission-analysis](https://github.com/9138noms/no-mission-analysis) documents extraction of original built-in mission TextAssets without editor reserialization, and warns that the editor can alter field order, numeric precision and structure as versions upgrade. Its examples include old `Data`-based trigger arrays. **The old format is not necessarily a valid V6 schema target**: use this source to test migration and semantic preservation, not to replace current editor-written evidence.
+
+**Action:** add a provenance-labelled corpus for (a) original built-in mission asset, (b) same mission after official editor load/save upgrade, and (c) generator output. Compare normalized semantics (objective reachability, outcomes, unit references, loadouts and win conditions), not literal serialized equality. Treat third-party claims as hypotheses until replicated.
+
+### A14 — P2 / Coverage gap to test: editor file-management semantics and safety
+
+The official 0.34.1 notes introduced a new file-management interface and autosave; the same patch fixed empty objective/outcome names and save-error reporting. The audit already recommends atomic writes/ownership tracking, but **autosave and editor-controlled file relocation now need targeted coexistence tests**. File-level external edits while the editor is open may be clobbered by autosave or create stale in-memory state; that is a plausible concurrency risk, not an observed failure.
+
+**Action:** test external modification with editor open/closed, save vs autosave, filename changes, editor-generated folder moves and re-import, and the exact expected rollback/backup behavior. Distinguish generation destinations from edit-in-place destinations.
+
+Source: [Official 0.34.1 release notes](https://steamcommunity.com/app/2168680/announcements/).
+
+### A15 — P2 / Validation distinction: game rules vs authored-mission lint
+
+Official 0.34.1 notes also mention altered vehicle AI target/path selection and weapon pylon availability, while 0.34.2 fixes a neutral player aircraft restriction. A static validator can prove a mission is structurally valid but cannot guarantee reachable AI movement, mission fairness, correct player-spawn offers or a satisfactory experience. This reinforces A02, not a claim of current incorrect rules.
+
+**Action:** split reports into independent dimensions: **JSON schema**, **reference integrity**, **documented engine rejection**, **editor-normalization risk**, **runtime behavior evidence**, and **design-quality heuristic**. Have AI/GUI display the first three as hard validation and the latter categories as build-specific warnings or unresolved hypotheses.
+
+### Explicit non-findings / avoided false positives
+
+- `RevealUnit` (singular internal outcome Type) in the checked V6 schema is not demonstrably wrong merely because patch notes call the feature “RevealUnits.”
+- `VTOLTrainer1` listed as **AI landed** at South Boscali does not contradict the pre-0.34.2 **player hangar spawning** bug.
+- Original built-in missions with old `Data` arrays do not establish that V6 must accept those arrays.
+- The publicly announced 0.35 devstream is about **upcoming** content, not evidence that a stable 0.35 release is installed.
+
+### Revised top-priority next tests
+
+1. Verify current live executable version and reconcile the 0.34.1 → 0.34.2 target, then rerun existing session corpus.
+2. Run migration round-trips for all five specifically affected aircraft and demonstrate preserved stations/weapons.
+3. Test independently AI land, player spawn, AI launch and service capabilities per airbase/type.
+4. Build a field-by-field 0.34 change matrix with fixtures and compiler/validator coverage, particularly skill/bravery, faction multipliers and missile linking.
+5. Add editor autosave coexistence and semantic mission-upgrade tests.
+
+**Follow-up limits:** This pass inspected release notes and targeted registry/schema/validator/compiler/test content. It did not exhaustively parse all 480 files, run the game, or assert undocumented fields as facts.
