@@ -2,12 +2,12 @@
 
 Usage: python tools/check_session.py <session> [--log PATH ...] [--replay MISSION=FILE ...] [--tol M] [--json]
   <session> is a folder under test_cases/ with a plan.json written by tools/session.py. A headless.json next to it (written by tools/headless.py) names the
-  log and the replay of each run; without --log the logs of those runs are read.
+  log and the replay of each run; without --log the latest run's log is read. An explicit --log overrides the record for log and replay selection.
   Result: refused (list read / load) | started, threw, no replay | ran with exceptions | ran clean. AfterLoad alone does not mean the mission ran.
   Log:    gamelog verdict (loaded / header failed / attempted, never reached AfterLoad / no attempt), exception lines of the load.
   Replay: one replay whose mission name is exactly the mission's name: duration, object count, air objects. Which one: --replay MISSION=FILE, else the
-          replay named in headless.json, else the largest replay recorded inside a --log's time window, else the newest (a replay under 10% of the longest
-          is a restart and is skipped). The row says which rule chose it.
+          latest run in headless.json (including a run with no replay), else the largest replay in an explicit --log's time window, else the newest
+          substantial replay (a replay under 10% of the longest is a restart and is skipped). The row says which rule chose it.
   Weapons: every weapon object in the replay by name and count (what a player or AI launched).
   Units:  each unit in the plan paired with the replay object whose first position is nearest (check_run.pair): fate, coalition, final altitude.
 Run  python tools/evidence.py archive  first when the game has been started again since the session (it rotates its log files).
@@ -51,14 +51,16 @@ def load_record(session, root=None):
 
 
 def record_logs(record, mission):
-    """The headless logs (absolute) of this mission's runs that still exist, oldest first."""
-    out = []
-    for r in (record or {}).get("runs", []):
-        if r.get("mission") == mission and r.get("log"):
-            p = os.path.join(headless.LOGS, r["log"].replace("/", os.sep))
-            if os.path.exists(p) and p not in out:
-                out.append(p)
-    return out
+    """The latest run's log. A missing file must not cause fallback to older global logs."""
+    runs = [r for r in (record or {}).get("runs", []) if r.get("mission") == mission]
+    if not runs:
+        return []
+    if not runs[-1].get("log"):
+        raise FileNotFoundError(f"the latest headless run of {mission!r} recorded no log")
+    p = os.path.join(headless.LOGS, runs[-1]["log"].replace("/", os.sep))
+    if not os.path.isfile(p):
+        raise FileNotFoundError(f"the latest headless run of {mission!r} names a missing log: {p}")
+    return [p]
 
 
 def choose_replay(name, override=None, record=None, windows=None):
@@ -67,6 +69,16 @@ def choose_replay(name, override=None, record=None, windows=None):
         if not os.path.isfile(override):
             raise FileNotFoundError(f"--replay {name}={override}: no such file")
         return override, "--replay"
+    runs = [r for r in (record or {}).get("runs", []) if r.get("mission") == name]
+    if runs:
+        filename = runs[-1].get("replay")
+        if not filename:
+            raise FileNotFoundError(f"the latest headless run of {name!r} recorded no replay")
+        path = os.path.join(paths.REPLAYS, filename)
+        if not os.path.isfile(path):
+            raise FileNotFoundError(f"the latest headless run of {name!r} names a missing replay: {filename}")
+        ac.read_text(path)
+        return path, "latest headless run"
     readable = []
     for p in reversed(ac.replays(name)):  # newest first
         if (ac.mission_of(p) or "").lower() != name.lower():
@@ -78,11 +90,6 @@ def choose_replay(name, override=None, record=None, windows=None):
         readable.append(p)
     if not readable:
         raise FileNotFoundError(f"no readable replay named {name!r} in {paths.REPLAYS}")
-    for r in reversed((record or {}).get("runs", [])):
-        if r.get("mission") == name and r.get("replay"):
-            p = os.path.join(paths.REPLAYS, r["replay"])
-            if p in readable:
-                return p, "headless record"
     if windows:
         inside = [p for p in readable if any(lo <= os.path.getmtime(p) <= hi for lo, hi in windows)]
         if inside:
@@ -93,6 +100,7 @@ def choose_replay(name, override=None, record=None, windows=None):
 
 def read_mission(entry, logs, tol, record=None, override=None, windows=None):
     name = entry["mission"]
+    record_runs = [r for r in (record or {}).get("runs", []) if r.get("mission") == name]
     row = {"mission": name, "predict": entry["predict"], "question": entry["question"]}
     row["player_altitude_drops"] = []
     row["log"] = gamelog.verdict(name, logs)
@@ -110,11 +118,13 @@ def read_mission(entry, logs, tol, record=None, override=None, windows=None):
     started = any(ld["mission"] == name and any("OnSceneLoaded for mission" in l for l in ld["lines"]) for ld in gamelog.all_loads(logs))
     try:
         path, how = choose_replay(name, override, record, windows)
-        runs = [r for r in (record or {}).get("runs", []) if r.get("mission") == name and r.get("replay") == os.path.basename(path)]
+        runs = [r for r in record_runs if r.get("replay") == os.path.basename(path)]
         if runs:
             row["player_altitude_drops"] = runs[-1].get("player_altitude_drops", [])
         objs, events = ac.parse(ac.read_text(path))
         fa = ac.fates(objs, events)
+        if not fa:
+            row["error"] = f"selected replay {os.path.basename(path)} recorded no objects"
         row["replay"] = {"file": os.path.basename(path), "choice": how, "seconds": max((f["end"] for f in fa.values()), default=0.0), "objects": len(objs),
                          "air": sum(1 for o in objs.values() if o["props"].get("Type", "").startswith("Air"))}
         wc = {}
@@ -143,7 +153,7 @@ def read_mission(entry, logs, tol, record=None, override=None, windows=None):
                                 for k, o in objs.items() if k not in paired_ids and o["props"].get("Type", "").startswith("Air")]
     except (FileNotFoundError, ValueError) as ex:
         row["replay"] = None
-        if override:
+        if override or (record_runs and record_runs[-1].get("replay")):
             row["error"] = f"{type(ex).__name__}: {ex}"
     if "error" in row:
         row["result"] = "error while reading the selected replay"
@@ -164,18 +174,26 @@ def read_mission(entry, logs, tol, record=None, override=None, windows=None):
 
 def read_rows(entries, logs, tol, record=None, overrides=None):
     """One row per plan entry. A mission whose reading fails gets a row with 'error' (the others are still read). Logs: a mission's headless logs if
-    headless.json names them, else --log, else the game's two logs. Replay time windows come only from --log files."""
+    headless.json names them, else the game's two logs. Explicit --log takes precedence over the headless record."""
     overrides = overrides or {}
     windows = [log_window(p) for p in (logs or []) if os.path.exists(p)]
     rows = []
     for e in entries:
         name = e.get("mission", "?")
         try:
-            rows.append(read_mission(e, record_logs(record, name) or logs, tol, record, overrides.get(name), windows))
+            missing = [p for p in (logs or []) if not os.path.isfile(p)]
+            if missing:
+                raise FileNotFoundError(f"--log file not found: {missing[0]}")
+            rows.append(read_mission(e, logs if logs else record_logs(record, name), tol, None if logs else record, overrides.get(name), windows))
         except Exception as ex:  # one broken mission must not hide the rest of the session
             rows.append({"mission": name, "predict": e.get("predict", ""), "question": e.get("question", ""), "replay": None, "log": "not read", "exceptions": [],
                          "result": "error while reading this mission", "error": f"{type(ex).__name__}: {ex}"})
     return rows
+
+
+def has_problem(rows):
+    """A missing, refused or exception-bearing run is a failed check, even without a parser error."""
+    return any("error" in row or row.get("result") != "ran clean" for row in rows)
 
 
 def main():
@@ -197,7 +215,7 @@ def main():
         k, v = item.split("=", 1)
         overrides[k] = v
     rows = read_rows(plan["missions"], a.log, a.tol, load_record(a.session), overrides)
-    failed = any("error" in r for r in rows)
+    failed = has_problem(rows)
     if a.json:
         print(json.dumps(rows, indent=1))
         return 1 if failed else 0

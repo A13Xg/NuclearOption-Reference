@@ -177,7 +177,10 @@ def main(argv=None):
     elif rows:
         for row in rows:
             print(f"{row['mission']:32} {row['result']}")
-    return 1 if rows and any("error" in row for row in rows) else 0
+    if rows:
+        import check_session
+        return 1 if check_session.has_problem(rows) else 0
+    return 0
 
 
 if __name__ == "__main__":

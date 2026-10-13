@@ -3,8 +3,8 @@
 Usage:  python tools/headless.py MISSION [MISSION ...]       # missions in the game's Missions folder (by folder name)
         python tools/headless.py session9 [--cap SECONDS] [--json]   # every mission in test_cases/session9/plan.json; writes test_cases/session9/headless.json
                                                               # (a name that has a test_cases/<name>/plan.json is a session; --session NAME also works)
-        add  --cap SECONDS  to cap each run (default: the mission's end time from the graph analysis (nomlib.graph: chains of timers, CompleteOther
-        excluded, plus the EndGame delay) + 30 s; a mission whose end depends on a player or an event has no default: pass --cap)
+        add  --cap SECONDS  to cap each run (default: the mission's end time from the graph analysis (nomlib.graph: chains of timers,
+        timed CompleteOther objectives, plus the EndGame delay) + 30 s; a mission whose end depends on a player or an event needs --cap)
 
 How: the game's own launch options  -batchmode -nographics -autoHost -mission NAME -closeafter N -logFile PATH. The local player joins Boscali and
 takes the mission's player-controlled aircraft, which flies on by itself (no input), exactly as in a played session without touching the controls.
@@ -251,12 +251,14 @@ def main(argv=None):
     for n in names:  # fail before the first run, not in the middle of the session
         cap_for(n, a.cap)
     folder = os.path.join(paths.REPO, "test_cases", session) if session else None
+    failed = False
     for n in names:
         r = run(n, a.cap, session=session, quiet=True)
+        failed |= not r["loaded"] or not r["replay"] or bool(r["exceptions"])
         print(json.dumps(r) if a.json else f"{r['mission']}: {r['finish'] or 'no FinishGame'} at {r['finish_at']} s, replay {r['replay']}, exceptions {len(r['exceptions'])}, exit {r['exit']}")
         if folder:
             write_record(folder, [r])
-    return 0
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

@@ -20,6 +20,14 @@ The graph left `CompleteOtherObjective` fire time unknown even when every target
 
 `candidates/game-code-behaviours.md` said no code-derived claims had been seen in play and pointed to the deleted `VERIFICATION_PLAN.md`, even though some claims were observed or contradicted by the sessions. **Fixed:** every entry now states whether its play-test status is observed, contradicted, partial or open.
 
+### Moderate — A failed rerun could be paired with an earlier successful replay
+
+`tools/check_session.py` skipped a latest headless run without a replay, used an older replay, and combined logs from multiple runs. A refused or crashed rerun could therefore appear to have passed. An explicit `--log` also lost to the record's logs and replay. **Fixed:** the latest matching run supplies its own log and replay; missing log or replay evidence is reported as a failure. Explicit `--log` selects its own evidence window.
+
+### Moderate — Check commands returned success for incomplete evidence
+
+`tools/check_session.py` and `tools/session.py` exited 0 for rows classified as refused or incomplete; `tools/headless.py` exited 0 after a failed load or logged exception; `tools/check_run.py` exited 0 for a replay with no objects. Scripts using those commands as gates could accept a failed run. **Fixed:** those states now exit 1; `check_session.py` also rejects a replay with no objects.
+
 ## Verification limits
 
 The automated checks cover repository logic and recorded fixtures. Headless execution has not been tested against the installed game in this work.

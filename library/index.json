@@ -4,7 +4,7 @@
   "component": 37,
   "config": 4,
   "data": 33,
-  "doc": 13,
+  "doc": 14,
   "entity": 48,
   "evidence": 47,
   "fact": 102,
@@ -691,6 +691,13 @@
    "summary": "Tools that were removed and what replaced them"
   },
   {
+   "id": "doc:test_cases/block10_review/CODEX_REVIEW_14_post_tools",
+   "kind": "doc",
+   "path": "test_cases/block10_review/CODEX_REVIEW_14_post_tools.md",
+   "title": "Codex post-tools review (2026-10-12)",
+   "summary": "Codex-only post-tools review, moderate findings and verification"
+  },
+  {
    "id": "doc:test_cases/block10_review/OPUS_REVIEWS",
    "kind": "doc",
    "path": "test_cases/block10_review/OPUS_REVIEWS.md",
@@ -1331,7 +1338,7 @@
    "id": "evidence:block10_review",
    "kind": "evidence",
    "path": "test_cases/block10_review",
-   "title": "Opus reviews (pause point of 2026-10-08)",
+   "title": "Codex post-tools review (2026-10-12)",
    "summary": "",
    "phase": "block",
    "files": {

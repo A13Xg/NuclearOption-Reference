@@ -87,7 +87,7 @@ def json_report(a):
                        "fates": [{"id": k, "name": o["props"].get("Name"), "type": o["props"].get("Type"), "status": fa[k]["status"]} for k, o in shown.items()]},
             "manifest": entries,
             "sufficiency": {"still_moving": [k for k in shown if fa[k]["status"] == "still moving at the end"],
-                            "not_recorded": ["pilots", "parachutes", "landings", "ejections", "weapons loaded", "reason for removal"]}}, 0
+                            "not_recorded": ["pilots", "parachutes", "landings", "ejections", "weapons loaded", "reason for removal"]}}, 0 if fa else 1
 
 
 def main():
@@ -135,7 +135,7 @@ def main():
     fa = ac.fates(objs, events)
     if not fa:
         print(f"  {os.path.basename(path)}: no objects were recorded (the mission may have been refused before it started)")
-        return 0
+        return 1
     end = next(iter(fa.values()))["end"]
     print(f"  {os.path.basename(path)}: {end:.1f} s, {len(objs)} objects" + (f"   ({n_found} replays match this name; --nth picks another)" if n_found > 1 else ""))
     ty = re.compile(a.type, re.I) if a.type else None

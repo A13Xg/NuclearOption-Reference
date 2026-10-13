@@ -134,16 +134,23 @@ put_replay("10-07-00", "m_other", 1000, 4_000_000)    # another mission whose na
 _p = lambda n: os.path.join(_rp, n)
 check("replay choice: with no record the newest replay that is not a tiny restart is read (the old rule read the tiny newest one)", check_session.choose_replay("m")[0] == _p(_rb), check_session.choose_replay("m")[0])
 check("replay choice: the replay named in the headless record wins over a newer one", check_session.choose_replay("m", record={"runs": [{"mission": "m", "replay": _ra}]})[0] == _p(_ra))
-check("replay choice: the latest run of the record is used, and a run without a replay is skipped", check_session.choose_replay("m", record={"runs": [{"mission": "m", "replay": _ra}, {"mission": "m", "replay": None}]})[0] == _p(_ra))
-check("replay choice: a record entry whose file is gone falls back to the other rules", check_session.choose_replay("m", record={"runs": [{"mission": "m", "replay": "gone.acmi"}]})[0] == _p(_rb))
+for _title, _record in [
+    ("latest run without a replay", {"runs": [{"mission": "m", "replay": _ra}, {"mission": "m", "replay": None}]}),
+    ("latest run whose replay is missing", {"runs": [{"mission": "m", "replay": "gone.acmi"}]}),
+]:
+    try:
+        check_session.choose_replay("m", record=_record)
+        check(f"replay choice: {_title} fails instead of reading stale evidence", False)
+    except FileNotFoundError:
+        check(f"replay choice: {_title} fails instead of reading stale evidence", True)
 check("replay choice: --replay NAME=path overrides everything", check_session.choose_replay("m", override=_p(_rc), record={"runs": [{"mission": "m", "replay": _ra}]})[0] == _p(_rc))
 _drop_record = {"runs": [{"mission": "m", "replay": _rb, "player_altitude_drops": [{"name": "Player", "drop_m": 700, "from_s": 0, "to_s": 8}]},
                          {"mission": "m", "replay": _ra, "player_altitude_drops": []}]}
-_drop_row = check_session.read_rows([{"mission": "m", "predict": "p", "question": "q", "units": []}], logs=[], tol=400.0, record=_drop_record, overrides={"m": _p(_rb)})[0]
+_drop_row = check_session.read_mission({"mission": "m", "predict": "p", "question": "q", "units": []}, logs=[], tol=400.0, record=_drop_record, override=_p(_rb))
 check("check_session shows altitude drops for the selected replay's run", _drop_row.get("player_altitude_drops", [{}])[0].get("drop_m") == 700, str(_drop_row.get("player_altitude_drops")))
 check("replay choice: the log's time window picks the replay recorded during that log (the largest in it)", check_session.choose_replay("m", windows=[(1_999_000, 2_001_000)])[0] == _p(_rb))
 check("replay choice: a window that holds no replay falls back to the newest non-tiny", check_session.choose_replay("m", windows=[(10, 20)])[0] == _p(_rb))
-check("replay choice: says how it chose", check_session.choose_replay("m", record={"runs": [{"mission": "m", "replay": _ra}]})[1] == "headless record" and check_session.choose_replay("m")[1].startswith("newest"))
+check("replay choice: says how it chose", check_session.choose_replay("m", record={"runs": [{"mission": "m", "replay": _ra}]})[1] == "latest headless run" and check_session.choose_replay("m")[1].startswith("newest"))
 try:
     check_session.choose_replay("nothing_here")
     check("replay choice: a mission with no replay is FileNotFoundError", False)
@@ -152,6 +159,27 @@ except FileNotFoundError:
 _lg = os.path.join(_rp, "run.log")
 open(_lg, "w", encoding="utf-8").write(nl.join(["0.5: start", "100.0: end"]))
 os.utime(_lg, (5_000_000, 5_000_000))
+_old_logs = check_session.headless.LOGS
+check_session.headless.LOGS = _rp
+check("check_session: only the latest run's log is selected", check_session.record_logs({"runs": [{"mission": "m", "log": "old.log"}, {"mission": "m", "log": "run.log"}]}, "m") == [_lg])
+for _title, _record in [("no log", {"runs": [{"mission": "m", "log": None}]}),
+                        ("missing log", {"runs": [{"mission": "m", "log": "gone.log"}]})]:
+    try:
+        check_session.record_logs(_record, "m")
+        check(f"check_session: latest headless run with {_title} fails", False)
+    except FileNotFoundError:
+        check(f"check_session: latest headless run with {_title} fails", True)
+check_session.headless.LOGS = _old_logs
+_explicit_row = check_session.read_rows([{"mission": "m", "predict": "p", "question": "q", "units": []}], logs=[_lg], tol=400.0,
+                                        record={"runs": [{"mission": "m", "replay": _ra, "log": "old.log"}]})[0]
+check("check_session: explicit --log selects evidence independently of the headless record", _explicit_row["replay"]["choice"] != "latest headless run", str(_explicit_row.get("replay")))
+_missing_log_row = check_session.read_rows([{"mission": "m", "predict": "p", "question": "q", "units": []}], logs=[os.path.join(_rp, "gone.log")], tol=400.0)[0]
+check("check_session: missing explicit log fails instead of reading another replay", "--log file not found" in _missing_log_row.get("error", ""))
+check("check_session: non-clean results fail the command", check_session.has_problem([{"result": "refused"}]) and not check_session.has_problem([{"result": "ran clean"}]))
+_empty_replay = _p("empty.acmi")
+open(_empty_replay, "w", encoding="utf-8").write("FileType=text/acmi/tacview\nFileVersion=2.2\n")
+_empty_row = check_session.read_mission({"mission": "m", "predict": "p", "question": "q", "units": []}, logs=[], tol=400.0, override=_empty_replay)
+check("check_session: a replay with no objects is an error", "recorded no objects" in _empty_row.get("error", ""))
 _w = check_session.log_window(_lg)
 check("replay choice: a log's window runs from (its end - its duration - slack) to (its end + slack)", _w[0] < 5_000_000 - 100 and _w[1] >= 5_000_000, str(_w))
 _plan_rows = check_session.read_rows([{"mission": "m"}, {"mission": "m", "predict": "p", "question": "q", "units": []}], logs=[_lg], tol=400.0, record=None, overrides={})

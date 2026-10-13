@@ -40,6 +40,7 @@ DOCS = [
     ("candidates/game-code-behaviours.md", "Behaviours read only from the game's code: predictions, not facts"),
     ("test_cases/TOOLS_RETIRED.md", "Tools that were removed and what replaced them"),
     ("test_cases/block10_review/OPUS_REVIEWS.md", "Summary of the independent reviews and what was done about each finding"),
+    ("test_cases/block10_review/CODEX_REVIEW_14_post_tools.md", "Codex-only post-tools review, moderate findings and verification"),
 ]
 
 DATA_PURPOSE = {
