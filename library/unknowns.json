@@ -13,14 +13,14 @@
     },
     {
       "id": "unk.relaunch-enemy",
-      "text": "Which enemies and distances make a carrier launch after a second landing? Seen: a stationary MBT1 present before two landings gave a launch 8.8 s after the second landing (sessions 7, 9, 17); one landing, or two landings with no enemy, gave none. Untested: other enemy classes, ranges, an enemy appearing between the landings, more than two landings.",
+      "text": "What triggers a carrier launch? Launches followed a second landing by 8.7-8.8 s in sessions 7, 9 and 17 (an enemy tank present; in session 9 it appeared between the landings) and followed each of three landings by 31-40 s in session 3. One landing with a tank or an enemy Fighter1, and two landings with no enemy (one run), gave none. Whether the enemy, a second landing, the landing interval or something else decides it is not settled.",
       "entities": [
         "ship",
         "aircraft"
       ],
       "test": "headless",
       "value": "medium",
-      "how": "Vary the enemy (class, distance, spawned between the two landings) with two landings; read what appears on deck, its loadout and the delay."
+      "how": "Land two aircraft with and without an enemy, with the tank spawned before, between and after the landings and with different gaps between them; read what appears on deck, its loadout and the delay."
     },
     {
       "id": "unk.effects",
@@ -83,7 +83,7 @@
       ],
       "test": "headless",
       "value": "medium",
-      "how": "SpawnUnit naming a held-back ship and a held-back container; read the replay for the ship."
+      "how": "Observe the container by something other than the replay: a unit that reacts to it, or the log."
     },
     {
       "id": "unk.restrictions-purchase",
@@ -191,7 +191,7 @@
     },
     {
       "id": "unk.airbase-types-other",
-      "text": "Which types still rolling or flying at 300 s (Darkreach, SmallFighter1, CAS1, COIN, Multirole1 and others at Agrapol, North Boscali and Vigil Cay) settle at Sandrift, Vigil Cay, Agrapol and North Boscali, and the Ignus airbases other than City Airport (ai.airbase-types-heartland-more)",
+      "text": "Which types that were still rolling or flying at 300 s (Darkreach; SmallFighter1, CAS1, COIN and others at several airbases) settle at Sandrift, Vigil Cay, Agrapol and North Boscali; why a Multirole1 (146 s, at the airbase height) and a QuadVTOL1 (13 s, at 667 m) were destroyed at Agrapol; and the Ignus airbases other than City Airport (ai.airbase-types-heartland-more)",
       "entities": [
         "airbase.native",
         "unit.aircraft"
@@ -314,6 +314,39 @@
       "test": "headless",
       "value": "medium",
       "how": "One mission each: a SpotUnit target under the flight path at low altitude, a player aircraft that lands and stops, a crash into the ground, a DialogueBox; read which complete."
+    },
+    {
+      "id": "unk.capture-orders",
+      "text": "Capture beyond what was run: CompleteSome and InOrder over several airbases, a capture defense above 50, a weaker capturer, other APC types and ranges (only CompleteAny and CompleteAll and one default APC 200-300 m away were run).",
+      "entities": [
+        "objective.CaptureAirbase",
+        "airbase.native"
+      ],
+      "test": "headless",
+      "value": "low",
+      "how": "CaptureAirbase over three airbases with CompleteSome and InOrder; a defense of 500; a lighter vehicle; read the marker times and the log."
+    },
+    {
+      "id": "unk.opposing-airbase",
+      "text": "What an AI aircraft does near an airbase owned by the other faction: one Boscali Fighter1 stayed within about 2 km of a lone Primeva airbase for 210 s without landing or ejecting (what it was doing is not shown); with an opposing carrier as the only airbase a Primeva Fighter1 was destroyed 18.6 s after spawning (cause not shown).",
+      "entities": [
+        "aircraft",
+        "airbase.native"
+      ],
+      "test": "headless",
+      "value": "low",
+      "how": "A Fighter1 of each faction near a lone enemy native airbase and near a lone enemy carrier, 400 s; read distance, altitude and fate."
+    },
+    {
+      "id": "unk.carrier-air-defence",
+      "text": "Whether a carrier shoots down enemy aircraft: three missiles left a carrier's position 48 s before an enemy Fighter1 that an objective kept alive was destroyed (the replay does not record targets or the weapon that destroyed it).",
+      "entities": [
+        "ship",
+        "aircraft"
+      ],
+      "test": "headless",
+      "value": "low",
+      "how": "An armed enemy Fighter1 kept flying past a carrier with nothing else in range; read the weapons launched, their tracks and the fate."
     }
   ]
 }

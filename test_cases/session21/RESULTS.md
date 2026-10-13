@@ -13,7 +13,7 @@ Four missions, one Boscali author-made airbase each (`IsOverride` false, one run
 | 600 m | destroyed 18.8 s | destroyed 18.9 s | came to rest, removed 105.9 s |
 | 900 m | destroyed 18.9 s | destroyed 18.7 s | still flying at the end (439 m, 39 km of path) |
 | 1,200 m | destroyed 18.6 s | destroyed 18.8 s | came to rest, removed 110.1 s |
-| 2,400 m | came to rest, removed 210.7 s | on the runway and still rolling at the end (133 m, 58 m/s at 252 s) | came to rest, removed 106.3 s |
+| 2,400 m | came to rest, removed 210.7 s | on the runway and still rolling at the end (133 m, 58 m/s at the end of the replay) | came to rest, removed 106.3 s |
 
 ## Findings and limits
 

@@ -19,7 +19,7 @@ Source: a read of the decompiled game (0.34.1) in the project review (reports 3a
 - **Partly observed (`ai.relaunch`):** A landed AI aircraft may launch again as a new sortie. Inventory accounting and `AIAircraftLimit` remain open.
 
 ## AI and objectives
-- **Open (`unk.keepalive-other`):** The objective keep-alive works only while the aircraft has seen no enemy (`EnemyContact`, set at the first target and never reset) and no station is empty.
+- **Open (`the other objective kinds (settled by session 14)`):** The objective keep-alive works only while the aircraft has seen no enemy (`EnemyContact`, set at the first target and never reset) and no station is empty.
 - **Open:** A faction with `preventJoin` leaves the player without that faction, so a Reach Waypoints objective of that faction cannot complete.
 - **Open:** `DestroyUnits` treats a disabled unit as destroyed, so an AI aircraft that ejects, returns to inventory or is removed counts.
 - **Open:** Extra `playerControlled` aircraft beyond the number of joining players never spawn. An aircraft with no or an unknown faction (names are case sensitive) goes to the parked state.

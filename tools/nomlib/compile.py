@@ -430,8 +430,8 @@ class Compiler:
                     self.warnings.append(f"{w}: the heightmap varies by {max(hs) - min(hs):.0f} m along and beside this runway; the tested strip varied by under 6 m (the heightmap is only a guide)")
                 if min(hs) <= 15.0:
                     self.warnings.append(f"{w}: part of the runway is at or below 15 m on the heightmap (near water?)")
-                if length < 1000:
-                    self.warnings.append(f"{w}: the runway is under 1,000 m long; only a 1,600 m runway was run")
+                if length < 1600:
+                    self.warnings.append(f"{w}: the runway is under 1,600 m long; Fighter1 and Multirole1 were destroyed on 600-1,200 m runways and came to rest on 1,600 m and 2,400 m ones (CAS1 came to rest from 600 m)")
                 m["airbases"].append(mb.custom_airbase(a["name"], FACTIONS[a["owner"]], s, e, y, a.get("width", 40.0), capturable=a.get("capturable", True)))
                 self.airbase_pos[a["name"]] = ((s[0] + e[0]) / 2, (s[1] + e[1]) / 2)
                 self.custom_airbases.add(a["name"])

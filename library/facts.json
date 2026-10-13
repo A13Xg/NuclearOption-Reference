@@ -579,7 +579,7 @@
     },
     {
       "id": "ai.eject",
-      "text": "An AI aircraft (playerControlled false) with no target ejects its pilot (the replay shows 'destroyed') about 18-21 s after spawn (fixed wing) unless its faction owns a place it can land; helicopters and VTOLs 15 s to over 2 minutes.",
+      "text": "An AI aircraft (playerControlled false) with no target ejects its pilot (the replay shows 'destroyed') about 18-21 s after spawn (fixed wing) unless its faction owns a place it can land (an airbase owned by the opposing faction was circled for 210 s instead: ai.circles-enemy-airbase); helicopters and VTOLs 15 s to over 2 minutes.",
       "entities": [
         "aircraft"
       ],
@@ -655,7 +655,7 @@
     },
     {
       "id": "ai.relaunch",
-      "text": "Aircraft that came to rest on a carrier reappeared at its deck 31-50 s later as aircraft the mission did not place; the first three carried bombs and attacked an enemy tank. Aircraft that landed at a disabled airbase and on an author runway without a service point were not launched again. With no AI aircraft landing, nothing was launched in 265 s. At land airbases new fighters appeared with no enemy (ai.airbase-relaunch). Carrier launch triggers remain unclear: a launch needs an enemy and a second landing: see ai.carrier-relaunch-second-landing (also ai.carrier-relaunch-enemy, ai.carrier-enemy-air-no-launch, ai.carrier-enemy-vehicle-air-no-launch).",
+      "text": "Aircraft that came to rest on a carrier reappeared at its deck 31-50 s later as aircraft the mission did not place; the first three carried bombs and attacked an enemy tank. Aircraft that landed at a disabled airbase and on an author runway without a service point were not launched again. With no AI aircraft landing, nothing was launched in 265 s. At land airbases new fighters appeared with no enemy (ai.airbase-relaunch). Carrier launch triggers remain unsettled: see ai.carrier-relaunch-second-landing (also ai.carrier-relaunch-enemy, ai.carrier-enemy-air-no-launch, ai.carrier-enemy-vehicle-air-no-launch).",
       "entities": [
         "ship",
         "aircraft"
@@ -1052,7 +1052,7 @@
     },
     {
       "id": "ai.carrier-enemy-vehicle-air-no-launch",
-      "text": "In three headless runs (session 16) a hooked Multirole1 landed on a FleetCarrier1 (156.2, 170.1 and 169.0 s). A stationary armed Primeva MBT1 spawned at 160 s and stayed to the end; a Primeva Fighter1 spawned at 160 s and lived about 99 s; the control had no enemy. No replacement aircraft appeared in any run in the 173-187 s after the landing (earlier relaunches came 31-50 s after a landing). A hostile unit appearing after a landing is not enough, for these two classes, to launch a replacement; sessions 7 and 9 differ in having several aircraft land (see unk.relaunch-enemy).",
+      "text": "In three headless runs (session 16) a hooked Multirole1 landed on a FleetCarrier1 (156.2, 170.1 and 169.0 s). Run A: a stationary armed Primeva MBT1 appeared 7 s after the landing and stayed; nothing launched in the following 187 s. Run B: a Primeva Fighter1 appeared at 163.2 s, 7 s BEFORE the landing at 170.1 s, and lived about 99 s; nothing launched in the 173 s after the landing. Control: no enemy; nothing in 173 s. A single landing launched nothing in any of the three (see ai.carrier-relaunch-second-landing for the runs that did launch).",
       "entities": [
         "ship",
         "aircraft"
@@ -1064,7 +1064,7 @@
     },
     {
       "id": "ai.keepalive-primeva",
-      "text": "A Primeva armed Fighter1 (no Primeva airbase) with an active Primeva ReachWaypoints objective, started at the moment it spawned, was not ejected at 18-21 s: it flew about 99 s and 31 km until it was destroyed (carrier missiles were launched 48 s earlier; targets are not recorded). The objective keepalive therefore holds for the Primeva faction and for longer than the 60 s seen in session 14.",
+      "text": "A Primeva armed Fighter1 (no Primeva airbase) with an active Primeva ReachWaypoints objective, started at the moment it spawned, was not ejected at 18-21 s: it flew about 99 s and 31 km until it was destroyed (an opposing carrier was present and missiles left its position 48 s earlier; targets are not recorded). The objective keepalive therefore holds for the Primeva faction and for longer than the 60 s seen in session 14.",
       "entities": [
         "aircraft"
       ],
@@ -1075,7 +1075,7 @@
     },
     {
       "id": "ai.carrier-relaunch-second-landing",
-      "text": "With a Primeva MBT1 present (spawned at 60 s), a second hooked Multirole1 landed on a FleetCarrier1 at 302.3 s and a new aircraft (KR-67) appeared on the deck at 311.1 s, 8.8 s later (sessions 7 and 9: 8.8 and 8.7 s). With one landing and the tank present, nothing appeared in 192 s; with two landings 22 s apart and no enemy (session 8) nothing appeared. So a carrier launch needs an enemy present and a second landing, and is not a turnaround after the first landing. Seen with one stationary MBT1 only, present before both landings.",
+      "text": "Carrier launches seen, all with an enemy tank present: session 3, three landings (110.9, 139.7, 167.0 s) and launches at 145.9, 170.3 and 207.1 s (31-40 s after each landing; 6.2 s and 3.3 s after the second and third landing); session 7, landings at 138.5 and 179.9 s and one launch at 188.7 s (8.8 s after the second, 50 s after the first); session 9, landings at 150.7 and 256.4 s, the tank appearing at 255 s, a launch at 265.2 s (8.7 s after the second); session 17, tank from 61 s, landings at 156.6 and 302.3 s, a launch at 311.1 s (8.8 s after the second). No launch: one landing with the tank present (session 17 B, 192 s after; session 16 A, 187 s), one landing with an enemy Fighter1 (sessions 15 and 16 B), two landings 22 s apart with no enemy (session 8, 65 s of recording after the last). Launches therefore followed a second landing by 8.7-8.8 s in three runs, and followed each of three landings by 31-40 s in session 3; the trigger is not settled (unk.relaunch-enemy).",
       "entities": [
         "ship",
         "aircraft"
@@ -1087,7 +1087,7 @@
     },
     {
       "id": "ai.deck-spawn-stays",
-      "text": "A hooked armed Multirole1 named in a SpawnUnit outcome and placed on a FleetCarrier1 deck at 19 m with speed 0 appeared at 61.2 s on the deck, stayed there (speed 0.2) and was destroyed 58 s later without taking off. A deck spawn is therefore not a way to launch an aircraft; the cause of its destruction is not recorded.",
+      "text": "A hooked armed Multirole1 named in a SpawnUnit outcome and placed on a FleetCarrier1 deck at 19 m with speed 0 appeared at 61.2 s on the deck, stayed there (speed 0.2) and was destroyed 58 s later without taking off. This one aircraft did not launch in 58 s; relaunched aircraft first appear at 9-11 m, so the placement was not like-for-like with a relaunch. The cause of its destruction is not recorded.",
       "entities": [
         "ship",
         "aircraft"
@@ -1111,7 +1111,7 @@
     },
     {
       "id": "out.modifyairbase-owner",
-      "text": "Sandrift Airbase was given to Primeva; an armed Boscali AI Fighter1 started 5 km west of it. A ModifyAirbase outcome at 5 s that set the owner to Boscali was followed by the fighter coming to rest at Sandrift at 116.7 s. Without it the fighter was still flying within about 1 km of the airbase at 210 s (neither landed nor ejected). The owner field therefore takes effect on an aircraft already flying; capturable and captureDefense were not tested.",
+      "text": "Sandrift Airbase was given to Primeva; an armed Boscali AI Fighter1 started 5 km west of it. A ModifyAirbase outcome at 5 s that set the owner to Boscali was followed by the fighter coming to rest at Sandrift at 116.7 s. Without it the fighter was still flying within about 2 km of the airbase at 210 s (neither landed nor ejected). The owner field therefore takes effect on an aircraft already flying (capturable and captureDefense: out.capturable-false, out.capture-defense-no-effect).",
       "entities": [
         "outcome.ModifyAirbase",
         "airbase.native",
@@ -1124,7 +1124,7 @@
     },
     {
       "id": "ai.circles-enemy-airbase",
-      "text": "A Boscali armed AI Fighter1 near Sandrift Airbase, which was the only airbase in the mission and belonged to Primeva, did not eject at 18-21 s: it circled within about 1 km of the airbase until the run ended at 210 s. With no airbase at all it ejects (ai.eject).",
+      "text": "A Boscali armed AI Fighter1 5 km from Sandrift Airbase, which was the only airbase in the mission and belonged to Primeva, did not eject at 18-21 s: it stayed within about 2 km of the airbase until the run ended at 210 s (one run). With no airbase at all it ejects (ai.eject); with an opposing carrier as the only airbase a Primeva Fighter1 was destroyed 18.6 s after spawning (session 15), so this is not shown for ships.",
       "entities": [
         "aircraft",
         "airbase.native"
@@ -1173,7 +1173,7 @@
     },
     {
       "id": "ai.runway-length",
-      "text": "On an author-made runway that was the only airbase, unarmed Fighter1 and Multirole1 were destroyed at about 19 s at 600, 900 and 1,200 m and reached the 2,400 m runway (Fighter1 came to rest at 210.7 s, Multirole1 was on the runway still rolling at 252 s); in session 3 armed ones came to rest on a 1,600 m runway. CAS1 came to rest on 600, 1,200 and 2,400 m and was still flying at 240 s on 900 m. One run per length.",
+      "text": "On an author-made runway that was the only airbase, unarmed Fighter1 and Multirole1 were destroyed at about 19 s at 600, 900 and 1,200 m and reached the 2,400 m runway (Fighter1 came to rest at 210.7 s, Multirole1 was on the runway still rolling at the end of the replay); in session 3 armed ones came to rest on a 1,600 m runway. CAS1 came to rest on 600, 1,200 and 2,400 m and was still flying at 240 s on 900 m. One run per length.",
       "entities": [
         "airbase.custom",
         "airbase.runway",
@@ -1357,7 +1357,7 @@
     },
     {
       "id": "ai.objective-keepalive",
-      "text": "In one 60 s headless run each, an armed Boscali AI Fighter1 with no Boscali airbase remained present and moving through the replay end with active DestroyUnits, CaptureAirbase or ReachUnits objectives, as it did in the ReachWaypoints control. In the DestroyUnits run the target remained present; in ReachUnits the target was 33.7 km from the aircraft at the start. The unattended player aircraft was still moving at the replay end in each accepted run. The DestroyUnits mission was run twice with the same result.",
+      "text": "In one 60 s headless run each, an armed Boscali AI Fighter1 with no Boscali airbase remained present and moving through the replay end with active DestroyUnits, CaptureAirbase or ReachUnits objectives, as it did in the ReachWaypoints control. In the DestroyUnits run the target remained present; in ReachUnits the target was 33.7 km from the aircraft at the start. The unattended player aircraft was still moving at the replay end in each run. The DestroyUnits mission was run twice with the same result.",
       "entities": [
         "aircraft",
         "objective.DestroyUnits",

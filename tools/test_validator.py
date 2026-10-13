@@ -348,7 +348,9 @@ rwy = {"runways": [{"Name": "09", "Start": {"x": 0.0, "y": 0.0, "z": 0.0}, "End"
 case("an author-made airbase with a runway gives the faction a place to land and the player a place to spawn", mission(custom("My Strip", **rwy), player=False), warnings=set(), ok=True)
 case("an author-made airbase entry without runways still makes a player spawn possible (air-spawn airbases exist in editor-written missions)", mission(custom("My Strip"), player=False), clean=True, ok=True)
 ai_f = lambda m: m["aircraft"].append(air("Fighter1", "A", 0, 5000, 0, LOAD, player=False))
-case("AI Fighter1 beside an author-made airbase with a runway: Fighter1 was seen landing on one", mission(lambda m: (custom("My Strip", **rwy)(m), ai_f(m))), clean=True, ok=True)
+rwy16 = {"runways": [dict(rwy["runways"][0], End={"x": 1600.0, "y": 0.0, "z": 0.0})]}
+case("AI Fighter1 beside a 1,600 m author-made runway: Fighter1 came to rest on one", mission(lambda m: (custom("My Strip", **rwy16)(m), ai_f(m))), clean=True, ok=True)
+case("AI Fighter1 beside a 1,000 m author-made runway: not seen (destroyed on 600-1,200 m runways)", mission(lambda m: (custom("My Strip", **rwy)(m), ai_f(m))), warnings={"ai-aircraft-landing-not-observed"}, ok=True)
 case("AI COIN beside an author-made airbase with a runway: COIN was not seen on one", mission(lambda m: (custom("My Strip", **rwy)(m), m["aircraft"].append(air("COIN", "A", 0, 5000, 0, [""] * vm.station_count("COIN"), player=False)))),
      warnings={"ai-aircraft-landing-not-observed"}, ok=True)
 
@@ -408,6 +410,16 @@ def wp_started(m):
 case("armed Fighter1 with a started Reach Waypoints objective of its faction is not flagged as lost", mission(wp_started), warnings={"ai-aircraft-landing-not-observed"}, ok=True)
 case("a player aircraft that only a SpawnUnit outcome brings in is not there at the start", mission(lambda m: (m["outcomes"].append({"Type": "SpawnUnit", "UniqueName": "Sp", "UnitsToSpawn": ["Player0"]})), player=True),
      warnings={"player-can-spawn"}, ok=True)
+def du_started(m):
+    ai_f(m)
+    m["vehicles"].append(veh("MBT1", "Tgt", lx, lh + 3, lz))
+    m["objectives"].append({"Type": "DestroyUnits", "UniqueName": "DU", "Faction": "Boscali", "DisplayName": "DU", "Hidden": False, "Outcomes": [], "completeOrder": "CompleteAll",
+                            "completeSomePercent": 0.5, "targetUnits": ["Tgt"]})
+    m["objectives"][0]["Outcomes"] = ["Go"]
+    m["outcomes"].append({"Type": "StartObjective", "UniqueName": "Go", "objectivesToStart": ["DU"]})
+
+
+case("armed Fighter1 with a started Destroy Units objective of its faction is not flagged as lost (kept flying 60 s in session 14)", mission(du_started), warnings={"ai-aircraft-landing-not-observed"}, ok=True)
 case("the same objective that nothing starts does not keep it flying", mission(lambda m: (ai_f(m), m["objectives"].append(copy.deepcopy(WPOBJ)))),
      warnings={"ai-aircraft-need-friendly-airbase", "ai-aircraft-landing-not-observed"}, ok=True)
 case("the same objective belonging to the other faction does not keep it flying",

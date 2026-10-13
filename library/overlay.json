@@ -409,7 +409,7 @@
       ],
       "pitfalls": [
         "Unlisted airbases stay as the map has them.",
-        "Only Maris Airport and City Airport were run for AI landing."
+        "Eight Heartland airbases, City Airport (Ignus) and Maris Airport were run for AI landing; the types that came to rest at each are in registries/ai-airbase-landings.json."
       ],
       "builder": "mission_builder.airbase_entry",
       "components": [
@@ -602,7 +602,7 @@
         "its targets: units present at the start or held back and spawned later"
       ],
       "pitfalls": [
-        "Whether it keeps armed AI aircraft airborne like ReachWaypoints did was not tested.",
+        "While active it kept an armed AI Fighter1 flying for 60 s without a friendly airbase (one run each; fact ai.objective-keepalive).",
         "A target that does not exist yet is not counted as destroyed: the objective waits for the unit to appear and then to be destroyed or removed (a RemoveUnit completes it too). A target that nothing ever spawns never completes it."
       ],
       "builder": "mission_builder.destroy_units",
@@ -629,7 +629,7 @@
         "an airbase of the other faction and capturing vehicles in range"
       ],
       "pitfalls": [
-        "Whether it keeps armed AI aircraft airborne like ReachWaypoints did was not tested."
+        "While active it kept an armed AI Fighter1 flying for 60 s without a friendly airbase (one run each; fact ai.objective-keepalive)."
       ],
       "builder": "mission_builder.capture_airbase",
       "components": [

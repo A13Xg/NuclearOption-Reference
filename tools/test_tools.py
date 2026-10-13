@@ -285,12 +285,13 @@ class _TempSession(_orig_session):
 
 
 session_mod.Session = _TempSession
-_diff, _count = [], 0
+_diff, _count, _skipped = [], 0, []
 _old_argv = sys.argv
 for _g in _gens:
     _n = re.search(r"gen_session(\d+)\.py$", _g).group(1)
     if not os.path.isdir(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "test_cases", f"session{_n}")):
-        continue   # a generator whose session has not been played yet
+        _skipped.append(_n)   # a generator whose session has not been played yet
+        continue
     _mod = importlib.import_module(f"gen_session{_n}")
     sys.argv = [_g]
     with contextlib.redirect_stdout(io.StringIO()):
@@ -305,6 +306,7 @@ for _g in _gens:
 sys.argv = _old_argv
 session_mod.Session = _orig_session
 check("every generator regenerates its as-played missions byte for byte (checked %d missions)" % _count, not _diff and _count >= 50, str(_diff))
+check("only generator 23 (not yet run) is skipped by the regeneration check", _skipped == ["23"], str(_skipped))
 
 # ---- session runner: stage, run headless, record, read, results.json ---------------------------------------------------------------------------------------------------------
 import check_session

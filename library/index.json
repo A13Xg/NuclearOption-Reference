@@ -11,7 +11,7 @@
   "pattern": 6,
   "rule": 34,
   "tool": 54,
-  "unknown": 30
+  "unknown": 33
  },
  "entries": [
   {
@@ -443,7 +443,7 @@
    "kind": "data",
    "path": "registries/ai-airbase-landings.json",
    "title": "ai-airbase-landings.json",
-   "summary": "Which aircraft types came to rest at which native airbase"
+   "summary": "Which aircraft types came to rest at which native airbase, which were destroyed at the short strips, and which came to rest on author-made…"
   },
   {
    "id": "data:registries/ai-ship-landings",
@@ -639,7 +639,7 @@
    "kind": "doc",
    "path": "ROADMAP.md",
    "title": "Roadmap",
-   "summary": "What is verified (summary) and what is not tested (every unknown with how to settle it)"
+   "summary": "What is verified (summary by topic) and the unconfirmed edge cases (every unknown, with what is known and a possible check)"
   },
   {
    "id": "doc:TODO",
@@ -2149,7 +2149,7 @@
    "kind": "fact",
    "path": "library/facts.json",
    "title": "ai.carrier-enemy-vehicle-air-no-launch",
-   "summary": "In three headless runs (session 16) a hooked Multirole1 landed on a FleetCarrier1 (156.2, 170.1 and 169.0 s). A stationary armed Primeva MB…",
+   "summary": "In three headless runs (session 16) a hooked Multirole1 landed on a FleetCarrier1 (156.2, 170.1 and 169.0 s). Run A: a stationary armed Pri…",
    "status": "observed",
    "evidence": [
     "test_cases/session16/RESULTS.md"
@@ -2194,7 +2194,7 @@
    "kind": "fact",
    "path": "library/facts.json",
    "title": "ai.carrier-relaunch-second-landing",
-   "summary": "With a Primeva MBT1 present (spawned at 60 s), a second hooked Multirole1 landed on a FleetCarrier1 at 302.3 s and a new aircraft (KR-67) a…",
+   "summary": "Carrier launches seen, all with an enemy tank present: session 3, three landings (110.9, 139.7, 167.0 s) and launches at 145.9, 170.3 and 2…",
    "status": "observed",
    "evidence": [
     "test_cases/session17/RESULTS.md"
@@ -2209,7 +2209,7 @@
    "kind": "fact",
    "path": "library/facts.json",
    "title": "ai.circles-enemy-airbase",
-   "summary": "A Boscali armed AI Fighter1 near Sandrift Airbase, which was the only airbase in the mission and belonged to Primeva, did not eject at 18-2…",
+   "summary": "A Boscali armed AI Fighter1 5 km from Sandrift Airbase, which was the only airbase in the mission and belonged to Primeva, did not eject at…",
    "status": "observed",
    "evidence": [
     "test_cases/session19/RESULTS.md"
@@ -4293,7 +4293,7 @@
    "kind": "tool",
    "path": "tools/gen_session19.py",
    "title": "gen_session19.py",
-   "summary": "Session 19 (headless): does a ModifyAirbase outcome that changes the owner act on aircraft already flying (unk.modifyairbase-fields)?"
+   "summary": "Session 19 (headless): does a ModifyAirbase outcome that changes the owner act on aircraft already flying?"
   },
   {
    "id": "tool:gen_session20",
@@ -4489,12 +4489,38 @@
    "kind": "unknown",
    "path": "library/unknowns.json",
    "title": "unk.airbase-types-other",
-   "summary": "Which types still rolling or flying at 300 s (Darkreach, SmallFighter1, CAS1, COIN, Multirole1 and others at Agrapol, North Boscali and Vig…",
+   "summary": "Which types that were still rolling or flying at 300 s (Darkreach; SmallFighter1, CAS1, COIN and others at several airbases) settle at Sand…",
    "test": "headless",
    "value": "low",
    "entities": [
     "airbase.native",
     "unit.aircraft"
+   ]
+  },
+  {
+   "id": "unknown:unk.capture-orders",
+   "kind": "unknown",
+   "path": "library/unknowns.json",
+   "title": "unk.capture-orders",
+   "summary": "Capture beyond what was run: CompleteSome and InOrder over several airbases, a capture defense above 50, a weaker capturer, other APC types…",
+   "test": "headless",
+   "value": "low",
+   "entities": [
+    "objective.CaptureAirbase",
+    "airbase.native"
+   ]
+  },
+  {
+   "id": "unknown:unk.carrier-air-defence",
+   "kind": "unknown",
+   "path": "library/unknowns.json",
+   "title": "unk.carrier-air-defence",
+   "summary": "Whether a carrier shoots down enemy aircraft: three missiles left a carrier's position 48 s before an enemy Fighter1 that an objective kept…",
+   "test": "headless",
+   "value": "low",
+   "entities": [
+    "ship",
+    "aircraft"
    ]
   },
   {
@@ -4682,6 +4708,19 @@
    ]
   },
   {
+   "id": "unknown:unk.opposing-airbase",
+   "kind": "unknown",
+   "path": "library/unknowns.json",
+   "title": "unk.opposing-airbase",
+   "summary": "What an AI aircraft does near an airbase owned by the other faction: one Boscali Fighter1 stayed within about 2 km of a lone Primeva airbas…",
+   "test": "headless",
+   "value": "low",
+   "entities": [
+    "aircraft",
+    "airbase.native"
+   ]
+  },
+  {
    "id": "unknown:unk.player-triggers-headless",
    "kind": "unknown",
    "path": "library/unknowns.json",
@@ -4713,7 +4752,7 @@
    "kind": "unknown",
    "path": "library/unknowns.json",
    "title": "unk.relaunch-enemy",
-   "summary": "Which enemies and distances make a carrier launch after a second landing? Seen: a stationary MBT1 present before two landings gave a launch…",
+   "summary": "What triggers a carrier launch? Launches followed a second landing by 8.7-8.8 s in sessions 7, 9 and 17 (an enemy tank present; in session…",
    "test": "headless",
    "value": "medium",
    "entities": [

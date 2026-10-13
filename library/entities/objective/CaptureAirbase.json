@@ -76,7 +76,7 @@
     "an airbase of the other faction and capturing vehicles in range"
   ],
   "pitfalls": [
-    "Whether it keeps armed AI aircraft airborne like ReachWaypoints did was not tested."
+    "While active it kept an armed AI Fighter1 flying for 60 s without a friendly airbase (one run each; fact ai.objective-keepalive)."
   ],
   "refers_to": [
     {
@@ -118,7 +118,9 @@
     "obj.multi-capture",
     "ai.objective-keepalive"
   ],
-  "unknowns": [],
+  "unknowns": [
+    "unk.capture-orders"
+  ],
   "builder": "mission_builder.capture_airbase",
   "components": [
     "trigger.captured"

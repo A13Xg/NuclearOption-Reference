@@ -155,7 +155,8 @@
   "unknowns": [
     "unk.relaunch-enemy",
     "unk.neutral-units",
-    "unk.spawn-points"
+    "unk.spawn-points",
+    "unk.carrier-air-defence"
   ],
   "builder": "mission_builder.place_ship",
   "components": [

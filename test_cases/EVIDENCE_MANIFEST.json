@@ -1033,8 +1033,8 @@
    "kind": "test",
    "mission": "s18_a_spawn_ship_container",
    "recorded": "2026-10-12T22-31-13",
-   "sha256": "ee214e11a88bafc6574c17579a025833432dfb55272012a44b0377b7f19b3bbb",
-   "size": 37123
+   "sha256": "b43393369b11a96b3d763906c9c64d35bbceaf461d02346a0a5d75b5af3ee8fd",
+   "size": 78067
   },
   "Replays/2026-10-12T22-32-53_s19_a_owner_change_Terrain1.acmi": {
    "kind": "test",
