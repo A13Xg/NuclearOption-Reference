@@ -6,12 +6,12 @@
   "data": 33,
   "doc": 15,
   "entity": 48,
-  "evidence": 47,
-  "fact": 102,
+  "evidence": 48,
+  "fact": 103,
   "pattern": 6,
   "rule": 34,
-  "tool": 44,
-  "unknown": 33
+  "tool": 45,
+  "unknown": 32
  },
  "entries": [
   {
@@ -617,7 +617,7 @@
    "id": "doc:HANDOFF",
    "kind": "doc",
    "path": "HANDOFF.md",
-   "title": "Work handoff (2026-10-12)",
+   "title": "Work handoff (2026-10-12, updated after session14)",
    "summary": "Current branch, PR, verification and remaining work for the next contributor"
   },
   {
@@ -1646,6 +1646,22 @@
    ]
   },
   {
+   "id": "evidence:session14",
+   "kind": "evidence",
+   "path": "test_cases/session14",
+   "title": "Session 14: armed AI Fighter1 keepalive objectives (headless)",
+   "summary": "4 mission(s): s14_control, s14_destroy, s14_capture, s14_reach",
+   "phase": "session",
+   "files": {
+    "results": true,
+    "plan": true,
+    "results_json": true
+   },
+   "cited_by_facts": [
+    "ai.objective-keepalive"
+   ]
+  },
+  {
    "id": "evidence:test_03_unit_destruction_and_spawn",
    "kind": "evidence",
    "path": "test_cases/test_03_unit_destruction_and_spawn",
@@ -2117,6 +2133,23 @@
    ],
    "entities": [
     "aircraft"
+   ]
+  },
+  {
+   "id": "fact:ai.objective-keepalive",
+   "kind": "fact",
+   "path": "library/facts.json",
+   "title": "ai.objective-keepalive",
+   "summary": "In one 60 s headless run each, an armed Boscali AI Fighter1 with no Boscali airbase remained present and moving through the replay end with…",
+   "status": "observed",
+   "evidence": [
+    "test_cases/session14/RESULTS.md"
+   ],
+   "entities": [
+    "aircraft",
+    "objective.DestroyUnits",
+    "objective.CaptureAirbase",
+    "objective.ReachUnits"
    ]
   },
   {
@@ -3910,6 +3943,13 @@
    "summary": "Session 13 (headless): which aircraft types can use K92 Highway Strip, Dustbowl Highway Strip and South Boscali General Aviation (Fighter1…"
   },
   {
+   "id": "tool:gen_session14",
+   "kind": "tool",
+   "path": "tools/gen_session14.py",
+   "title": "gen_session14.py",
+   "summary": "Session 14 (headless): test whether active Boscali objectives keep an armed AI Fighter1 airborne without a Boscali airbase."
+  },
+  {
    "id": "tool:grid",
    "kind": "tool",
    "path": "tools/grid.py",
@@ -4238,21 +4278,6 @@
    "value": "low",
    "entities": [
     "airbase.native"
-   ]
-  },
-  {
-   "id": "unknown:unk.keepalive-other",
-   "kind": "unknown",
-   "path": "library/unknowns.json",
-   "title": "unk.keepalive-other",
-   "summary": "Whether DestroyUnits, CaptureAirbase and ReachUnits objectives keep armed AI aircraft airborne the way ReachWaypoints did",
-   "test": "headless",
-   "value": "medium",
-   "entities": [
-    "objective.DestroyUnits",
-    "objective.CaptureAirbase",
-    "objective.ReachUnits",
-    "aircraft"
    ]
   },
   {

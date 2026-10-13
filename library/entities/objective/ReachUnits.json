@@ -105,10 +105,10 @@
   ],
   "rules": [],
   "facts": [
-    "obj.reachunits"
+    "obj.reachunits",
+    "ai.objective-keepalive"
   ],
   "unknowns": [
-    "unk.keepalive-other",
     "unk.reachunits-range"
   ],
   "builder": "mission_builder.reach_units",

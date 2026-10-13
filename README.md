@@ -17,7 +17,7 @@ Reference data, schemas, a validator and a framework for generating Nuclear Opti
 | `examples/` | A blank editor-saved mission, one with units, one with an objective chain |
 | `candidates/` | Unverified extractions and behaviours read only from the game's code (not product) |
 | `tools/` | Scripts (below) |
-| `tests/`, `test_cases/` | `pytest` entry point; the evidence: sessions 1-13 and the discovery phase (`INDEX.md` lists every folder) |
+| `tests/`, `test_cases/` | `pytest` entry point; the evidence: sessions 1-14 and the discovery phase (`INDEX.md` lists every folder) |
 
 Only verified material is kept in the product folders; unverified extractions live in `candidates/` and the evidence in `test_cases/`.
 
@@ -36,4 +36,4 @@ The tools document `Usage:` and use argparse. `--help` exits 0, invalid usage ex
 ## What is covered and what is not
 Covered (seen in the game): mission settings, environment and faction fields; keys of 14 aircraft, 44 vehicles, 8 ships, 8 containers, 22 buildings and 38 scenery items; hardpoint stations and mounts of all 14 aircraft; placement of vehicles, ships and containers; the grid on both maps and the heightmaps (accuracy in `world/terrain/terrain.json`); what loads and what aborts; objectives and outcomes (all types run except as listed in `ROADMAP.md` section 2); AI landing and carrier behaviour; airbase capture; the framework's triggers and actions (statuses in `library/components/`).
 
-Not covered: the 33 not-tested items in `ROADMAP.md` section 2 (also `python tools/nom.py list unknowns`). Altitude (`y`) is checked only for being finite, apart from the terrain rules for vehicles, ships and containers. The grid is larger than the terrain data: units outside the data are reported and the terrain rules are not applied to them. Display names are the game's own; names of containers and of most mounts were not seen in a replay or log. Rules at `warning` level are constraints the editor enforces or precautions; the mission may still run.
+Not covered: the 32 not-tested items in `ROADMAP.md` section 2 (also `python tools/nom.py list unknowns`). Altitude (`y`) is checked only for being finite, apart from the terrain rules for vehicles, ships and containers. The grid is larger than the terrain data: units outside the data are reported and the terrain rules are not applied to them. Display names are the game's own; names of containers and of most mounts were not seen in a replay or log. Rules at `warning` level are constraints the editor enforces or precautions; the mission may still run.

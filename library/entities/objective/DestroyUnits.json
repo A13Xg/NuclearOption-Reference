@@ -115,11 +115,10 @@
     "obj.destroy",
     "obj.destroy-spawned",
     "obj.destroy-late",
-    "obj.multi-destroy"
+    "obj.multi-destroy",
+    "ai.objective-keepalive"
   ],
-  "unknowns": [
-    "unk.keepalive-other"
-  ],
+  "unknowns": [],
   "builder": "mission_builder.destroy_units",
   "components": [
     "trigger.destroyed"

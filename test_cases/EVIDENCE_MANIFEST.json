@@ -973,6 +973,34 @@
    "sha256": "781bc75aefc83a859b71c7aa9ebdc5a8204f8e21305a8cd74e9907559dfe35f2",
    "size": 1698272
   },
+  "Replays/2026-10-12T20-15-07_s14_control_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s14_control",
+   "recorded": "2026-10-12T20-15-07",
+   "sha256": "63da745751aa862b486dd4f5f0c9ff78a27843329c08bf3d6908bf458c8f6ba4",
+   "size": 145551
+  },
+  "Replays/2026-10-12T20-16-18_s14_destroy_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s14_destroy",
+   "recorded": "2026-10-12T20-16-18",
+   "sha256": "20ab32a866946c7a70e956f401127f52e5c4bd339adbb7a2c69c90eca929f3dd",
+   "size": 138443
+  },
+  "Replays/2026-10-12T20-17-25_s14_capture_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s14_capture",
+   "recorded": "2026-10-12T20-17-25",
+   "sha256": "dc93f58604fb02d3a93f64843204e5feab208d1e57d6af95a136e542bebb3c3e",
+   "size": 152605
+  },
+  "Replays/2026-10-12T20-18-37_s14_reach_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s14_reach",
+   "recorded": "2026-10-12T20-18-37",
+   "sha256": "27597cd33b386e9364dbf662eb68b9649eee0d76ecdca441414b29be2b4e6685",
+   "size": 156765
+  },
   "headless-logs/s12_a_multi.log": {
    "kind": "headless-log",
    "mission": "s12_a_multi",
@@ -1098,6 +1126,34 @@
    "session": null,
    "sha256": "86b26a088dd3d26d2cb2d6bf5d51a8833dfaf7bd0ffa9e27ed1564961fd73a93",
    "size": 57385
+  },
+  "headless-logs/session14/s14_capture-20261012T201721.log": {
+   "kind": "headless-log",
+   "mission": "s14_capture",
+   "session": "session14",
+   "sha256": "bdf00c69824a80afe1d818767722c8e6f169b11e5e4b080c418e49cac099aa29",
+   "size": 56583
+  },
+  "headless-logs/session14/s14_control-20261012T201504.log": {
+   "kind": "headless-log",
+   "mission": "s14_control",
+   "session": "session14",
+   "sha256": "6fd5d55924867dc8e2f8ae538aac13ce0b848ff74b9bc956a76402d9689765d5",
+   "size": 56979
+  },
+  "headless-logs/session14/s14_destroy-20261012T201614.log": {
+   "kind": "headless-log",
+   "mission": "s14_destroy",
+   "session": "session14",
+   "sha256": "3baaa732d1d57fdcfac4418592a39c3a9253cee91668d9faabbfdc31b4377739",
+   "size": 57068
+  },
+  "headless-logs/session14/s14_reach-20261012T201834.log": {
+   "kind": "headless-log",
+   "mission": "s14_reach",
+   "session": "session14",
+   "sha256": "6b383dfbec1e217601bc35a441bc164fa69b5bf0b8dec3f32941571541c45cb7",
+   "size": 57118
   }
  }
 }

@@ -1197,6 +1197,20 @@
       ]
     },
     {
+      "id": "ai.objective-keepalive",
+      "text": "In one 60 s headless run each, an armed Boscali AI Fighter1 with no Boscali airbase remained present and moving through the replay end with active DestroyUnits, CaptureAirbase or ReachUnits objectives, as it did in the ReachWaypoints control. In the DestroyUnits run the target remained present; in ReachUnits the target was 33.7 km from the aircraft at the start. The player-controlled aircraft was destroyed during each unattended run, ending two missions early, but the AI Fighter1 continued through the replay end.",
+      "entities": [
+        "aircraft",
+        "objective.DestroyUnits",
+        "objective.CaptureAirbase",
+        "objective.ReachUnits"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session14/RESULTS.md"
+      ]
+    },
+    {
       "id": "ai.single-airbase",
       "text": "With only K92 Highway Strip, only Dustbowl Highway Strip or only South Boscali General Aviation given to Boscali, an armed Fighter1 placed 5 km away was destroyed 18.4 to 18.9 s after the start, the same as with no airbase for its faction: an AI Fighter1 does not use those three airbases.",
       "entities": [

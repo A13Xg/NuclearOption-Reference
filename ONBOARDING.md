@@ -67,7 +67,7 @@ To **use** the framework (make, change, check missions) read `skills/nuclear-opt
 - Read files you did not write before publishing them; never put usernames or home paths in tracked files.
 
 ## 7. Where the project stands (details in `ROADMAP.md`)
-Sessions 1-13 are played and folded into the product. What is done is summarized in `ROADMAP.md` section 1. What is open is exactly `library/unknowns.json` (33 edge items, each classified `headless` / `player` / `mixed`, with value and the test to settle it; mirrored in `ROADMAP.md` section 2). The work still to do is in `TODO.md` (tool edits from the independent review `test_cases/block10_review/OPUS_REVIEW_13_pre_tools.md`, other work, process items); maintain it. Nothing is committed unless the owner asks.
+Sessions 1-14 are played and folded into the product. What is done is summarized in `ROADMAP.md` section 1. What is open is exactly `library/unknowns.json` (32 edge items, each classified `headless` / `player` / `mixed`, with value and the test to settle it; mirrored in `ROADMAP.md` section 2). The work still to do is in `TODO.md` (tool edits from the independent review `test_cases/block10_review/OPUS_REVIEW_13_pre_tools.md`, other work, process items); maintain it. Nothing is committed unless the owner asks.
 
 ## 8. Working with the owner
 They want fewer words, honesty about what is unverified, no unrequested files or commits, deletion of things that served their purpose, and every question deferred to the end unless you are blocked. They were happy with: combined sessions, short numbered instructions, results explained in plain terms with the consequence for the product, tests run without them whenever the game allows it. Tell them plainly when a prediction failed.

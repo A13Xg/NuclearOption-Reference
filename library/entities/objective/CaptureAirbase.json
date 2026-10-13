@@ -113,10 +113,10 @@
   "facts": [
     "obj.capture",
     "obj.capture-primeva",
-    "obj.multi-capture"
+    "obj.multi-capture",
+    "ai.objective-keepalive"
   ],
   "unknowns": [
-    "unk.keepalive-other",
     "unk.capture-any-all"
   ],
   "builder": "mission_builder.capture_airbase",

@@ -157,19 +157,6 @@
       "how": "timeFactor value 1 (10x): compare the replay clock with the timers."
     },
     {
-      "id": "unk.keepalive-other",
-      "text": "Whether DestroyUnits, CaptureAirbase and ReachUnits objectives keep armed AI aircraft airborne the way ReachWaypoints did",
-      "entities": [
-        "objective.DestroyUnits",
-        "objective.CaptureAirbase",
-        "objective.ReachUnits",
-        "aircraft"
-      ],
-      "test": "headless",
-      "value": "medium",
-      "how": "AI Fighter1 with no airbase for its faction and an active DestroyUnits / CaptureAirbase / ReachUnits objective: does it still eject at about 18 s?"
-    },
-    {
       "id": "unk.sortie-bonus",
       "text": "What successfulSortieBonus scales (1000 gave $7.87b and rank 6; the default 0.25 payout, whether it applies to every sortie, was not run), and other ways a sortie can end (ejection, a crash)",
       "entities": [
