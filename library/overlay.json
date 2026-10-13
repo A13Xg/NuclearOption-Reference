@@ -1012,7 +1012,7 @@
         "the airbase exists (native or custom)"
       ],
       "pitfalls": [
-        "disabled true: new AI arrivals avoid it. The owner, capturable and capture defense changes are not tested: unk.modifyairbase-fields."
+        "disabled true: new AI arrivals avoid it. A new owner makes a flying aircraft land there (out.modifyairbase-owner); capturable false prevents capture (out.capturable-false); a captureDefense of 50 changed nothing with one APC (out.capture-defense-no-effect)."
       ],
       "builder": "mission_builder.modify_airbase",
       "components": [

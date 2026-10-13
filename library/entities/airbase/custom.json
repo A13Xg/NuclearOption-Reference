@@ -133,7 +133,8 @@
   "facts": [
     "load.dup-names",
     "ai.author-runway",
-    "airbase.custom-shape"
+    "airbase.custom-shape",
+    "ai.runway-length"
   ],
   "unknowns": [
     "unk.vtol-service",

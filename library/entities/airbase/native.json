@@ -146,6 +146,12 @@
     "obj.capture-primeva",
     "ai.native-landings-heartland",
     "ai.airbase-relaunch",
+    "out.modifyairbase-owner",
+    "ai.circles-enemy-airbase",
+    "out.capture-any-all",
+    "out.capture-defense-no-effect",
+    "out.capturable-false",
+    "ai.airbase-types-heartland-more",
     "ai.single-airbase",
     "ai.airbase-types"
   ],

@@ -1,0 +1,41 @@
+{
+ "session": "session18",
+ "created_utc": "2026-10-13T05:31:09.962939+00:00",
+ "git_commit": "9fe3e6f6da036453242309bf66e8f840bee9c1d2",
+ "game_assembly_sha256": "eb3b93bdaec37dd7b3bab72f801a2c84e5be2ae3c559f39251e2320ae6b11ccc",
+ "play": [
+  "Run: python tools/session.py run session18 --headless (about 1.5 minutes), hands off the keyboard and nothing else running."
+ ],
+ "missions": [
+  {
+   "mission": "s18_a_spawn_ship_container",
+   "question": "does SpawnUnit work for a ship and a container?",
+   "predict": "the ship appears at about 21 s; the container cannot be seen in the replay",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "S1",
+     "type": "Destroyer1",
+     "x": -30000,
+     "z": -18000,
+     "note": "Boscali ship named in a SpawnUnit outcome",
+     "expect": "appears at about 21 s if SpawnUnit works for ships"
+    },
+    {
+     "name": "C1",
+     "type": "FuelContainer1",
+     "x": -30000,
+     "z": 25000,
+     "note": "container named in the same outcome (not recorded in replays)",
+     "expect": "judged by the log: no exception"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  }
+ ]
+}

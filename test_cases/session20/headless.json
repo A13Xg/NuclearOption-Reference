@@ -1,0 +1,58 @@
+{
+ "runs": [
+  {
+   "mission": "s20_a_any_all",
+   "session": "session20",
+   "stamp": "20261012T230348",
+   "cap": 90.0,
+   "log": "session20/s20_a_any_all-20261012T230348.log",
+   "seconds": 72.2,
+   "loaded": true,
+   "finish": "Victory",
+   "finish_at": 60.0,
+   "exceptions": [],
+   "exit": 1,
+   "replay": "2026-10-12T23-03-51_s20_a_any_all_Terrain1.acmi",
+   "replays": [
+    "2026-10-12T23-03-51_s20_a_any_all_Terrain1.acmi"
+   ],
+   "player_altitude_drops": []
+  },
+  {
+   "mission": "s20_b_defense",
+   "session": "session20",
+   "stamp": "20261012T230500",
+   "cap": 270.0,
+   "log": "session20/s20_b_defense-20261012T230500.log",
+   "seconds": 252.3,
+   "loaded": true,
+   "finish": "Victory",
+   "finish_at": 240.0,
+   "exceptions": [],
+   "exit": 1,
+   "replay": "2026-10-12T23-05-04_s20_b_defense_Terrain1.acmi",
+   "replays": [
+    "2026-10-12T23-05-04_s20_b_defense_Terrain1.acmi"
+   ],
+   "player_altitude_drops": []
+  },
+  {
+   "mission": "s20_c_modify",
+   "session": "session20",
+   "stamp": "20261012T230912",
+   "cap": 270.0,
+   "log": "session20/s20_c_modify-20261012T230912.log",
+   "seconds": 252.3,
+   "loaded": true,
+   "finish": "Victory",
+   "finish_at": 240.0,
+   "exceptions": [],
+   "exit": 1,
+   "replay": "2026-10-12T23-09-16_s20_c_modify_Terrain1.acmi",
+   "replays": [
+    "2026-10-12T23-09-16_s20_c_modify_Terrain1.acmi"
+   ],
+   "player_altitude_drops": []
+  }
+ ]
+}

@@ -78,7 +78,8 @@
   ],
   "rules": [],
   "facts": [
-    "airbase.custom-shape"
+    "airbase.custom-shape",
+    "ai.runway-length"
   ],
   "unknowns": [
     "unk.runway-length"

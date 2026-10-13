@@ -1,0 +1,76 @@
+{
+ "runs": [
+  {
+   "mission": "s21_600m",
+   "session": "session21",
+   "stamp": "20261012T231539",
+   "cap": 270.0,
+   "log": "session21/s21_600m-20261012T231539.log",
+   "seconds": 252.3,
+   "loaded": true,
+   "finish": "Victory",
+   "finish_at": 240.0,
+   "exceptions": [],
+   "exit": 1,
+   "replay": "2026-10-12T23-15-43_s21_600m_Terrain1.acmi",
+   "replays": [
+    "2026-10-12T23-15-43_s21_600m_Terrain1.acmi"
+   ],
+   "player_altitude_drops": []
+  },
+  {
+   "mission": "s21_900m",
+   "session": "session21",
+   "stamp": "20261012T231952",
+   "cap": 270.0,
+   "log": "session21/s21_900m-20261012T231952.log",
+   "seconds": 252.3,
+   "loaded": true,
+   "finish": "Victory",
+   "finish_at": 240.0,
+   "exceptions": [],
+   "exit": 1,
+   "replay": "2026-10-12T23-19-55_s21_900m_Terrain1.acmi",
+   "replays": [
+    "2026-10-12T23-19-55_s21_900m_Terrain1.acmi"
+   ],
+   "player_altitude_drops": []
+  },
+  {
+   "mission": "s21_1200m",
+   "session": "session21",
+   "stamp": "20261012T232404",
+   "cap": 270.0,
+   "log": "session21/s21_1200m-20261012T232404.log",
+   "seconds": 252.3,
+   "loaded": true,
+   "finish": "Victory",
+   "finish_at": 240.0,
+   "exceptions": [],
+   "exit": 1,
+   "replay": "2026-10-12T23-24-08_s21_1200m_Terrain1.acmi",
+   "replays": [
+    "2026-10-12T23-24-08_s21_1200m_Terrain1.acmi"
+   ],
+   "player_altitude_drops": []
+  },
+  {
+   "mission": "s21_2400m",
+   "session": "session21",
+   "stamp": "20261012T232817",
+   "cap": 270.0,
+   "log": "session21/s21_2400m-20261012T232817.log",
+   "seconds": 252.3,
+   "loaded": true,
+   "finish": "Victory",
+   "finish_at": 240.0,
+   "exceptions": [],
+   "exit": 1,
+   "replay": "2026-10-12T23-28-20_s21_2400m_Terrain1.acmi",
+   "replays": [
+    "2026-10-12T23-28-20_s21_2400m_Terrain1.acmi"
+   ],
+   "player_altitude_drops": []
+  }
+ ]
+}

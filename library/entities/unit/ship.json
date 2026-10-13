@@ -146,7 +146,11 @@
     "ai.relaunch",
     "ai.carrier-landing",
     "ai.carrier-relaunch-enemy",
-    "ai.carrier-enemy-air-no-launch"
+    "ai.carrier-enemy-air-no-launch",
+    "ai.carrier-enemy-vehicle-air-no-launch",
+    "ai.carrier-relaunch-second-landing",
+    "ai.deck-spawn-stays",
+    "out.spawn-ship"
   ],
   "unknowns": [
     "unk.relaunch-enemy",

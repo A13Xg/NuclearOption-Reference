@@ -4,14 +4,14 @@
   "component": 37,
   "config": 4,
   "data": 33,
-  "doc": 13,
+  "doc": 12,
   "entity": 48,
-  "evidence": 49,
-  "fact": 104,
+  "evidence": 56,
+  "fact": 116,
   "pattern": 6,
   "rule": 34,
-  "tool": 46,
-  "unknown": 32
+  "tool": 54,
+  "unknown": 30
  },
  "entries": [
   {
@@ -612,13 +612,6 @@
    "path": "GUIDE.md",
    "title": "Building a mission",
    "summary": "Every verified fact an agent needs to build, install and check a mission (the narrative)"
-  },
-  {
-   "id": "doc:HANDOFF",
-   "kind": "doc",
-   "path": "HANDOFF.md",
-   "title": "Handoff for the next Claude session",
-   "summary": "Where the last session stopped and what the next one should do (delete it once read)"
   },
   {
    "id": "doc:INDEX",
@@ -1409,6 +1402,7 @@
    "cited_by_facts": [
     "ai.author-runway",
     "ai.native-landing",
+    "ai.runway-length",
     "ai.tail-hook",
     "obj.crash",
     "obj.reachunits",
@@ -1661,6 +1655,123 @@
    },
    "cited_by_facts": [
     "ai.carrier-enemy-air-no-launch"
+   ]
+  },
+  {
+   "id": "evidence:session16",
+   "kind": "evidence",
+   "path": "test_cases/session16",
+   "title": "Session 16: carrier response to a stationary vehicle, a persistent aircraft and no enemy (headless, 2026-10-12)",
+   "summary": "3 mission(s): s16_a_enemy_vehicle, s16_b_enemy_air, s16_c_control",
+   "phase": "session",
+   "files": {
+    "results": true,
+    "plan": true,
+    "results_json": true
+   },
+   "cited_by_facts": [
+    "ai.carrier-enemy-vehicle-air-no-launch",
+    "ai.keepalive-primeva"
+   ]
+  },
+  {
+   "id": "evidence:session17",
+   "kind": "evidence",
+   "path": "test_cases/session17",
+   "title": "Session 17: what launches an aircraft from a carrier (headless, 2026-10-12)",
+   "summary": "3 mission(s): s17_a_two_landings, s17_b_one_landing, s17_c_deck_spawn",
+   "phase": "session",
+   "files": {
+    "results": true,
+    "plan": true,
+    "results_json": true
+   },
+   "cited_by_facts": [
+    "ai.carrier-relaunch-second-landing",
+    "ai.deck-spawn-stays"
+   ]
+  },
+  {
+   "id": "evidence:session18",
+   "kind": "evidence",
+   "path": "test_cases/session18",
+   "title": "Session 18: SpawnUnit for a ship and a container (headless, 2026-10-12)",
+   "summary": "1 mission(s): s18_a_spawn_ship_container",
+   "phase": "session",
+   "files": {
+    "results": true,
+    "plan": true,
+    "results_json": true
+   },
+   "cited_by_facts": [
+    "out.spawn-ship"
+   ]
+  },
+  {
+   "id": "evidence:session19",
+   "kind": "evidence",
+   "path": "test_cases/session19",
+   "title": "Session 19: ModifyAirbase with a new owner (headless, 2026-10-12)",
+   "summary": "2 mission(s): s19_a_owner_change, s19_b_control",
+   "phase": "session",
+   "files": {
+    "results": true,
+    "plan": true,
+    "results_json": true
+   },
+   "cited_by_facts": [
+    "ai.circles-enemy-airbase",
+    "out.modifyairbase-owner"
+   ]
+  },
+  {
+   "id": "evidence:session20",
+   "kind": "evidence",
+   "path": "test_cases/session20",
+   "title": "Session 20: capture orders, capture defense and ModifyAirbase capture fields (headless, 2026-10-12)",
+   "summary": "3 mission(s): s20_a_any_all, s20_b_defense, s20_c_modify",
+   "phase": "session",
+   "files": {
+    "results": true,
+    "plan": true,
+    "results_json": true
+   },
+   "cited_by_facts": [
+    "out.capturable-false",
+    "out.capture-any-all",
+    "out.capture-defense-no-effect"
+   ]
+  },
+  {
+   "id": "evidence:session21",
+   "kind": "evidence",
+   "path": "test_cases/session21",
+   "title": "Session 21: runway length of an author-made airbase (headless, 2026-10-12)",
+   "summary": "4 mission(s): s21_600m, s21_900m, s21_1200m, s21_2400m",
+   "phase": "session",
+   "files": {
+    "results": true,
+    "plan": true,
+    "results_json": true
+   },
+   "cited_by_facts": [
+    "ai.runway-length"
+   ]
+  },
+  {
+   "id": "evidence:session22",
+   "kind": "evidence",
+   "path": "test_cases/session22",
+   "title": "Session 22: aircraft types at Sandrift, Vigil Cay, Agrapol and North Boscali (headless, 2026-10-12)",
+   "summary": "4 mission(s): s22_a_sandrift, s22_b_vigil, s22_c_agrapol, s22_d_north",
+   "phase": "session",
+   "files": {
+    "results": true,
+    "plan": true,
+    "results_json": true
+   },
+   "cited_by_facts": [
+    "ai.airbase-types-heartland-more"
    ]
   },
   {
@@ -1990,6 +2101,21 @@
    ]
   },
   {
+   "id": "fact:ai.airbase-types-heartland-more",
+   "kind": "fact",
+   "path": "library/facts.json",
+   "title": "ai.airbase-types-heartland-more",
+   "summary": "With one native airbase given to Boscali as its only airbase and eleven unarmed types placed 5 km away, 300 s: at Sandrift nine types came…",
+   "status": "observed",
+   "evidence": [
+    "test_cases/session22/RESULTS.md"
+   ],
+   "entities": [
+    "airbase.native",
+    "aircraft"
+   ]
+  },
+  {
    "id": "fact:ai.author-runway",
    "kind": "fact",
    "path": "library/facts.json",
@@ -2012,6 +2138,21 @@
    "status": "observed",
    "evidence": [
     "test_cases/session15/RESULTS.md"
+   ],
+   "entities": [
+    "ship",
+    "aircraft"
+   ]
+  },
+  {
+   "id": "fact:ai.carrier-enemy-vehicle-air-no-launch",
+   "kind": "fact",
+   "path": "library/facts.json",
+   "title": "ai.carrier-enemy-vehicle-air-no-launch",
+   "summary": "In three headless runs (session 16) a hooked Multirole1 landed on a FleetCarrier1 (156.2, 170.1 and 169.0 s). A stationary armed Primeva MB…",
+   "status": "observed",
+   "evidence": [
+    "test_cases/session16/RESULTS.md"
    ],
    "entities": [
     "ship",
@@ -2042,6 +2183,51 @@
    "status": "observed",
    "evidence": [
     "test_cases/session9/RESULTS.md"
+   ],
+   "entities": [
+    "ship",
+    "aircraft"
+   ]
+  },
+  {
+   "id": "fact:ai.carrier-relaunch-second-landing",
+   "kind": "fact",
+   "path": "library/facts.json",
+   "title": "ai.carrier-relaunch-second-landing",
+   "summary": "With a Primeva MBT1 present (spawned at 60 s), a second hooked Multirole1 landed on a FleetCarrier1 at 302.3 s and a new aircraft (KR-67) a…",
+   "status": "observed",
+   "evidence": [
+    "test_cases/session17/RESULTS.md"
+   ],
+   "entities": [
+    "ship",
+    "aircraft"
+   ]
+  },
+  {
+   "id": "fact:ai.circles-enemy-airbase",
+   "kind": "fact",
+   "path": "library/facts.json",
+   "title": "ai.circles-enemy-airbase",
+   "summary": "A Boscali armed AI Fighter1 near Sandrift Airbase, which was the only airbase in the mission and belonged to Primeva, did not eject at 18-2…",
+   "status": "observed",
+   "evidence": [
+    "test_cases/session19/RESULTS.md"
+   ],
+   "entities": [
+    "aircraft",
+    "airbase.native"
+   ]
+  },
+  {
+   "id": "fact:ai.deck-spawn-stays",
+   "kind": "fact",
+   "path": "library/facts.json",
+   "title": "ai.deck-spawn-stays",
+   "summary": "A hooked armed Multirole1 named in a SpawnUnit outcome and placed on a FleetCarrier1 deck at 19 m with speed 0 appeared at 61.2 s on the de…",
+   "status": "observed",
+   "evidence": [
+    "test_cases/session17/RESULTS.md"
    ],
    "entities": [
     "ship",
@@ -2105,6 +2291,20 @@
    "entities": [
     "aircraft",
     "objective.ReachWaypoints"
+   ]
+  },
+  {
+   "id": "fact:ai.keepalive-primeva",
+   "kind": "fact",
+   "path": "library/facts.json",
+   "title": "ai.keepalive-primeva",
+   "summary": "A Primeva armed Fighter1 (no Primeva airbase) with an active Primeva ReachWaypoints objective, started at the moment it spawned, was not ej…",
+   "status": "observed",
+   "evidence": [
+    "test_cases/session16/RESULTS.md"
+   ],
+   "entities": [
+    "aircraft"
    ]
   },
   {
@@ -2183,6 +2383,23 @@
    ],
    "entities": [
     "ship",
+    "aircraft"
+   ]
+  },
+  {
+   "id": "fact:ai.runway-length",
+   "kind": "fact",
+   "path": "library/facts.json",
+   "title": "ai.runway-length",
+   "summary": "On an author-made runway that was the only airbase, unarmed Fighter1 and Multirole1 were destroyed at about 19 s at 600, 900 and 1,200 m an…",
+   "status": "observed",
+   "evidence": [
+    "test_cases/session21/RESULTS.md",
+    "test_cases/session3/RESULTS.md"
+   ],
+   "entities": [
+    "airbase.custom",
+    "airbase.runway",
     "aircraft"
    ]
   },
@@ -3058,6 +3275,52 @@
    ]
   },
   {
+   "id": "fact:out.capturable-false",
+   "kind": "fact",
+   "path": "library/facts.json",
+   "title": "out.capturable-false",
+   "summary": "An airbase with Capturable false was not captured in 240 s by an adjacent APC, whether the value was written in the airbases entry (South B…",
+   "status": "observed",
+   "evidence": [
+    "test_cases/session20/RESULTS.md"
+   ],
+   "entities": [
+    "outcome.ModifyAirbase",
+    "airbase.native"
+   ]
+  },
+  {
+   "id": "fact:out.capture-any-all",
+   "kind": "fact",
+   "path": "library/facts.json",
+   "title": "out.capture-any-all",
+   "summary": "Two airbases given to Primeva and one Boscali APC beside only one of them: a CaptureAirbase objective with completeOrder CompleteAny over b…",
+   "status": "observed",
+   "evidence": [
+    "test_cases/session20/RESULTS.md"
+   ],
+   "entities": [
+    "objective.CaptureAirbase",
+    "airbase.native"
+   ]
+  },
+  {
+   "id": "fact:out.capture-defense-no-effect",
+   "kind": "fact",
+   "path": "library/facts.json",
+   "title": "out.capture-defense-no-effect",
+   "summary": "With one default Boscali APC 200-300 m away, K92 Highway Strip, Dustbowl Highway Strip and South Boscali General Aviation with CaptureDefen…",
+   "status": "observed",
+   "evidence": [
+    "test_cases/session20/RESULTS.md"
+   ],
+   "entities": [
+    "objective.CaptureAirbase",
+    "outcome.ModifyAirbase",
+    "airbase.native"
+   ]
+  },
+  {
    "id": "fact:out.endgame",
    "kind": "fact",
    "path": "library/facts.json",
@@ -3172,6 +3435,22 @@
    ]
   },
   {
+   "id": "fact:out.modifyairbase-owner",
+   "kind": "fact",
+   "path": "library/facts.json",
+   "title": "out.modifyairbase-owner",
+   "summary": "Sandrift Airbase was given to Primeva; an armed Boscali AI Fighter1 started 5 km west of it. A ModifyAirbase outcome at 5 s that set the ow…",
+   "status": "observed",
+   "evidence": [
+    "test_cases/session19/RESULTS.md"
+   ],
+   "entities": [
+    "outcome.ModifyAirbase",
+    "airbase.native",
+    "aircraft"
+   ]
+  },
+  {
    "id": "fact:out.reveal-effect",
    "kind": "fact",
    "path": "library/facts.json",
@@ -3227,6 +3506,21 @@
    "entities": [
     "mission.settings",
     "objective.SuccessfulSortie"
+   ]
+  },
+  {
+   "id": "fact:out.spawn-ship",
+   "kind": "fact",
+   "path": "library/facts.json",
+   "title": "out.spawn-ship",
+   "summary": "A Destroyer1 named in a SpawnUnit outcome fired by a 20 s timer appeared at 21.4 s on the replay clock and stayed where it was placed. A Fu…",
+   "status": "observed",
+   "evidence": [
+    "test_cases/session18/RESULTS.md"
+   ],
+   "entities": [
+    "outcome.SpawnUnit",
+    "ship"
    ]
   },
   {
@@ -3974,6 +4268,62 @@
    "summary": "Session 15: does an enemy aircraft trigger a carrier's replacement-aircraft launch?"
   },
   {
+   "id": "tool:gen_session16",
+   "kind": "tool",
+   "path": "tools/gen_session16.py",
+   "title": "gen_session16.py",
+   "summary": "Session 16 (headless): what triggers a carrier's replacement-aircraft launch (unk.relaunch-enemy)?"
+  },
+  {
+   "id": "tool:gen_session17",
+   "kind": "tool",
+   "path": "tools/gen_session17.py",
+   "title": "gen_session17.py",
+   "summary": "Session 17 (headless): can a carrier launch be triggered on purpose (unk.relaunch-enemy)?"
+  },
+  {
+   "id": "tool:gen_session18",
+   "kind": "tool",
+   "path": "tools/gen_session18.py",
+   "title": "gen_session18.py",
+   "summary": "Session 18 (headless): does SpawnUnit work for a ship and a container (unk.spawn-ships)?"
+  },
+  {
+   "id": "tool:gen_session19",
+   "kind": "tool",
+   "path": "tools/gen_session19.py",
+   "title": "gen_session19.py",
+   "summary": "Session 19 (headless): does a ModifyAirbase outcome that changes the owner act on aircraft already flying (unk.modifyairbase-fields)?"
+  },
+  {
+   "id": "tool:gen_session20",
+   "kind": "tool",
+   "path": "tools/gen_session20.py",
+   "title": "gen_session20.py",
+   "summary": "Session 20 (headless): CaptureAirbase orders and capture defense, ModifyAirbase capturable / captureDefense."
+  },
+  {
+   "id": "tool:gen_session21",
+   "kind": "tool",
+   "path": "tools/gen_session21.py",
+   "title": "gen_session21.py",
+   "summary": "Session 21 (headless): what runway length does an AI aircraft need on an author-made airbase (unk.runway-length)?"
+  },
+  {
+   "id": "tool:gen_session22",
+   "kind": "tool",
+   "path": "tools/gen_session22.py",
+   "title": "gen_session22.py",
+   "summary": "Session 22 (headless): which aircraft types use Sandrift, Vigil Cay Naval, Agrapol and North Boscali airbases (unk.airbase-types-other)?"
+  },
+  {
+   "id": "tool:gen_session23",
+   "kind": "tool",
+   "path": "tools/gen_session23.py",
+   "title": "gen_session23.py",
+   "summary": "Session 23 (headless, not yet run): what does the game assume for fields omitted from a unit (unk.omitted-defaults)?"
+  },
+  {
    "id": "tool:grid",
    "kind": "tool",
    "path": "tools/grid.py",
@@ -4139,24 +4489,12 @@
    "kind": "unknown",
    "path": "library/unknowns.json",
    "title": "unk.airbase-types-other",
-   "summary": "Which aircraft types other than Fighter1 use Sandrift, Vigil Cay Naval, Agrapol and North Boscali airbases (North Boscali was still rolling…",
+   "summary": "Which types still rolling or flying at 300 s (Darkreach, SmallFighter1, CAS1, COIN, Multirole1 and others at Agrapol, North Boscali and Vig…",
    "test": "headless",
-   "value": "medium",
+   "value": "low",
    "entities": [
     "airbase.native",
     "unit.aircraft"
-   ]
-  },
-  {
-   "id": "unknown:unk.capture-any-all",
-   "kind": "unknown",
-   "path": "library/unknowns.json",
-   "title": "unk.capture-any-all",
-   "summary": "Whether CaptureAirbase CompleteAny and CompleteAll differ (each APC took its own airbase and both completed together), and what a stronger…",
-   "test": "headless",
-   "value": "medium",
-   "entities": [
-    "objective.CaptureAirbase"
    ]
   },
   {
@@ -4261,7 +4599,7 @@
    "kind": "unknown",
    "path": "library/unknowns.json",
    "title": "unk.ground-start",
-   "summary": "An aircraft that starts on the ground at an airbase",
+   "summary": "An aircraft that starts on the ground at a land airbase (on a carrier deck it stayed put and did not take off in 58 s: ai.deck-spawn-stays)",
    "test": "headless",
    "value": "low",
    "entities": [
@@ -4314,18 +4652,6 @@
    "value": "low",
    "entities": [
     "mission"
-   ]
-  },
-  {
-   "id": "unknown:unk.modifyairbase-fields",
-   "kind": "unknown",
-   "path": "library/unknowns.json",
-   "title": "unk.modifyairbase-fields",
-   "summary": "What ModifyAirbase does with the owner, capturable and capture defense fields (only disabled true was run)",
-   "test": "headless",
-   "value": "medium",
-   "entities": [
-    "outcome.ModifyAirbase"
    ]
   },
   {
@@ -4387,7 +4713,7 @@
    "kind": "unknown",
    "path": "library/unknowns.json",
    "title": "unk.relaunch-enemy",
-   "summary": "What exactly triggers carrier relaunches? A replacement appeared after an enemy tank spawned, but a second aircraft landed at nearly the sa…",
+   "summary": "Which enemies and distances make a carrier launch after a second landing? Seen: a stationary MBT1 present before two landings gave a launch…",
    "test": "headless",
    "value": "medium",
    "entities": [
@@ -4425,9 +4751,9 @@
    "kind": "unknown",
    "path": "library/unknowns.json",
    "title": "unk.runway-length",
-   "summary": "What runway length an aircraft type needs: why the three short strips refuse the fast jets, and how author-made runways other than the one…",
+   "summary": "Where between 1,200 and 1,600 m an author-made runway starts to take Fighter1 and Multirole1 (they were destroyed at 600, 900 and 1,200 m a…",
    "test": "headless",
-   "value": "medium",
+   "value": "low",
    "entities": [
     "airbase.custom",
     "airbase.runway"
@@ -4476,7 +4802,7 @@
    "kind": "unknown",
    "path": "library/unknowns.json",
    "title": "unk.spawn-ships",
-   "summary": "Whether SpawnUnit works for ships and containers",
+   "summary": "Whether SpawnUnit works for containers (a ship spawned: out.spawn-ship; replays do not record containers)",
    "test": "headless",
    "value": "medium",
    "entities": [

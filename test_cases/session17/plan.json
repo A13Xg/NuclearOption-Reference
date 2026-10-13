@@ -1,0 +1,125 @@
+{
+ "session": "session17",
+ "created_utc": "2026-10-13T05:15:16.467203+00:00",
+ "git_commit": "9fe3e6f6da036453242309bf66e8f840bee9c1d2",
+ "game_assembly_sha256": "eb3b93bdaec37dd7b3bab72f801a2c84e5be2ae3c559f39251e2320ae6b11ccc",
+ "play": [
+  "Run: python tools/session.py run session17 --headless (about 15 minutes), hands off the keyboard and nothing else running."
+ ],
+ "missions": [
+  {
+   "mission": "s17_a_two_landings",
+   "question": "with an enemy tank present, does a second carrier landing launch a new aircraft?",
+   "predict": "a new aircraft about 9 s after the second landing",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "CARRIER",
+     "type": "FleetCarrier1",
+     "x": -38000.0,
+     "z": -5000.0,
+     "note": "Boscali carrier",
+     "expect": "present throughout"
+    },
+    {
+     "name": "R1_3km",
+     "type": "Multirole1",
+     "x": -35000.0,
+     "z": -5750.0,
+     "note": "armed, hooked Boscali aircraft 3 km east of the carrier",
+     "expect": "lands on the carrier (138-170 s for the 3 km one)"
+    },
+    {
+     "name": "R2_9km",
+     "type": "Multirole1",
+     "x": -29000.0,
+     "z": -5750.0,
+     "note": "armed, hooked Boscali aircraft 9 km east of the carrier",
+     "expect": "lands on the carrier (138-170 s for the 3 km one)"
+    },
+    {
+     "name": "E_tank",
+     "type": "MBT1",
+     "x": -22500,
+     "z": -19000,
+     "note": "Primeva MBT1, holdPosition true, spawned at 60 s",
+     "expect": "appears at about 61 s"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  },
+  {
+   "mission": "s17_b_one_landing",
+   "question": "with an enemy tank present, does a single carrier landing launch a new aircraft (a turnaround)?",
+   "predict": "no launch if the second landing is the trigger",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "CARRIER",
+     "type": "FleetCarrier1",
+     "x": -38000.0,
+     "z": -5000.0,
+     "note": "Boscali carrier",
+     "expect": "present throughout"
+    },
+    {
+     "name": "R1_3km",
+     "type": "Multirole1",
+     "x": -35000.0,
+     "z": -5750.0,
+     "note": "armed, hooked Boscali aircraft 3 km east of the carrier",
+     "expect": "lands on the carrier (138-170 s for the 3 km one)"
+    },
+    {
+     "name": "E_tank",
+     "type": "MBT1",
+     "x": -22500,
+     "z": -19000,
+     "note": "Primeva MBT1, holdPosition true, spawned at 60 s",
+     "expect": "appears at about 61 s"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  },
+  {
+   "mission": "s17_c_deck_spawn",
+   "question": "does an aircraft spawned on the carrier deck by a timer appear and launch?",
+   "predict": "appears at 61 s; the rest is unknown",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "CARRIER",
+     "type": "FleetCarrier1",
+     "x": -38000.0,
+     "z": -5000.0,
+     "note": "Boscali carrier",
+     "expect": "present throughout"
+    },
+    {
+     "name": "D1",
+     "type": "Multirole1",
+     "x": -38067.0,
+     "z": -5019.0,
+     "note": "armed, hooked Boscali aircraft named in a SpawnUnit outcome, placed at the deck position of the relaunched aircraft, 19 m (the deck height of landed aircraft)",
+     "expect": "appears at about 61 s; unknown whether it stays, takes off, or falls"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  }
+ ]
+}

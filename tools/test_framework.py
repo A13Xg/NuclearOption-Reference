@@ -446,6 +446,30 @@ check("session 12: Fighter1 was destroyed at 18 s at each of K92, Dustbowl and S
 s15 = json.load(open(os.path.join(ROOT, "test_cases", "session15", "results.json"), encoding="utf-8"))[0]
 s15u = {u["name"]: u for u in s15["units"]}
 check("session 15: enemy Fighter1 spawned after carrier landing; no replacement aircraft appeared by replay end", s15["result"] == "ran clean" and s15["player_altitude_drops"] == [] and abs(s15u["E_air"]["t_first"] - 255.0) < 0.2 and abs(s15u["E_air"]["removed"] - 273.845) < 0.2 and not any("KR-67" in a["name"] for a in s15["unplanned_air"]))
+s16 = {r["mission"]: r for r in json.load(open(os.path.join(ROOT, "test_cases", "session16", "results.json"), encoding="utf-8"))}
+s16u = {m: {u["name"]: u for u in r["units"]} for m, r in s16.items()}
+check("session 16: stationary tank, Fighter1 that lived 99 s and the control all ran clean with no replacement aircraft on the carrier",
+      all(r["result"] == "ran clean" and r["player_altitude_drops"] == [] and not any("KR-67" in a["name"] for a in r["unplanned_air"]) for r in s16.values())
+      and abs(s16u["s16_b_enemy_air"]["E_air"]["removed"] - s16u["s16_b_enemy_air"]["E_air"]["t_first"] - 99.3) < 0.5
+      and s16u["s16_a_enemy_vehicle"]["E_tank"]["removed"] is None
+      and all(s16u[m]["R1"]["removed"] is not None and 150 < s16u[m]["R1"]["removed"] < 175 for m in s16))
+s17 = {r["mission"]: r for r in json.load(open(os.path.join(ROOT, "test_cases", "session17", "results.json"), encoding="utf-8"))}
+s17u = {m: {u["name"]: u for u in r["units"]} for m, r in s17.items()}
+_launch = next(a for a in s17["s17_a_two_landings"]["unplanned_air"] if "KR-67" in a["name"])
+check("session 17: a carrier launch followed the second landing by 8.8 s with a tank present; none followed a single landing; a deck spawn stayed put",
+      all(r["result"] == "ran clean" and r["player_altitude_drops"] == [] for r in s17.values())
+      and abs(_launch["t_first"] - s17u["s17_a_two_landings"]["R2_9km"]["removed"] - 8.8) < 0.5
+      and not any("KR-67" in a["name"] for a in s17["s17_b_one_landing"]["unplanned_air"])
+      and s17u["s17_c_deck_spawn"]["D1"]["status"] == "destroyed" and s17u["s17_c_deck_spawn"]["D1"]["final_alt"] > 10)
+s18 = json.load(open(os.path.join(ROOT, "test_cases", "session18", "results.json"), encoding="utf-8"))[0]
+s18u = {u["name"]: u for u in s18["units"]}
+s19 = {r["mission"]: r for r in json.load(open(os.path.join(ROOT, "test_cases", "session19", "results.json"), encoding="utf-8"))}
+s19u = {m: {u["name"]: u for u in r["units"]} for m, r in s19.items()}
+check("session 18: a spawned Destroyer1 appeared at 21.4 s and stayed (the container is not in the replay)",
+      s18["result"] == "ran clean" and s18["player_altitude_drops"] == [] and abs(s18u["S1"]["t_first"] - 21.4) < 0.6 and s18u["S1"]["status"] == "still moving at the end")
+check("session 19: the owner change let the flying Fighter1 land at 116.7 s; with the airbase left Primeva's it was still flying at the end",
+      all(r["result"] == "ran clean" and r["player_altitude_drops"] == [] for r in s19.values())
+      and abs(s19u["s19_a_owner_change"]["F1"]["removed"] - 116.7) < 0.6 and s19u["s19_b_control"]["F1"]["status"] == "still moving at the end")
 rs = compile_spec(spec(units=[{"kind": "vehicle", "id": "A", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land"}}, {"kind": "vehicle", "id": "B", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land"}}],
                        events=[{"id": "E", "when": {"destroyed": ["A", "B"], "order": "some"}, "do": []}]))
 check("the order 'some' compiles to CompleteSome without a warning about unrun orders", any(o.get("completeOrder") == "CompleteSome" for o in rs["mission"]["objectives"]) and not any("was not run" in w for w in rs["report"]["warnings"]))
@@ -489,7 +513,7 @@ check("SKILL and ONBOARDING say a headless run completed ReachWaypoints and that
 _nk = _skill[_skill.index("## Not known"):_skill.index("## Adding knowledge")]
 check("the SKILL 'Not known' list names every unknown of unknowns.json and nothing verified (no K92 strip types, no funds scale)", all(f"`{u['id']}`" in _nk for u in _unk) and "K92" not in _nk and "millions" not in _nk and "3.3 km" not in _nk, str([u["id"] for u in _unk if f"`{u['id']}`" not in _nk]))
 check("the verified items that used to sit in that list are in the hard requirements instead (short strips, funds in millions)", "Dustbowl Highway Strip" in _skill[:_skill.index("## Not known")] and "millions" in _skill[:_skill.index("## Not known")])
-_new_unknowns = ("unk.strip-armed-types", "unk.airbase-types-other", "unk.runway-length", "unk.duplicate-names", "unk.ignus-airbase-owner", "unk.capture-any-all", "unk.givescore-faction", "unk.reachunits-range",
+_new_unknowns = ("unk.strip-armed-types", "unk.airbase-types-other", "unk.runway-length", "unk.duplicate-names", "unk.ignus-airbase-owner", "unk.givescore-faction", "unk.reachunits-range",
                  "unk.short-loadout-default", "unk.container-height", "unk.hold-false-drive", "unk.double-spawn", "unk.headless-primeva", "unk.player-triggers-headless")
 check("the not-tested items that product files state (review 13 section 2) are unknowns, and each is a row of ROADMAP section 2", all(i in {u["id"] for u in _unk} for i in _new_unknowns) and all(f"`{i}`" in _road[_road.index("## 2."):] for i in _new_unknowns),
       str([i for i in _new_unknowns if i not in {u["id"] for u in _unk}]))
@@ -497,7 +521,7 @@ check("the unknowns' entities all resolve to a card or alias", all(e in library.
 _readme = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
 check("the counts of unknowns in prose match unknowns.json", f"({len(_unk)} edge items" in _onb and f"the {len(_unk)} not-tested items" in _readme, str(len(_unk)))
 _sec12 = _road[_road.index("### 1.2"):_road.index("### 1.3")]
-_row9 = next(l for l in _sec12.splitlines() if l.startswith("| 9, 15 "))
+_row9 = next(l for l in _sec12.splitlines() if l.startswith("| 9, 15"))
 _row10 = next(l for l in _sec12.splitlines() if l.startswith("| 10, 11"))
 check("ROADMAP 1.2 row 9/15 keeps the carrier trigger open and records the AI-airbase results", "trigger not isolated" in _row9 and "unk.relaunch-enemy" in _row9 and "Sandrift" in _row9 and "K92" in _row9, _row9)
 check("ROADMAP 1.2 row 10/11 states the two SpotUnit completions and points at unk.spot", "needs the player within about 3.4 km" not in _row10 and "unk.spot" in _row10 and "9,000 m" in _row10, _row10)

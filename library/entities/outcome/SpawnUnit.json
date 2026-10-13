@@ -55,7 +55,8 @@
     "load.dangling-spawn",
     "spawn.held-back",
     "obj.destroy-spawned",
-    "obj.destroy-late"
+    "obj.destroy-late",
+    "out.spawn-ship"
   ],
   "unknowns": [
     "unk.spawn-ships",

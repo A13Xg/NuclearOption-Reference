@@ -39,7 +39,7 @@ From Python: `from nomlib.compile import compile_spec`, `from nomlib.ops import 
 
 ## Not known: do not depend on these (`nom.py list unknowns`, `nom.py show unknown:ID`)
 Each of these is open in `library/unknowns.json` and in `ROADMAP.md` section 2, with how to settle it. Everything else in this file was seen.
-- **Objectives and outcomes:** `unk.spot` (how close SpotUnit needs the player), `unk.capture-any-all`, `unk.reachunits-range`, `unk.player-triggers-headless`, `unk.effects` (ModifyFaction), `unk.givescore-faction`, `unk.modifyairbase-fields`, `unk.sortie-bonus`, `unk.double-spawn`, `unk.spawn-ships`.
+- **Objectives and outcomes:** `unk.spot` (how close SpotUnit needs the player), `unk.reachunits-range`, `unk.player-triggers-headless`, `unk.effects` (ModifyFaction), `unk.givescore-faction`, `unk.sortie-bonus`, `unk.double-spawn`, `unk.spawn-ships`.
 - **AI aircraft and airbases:** `unk.relaunch-enemy`, `unk.committed-landing`, `unk.strip-armed-types`, `unk.airbase-types-other`, `unk.runway-length`, `unk.ground-start`, `unk.vtol-service`, `unk.spawn-points`, `unk.neutral-units`, `unk.ignus-airbase-owner`.
 - **Units and fields:** `unk.omitted-defaults`, `unk.duplicate-names`, `unk.short-loadout-default`, `unk.container-height`, `unk.hold-false-drive`, `unk.roads`.
 - **Settings and economy:** `unk.economy`, `unk.restrictions-purchase`, `unk.environment`, `unk.timefactor-10x`, `unk.misc-lists`.

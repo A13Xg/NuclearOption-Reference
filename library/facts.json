@@ -655,7 +655,7 @@
     },
     {
       "id": "ai.relaunch",
-      "text": "Aircraft that came to rest on a carrier reappeared at its deck 31-50 s later as aircraft the mission did not place; the first three carried bombs and attacked an enemy tank. Aircraft that landed at a disabled airbase and on an author runway without a service point were not launched again. With no AI aircraft landing, nothing was launched in 265 s. At land airbases new fighters appeared with no enemy (ai.airbase-relaunch). Carrier launch triggers remain unclear: see ai.carrier-relaunch-enemy and ai.carrier-enemy-air-no-launch.",
+      "text": "Aircraft that came to rest on a carrier reappeared at its deck 31-50 s later as aircraft the mission did not place; the first three carried bombs and attacked an enemy tank. Aircraft that landed at a disabled airbase and on an author runway without a service point were not launched again. With no AI aircraft landing, nothing was launched in 265 s. At land airbases new fighters appeared with no enemy (ai.airbase-relaunch). Carrier launch triggers remain unclear: a launch needs an enemy and a second landing: see ai.carrier-relaunch-second-landing (also ai.carrier-relaunch-enemy, ai.carrier-enemy-air-no-launch, ai.carrier-enemy-vehicle-air-no-launch).",
       "entities": [
         "ship",
         "aircraft"
@@ -1048,6 +1048,153 @@
       "status": "observed",
       "evidence": [
         "test_cases/session15/RESULTS.md"
+      ]
+    },
+    {
+      "id": "ai.carrier-enemy-vehicle-air-no-launch",
+      "text": "In three headless runs (session 16) a hooked Multirole1 landed on a FleetCarrier1 (156.2, 170.1 and 169.0 s). A stationary armed Primeva MBT1 spawned at 160 s and stayed to the end; a Primeva Fighter1 spawned at 160 s and lived about 99 s; the control had no enemy. No replacement aircraft appeared in any run in the 173-187 s after the landing (earlier relaunches came 31-50 s after a landing). A hostile unit appearing after a landing is not enough, for these two classes, to launch a replacement; sessions 7 and 9 differ in having several aircraft land (see unk.relaunch-enemy).",
+      "entities": [
+        "ship",
+        "aircraft"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session16/RESULTS.md"
+      ]
+    },
+    {
+      "id": "ai.keepalive-primeva",
+      "text": "A Primeva armed Fighter1 (no Primeva airbase) with an active Primeva ReachWaypoints objective, started at the moment it spawned, was not ejected at 18-21 s: it flew about 99 s and 31 km until it was destroyed (carrier missiles were launched 48 s earlier; targets are not recorded). The objective keepalive therefore holds for the Primeva faction and for longer than the 60 s seen in session 14.",
+      "entities": [
+        "aircraft"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session16/RESULTS.md"
+      ]
+    },
+    {
+      "id": "ai.carrier-relaunch-second-landing",
+      "text": "With a Primeva MBT1 present (spawned at 60 s), a second hooked Multirole1 landed on a FleetCarrier1 at 302.3 s and a new aircraft (KR-67) appeared on the deck at 311.1 s, 8.8 s later (sessions 7 and 9: 8.8 and 8.7 s). With one landing and the tank present, nothing appeared in 192 s; with two landings 22 s apart and no enemy (session 8) nothing appeared. So a carrier launch needs an enemy present and a second landing, and is not a turnaround after the first landing. Seen with one stationary MBT1 only, present before both landings.",
+      "entities": [
+        "ship",
+        "aircraft"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session17/RESULTS.md"
+      ]
+    },
+    {
+      "id": "ai.deck-spawn-stays",
+      "text": "A hooked armed Multirole1 named in a SpawnUnit outcome and placed on a FleetCarrier1 deck at 19 m with speed 0 appeared at 61.2 s on the deck, stayed there (speed 0.2) and was destroyed 58 s later without taking off. A deck spawn is therefore not a way to launch an aircraft; the cause of its destruction is not recorded.",
+      "entities": [
+        "ship",
+        "aircraft"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session17/RESULTS.md"
+      ]
+    },
+    {
+      "id": "out.spawn-ship",
+      "text": "A Destroyer1 named in a SpawnUnit outcome fired by a 20 s timer appeared at 21.4 s on the replay clock and stayed where it was placed. A FuelContainer1 named in the same outcome cannot be seen (replays do not record containers); the log showed no exception, which does not show that it spawned.",
+      "entities": [
+        "outcome.SpawnUnit",
+        "ship"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session18/RESULTS.md"
+      ]
+    },
+    {
+      "id": "out.modifyairbase-owner",
+      "text": "Sandrift Airbase was given to Primeva; an armed Boscali AI Fighter1 started 5 km west of it. A ModifyAirbase outcome at 5 s that set the owner to Boscali was followed by the fighter coming to rest at Sandrift at 116.7 s. Without it the fighter was still flying within about 1 km of the airbase at 210 s (neither landed nor ejected). The owner field therefore takes effect on an aircraft already flying; capturable and captureDefense were not tested.",
+      "entities": [
+        "outcome.ModifyAirbase",
+        "airbase.native",
+        "aircraft"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session19/RESULTS.md"
+      ]
+    },
+    {
+      "id": "ai.circles-enemy-airbase",
+      "text": "A Boscali armed AI Fighter1 near Sandrift Airbase, which was the only airbase in the mission and belonged to Primeva, did not eject at 18-21 s: it circled within about 1 km of the airbase until the run ended at 210 s. With no airbase at all it ejects (ai.eject).",
+      "entities": [
+        "aircraft",
+        "airbase.native"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session19/RESULTS.md"
+      ]
+    },
+    {
+      "id": "out.capture-any-all",
+      "text": "Two airbases given to Primeva and one Boscali APC beside only one of them: a CaptureAirbase objective with completeOrder CompleteAny over both completed when that airbase was captured (marker at 3.1 s, log 'TOTAL CAPTURE 36'); the same objective with CompleteAll did not complete in 60 s.",
+      "entities": [
+        "objective.CaptureAirbase",
+        "airbase.native"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session20/RESULTS.md"
+      ]
+    },
+    {
+      "id": "out.capture-defense-no-effect",
+      "text": "With one default Boscali APC 200-300 m away, K92 Highway Strip, Dustbowl Highway Strip and South Boscali General Aviation with CaptureDefense 1, 10 and 50 in their airbases entries were each captured at 3.1 s (log 'TOTAL CAPTURE 36' for each). A ModifyAirbase captureDefense of 50 at 1 s also left the capture at 3.1 s. Larger values and weaker capturers were not tried.",
+      "entities": [
+        "objective.CaptureAirbase",
+        "outcome.ModifyAirbase",
+        "airbase.native"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session20/RESULTS.md"
+      ]
+    },
+    {
+      "id": "out.capturable-false",
+      "text": "An airbase with Capturable false was not captured in 240 s by an adjacent APC, whether the value was written in the airbases entry (South Boscali General Aviation) or set by a ModifyAirbase outcome at 1 s before the capture would have happened at about 3 s (K92 Highway Strip).",
+      "entities": [
+        "outcome.ModifyAirbase",
+        "airbase.native"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session20/RESULTS.md"
+      ]
+    },
+    {
+      "id": "ai.runway-length",
+      "text": "On an author-made runway that was the only airbase, unarmed Fighter1 and Multirole1 were destroyed at about 19 s at 600, 900 and 1,200 m and reached the 2,400 m runway (Fighter1 came to rest at 210.7 s, Multirole1 was on the runway still rolling at 252 s); in session 3 armed ones came to rest on a 1,600 m runway. CAS1 came to rest on 600, 1,200 and 2,400 m and was still flying at 240 s on 900 m. One run per length.",
+      "entities": [
+        "airbase.custom",
+        "airbase.runway",
+        "aircraft"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session21/RESULTS.md",
+        "test_cases/session3/RESULTS.md"
+      ]
+    },
+    {
+      "id": "ai.airbase-types-heartland-more",
+      "text": "With one native airbase given to Boscali as its only airbase and eleven unarmed types placed 5 km away, 300 s: at Sandrift nine types came to rest (all but COIN and Darkreach); at Vigil Cay Naval eight (AttackHelo1, CAS1, COIN, EW1, FastBomber1, Multirole1, VTOLTrainer1, trainer); at Agrapol five (AttackHelo1, COIN, EW1, VTOLTrainer1, trainer); at North Boscali four (AttackHelo1, EW1, FastBomber1, QuadVTOL1). Darkreach came to rest at none of the four. At Agrapol a Multirole1 was destroyed at 146 s at the airbase height and a QuadVTOL1 at 13 s. Types still rolling or flying at 300 s are not refusals.",
+      "entities": [
+        "airbase.native",
+        "aircraft"
+      ],
+      "status": "observed",
+      "evidence": [
+        "test_cases/session22/RESULTS.md"
       ]
     },
     {

@@ -14,14 +14,16 @@
   "compiles_to": "a ModifyAirbase outcome",
   "requires": [],
   "pitfalls": [
-    "disabled true was run (new AI arrivals avoid the airbase); changing the owner, capturable or capture defense is not tested (unk.modifyairbase-fields)."
+    "disabled true (new AI arrivals avoid the airbase), a new owner (flying aircraft land there) and capturable false (the airbase cannot be captured) were run; a captureDefense of 50 changed nothing with one APC."
   ],
   "facts": [
-    "out.modifyairbase-disabled"
+    "out.modifyairbase-disabled",
+    "out.modifyairbase-owner",
+    "out.capturable-false",
+    "out.capture-defense-no-effect"
   ],
   "unknowns": [
-    "unk.committed-landing",
-    "unk.modifyairbase-fields"
+    "unk.committed-landing"
   ],
   "produces": []
 }

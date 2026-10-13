@@ -13,14 +13,14 @@
     },
     {
       "id": "unk.relaunch-enemy",
-      "text": "What exactly triggers carrier relaunches? A replacement appeared after an enemy tank spawned, but a second aircraft landed at nearly the same time; one enemy Fighter1 did not produce a relaunch within 78 s and was destroyed 18.6 s after spawning. Which enemy classes and persistence conditions matter?",
+      "text": "Which enemies and distances make a carrier launch after a second landing? Seen: a stationary MBT1 present before two landings gave a launch 8.8 s after the second landing (sessions 7, 9, 17); one landing, or two landings with no enemy, gave none. Untested: other enemy classes, ranges, an enemy appearing between the landings, more than two landings.",
       "entities": [
         "ship",
         "aircraft"
       ],
       "test": "headless",
       "value": "medium",
-      "how": "Vary enemy class, persistence and spawn timing after a carrier landing; read what appears on deck, its loadout, and the delay. Separate enemy appearance from other landing events."
+      "how": "Vary the enemy (class, distance, spawned between the two landings) with two landings; read what appears on deck, its loadout and the delay."
     },
     {
       "id": "unk.effects",
@@ -67,7 +67,7 @@
     },
     {
       "id": "unk.ground-start",
-      "text": "An aircraft that starts on the ground at an airbase",
+      "text": "An aircraft that starts on the ground at a land airbase (on a carrier deck it stayed put and did not take off in 58 s: ai.deck-spawn-stays)",
       "entities": [
         "aircraft"
       ],
@@ -77,7 +77,7 @@
     },
     {
       "id": "unk.spawn-ships",
-      "text": "Whether SpawnUnit works for ships and containers",
+      "text": "Whether SpawnUnit works for containers (a ship spawned: out.spawn-ship; replays do not record containers)",
       "entities": [
         "outcome.SpawnUnit"
       ],
@@ -179,16 +179,6 @@
       "how": "Units with each field omitted next to units with the editor's default written; compare their behaviour in the replay (movement, fire, loadout)."
     },
     {
-      "id": "unk.modifyairbase-fields",
-      "text": "What ModifyAirbase does with the owner, capturable and capture defense fields (only disabled true was run)",
-      "entities": [
-        "outcome.ModifyAirbase"
-      ],
-      "test": "headless",
-      "value": "medium",
-      "how": "Change an airbase's owner while AI aircraft approach; change capturable and defense and send an APC."
-    },
-    {
       "id": "unk.strip-armed-types",
       "text": "Armed variants of the aircraft types at K92 Highway Strip, Dustbowl Highway Strip and South Boscali General Aviation, and what COIN, AttackHelo1 and SmallFighter1 do there (they were still moving when the 240 s runs ended)",
       "entities": [
@@ -201,25 +191,25 @@
     },
     {
       "id": "unk.airbase-types-other",
-      "text": "Which aircraft types other than Fighter1 use Sandrift, Vigil Cay Naval, Agrapol and North Boscali airbases (North Boscali was still rolling at the end), and the Ignus airbases other than City Airport",
+      "text": "Which types still rolling or flying at 300 s (Darkreach, SmallFighter1, CAS1, COIN, Multirole1 and others at Agrapol, North Boscali and Vigil Cay) settle at Sandrift, Vigil Cay, Agrapol and North Boscali, and the Ignus airbases other than City Airport (ai.airbase-types-heartland-more)",
       "entities": [
         "airbase.native",
         "unit.aircraft"
       ],
       "test": "headless",
-      "value": "medium",
-      "how": "Eleven types placed 5 km from each airbase, that airbase the only one of the faction, 300 s; read the fates."
+      "value": "low",
+      "how": "The same eleven types placed 5 km from one airbase, 600 s, and the Ignus airbases at 300 s; read the fates."
     },
     {
       "id": "unk.runway-length",
-      "text": "What runway length an aircraft type needs: why the three short strips refuse the fast jets, and how author-made runways other than the one 1,600 m strip behave (the compiler warns under 1,000 m)",
+      "text": "Where between 1,200 and 1,600 m an author-made runway starts to take Fighter1 and Multirole1 (they were destroyed at 600, 900 and 1,200 m and reached 2,400 m: ai.runway-length), and how other types behave",
       "entities": [
         "airbase.custom",
         "airbase.runway"
       ],
       "test": "headless",
-      "value": "medium",
-      "how": "Author-made runways of 600, 900, 1,200 and 2,400 m, one per mission, with Fighter1, Multirole1 and CAS1 placed 5 km away; read which come to rest."
+      "value": "low",
+      "how": "Author-made runways of 1,300, 1,400 and 1,500 m with Fighter1 and Multirole1 placed 5 km away; read which come to rest."
     },
     {
       "id": "unk.duplicate-names",
@@ -241,16 +231,6 @@
       "test": "headless",
       "value": "low",
       "how": "An Ignus mission with no airbases entry and an AI Fighter1 of each faction beside City Airport; read where they land."
-    },
-    {
-      "id": "unk.capture-any-all",
-      "text": "Whether CaptureAirbase CompleteAny and CompleteAll differ (each APC took its own airbase and both completed together), and what a stronger capture defense does to the time to capture",
-      "entities": [
-        "objective.CaptureAirbase"
-      ],
-      "test": "headless",
-      "value": "medium",
-      "how": "Two airbases, one APC for one of them: CompleteAny against CompleteAll; capture defense 1, 10 and 50 with one APC."
     },
     {
       "id": "unk.givescore-faction",

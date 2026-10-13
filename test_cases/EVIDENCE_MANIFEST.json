@@ -980,6 +980,153 @@
    "sha256": "ccf322cc1025980f09e954f7e8660a20198e15939af4cfec6d2502a1f974c918",
    "size": 488922
   },
+  "Replays/2026-10-12T21-28-02_s16_a_enemy_vehicle_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s16_a_enemy_vehicle",
+   "recorded": "2026-10-12T21-28-02",
+   "sha256": "2083e94c8db757f67c3aab0a7436ee69e7ebc30e102cabcd003ab9523a9de2da",
+   "size": 497252
+  },
+  "Replays/2026-10-12T21-33-44_s16_b_enemy_air_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s16_b_enemy_air",
+   "recorded": "2026-10-12T21-33-44",
+   "sha256": "84cc2b76231b9a3ea8fde7fd98ceb31568dadd0691e6ccfc1699586f40af83b6",
+   "size": 662322
+  },
+  "Replays/2026-10-12T21-39-26_s16_c_control_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s16_c_control",
+   "recorded": "2026-10-12T21-39-26",
+   "sha256": "4d540590b2f190ecd6df758e6ec4bbd9b9438ec97526010c6e4c5c04137a434f",
+   "size": 510910
+  },
+  "Replays/2026-10-12T21-57-12_s17_a_two_landings_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s17_a_two_landings",
+   "recorded": "2026-10-12T21-57-12",
+   "sha256": "fc1978d95d9d2988456699f634782e12a616331416fefaf4b6407fa6c4556d28",
+   "size": 841686
+  },
+  "Replays/2026-10-12T22-02-54_s17_b_one_landing_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s17_b_one_landing",
+   "recorded": "2026-10-12T22-02-54",
+   "sha256": "757dee7380381c51ec5a4e0b2842720623c3bd56bb4169d9492f6842d76465f5",
+   "size": 490214
+  },
+  "Replays/2026-10-12T22-15-29_s17_c_deck_spawn_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s17_c_deck_spawn",
+   "recorded": "2026-10-12T22-15-29",
+   "sha256": "3db3d60087aacfdeb7379625c5013eab483999d775517e899ab0ca76dc37763d",
+   "size": 265548
+  },
+  "Replays/2026-10-12T22-31-13_s18_a_spawn_ship_container_Terrain1-b4339336.acmi": {
+   "kind": "other",
+   "mission": "s18_a_spawn_ship_container",
+   "recorded": "2026-10-12T22-31-13",
+   "sha256": "b43393369b11a96b3d763906c9c64d35bbceaf461d02346a0a5d75b5af3ee8fd",
+   "size": 78067
+  },
+  "Replays/2026-10-12T22-31-13_s18_a_spawn_ship_container_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s18_a_spawn_ship_container",
+   "recorded": "2026-10-12T22-31-13",
+   "sha256": "ee214e11a88bafc6574c17579a025833432dfb55272012a44b0377b7f19b3bbb",
+   "size": 37123
+  },
+  "Replays/2026-10-12T22-32-53_s19_a_owner_change_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s19_a_owner_change",
+   "recorded": "2026-10-12T22-32-53",
+   "sha256": "aeb5e640facee6772b231387d697b1b86b6636165c7d521a0fe2a95f8739c96b",
+   "size": 317310
+  },
+  "Replays/2026-10-12T22-40-41_s19_b_control_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s19_b_control",
+   "recorded": "2026-10-12T22-40-41",
+   "sha256": "7489d2cbef12385309403b6d848e4204a362f4fe8de4eed427756f35a65380e8",
+   "size": 407146
+  },
+  "Replays/2026-10-12T23-03-51_s20_a_any_all_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s20_a_any_all",
+   "recorded": "2026-10-12T23-03-51",
+   "sha256": "c9cfc6bad5f08291bd886cea59ea2614b169e07f4217704502eaa2df2b9ac214",
+   "size": 77577
+  },
+  "Replays/2026-10-12T23-05-04_s20_b_defense_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s20_b_defense",
+   "recorded": "2026-10-12T23-05-04",
+   "sha256": "5d03e2b01ed595395cf46b7516dc7df840c8cac26a82c0ff7cd136585766b70b",
+   "size": 229454
+  },
+  "Replays/2026-10-12T23-09-16_s20_c_modify_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s20_c_modify",
+   "recorded": "2026-10-12T23-09-16",
+   "sha256": "df9b16a52749ab4ad04e541cab5a0aa5092ffe2b80846f47d88e771de131e170",
+   "size": 277891
+  },
+  "Replays/2026-10-12T23-15-43_s21_600m_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s21_600m",
+   "recorded": "2026-10-12T23-15-43",
+   "sha256": "86da20bc5121fb95a4b040c2fe83f39439b749424eac23a8f0c50d7f8b12aebe",
+   "size": 371749
+  },
+  "Replays/2026-10-12T23-19-55_s21_900m_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s21_900m",
+   "recorded": "2026-10-12T23-19-55",
+   "sha256": "0e341646dd2fb3a70cd73dac8a789021fd31099aa95cb1682ca5cb30903d02bb",
+   "size": 514941
+  },
+  "Replays/2026-10-12T23-24-08_s21_1200m_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s21_1200m",
+   "recorded": "2026-10-12T23-24-08",
+   "sha256": "41f6a0dd450d1a3079507d5d6d0d04be35958c65d1c3fbb028350b80d2142f2c",
+   "size": 372076
+  },
+  "Replays/2026-10-12T23-28-20_s21_2400m_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s21_2400m",
+   "recorded": "2026-10-12T23-28-20",
+   "sha256": "1304a5f551ef0e74452ee709d38c5415829ab588b664833051cd9759a48d1562",
+   "size": 798783
+  },
+  "Replays/2026-10-12T23-32-34_s22_a_sandrift_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s22_a_sandrift",
+   "recorded": "2026-10-12T23-32-34",
+   "sha256": "9d12595f15c3dfcdd310045f17d5aedf173c4fe2eb598b05f4f4193a49ec6c56",
+   "size": 2554311
+  },
+  "Replays/2026-10-12T23-37-46_s22_b_vigil_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s22_b_vigil",
+   "recorded": "2026-10-12T23-37-46",
+   "sha256": "5587f63b8508cab0e2a76bf8daff63b75dc4f427cec7ee14c5095905cf62eadd",
+   "size": 2552315
+  },
+  "Replays/2026-10-12T23-42-59_s22_c_agrapol_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s22_c_agrapol",
+   "recorded": "2026-10-12T23-42-59",
+   "sha256": "231c25e30b4a02e728b41af6f6216688fe5af2defc1c5e6bc28937b7c19c9573",
+   "size": 2657688
+  },
+  "Replays/2026-10-12T23-48-11_s22_d_north_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s22_d_north",
+   "recorded": "2026-10-12T23-48-11",
+   "sha256": "e2367d36509e10b74fcf4d26c6a9ad339d2e3789c1ff5b72140f9bf73a993a9d",
+   "size": 3212235
+  },
   "headless-logs/adhoc/s14_destroy-20261012T203920.log": {
    "kind": "headless-log",
    "mission": "s14_destroy",
@@ -1147,6 +1294,153 @@
    "session": "session14",
    "sha256": "f250d14451b7b21acb0717ea0801d0e3a1f7f3a3d95c432fa34ac8c77d85cc57",
    "size": 56763
+  },
+  "headless-logs/session16/s16_a_enemy_vehicle-20261012T212758.log": {
+   "kind": "headless-log",
+   "mission": "s16_a_enemy_vehicle",
+   "session": "session16",
+   "sha256": "84748f7d6520f7ab9875c9bc3a6be72b8ed91c5189f1526789130918f924dcb4",
+   "size": 56922
+  },
+  "headless-logs/session16/s16_b_enemy_air-20261012T213340.log": {
+   "kind": "headless-log",
+   "mission": "s16_b_enemy_air",
+   "session": "session16",
+   "sha256": "76ede08249eee50e583ca8ad24ba8c0e16e1967789784263479fe567e3379bdd",
+   "size": 56805
+  },
+  "headless-logs/session16/s16_c_control-20261012T213923.log": {
+   "kind": "headless-log",
+   "mission": "s16_c_control",
+   "session": "session16",
+   "sha256": "d6069caffe6875b82031d576c41f4a76ba496380833d8e519a2dfc9d92872076",
+   "size": 56791
+  },
+  "headless-logs/session17/s17_a_two_landings-20261012T215707.log": {
+   "kind": "headless-log",
+   "mission": "s17_a_two_landings",
+   "session": "session17",
+   "sha256": "b40471283a7a559a31172abe984e28c9df4937247f38475e7fda0266ff7c3464",
+   "size": 56917
+  },
+  "headless-logs/session17/s17_b_one_landing-20261012T220250.log": {
+   "kind": "headless-log",
+   "mission": "s17_b_one_landing",
+   "session": "session17",
+   "sha256": "0be0fa1303d811600c0c81aa693ed4a53820a3ef9df354f13256547b87572b1a",
+   "size": 56909
+  },
+  "headless-logs/session17/s17_c_deck_spawn-20261012T221525.log": {
+   "kind": "headless-log",
+   "mission": "s17_c_deck_spawn",
+   "session": "session17",
+   "sha256": "ceb613572acdbb52f5099ca30bc55545e652fa2ebeba0e1b002e2332f68dd6d5",
+   "size": 56813
+  },
+  "headless-logs/session18/s18_a_spawn_ship_container-20261012T223110-c2092f6a.log": {
+   "kind": "headless-log",
+   "mission": "s18_a_spawn_ship_container",
+   "session": "session18",
+   "sha256": "c2092f6af07176b631d76472b1d1349bea87988b1e1856e9d976a9fcc6932d8d",
+   "size": 56962
+  },
+  "headless-logs/session18/s18_a_spawn_ship_container-20261012T223110.log": {
+   "kind": "headless-log",
+   "mission": "s18_a_spawn_ship_container",
+   "session": "session18",
+   "sha256": "1614d3c683f7cedce6de8aa177887f2b80c1b0f5bc375affb6c486ea3041be3a",
+   "size": 56917
+  },
+  "headless-logs/session19/s19_a_owner_change-20261012T223249.log": {
+   "kind": "headless-log",
+   "mission": "s19_a_owner_change",
+   "session": "session19",
+   "sha256": "1e16f24baf54a8f35bd70b1361e04a0a842ca19b40b7679b36c5bfb216d687e5",
+   "size": 56837
+  },
+  "headless-logs/session19/s19_b_control-20261012T224037.log": {
+   "kind": "headless-log",
+   "mission": "s19_b_control",
+   "session": "session19",
+   "sha256": "d681a8b6fc990273b763eccba85ff77afa94fce68e0686b3007cdd787609a24f",
+   "size": 56708
+  },
+  "headless-logs/session20/s20_a_any_all-20261012T230348.log": {
+   "kind": "headless-log",
+   "mission": "s20_a_any_all",
+   "session": "session20",
+   "sha256": "ab621bd02d25879d1d6c8c8333b18261c815e08447a52d25e19f400dc84e0037",
+   "size": 57027
+  },
+  "headless-logs/session20/s20_b_defense-20261012T230500.log": {
+   "kind": "headless-log",
+   "mission": "s20_b_defense",
+   "session": "session20",
+   "sha256": "4d229f044363322db118bcf30019e13c19764dab9a8c284fa5dab3260aec907e",
+   "size": 57423
+  },
+  "headless-logs/session20/s20_c_modify-20261012T230912.log": {
+   "kind": "headless-log",
+   "mission": "s20_c_modify",
+   "session": "session20",
+   "sha256": "55514a648a974e48e0137151ba82e55dc225cced29a44f6f3310992cd62d3924",
+   "size": 57176
+  },
+  "headless-logs/session21/s21_1200m-20261012T232404.log": {
+   "kind": "headless-log",
+   "mission": "s21_1200m",
+   "session": "session21",
+   "sha256": "905cc30b80a67e9ee20d32fed5fcb6e7af8b76cb7f44d2143ab1d65aa9059610",
+   "size": 57108
+  },
+  "headless-logs/session21/s21_2400m-20261012T232817.log": {
+   "kind": "headless-log",
+   "mission": "s21_2400m",
+   "session": "session21",
+   "sha256": "ace69a9db4c73c8b6089a7aa1b60056acbed8d2c09d260f3b513bd18e4fb77f6",
+   "size": 57399
+  },
+  "headless-logs/session21/s21_600m-20261012T231539.log": {
+   "kind": "headless-log",
+   "mission": "s21_600m",
+   "session": "session21",
+   "sha256": "f21e4cf43bd490512cf0ab4c4fa218aa9947a176c6e8cac25d803598e6129ba9",
+   "size": 57281
+  },
+  "headless-logs/session21/s21_900m-20261012T231952.log": {
+   "kind": "headless-log",
+   "mission": "s21_900m",
+   "session": "session21",
+   "sha256": "da7e18fff4fb0233ad6f7493097f12636085181b7e335ed5c55dfde60d0f9374",
+   "size": 57388
+  },
+  "headless-logs/session22/s22_a_sandrift-20261012T233230.log": {
+   "kind": "headless-log",
+   "mission": "s22_a_sandrift",
+   "session": "session22",
+   "sha256": "1b7c6e3144a26c1e8fc54dd0de6e1b9860b8139e4218a04c4e69efa71ccfdbee",
+   "size": 57245
+  },
+  "headless-logs/session22/s22_b_vigil-20261012T233742.log": {
+   "kind": "headless-log",
+   "mission": "s22_b_vigil",
+   "session": "session22",
+   "sha256": "9b7c1b9b0a9cd141260492944f6a2ad9b2d425bf1aa678c0da4dc6d20634ef60",
+   "size": 57227
+  },
+  "headless-logs/session22/s22_c_agrapol-20261012T234255.log": {
+   "kind": "headless-log",
+   "mission": "s22_c_agrapol",
+   "session": "session22",
+   "sha256": "e57d6c95e4dcce825000a91f42d4d7bf09bebc5129a1fd71913b1e0257b3fe3e",
+   "size": 57234
+  },
+  "headless-logs/session22/s22_d_north-20261012T234808.log": {
+   "kind": "headless-log",
+   "mission": "s22_d_north",
+   "session": "session22",
+   "sha256": "abdf8cbb82b4e74b206b6c63a2947bef8018f26b37215e33d484df5466b09835",
+   "size": 56908
   }
  }
 }

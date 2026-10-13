@@ -1,0 +1,280 @@
+[
+ {
+  "mission": "s17_a_two_landings",
+  "predict": "a new aircraft about 9 s after the second landing",
+  "question": "with an enemy tank present, does a second carrier landing launch a new aircraft?",
+  "player_altitude_drops": [],
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-12T21-57-12_s17_a_two_landings_Terrain1.acmi",
+   "choice": "latest headless run",
+   "seconds": 343.959,
+   "objects": 127,
+   "air": 4
+  },
+  "weapons": {},
+  "units": [
+   {
+    "name": "CARRIER",
+    "note": "Boscali carrier",
+    "found": true,
+    "status": "still moving at the end",
+    "coalition": "Boscali",
+    "type": "Sea+Watercraft+Heavy+AircraftCarrier",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 10,
+    "net_m": 10,
+    "end": [
+     -38000,
+     -4990
+    ],
+    "expect": "present throughout",
+    "final_alt": 6
+   },
+   {
+    "name": "R1_3km",
+    "note": "armed, hooked Boscali aircraft 3 km east of the carrier",
+    "found": true,
+    "status": "removed (no destroyed message)",
+    "coalition": "Boscali",
+    "type": "Air+FixedWing",
+    "off_m": 176,
+    "t_first": 1.0,
+    "removed": 156.564,
+    "path_m": 23611,
+    "net_m": 2855,
+    "end": [
+     -37931,
+     -5000
+    ],
+    "expect": "lands on the carrier (138-170 s for the 3 km one)",
+    "final_alt": 19
+   },
+   {
+    "name": "R2_9km",
+    "note": "armed, hooked Boscali aircraft 9 km east of the carrier",
+    "found": true,
+    "status": "removed (no destroyed message)",
+    "coalition": "Boscali",
+    "type": "Air+FixedWing",
+    "off_m": 176,
+    "t_first": 1.0,
+    "removed": 302.322,
+    "path_m": 49263,
+    "net_m": 8787,
+    "end": [
+     -37931,
+     -4996
+    ],
+    "expect": "lands on the carrier (138-170 s for the 3 km one)",
+    "final_alt": 18
+   },
+   {
+    "name": "E_tank",
+    "note": "Primeva MBT1, holdPosition true, spawned at 60 s",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Primeva",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 61.2,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -22500,
+     -19000
+    ],
+    "expect": "appears at about 61 s",
+    "final_alt": 117
+   }
+  ],
+  "unplanned_air": [
+   {
+    "name": "FS-12 Revoker",
+    "t_first": 1.0,
+    "at": [
+     -19823,
+     0,
+     8994
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   },
+   {
+    "name": "KR-67 Ifrit",
+    "t_first": 311.1,
+    "at": [
+     -38068,
+     -5015,
+     9
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   }
+  ],
+  "result": "ran clean"
+ },
+ {
+  "mission": "s17_b_one_landing",
+  "predict": "no launch if the second landing is the trigger",
+  "question": "with an enemy tank present, does a single carrier landing launch a new aircraft (a turnaround)?",
+  "player_altitude_drops": [],
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-12T22-02-54_s17_b_one_landing_Terrain1.acmi",
+   "choice": "latest headless run",
+   "seconds": 342.329,
+   "objects": 125,
+   "air": 2
+  },
+  "weapons": {},
+  "units": [
+   {
+    "name": "CARRIER",
+    "note": "Boscali carrier",
+    "found": true,
+    "status": "still moving at the end",
+    "coalition": "Boscali",
+    "type": "Sea+Watercraft+Heavy+AircraftCarrier",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 11,
+    "net_m": 11,
+    "end": [
+     -38000,
+     -4989
+    ],
+    "expect": "present throughout",
+    "final_alt": 6
+   },
+   {
+    "name": "R1_3km",
+    "note": "armed, hooked Boscali aircraft 3 km east of the carrier",
+    "found": true,
+    "status": "removed (no destroyed message)",
+    "coalition": "Boscali",
+    "type": "Air+FixedWing",
+    "off_m": 177,
+    "t_first": 1.0,
+    "removed": 149.798,
+    "path_m": 21456,
+    "net_m": 2854,
+    "end": [
+     -37925,
+     -4980
+    ],
+    "expect": "lands on the carrier (138-170 s for the 3 km one)",
+    "final_alt": 17
+   },
+   {
+    "name": "E_tank",
+    "note": "Primeva MBT1, holdPosition true, spawned at 60 s",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Primeva",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 61.2,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -22500,
+     -19000
+    ],
+    "expect": "appears at about 61 s",
+    "final_alt": 117
+   }
+  ],
+  "unplanned_air": [
+   {
+    "name": "FS-12 Revoker",
+    "t_first": 1.0,
+    "at": [
+     -19823,
+     0,
+     8994
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   }
+  ],
+  "result": "ran clean"
+ },
+ {
+  "mission": "s17_c_deck_spawn",
+  "predict": "appears at 61 s; the rest is unknown",
+  "question": "does an aircraft spawned on the carrier deck by a timer appear and launch?",
+  "player_altitude_drops": [],
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-12T22-15-29_s17_c_deck_spawn_Terrain1.acmi",
+   "choice": "latest headless run",
+   "seconds": 206.66,
+   "objects": 124,
+   "air": 2
+  },
+  "weapons": {},
+  "units": [
+   {
+    "name": "CARRIER",
+    "note": "Boscali carrier",
+    "found": true,
+    "status": "still moving at the end",
+    "coalition": "Boscali",
+    "type": "Sea+Watercraft+Heavy+AircraftCarrier",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 5,
+    "net_m": 5,
+    "end": [
+     -38000,
+     -4995
+    ],
+    "expect": "present throughout",
+    "final_alt": 6
+   },
+   {
+    "name": "D1",
+    "note": "armed, hooked Boscali aircraft named in a SpawnUnit outcome, placed at the deck position of the relaunched aircraft, 19 m (the deck height of landed aircraft)",
+    "found": true,
+    "status": "destroyed",
+    "coalition": "Boscali",
+    "type": "Air+FixedWing",
+    "off_m": 0,
+    "t_first": 61.2,
+    "removed": 119.651,
+    "path_m": 129,
+    "net_m": 12,
+    "end": [
+     -38058,
+     -5026
+    ],
+    "expect": "appears at about 61 s; unknown whether it stays, takes off, or falls",
+    "final_alt": 17
+   }
+  ],
+  "unplanned_air": [
+   {
+    "name": "FS-12 Revoker",
+    "t_first": 1.0,
+    "at": [
+     -19821,
+     0,
+     8994
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   }
+  ],
+  "result": "ran clean"
+ }
+]
