@@ -10,6 +10,10 @@ Everything is run from the repository root. No other setup than `pip install -r 
 ## The rule that matters most
 **Only use mechanics that have a fact behind them.** `python tools/nom.py show <component>` prints each component's `status`: `verified` (the behaviour it describes was seen in the game; anything it names under pitfalls or unknowns was not run) or `not tested` (never seen; the compiler warns). Prefer verified and read the pitfalls. If the task needs a `not tested` mechanic or an unknown, say so to the user and keep it small, because nothing has shown it works the way its name suggests. Never invent a field, key or behaviour: look it up (`nom.py show`, `search`, `unit`, `mount`, `airbase`, `where`).
 
+## Optional read-only built-in map context
+
+For terrain/world placement research, `python world/builtins/catalog.py --map Terrain1 --near 1000 2000 --radius 5000 --json` returns nearby **externally observed** built-in map objects (Heartland; Ignus uses `Terrain_naval`). Their survey status is **unverified**, their `observed_side` does **not** prove a fixed owner, and the source survey did not stamp a game build. These are not authoritative `library/facts.json` evidence. **Never emit them as extra mission `buildings` or infer they are destructible/targetable** without a game experiment. This catalog supplements, but does not override, schemas, game data and verified facts.
+
 ## The workflow
 1. **Understand the request** and name the pieces: map (Terrain1 = Heartland, Terrain_naval = Ignus), factions (the player's side), units, airbases, and what happens when (timers, kills, captures, the player reaching a point, messages, spawns, an end).
 2. **Look up the vocabulary** you will use: `nom.py list components`, `nom.py show unit.aircraft`, `nom.py show trigger.destroyed`, `nom.py list patterns`, `nom.py new assault_phases` (a complete multi-phase spec to adapt). Look up keys with `nom.py unit <KEY>`, `nom.py mount <KEY>`, `nom.py airbase "<NAME>"`, and positions with `nom.py where <x> <z>`.
