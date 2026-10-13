@@ -1,4 +1,4 @@
-# Roadmap — evidence baseline and implementation plan
+# Roadmap
 
 **Updated 2026-10-13.** This file is now both the evidence-backed status summary (sections 1–2) and the categorized delivery plan (sections 3–7). Historical observations remain traceable through `library/facts.json`, the session evidence and `library/unknowns.json`; the detailed task ledger remains `TODO.md`. **Existing evidence has not been reclassified merely because external repository data was imported.**
 
