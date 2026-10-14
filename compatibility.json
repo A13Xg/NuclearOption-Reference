@@ -11,11 +11,12 @@
   "last_checked": "2026-10-13",
   "stamped_files": [
     {"file": "candidates/extraction-build.json", "key": "assembly_csharp_sha256", "covers": "candidates/weapon-mounts.json, candidates/aircraft-hardpoints.json"},
-    {"file": "candidates/builtins/game-buildings.json", "key": "assembly_csharp_sha256", "covers": "the built-in buildings of both maps"}
+    {"file": "candidates/builtins/game-buildings.json", "key": "assembly_csharp_sha256", "covers": "the built-in buildings of both maps"},
+    {"file": "schema/coverage.json", "key": "assembly_csharp_sha256", "covers": "which fields of the game's saved-mission classes the schema lists"}
   ],
   "families": [
     {"id": "facts-and-rules", "paths": ["library/facts.json", "rules.json", "test_cases/"], "basis": "play and headless sessions 1-22 on this build, each with a replay or log", "status": "verified on this build"},
-    {"id": "schema", "paths": ["schema/"], "basis": "missions written by the Mission Editor and Steam Workshop items (tools/survey_missions.py)", "status": "verified on this build"},
+    {"id": "schema", "paths": ["schema/"], "basis": "missions written by the Mission Editor and Steam Workshop items (tools/survey_missions.py), and the field lists of the game's saved-mission classes (schema/coverage.json)", "status": "verified on this build"},
     {"id": "registries", "paths": ["registries/"], "basis": "type keys and stations extracted from the game's assets and checked against editor saves; the landing registries from sessions", "status": "verified on this build"},
     {"id": "extracted-candidates", "paths": ["candidates/weapon-mounts.json", "candidates/aircraft-hardpoints.json", "candidates/objective-outcome-types.json"], "basis": "read from the game's files (tools/extract_game_data.py), not seen in play", "status": "candidate, stamped"},
     {"id": "builtin-buildings", "paths": ["candidates/builtins/game-buildings.json"], "basis": "read from the game's scene data (tools/extract_builtins.py), not seen in play", "status": "candidate, stamped"},

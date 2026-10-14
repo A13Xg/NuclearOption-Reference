@@ -283,6 +283,20 @@ for name in ("test_03_unit_destruction_and_spawn", "test_05_visibility_range_tes
     check(name + ": the Spearhead units are unknown types", by["unit-type-in-registry"]["offenders"] and all("Spearhead" in o for o in by["unit-type-in-registry"]["offenders"]))
 
 
+# a misspelt field in buildings, scenery, missiles and pilots is reported (these lists are closed to the fields of the game's SavedBuilding, SavedScenery, SavedMissile and SavedPilot classes; GPT-Audit A03)
+_q = {"x": 0.0, "y": 0.0, "z": 0.0, "w": 1.0}
+_unit = lambda n, **kw: dict({"type": "t", "faction": "", "UniqueName": n, "globalPosition": {"x": 0.0, "y": 0.0, "z": 0.0}, "rotation": _q}, **kw)
+for _list, _good, _typo in (("buildings", {"capturable": True, "Airbase": "", "factoryOptions": {"productionType": "", "productionTime": 900.0}, "inventory": {"StoredList": []}}, "capturble"),
+                            ("scenery", {"indestructible": True}, "indestructable"),
+                            ("missiles", {"startingSpeed": 100.0, "targetUnitName": "A", "guidingUnit": "A"}, "targetUnit"),
+                            ("pilots", {"CaptureStrength": {"IsOverride": False, "Value": 0.0}}, "pilotName")):
+    _m = mission(lambda m, L=_list, g=_good: m.__setitem__(L, [_unit("U1", **g)]))
+    check(f"{_list}: every field of the game's class is known to the schema", not vm.unknown_fields(_m), str(vm.unknown_fields(_m)))
+    _m2 = mission(lambda m, L=_list, t=_typo: m.__setitem__(L, [_unit("U1", **{t: True})]))
+    check(f"{_list}: a misspelt field ({_typo}) is reported as an unknown field", any(_typo in u for u in vm.unknown_fields(_m2)), str(vm.unknown_fields(_m2)))
+    check(f"{_list}: a misspelt field is a warning, never a schema error (the game ignores it)", not vm._schema_split(_m2)[0])
+check("a nested misspelt field in factoryOptions is reported", any("productionTim" in u for u in vm.unknown_fields(mission(lambda m: m.__setitem__("buildings", [_unit("U1", factoryOptions={"productionTim": 1.0})])))))
+
 m, man, r = gen("test_19_buildings_scenery")
 check("test_19: buildings and scenery in all three shapes are clean", r["clean"] and len(m["buildings"]) == 66 and len(m["scenery"]) == 114, str(r["schema_errors"][:2]))
 

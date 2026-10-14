@@ -452,11 +452,75 @@ check("compat: a stamped file that is missing fails instead of raising", compat.
 _r = _subp.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "compat.py"), "--installed"], capture_output=True, text=True, env=dict(os.environ, NUCLEAR_OPTION_DIR=os.path.join(tempfile.gettempdir(), "no_such_game_folder_xyz")))
 check("compat --installed without the game exits 2 with a message (no traceback)", _r.returncode == 2 and "Traceback" not in _r.stderr and "game" in (_r.stdout + _r.stderr).lower(), _r.stdout + _r.stderr)
 
+# ---- schema_coverage: reading the fields of a game class, the report, --check ---------------------------------------------------------------------------------------
+import schema_coverage as sc
+_cs = """using System;
+[Serializable]
+public class Outer
+{
+	public string a;
+
+	[NonSerialized]
+	public string skipped;
+
+	[JsonProperty("Renamed")]
+	public string private_name = "";
+
+	public int Computed => 3;
+
+	public static int Counter;
+
+	public List<string> items = new List<string>();
+
+	[Serializable]
+	public struct Inner
+	{
+		public string innerField;
+
+		public void Method()
+		{
+			int local = 1;
+		}
+	}
+
+	public float afterInner;
+
+	public string Method2()
+	{
+		return a;
+	}
+}
+"""
+with tempfile.TemporaryDirectory() as _sd:
+    _cp = os.path.join(_sd, "Outer.cs")
+    open(_cp, "w", encoding="utf-8").write(_cs)
+    check("schema_coverage reads the serialized fields of a class: not NonSerialized, not computed, not static, the JsonProperty name, and not those of a nested type",
+          sc.class_fields(_cp, "Outer") == ["a", "Renamed", "items", "afterInner"], str(sc.class_fields(_cp, "Outer")))
+    check("schema_coverage reads the fields of a nested struct apart from its owner", sc.class_fields(_cp, "Inner") == ["innerField"], str(sc.class_fields(_cp, "Inner")))
+_cdoc = json.load(open(sc.FILE, encoding="utf-8"))
+check("schema_coverage --report prints the committed file without the game and exits 0", sc.main(["--report"]) == 0)
+check("schema_coverage: the schema half of schema/coverage.json is what the schema says now", sc.schema_side(_cdoc) == [], str(sc.schema_side(_cdoc)))
+_bad = copy.deepcopy(_cdoc); _bad["sections"][0]["schema_properties"].append("invented")
+check("schema_coverage: a coverage file that no longer matches the schema is reported by section", sc.schema_side(_bad) == [_bad["sections"][0]["path"]])
+with tempfile.TemporaryDirectory() as _cd2:
+    _cf = os.path.join(_cd2, "coverage.json")
+    _same = lambda: copy.deepcopy(_cdoc["sections"])
+    _w2 = sc.main([], computer=_same, build=lambda: "b" * 64, path=_cf)
+    _k0 = sc.main(["--check"], computer=_same, build=lambda: "b" * 64, path=_cf)
+    _chg = copy.deepcopy(_cdoc["sections"]); _chg[0]["game_fields"].append("NewField")
+    _k1 = sc.main(["--check"], computer=lambda: _chg, build=lambda: "b" * 64, path=_cf)
+    _k2 = sc.main(["--check"], computer=_same, build=lambda: "c" * 64, path=_cf)
+    check("schema_coverage writes the file with the build stamp", _w2 == 0 and json.load(open(_cf))["assembly_csharp_sha256"] == "b" * 64)
+    check("schema_coverage --check passes when nothing changed", _k0 == 0)
+    check("schema_coverage --check fails when a game class gained a field", _k1 == 1)
+    check("schema_coverage --check fails when the game build differs", _k2 == 1)
+    check("schema_coverage --check without the game exits 2", sc.main(["--check"], computer=_same, build=lambda: None, path=_cf) == 2)
+
 # ---- one command-line convention (review 13, T16): Usage line, argparse (--help exits 0, a bad flag exits 2), --json where results are printed, positional session ------------------
 import ast as _ast
 _HERE = os.path.dirname(os.path.abspath(__file__))
 CLI_TOOLS = ("acmi_check", "acmi_objects", "build_example", "check_run", "check_session", "compat", "decompile_game", "evidence", "extract_builtins", "extract_game_data", "gamelog", "headless", "index", "maps", "mission_diff",
-             "nom", "paths", "promote_loadout_registries", "session", "survey_missions", "validate_mission")
+             "nom", "paths", "promote_loadout_registries", "schema_coverage", "session", "survey_missions", "validate_mission")
 
 
 def cli(tool, *args):

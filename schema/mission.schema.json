@@ -80,63 +80,25 @@
     "buildings": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/placedObject"
+        "$ref": "#/$defs/savedBuilding"
       }
     },
     "scenery": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/placedObject"
+        "$ref": "#/$defs/savedScenery"
       }
     },
     "missiles": {
       "type": "array",
       "items": {
-        "type": "object",
-        "required": [
-          "type",
-          "UniqueName",
-          "globalPosition",
-          "rotation"
-        ],
-        "properties": {
-          "type": {
-            "type": "string"
-          },
-          "UniqueName": {
-            "type": "string"
-          },
-          "faction": {
-            "$ref": "#/$defs/factionAny"
-          },
-          "globalPosition": {
-            "$ref": "#/$defs/vector3"
-          },
-          "rotation": {
-            "$ref": "#/$defs/quaternion"
-          },
-          "startingSpeed": {
-            "type": "number"
-          },
-          "targetUnitName": {
-            "type": "string"
-          },
-          "guidingUnit": {
-            "type": "string"
-          },
-          "CaptureStrength": {
-            "$ref": "#/$defs/capture"
-          },
-          "CaptureDefense": {
-            "$ref": "#/$defs/capture"
-          }
-        }
+        "$ref": "#/$defs/savedMissile"
       }
     },
     "pilots": {
       "type": "array",
       "items": {
-        "type": "object"
+        "$ref": "#/$defs/savedPilot"
       }
     },
     "airbases": {
@@ -388,7 +350,8 @@
               "objective": {
                 "type": "string"
               }
-            }
+            },
+            "additionalProperties": false
           }
         }
       },
@@ -602,7 +565,8 @@
                   "$ref": "#/$defs/vector3"
                 }
               }
-            }
+            },
+            "additionalProperties": false
           }
         }
       }
@@ -1745,6 +1709,200 @@
         ""
       ],
       "description": "Boscali or Primeva, or a neutral unit: the Mission Editor writes Neutral, None or an empty string for neutral."
+    },
+    "savedBuilding": {
+      "description": "A building as the game's SavedBuilding class has it (fields read from the game's code, checked against 77 editor-written JsonVersion 6 missions); a field not listed here is ignored by the game and reported as an unknown field.",
+      "type": "object",
+      "required": [
+        "type",
+        "UniqueName",
+        "globalPosition",
+        "rotation"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A key from the registry for the unit's category (registries/)."
+        },
+        "faction": {
+          "$ref": "#/$defs/factionAny"
+        },
+        "UniqueName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "globalPosition": {
+          "$ref": "#/$defs/vector3"
+        },
+        "rotation": {
+          "$ref": "#/$defs/quaternion"
+        },
+        "CaptureStrength": {
+          "$ref": "#/$defs/capture"
+        },
+        "CaptureDefense": {
+          "$ref": "#/$defs/capture"
+        },
+        "inventory": {
+          "type": "object",
+          "description": "Cargo the editor stores for a unit that carries units: {\"StoredList\": [{\"UnitType\": key, \"Count\": n}]}."
+        },
+        "capturable": {
+          "type": "boolean"
+        },
+        "Airbase": {
+          "type": "string"
+        },
+        "factoryOptions": {
+          "type": "object",
+          "properties": {
+            "productionType": {
+              "type": "string"
+            },
+            "productionTime": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "savedScenery": {
+      "description": "Scenery as the game's SavedScenery class has it; a field not listed here is ignored by the game and reported as an unknown field.",
+      "type": "object",
+      "required": [
+        "type",
+        "UniqueName",
+        "globalPosition",
+        "rotation"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A key from the registry for the unit's category (registries/)."
+        },
+        "faction": {
+          "$ref": "#/$defs/factionAny"
+        },
+        "UniqueName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "globalPosition": {
+          "$ref": "#/$defs/vector3"
+        },
+        "rotation": {
+          "$ref": "#/$defs/quaternion"
+        },
+        "CaptureStrength": {
+          "$ref": "#/$defs/capture"
+        },
+        "CaptureDefense": {
+          "$ref": "#/$defs/capture"
+        },
+        "inventory": {
+          "type": "object",
+          "description": "Cargo the editor stores for a unit that carries units: {\"StoredList\": [{\"UnitType\": key, \"Count\": n}]}."
+        },
+        "indestructible": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "savedMissile": {
+      "description": "A missile as the game's SavedMissile class has it; a field not listed here is ignored by the game and reported as an unknown field.",
+      "type": "object",
+      "required": [
+        "type",
+        "UniqueName",
+        "globalPosition",
+        "rotation"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A key from the registry for the unit's category (registries/)."
+        },
+        "faction": {
+          "$ref": "#/$defs/factionAny"
+        },
+        "UniqueName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "globalPosition": {
+          "$ref": "#/$defs/vector3"
+        },
+        "rotation": {
+          "$ref": "#/$defs/quaternion"
+        },
+        "CaptureStrength": {
+          "$ref": "#/$defs/capture"
+        },
+        "CaptureDefense": {
+          "$ref": "#/$defs/capture"
+        },
+        "inventory": {
+          "type": "object",
+          "description": "Cargo the editor stores for a unit that carries units: {\"StoredList\": [{\"UnitType\": key, \"Count\": n}]}."
+        },
+        "startingSpeed": {
+          "type": "number"
+        },
+        "targetUnitName": {
+          "type": "string"
+        },
+        "guidingUnit": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "savedPilot": {
+      "description": "A pilot as the game's SavedPilot class has it (the unit fields and nothing else); no JsonVersion 6 mission seen has one. A field not listed here is ignored by the game and reported as an unknown field.",
+      "type": "object",
+      "required": [
+        "type",
+        "UniqueName",
+        "globalPosition",
+        "rotation"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A key from the registry for the unit's category (registries/)."
+        },
+        "faction": {
+          "$ref": "#/$defs/factionAny"
+        },
+        "UniqueName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "globalPosition": {
+          "$ref": "#/$defs/vector3"
+        },
+        "rotation": {
+          "$ref": "#/$defs/quaternion"
+        },
+        "CaptureStrength": {
+          "$ref": "#/$defs/capture"
+        },
+        "CaptureDefense": {
+          "$ref": "#/$defs/capture"
+        },
+        "inventory": {
+          "type": "object",
+          "description": "Cargo the editor stores for a unit that carries units: {\"StoredList\": [{\"UnitType\": key, \"Count\": n}]}."
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

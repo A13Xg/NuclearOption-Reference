@@ -11,17 +11,26 @@
     {
       "name": "type",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "A key from the registry for the unit's category (registries/)."
+    },
+    {
+      "name": "faction",
+      "type": "enum",
+      "required": false,
+      "enum": [
+        "Boscali",
+        "Primeva",
+        "Neutral",
+        "None",
+        ""
+      ],
+      "doc": "Boscali or Primeva, or a neutral unit: the Mission Editor writes Neutral, None or an empty string for neutral."
     },
     {
       "name": "UniqueName",
       "type": "string",
       "required": true
-    },
-    {
-      "name": "faction",
-      "type": "string",
-      "required": false
     },
     {
       "name": "globalPosition",
@@ -34,6 +43,27 @@
       "type": "object",
       "required": true,
       "doc": "Orientation. The identity (0, 0, 0, 1) points an aircraft north (+z)."
+    },
+    {
+      "name": "CaptureStrength",
+      "type": "object",
+      "required": false
+    },
+    {
+      "name": "CaptureDefense",
+      "type": "object",
+      "required": false
+    },
+    {
+      "name": "inventory",
+      "type": "object",
+      "required": false,
+      "doc": "Cargo the editor stores for a unit that carries units: {\"StoredList\": [{\"UnitType\": key, \"Count\": n}]}."
+    },
+    {
+      "name": "indestructible",
+      "type": "boolean",
+      "required": false
     }
   ],
   "lifecycle": "Exists from mission start. Holding it back with a SpawnUnit outcome was seen for vehicles and aircraft only.",

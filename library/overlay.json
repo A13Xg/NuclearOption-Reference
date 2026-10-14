@@ -203,7 +203,7 @@
       "category": "unit",
       "path": "$.buildings[]",
       "schema": {
-        "def": "staticUnit"
+        "def": "savedBuilding"
       },
       "summary": "A building (storage tank, bunker, tower, ...).",
       "aliases": [
@@ -231,7 +231,7 @@
       "category": "unit",
       "path": "$.scenery[]",
       "schema": {
-        "def": "placedObject"
+        "def": "savedScenery"
       },
       "summary": "A scenery object (needs only type, UniqueName, position, rotation).",
       "aliases": [

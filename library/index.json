@@ -3,14 +3,14 @@
  "counts": {
   "component": 37,
   "config": 4,
-  "data": 37,
+  "data": 38,
   "doc": 18,
   "entity": 48,
   "evidence": 56,
   "fact": 116,
   "pattern": 6,
   "rule": 34,
-  "tool": 58,
+  "tool": 59,
   "unknown": 38
  },
  "entries": [
@@ -563,6 +563,13 @@
    "path": "rules.json",
    "title": "rules.json",
    "summary": "The validator rules (id, level, expression)"
+  },
+  {
+   "id": "data:schema/coverage",
+   "kind": "data",
+   "path": "schema/coverage.json",
+   "title": "coverage.json",
+   "summary": "Which sections of schema/mission.schema.json list every field of the game's saved-mission class (complete), lack some (partial) or accept a…"
   },
   {
    "id": "data:schema/editor-ranges",
@@ -4525,6 +4532,13 @@
    "path": "tools/promote_loadout_registries.py",
    "title": "promote_loadout_registries.py",
    "summary": "Write registries/aircraft-hardpoints.json and registries/weapon-mounts.json (all game mounts, flagged on_station) from candidates/, after c…"
+  },
+  {
+   "id": "tool:schema_coverage",
+   "kind": "tool",
+   "path": "tools/schema_coverage.py",
+   "title": "schema_coverage.py",
+   "summary": "Compare the mission schema with the game's own saved-mission classes and record which sections are complete, partial or open (schema/covera…"
   },
   {
    "id": "tool:session",

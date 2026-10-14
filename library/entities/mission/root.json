@@ -77,25 +77,13 @@
       "name": "missiles",
       "type": "array",
       "required": true,
-      "items": "object",
-      "item_fields": [
-        "CaptureDefense",
-        "CaptureStrength",
-        "UniqueName",
-        "faction",
-        "globalPosition",
-        "guidingUnit",
-        "rotation",
-        "startingSpeed",
-        "targetUnitName",
-        "type"
-      ]
+      "items": "any"
     },
     {
       "name": "pilots",
       "type": "array",
       "required": true,
-      "items": "object"
+      "items": "any"
     },
     {
       "name": "airbases",

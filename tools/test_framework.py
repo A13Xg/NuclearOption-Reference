@@ -380,6 +380,16 @@ check("README states the build label and Unity version of compatibility.json", _
 check("every path a compatibility.json family names exists", all(os.path.exists(os.path.join(ROOT, p)) for fam in _cm["families"] for p in fam["paths"]), str([p for fam in _cm["families"] for p in fam["paths"] if not os.path.exists(os.path.join(ROOT, p))]))
 check("the manifest's JsonVersion is the one the schema accepts", json.load(open(os.path.join(ROOT, "schema", "mission.schema.json"), encoding="utf-8"))["properties"]["JsonVersion"].get("const") == _cm["json_version"])
 
+# ---- schema/coverage.json: every section of the mission schema lists the game class's fields -----------------------------------------------------------------------
+import schema_coverage as _sc
+_cov = json.load(open(os.path.join(ROOT, "schema", "coverage.json"), encoding="utf-8"))
+check("schema/coverage.json describes every section tools/schema_coverage.py compares", [s["path"] for s in _cov["sections"]] == [p for p, _, _ in _sc.SECTIONS])
+check("the schema half of schema/coverage.json is what schema/mission.schema.json says (rerun python tools/schema_coverage.py after a schema edit)", _sc.schema_side(_cov) == [], str(_sc.schema_side(_cov)))
+check("every section of the mission schema is complete (closed, no game field missing) apart from the two polymorphic lists", all(s["status"] == "complete" for s in _cov["sections"] if s["path"] not in _sc.PER_TYPE) and {s["path"] for s in _cov["sections"] if s["status"] == "per-type"} == _sc.PER_TYPE,
+      str([(s["path"], s["status"], s["missing_in_schema"]) for s in _cov["sections"] if s["status"] not in ("complete", "per-type")]))
+check("every property only the schema has is explained", all(why != "not reviewed" for s in _cov["sections"] for why in s["schema_only"].values()), str([(s["path"], k) for s in _cov["sections"] for k, v in s["schema_only"].items() if v == "not reviewed"]))
+check("schema/coverage.json carries the game build stamp of compatibility.json", _cov["assembly_csharp_sha256"] == json.load(open(os.path.join(ROOT, "compatibility.json"), encoding="utf-8"))["game"]["assembly_csharp_sha256"])
+
 # ---- command line (review 13, T07) -------------------------------------------------------------------------------------------------------------------------
 def text(p):
     return p.stdout.decode("utf-8", "replace") + p.stderr.decode("utf-8", "replace")

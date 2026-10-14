@@ -125,7 +125,7 @@ Checked against the code:
 | A16 missile `targetUnitName` / `guidingUnit` not checked by `validate_mission.dangling_references` | confirmed (`library/relations.json` and `nomlib.ops` do check them); fixed, TODO O14 |
 | A17 `compile_spec` drops `rule_errors` from the `SpecError` | confirmed; fixed, TODO O15 |
 | A18 `player_spawn_possible` is true for any `ModifyAirbase` | confirmed (its docstring says only Maris was run); TODO O17 |
-| A03 `pilots`, `unitInventories` and `missiles` are open in the schema | confirmed; TODO O16 |
+| A03 `pilots`, `unitInventories` and `missiles` are open in the schema | confirmed, and wider: buildings, scenery, waypoints and runways were open too. Fixed (TODO O16): `tools/schema_coverage.py` compares every section with the game's saved-mission class (`schema/coverage.json`); all sections are now closed to the game's fields (an extra field is a warning, as before for units); `unitInventories` and `WorkshopId` are the two schema-only root fields, explained there |
 | A01 the repository lags the game (0.34.2 exists) | the installed game's `Assembly-CSharp.dll` hash equals `candidates/extraction-build.json`, so this machine is on the verified 0.34.1 build; nothing was run on 0.34.2 (TODO P02) |
 | A05 no GUI specification | answered by `GUI-BuildSpec.md` for the generator; the editor-style needs (B01-B09) are TODO O28 |
 | A09 external-editor file ownership | already handled: `tools/install.py` writes only folders it marked and whose file is unchanged |

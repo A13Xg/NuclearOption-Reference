@@ -17,7 +17,7 @@
     {
       "name": "faction",
       "type": "enum",
-      "required": true,
+      "required": false,
       "enum": [
         "Boscali",
         "Primeva",
@@ -59,6 +59,21 @@
       "type": "object",
       "required": false,
       "doc": "Cargo the editor stores for a unit that carries units: {\"StoredList\": [{\"UnitType\": key, \"Count\": n}]}."
+    },
+    {
+      "name": "capturable",
+      "type": "boolean",
+      "required": false
+    },
+    {
+      "name": "Airbase",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "factoryOptions",
+      "type": "object",
+      "required": false
     }
   ],
   "lifecycle": "Exists from mission start. Holding it back with a SpawnUnit outcome was seen for vehicles and aircraft only.",
