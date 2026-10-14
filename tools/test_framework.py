@@ -97,6 +97,22 @@ def has(ps, text):
 
 
 check("a minimal spec compiles", compile_spec(spec())["report"]["validator"]["ok"])
+_real_validate = vm.validate
+def _rule_error_only(m):  # a validator that fails only because a rule raised
+    r = _real_validate(m)
+    r["ok"] = False
+    r["rule_errors"] = [{"id": "boom-rule", "error": "KeyError: 'x'"}]
+    return r
+vm.validate = _rule_error_only
+try:
+    _msg = []
+    try:
+        compile_spec(spec())
+    except SpecError as e:
+        _msg = e.problems if hasattr(e, "problems") else list(e.args[0])
+finally:
+    vm.validate = _real_validate
+check("a validator that failed because a rule raised gives a SpecError that names the rule and the error", any("boom-rule" in str(x) and "KeyError" in str(x) for x in _msg), str(_msg))
 check("an unknown parameter is refused with the parameter list", has(problems(spec(units=[{"kind": "vehicle", "id": "A", "type": "MBT1", "faction": "Primeva", "at": {"x": 0, "z": 0}, "colour": 1}])), "unknown parameter 'colour'"))
 check("a wrong unit key is refused with a suggestion", has(problems(spec(units=[{"kind": "vehicle", "id": "A", "type": "MBT2", "faction": "Primeva", "at": {"auto": "land"}}])), "MBT1"))
 check("a ship key as a vehicle is refused", has(problems(spec(units=[{"kind": "vehicle", "id": "A", "type": "Destroyer1", "faction": "Primeva", "at": {"auto": "land"}}])), "not a vehicle key"))

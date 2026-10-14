@@ -114,3 +114,21 @@ Codex audited the committed state after the tool work (moderate or worse finding
 | a replay was called clean without a confirmed load, ignoring `loaded: false` and exception lines | the row is not clean unless the log confirms the load; an old session whose logs have rotated needs `--log` (session 13 reports this) |
 
 The post-tools review repeated these three families (stale evidence selection, success exit codes, clean without a confirmed load) against the final code and found them resolved. Limit: the audit covered repository logic and recorded fixtures; the live runs of sessions 14 and 15 are the only game executions since, and they test two game questions, not every tool path.
+
+## 9. GPT audit and the public-repository comparison (PR 2 and PR 3, 2026-10-13)
+PR 2 added `GPT-Audit.md`, `pubCompare.md` and `mapCapabilityCompare.md` (documentation only; the author ran no game, tests or checkout). PR 3 added a third-party survey of the built-in buildings (121 on Heartland, 106 on Ignus), a query tool and a long roadmap. Both were merged on 2026-10-13 and then fitted to the repository's rules: the survey moved to `candidates/builtins/` (it is not verified), its audit became `BUILTINS-AUDIT.md`, and the roadmap items became TODO O14-O32 (the ROADMAP holds only verified and unconfirmed knowledge).
+
+Checked against the code:
+
+| Finding | Result |
+|---|---|
+| A16 missile `targetUnitName` / `guidingUnit` not checked by `validate_mission.dangling_references` | confirmed (`library/relations.json` and `nomlib.ops` do check them); fixed, TODO O14 |
+| A17 `compile_spec` drops `rule_errors` from the `SpecError` | confirmed; fixed, TODO O15 |
+| A18 `player_spawn_possible` is true for any `ModifyAirbase` | confirmed (its docstring says only Maris was run); TODO O17 |
+| A03 `pilots`, `unitInventories` and `missiles` are open in the schema | confirmed; TODO O16 |
+| A01 the repository lags the game (0.34.2 exists) | the installed game's `Assembly-CSharp.dll` hash equals `candidates/extraction-build.json`, so this machine is on the verified 0.34.1 build; nothing was run on 0.34.2 (TODO P02) |
+| A05 no GUI specification | answered by `GUI-BuildSpec.md` for the generator; the editor-style needs (B01-B09) are TODO O28 |
+| A09 external-editor file ownership | already handled: `tools/install.py` writes only folders it marked and whose file is unchanged |
+| survey names such as `ammunitionBunker@-2085,-1299` called "original UniqueName" | the number pair is x/z divided by 5, so the names look made by the survey tool; whether the game names built-in objects is open (TODO O22, O23) |
+
+Not acted on: A10 (loadout migration for five aircraft) and A11 (VT-7 player spawn) need old editor saves or a game run (TODO O18, O21). Terrain: the repository's own heightmaps stay; the comparison with MASK found no accuracy data to compare.

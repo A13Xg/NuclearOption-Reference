@@ -4,9 +4,9 @@ This dataset is context only: NEVER append it to mission JSON. Recorded sides ar
 single-survey observations, not guaranteed fixed faction ownership.
 
 Usage:
-  python world/builtins/catalog.py --map Terrain1 --near 1000 2000 --radius 5000 --json
-  python world/builtins/catalog.py --check
-  python world/builtins/catalog.py --import-source survey.json --map Terrain1 --output new.json
+  python candidates/builtins/catalog.py --map Terrain1 --near 1000 2000 --radius 5000 --json
+  python candidates/builtins/catalog.py --check
+  python candidates/builtins/catalog.py --import-source survey.json --map Terrain1 --output new.json
 """
 import argparse
 import json

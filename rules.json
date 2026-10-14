@@ -206,7 +206,7 @@
     {
       "id": "references-exist",
       "level": "warning",
-      "description": "The names that objectives and outcomes refer to exist in the mission: objectives (objectivesToStart, targetObjectives), units (UnitsToSpawn, UnitsToRemove, UnitsToReveal, targetUnits) and airbases (targetAirbases, ModifyAirbase.airbase). Names of the map's own units (they start with '<') and native airbases are not checked. A SpawnUnit outcome naming a unit that does not exist produced only a load warning ('was not found in lookup for SavedUnit') and the mission ran.",
+      "description": "The names that objectives and outcomes refer to exist in the mission: objectives (objectivesToStart, targetObjectives), units (UnitsToSpawn, UnitsToRemove, UnitsToReveal, targetUnits; and a missile's targetUnitName and guidingUnit) and airbases (targetAirbases, ModifyAirbase.airbase). Names of the map's own units (they start with '<') and native airbases are not checked. A SpawnUnit outcome naming a unit that does not exist produced only a load warning ('was not found in lookup for SavedUnit') and the mission ran.",
       "expr": "not dangling_references(mission)"
     }
   ]

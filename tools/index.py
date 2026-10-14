@@ -39,6 +39,11 @@ DOCS = [
     ("candidates/README.md", "What the unverified extractions are and how they are used"),
     ("candidates/game-code-behaviours.md", "Behaviours read only from the game's code: predictions, not facts"),
     ("test_cases/TOOLS_RETIRED.md", "Tools that were removed and what replaced them"),
+    ("candidates/builtins/README.md", "What the third-party survey of the built-in buildings is, its provenance and why it is not used in missions"),
+    ("test_cases/block10_review/GPT-Audit.md", "The GPT audit of the repository (PR 2): findings A01-A19, the agent/GUI architecture review B01-B09, and what was done about them (REVIEWS.md section 9)"),
+    ("test_cases/block10_review/pubCompare.md", "Comparison with the public Nuclear Option repositories (MASK, Horus, NO_MissionGen, no-mission-analysis)"),
+    ("test_cases/block10_review/mapCapabilityCompare.md", "Comparison of MASK's map data and Horus's unit capability data with this repository's"),
+    ("test_cases/block10_review/BUILTINS-AUDIT.md", "Audit of the decision to keep the built-in building survey as a separate unverified candidate"),
     ("test_cases/block10_review/REVIEWS.md", "Summary of the independent reviews (Opus, the pre-tools review, the Codex audit) and what was done about each finding"),
 ]
 
@@ -71,6 +76,8 @@ DATA_PURPOSE = {
     "registries/ai-ship-landings.json": "Which aircraft types came to rest beside which ships",
     "registries/airbase-ships.json": "Ship types that register as an airbase",
     "candidates/extraction-build.json": "The game build (sha256 of Assembly-CSharp.dll) the two extracted candidate files come from, and the hash of each file; extract_game_data.py --check compares against it",
+    "candidates/builtins/Terrain1.json": "Built-in buildings of Heartland from a third-party survey (121; not verified, not mission objects)",
+    "candidates/builtins/Terrain_naval.json": "Built-in buildings of Ignus from a third-party survey (106; not verified, not mission objects)",
     "candidates/objective-outcome-types.json": "Objective and outcome types from the game's code and the editor-written fields (not verified)",
 }
 
@@ -138,7 +145,7 @@ def build():
     for p in sorted(glob.glob(os.path.join(ROOT, "tools", "*.py")) + glob.glob(os.path.join(ROOT, "tools", "nomlib", "*.py"))):
         name = rel(p)[len("tools/"):-3]
         add("tool", name, rel(p), os.path.basename(p), doc_first_line(p))
-    for pattern in ("schema/*.json", "registries/*.json", "world/*.json", "world/terrain/terrain.json", "candidates/*.json", "examples/*.json", "rules.json", "library/relations.json", "library/overlay.json"):
+    for pattern in ("schema/*.json", "registries/*.json", "world/*.json", "world/terrain/terrain.json", "candidates/*.json", "candidates/builtins/*.json", "examples/*.json", "rules.json", "library/relations.json", "library/overlay.json"):
         for p in sorted(glob.glob(os.path.join(ROOT, pattern))):
             r = rel(p)
             summary = DATA_PURPOSE.get(r, "")

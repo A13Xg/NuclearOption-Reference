@@ -326,7 +326,7 @@ def player_spawn_possible(mission):
 
 def dangling_references(mission):
     """'owner -> name' for names that objectives and outcomes refer to and that the mission does not define: objectives (objectivesToStart,
-    targetObjectives), units (UnitsToSpawn, UnitsToRemove, UnitsToReveal, targetUnits) and airbases (targetAirbases, ModifyAirbase.airbase).
+    targetObjectives), units (UnitsToSpawn, UnitsToRemove, UnitsToReveal, targetUnits; missiles: targetUnitName, guidingUnit) and airbases (targetAirbases, ModifyAirbase.airbase).
     Names of the map's own units and airbases (they start with '<' or are native airbase names) are not checked."""
     objs = set(_names(mission.get("objectives", [])))
     units = {n for c in UNIT_CATEGORIES + ("missiles", "pilots") for n in _names(mission.get(c, []))}
@@ -350,6 +350,11 @@ def dangling_references(mission):
                 check(o.get("UniqueName"), o.get(key), units, "unit")
             if isinstance(o.get("airbase"), str):
                 check(o.get("UniqueName"), [o["airbase"]], bases, "airbase")
+    for m in mission.get("missiles", []):
+        if isinstance(m, dict):
+            for key in ("targetUnitName", "guidingUnit"):
+                if isinstance(m.get(key), str):
+                    check(m.get("UniqueName"), [m[key]], units, "unit")
     return out
 
 

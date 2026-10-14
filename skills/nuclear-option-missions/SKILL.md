@@ -12,7 +12,7 @@ Everything is run from the repository root. No other setup than `pip install -r 
 
 ## Optional read-only built-in map context
 
-For terrain/world placement research, `python world/builtins/catalog.py --map Terrain1 --near 1000 2000 --radius 5000 --json` returns nearby **externally observed** built-in map objects (Heartland; Ignus uses `Terrain_naval`). Their survey status is **unverified**, their `observed_side` does **not** prove a fixed owner, and the source survey did not stamp a game build. These are not authoritative `library/facts.json` evidence. **Never emit them as extra mission `buildings` or infer they are destructible/targetable** without a game experiment. This catalog supplements, but does not override, schemas, game data and verified facts.
+For terrain/world placement research, `python candidates/builtins/catalog.py --map Terrain1 --near 1000 2000 --radius 5000 --json` returns nearby **externally observed** built-in map objects (Heartland; Ignus uses `Terrain_naval`). Their survey status is **unverified**, their `observed_side` does **not** prove a fixed owner, and the source survey did not stamp a game build. These are not authoritative `library/facts.json` evidence. **Never emit them as extra mission `buildings` or infer they are destructible/targetable** without a game experiment. This catalog supplements, but does not override, schemas, game data and verified facts.
 
 ## The workflow
 1. **Understand the request** and name the pieces: map (Terrain1 = Heartland, Terrain_naval = Ignus), factions (the player's side), units, airbases, and what happens when (timers, kills, captures, the player reaching a point, messages, spawns, an end).

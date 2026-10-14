@@ -11,10 +11,10 @@ These are **map-provided scene objects**, not mission-authored objects. They mus
 - `game_build: null` is intentional: the building survey files did not embed a build. Do not assume the build of MASK's separately captured terrain dataset applies.
 - Catalog IDs use `category:original_name`, stable within each snapshot. Do not assume identity across game patches or different save scenarios.
 
-Use: `python world/builtins/catalog.py --check` or `python world/builtins/catalog.py --map Heartland --near 1000 2000 --radius 3000 --json`.
+Use: `python candidates/builtins/catalog.py --check` or `python candidates/builtins/catalog.py --map Heartland --near 1000 2000 --radius 3000 --json`.
 
 Regenerate from a new compatible snapshot without overwriting tracked evidence:
-`python world/builtins/catalog.py --import-source SURVEY.json --map Terrain1 --output /tmp/Terrain1-new.json`
+`python candidates/builtins/catalog.py --import-source SURVEY.json --map Terrain1 --output /tmp/Terrain1-new.json`
 
 Verify on the installed game build before promoting any of these observations to validated mechanics. The importer has no dependency on the game and does not modify mission JSON.
 

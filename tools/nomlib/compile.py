@@ -764,7 +764,8 @@ def compile_spec(spec):
               "unverified": res["unverified"]}}
     if not res["ok"]:
         raise SpecError(["the compiled mission failed validation (schema): " + e for e in res["schema_errors"][:3]]
-                        + [f"the compiled mission failed rule {f['id']}: {f['description']}" + (f" Offenders: {', '.join(map(str, f['offenders'][:6]))}." if f["offenders"] else "") for f in res["rule_failures"]])
+                        + [f"the compiled mission failed rule {f['id']}: {f['description']}" + (f" Offenders: {', '.join(map(str, f['offenders'][:6]))}." if f["offenders"] else "") for f in res["rule_failures"]]
+                        + [f"the validator could not run rule {e['id']}: {e['error']}" for e in res["rule_errors"]])
     if g["problems"]:
         raise SpecError(["graph: " + p for p in g["problems"]])
     return {"mission": m, "report": report}

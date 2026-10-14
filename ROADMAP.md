@@ -1,7 +1,5 @@
 # Roadmap
 
-**Updated 2026-10-13.** This file is now both the evidence-backed status summary (sections 1–2) and the categorized delivery plan (sections 3–7). Historical observations remain traceable through `library/facts.json`, the session evidence and `library/unknowns.json`; the detailed task ledger remains `TODO.md`. **Existing evidence has not been reclassified merely because external repository data was imported.**
-
 Everything here is either **verified** (seen in the game or written by the Mission Editor) or **unconfirmed**. There is no third state: what a verified item leaves open is listed as its own unconfirmed item in section 2. Everything verified is backed by a run in the game (replay or `Player.log`, in `test_cases/`) or by a mission the Mission Editor wrote; the facts with their evidence files are in `library/facts.json`. Behaviours read only from the game's code are in `candidates/game-code-behaviours.md` and count as unconfirmed. Find any file with `INDEX.md` (`python tools/nom.py index TEXT`).
 
 Where knowledge comes from, strongest first: (1) runs in the game (`test_cases/`); (2) missions written by the Mission Editor (editor saves, and Steam Workshop items written by people, read with `tools/survey_missions.py`; shapes, not behaviour); (3) the game's own data and code (extraction, decompile; a prediction until a run shows it). Missions written by other AI tools are not evidence.
@@ -96,75 +94,3 @@ These are behaviours no run has settled. None of them blocks generating a missio
 | `unk.headless-primeva` | Headless runs with a Primeva player: -autoHost joins Boscali, so Primeva-faction player objectives (ReachWaypoints, SpotUnit) could not be completed in a headless run | mixed | low | A mission where Boscali cannot be joined (preventJoin) and a ReachWaypoints objective for Primeva; read who the player becomes. |
 
 How an item is closed if someone does run it (a session, then facts, components, cards, index, tests) is in `ONBOARDING.md` section 5.
-
-## 3. Built-in map structures and scene data
-
-Map-provided scene objects are fundamentally different from mission-authored units. Implement them as a **separate read-only observational catalog**; never inject observed buildings into the mission JSON by default. External survey provenance is not equal to a verified engine behavior fact.
-
-### 3.1 Delivered on `feat/builtin-world-catalog-roadmap`
-
-- [x] **BM01 — Separate normalized catalog** — `world/builtins/Terrain1.json` (121 buildings) and `Terrain_naval.json` (106 buildings), with original map IDs, positions, `observed_side`, `attached`, and an explicit `mission_authored: false` boundary.
-- [x] **BM02 — Provenance and uncertainty** — source path/survey time, explicit null unknown game build, and `faction_status: not-established`; a source observation cannot silently become verified gameplay fact.
-- [x] **BM03 — Query and import interface** — `world/builtins/catalog.py` loads, validates, finds near a given x/z and deterministically normalizes a compatible new survey.
-- [x] **BM04 — Regression fixtures** — `tests/test_builtins.py` checks observed counts, unique IDs, nearby search, rejection of malformed confidence/ownership claims and deterministic import shape. The normal pytest discovery also runs it.
-- [x] **BM05 — Independent assessment** — conclusions and limitations from the MASK comparison are documented in `mapCapabilityCompare.md` and `pubCompare.md`. An independent Nuclear Option source confirms missions and underlying runtime assets are distinct representations; see `world/builtins/INDEPENDENT-AUDIT.md` for the evidence boundary.
-
-### 3.2 Next: in-game verification and robust identity
-
-- [ ] **BM06 — Engine-controlled survey** — reproduce objects from a clean Nuclear Option 0.34.2 installation on each map, note exact build hash, source scenario, identity, position and classification. Do not copy the terrain dataset's version stamp onto the building survey.
-- [ ] **BM07 — Cross-source reconciliation** — match game-observed instances against MASK's 227 reported buildings by type and x/z with tolerance and report missing, extra, moved or renamed objects separately.
-- [ ] **BM08 — Identity stability** — prove which `UniqueName` values can be referenced by objectives/outcomes, whether names survive editor reload and map updates; keep a stable snapshot-local `id` plus an optional verified engine identifier.
-- [ ] **BM09 — Ownership and lifetime** — test `observedSide`, airbase association, destructibility, regeneration, capture/side changes and objective accessibility independently. Keep `unknown` until a run establishes each claim.
-- [ ] **BM10 — Integration hooks** — allow agents to query map context before placement and prevent double-counting authored vs built-in entities in any prospective unit-count/static mission analyzer. Do not change compiler emission until semantics are verified.
-
-## 4. Engine capability enrichment (Horus research, no GUI scope)
-
-### 4.1 Unit definitions and eligibility
-
-- [ ] **HC01 — Tri-state capabilities** — add source/game-build-bound `yes/no/unknown` metadata for definition presence, registered spawn route, current-mode availability, disabled/event-only and lookup-only status.
-- [ ] **HC02 — Placement compatibility** — distinguish unit category from allowable ground/air/sea placement and required facility/medium; verify context-dependent exceptions.
-- [ ] **HC03 — Key collision detection** — detect multiple runtime definitions sharing a JSON key, prevent silent resolution to the wrong entity and report source.
-
-### 4.2 Service and logistics
-
-- [ ] **HC04 — Service matrix** — rearm aircraft/vehicles, refuel, naval resupply, store units/warheads, ranges, capacity and single-use flags with explicit unknowns.
-- [ ] **HC05 — Capability game tests** — service/radius/capacity verification; never equate a prefab component extracted via reflection with observed actual behavior.
-
-### 4.3 Weapons and targeting
-
-- [ ] **HC06 — Loadout candidate resolution** — distinguish native preset/derived/custom loadout source, legality per station and whether a mode restriction applies.
-- [ ] **HC07 — Live targeting applicability** — research Horus targeting modes, add saved-mission support *only* for modes proven serializable and accepted by the game.
-
-## 5. Agentic mission synthesis and validation
-
-### 5.1 Canonical construction and editing
-
-- [ ] **AG01 — Canonical editable IR** — round-trippable editor-authored V6 import, preserved opaque/unknown fields, stable internal identity, source-to-output mapping and no loss on recompilation.
-- [ ] **AG02 — Shared mutation API** — typed edit operations, atomic save, optimistic concurrency and reversible changes before different authoring clients use the same core.
-- [ ] **AG03 — Evidence-backed query API** — efficient machine access to valid components, schema, registries, facts, unknowns, map context, availability and game-version constraints.
-
-### 5.2 Correctness and confidence
-
-- [ ] **AG04 — Unified reference semantics** — align missile reference checks across `library/relations.json`, `nomlib.ops` and the validator; tests for valid native/late-spawned targets.
-- [ ] **AG05 — Explicit graph uncertainty** — conditional event reachability, chain timing ranges, concurrent/peak unit counts and player-dependent completion status.
-- [ ] **AG06 — Diagnostic repair contract** — rule ID, machine code, JSON path, related names, severity, provenance and proposed patch. Preserve validator execution errors in compiler failure messages.
-- [ ] **AG07 — Current game-version check** — `TODO.md` P02: rerun extraction, survey, headless and editor upgrade tests against the installed game, then update version-scoped evidence.
-- [ ] **AG08 — Omitted-field experiment** — `TODO.md` P06: generate and execute session 23 and promote only supported observations.
-
-## 6. Tactical planning knowledge (not mission-file truth)
-
-- [ ] **TK01 — Prediction catalog** — optionally ingest independently tested sensor/weapon RCS, line of sight, service and engagement envelopes. Keep predicted threat capability separate from validated JSON schema rules.
-- [ ] **TK02 — Terrain data verification** — retain current canonical grids; benchmark common coordinate samples against independent MASK grid and game-replay truth before considering any replacement.
-- [ ] **TK03 — Source/version boundaries** — each numeric capability must carry capture build, extraction method, revision, tested/untested state and known uncertainty.
-
-## 7. Deferred GUI design and parity
-
-- [ ] **GUI01 — Future reference only** — MASK and Horus are designated GUI reference projects for later review. No GUI implementation or requirements development is in scope for this PR.
-- [ ] **GUI02 — Later parity gate** — when UI development resumes, require GUI and agent clients to apply the same canonical project operations and validation logic; no separate domain-rule fork.
-
-### Delivery rules
-
-1. `library/facts.json` and section 1 remain the verified/editor-derived authority; `library/unknowns.json` and section 2 remain the unresolved experimental register. Imported external observations are not silently promoted.
-2. `TODO.md` retains its historical IDs, completed status and process tasks; roadmap workstream IDs are planning IDs rather than silently rewritten TODO IDs.
-3. Every completed roadmap item should name the evidence or regression test. After a game build changes, data may remain recorded historically but must not be described as verified on the new build.
-4. The implementation order is **BM06–BM09 → AG04/AG07 → HC01–HC05 → AG01–AG06 → optional TK**, while GUI work stays deferred.

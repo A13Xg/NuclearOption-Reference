@@ -15,7 +15,7 @@ Date: 2026-10-13. Scope: Nuclear Option only.
 
 | Decision | Independent audit rationale |
 |---|---|
-| Separate `world/builtins/` from `registries/buildings.json` | The latter is a vocabulary of entity types; the former is a set of observed specific scene instances |
+| Separate `candidates/builtins/` from `registries/buildings.json` | The latter is a vocabulary of entity types; the former is a set of observed specific scene instances |
 | Never automatically serialize built-ins as authored `buildings` | Prevent duplication, altered spawn logic and incorrect faction ownership |
 | Preserve exact original type, UniqueName, x/y/z, attached and observedSide | Enables future game-survey reconciliation without interpreting unverified details |
 | Catalog `faction_status: not-established` | Neither wiki nor third-party survey demonstrates fixed ownership across missions/capture |
@@ -35,8 +35,8 @@ Date: 2026-10-13. Scope: Nuclear Option only.
 
 ## Deferred verification
 
-Run a controlled survey on an installed, build-hashed game, separately on both maps, and correlate object IDs/positions/types to MASK with a documented tolerance. Verify that each instance exists across mission start types, and whether it can be named in an objective or affected by capture. Report false positives/negatives, not just exact count equality. For the detailed prospective test matrix see `ROADMAP.md` BM06–BM10.
+Run a controlled survey on an installed, build-hashed game, separately on both maps, and correlate object IDs/positions/types to MASK with a documented tolerance. Verify that each instance exists across mission start types, and whether it can be named in an objective or affected by capture. Report false positives/negatives, not just exact count equality. For the detailed prospective test matrix see `TODO.md` O22–O26.
 
 ## Prior audit continuity
 
-See [GPT-Audit.md](../GPT-Audit.md) findings A01, B01 and PC01 (in [pubCompare.md](../pubCompare.md)) for versioning, project-state and native-scene motivations. The earlier recommendation to keep the repository's own higher-resolution heightmaps is unchanged.
+See [GPT-Audit.md](GPT-Audit.md) findings A01, B01 and PC01 (in [pubCompare.md](pubCompare.md)) for versioning, project-state and native-scene motivations. The earlier recommendation to keep the repository's own higher-resolution heightmaps is unchanged.

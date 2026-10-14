@@ -619,6 +619,11 @@ check("a null coordinate reports the coordinate, not the valid unit fields", r["
 sizes = [len(vm._data_init()["types"][c]) for c in vm.UNIT_CATEGORIES]
 dupe = lambda lst: (lambda m: m[lst].extend([MISSILE("same"), MISSILE("same")] if lst == "missiles" else [{"UniqueName": "same"}, {"UniqueName": "same"}]))
 case("duplicate names in missiles", mission(dupe("missiles")), errors={"unique-names"}, ok=False)
+MISS_REF = lambda **kw: (lambda m: m["missiles"].append(dict(MISSILE("M1"), **kw)))
+case("a missile whose targetUnitName names no unit is a dangling reference", mission(MISS_REF(targetUnitName="NoSuchUnit")), warnings={"references-exist"}, ok=True)
+case("a missile whose guidingUnit names no unit is a dangling reference", mission(MISS_REF(guidingUnit="NoSuchUnit")), warnings={"references-exist"}, ok=True)
+case("a missile whose targetUnitName and guidingUnit name the player aircraft is clean", mission(MISS_REF(targetUnitName="Player0", guidingUnit="Player0")), clean=True, ok=True)
+case("a missile naming a map unit ('<' prefix) is not checked", mission(MISS_REF(targetUnitName="<Map Unit>")), clean=True, ok=True)
 case("duplicate names in pilots", mission(dupe("pilots")), errors={"unique-names"}, ok=False)
 case("an airbase named like a unit is a different list", mission(lambda m: (add_airbase("Maris Airport")(m), m["vehicles"].append(veh("MBT1", "Maris Airport", lx, lh + 3, lz)))), clean=True, ok=True)
 case("an objective listing another objective's name as an outcome is dangling", mission(lambda m: (m["objectives"].append(obj("Second", [])), m["objectives"][0].__setitem__("Outcomes", ["Second"]))), errors={"objective-outcomes-exist"}, ok=False)

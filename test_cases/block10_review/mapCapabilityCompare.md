@@ -31,7 +31,7 @@ Our metadata gives an actual external comparison to game replay heights: Terrain
 
 Our `world/maps.json` and `world/coordinates.json` represent valid keys, aliases, reference grid and transforms, not equivalent built-in scene object lists. The formats solve different problems and are **complementary, not interchangeable**. Do not put built-in objects into `registries/buildings.json` (that file describes types), nor emit them into mission `buildings` by default (would create duplicates/incorrect ownership).
 
-**Recommendation: preserve our terrain as default.** Add `world/builtins/<map>.json` with source/game version/observed vs inferred fields, coordinate uncertainty, identity namespace, and optional relationship to native airbases; use `unknown` for capabilities or uncertain ownership. Add a map-registration checker and entity sampling comparison to the next game-session tests. Consider MASK's smaller 50 m tiles only as optional derived rendering/analysis caches, *not* the canonical terrain.
+**Recommendation: preserve our terrain as default.** Add `candidates/builtins/<map>.json` with source/game version/observed vs inferred fields, coordinate uncertainty, identity namespace, and optional relationship to native airbases; use `unknown` for capabilities or uncertain ownership. Add a map-registration checker and entity sampling comparison to the next game-session tests. Consider MASK's smaller 50 m tiles only as optional derived rendering/analysis caches, *not* the canonical terrain.
 
 ### Pros and cons of terrain replacement or merge
 
@@ -90,7 +90,7 @@ Horus caches a runtime catalog revision, maintains `FindAll(jsonKey)`, source cl
 ## Recommended design, without GUI
 
 1. Keep `schema/`, `registries/`, `library/facts.json`, and V6 mission compiler as the authoritative file-format source.
-2. Add versioned **`world/builtins/`** map-scene instances, with strict distinction between observed and inferred attributes.
+2. Add versioned **`candidates/builtins/`** map-scene instances, with strict distinction between observed and inferred attributes.
 3. Add **`registries/capabilities/`** overlays: unit lifecycle/availability, spawn surface, mode access, logistics service, hardpoint resolution, and (where proven) targeting capabilities; use tri-state and contextual predicates.
 4. Tie every overlay entry to source repository revision, game build, extraction mechanism, verification event and incompatible version boundaries.
 5. Use an automated **reference reconciliation test** to detect key and property conflicts across registries, capability data and verified observations. Never silently promote external extracted/decompiled claims to “verified in game.”

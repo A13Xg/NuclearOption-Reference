@@ -3,7 +3,7 @@ import copy
 import importlib.util
 import pathlib
 
-P = pathlib.Path(__file__).resolve().parents[1] / "world" / "builtins" / "catalog.py"
+P = pathlib.Path(__file__).resolve().parents[1] / "candidates" / "builtins" / "catalog.py"
 spec = importlib.util.spec_from_file_location("builtins_catalog", P)
 cat = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cat)

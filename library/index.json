@@ -3,8 +3,8 @@
  "counts": {
   "component": 37,
   "config": 4,
-  "data": 33,
-  "doc": 13,
+  "data": 35,
+  "doc": 18,
   "entity": 48,
   "evidence": 56,
   "fact": 116,
@@ -383,6 +383,20 @@
    "summary": "Hardpoint stations of each aircraft as extracted from the game's assets (the registry is checked against it; not verified)"
   },
   {
+   "id": "data:candidates/builtins/Terrain1",
+   "kind": "data",
+   "path": "candidates/builtins/Terrain1.json",
+   "title": "Terrain1.json",
+   "summary": "Built-in buildings of Heartland from a third-party survey (121; not verified, not mission objects)"
+  },
+  {
+   "id": "data:candidates/builtins/Terrain_naval",
+   "kind": "data",
+   "path": "candidates/builtins/Terrain_naval.json",
+   "title": "Terrain_naval.json",
+   "summary": "Built-in buildings of Ignus from a third-party survey (106; not verified, not mission objects)"
+  },
+  {
    "id": "data:candidates/extraction-build",
    "kind": "data",
    "path": "candidates/extraction-build.json",
@@ -663,6 +677,13 @@
    "summary": "What the unverified extractions are and how they are used"
   },
   {
+   "id": "doc:candidates/builtins/README",
+   "kind": "doc",
+   "path": "candidates/builtins/README.md",
+   "title": "Nuclear Option built-in world objects",
+   "summary": "What the third-party survey of the built-in buildings is, its provenance and why it is not used in missions"
+  },
+  {
    "id": "doc:candidates/game-code-behaviours",
    "kind": "doc",
    "path": "candidates/game-code-behaviours.md",
@@ -691,11 +712,39 @@
    "summary": "Tools that were removed and what replaced them"
   },
   {
+   "id": "doc:test_cases/block10_review/BUILTINS-AUDIT",
+   "kind": "doc",
+   "path": "test_cases/block10_review/BUILTINS-AUDIT.md",
+   "title": "Independent-source audit: built-in scene object adoption",
+   "summary": "Audit of the decision to keep the built-in building survey as a separate unverified candidate"
+  },
+  {
+   "id": "doc:test_cases/block10_review/GPT-Audit",
+   "kind": "doc",
+   "path": "test_cases/block10_review/GPT-Audit.md",
+   "title": "GPT Audit — 2026-10-13",
+   "summary": "The GPT audit of the repository (PR 2): findings A01-A19, the agent/GUI architecture review B01-B09, and what was done about them (REVIEWS.…"
+  },
+  {
    "id": "doc:test_cases/block10_review/REVIEWS",
    "kind": "doc",
    "path": "test_cases/block10_review/REVIEWS.md",
    "title": "Independent reviews",
    "summary": "Summary of the independent reviews (Opus, the pre-tools review, the Codex audit) and what was done about each finding"
+  },
+  {
+   "id": "doc:test_cases/block10_review/mapCapabilityCompare",
+   "kind": "doc",
+   "path": "test_cases/block10_review/mapCapabilityCompare.md",
+   "title": "MASK map accuracy and Horus capability comparison — 2026-10-13",
+   "summary": "Comparison of MASK's map data and Horus's unit capability data with this repository's"
+  },
+  {
+   "id": "doc:test_cases/block10_review/pubCompare",
+   "kind": "doc",
+   "path": "test_cases/block10_review/pubCompare.md",
+   "title": "Public Nuclear Option repository comparison",
+   "summary": "Comparison with the public Nuclear Option repositories (MASK, Horus, NO_MissionGen, no-mission-analysis)"
   },
   {
    "id": "entity:airbase.custom",
@@ -1331,7 +1380,7 @@
    "id": "evidence:block10_review",
    "kind": "evidence",
    "path": "test_cases/block10_review",
-   "title": "Independent reviews",
+   "title": "Independent-source audit: built-in scene object adoption",
    "summary": "",
    "phase": "block",
    "files": {
