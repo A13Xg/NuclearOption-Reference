@@ -10,9 +10,10 @@
   "json_version": 6,
   "last_checked": "2026-10-13",
   "stamped_files": [
-    {"file": "candidates/extraction-build.json", "key": "assembly_csharp_sha256", "covers": "candidates/weapon-mounts.json, candidates/aircraft-hardpoints.json"},
+    {"file": "candidates/extraction-build.json", "key": "assembly_csharp_sha256", "covers": "candidates/weapon-mounts.json, candidates/aircraft-hardpoints.json, candidates/unit-definitions.json"},
     {"file": "candidates/builtins/game-buildings.json", "key": "assembly_csharp_sha256", "covers": "the built-in buildings of both maps"},
-    {"file": "schema/coverage.json", "key": "assembly_csharp_sha256", "covers": "which fields of the game's saved-mission classes the schema lists"}
+    {"file": "schema/coverage.json", "key": "assembly_csharp_sha256", "covers": "which fields of the game's saved-mission classes the schema lists"},
+    {"file": "candidates/builtin-missions.json", "key": "assembly_csharp_sha256", "covers": "the summary of the missions that ship in the game"}
   ],
   "families": [
     {"id": "facts-and-rules", "paths": ["library/facts.json", "rules.json", "test_cases/"], "basis": "play and headless sessions 1-22 on this build, each with a replay or log", "status": "verified on this build"},

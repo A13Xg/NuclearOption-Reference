@@ -120,7 +120,8 @@
   ],
   "unknowns": [
     "unk.destroy-target-kinds",
-    "unk.friendly-loss"
+    "unk.friendly-loss",
+    "unk.hidden-objectives"
   ],
   "builder": "mission_builder.destroy_units",
   "components": [

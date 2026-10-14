@@ -256,8 +256,7 @@
           "minLength": 1
         },
         "UniqueName": {
-          "type": "string",
-          "minLength": 1
+          "type": "string"
         },
         "faction": {
           "type": "string"
@@ -289,8 +288,7 @@
           "$ref": "#/$defs/factionAny"
         },
         "UniqueName": {
-          "type": "string",
-          "minLength": 1
+          "type": "string"
         },
         "globalPosition": {
           "$ref": "#/$defs/vector3"
@@ -448,12 +446,7 @@
           "description": "Meters per second at spawn."
         },
         "faction": {
-          "enum": [
-            "Boscali",
-            "Primeva",
-            ""
-          ],
-          "description": "A unit placed in the editor and never edited has faction \"\" (neutral); the editor writes Boscali or Primeva once a faction is chosen."
+          "$ref": "#/$defs/factionAny"
         }
       },
       "description": "Capture fields and savedLoadout may be left out (an aircraft without them loaded and spawned); the editor writes them, so write them. What the game assumes for an omitted field is not known."
@@ -1729,8 +1722,7 @@
           "$ref": "#/$defs/factionAny"
         },
         "UniqueName": {
-          "type": "string",
-          "minLength": 1
+          "type": "string"
         },
         "globalPosition": {
           "$ref": "#/$defs/vector3"
@@ -1788,8 +1780,7 @@
           "$ref": "#/$defs/factionAny"
         },
         "UniqueName": {
-          "type": "string",
-          "minLength": 1
+          "type": "string"
         },
         "globalPosition": {
           "$ref": "#/$defs/vector3"
@@ -1832,8 +1823,7 @@
           "$ref": "#/$defs/factionAny"
         },
         "UniqueName": {
-          "type": "string",
-          "minLength": 1
+          "type": "string"
         },
         "globalPosition": {
           "$ref": "#/$defs/vector3"
@@ -1882,8 +1872,7 @@
           "$ref": "#/$defs/factionAny"
         },
         "UniqueName": {
-          "type": "string",
-          "minLength": 1
+          "type": "string"
         },
         "globalPosition": {
           "$ref": "#/$defs/vector3"

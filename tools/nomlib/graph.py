@@ -215,7 +215,10 @@ def analyze(mission):
         problems.append("there is no 'Mission Start' objective")
     for n in objs:
         if n != root and n not in activated:
-            problems.append(f"objective {n!r} is never started: no StartObjective outcome reachable from Mission Start names it")
+            if objs[n].get("Hidden") is True and not objs[n].get("Outcomes"):
+                notes.append(f"objective {n!r} is hidden, has no outcomes and nothing starts it: the game's own missions have such objectives (18 of 19 never-started objectives in its JsonVersion 6 missions); what they do is not known (unk.hidden-objectives)")
+            else:
+                problems.append(f"objective {n!r} is never started: no StartObjective outcome reachable from Mission Start names it")
     for oc in outs:
         if oc not in fired_by:
             problems.append(f"outcome {oc!r} is not listed by any objective: it never fires")

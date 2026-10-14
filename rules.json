@@ -3,7 +3,7 @@
     "error": "Seen in the game: it fails to load or start the mission, or drops, destroys, empties, replaces or ignores what the mission specifies.",
     "warning": "A constraint the Mission Editor enforces, a value the editor does not offer, or a precaution about behaviour that has not been seen in the game. The mission may still run."
   },
-  "helpers": "Expressions use `mission` (the parsed file), `map_name` (Terrain1 or Terrain_naval) and the helpers terrain_known, terrain_height, max_terrain_height_within, in_grid, station_count, station_options, mount_flag, aircraft_requires_event_content, known_type, known_supply, all_units, unknown_types, selected, waypoints_without_label, duplicate_names, duplicate_names_across_lists, unknown_fields, exclusive_station_conflicts, known_airbase, factions_with_airbase, airbase_entry_factions, known_mount, missing_outcomes, supply_in_other_category, ai_landing_unobserved, ai_without_place, ai_at_refusing_airbase, player_spawn_possible, dangling_references, which tools/validate_mission.py provides.",
+  "helpers": "Expressions use `mission` (the parsed file), `map_name` (Terrain1 or Terrain_naval) and the helpers terrain_known, terrain_height, max_terrain_height_within, in_grid, station_count, station_options, mount_flag, aircraft_requires_event_content, known_type, known_supply, all_units, unknown_types, selected, waypoints_without_label, duplicate_names, duplicate_names_across_lists, unknown_fields, exclusive_station_conflicts, known_airbase, factions_with_airbase, airbase_entry_factions, known_mount, missing_outcomes, supply_in_other_category, ai_landing_unobserved, ai_without_place, ai_at_refusing_airbase, player_spawn_possible, dangling_references, empty_unit_names, which tools/validate_mission.py provides.",
   "rules": [
     {
       "id": "loadout-key-known",
@@ -202,6 +202,12 @@
       "level": "warning",
       "description": "A player aircraft (playerControlled true) exists at the start (one that only a SpawnUnit outcome spawns does not count), or a joinable faction owns an airbase (any airbases entry, or a ship of a type that registers as an airbase), or an outcome modifies an airbase. With none of these the player could not spawn in the one mission run that way; buying and spawning was only run at Maris Airport.",
       "expr": "player_spawn_possible(mission)"
+    },
+    {
+      "id": "unit-names-not-empty",
+      "level": "warning",
+      "description": "Every placed unit has a UniqueName. The game loaded its own Tutorial 1 with an empty aircraft name, but objectives and outcomes cannot refer to a unit by an empty name and the Mission Editor names every unit.",
+      "expr": "not empty_unit_names(mission)"
     },
     {
       "id": "references-exist",

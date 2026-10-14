@@ -1,0 +1,1687 @@
+{
+ "description": "A summary of the missions that ship inside the game, checked with this repository's validator and graph. The missions themselves are the game developer's content and are not stored here; python tools/survey_builtin_missions.py --export DIR writes them elsewhere for reading. Not seen in play.",
+ "assembly_csharp_sha256": "eb3b93bdaec37dd7b3bab72f801a2c84e5be2ae3c559f39251e2320ae6b11ccc",
+ "resources_assets_sha256": "88cb99ea168de540fa1406ac6d12942bd3cac634597616e8e5eb057c95205d7d",
+ "unity_version": "2022.3.62f2",
+ "totals": {
+  "missions": 39,
+  "json_version_6": 34,
+  "older_json_version": 5,
+  "unreadable": 0,
+  "valid": 34,
+  "with_schema_errors": 0,
+  "with_unknown_fields": 0,
+  "with_graph_problems": 1
+ },
+ "objective_types_used": [
+  "CaptureAirbase",
+  "CompleteOtherObjective",
+  "DestroyUnits",
+  "DialogueBox",
+  "None",
+  "ReachUnits",
+  "ReachWaypoints",
+  "SpotUnit",
+  "SuccessfulSortie",
+  "WaitSeconds"
+ ],
+ "outcome_types_used": [
+  "EndGame",
+  "ModifyEnvironment",
+  "RemoveUnit",
+  "RevealUnit",
+  "ShowMessage",
+  "SpawnUnit",
+  "StartObjective",
+  "StopOrCompleteObjective"
+ ],
+ "missions": [
+  {
+   "name": "01. Convoy Attack",
+   "json_version": 6,
+   "map": "Terrain1",
+   "counts": {
+    "aircraft": 2,
+    "vehicles": 17,
+    "ships": 0,
+    "containers": 0,
+    "buildings": 0,
+    "scenery": 0,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 2,
+    "objectives": 7,
+    "outcomes": 10
+   },
+   "objective_types": [
+    "DestroyUnits",
+    "None",
+    "ReachWaypoints",
+    "SpotUnit",
+    "WaitSeconds"
+   ],
+   "outcome_types": [
+    "EndGame",
+    "ShowMessage",
+    "StartObjective",
+    "StopOrCompleteObjective"
+   ],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": [
+     "vehicles-not-buried"
+    ]
+   },
+   "graph": {
+    "problems": 0,
+    "notes": 2,
+    "hidden_unstarted_objectives": 0
+   }
+  },
+  {
+   "name": "02. Round Up",
+   "json_version": 6,
+   "map": "Terrain1",
+   "counts": {
+    "aircraft": 4,
+    "vehicles": 19,
+    "ships": 0,
+    "containers": 0,
+    "buildings": 0,
+    "scenery": 0,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 0,
+    "objectives": 22,
+    "outcomes": 32
+   },
+   "objective_types": [
+    "DestroyUnits",
+    "None",
+    "ReachWaypoints",
+    "SpotUnit",
+    "WaitSeconds"
+   ],
+   "outcome_types": [
+    "EndGame",
+    "RevealUnit",
+    "ShowMessage",
+    "SpawnUnit",
+    "StartObjective",
+    "StopOrCompleteObjective"
+   ],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": [
+     "ai-aircraft-landing-not-observed",
+     "ai-aircraft-need-friendly-airbase",
+     "vehicles-not-buried"
+    ]
+   },
+   "graph": {
+    "problems": 0,
+    "notes": 6,
+    "hidden_unstarted_objectives": 0
+   }
+  },
+  {
+   "name": "03. Point Blank",
+   "json_version": 6,
+   "map": "Terrain1",
+   "counts": {
+    "aircraft": 17,
+    "vehicles": 92,
+    "ships": 2,
+    "containers": 0,
+    "buildings": 2,
+    "scenery": 4,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 0,
+    "objectives": 29,
+    "outcomes": 33
+   },
+   "objective_types": [
+    "DestroyUnits",
+    "None",
+    "ReachUnits",
+    "ReachWaypoints",
+    "WaitSeconds"
+   ],
+   "outcome_types": [
+    "EndGame",
+    "ShowMessage",
+    "SpawnUnit",
+    "StartObjective",
+    "StopOrCompleteObjective"
+   ],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": [
+     "ai-aircraft-landing-not-observed",
+     "ai-aircraft-need-friendly-airbase"
+    ]
+   },
+   "graph": {
+    "problems": 0,
+    "notes": 7,
+    "hidden_unstarted_objectives": 0
+   }
+  },
+  {
+   "name": "04. Cruise Missile Interception",
+   "json_version": 6,
+   "map": "Terrain1",
+   "counts": {
+    "aircraft": 4,
+    "vehicles": 10,
+    "ships": 0,
+    "containers": 0,
+    "buildings": 2,
+    "scenery": 0,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 0,
+    "objectives": 8,
+    "outcomes": 12
+   },
+   "objective_types": [
+    "DestroyUnits",
+    "None",
+    "ReachWaypoints",
+    "WaitSeconds"
+   ],
+   "outcome_types": [
+    "EndGame",
+    "ShowMessage",
+    "StartObjective",
+    "StopOrCompleteObjective"
+   ],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": [
+     "ai-aircraft-landing-not-observed",
+     "ai-aircraft-need-friendly-airbase"
+    ]
+   },
+   "graph": {
+    "problems": 0,
+    "notes": 1,
+    "hidden_unstarted_objectives": 0
+   }
+  },
+  {
+   "name": "05. Furball",
+   "json_version": 6,
+   "map": "Terrain1",
+   "counts": {
+    "aircraft": 13,
+    "vehicles": 4,
+    "ships": 0,
+    "containers": 0,
+    "buildings": 0,
+    "scenery": 0,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 0,
+    "objectives": 3,
+    "outcomes": 2
+   },
+   "objective_types": [
+    "DestroyUnits",
+    "None"
+   ],
+   "outcome_types": [
+    "EndGame",
+    "StartObjective"
+   ],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": [
+     "ai-aircraft-landing-not-observed",
+     "ai-aircraft-need-friendly-airbase",
+     "loadout-key-in-station-options",
+     "loadout-length-matches-stations"
+    ]
+   },
+   "graph": {
+    "problems": 0,
+    "notes": 1,
+    "hidden_unstarted_objectives": 0
+   }
+  },
+  {
+   "name": "06. Bridge Defense",
+   "json_version": 6,
+   "map": "Terrain1",
+   "counts": {
+    "aircraft": 3,
+    "vehicles": 35,
+    "ships": 0,
+    "containers": 0,
+    "buildings": 14,
+    "scenery": 14,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 0,
+    "objectives": 10,
+    "outcomes": 16
+   },
+   "objective_types": [
+    "DestroyUnits",
+    "None",
+    "ReachWaypoints",
+    "SpotUnit"
+   ],
+   "outcome_types": [
+    "EndGame",
+    "ShowMessage",
+    "SpawnUnit",
+    "StartObjective",
+    "StopOrCompleteObjective"
+   ],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": [
+     "ai-aircraft-landing-not-observed",
+     "ai-aircraft-need-friendly-airbase",
+     "nuclear-thresholds-ordered",
+     "vehicles-not-buried"
+    ]
+   },
+   "graph": {
+    "problems": 0,
+    "notes": 3,
+    "hidden_unstarted_objectives": 0
+   }
+  },
+  {
+   "name": "07. Blackout",
+   "json_version": 4,
+   "map": null,
+   "counts": {
+    "aircraft": 5,
+    "vehicles": 37,
+    "ships": 0,
+    "buildings": 9,
+    "scenery": 0,
+    "factions": 2,
+    "airbases": 0
+   },
+   "objective_types": [],
+   "outcome_types": [],
+   "verdict": "older JsonVersion: the game converts it when it loads it; this repository checks only JsonVersion 6"
+  },
+  {
+   "name": "08. Infiltration",
+   "json_version": 5,
+   "map": null,
+   "counts": {
+    "aircraft": 4,
+    "vehicles": 32,
+    "ships": 0,
+    "containers": 0,
+    "buildings": 6,
+    "scenery": 9,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 0
+   },
+   "objective_types": [],
+   "outcome_types": [],
+   "verdict": "older JsonVersion: the game converts it when it loads it; this repository checks only JsonVersion 6"
+  },
+  {
+   "name": "09. Depot Strike",
+   "json_version": 6,
+   "map": "Terrain1",
+   "counts": {
+    "aircraft": 6,
+    "vehicles": 13,
+    "ships": 0,
+    "containers": 0,
+    "buildings": 3,
+    "scenery": 0,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 0,
+    "objectives": 11,
+    "outcomes": 17
+   },
+   "objective_types": [
+    "DestroyUnits",
+    "None",
+    "ReachWaypoints",
+    "WaitSeconds"
+   ],
+   "outcome_types": [
+    "EndGame",
+    "ShowMessage",
+    "SpawnUnit",
+    "StartObjective",
+    "StopOrCompleteObjective"
+   ],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": [
+     "ai-aircraft-landing-not-observed",
+     "ai-aircraft-need-friendly-airbase",
+     "nuclear-thresholds-ordered",
+     "vehicles-not-buried"
+    ]
+   },
+   "graph": {
+    "problems": 0,
+    "notes": 5,
+    "hidden_unstarted_objectives": 0
+   }
+  },
+  {
+   "name": "10. Dustbowl",
+   "json_version": 5,
+   "map": null,
+   "counts": {
+    "aircraft": 10,
+    "vehicles": 8,
+    "ships": 1,
+    "containers": 0,
+    "buildings": 3,
+    "scenery": 0,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 1
+   },
+   "objective_types": [],
+   "outcome_types": [],
+   "verdict": "older JsonVersion: the game converts it when it loads it; this repository checks only JsonVersion 6"
+  },
+  {
+   "name": "11. Expedition",
+   "json_version": 5,
+   "map": null,
+   "counts": {
+    "aircraft": 9,
+    "vehicles": 67,
+    "ships": 2,
+    "containers": 0,
+    "buildings": 3,
+    "scenery": 1,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 2
+   },
+   "objective_types": [],
+   "outcome_types": [],
+   "verdict": "older JsonVersion: the game converts it when it loads it; this repository checks only JsonVersion 6"
+  },
+  {
+   "name": "12. Shifting Tide",
+   "json_version": 5,
+   "map": null,
+   "counts": {
+    "aircraft": 8,
+    "vehicles": 2,
+    "ships": 0,
+    "containers": 0,
+    "buildings": 9,
+    "scenery": 68,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 3
+   },
+   "objective_types": [],
+   "outcome_types": [],
+   "verdict": "older JsonVersion: the game converts it when it loads it; this repository checks only JsonVersion 6"
+  },
+  {
+   "name": "13. Reprisal",
+   "json_version": 6,
+   "map": "Terrain1",
+   "counts": {
+    "aircraft": 16,
+    "vehicles": 134,
+    "ships": 0,
+    "containers": 2,
+    "buildings": 28,
+    "scenery": 35,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 3,
+    "objectives": 30,
+    "outcomes": 31
+   },
+   "objective_types": [
+    "CaptureAirbase",
+    "CompleteOtherObjective",
+    "DestroyUnits",
+    "None",
+    "ReachWaypoints",
+    "SpotUnit",
+    "WaitSeconds"
+   ],
+   "outcome_types": [
+    "EndGame",
+    "ShowMessage",
+    "SpawnUnit",
+    "StartObjective",
+    "StopOrCompleteObjective"
+   ],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": [
+     "ai-aircraft-landing-not-observed",
+     "vehicles-not-buried"
+    ]
+   },
+   "graph": {
+    "problems": 0,
+    "notes": 5,
+    "hidden_unstarted_objectives": 0
+   }
+  },
+  {
+   "name": "14. To Sink a Carrier",
+   "json_version": 6,
+   "map": "Terrain_naval",
+   "counts": {
+    "aircraft": 14,
+    "vehicles": 17,
+    "ships": 7,
+    "containers": 1,
+    "buildings": 26,
+    "scenery": 37,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 9,
+    "objectives": 16,
+    "outcomes": 16
+   },
+   "objective_types": [
+    "DestroyUnits",
+    "None",
+    "ReachWaypoints",
+    "SpotUnit",
+    "SuccessfulSortie",
+    "WaitSeconds"
+   ],
+   "outcome_types": [
+    "EndGame",
+    "RemoveUnit",
+    "ShowMessage",
+    "SpawnUnit",
+    "StartObjective"
+   ],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": [
+     "ai-aircraft-landing-not-observed",
+     "ai-aircraft-need-friendly-airbase",
+     "vehicles-not-over-water"
+    ]
+   },
+   "graph": {
+    "problems": 0,
+    "notes": 2,
+    "hidden_unstarted_objectives": 0
+   }
+  },
+  {
+   "name": "15. Breaking the Atoll",
+   "json_version": 6,
+   "map": "Terrain_naval",
+   "counts": {
+    "aircraft": 6,
+    "vehicles": 33,
+    "ships": 15,
+    "containers": 8,
+    "buildings": 140,
+    "scenery": 216,
+    "missiles": 4,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 1,
+    "objectives": 39,
+    "outcomes": 103
+   },
+   "objective_types": [
+    "CompleteOtherObjective",
+    "DestroyUnits",
+    "None",
+    "ReachWaypoints",
+    "WaitSeconds"
+   ],
+   "outcome_types": [
+    "EndGame",
+    "ModifyEnvironment",
+    "RemoveUnit",
+    "RevealUnit",
+    "ShowMessage",
+    "SpawnUnit",
+    "StartObjective",
+    "StopOrCompleteObjective"
+   ],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": [
+     "ai-aircraft-landing-not-observed",
+     "ships-clear-of-land",
+     "vehicles-not-over-water"
+    ]
+   },
+   "graph": {
+    "problems": 23,
+    "notes": 7,
+    "hidden_unstarted_objectives": 0
+   }
+  },
+  {
+   "name": "Altercation",
+   "json_version": 6,
+   "map": "Terrain1",
+   "counts": {
+    "aircraft": 6,
+    "vehicles": 64,
+    "ships": 0,
+    "containers": 0,
+    "buildings": 66,
+    "scenery": 3,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 8,
+    "objectives": 5,
+    "outcomes": 3
+   },
+   "objective_types": [
+    "DestroyUnits",
+    "None"
+   ],
+   "outcome_types": [
+    "EndGame",
+    "ShowMessage",
+    "StartObjective"
+   ],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": [
+     "ai-aircraft-landing-not-observed",
+     "vehicles-not-buried"
+    ]
+   },
+   "graph": {
+    "problems": 0,
+    "notes": 4,
+    "hidden_unstarted_objectives": 2
+   }
+  },
+  {
+   "name": "Altercation Co-op as BDF",
+   "json_version": 6,
+   "map": "Terrain1",
+   "counts": {
+    "aircraft": 6,
+    "vehicles": 64,
+    "ships": 0,
+    "containers": 0,
+    "buildings": 66,
+    "scenery": 3,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 8,
+    "objectives": 5,
+    "outcomes": 3
+   },
+   "objective_types": [
+    "DestroyUnits",
+    "None"
+   ],
+   "outcome_types": [
+    "EndGame",
+    "ShowMessage",
+    "StartObjective"
+   ],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": [
+     "ai-aircraft-landing-not-observed",
+     "vehicles-not-buried"
+    ]
+   },
+   "graph": {
+    "problems": 0,
+    "notes": 4,
+    "hidden_unstarted_objectives": 2
+   }
+  },
+  {
+   "name": "Altercation Co-op as PALA",
+   "json_version": 6,
+   "map": "Terrain1",
+   "counts": {
+    "aircraft": 6,
+    "vehicles": 64,
+    "ships": 0,
+    "containers": 0,
+    "buildings": 66,
+    "scenery": 3,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 8,
+    "objectives": 5,
+    "outcomes": 3
+   },
+   "objective_types": [
+    "DestroyUnits",
+    "None"
+   ],
+   "outcome_types": [
+    "EndGame",
+    "ShowMessage",
+    "StartObjective"
+   ],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": [
+     "ai-aircraft-landing-not-observed",
+     "vehicles-not-buried"
+    ]
+   },
+   "graph": {
+    "problems": 0,
+    "notes": 4,
+    "hidden_unstarted_objectives": 2
+   }
+  },
+  {
+   "name": "Breakout",
+   "json_version": 6,
+   "map": "Terrain1",
+   "counts": {
+    "aircraft": 12,
+    "vehicles": 80,
+    "ships": 20,
+    "containers": 0,
+    "buildings": 27,
+    "scenery": 2,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 2,
+    "objectives": 17,
+    "outcomes": 18
+   },
+   "objective_types": [
+    "CaptureAirbase",
+    "DestroyUnits",
+    "None",
+    "ReachWaypoints",
+    "WaitSeconds"
+   ],
+   "outcome_types": [
+    "EndGame",
+    "ShowMessage",
+    "SpawnUnit",
+    "StartObjective",
+    "StopOrCompleteObjective"
+   ],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": [
+     "ai-aircraft-landing-not-observed",
+     "loadout-key-in-station-options",
+     "loadout-length-matches-stations",
+     "vehicles-not-buried",
+     "vehicles-not-over-water"
+    ]
+   },
+   "graph": {
+    "problems": 0,
+    "notes": 5,
+    "hidden_unstarted_objectives": 0
+   }
+  },
+  {
+   "name": "Carrier Duel",
+   "json_version": 6,
+   "map": "Terrain_naval",
+   "counts": {
+    "aircraft": 0,
+    "vehicles": 0,
+    "ships": 14,
+    "containers": 0,
+    "buildings": 0,
+    "scenery": 0,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 9,
+    "objectives": 7,
+    "outcomes": 9
+   },
+   "objective_types": [
+    "DestroyUnits",
+    "None",
+    "ReachWaypoints",
+    "SpotUnit"
+   ],
+   "outcome_types": [
+    "EndGame",
+    "ShowMessage",
+    "StartObjective",
+    "StopOrCompleteObjective"
+   ],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": []
+   },
+   "graph": {
+    "problems": 0,
+    "notes": 2,
+    "hidden_unstarted_objectives": 0
+   }
+  },
+  {
+   "name": "Confrontation",
+   "json_version": 6,
+   "map": "Terrain1",
+   "counts": {
+    "aircraft": 8,
+    "vehicles": 143,
+    "ships": 10,
+    "containers": 0,
+    "buildings": 44,
+    "scenery": 1,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 7,
+    "objectives": 7,
+    "outcomes": 5
+   },
+   "objective_types": [
+    "DestroyUnits",
+    "None"
+   ],
+   "outcome_types": [
+    "EndGame",
+    "ShowMessage",
+    "StartObjective"
+   ],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": [
+     "ai-aircraft-landing-not-observed",
+     "vehicles-not-buried"
+    ]
+   },
+   "graph": {
+    "problems": 0,
+    "notes": 3,
+    "hidden_unstarted_objectives": 2
+   }
+  },
+  {
+   "name": "Confrontation Co-op as BDF",
+   "json_version": 6,
+   "map": "Terrain1",
+   "counts": {
+    "aircraft": 8,
+    "vehicles": 143,
+    "ships": 10,
+    "containers": 0,
+    "buildings": 44,
+    "scenery": 1,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 7,
+    "objectives": 7,
+    "outcomes": 5
+   },
+   "objective_types": [
+    "DestroyUnits",
+    "None"
+   ],
+   "outcome_types": [
+    "EndGame",
+    "ShowMessage",
+    "StartObjective"
+   ],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": [
+     "ai-aircraft-landing-not-observed",
+     "vehicles-not-buried"
+    ]
+   },
+   "graph": {
+    "problems": 0,
+    "notes": 3,
+    "hidden_unstarted_objectives": 2
+   }
+  },
+  {
+   "name": "Confrontation Co-op as PALA",
+   "json_version": 6,
+   "map": "Terrain1",
+   "counts": {
+    "aircraft": 8,
+    "vehicles": 143,
+    "ships": 10,
+    "containers": 0,
+    "buildings": 44,
+    "scenery": 1,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 7,
+    "objectives": 7,
+    "outcomes": 5
+   },
+   "objective_types": [
+    "DestroyUnits",
+    "None"
+   ],
+   "outcome_types": [
+    "EndGame",
+    "ShowMessage",
+    "StartObjective"
+   ],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": [
+     "ai-aircraft-landing-not-observed",
+     "vehicles-not-buried"
+    ]
+   },
+   "graph": {
+    "problems": 0,
+    "notes": 4,
+    "hidden_unstarted_objectives": 2
+   }
+  },
+  {
+   "name": "Domination",
+   "json_version": 6,
+   "map": "Terrain1",
+   "counts": {
+    "aircraft": 8,
+    "vehicles": 57,
+    "ships": 0,
+    "containers": 0,
+    "buildings": 21,
+    "scenery": 0,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 8,
+    "objectives": 3,
+    "outcomes": 3
+   },
+   "objective_types": [
+    "DestroyUnits",
+    "None"
+   ],
+   "outcome_types": [
+    "EndGame",
+    "ShowMessage",
+    "StartObjective"
+   ],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": [
+     "ai-aircraft-landing-not-observed",
+     "vehicles-not-buried",
+     "vehicles-not-over-water"
+    ]
+   },
+   "graph": {
+    "problems": 0,
+    "notes": 2,
+    "hidden_unstarted_objectives": 0
+   }
+  },
+  {
+   "name": "Domination Co-op as BDF",
+   "json_version": 6,
+   "map": "Terrain1",
+   "counts": {
+    "aircraft": 8,
+    "vehicles": 57,
+    "ships": 0,
+    "containers": 0,
+    "buildings": 21,
+    "scenery": 0,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 8,
+    "objectives": 3,
+    "outcomes": 3
+   },
+   "objective_types": [
+    "DestroyUnits",
+    "None"
+   ],
+   "outcome_types": [
+    "EndGame",
+    "ShowMessage",
+    "StartObjective"
+   ],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": [
+     "ai-aircraft-landing-not-observed",
+     "vehicles-not-buried",
+     "vehicles-not-over-water"
+    ]
+   },
+   "graph": {
+    "problems": 0,
+    "notes": 2,
+    "hidden_unstarted_objectives": 0
+   }
+  },
+  {
+   "name": "Domination Co-op as PALA",
+   "json_version": 6,
+   "map": "Terrain1",
+   "counts": {
+    "aircraft": 8,
+    "vehicles": 57,
+    "ships": 0,
+    "containers": 0,
+    "buildings": 21,
+    "scenery": 0,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 8,
+    "objectives": 3,
+    "outcomes": 3
+   },
+   "objective_types": [
+    "DestroyUnits",
+    "None"
+   ],
+   "outcome_types": [
+    "EndGame",
+    "ShowMessage",
+    "StartObjective"
+   ],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": [
+     "ai-aircraft-landing-not-observed",
+     "vehicles-not-buried",
+     "vehicles-not-over-water"
+    ]
+   },
+   "graph": {
+    "problems": 0,
+    "notes": 2,
+    "hidden_unstarted_objectives": 0
+   }
+  },
+  {
+   "name": "Escalation",
+   "json_version": 6,
+   "map": "Terrain1",
+   "counts": {
+    "aircraft": 14,
+    "vehicles": 574,
+    "ships": 27,
+    "containers": 19,
+    "buildings": 241,
+    "scenery": 218,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 13,
+    "objectives": 62,
+    "outcomes": 52
+   },
+   "objective_types": [
+    "CaptureAirbase",
+    "CompleteOtherObjective",
+    "DestroyUnits",
+    "None",
+    "WaitSeconds"
+   ],
+   "outcome_types": [
+    "EndGame",
+    "ShowMessage",
+    "SpawnUnit",
+    "StartObjective",
+    "StopOrCompleteObjective"
+   ],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": [
+     "loadout-key-in-station-options",
+     "loadout-length-matches-stations",
+     "vehicles-not-buried",
+     "vehicles-not-over-water"
+    ]
+   },
+   "graph": {
+    "problems": 0,
+    "notes": 1,
+    "hidden_unstarted_objectives": 0
+   }
+  },
+  {
+   "name": "Escalation Co-op as BDF",
+   "json_version": 6,
+   "map": "Terrain1",
+   "counts": {
+    "aircraft": 14,
+    "vehicles": 574,
+    "ships": 27,
+    "containers": 19,
+    "buildings": 241,
+    "scenery": 218,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 13,
+    "objectives": 62,
+    "outcomes": 52
+   },
+   "objective_types": [
+    "CaptureAirbase",
+    "CompleteOtherObjective",
+    "DestroyUnits",
+    "None",
+    "WaitSeconds"
+   ],
+   "outcome_types": [
+    "EndGame",
+    "ShowMessage",
+    "SpawnUnit",
+    "StartObjective",
+    "StopOrCompleteObjective"
+   ],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": [
+     "loadout-key-in-station-options",
+     "loadout-length-matches-stations",
+     "vehicles-not-buried",
+     "vehicles-not-over-water"
+    ]
+   },
+   "graph": {
+    "problems": 0,
+    "notes": 1,
+    "hidden_unstarted_objectives": 0
+   }
+  },
+  {
+   "name": "Escalation Co-op as PALA",
+   "json_version": 6,
+   "map": "Terrain1",
+   "counts": {
+    "aircraft": 14,
+    "vehicles": 574,
+    "ships": 27,
+    "containers": 19,
+    "buildings": 241,
+    "scenery": 218,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 13,
+    "objectives": 62,
+    "outcomes": 52
+   },
+   "objective_types": [
+    "CaptureAirbase",
+    "CompleteOtherObjective",
+    "DestroyUnits",
+    "None",
+    "WaitSeconds"
+   ],
+   "outcome_types": [
+    "EndGame",
+    "ShowMessage",
+    "SpawnUnit",
+    "StartObjective",
+    "StopOrCompleteObjective"
+   ],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": [
+     "loadout-key-in-station-options",
+     "loadout-length-matches-stations",
+     "vehicles-not-buried",
+     "vehicles-not-over-water"
+    ]
+   },
+   "graph": {
+    "problems": 0,
+    "notes": 2,
+    "hidden_unstarted_objectives": 0
+   }
+  },
+  {
+   "name": "Free Flight - Heartland",
+   "json_version": 6,
+   "map": "Terrain1",
+   "counts": {
+    "aircraft": 0,
+    "vehicles": 9,
+    "ships": 4,
+    "containers": 0,
+    "buildings": 0,
+    "scenery": 0,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 8,
+    "objectives": 3,
+    "outcomes": 4
+   },
+   "objective_types": [
+    "None"
+   ],
+   "outcome_types": [
+    "SpawnUnit",
+    "StartObjective"
+   ],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": []
+   },
+   "graph": {
+    "problems": 0,
+    "notes": 1,
+    "hidden_unstarted_objectives": 0
+   }
+  },
+  {
+   "name": "Free Flight - Ignus Archipelago",
+   "json_version": 6,
+   "map": "Terrain_naval",
+   "counts": {
+    "aircraft": 0,
+    "vehicles": 16,
+    "ships": 2,
+    "containers": 0,
+    "buildings": 6,
+    "scenery": 0,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 10,
+    "objectives": 1,
+    "outcomes": 0
+   },
+   "objective_types": [
+    "None"
+   ],
+   "outcome_types": [],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": [
+     "vehicles-not-over-water"
+    ]
+   },
+   "graph": {
+    "problems": 0,
+    "notes": 2,
+    "hidden_unstarted_objectives": 0
+   }
+  },
+  {
+   "name": "Terminal Control",
+   "json_version": 6,
+   "map": "Terrain_naval",
+   "counts": {
+    "aircraft": 4,
+    "vehicles": 283,
+    "ships": 52,
+    "containers": 2,
+    "buildings": 161,
+    "scenery": 108,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 14,
+    "objectives": 13,
+    "outcomes": 11
+   },
+   "objective_types": [
+    "CaptureAirbase",
+    "DestroyUnits",
+    "None",
+    "WaitSeconds"
+   ],
+   "outcome_types": [
+    "EndGame",
+    "ShowMessage",
+    "SpawnUnit",
+    "StartObjective",
+    "StopOrCompleteObjective"
+   ],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": [
+     "ships-clear-of-land",
+     "vehicles-not-buried",
+     "vehicles-not-over-water"
+    ]
+   },
+   "graph": {
+    "problems": 0,
+    "notes": 4,
+    "hidden_unstarted_objectives": 2
+   }
+  },
+  {
+   "name": "Terminal Control Co-op as BDF",
+   "json_version": 6,
+   "map": "Terrain_naval",
+   "counts": {
+    "aircraft": 4,
+    "vehicles": 283,
+    "ships": 53,
+    "containers": 2,
+    "buildings": 161,
+    "scenery": 108,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 14,
+    "objectives": 13,
+    "outcomes": 11
+   },
+   "objective_types": [
+    "CaptureAirbase",
+    "DestroyUnits",
+    "None",
+    "WaitSeconds"
+   ],
+   "outcome_types": [
+    "EndGame",
+    "ShowMessage",
+    "SpawnUnit",
+    "StartObjective",
+    "StopOrCompleteObjective"
+   ],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": [
+     "ships-clear-of-land",
+     "vehicles-not-buried",
+     "vehicles-not-over-water"
+    ]
+   },
+   "graph": {
+    "problems": 0,
+    "notes": 4,
+    "hidden_unstarted_objectives": 2
+   }
+  },
+  {
+   "name": "Terminal Control Co-op as PALA",
+   "json_version": 6,
+   "map": "Terrain_naval",
+   "counts": {
+    "aircraft": 4,
+    "vehicles": 283,
+    "ships": 52,
+    "containers": 2,
+    "buildings": 161,
+    "scenery": 108,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 14,
+    "objectives": 13,
+    "outcomes": 11
+   },
+   "objective_types": [
+    "CaptureAirbase",
+    "DestroyUnits",
+    "None",
+    "WaitSeconds"
+   ],
+   "outcome_types": [
+    "EndGame",
+    "ShowMessage",
+    "SpawnUnit",
+    "StartObjective",
+    "StopOrCompleteObjective"
+   ],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": [
+     "ships-clear-of-land",
+     "vehicles-not-buried",
+     "vehicles-not-over-water"
+    ]
+   },
+   "graph": {
+    "problems": 0,
+    "notes": 4,
+    "hidden_unstarted_objectives": 2
+   }
+  },
+  {
+   "name": "Tutorial 1 - Taxi and Takeoff",
+   "json_version": 6,
+   "map": "Terrain1",
+   "counts": {
+    "aircraft": 1,
+    "vehicles": 2,
+    "ships": 0,
+    "containers": 0,
+    "buildings": 0,
+    "scenery": 0,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 1,
+    "objectives": 13,
+    "outcomes": 7
+   },
+   "objective_types": [
+    "DialogueBox",
+    "None",
+    "ReachWaypoints"
+   ],
+   "outcome_types": [
+    "EndGame",
+    "StartObjective"
+   ],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": [
+     "unit-names-not-empty"
+    ]
+   },
+   "graph": {
+    "problems": 0,
+    "notes": 1,
+    "hidden_unstarted_objectives": 0
+   }
+  },
+  {
+   "name": "Tutorial 2 - Landing",
+   "json_version": 6,
+   "map": "Terrain1",
+   "counts": {
+    "aircraft": 3,
+    "vehicles": 3,
+    "ships": 0,
+    "containers": 0,
+    "buildings": 0,
+    "scenery": 0,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 1,
+    "objectives": 15,
+    "outcomes": 11
+   },
+   "objective_types": [
+    "DialogueBox",
+    "None",
+    "ReachWaypoints",
+    "WaitSeconds"
+   ],
+   "outcome_types": [
+    "EndGame",
+    "StartObjective"
+   ],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": []
+   },
+   "graph": {
+    "problems": 0,
+    "notes": 6,
+    "hidden_unstarted_objectives": 0
+   }
+  },
+  {
+   "name": "Tutorial 3 - Targeting and Weapons",
+   "json_version": 6,
+   "map": "Terrain1",
+   "counts": {
+    "aircraft": 5,
+    "vehicles": 13,
+    "ships": 0,
+    "containers": 0,
+    "buildings": 0,
+    "scenery": 0,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 1,
+    "objectives": 21,
+    "outcomes": 21
+   },
+   "objective_types": [
+    "DestroyUnits",
+    "DialogueBox",
+    "None",
+    "ReachWaypoints",
+    "WaitSeconds"
+   ],
+   "outcome_types": [
+    "EndGame",
+    "SpawnUnit",
+    "StartObjective",
+    "StopOrCompleteObjective"
+   ],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": [
+     "ai-aircraft-landing-not-observed",
+     "ai-aircraft-need-friendly-airbase",
+     "vehicles-not-buried"
+    ]
+   },
+   "graph": {
+    "problems": 0,
+    "notes": 5,
+    "hidden_unstarted_objectives": 0
+   }
+  },
+  {
+   "name": "Tutorial 4 - Infrared Countermeasures",
+   "json_version": 6,
+   "map": "Terrain1",
+   "counts": {
+    "aircraft": 1,
+    "vehicles": 3,
+    "ships": 0,
+    "containers": 0,
+    "buildings": 0,
+    "scenery": 0,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 0,
+    "objectives": 14,
+    "outcomes": 13
+   },
+   "objective_types": [
+    "DialogueBox",
+    "None",
+    "ReachWaypoints"
+   ],
+   "outcome_types": [
+    "EndGame",
+    "StartObjective",
+    "StopOrCompleteObjective"
+   ],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": []
+   },
+   "graph": {
+    "problems": 0,
+    "notes": 1,
+    "hidden_unstarted_objectives": 0
+   }
+  },
+  {
+   "name": "Tutorial 5 - Radar Countermeasures",
+   "json_version": 6,
+   "map": "Terrain1",
+   "counts": {
+    "aircraft": 1,
+    "vehicles": 3,
+    "ships": 0,
+    "containers": 0,
+    "buildings": 0,
+    "scenery": 0,
+    "missiles": 0,
+    "pilots": 0,
+    "factions": 2,
+    "airbases": 0,
+    "objectives": 18,
+    "outcomes": 17
+   },
+   "objective_types": [
+    "DialogueBox",
+    "None",
+    "ReachWaypoints",
+    "WaitSeconds"
+   ],
+   "outcome_types": [
+    "EndGame",
+    "StartObjective"
+   ],
+   "verdict": {
+    "ok": true,
+    "schema_errors": 0,
+    "unknown_fields": 0,
+    "errors": [],
+    "warnings": []
+   },
+   "graph": {
+    "problems": 0,
+    "notes": 1,
+    "hidden_unstarted_objectives": 0
+   }
+  }
+ ]
+}

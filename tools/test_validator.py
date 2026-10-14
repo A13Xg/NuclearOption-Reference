@@ -283,6 +283,13 @@ for name in ("test_03_unit_destruction_and_spawn", "test_05_visibility_range_tes
     check(name + ": the Spearhead units are unknown types", by["unit-type-in-registry"]["offenders"] and all("Spearhead" in o for o in by["unit-type-in-registry"]["offenders"]))
 
 
+# found by checking the game's own shipped missions (TODO O31): an aircraft with faction Neutral (14. To Sink a Carrier) and an empty UniqueName (Tutorial 1)
+_neutral_air = mission(lambda m: m["aircraft"].append(dict(copy.deepcopy(m["aircraft"][-1]), UniqueName="NeutralAir", faction="Neutral", playerControlled=False)))
+check("an aircraft with faction Neutral is not a schema error (the game's own mission 14 has one)", not vm._schema_split(_neutral_air)[0], str(vm._schema_split(_neutral_air)[0]))
+_empty_name = mission(lambda m: m["aircraft"][-1].__setitem__("UniqueName", ""))
+check("an empty UniqueName is a warning, not a schema error (the game's own Tutorial 1 has one)", not vm._schema_split(_empty_name)[0] and "unit-names-not-empty" in {w["id"] for w in vm.validate(_empty_name)["rule_warnings"]} and vm.validate(_empty_name)["ok"], str(vm.validate(_empty_name)["rule_warnings"]))
+check("a mission whose units are all named has no unit-names-not-empty warning", "unit-names-not-empty" not in {w["id"] for w in vm.validate(mission())["rule_warnings"]})
+
 # a misspelt field in buildings, scenery, missiles and pilots is reported (these lists are closed to the fields of the game's SavedBuilding, SavedScenery, SavedMissile and SavedPilot classes; GPT-Audit A03)
 _q = {"x": 0.0, "y": 0.0, "z": 0.0, "w": 1.0}
 _unit = lambda n, **kw: dict({"type": "t", "faction": "", "UniqueName": n, "globalPosition": {"x": 0.0, "y": 0.0, "z": 0.0}, "rotation": _q}, **kw)
@@ -351,7 +358,8 @@ for neutral in ("Neutral", "None", ""):
     r = vm.validate(mission(lambda m, n=neutral: m["vehicles"].append(veh("MBT1", "V", lx, lh + 3, lz, faction=n))))
     check(f"vehicle faction {neutral!r} is accepted", r["ok"], str(r["schema_errors"][:1]))
 r = vm.validate(mission(lambda m: m["aircraft"].append(air("Fighter1", "A", 0, 5000, 0, LOAD, faction="Neutral"))))
-check("an aircraft faction other than Boscali and Primeva is a schema error", not r["ok"])
+check("an aircraft faction Neutral is accepted (the game's own mission 14 has one); a faction that is not a faction is a schema error", not [e for e in vm._schema_split(mission(lambda m: m["aircraft"].append(air("Fighter1", "A", 0, 5000, 0, LOAD, faction="Neutral"))))[0]]
+      and not vm.validate(mission(lambda m: m["aircraft"].append(air("Fighter1", "A", 0, 5000, 0, LOAD, faction="Zorg"))))["ok"])
 r = vm.validate(mission(lambda m: m["vehicles"].append({k: v for k, v in veh("MBT1", "V", lx, lh + 3, lz).items() if k != "waypoints"})))
 check("a vehicle without waypoints is accepted (the editor omits the field)", r["ok"], str(r["schema_errors"][:1]))
 r = vm.validate(mission(lambda m: m["vehicles"].append({k: v for k, v in veh("MBT1", "V", lx, lh + 3, lz).items() if k != "holdPosition"})))

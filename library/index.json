@@ -3,15 +3,15 @@
  "counts": {
   "component": 37,
   "config": 4,
-  "data": 39,
+  "data": 40,
   "doc": 19,
   "entity": 48,
   "evidence": 56,
   "fact": 116,
   "pattern": 6,
-  "rule": 34,
-  "tool": 60,
-  "unknown": 38
+  "rule": 35,
+  "tool": 62,
+  "unknown": 39
  },
  "entries": [
   {
@@ -381,6 +381,13 @@
    "path": "candidates/aircraft-hardpoints.json",
    "title": "aircraft-hardpoints.json",
    "summary": "Hardpoint stations of each aircraft as extracted from the game's assets (the registry is checked against it; not verified)"
+  },
+  {
+   "id": "data:candidates/builtin-missions",
+   "kind": "data",
+   "path": "candidates/builtin-missions.json",
+   "title": "builtin-missions.json",
+   "summary": "A summary of the missions that ship inside the game, checked with this repository's validator and graph. The missions themselves are the ga…"
   },
   {
    "id": "data:candidates/builtins/Terrain1",
@@ -4142,6 +4149,14 @@
    "level": "warning"
   },
   {
+   "id": "rule:unit-names-not-empty",
+   "kind": "rule",
+   "path": "rules.json",
+   "title": "unit-names-not-empty",
+   "summary": "Every placed unit has a UniqueName. The game loaded its own Tutorial 1 with an empty aircraft name, but objectives and outcomes cannot refe…",
+   "level": "warning"
+  },
+  {
    "id": "rule:unit-type-in-registry",
    "kind": "rule",
    "path": "rules.json",
@@ -4506,6 +4521,13 @@
    "summary": "The built-in (map-provided) buildings of the two maps, read from candidates/builtins/game-buildings.json (extracted from the game's scene d…"
   },
   {
+   "id": "tool:nomlib/capability",
+   "kind": "tool",
+   "path": "tools/nomlib/capability.py",
+   "title": "capability.py",
+   "summary": "What is known, per airbase and aircraft type, about four separate questions (they are different capabilities, GPT-Audit A11):"
+  },
+  {
    "id": "tool:nomlib/cards",
    "kind": "tool",
    "path": "tools/nomlib/cards.py",
@@ -4574,6 +4596,13 @@
    "path": "tools/sessionlib.py",
    "title": "sessionlib.py",
    "summary": "Helpers shared by the session generators (tools/gen_session*.py): placement on flat land and water, the standard idle player and end timer,…"
+  },
+  {
+   "id": "tool:survey_builtin_missions",
+   "kind": "tool",
+   "path": "tools/survey_builtin_missions.py",
+   "title": "survey_builtin_missions.py",
+   "summary": "Check the missions that ship inside the game (the campaign, tutorials and multiplayer missions) with this repository's validator and graph,…"
   },
   {
    "id": "tool:survey_missions",
@@ -4828,6 +4857,18 @@
    "value": "low",
    "entities": [
     "mission.faction"
+   ]
+  },
+  {
+   "id": "unknown:unk.hidden-objectives",
+   "kind": "unknown",
+   "path": "library/unknowns.json",
+   "title": "unk.hidden-objectives",
+   "summary": "What a hidden DestroyUnits objective does when nothing starts it and it has no outcomes: 18 of the 19 never-started objectives in the game'…",
+   "test": "mixed",
+   "value": "medium",
+   "entities": [
+    "objective.DestroyUnits"
    ]
   },
   {

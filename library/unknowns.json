@@ -402,6 +402,16 @@
       "test": "headless",
       "value": "low",
       "how": "One mission per type with an air start at the speeds that were run; read that the player aircraft is recorded flying."
+    },
+    {
+      "id": "unk.hidden-objectives",
+      "text": "What a hidden DestroyUnits objective does when nothing starts it and it has no outcomes: 18 of the 19 never-started objectives in the game's own JsonVersion 6 missions are of this kind (for example BDFGroundObjectives in Altercation), so the game may use them for something other than the objective graph, such as targets for the AI.",
+      "entities": [
+        "objective.DestroyUnits"
+      ],
+      "test": "mixed",
+      "value": "medium",
+      "how": "An enemy ground group with a hidden, never-started DestroyUnits objective listing it beside the same group without one; compare what the AI attacks and where its aircraft go in the replay."
     }
   ]
 }

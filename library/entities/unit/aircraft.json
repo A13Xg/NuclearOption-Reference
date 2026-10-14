@@ -21,9 +21,11 @@
       "enum": [
         "Boscali",
         "Primeva",
+        "Neutral",
+        "None",
         ""
       ],
-      "doc": "A unit placed in the editor and never edited has faction \"\" (neutral); the editor writes Boscali or Primeva once a faction is chosen."
+      "doc": "Boscali or Primeva, or a neutral unit: the Mission Editor writes Neutral, None or an empty string for neutral."
     },
     {
       "name": "UniqueName",

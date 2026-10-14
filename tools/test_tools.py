@@ -547,11 +547,36 @@ check("matrix: a check that was not run is not a failure unless --require-game (
 check("matrix: an unknown check id is a usage error (exit 2)", _e4 == 2)
 check("matrix: every check id is unique and the hermetic ones come first", len({c[0] for c in _orig}) == len(_orig) and [c[2] for c in _orig] == sorted(c[2] for c in _orig))
 
+# ---- survey_builtin_missions: summary of a mission text, write / --check / --export with a fake extractor --------------------------------------------------------------
+import survey_builtin_missions as sbm
+_ex = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "examples", "objective-chain.json"), encoding="utf-8-sig").read()
+_sr = sbm.summarize("chain", _ex)
+check("survey_builtin_missions: a JsonVersion 6 mission gets counts, the types used, a validator verdict and a graph summary", _sr["json_version"] == 6 and _sr["counts"]["aircraft"] == 3 and "ReachWaypoints" in _sr["objective_types"] and isinstance(_sr["verdict"], dict) and _sr["verdict"]["ok"] is True and "problems" in _sr["graph"], str(_sr)[:300])
+_old = json.loads(_ex); _old["JsonVersion"] = 5
+check("survey_builtin_missions: an older JsonVersion is recorded as one the game converts, not validated", "converts" in sbm.summarize("old", json.dumps(_old))["verdict"] and "graph" not in sbm.summarize("old", json.dumps(_old)))
+check("survey_builtin_missions: text that is not JSON, or has NaN, is recorded as unreadable and does not raise", "parse_error" in sbm.summarize("bad", "{") and "parse_error" in sbm.summarize("nan", '{"JsonVersion": NaN}') and "parse_error" in sbm.summarize("list", "[1]"))
+_texts = [("b", _ex), ("a", json.dumps(_old))]
+import contextlib as _cl2, io as _io2
+with tempfile.TemporaryDirectory() as _bd2, tempfile.TemporaryDirectory() as _ed, _cl2.redirect_stdout(_io2.StringIO()):
+    _w3 = sbm.main([], extractor=lambda g: _texts, build=lambda: "b" * 64, out_dir=_bd2, resources_hash="r" * 64)
+    _saved3 = json.load(open(os.path.join(_bd2, sbm.FILE)))
+    _k3 = sbm.main(["--check"], extractor=lambda g: _texts, build=lambda: "b" * 64, out_dir=_bd2, resources_hash="r" * 64)
+    _k4 = sbm.main(["--check"], extractor=lambda g: _texts[:1], build=lambda: "b" * 64, out_dir=_bd2, resources_hash="r" * 64)
+    _k5 = sbm.main(["--check"], extractor=lambda g: _texts, build=lambda: "c" * 64, out_dir=_bd2, resources_hash="r" * 64)
+    _x = sbm.main(["--export", _ed], extractor=lambda g: _texts, build=lambda: "b" * 64, out_dir=_bd2, resources_hash="r" * 64)
+    _exported = sorted(os.listdir(_ed))
+check("survey_builtin_missions writes a summary with totals, stamped with the build and sorted by name", _w3 == 0 and _saved3["totals"] == {"missions": 2, "json_version_6": 1, "older_json_version": 1, "unreadable": 0, "valid": 1, "with_schema_errors": 0, "with_unknown_fields": 0, "with_graph_problems": 0} and [m["name"] for m in _saved3["missions"]] == ["a", "b"] and _saved3["assembly_csharp_sha256"] == "b" * 64, str(_saved3["totals"]))
+check("survey_builtin_missions --check passes when nothing changed and fails when a mission or the build differs", _k3 == 0 and _k4 == 1 and _k5 == 1)
+check("survey_builtin_missions --export writes the mission files outside the repository", _x == 0 and _exported == ["a.json", "b.json"], str(_exported))
+check("survey_builtin_missions --export into the repository is refused (the missions are the game developer's content)", sbm.main(["--export", os.path.join(os.path.dirname(os.path.abspath(__file__)), "exported")], extractor=lambda g: _texts, build=lambda: "b" * 64) == 2 and not os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "exported")))
+_r2 = _subp.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "survey_builtin_missions.py"), "--check"], capture_output=True, text=True, env=_env)
+check("survey_builtin_missions --check without the game exits 2 with a message (no traceback)", _r2.returncode == 2 and "Traceback" not in _r2.stderr and "game" in (_r2.stdout + _r2.stderr).lower(), _r2.stdout + _r2.stderr)
+
 # ---- one command-line convention (review 13, T16): Usage line, argparse (--help exits 0, a bad flag exits 2), --json where results are printed, positional session ------------------
 import ast as _ast
 _HERE = os.path.dirname(os.path.abspath(__file__))
 CLI_TOOLS = ("acmi_check", "acmi_objects", "build_example", "check_run", "check_session", "compat", "decompile_game", "evidence", "extract_builtins", "extract_game_data", "gamelog", "headless", "index", "maps", "matrix", "mission_diff",
-             "nom", "paths", "promote_loadout_registries", "schema_coverage", "session", "survey_missions", "validate_mission")
+             "nom", "paths", "promote_loadout_registries", "schema_coverage", "session", "survey_builtin_missions", "survey_missions", "validate_mission")
 
 
 def cli(tool, *args):

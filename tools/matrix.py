@@ -35,6 +35,7 @@ CHECKS = [
     ("extraction-current", TOOL("extract_game_data.py", "--check"), True),
     ("builtins-current", TOOL("extract_builtins.py", "--check"), True),
     ("schema-coverage-current", TOOL("schema_coverage.py", "--check"), True),
+    ("builtin-missions-current", TOOL("survey_builtin_missions.py", "--check"), True),
 ]
 
 

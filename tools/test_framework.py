@@ -282,6 +282,19 @@ _uc = graph.analyze(gm)["unit_counts"]
 check("unit_counts: a ceiling that adds the units spawned at a known and at an unknown time to those at the start", _uc["max_simultaneous"] == _uc["at_start"] + _uc["spawned_at_known_time"] + _uc["spawned_at_unknown_time"] and sum(_uc["max_simultaneous_by_faction"].values()) == _uc["max_simultaneous"] and "RemoveUnit" in _uc["ignores"], str(_uc))
 check("graph text shows an interval and (conditional) for an event objective and the unit ceiling", "0..?" in graph.to_text(_g2) and "(conditional)" in graph.to_text(_g2) and "AT MOST" in graph.to_text(_g2))
 
+# the game's own missions carry hidden DestroyUnits objectives that nothing starts and that have no outcomes (18 of 19 never-started objectives in its JsonVersion 6 missions)
+_gh = mb.new_mission("hidden fixture")
+_gh["objectives"].append(mb.destroy_units("Ground targets", "Boscali", ["T"], []))
+_gh["objectives"][-1]["Hidden"] = True
+_gh["objectives"][0]["Outcomes"] = []
+_gh1 = graph.analyze(_gh)
+check("a hidden objective with no outcomes that nothing starts is a note (the game's own missions have them), not a problem", not any("Ground targets" in p for p in _gh1["problems"]) and any("Ground targets" in n and "hidden" in n for n in _gh1["notes"]), str(_gh1["problems"]) + str(_gh1["notes"]))
+_gh["objectives"][-1]["Hidden"] = False
+check("the same objective not hidden is still a problem", any("Ground targets" in p and "never started" in p for p in graph.analyze(_gh)["problems"]))
+_gh["objectives"][-1]["Hidden"] = True
+_gh["objectives"][-1]["Outcomes"] = ["end"]
+_gh["outcomes"].append(mb.end_game("end", True))
+check("a hidden objective that has outcomes and is never started is still a problem (they never fire)", any("Ground targets" in p for p in graph.analyze(_gh)["problems"]))
 _gd = copy.deepcopy(gm)
 _gd["objectives"].append(mb.destroy_units("Kill B", "Boscali", ["B"], ["Win"]))
 _gd["outcomes"].append(mb.end_game("Win", True))
@@ -449,6 +462,27 @@ check("the services are the ones a player sees: the carriers rearm, refuel and s
 _nu = run("unit", "FleetCarrier1")
 check("nom unit prints the definition and the services of a ship", _nu.returncode == 0 and b"services:" in _nu.stdout and b"refueler" in _nu.stdout and b"unit storage" in _nu.stdout, _nu.stdout[-300:].decode())
 check("nom unit says a unit without services has none", b"none (no rearmer" in run("unit", "Fighter1").stdout)
+
+# ---- capabilities per airbase and type: four questions, never one inferred from another (TODO O21, GPT-Audit A11) -----------------------------------------------------
+from nomlib import capability as _cap
+_vt = _cap.airbase_capabilities("Heartland", "South Boscali General Aviation", "VTOLTrainer1")
+check("VT-7 at South Boscali: an AI landing was seen, a player spawn was not (the two are separate answers)", _vt["can_ai_land"]["answer"] == "yes" and _vt["can_player_spawn"]["answer"] == "unknown", str(_vt))
+check("a type destroyed when its airbase was its faction's only one cannot land there; Maris Airport has both a landing and a player spawn on record",
+      _cap.airbase_capabilities("Terrain1", "K92 Highway Strip", "Fighter1")["can_ai_land"]["answer"] == "no" and {_cap.airbase_capabilities("Terrain1", "Maris Airport", "Fighter1")[k]["answer"] for k in ("can_ai_land", "can_player_spawn")} == {"yes"})
+check("a type nobody placed near an airbase is unknown, and launch and service are unknown everywhere", _cap.airbase_capabilities("Ignus", "City Airport", "Darkreach")["can_ai_land"]["answer"] == "unknown" and all(_cap.airbase_capabilities("Terrain1", "Maris Airport", "Fighter1")[k]["answer"] == "unknown" for k in ("can_ai_launch", "can_service")))
+check("an airbase of the other map is refused with the valid names", raises(lambda: _cap.airbase_capabilities("Terrain_naval", "Maris Airport", "Fighter1"), ValueError, "City Airport"))
+_unk_ids = {u["id"] for u in json.load(open(os.path.join(ROOT, "library", "unknowns.json"), encoding="utf-8"))["unknowns"]}
+check("every evidence file a capability answer names exists, and every unknown it names is in unknowns.json", all(os.path.exists(os.path.join(ROOT, v["evidence"].split(" ")[0])) for v in _vt.values()) and all(w in _unk_ids for v in _vt.values() for w in re.findall(r"unk\.[\w-]+", v["basis"])), str(_vt))
+_cj = run("can", "South Boscali General Aviation", "VTOLTrainer1", "--json")
+check("nom can --json prints the four capabilities", _cj.returncode == 0 and set(json.loads(_cj.stdout)["capabilities"]) == {"can_ai_land", "can_player_spawn", "can_ai_launch", "can_service"})
+check("nom can with an unknown airbase fails with a message", run("can", "Nowhere", "Fighter1").returncode != 0)
+
+# ---- candidates/builtin-missions.json: the game's own missions are a corpus this repository's schema and validator accept (TODO O31) ----------------------------------------------
+_bmj = json.load(open(os.path.join(ROOT, "candidates", "builtin-missions.json"), encoding="utf-8"))
+_t = _bmj["totals"]
+check("every JsonVersion 6 mission that ships in the game is valid here, with no schema error and no unknown field", _t["json_version_6"] >= 30 and _t["valid"] == _t["json_version_6"] and _t["with_schema_errors"] == 0 and _t["with_unknown_fields"] == 0 and _t["unreadable"] == 0, str(_t))
+check("the summary stores no mission content: only counts, type names and verdicts", set(_bmj["missions"][0]) <= {"name", "json_version", "map", "counts", "objective_types", "outcome_types", "verdict", "graph"})
+check("the objective and outcome types the game's own missions use are all in the schema", set(_bmj["objective_types_used"]) <= set(json.load(open(os.path.join(ROOT, "schema", "mission.schema.json"), encoding="utf-8"))["$defs"]["objective"]["properties"]["Type"]["enum"]) and set(_bmj["outcome_types_used"]) <= set(json.load(open(os.path.join(ROOT, "schema", "mission.schema.json"), encoding="utf-8"))["$defs"]["outcome"]["properties"]["Type"]["enum"]))
 
 # ---- command line (review 13, T07) -------------------------------------------------------------------------------------------------------------------------
 def text(p):

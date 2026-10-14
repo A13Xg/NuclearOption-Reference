@@ -330,6 +330,11 @@ def player_spawn_possible(mission):
     return player_spawn_status(mission) != "none"
 
 
+def empty_unit_names(mission):
+    """'list[index]' for every placed unit whose UniqueName is empty (the game's own Tutorial 1 has one; the Mission Editor names every unit)."""
+    return [f"{c}[{i}]" for c in UNIT_CATEGORIES + ("missiles", "pilots") for i, u in enumerate(mission.get(c, [])) if isinstance(u, dict) and u.get("UniqueName") == ""]
+
+
 def dangling_references(mission):
     """'owner -> name' for names that objectives and outcomes refer to and that the mission does not define: objectives (objectivesToStart,
     targetObjectives), units (UnitsToSpawn, UnitsToRemove, UnitsToReveal, targetUnits; missiles: targetUnitName, guidingUnit) and airbases (targetAirbases, ModifyAirbase.airbase).
@@ -464,7 +469,7 @@ _HELPERS = {f.__name__: f for f in (
     terrain_known, terrain_height, max_terrain_height_within, in_grid, station_count, station_options, mount_flag,
     aircraft_requires_event_content, known_type, known_supply, all_units, unknown_types, selected, waypoints_without_label, duplicate_names, duplicate_names_across_lists, unknown_fields,
     exclusive_station_conflicts, known_airbase, factions_with_airbase, airbase_entry_factions, known_mount, missing_outcomes,
-    supply_in_other_category, ai_landing_unobserved, ai_without_place, ai_at_refusing_airbase, player_spawn_possible, dangling_references)}
+    supply_in_other_category, ai_landing_unobserved, ai_without_place, ai_at_refusing_airbase, player_spawn_possible, dangling_references, empty_unit_names)}
 
 
 # ---- rule evaluation ---------------------------------------------------------------------------------------------

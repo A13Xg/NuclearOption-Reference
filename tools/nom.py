@@ -8,6 +8,7 @@ Look things up
                                the index form  kind:id  works too (fact:ai.eject, entity:unit.aircraft, component:trigger.reached, unknown:unk.spot)
   search TEXT                  search cards, components, patterns, facts, unknowns and rules
   unit KEY | mount KEY | airbase NAME | where X Z [--map Terrain_naval]
+  can AIRBASE TYPE [--map M] [--json]   what is known about an aircraft type at a native airbase: AI landing, player spawn, AI launch, servicing (each yes / no / unknown)
   near X Z [--map M] [--radius METRES] [--type T] [--json]   built-in buildings near a point (from the game's scene data; context only, not mission objects)
 Build
   compile SPEC [-o FILE] [--install NAME] [--force] [--json]   spec -> mission (checked); --install also writes the game's Missions folder
@@ -34,7 +35,7 @@ import maps  # noqa: E402
 import paths  # noqa: E402
 import terrain  # noqa: E402
 import validate_mission as vm  # noqa: E402
-from nomlib import builtins as builtins_mod, cards as cardmod, graph, library  # noqa: E402
+from nomlib import builtins as builtins_mod, capability, cards as cardmod, graph, library  # noqa: E402
 from nomlib.compile import SpecError, compile_spec  # noqa: E402
 from nomlib.ops import Mission, OpError  # noqa: E402
 
@@ -263,6 +264,20 @@ def cmd_where(a):
     print(f"  heightmap: {h if h is None else round(h, 1)} m;  in terrain data: {terrain.in_bounds(mp, a.x, a.z)}")
     if h is not None:
         print(f"  open water (300 m clear): {terrain.is_open_water(mp, a.x, a.z, 300.0)};  flat land: {terrain.is_flat_land(mp, a.x, a.z)};  distance to land: {terrain.distance_to_land(mp, a.x, a.z)}")
+
+
+def cmd_can(a):
+    try:
+        res = capability.airbase_capabilities(a.map, a.airbase, a.type)
+    except ValueError as e:
+        sys.exit(str(e))
+    if a.json:
+        print(json.dumps({"map": a.map, "airbase": a.airbase, "type": a.type, "capabilities": res}, indent=1))
+        return 0
+    print(f"{a.type} at {a.airbase} ({a.map}):")
+    for k, v in res.items():
+        print(f"  {k:17} {v['answer']:8} {v['basis']}  [{v['evidence']}]")
+    return 0
 
 
 def cmd_near(a):
@@ -542,6 +557,7 @@ def main():
     s = sp.add_parser("unit"); s.add_argument("key"); s.set_defaults(f=cmd_unit)
     s = sp.add_parser("mount"); s.add_argument("key"); s.set_defaults(f=cmd_mount)
     s = sp.add_parser("airbase"); s.add_argument("name"); s.set_defaults(f=cmd_airbase)
+    s = sp.add_parser("can"); s.add_argument("airbase"); s.add_argument("type"); s.add_argument("--map", default="Terrain1", type=maps.resolve, help="map key, display name or alias"); s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_can)
     s = sp.add_parser("near"); s.add_argument("x", type=float); s.add_argument("z", type=float); s.add_argument("--map", default="Terrain1", type=maps.resolve, help="map key, display name or alias"); s.add_argument("--radius", type=float, default=3000.0); s.add_argument("--type"); s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_near)
     s = sp.add_parser("where"); s.add_argument("x", type=float); s.add_argument("z", type=float); s.add_argument("--map", default="Terrain1", type=maps.resolve, help="map key, display name or alias (python tools/maps.py)"); s.set_defaults(f=cmd_where)
     s = sp.add_parser("compile"); s.add_argument("spec"); s.add_argument("-o"); s.add_argument("--install"); s.add_argument("--force", action="store_true"); s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_compile)
