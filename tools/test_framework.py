@@ -430,6 +430,26 @@ check("every section of the mission schema is complete (closed, no game field mi
 check("every property only the schema has is explained", all(why != "not reviewed" for s in _cov["sections"] for why in s["schema_only"].values()), str([(s["path"], k) for s in _cov["sections"] for k, v in s["schema_only"].items() if v == "not reviewed"]))
 check("schema/coverage.json carries the game build stamp of compatibility.json", _cov["assembly_csharp_sha256"] == json.load(open(os.path.join(ROOT, "compatibility.json"), encoding="utf-8"))["game"]["assembly_csharp_sha256"])
 
+# ---- candidates/unit-definitions.json: the game's definitions against the registries, and the services (TODO O26) --------------------------------------------------------
+_defs = json.load(open(os.path.join(ROOT, "candidates", "unit-definitions.json"), encoding="utf-8"))
+_dk = {}
+for _r in _defs["definitions"]:
+    _dk.setdefault(_r["group"], {})[_r["key"]] = _r
+_diff = {}
+for _g in ("aircraft", "vehicles", "ships", "buildings", "scenery", "containers"):
+    _reg = {u["key"] for u in json.load(open(os.path.join(ROOT, "registries", _g + ".json"), encoding="utf-8"))["unit_types"]}
+    _have = {k for k, r in _dk[_g].items() if not r["flags"]["disabled"] and k != "pilotDismounted"}
+    if _reg != _have:
+        _diff[_g] = {"registry_only": sorted(_reg - _have), "definitions_only": sorted(_have - _reg)}
+check("each registry lists exactly the game's definitions of its group, apart from the disabled ones and the dismounted pilot", not _diff, str(_diff))
+check("the registry's requires_event_content equals the definition's event flag for every aircraft", all(u["requires_event_content"] == _dk["aircraft"][u["key"]]["flags"]["event_content"] for u in json.load(open(os.path.join(ROOT, "registries", "aircraft.json"), encoding="utf-8"))["unit_types"]))
+check("no jsonKey is used by two definitions, and every definition has its prefab's services recorded (an object, empty when it has none)", not _defs["key_collisions"] and all(isinstance(r["services"], dict) for r in _defs["definitions"]))
+check("the services are the ones a player sees: the carriers rearm, refuel and store units; a fuel container refuels once; a shelter only stores warheads",
+      {"rearmer", "refueler", "unit_storage"} <= set(_dk["ships"]["FleetCarrier1"]["services"]) and _dk["containers"]["FuelContainer1"]["services"]["refueler"][0]["singleUse"] is True and set(_dk["buildings"]["shelter1"]["services"]) == {"warhead_storage"})
+_nu = run("unit", "FleetCarrier1")
+check("nom unit prints the definition and the services of a ship", _nu.returncode == 0 and b"services:" in _nu.stdout and b"refueler" in _nu.stdout and b"unit storage" in _nu.stdout, _nu.stdout[-300:].decode())
+check("nom unit says a unit without services has none", b"none (no rearmer" in run("unit", "Fighter1").stdout)
+
 # ---- command line (review 13, T07) -------------------------------------------------------------------------------------------------------------------------
 def text(p):
     return p.stdout.decode("utf-8", "replace") + p.stderr.decode("utf-8", "replace")

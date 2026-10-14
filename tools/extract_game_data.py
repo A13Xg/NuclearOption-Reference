@@ -1,4 +1,4 @@
-"""Extract the weapon mounts and the aircraft hardpoint sets from the installed game into candidates/weapon-mounts.json and candidates/aircraft-hardpoints.json.
+"""Extract the weapon mounts, the aircraft hardpoint sets and the unit definitions (with their services) from the installed game into candidates/weapon-mounts.json, candidates/aircraft-hardpoints.json and candidates/unit-definitions.json.
 
 Usage: python tools/extract_game_data.py           # extract and write both files and candidates/extraction-build.json
        python tools/extract_game_data.py --check   # extract again and compare with the files and the stamp; exit 1 on a difference, 2 when the game or UnityPy is missing
@@ -23,6 +23,14 @@ DEFINITION_CLASSES = {
     "BuildingDefinition": "buildings", "SceneryDefinition": "scenery", "UnitDefinition": "containers",
     "MissileDefinition": "weapon-types", "WeaponMount": "weapon-mounts",
 }
+
+
+# components that give a unit a service, with the serialized fields kept (names as the game's classes have them)
+SERVICE_CLASSES = {"Rearmer": ("Range", "Capacity", "singleUse"), "Refueler": ("range", "singleUse"), "UnitStorage": ("MassLimit", "dimensions"), "WarheadStorage": ("number",)}
+SERVICE_KEYS = {"Rearmer": "rearmer", "Refueler": "refueler", "UnitStorage": "unit_storage", "WarheadStorage": "warhead_storage"}
+DEFINITION_STATS = {"length": "length", "width": "width", "height": "height", "cost": "value", "mass": "mass", "manpower": "manpower", "armor_tier": "armorTier", "damage_tolerance": "damageTolerance",
+                    "can_sling_load": "CanSlingLoad", "capture_capacity": "captureCapacity", "capture_strength": "captureStrength", "capture_defense": "captureDefense",
+                    "visible_range": "visibleRange", "radar_size": "radarSize", "min_editor_height": "minEditorHeight", "max_editor_height": "maxEditorHeight"}
 
 
 def pptr_path(p):
@@ -63,10 +71,20 @@ def extract(game=None):
     gen.load_local_game(game)
     env.typetree_generator = gen
 
-    wanted = set(DEFINITION_CLASSES) | {"WeaponManager"}
+    wanted = set(DEFINITION_CLASSES) | {"WeaponManager"} | set(SERVICE_CLASSES)
     trees = {}
     game_object_names = {}
+    transform_of_go, father_of, go_of_transform = {}, {}, {}
     for obj in env.objects:
+        if obj.type.name == "Transform":
+            try:
+                t = obj.read()
+                transform_of_go[t.m_GameObject.path_id] = obj.path_id
+                father_of[obj.path_id] = t.m_Father.path_id
+                go_of_transform[obj.path_id] = t.m_GameObject.path_id
+            except Exception:
+                pass
+            continue
         if obj.type.name == "GameObject":
             try:
                 game_object_names[obj.path_id] = obj.read().m_Name
@@ -117,6 +135,38 @@ def extract(game=None):
             continue
         outputs[filename + ".json"] = {cls: rows}
         print(f"{filename}: {len(rows)}")
+
+    # unit definitions with the services their prefab carries, and the keys defined more than once
+    def root_of(go_id):
+        t = transform_of_go.get(go_id)
+        while t and father_of.get(t):
+            t = father_of[t]
+        return go_of_transform.get(t, go_id) if t else go_id
+
+    services_of = {}
+    for cls, fields in SERVICE_CLASSES.items():
+        for path_id, d in trees.get(cls, []):
+            services_of.setdefault(root_of(pptr_path(d.get("m_GameObject"))), {}).setdefault(SERVICE_KEYS[cls], []).append(
+                {k: (bool(d[k]) if k == "singleUse" and k in d else vec(d[k]) if k in d else None) for k in fields})
+    definitions, seen = [], {}
+    for cls, group in DEFINITION_CLASSES.items():
+        if cls == "WeaponMount" or cls == "MissileDefinition":
+            continue
+        for path_id, d in trees.get(cls, []):
+            prefab = pptr_path(d.get("unitPrefab"))
+            row = {"key": d["jsonKey"], "group": group, "definition_class": cls, "asset_name": d["m_Name"], "display_name": d.get("unitName", ""),
+                   "flags": {"disabled": bool(d.get("disabled")), "event_content": bool(d.get("isEventContent")), "hidden_from_encyclopedia": bool(d.get("dontAutomaticallyAddToEncyclopedia"))},
+                   "stats": {k: (vec(d[src]) if src in d else None) for k, src in DEFINITION_STATS.items()},
+                   "services": services_of.get(prefab, {}) if prefab else None}
+            definitions.append(row)
+            seen.setdefault(d["jsonKey"], []).append(f"{group}:{d['m_Name']}")
+    definitions.sort(key=lambda r: (r["group"], r["key"], r["asset_name"]))
+    outputs["unit-definitions.json"] = {
+        "description": "Every unit definition of the game (aircraft, vehicles, ships, buildings, scenery, containers) with its flags, stats and the services its prefab carries (Rearmer, Refueler, UnitStorage, WarheadStorage components), read from the game's assets. "
+                       "services is null when the definition has no prefab reference, {} when the prefab has none of these components. Not seen in play. key_collisions lists a jsonKey that more than one definition uses.",
+        "definitions": definitions,
+        "key_collisions": {k: v for k, v in sorted(seen.items()) if len(v) > 1}}
+    print("unit definitions:", len(definitions), "| with a service:", sum(1 for r in definitions if r["services"]), "| key collisions:", len(outputs["unit-definitions.json"]["key_collisions"]))
 
     # aircraft hardpoint sets (Selected[i] in a saved loadout corresponds to hardpointSets[i])
     aircraft = {}

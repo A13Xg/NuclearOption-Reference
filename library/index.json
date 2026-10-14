@@ -3,7 +3,7 @@
  "counts": {
   "component": 37,
   "config": 4,
-  "data": 38,
+  "data": 39,
   "doc": 19,
   "entity": 48,
   "evidence": 56,
@@ -416,6 +416,13 @@
    "path": "candidates/objective-outcome-types.json",
    "title": "objective-outcome-types.json",
    "summary": "Objective and outcome types from the game's code and the editor-written fields (not verified)"
+  },
+  {
+   "id": "data:candidates/unit-definitions",
+   "kind": "data",
+   "path": "candidates/unit-definitions.json",
+   "title": "unit-definitions.json",
+   "summary": "Every unit definition of the game (aircraft, vehicles, ships, buildings, scenery, containers) with its flags, stats and the services its pr…"
   },
   {
    "id": "data:candidates/weapon-mounts",
@@ -4258,7 +4265,7 @@
    "kind": "tool",
    "path": "tools/extract_game_data.py",
    "title": "extract_game_data.py",
-   "summary": "Extract the weapon mounts and the aircraft hardpoint sets from the installed game into candidates/weapon-mounts.json and candidates/aircraf…"
+   "summary": "Extract the weapon mounts, the aircraft hardpoint sets and the unit definitions (with their services) from the installed game into candidat…"
   },
   {
    "id": "tool:gamelog",

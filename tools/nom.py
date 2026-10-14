@@ -31,6 +31,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import grid  # noqa: E402
 import maps  # noqa: E402
+import paths  # noqa: E402
 import terrain  # noqa: E402
 import validate_mission as vm  # noqa: E402
 from nomlib import builtins as builtins_mod, cards as cardmod, graph, library  # noqa: E402
@@ -197,6 +198,15 @@ def cmd_search(a):
         print("no match")
 
 
+def unit_definition(key, group):
+    """The definition row of candidates/unit-definitions.json for a unit key, or None (file missing or key unknown)."""
+    try:
+        with open(os.path.join(paths.REPO, "candidates", "unit-definitions.json"), encoding="utf-8") as f:
+            return next((r for r in json.load(f)["definitions"] if r["key"] == key and r["group"] == group), None)
+    except (OSError, ValueError):
+        return None
+
+
 def cmd_unit(a):
     d = vm._data_init()
     for cat in vm.UNIT_CATEGORIES:
@@ -213,6 +223,13 @@ def cmd_unit(a):
                 seen = d["ship_landings"].get(a.key)
                 print("  seen landing on ships:", json.dumps(seen) if seen else "none recorded")
                 print("  seen landing at native airbases:", [b for b, ts in d["airbase_landings"].items() if a.key in ts] or "none recorded")
+            defn = unit_definition(a.key, cat)
+            if defn:
+                st = defn["stats"]
+                print(f"  definition (read from the game's files, not seen in play): cost {st['cost']}, mass {st['mass']}, size {st['length']} x {st['width']} x {st['height']} m, armor tier {st['armor_tier']}, damage tolerance {st['damage_tolerance']}, editor height {st['min_editor_height']} to {st['max_editor_height']} m")
+                svc = defn["services"]
+                text = "; ".join(k.replace("_", " ") + " " + ", ".join(f"{n} {v}" for n, v in vals[0].items()) for k, vals in svc.items())
+                print("  services:", text or "none (no rearmer, refueler or storage on its prefab)")
             return
     import difflib
     allk = [k for cat in vm.UNIT_CATEGORIES for k in d["types"][cat]]
