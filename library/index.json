@@ -4,7 +4,7 @@
   "component": 37,
   "config": 4,
   "data": 33,
-  "doc": 12,
+  "doc": 13,
   "entity": 48,
   "evidence": 56,
   "fact": 116,
@@ -605,6 +605,13 @@
    "path": "world/terrain/terrain.json",
    "title": "terrain.json",
    "summary": "Heightmap format and accuracy of both maps"
+  },
+  {
+   "id": "doc:GUI-BuildSpec",
+   "kind": "doc",
+   "path": "GUI-BuildSpec.md",
+   "title": "Mission Generator UI: Build Specification",
+   "summary": "Build specification for the mission generator UI: option catalogue, recipe, seeded generator, form behaviour, API, tests (proposed; nothing…"
   },
   {
    "id": "doc:GUIDE",

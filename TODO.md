@@ -44,6 +44,7 @@ Item format: `- [ ] T01 text`. Tool ids start with T, other work with O, process
 - [x] O10 Corrected the DESIGN status labels and made the framework test compare ROADMAP section 2 table ids, test modes and values with `unknowns.json`. (framework suite passed)
 - [x] O11 Documented CLI conventions, session tools, extraction stamp, check modes and index ids in ONBOARDING and README; corrected pytest wording. (index regenerated and framework suite passed)
 - [x] O12 Housekeeping: fold the Codex audit, the Codex post-tools review and review 13 into test_cases/block10_review/REVIEWS.md (raw reports copied to the local archive, files removed from the repo), update ROADMAP, ONBOARDING, README and SKILL, add HANDOFF.md (read and deleted by the next session). (index.py document list and every reference updated; tests and index current)
+- [ ] O13 Build the mission generator UI from `GUI-BuildSpec.md` (milestones in the spec; add its Appendix C unknowns to `library/unknowns.json` and ROADMAP section 2 first, as its M0). Not started; the spec is Opus-written and unreviewed against the code.
 
 ## Process
 - [x] P01 After the tools edit: a Codex-only review of the tools, summarised in `test_cases/block10_review/REVIEWS.md` section 8 (the raw report is in the local archive), done at the owner's request. (three moderate findings resolved; the earlier Opus attempt stopped at its session limit and was not resumed)
