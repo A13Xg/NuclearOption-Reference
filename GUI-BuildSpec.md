@@ -970,7 +970,7 @@ Total about 39-50 days. Order rationale: M0 is the generator engine with a CLI t
 | Install | `tools/install.py`, `tools/paths.py`, `GUIDE.md` section 2 |
 | Smoke | `tools/headless.py`, `tools/check_run.py`, `tools/session.py`, `ONBOARDING.md` sections 5-6 |
 
-## Appendix C: proposed new unknowns (gaps the generator exposes; to be added to `library/unknowns.json` and ROADMAP section 2 in M0)
+## Appendix C: new unknowns (gaps the generator exposes; added to `library/unknowns.json` and ROADMAP section 2 on 2026-10-13, so M0 no longer needs to)
 | Id | Not confirmed | Checkable by | Possible check |
 |---|---|---|---|
 | `unk.destroy-target-kinds` | Whether `DestroyUnits` completes for aircraft, ships and buildings as for vehicles, and whether an aircraft that lands and is removed counts | headless | `RemoveUnit` on a ship, an aircraft and a building with `DestroyUnits` on each; an AI aircraft landing at Maris with `DestroyUnits` on it; markers spawned on completion |

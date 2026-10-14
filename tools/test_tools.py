@@ -440,10 +440,22 @@ with _tf2.TemporaryDirectory() as _bd:
 _r = _subp.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "extract_builtins.py"), "--check"], capture_output=True, text=True, env=_env)
 check("extract_builtins --check without the game exits 2 with a message (no traceback)", _r.returncode == 2 and "Traceback" not in _r.stderr and "game" in (_r.stdout + _r.stderr).lower(), _r.stdout + _r.stderr)
 
+# ---- compat: the manifest, the stamps in the data files, the installed game ----------------------------------------------------------------------------------------
+import compat
+_man = compat.read_json("compatibility.json")
+check("compat: the stamps in the data files agree with compatibility.json", all(r["ok"] for r in compat.check()), str(compat.check()))
+check("compat: an installed game with another build is reported, the same build is not", not all(r["ok"] for r in compat.check("f" * 64)) and all(r["ok"] for r in compat.check(_man["game"]["assembly_csharp_sha256"])))
+_bad = copy.deepcopy(_man); _bad["game"]["assembly_csharp_sha256"] = "0" * 64
+check("compat: a manifest that names another build than the stamps fails for every stamped file", [r["ok"] for r in compat.check(manifest=_bad)] == [False] * len(_man["stamped_files"]))
+_bad2 = copy.deepcopy(_man); _bad2["stamped_files"].append({"file": "candidates/no-such-file.json", "key": "assembly_csharp_sha256", "covers": "x"})
+check("compat: a stamped file that is missing fails instead of raising", compat.check(manifest=_bad2)[-1]["ok"] is False)
+_r = _subp.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "compat.py"), "--installed"], capture_output=True, text=True, env=dict(os.environ, NUCLEAR_OPTION_DIR=os.path.join(tempfile.gettempdir(), "no_such_game_folder_xyz")))
+check("compat --installed without the game exits 2 with a message (no traceback)", _r.returncode == 2 and "Traceback" not in _r.stderr and "game" in (_r.stdout + _r.stderr).lower(), _r.stdout + _r.stderr)
+
 # ---- one command-line convention (review 13, T16): Usage line, argparse (--help exits 0, a bad flag exits 2), --json where results are printed, positional session ------------------
 import ast as _ast
 _HERE = os.path.dirname(os.path.abspath(__file__))
-CLI_TOOLS = ("acmi_check", "acmi_objects", "build_example", "check_run", "check_session", "decompile_game", "evidence", "extract_builtins", "extract_game_data", "gamelog", "headless", "index", "maps", "mission_diff",
+CLI_TOOLS = ("acmi_check", "acmi_objects", "build_example", "check_run", "check_session", "compat", "decompile_game", "evidence", "extract_builtins", "extract_game_data", "gamelog", "headless", "index", "maps", "mission_diff",
              "nom", "paths", "promote_loadout_registries", "session", "survey_missions", "validate_mission")
 
 

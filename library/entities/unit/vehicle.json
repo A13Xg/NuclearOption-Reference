@@ -154,7 +154,9 @@
     "unk.neutral-units",
     "unk.omitted-defaults",
     "unk.duplicate-names",
-    "unk.hold-false-drive"
+    "unk.hold-false-drive",
+    "unk.friendly-loss",
+    "unk.ai-skill"
   ],
   "builder": "mission_builder.place_vehicle",
   "components": [

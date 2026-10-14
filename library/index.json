@@ -3,15 +3,15 @@
  "counts": {
   "component": 37,
   "config": 4,
-  "data": 36,
+  "data": 37,
   "doc": 18,
   "entity": 48,
   "evidence": 56,
   "fact": 116,
   "pattern": 6,
   "rule": 34,
-  "tool": 57,
-  "unknown": 34
+  "tool": 58,
+  "unknown": 38
  },
  "entries": [
   {
@@ -423,6 +423,13 @@
    "path": "candidates/weapon-mounts.json",
    "title": "weapon-mounts.json",
    "summary": "Every weapon mount in the game's assets (the registry is checked against it; not verified)"
+  },
+  {
+   "id": "data:compatibility",
+   "kind": "data",
+   "path": "compatibility.json",
+   "title": "compatibility.json",
+   "summary": "Which game build each family of data belongs to, how it was obtained, and the stamped files tools/compat.py compares"
   },
   {
    "id": "data:examples/empty-mission-both-factions",
@@ -4205,6 +4212,13 @@
    "summary": "Read a played session: one row per mission from the game log and the replay, next to the prediction; unit fates for missions that list unit…"
   },
   {
+   "id": "tool:compat",
+   "kind": "tool",
+   "path": "tools/compat.py",
+   "title": "compat.py",
+   "summary": "Check compatibility.json: do the stamps in the data files agree with it and, with --installed, with the installed game."
+  },
+  {
    "id": "tool:decompile_game",
    "kind": "tool",
    "path": "tools/decompile_game.py",
@@ -4569,6 +4583,19 @@
    "summary": "Validate a Nuclear Option mission file (JsonVersion 6) against the schemas, registries and rules in this repo."
   },
   {
+   "id": "unknown:unk.ai-skill",
+   "kind": "unknown",
+   "path": "library/unknowns.json",
+   "title": "unk.ai-skill",
+   "summary": "What an aircraft's or vehicle's skill and bravery, and a faction's airSkillMultiplier and surfaceSkillMultiplier, change in play.",
+   "test": "mixed",
+   "value": "medium",
+   "entities": [
+    "aircraft",
+    "vehicle"
+   ]
+  },
+  {
    "id": "unknown:unk.airbase-types-other",
    "kind": "unknown",
    "path": "library/unknowns.json",
@@ -4644,6 +4671,21 @@
    ]
   },
   {
+   "id": "unknown:unk.destroy-target-kinds",
+   "kind": "unknown",
+   "path": "library/unknowns.json",
+   "title": "unk.destroy-target-kinds",
+   "summary": "Whether DestroyUnits completes for aircraft, ships and buildings as it does for vehicles, and whether an aircraft that lands and is removed…",
+   "test": "headless",
+   "value": "medium",
+   "entities": [
+    "objective.DestroyUnits",
+    "aircraft",
+    "ship",
+    "building"
+   ]
+  },
+  {
    "id": "unknown:unk.double-spawn",
    "kind": "unknown",
    "path": "library/unknowns.json",
@@ -4702,6 +4744,19 @@
    "value": "low",
    "entities": [
     "environment"
+   ]
+  },
+  {
+   "id": "unknown:unk.friendly-loss",
+   "kind": "unknown",
+   "path": "library/unknowns.json",
+   "title": "unk.friendly-loss",
+   "summary": "A DestroyUnits objective of the player's own faction on one of its own units (a 'friendly lost' defeat): whether it completes and ends the…",
+   "test": "headless",
+   "value": "medium",
+   "entities": [
+    "objective.DestroyUnits",
+    "vehicle"
    ]
   },
   {
@@ -4814,6 +4869,18 @@
    "entities": [
     "aircraft",
     "airbase.native"
+   ]
+  },
+  {
+   "id": "unknown:unk.player-aircraft-types",
+   "kind": "unknown",
+   "path": "library/unknowns.json",
+   "title": "unk.player-aircraft-types",
+   "summary": "An air start of the player in aircraft types other than Fighter1, CAS1 and AttackHelo1.",
+   "test": "headless",
+   "value": "low",
+   "entities": [
+    "aircraft"
    ]
   },
   {

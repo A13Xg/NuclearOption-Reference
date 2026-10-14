@@ -594,6 +594,28 @@ def ship_only(faction, joinable):
 
 case("a joinable faction owning an airbase ship gives the player a place", mission(ship_only("Boscali", {"Boscali"}), player=False), clean=True, ok=True)
 case("an airbase ship of a faction nobody can join gives the player no place", mission(ship_only("Boscali", {"Primeva"}), player=False), warnings={"player-can-spawn"}, ok=True)
+
+# player_spawn_status: where the player can start, and how well that is known (GPT-Audit A18; only buying at Maris Airport was run)
+def _pss(m):
+    return vm.player_spawn_status(m)
+def _held_back_player(m):
+    m["aircraft"][-1]["UniqueName"] = "Held"
+    m["outcomes"].append({"Type": "SpawnUnit", "UniqueName": "SpawnHeld", "UnitsToSpawn": ["Held"]})
+_ship_m = mission(ship_only("Boscali", {"Boscali", "Primeva"}), player=False)
+for _name, _m, _want in (
+        ("a player aircraft present at the start", mission(), "initial"),
+        ("a player aircraft that only a SpawnUnit outcome spawns is not there at the start", mission(_held_back_player), "none"),
+        ("a joinable faction owning Maris Airport (the one place a player was seen to buy and spawn)", mission(add_airbase("Maris Airport"), player=False), "verified"),
+        ("a joinable faction owning a native airbase nobody spawned at", mission(add_airbase("Sandrift Airbase"), player=False), "potential"),
+        ("a joinable faction owning City Airport on Ignus (an entry was run there, a player spawn was not)", mission(add_airbase("City Airport"), map_path="Terrain_naval", player=False), "potential"),
+        ("an airbase ship of a joinable faction", _ship_m, "potential"),
+        ("only a ModifyAirbase outcome", mission(lambda m: m["outcomes"].append({"Type": "ModifyAirbase", "UniqueName": "MA", "airbase": "Maris Airport"}), player=False), "potential"),
+        ("an airbase owned by a faction nobody can join", mission(own_but_unjoinable, player=False), "none"),
+        ("nothing at all", mission(player=False), "none")):
+    _got = _pss(_m)
+    check(f"player_spawn_status: {_name} is {_want!r}", _got == _want, repr(_got))
+    check(f"player_spawn_possible agrees with the status for: {_name}", vm.player_spawn_possible(_m) == (_want != "none"))
+check("Maris Airport is not 'verified' on Ignus Archipelago (the name is unknown there)", _pss(mission(add_airbase("Maris Airport"), map_path="Terrain_naval", player=False)) != "verified")
 case("an outcome that modifies an airbase counts as a place for the player", mission(lambda m: m["outcomes"].append(
     {"Type": "ModifyAirbase", "UniqueName": "MA", "airbase": "Maris Airport", "capturable": {"IsOverride": False, "Value": False}, "captureDefense": {"IsOverride": False, "Value": 0.0},
      "disabled": {"IsOverride": False, "Value": False}, "faction": {"IsOverride": True, "Value": "Boscali"}}), player=False), clean=True, ok=True)

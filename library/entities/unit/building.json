@@ -116,7 +116,8 @@
     "ai.hold-fires-buildings"
   ],
   "unknowns": [
-    "unk.builtin-references"
+    "unk.builtin-references",
+    "unk.destroy-target-kinds"
   ],
   "builder": null,
   "components": [

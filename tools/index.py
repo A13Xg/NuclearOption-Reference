@@ -67,6 +67,7 @@ DATA_PURPOSE = {
     "world/maps.json": "The two maps: display name, MapKey, extra spellings (tools/maps.py resolves them)",
     "world/terrain/terrain.json": "Heightmap format and accuracy of both maps",
     "rules.json": "The validator rules (id, level, expression)",
+    "compatibility.json": "Which game build each family of data belongs to, how it was obtained, and the stamped files tools/compat.py compares",
     "candidates/aircraft-hardpoints.json": "Hardpoint stations of each aircraft as extracted from the game's assets (the registry is checked against it; not verified)",
     "candidates/weapon-mounts.json": "Every weapon mount in the game's assets (the registry is checked against it; not verified)",
     "examples/empty-mission-both-factions.json": "A blank mission as the Mission Editor saves it",
@@ -146,7 +147,7 @@ def build():
     for p in sorted(glob.glob(os.path.join(ROOT, "tools", "*.py")) + glob.glob(os.path.join(ROOT, "tools", "nomlib", "*.py"))):
         name = rel(p)[len("tools/"):-3]
         add("tool", name, rel(p), os.path.basename(p), doc_first_line(p))
-    for pattern in ("schema/*.json", "registries/*.json", "world/*.json", "world/terrain/terrain.json", "candidates/*.json", "candidates/builtins/*.json", "examples/*.json", "rules.json", "library/relations.json", "library/overlay.json"):
+    for pattern in ("schema/*.json", "registries/*.json", "world/*.json", "world/terrain/terrain.json", "candidates/*.json", "candidates/builtins/*.json", "examples/*.json", "rules.json", "compatibility.json", "library/relations.json", "library/overlay.json"):
         for p in sorted(glob.glob(os.path.join(ROOT, pattern))):
             r = rel(p)
             summary = DATA_PURPOSE.get(r, "")

@@ -118,7 +118,10 @@
     "obj.multi-destroy",
     "ai.objective-keepalive"
   ],
-  "unknowns": [],
+  "unknowns": [
+    "unk.destroy-target-kinds",
+    "unk.friendly-loss"
+  ],
   "builder": "mission_builder.destroy_units",
   "components": [
     "trigger.destroyed"

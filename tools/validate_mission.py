@@ -59,6 +59,7 @@ def _data_init():
     _data["airbase_ships"] = set(_load("registries", "airbase-ships.json")["ship_types"])
     _data["ship_landings"] = _load("registries", "ai-ship-landings.json")["seen_on_ship"]
     _data["entries_supported"] = set(_load("registries", "airbases.json")["ownership_entries_supported"])
+    _data["spawn_seen"] = {m: set(names) for m, names in _load("registries", "airbases.json")["player_spawn_seen"]["airbases"].items()}
     _data["airbase_landings"] = _load("registries", "ai-airbase-landings.json")["seen_at_rest"]
     _data["airbase_refusals"] = _load("registries", "ai-airbase-landings.json")["seen_destroyed_when_only_airbase"]["types_by_airbase"]
     _data["author_runway_types"] = set(_load("registries", "ai-airbase-landings.json")["seen_at_author_runway"]["types"])
@@ -305,18 +306,28 @@ def ai_at_refusing_airbase(mission):
     return out
 
 
-def player_spawn_possible(mission):
-    """True if a player aircraft exists at the start (not one that only a SpawnUnit outcome spawns), or a joinable faction owns an airbase (any airbases entry with that faction, or an airbase ship), or an
-    outcome modifies an airbase. Only buying at Maris Airport was run."""
+def player_spawn_status(mission):
+    """Where the player can start and how well that is known:
+    "initial"   a player aircraft exists at the start (not one that only a SpawnUnit outcome spawns);
+    "verified"  a joinable faction owns (airbases entry) a native airbase at which a player was seen to buy an airframe and spawn (registries/airbases.json player_spawn_seen: Maris Airport);
+    "potential" a joinable faction owns another airbase entry or an airbase ship, or an outcome modifies an airbase: a place the player might spawn, never tested;
+    "none"      nothing of these (the player has nowhere to start)."""
     held_back = {n for o in mission.get("outcomes", []) if isinstance(o, dict) for n in o.get("UnitsToSpawn") or []}  # absent until a SpawnUnit outcome fires
     if any(isinstance(a, dict) and a.get("playerControlled") and a.get("UniqueName") not in held_back for a in mission.get("aircraft", [])):
-        return True
+        return "initial"
     joinable = {f.get("factionName") for f in mission.get("factions", []) if isinstance(f, dict) and not f.get("preventJoin")}
-    if any(isinstance(b, dict) and b.get("faction") in joinable for b in mission.get("airbases", [])):
-        return True
-    if joinable & ship_factions(mission):
-        return True
-    return any(isinstance(o, dict) and o.get("Type") == "ModifyAirbase" for o in mission.get("outcomes", []))
+    owned = [b for b in mission.get("airbases", []) if isinstance(b, dict) and b.get("faction") in joinable]
+    seen = _data_init()["spawn_seen"].get(map_name_of(mission), set())
+    if any(b.get("UniqueName") in seen and b.get("IsOverride") is True for b in owned):
+        return "verified"
+    if owned or joinable & ship_factions(mission) or any(isinstance(o, dict) and o.get("Type") == "ModifyAirbase" for o in mission.get("outcomes", [])):
+        return "potential"
+    return "none"
+
+
+def player_spawn_possible(mission):
+    """True unless the player has nowhere to start (player_spawn_status is not "none"); a "potential" place counts because the validator only warns."""
+    return player_spawn_status(mission) != "none"
 
 
 def dangling_references(mission):

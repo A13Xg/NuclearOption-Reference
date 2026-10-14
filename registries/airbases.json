@@ -161,5 +161,16 @@
   "ownership_entries_supported": [
     "Terrain1",
     "Terrain_naval"
-  ]
+  ],
+  "player_spawn_seen": {
+    "description": "Native airbases at which a player of the owning faction was seen to buy an airframe and spawn. Only Maris Airport was run; any other place where a player might spawn is a potential spawn site, not a verified one.",
+    "evidence": [
+      "library/facts.json airbase.entry"
+    ],
+    "airbases": {
+      "Terrain1": [
+        "Maris Airport"
+      ]
+    }
+  }
 }

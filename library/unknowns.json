@@ -357,6 +357,51 @@
       "test": "headless",
       "value": "medium",
       "how": "A DestroyUnits objective on a built-in shelter and a RemoveUnit/DestroyUnits outcome naming a built-in; read whether the load warns and the objective completes when the building is destroyed."
+    },
+    {
+      "id": "unk.destroy-target-kinds",
+      "text": "Whether DestroyUnits completes for aircraft, ships and buildings as it does for vehicles, and whether an aircraft that lands and is removed counts.",
+      "entities": [
+        "objective.DestroyUnits",
+        "aircraft",
+        "ship",
+        "building"
+      ],
+      "test": "headless",
+      "value": "medium",
+      "how": "RemoveUnit on a ship, an aircraft and a building with a DestroyUnits on each; an AI aircraft landing at Maris Airport with a DestroyUnits on it; a marker spawned on completion."
+    },
+    {
+      "id": "unk.friendly-loss",
+      "text": "A DestroyUnits objective of the player's own faction on one of its own units (a 'friendly lost' defeat): whether it completes and ends the mission as expected.",
+      "entities": [
+        "objective.DestroyUnits",
+        "vehicle"
+      ],
+      "test": "headless",
+      "value": "medium",
+      "how": "RemoveUnit on a Boscali vehicle with a Boscali DestroyUnits on it; a marker on completion."
+    },
+    {
+      "id": "unk.ai-skill",
+      "text": "What an aircraft's or vehicle's skill and bravery, and a faction's airSkillMultiplier and surfaceSkillMultiplier, change in play.",
+      "entities": [
+        "aircraft",
+        "vehicle"
+      ],
+      "test": "mixed",
+      "value": "medium",
+      "how": "Identical engagements at skill 0.1 and 1.0; compare lifetimes and weapons fired in the replays."
+    },
+    {
+      "id": "unk.player-aircraft-types",
+      "text": "An air start of the player in aircraft types other than Fighter1, CAS1 and AttackHelo1.",
+      "entities": [
+        "aircraft"
+      ],
+      "test": "headless",
+      "value": "low",
+      "how": "One mission per type with an air start at the speeds that were run; read that the player aircraft is recorded flying."
     }
   ]
 }

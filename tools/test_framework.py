@@ -355,6 +355,14 @@ with tempfile.TemporaryDirectory() as tmp:
     p = run("compile", bad_spec, "-o", os.path.join(tmp, "x.json"))
     check("nom compile of a bad spec lists the problems and writes nothing", p.returncode != 0 and not os.path.exists(os.path.join(tmp, "x.json")) and b"not a vehicle key" in p.stdout)
 
+# ---- the graph says when the player's only start is a place that was never tested (GPT-Audit A18) -------------------------------------------------------------------
+_np = spec(player=None); _np.pop("player")
+_np["airbases"] = [{"name": "Sandrift Airbase", "owner": "Boscali"}]
+_pn = [n for n in compile_spec(_np)["report"]["graph_notes"] if "unk.spawn-points" in n]
+_mn = copy.deepcopy(_np); _mn["airbases"] = [{"name": "Maris Airport", "owner": "Boscali"}]
+check("a spec whose player can only spawn at an untested airbase gets a graph note naming unk.spawn-points; Maris Airport and a player aircraft do not",
+      len(_pn) == 1 and not [n for n in compile_spec(_mn)["report"]["graph_notes"] if "unk.spawn-points" in n] and not [n for n in compile_spec(spec())["report"]["graph_notes"] if "unk.spawn-points" in n], str(_pn))
+
 # ---- built-in buildings: nom near (candidates/builtins/game-buildings.json) and the map names ------------------------------------------------------------------
 _nr = run("near", "13045", "19568", "--radius", "400")
 check("nom near lists the control tower at Maris Airport with the game's own name", _nr.returncode == 0 and b"controlTower1" in _nr.stdout and b"<MAP_UNIT>++controlTower1_1" in _nr.stdout, _nr.stdout[:300].decode())
@@ -363,6 +371,14 @@ _nd = json.loads(_nj.stdout) if _nj.returncode == 0 else {}
 check("nom near --map Ignus --type --json: two radar stations, all of the requested type, nearest first", len(_nd.get("buildings", [])) == 2 and all(b["type"] == "radarStation1" for b in _nd["buildings"]) and _nd["buildings"][0]["distance_m"] <= _nd["buildings"][1]["distance_m"], str(_nd)[:200])
 check("nom near with an unknown map is a usage error (exit 2)", run("near", "0", "0", "--map", "Atlantis").returncode == 2)
 check("nom where accepts a display name for --map", run("where", "0", "0", "--map", "Ignus").returncode == 0)
+
+# ---- compatibility.json: the game build the documents state, and the paths it names -----------------------------------------------------------------------------
+_cm = json.load(open(os.path.join(ROOT, "compatibility.json"), encoding="utf-8"))
+_vtxt = {f: open(os.path.join(ROOT, f), encoding="utf-8").read() for f in ("README.md", "ONBOARDING.md", "skills/nuclear-option-missions/SKILL.md")}
+check("README, ONBOARDING and SKILL state the game version of compatibility.json", all(_cm["game"]["version"] in t for t in _vtxt.values()), _cm["game"]["version"])
+check("README states the build label and Unity version of compatibility.json", _cm["game"]["build_label"] in _vtxt["README.md"] and _cm["game"]["unity_version"].rsplit(".", 1)[0] in _vtxt["README.md"])
+check("every path a compatibility.json family names exists", all(os.path.exists(os.path.join(ROOT, p)) for fam in _cm["families"] for p in fam["paths"]), str([p for fam in _cm["families"] for p in fam["paths"] if not os.path.exists(os.path.join(ROOT, p))]))
+check("the manifest's JsonVersion is the one the schema accepts", json.load(open(os.path.join(ROOT, "schema", "mission.schema.json"), encoding="utf-8"))["properties"]["JsonVersion"].get("const") == _cm["json_version"])
 
 # ---- command line (review 13, T07) -------------------------------------------------------------------------------------------------------------------------
 def text(p):

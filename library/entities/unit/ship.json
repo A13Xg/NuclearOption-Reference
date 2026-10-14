@@ -156,7 +156,8 @@
     "unk.relaunch-enemy",
     "unk.neutral-units",
     "unk.spawn-points",
-    "unk.carrier-air-defence"
+    "unk.carrier-air-defence",
+    "unk.destroy-target-kinds"
   ],
   "builder": "mission_builder.place_ship",
   "components": [
