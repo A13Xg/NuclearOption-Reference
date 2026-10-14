@@ -6,11 +6,11 @@
   "data": 40,
   "doc": 18,
   "entity": 48,
-  "evidence": 59,
+  "evidence": 60,
   "fact": 115,
   "pattern": 6,
   "rule": 35,
-  "tool": 65,
+  "tool": 66,
   "unknown": 39
  },
  "entries": [
@@ -1903,6 +1903,20 @@
     "results": true,
     "plan": true,
     "results_json": true
+   },
+   "cited_by_facts": []
+  },
+  {
+   "id": "evidence:session24t",
+   "kind": "evidence",
+   "path": "test_cases/session24t",
+   "title": "1 mission(s): s24_a_shelter",
+   "summary": "1 mission(s): s24_a_shelter",
+   "phase": "session",
+   "files": {
+    "results": false,
+    "plan": true,
+    "results_json": false
    },
    "cited_by_facts": []
   },
@@ -4483,6 +4497,13 @@
    "path": "tools/gen_session24s.py",
    "title": "gen_session24s.py",
    "summary": "Session 24s: built-in shelters referenced by game name, with a positive and a negative control. Chunk HL-1 follow-up."
+  },
+  {
+   "id": "tool:gen_session24t",
+   "kind": "tool",
+   "path": "tools/gen_session24t.py",
+   "title": "gen_session24t.py",
+   "summary": "Session 24t: built-in shelters by game name with NO removal at all. Chunk HL-1 follow-up to session 24s."
   },
   {
    "id": "tool:grid",

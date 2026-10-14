@@ -147,7 +147,8 @@ def read_mission(entry, logs, tol, record=None, override=None, windows=None):
                 plen = sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(pts, pts[1:]))
                 net = math.hypot(pts[-1][0] - pts[0][0], pts[-1][1] - pts[0][1]) if len(pts) > 1 else 0.0
                 row["units"].append({"name": u["name"], "note": u.get("note", ""), "found": True, "status": fa[oid]["status"], "coalition": o["props"].get("Coalition"),
-                                     "type": o["props"].get("Type"), "off_m": round(d), "t_first": round(o["t_first"], 1), "removed": fa[oid]["removed"], "path_m": round(plen), "net_m": round(net), "end": [round(pts[-1][0]), round(pts[-1][1])] if pts else None, "expect": u.get("expect", ""), "final_alt": round(o["last"][2]) if o["last"] else None})
+                                     "type": o["props"].get("Type"), "off_m": round(d), "t_first": round(o["t_first"], 1), "removed": fa[oid]["removed"], "path_m": round(plen), "net_m": round(net), "end": [round(pts[-1][0]), round(pts[-1][1])] if pts else None, "expect": u.get("expect", ""), "final_alt": round(o["last"][2]) if o["last"] else None,
+                                     "placeholder": o["t_first"] <= 1.1 and "completes when" in u.get("expect", "")})
             else:
                 row["units"].append({"name": u["name"], "note": u.get("note", ""), "found": False, "expect": u.get("expect", "")})
         paired_ids = {oid for oid, _ in pairs.values()}
@@ -246,7 +247,7 @@ def main():
         for u in r.get("units", []):
             if u["found"]:
                 gone = f", gone at {u['removed']:.1f} s" if u.get("removed") is not None else ""
-                print(f"{'':36}{u['name']:26} appears at {u['t_first']:6.1f} s{gone}; {u['status']}; coalition {u['coalition']}; path {u['path_m']} m, net {u['net_m']} m  ({u['note']})" + (f"  EXPECTED: {u['expect']}" if u.get("expect") else ""))
+                print(f"{'':36}{u['name']:26} appears at {u['t_first']:6.1f} s{gone}; {u['status']}; coalition {u['coalition']}; path {u['path_m']} m, net {u['net_m']} m  ({u['note']})" + (f"  EXPECTED: {u['expect']}" if u.get("expect") else "") + ("  [present from the start: a placeholder, not a completion]" if u.get("placeholder") else ""))
             else:
                 print(f"{'':36}{u['name']:26} NOT IN THE REPLAY  ({u['note']})" + (f"  EXPECTED: {u['expect']}" if u.get("expect") else ""))
     return 1 if failed else 0
