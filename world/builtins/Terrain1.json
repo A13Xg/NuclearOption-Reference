@@ -1,0 +1,1961 @@
+{
+  "format": "nuclear-option-builtins-v1",
+  "map_key": "Terrain1",
+  "data_kind": "observed-map-scene-instances",
+  "status": "external-survey-not-game-verified",
+  "source": {
+    "repository": "BlackoutBrannon/nuclear-option-mission-planner",
+    "path": "builtin/Heartland.json",
+    "source_format": "mask-builtin",
+    "survey_file": "Free Flight - Heartland.survey.json",
+    "survey_taken_utc": "2026-09-11T09:06:57.1074835Z",
+    "game_build": null,
+    "notes": "No build ID is embedded in the source building survey; do not assume the terrain capture build applies. observed_side is a one-run observation, not a fixed faction assignment.",
+    "upstream_tree_sha": "097db225e81c2bff378e4b97b19a99d3dedc06eb",
+    "upstream_blob_sha": "5a24e0cfd5e355279ab966e7404b723aadac4c2a"
+  },
+  "counts": {
+    "aircraft": 0,
+    "vehicles": 0,
+    "ships": 0,
+    "buildings": 121
+  },
+  "entities": [
+    {
+      "id": "buildings:ammunitionBunker@-2085,-1299",
+      "category": "buildings",
+      "type": "ammunitionBunker",
+      "original_name": "ammunitionBunker@-2085,-1299",
+      "position": {
+        "x": -10422.8,
+        "y": 138.4,
+        "z": -6496.2
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:ammunitionBunker@-255,-5519",
+      "category": "buildings",
+      "type": "ammunitionBunker",
+      "original_name": "ammunitionBunker@-255,-5519",
+      "position": {
+        "x": -1273.5,
+        "y": 139.7,
+        "z": -27594.5
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:ammunitionBunker@-266,-5504",
+      "category": "buildings",
+      "type": "ammunitionBunker",
+      "original_name": "ammunitionBunker@-266,-5504",
+      "position": {
+        "x": -1330,
+        "y": 140.1,
+        "z": -27518.3
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:ammunitionBunker@-276,-5454",
+      "category": "buildings",
+      "type": "ammunitionBunker",
+      "original_name": "ammunitionBunker@-276,-5454",
+      "position": {
+        "x": -1382.2,
+        "y": 141.4,
+        "z": -27271.9
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:ammunitionBunker@-276,-5472",
+      "category": "buildings",
+      "type": "ammunitionBunker",
+      "original_name": "ammunitionBunker@-276,-5472",
+      "position": {
+        "x": -1382.2,
+        "y": 140.6,
+        "z": -27359.3
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:ammunitionBunker@-3789,6503",
+      "category": "buildings",
+      "type": "ammunitionBunker",
+      "original_name": "ammunitionBunker@-3789,6503",
+      "position": {
+        "x": -18943.7,
+        "y": 137.2,
+        "z": 32513.3
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:ammunitionBunker@-3792,6480",
+      "category": "buildings",
+      "type": "ammunitionBunker",
+      "original_name": "ammunitionBunker@-3792,6480",
+      "position": {
+        "x": -18959.5,
+        "y": 137.2,
+        "z": 32399
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:ammunitionBunker@-3805,6513",
+      "category": "buildings",
+      "type": "ammunitionBunker",
+      "original_name": "ammunitionBunker@-3805,6513",
+      "position": {
+        "x": -19024.2,
+        "y": 137.1,
+        "z": 32566.2
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:ammunitionBunker@-6817,-2258",
+      "category": "buildings",
+      "type": "ammunitionBunker",
+      "original_name": "ammunitionBunker@-6817,-2258",
+      "position": {
+        "x": -34086,
+        "y": 21.4,
+        "z": -11287.5
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:ammunitionBunker@-6820,-2281",
+      "category": "buildings",
+      "type": "ammunitionBunker",
+      "original_name": "ammunitionBunker@-6820,-2281",
+      "position": {
+        "x": -34098.8,
+        "y": 21.4,
+        "z": -11403.9
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:ammunitionBunker@-6822,-2305",
+      "category": "buildings",
+      "type": "ammunitionBunker",
+      "original_name": "ammunitionBunker@-6822,-2305",
+      "position": {
+        "x": -34112,
+        "y": 21.4,
+        "z": -11526
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:ammunitionBunker@2578,4062",
+      "category": "buildings",
+      "type": "ammunitionBunker",
+      "original_name": "ammunitionBunker@2578,4062",
+      "position": {
+        "x": 12891.5,
+        "y": 145.9,
+        "z": 20309.8
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:ammunitionBunker@2586,4076",
+      "category": "buildings",
+      "type": "ammunitionBunker",
+      "original_name": "ammunitionBunker@2586,4076",
+      "position": {
+        "x": 12927.9,
+        "y": 146.4,
+        "z": 20382.1
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:ammunitionBunker@2593,4091",
+      "category": "buildings",
+      "type": "ammunitionBunker",
+      "original_name": "ammunitionBunker@2593,4091",
+      "position": {
+        "x": 12963.8,
+        "y": 147.1,
+        "z": 20453
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:ammunitionBunker@2677,-1588",
+      "category": "buildings",
+      "type": "ammunitionBunker",
+      "original_name": "ammunitionBunker@2677,-1588",
+      "position": {
+        "x": 13386,
+        "y": 147.6,
+        "z": -7939.4
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:ammunitionBunker@3773,2532",
+      "category": "buildings",
+      "type": "ammunitionBunker",
+      "original_name": "ammunitionBunker@3773,2532",
+      "position": {
+        "x": 18864.5,
+        "y": 129.3,
+        "z": 12660.7
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:ammunitionBunker@5536,-3765",
+      "category": "buildings",
+      "type": "ammunitionBunker",
+      "original_name": "ammunitionBunker@5536,-3765",
+      "position": {
+        "x": 27680.7,
+        "y": 135.2,
+        "z": -18826.8
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:ammunitionBunker@5546,-3747",
+      "category": "buildings",
+      "type": "ammunitionBunker",
+      "original_name": "ammunitionBunker@5546,-3747",
+      "position": {
+        "x": 27731.7,
+        "y": 135.7,
+        "z": -18734.8
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:ammunitionBunker@5556,-3729",
+      "category": "buildings",
+      "type": "ammunitionBunker",
+      "original_name": "ammunitionBunker@5556,-3729",
+      "position": {
+        "x": 27782.3,
+        "y": 136,
+        "z": -18643.5
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:controlTower1@-149,-5512",
+      "category": "buildings",
+      "type": "controlTower1",
+      "original_name": "controlTower1@-149,-5512",
+      "position": {
+        "x": -746.3,
+        "y": 159.5,
+        "z": -27562.5
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:controlTower1@-3627,6420",
+      "category": "buildings",
+      "type": "controlTower1",
+      "original_name": "controlTower1@-3627,6420",
+      "position": {
+        "x": -18135,
+        "y": 161.8,
+        "z": 32101.5
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:controlTower1@-6799,-2272",
+      "category": "buildings",
+      "type": "controlTower1",
+      "original_name": "controlTower1@-6799,-2272",
+      "position": {
+        "x": -33993.2,
+        "y": 39.4,
+        "z": -11359.6
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:controlTower1@2612,3872",
+      "category": "buildings",
+      "type": "controlTower1",
+      "original_name": "controlTower1@2612,3872",
+      "position": {
+        "x": 13059.9,
+        "y": 160,
+        "z": 19358.7
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:controlTower1@5503,-3916",
+      "category": "buildings",
+      "type": "controlTower1",
+      "original_name": "controlTower1@5503,-3916",
+      "position": {
+        "x": 27514.7,
+        "y": 156.5,
+        "z": -19577.7
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:factory_large@-283,-5361",
+      "category": "buildings",
+      "type": "factory_large",
+      "original_name": "factory_large@-283,-5361",
+      "position": {
+        "x": -1415.5,
+        "y": 151.1,
+        "z": -26802.6
+      },
+      "observed_side": null,
+      "attached": false,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:factory_large@-3955,6394",
+      "category": "buildings",
+      "type": "factory_large",
+      "original_name": "factory_large@-3955,6394",
+      "position": {
+        "x": -19774,
+        "y": 146.3,
+        "z": 31970.6
+      },
+      "observed_side": null,
+      "attached": false,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:factory_large@-6922,-2383",
+      "category": "buildings",
+      "type": "factory_large",
+      "original_name": "factory_large@-6922,-2383",
+      "position": {
+        "x": -34610,
+        "y": 30.6,
+        "z": -11916
+      },
+      "observed_side": null,
+      "attached": false,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:factory_large@-7172,-1738",
+      "category": "buildings",
+      "type": "factory_large",
+      "original_name": "factory_large@-7172,-1738",
+      "position": {
+        "x": -35858,
+        "y": 30.6,
+        "z": -8688
+      },
+      "observed_side": null,
+      "attached": false,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:factory_large@2574,3727",
+      "category": "buildings",
+      "type": "factory_large",
+      "original_name": "factory_large@2574,3727",
+      "position": {
+        "x": 12869,
+        "y": 150.4,
+        "z": 18634
+      },
+      "observed_side": null,
+      "attached": false,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:factory_large@2619,3704",
+      "category": "buildings",
+      "type": "factory_large",
+      "original_name": "factory_large@2619,3704",
+      "position": {
+        "x": 13093.4,
+        "y": 150.4,
+        "z": 18522
+      },
+      "observed_side": null,
+      "attached": false,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:factory_large@2722,4005",
+      "category": "buildings",
+      "type": "factory_large",
+      "original_name": "factory_large@2722,4005",
+      "position": {
+        "x": 13607.9,
+        "y": 153.3,
+        "z": 20026.7
+      },
+      "observed_side": null,
+      "attached": false,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:factory_large@2924,-1217",
+      "category": "buildings",
+      "type": "factory_large",
+      "original_name": "factory_large@2924,-1217",
+      "position": {
+        "x": 14620,
+        "y": 151,
+        "z": -6086.2
+      },
+      "observed_side": null,
+      "attached": false,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:factory_tall@-219,-5456",
+      "category": "buildings",
+      "type": "factory_tall",
+      "original_name": "factory_tall@-219,-5456",
+      "position": {
+        "x": -1093.9,
+        "y": 164.5,
+        "z": -27280.8
+      },
+      "observed_side": null,
+      "attached": false,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:factory_tall@-3844,6539",
+      "category": "buildings",
+      "type": "factory_tall",
+      "original_name": "factory_tall@-3844,6539",
+      "position": {
+        "x": -19219.3,
+        "y": 159.2,
+        "z": 32694.8
+      },
+      "observed_side": null,
+      "attached": false,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:factory_tall@-3855,6542",
+      "category": "buildings",
+      "type": "factory_tall",
+      "original_name": "factory_tall@-3855,6542",
+      "position": {
+        "x": -19273.3,
+        "y": 159.2,
+        "z": 32712.4
+      },
+      "observed_side": null,
+      "attached": false,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:factory_tall@-7057,-1707",
+      "category": "buildings",
+      "type": "factory_tall",
+      "original_name": "factory_tall@-7057,-1707",
+      "position": {
+        "x": -35287.3,
+        "y": 42,
+        "z": -8536.2
+      },
+      "observed_side": null,
+      "attached": false,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:factory_tall@2541,3742",
+      "category": "buildings",
+      "type": "factory_tall",
+      "original_name": "factory_tall@2541,3742",
+      "position": {
+        "x": 12707,
+        "y": 161.3,
+        "z": 18708
+      },
+      "observed_side": null,
+      "attached": false,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:factory_tall@2733,4043",
+      "category": "buildings",
+      "type": "factory_tall",
+      "original_name": "factory_tall@2733,4043",
+      "position": {
+        "x": 13665.5,
+        "y": 168.9,
+        "z": 20216
+      },
+      "observed_side": null,
+      "attached": false,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:hangar_med@-122,-5557",
+      "category": "buildings",
+      "type": "hangar_med",
+      "original_name": "hangar_med@-122,-5557",
+      "position": {
+        "x": -611.3,
+        "y": 137.6,
+        "z": -27783.7
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:hangar_med@-132,-5544",
+      "category": "buildings",
+      "type": "hangar_med",
+      "original_name": "hangar_med@-132,-5544",
+      "position": {
+        "x": -660.4,
+        "y": 137.6,
+        "z": -27717.9
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:hangar_med@-153,-5612",
+      "category": "buildings",
+      "type": "hangar_med",
+      "original_name": "hangar_med@-153,-5612",
+      "position": {
+        "x": -765.6,
+        "y": 135.2,
+        "z": -28057.6
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:hangar_med@-169,-5481",
+      "category": "buildings",
+      "type": "hangar_med",
+      "original_name": "hangar_med@-169,-5481",
+      "position": {
+        "x": -845.8,
+        "y": 139.7,
+        "z": -27406.2
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:hangar_med@-2026,-1286",
+      "category": "buildings",
+      "type": "hangar_med",
+      "original_name": "hangar_med@-2026,-1286",
+      "position": {
+        "x": -10127.9,
+        "y": 135.7,
+        "z": -6428.7
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:hangar_med@-219,-5481",
+      "category": "buildings",
+      "type": "hangar_med",
+      "original_name": "hangar_med@-219,-5481",
+      "position": {
+        "x": -1092.9,
+        "y": 138.5,
+        "z": -27406.5
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:hangar_med@-3740,6457",
+      "category": "buildings",
+      "type": "hangar_med",
+      "original_name": "hangar_med@-3740,6457",
+      "position": {
+        "x": -18702.3,
+        "y": 136.5,
+        "z": 32286.3
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:hangar_med@-3902,6516",
+      "category": "buildings",
+      "type": "hangar_med",
+      "original_name": "hangar_med@-3902,6516",
+      "position": {
+        "x": -19508.2,
+        "y": 134.5,
+        "z": 32580.7
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:hangar_med@-6821,-2376",
+      "category": "buildings",
+      "type": "hangar_med",
+      "original_name": "hangar_med@-6821,-2376",
+      "position": {
+        "x": -34106.6,
+        "y": 19.1,
+        "z": -11878.6
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:hangar_med@-6886,-2505",
+      "category": "buildings",
+      "type": "hangar_med",
+      "original_name": "hangar_med@-6886,-2505",
+      "position": {
+        "x": -34431.7,
+        "y": 19.8,
+        "z": -12524.9
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:hangar_med@2522,3762",
+      "category": "buildings",
+      "type": "hangar_med",
+      "original_name": "hangar_med@2522,3762",
+      "position": {
+        "x": 12612,
+        "y": 135.8,
+        "z": 18812.5
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:hangar_med@2608,4189",
+      "category": "buildings",
+      "type": "hangar_med",
+      "original_name": "hangar_med@2608,4189",
+      "position": {
+        "x": 13038.4,
+        "y": 147.8,
+        "z": 20945.6
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:hangar_med@2741,4122",
+      "category": "buildings",
+      "type": "hangar_med",
+      "original_name": "hangar_med@2741,4122",
+      "position": {
+        "x": 13703.5,
+        "y": 144.4,
+        "z": 20611.3
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:Helipad@-177,-5460",
+      "category": "buildings",
+      "type": "Helipad",
+      "original_name": "Helipad@-177,-5460",
+      "position": {
+        "x": -885.1,
+        "y": 140.2,
+        "z": -27299.5
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:Helipad@-1902,-1114",
+      "category": "buildings",
+      "type": "Helipad",
+      "original_name": "Helipad@-1902,-1114",
+      "position": {
+        "x": -9508.1,
+        "y": 141.5,
+        "z": -5568.6
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:Helipad@-1977,-1288",
+      "category": "buildings",
+      "type": "Helipad",
+      "original_name": "Helipad@-1977,-1288",
+      "position": {
+        "x": -9885.7,
+        "y": 135.9,
+        "z": -6440.3
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:Helipad@-215,-5525",
+      "category": "buildings",
+      "type": "Helipad",
+      "original_name": "Helipad@-215,-5525",
+      "position": {
+        "x": -1074.5,
+        "y": 138.3,
+        "z": -27626.1
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:Helipad@-311,-5324",
+      "category": "buildings",
+      "type": "Helipad",
+      "original_name": "Helipad@-311,-5324",
+      "position": {
+        "x": -1557.2,
+        "y": 142.5,
+        "z": -26619.4
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:Helipad@-3559,6397",
+      "category": "buildings",
+      "type": "Helipad",
+      "original_name": "Helipad@-3559,6397",
+      "position": {
+        "x": -17796.7,
+        "y": 140.6,
+        "z": 31986.5
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:Helipad@-3604,6412",
+      "category": "buildings",
+      "type": "Helipad",
+      "original_name": "Helipad@-3604,6412",
+      "position": {
+        "x": -18019.4,
+        "y": 141.1,
+        "z": 32061.4
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:Helipad@-6806,-2316",
+      "category": "buildings",
+      "type": "Helipad",
+      "original_name": "Helipad@-6806,-2316",
+      "position": {
+        "x": -34031,
+        "y": 19.4,
+        "z": -11580
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:Helipad@-6819,-2434",
+      "category": "buildings",
+      "type": "Helipad",
+      "original_name": "Helipad@-6819,-2434",
+      "position": {
+        "x": -34096.2,
+        "y": 19.2,
+        "z": -12168.1
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:Helipad@-6826,-2493",
+      "category": "buildings",
+      "type": "Helipad",
+      "original_name": "Helipad@-6826,-2493",
+      "position": {
+        "x": -34129,
+        "y": 19.9,
+        "z": -12464.1
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:Helipad@2498,3918",
+      "category": "buildings",
+      "type": "Helipad",
+      "original_name": "Helipad@2498,3918",
+      "position": {
+        "x": 12489.7,
+        "y": 139.6,
+        "z": 19589.2
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:Helipad@2647,3839",
+      "category": "buildings",
+      "type": "Helipad",
+      "original_name": "Helipad@2647,3839",
+      "position": {
+        "x": 13236.3,
+        "y": 140.3,
+        "z": 19195.1
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:Helipad@2666,-1524",
+      "category": "buildings",
+      "type": "Helipad",
+      "original_name": "Helipad@2666,-1524",
+      "position": {
+        "x": 13329.3,
+        "y": 145.6,
+        "z": -7620.4
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:Helipad@2699,-1584",
+      "category": "buildings",
+      "type": "Helipad",
+      "original_name": "Helipad@2699,-1584",
+      "position": {
+        "x": 13496.4,
+        "y": 145.8,
+        "z": -7917.7
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:Helipad@2742,4090",
+      "category": "buildings",
+      "type": "Helipad",
+      "original_name": "Helipad@2742,4090",
+      "position": {
+        "x": 13710.2,
+        "y": 144.7,
+        "z": 20449
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:Helipad@3754,2552",
+      "category": "buildings",
+      "type": "Helipad",
+      "original_name": "Helipad@3754,2552",
+      "position": {
+        "x": 18770.5,
+        "y": 125.3,
+        "z": 12762.3
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:Helipad@3761,2557",
+      "category": "buildings",
+      "type": "Helipad",
+      "original_name": "Helipad@3761,2557",
+      "position": {
+        "x": 18805.3,
+        "y": 125.3,
+        "z": 12787
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:Helipad@5501,-3841",
+      "category": "buildings",
+      "type": "Helipad",
+      "original_name": "Helipad@5501,-3841",
+      "position": {
+        "x": 27504.6,
+        "y": 135.5,
+        "z": -19206.8
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:Helipad@5536,-3879",
+      "category": "buildings",
+      "type": "Helipad",
+      "original_name": "Helipad@5536,-3879",
+      "position": {
+        "x": 27680.3,
+        "y": 135.5,
+        "z": -19393.5
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:radarStation1@-1173,-4869",
+      "category": "buildings",
+      "type": "radarStation1",
+      "original_name": "radarStation1@-1173,-4869",
+      "position": {
+        "x": -5867.1,
+        "y": 915.3,
+        "z": -24343.6
+      },
+      "observed_side": null,
+      "attached": false,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:radarStation1@-1863,2066",
+      "category": "buildings",
+      "type": "radarStation1",
+      "original_name": "radarStation1@-1863,2066",
+      "position": {
+        "x": -9315.3,
+        "y": 935.1,
+        "z": 10328.6
+      },
+      "observed_side": null,
+      "attached": false,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:radarStation1@-3069,-1021",
+      "category": "buildings",
+      "type": "radarStation1",
+      "original_name": "radarStation1@-3069,-1021",
+      "position": {
+        "x": -15347.1,
+        "y": 746.9,
+        "z": -5106
+      },
+      "observed_side": null,
+      "attached": false,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:radarStation1@-362,4064",
+      "category": "buildings",
+      "type": "radarStation1",
+      "original_name": "radarStation1@-362,4064",
+      "position": {
+        "x": -1812.4,
+        "y": 677.8,
+        "z": 20318.1
+      },
+      "observed_side": null,
+      "attached": false,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:radarStation1@-3834,6491",
+      "category": "buildings",
+      "type": "radarStation1",
+      "original_name": "radarStation1@-3834,6491",
+      "position": {
+        "x": -19168.2,
+        "y": 145,
+        "z": 32456.3
+      },
+      "observed_side": null,
+      "attached": false,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:radarStation1@-7297,-2093",
+      "category": "buildings",
+      "type": "radarStation1",
+      "original_name": "radarStation1@-7297,-2093",
+      "position": {
+        "x": -36484.8,
+        "y": 114,
+        "z": -10465
+      },
+      "observed_side": null,
+      "attached": false,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:radarStation1@1536,-2475",
+      "category": "buildings",
+      "type": "radarStation1",
+      "original_name": "radarStation1@1536,-2475",
+      "position": {
+        "x": 7678.5,
+        "y": 795.3,
+        "z": -12376.9
+      },
+      "observed_side": null,
+      "attached": false,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:radarStation1@2702,1327",
+      "category": "buildings",
+      "type": "radarStation1",
+      "original_name": "radarStation1@2702,1327",
+      "position": {
+        "x": 13512.3,
+        "y": 454.1,
+        "z": 6634.6
+      },
+      "observed_side": null,
+      "attached": false,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:radarStation1@5919,-1281",
+      "category": "buildings",
+      "type": "radarStation1",
+      "original_name": "radarStation1@5919,-1281",
+      "position": {
+        "x": 29596.9,
+        "y": 644.6,
+        "z": -6406.4
+      },
+      "observed_side": null,
+      "attached": false,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:refinery_main@2810,-1213",
+      "category": "buildings",
+      "type": "refinery_main",
+      "original_name": "refinery_main@2810,-1213",
+      "position": {
+        "x": 14048.6,
+        "y": 174.6,
+        "z": -6065.3
+      },
+      "observed_side": null,
+      "attached": false,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:refinery_main@2862,-1275",
+      "category": "buildings",
+      "type": "refinery_main",
+      "original_name": "refinery_main@2862,-1275",
+      "position": {
+        "x": 14308,
+        "y": 172.7,
+        "z": -6373.6
+      },
+      "observed_side": null,
+      "attached": false,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:revetment1@-2062,-1294",
+      "category": "buildings",
+      "type": "revetment1",
+      "original_name": "revetment1@-2062,-1294",
+      "position": {
+        "x": -10311.2,
+        "y": 137.9,
+        "z": -6470.5
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:revetment1@-2072,-1296",
+      "category": "buildings",
+      "type": "revetment1",
+      "original_name": "revetment1@-2072,-1296",
+      "position": {
+        "x": -10361,
+        "y": 137.9,
+        "z": -6478.5
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:revetment1@-2099,-1304",
+      "category": "buildings",
+      "type": "revetment1",
+      "original_name": "revetment1@-2099,-1304",
+      "position": {
+        "x": -10495.9,
+        "y": 137.9,
+        "z": -6522.3
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:revetment1@2673,-1550",
+      "category": "buildings",
+      "type": "revetment1",
+      "original_name": "revetment1@2673,-1550",
+      "position": {
+        "x": 13364.7,
+        "y": 147.4,
+        "z": -7749.6
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:revetment1@2677,-1559",
+      "category": "buildings",
+      "type": "revetment1",
+      "original_name": "revetment1@2677,-1559",
+      "position": {
+        "x": 13384.5,
+        "y": 147.4,
+        "z": -7795.2
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:revetment1@3780,2526",
+      "category": "buildings",
+      "type": "revetment1",
+      "original_name": "revetment1@3780,2526",
+      "position": {
+        "x": 18900.8,
+        "y": 134.4,
+        "z": 12627.5
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:revetment1@3799,2531",
+      "category": "buildings",
+      "type": "revetment1",
+      "original_name": "revetment1@3799,2531",
+      "position": {
+        "x": 18992.7,
+        "y": 134.4,
+        "z": 12653.1
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:shelter1@-126,-5575",
+      "category": "buildings",
+      "type": "shelter1",
+      "original_name": "shelter1@-126,-5575",
+      "position": {
+        "x": -629.6,
+        "y": 137.1,
+        "z": -27874
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:shelter1@-148,-5545",
+      "category": "buildings",
+      "type": "shelter1",
+      "original_name": "shelter1@-148,-5545",
+      "position": {
+        "x": -741.7,
+        "y": 137.7,
+        "z": -27723.1
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:shelter1@-153,-5572",
+      "category": "buildings",
+      "type": "shelter1",
+      "original_name": "shelter1@-153,-5572",
+      "position": {
+        "x": -764,
+        "y": 136.9,
+        "z": -27860.4
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:shelter1@-165,-5522",
+      "category": "buildings",
+      "type": "shelter1",
+      "original_name": "shelter1@-165,-5522",
+      "position": {
+        "x": -824.1,
+        "y": 138.9,
+        "z": -27611.5
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:shelter1@-175,-5588",
+      "category": "buildings",
+      "type": "shelter1",
+      "original_name": "shelter1@-175,-5588",
+      "position": {
+        "x": -875.6,
+        "y": 136.7,
+        "z": -27942.4
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:shelter1@-340,-5259",
+      "category": "buildings",
+      "type": "shelter1",
+      "original_name": "shelter1@-340,-5259",
+      "position": {
+        "x": -1701.2,
+        "y": 143.8,
+        "z": -26294.3
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:shelter1@-364,-5227",
+      "category": "buildings",
+      "type": "shelter1",
+      "original_name": "shelter1@-364,-5227",
+      "position": {
+        "x": -1819.7,
+        "y": 145.3,
+        "z": -26134.4
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:shelter1@-3923,6425",
+      "category": "buildings",
+      "type": "shelter1",
+      "original_name": "shelter1@-3923,6425",
+      "position": {
+        "x": -19616.4,
+        "y": 135.3,
+        "z": 32126.2
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:shelter1@-3935,6429",
+      "category": "buildings",
+      "type": "shelter1",
+      "original_name": "shelter1@-3935,6429",
+      "position": {
+        "x": -19673.5,
+        "y": 135.1,
+        "z": 32145.1
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:shelter1@-3946,6433",
+      "category": "buildings",
+      "type": "shelter1",
+      "original_name": "shelter1@-3946,6433",
+      "position": {
+        "x": -19730.3,
+        "y": 134.8,
+        "z": 32164
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:shelter1@-3957,6437",
+      "category": "buildings",
+      "type": "shelter1",
+      "original_name": "shelter1@-3957,6437",
+      "position": {
+        "x": -19787.3,
+        "y": 134.5,
+        "z": 32182.9
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:shelter1@-6823,-2391",
+      "category": "buildings",
+      "type": "shelter1",
+      "original_name": "shelter1@-6823,-2391",
+      "position": {
+        "x": -34115.9,
+        "y": 19.1,
+        "z": -11955.4
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:shelter1@-6824,-2403",
+      "category": "buildings",
+      "type": "shelter1",
+      "original_name": "shelter1@-6824,-2403",
+      "position": {
+        "x": -34122.3,
+        "y": 19.1,
+        "z": -12014.4
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:shelter1@-6860,-2507",
+      "category": "buildings",
+      "type": "shelter1",
+      "original_name": "shelter1@-6860,-2507",
+      "position": {
+        "x": -34299.5,
+        "y": 20,
+        "z": -12537.3
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:shelter1@-6870,-2506",
+      "category": "buildings",
+      "type": "shelter1",
+      "original_name": "shelter1@-6870,-2506",
+      "position": {
+        "x": -34350.9,
+        "y": 20,
+        "z": -12531.9
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:shelter1@2604,4170",
+      "category": "buildings",
+      "type": "shelter1",
+      "original_name": "shelter1@2604,4170",
+      "position": {
+        "x": 13020.2,
+        "y": 147.1,
+        "z": 20849.9
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:shelter1@2644,4204",
+      "category": "buildings",
+      "type": "shelter1",
+      "original_name": "shelter1@2644,4204",
+      "position": {
+        "x": 13218.2,
+        "y": 148.4,
+        "z": 21021
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:shelter1@2702,3717",
+      "category": "buildings",
+      "type": "shelter1",
+      "original_name": "shelter1@2702,3717",
+      "position": {
+        "x": 13511.7,
+        "y": 139.7,
+        "z": 18586.7
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:shelter1@2719,4112",
+      "category": "buildings",
+      "type": "shelter1",
+      "original_name": "shelter1@2719,4112",
+      "position": {
+        "x": 13594.7,
+        "y": 144.5,
+        "z": 20561.3
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:shelter1@2730,3711",
+      "category": "buildings",
+      "type": "shelter1",
+      "original_name": "shelter1@2730,3711",
+      "position": {
+        "x": 13647.9,
+        "y": 139.9,
+        "z": 18554
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:shelter1@2736,4145",
+      "category": "buildings",
+      "type": "shelter1",
+      "original_name": "shelter1@2736,4145",
+      "position": {
+        "x": 13677.9,
+        "y": 145,
+        "z": 20727.2
+      },
+      "observed_side": "Boscali",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:shelter1@5506,-3813",
+      "category": "buildings",
+      "type": "shelter1",
+      "original_name": "shelter1@5506,-3813",
+      "position": {
+        "x": 27529.4,
+        "y": 134.6,
+        "z": -19066.2
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:shelter1@5507,-3863",
+      "category": "buildings",
+      "type": "shelter1",
+      "original_name": "shelter1@5507,-3863",
+      "position": {
+        "x": 27533.5,
+        "y": 135.4,
+        "z": -19314.6
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:shelter1@5514,-3881",
+      "category": "buildings",
+      "type": "shelter1",
+      "original_name": "shelter1@5514,-3881",
+      "position": {
+        "x": 27568.5,
+        "y": 135.4,
+        "z": -19405.9
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:shelter1@5516,-3794",
+      "category": "buildings",
+      "type": "shelter1",
+      "original_name": "shelter1@5516,-3794",
+      "position": {
+        "x": 27581.5,
+        "y": 133.4,
+        "z": -18972.2
+      },
+      "observed_side": "Primeva",
+      "attached": true,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:storageTank@-287,-5420",
+      "category": "buildings",
+      "type": "storageTank",
+      "original_name": "storageTank@-287,-5420",
+      "position": {
+        "x": -1434.9,
+        "y": 140.2,
+        "z": -27099.8
+      },
+      "observed_side": null,
+      "attached": false,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:storageTank@-3561,6432",
+      "category": "buildings",
+      "type": "storageTank",
+      "original_name": "storageTank@-3561,6432",
+      "position": {
+        "x": -17807.1,
+        "y": 140.8,
+        "z": 32158
+      },
+      "observed_side": null,
+      "attached": false,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:storageTank@2496,3961",
+      "category": "buildings",
+      "type": "storageTank",
+      "original_name": "storageTank@2496,3961",
+      "position": {
+        "x": 12478.4,
+        "y": 138.9,
+        "z": 19804.4
+      },
+      "observed_side": null,
+      "attached": false,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:storageTank@2680,3688",
+      "category": "buildings",
+      "type": "storageTank",
+      "original_name": "storageTank@2680,3688",
+      "position": {
+        "x": 13398.6,
+        "y": 139.2,
+        "z": 18441.8
+      },
+      "observed_side": null,
+      "attached": false,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:storageTank@2819,-1259",
+      "category": "buildings",
+      "type": "storageTank",
+      "original_name": "storageTank@2819,-1259",
+      "position": {
+        "x": 14094.9,
+        "y": 144.6,
+        "z": -6293.1
+      },
+      "observed_side": null,
+      "attached": false,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:storageTank@2850,-1235",
+      "category": "buildings",
+      "type": "storageTank",
+      "original_name": "storageTank@2850,-1235",
+      "position": {
+        "x": 14249.1,
+        "y": 144.6,
+        "z": -6173.2
+      },
+      "observed_side": null,
+      "attached": false,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:storageTank@2860,-1176",
+      "category": "buildings",
+      "type": "storageTank",
+      "original_name": "storageTank@2860,-1176",
+      "position": {
+        "x": 14300.4,
+        "y": 141.4,
+        "z": -5880.2
+      },
+      "observed_side": null,
+      "attached": false,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    },
+    {
+      "id": "buildings:storageTank@2892,-1152",
+      "category": "buildings",
+      "type": "storageTank",
+      "original_name": "storageTank@2892,-1152",
+      "position": {
+        "x": 14458.7,
+        "y": 140.7,
+        "z": -5760.7
+      },
+      "observed_side": null,
+      "attached": false,
+      "placement": "BuiltIn",
+      "faction_status": "not-established",
+      "mission_authored": false
+    }
+  ]
+}
