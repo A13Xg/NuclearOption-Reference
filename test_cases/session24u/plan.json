@@ -1,0 +1,47 @@
+{
+ "session": "session24u",
+ "created_utc": "2026-10-14T04:09:29.408428+00:00",
+ "git_commit": "b0a5970f958759e0cd1e92f2351780d43b4b5ccb",
+ "game_assembly_sha256": "eb3b93bdaec37dd7b3bab72f801a2c84e5be2ae3c559f39251e2320ae6b11ccc",
+ "play": [],
+ "missions": [
+  {
+   "mission": "s24_a_placed",
+   "question": "does DestroyUnits complete for a building the mission places itself, when RemoveUnit removes it; does a placed building that is never removed complete at the start?",
+   "predict": "D_placed 30 s; D_stay never; D_friend 45 s",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "FRIEND",
+     "type": "MBT1",
+     "x": -26250,
+     "z": 1250,
+     "note": "own-faction vehicle (control)",
+     "expect": "removed at 45 s; D_friend completes"
+    },
+    {
+     "name": "CTRL_REMOVE",
+     "type": "ammunitionBunker",
+     "x": -24750,
+     "z": 16750,
+     "note": "placed building, removed",
+     "expect": "removed at 30 s; D_placed completes"
+    },
+    {
+     "name": "CTRL_STAY",
+     "type": "ammunitionBunker",
+     "x": -23500,
+     "z": 17750,
+     "note": "placed building, never removed",
+     "expect": "no removal: D_stay never completes"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  }
+ ]
+}

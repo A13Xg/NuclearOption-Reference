@@ -1,0 +1,22 @@
+{
+ "runs": [
+  {
+   "mission": "s24_a_placed",
+   "session": "session24u",
+   "stamp": "20261013T210929",
+   "cap": 150.0,
+   "log": "session24u/s24_a_placed-20261013T210929.log",
+   "seconds": 132.2,
+   "loaded": true,
+   "finish": "Victory",
+   "finish_at": 120.0,
+   "exceptions": [],
+   "exit": 1,
+   "replay": "2026-10-13T21-09-33_s24_a_placed_Terrain1.acmi",
+   "replays": [
+    "2026-10-13T21-09-33_s24_a_placed_Terrain1.acmi"
+   ],
+   "player_altitude_drops": []
+  }
+ ]
+}

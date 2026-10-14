@@ -1155,6 +1155,13 @@
    "sha256": "ce0e6307ef805e6d1df0bf638b1fb2db3642d8b0399bc7f6292ca3fc2bbcc751",
    "size": 133246
   },
+  "Replays/2026-10-13T21-09-33_s24_a_placed_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s24_a_placed",
+   "recorded": "2026-10-13T21-09-33",
+   "sha256": "6c48a05317bfcddcda058cffa3db8c55d93932ec86f08b20ffa3e8f71d3d763c",
+   "size": 135616
+  },
   "headless-logs/adhoc/s14_destroy-20261012T203920.log": {
    "kind": "headless-log",
    "mission": "s14_destroy",
@@ -1504,6 +1511,13 @@
    "session": "session24t",
    "sha256": "f2520dc4c1bd14ee1574ef2f62e7f02ac12bbb42d08ad4619736dcf195df5dd8",
    "size": 57044
+  },
+  "headless-logs/session24u/s24_a_placed-20261013T210929.log": {
+   "kind": "headless-log",
+   "mission": "s24_a_placed",
+   "session": "session24u",
+   "sha256": "e07a7efd1b2870d4f63f06d4e6f4043d7907460e87d067027a71b3afd67c1f05",
+   "size": 56693
   }
  }
 }

@@ -6,11 +6,11 @@
   "data": 40,
   "doc": 18,
   "entity": 48,
-  "evidence": 60,
+  "evidence": 61,
   "fact": 115,
   "pattern": 6,
   "rule": 35,
-  "tool": 66,
+  "tool": 67,
   "unknown": 39
  },
  "entries": [
@@ -1912,6 +1912,20 @@
    "path": "test_cases/session24t",
    "title": "Session 24t: built-in shelters by game name, no removal (chunk HL-1 follow-up)",
    "summary": "1 mission(s): s24_a_shelter",
+   "phase": "session",
+   "files": {
+    "results": true,
+    "plan": true,
+    "results_json": true
+   },
+   "cited_by_facts": []
+  },
+  {
+   "id": "evidence:session24u",
+   "kind": "evidence",
+   "path": "test_cases/session24u",
+   "title": "Session 24u: a building the mission places, removed and not removed (chunk HL-1 follow-up)",
+   "summary": "1 mission(s): s24_a_placed",
    "phase": "session",
    "files": {
     "results": true,
@@ -4504,6 +4518,13 @@
    "path": "tools/gen_session24t.py",
    "title": "gen_session24t.py",
    "summary": "Session 24t: built-in shelters by game name with NO removal at all. Chunk HL-1 follow-up to session 24s."
+  },
+  {
+   "id": "tool:gen_session24u",
+   "kind": "tool",
+   "path": "tools/gen_session24u.py",
+   "title": "gen_session24u.py",
+   "summary": "Session 24u: a building the mission places itself, removed and not removed, with a vehicle control. Chunk HL-1 follow-up to session 24t."
   },
   {
    "id": "tool:grid",
