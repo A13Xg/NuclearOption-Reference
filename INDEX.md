@@ -342,7 +342,7 @@ Sessions are the combined play or headless runs (`plan.json`, `missions/`, `resu
 | `session24` | Session 24: DestroyUnits kinds, built-in name, friendly target, duplicate name (chunk HL-1) | 0 |
 | `session24r` | Session 24r: rerun of the keep mission with the player unarmed (chunk HL-1) | 0 |
 | `session24s` | Session 24s: built-in shelters by game name, with controls (chunk HL-1 follow-up) | 0 |
-| `session24t` | 1 mission(s): s24_a_shelter | 0 |
+| `session24t` | Session 24t: built-in shelters by game name, no removal (chunk HL-1 follow-up) | 0 |
 
 | Discovery folder | What it is | Facts citing it |
 |---|---|---|

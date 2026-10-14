@@ -1910,13 +1910,13 @@
    "id": "evidence:session24t",
    "kind": "evidence",
    "path": "test_cases/session24t",
-   "title": "1 mission(s): s24_a_shelter",
+   "title": "Session 24t: built-in shelters by game name, no removal (chunk HL-1 follow-up)",
    "summary": "1 mission(s): s24_a_shelter",
    "phase": "session",
    "files": {
-    "results": false,
+    "results": true,
     "plan": true,
-    "results_json": false
+    "results_json": true
    },
    "cited_by_facts": []
   },

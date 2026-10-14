@@ -1148,6 +1148,13 @@
    "sha256": "c62e96da72e8080c22f40c91a4896451d0466b52421a6b8b50b1eb0a3a91e194",
    "size": 134631
   },
+  "Replays/2026-10-13T20-58-51_s24_a_shelter_Terrain1.acmi": {
+   "kind": "test",
+   "mission": "s24_a_shelter",
+   "recorded": "2026-10-13T20-58-51",
+   "sha256": "ce0e6307ef805e6d1df0bf638b1fb2db3642d8b0399bc7f6292ca3fc2bbcc751",
+   "size": 133246
+  },
   "headless-logs/adhoc/s14_destroy-20261012T203920.log": {
    "kind": "headless-log",
    "mission": "s14_destroy",
@@ -1490,6 +1497,13 @@
    "session": "session24s",
    "sha256": "c57575e619c0899e39a69c558826ea341a567028eb91f7868750733d5db66cde",
    "size": 57324
+  },
+  "headless-logs/session24t/s24_a_shelter-20261013T205847.log": {
+   "kind": "headless-log",
+   "mission": "s24_a_shelter",
+   "session": "session24t",
+   "sha256": "f2520dc4c1bd14ee1574ef2f62e7f02ac12bbb42d08ad4619736dcf195df5dd8",
+   "size": 57044
   }
  }
 }
