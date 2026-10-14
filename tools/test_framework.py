@@ -252,6 +252,36 @@ check("CompleteOtherObjective any fires with the first timed target", next(t for
 _gc["objectives"][-1]["completeOrder"] = "CompleteSome"
 check("CompleteOtherObjective some uses the completion percentage", next(t for t in graph.analyze(_gc)["timeline"] if t["objective"] == "Both")["fires_at"] == 5.0)
 check("the timeline rows carry no 'time_basis' (it was always 'measured') and the text no '[time assumed]'", all("time_basis" not in t for t in graph.analyze(_gt)["timeline"]) and "[time assumed]" not in graph.to_text(graph.analyze(_gt)))
+# TODO O29: intervals instead of exact-or-unknown, certainty, a ceiling on units, a conditional end
+_row = lambda g, n: next(t for t in g["timeline"] if t["objective"] == n)
+_g1 = graph.analyze(_gc)
+_gc["objectives"][-1]["completeOrder"] = "CompleteAll"
+_g1 = graph.analyze(_gc)
+check("timer chains have exact intervals and are certain: Early 5, Late 30, Both(all) 30", _row(_g1, "Early")["fires_between"] == [5.0, 5.0] and _row(_g1, "Late")["fires_between"] == [30.0, 30.0] and _row(_g1, "Both")["fires_between"] == [30.0, 30.0] and all(_row(_g1, n)["certain"] for n in ("Early", "Late", "Both")), str([_row(_g1, n) for n in ("Early", "Late", "Both")]))
+_ge = mb.new_mission("event fixture")
+_ge["objectives"][0]["Outcomes"] = ["go"]
+_ge["outcomes"].append(mb.start_objective("go", ["Kill", "Quick"]))
+_ge["objectives"] += [mb.destroy_units("Kill", "Boscali", ["T"], ["after"]), mb.wait_seconds("Quick", "Boscali", 5), mb.wait_seconds("After", "Boscali", 10)]
+_ge["outcomes"] += [mb.start_objective("after", ["After"])]
+_ge["objectives"][-1]["Outcomes"] = ["finish"]
+_ge["outcomes"].append(mb.end_game("finish", True))
+_g2 = graph.analyze(_ge)
+check("an objective that waits for an event has a lower bound and no upper bound, and is not certain", _row(_g2, "Kill")["fires_between"] == [0.0, None] and _row(_g2, "Kill")["certain"] is False, str(_row(_g2, "Kill")))
+check("a timer started by an event keeps its seconds in the lower bound: After starts 0.. and fires 10..", _row(_g2, "After")["starts_between"] == [0.0, None] and _row(_g2, "After")["fires_between"] == [10.0, None] and _row(_g2, "After")["certain"] is False, str(_row(_g2, "After")))
+check("an EndGame that only an event path reaches is noted as one that may never end the mission", any("ends only if 'After'" in n for n in _g2["notes"]), str(_g2["notes"]))
+_ge2 = copy.deepcopy(_ge)
+_ge2["objectives"][_ge2["objectives"].index(next(o for o in _ge2["objectives"] if o["UniqueName"] == "Quick"))]["Outcomes"] = ["finish"]
+check("an EndGame that a timer path also reaches has no conditional-end note", not any("ends only if" in n for n in graph.analyze(_ge2)["notes"]), str(graph.analyze(_ge2)["notes"]))
+_gm = copy.deepcopy(_ge)
+_gm["objectives"].append(mb.complete_other("Mixed", "Boscali", ["Quick", "Kill"], ["finish"], order="CompleteAll"))
+next(o for o in _gm["outcomes"] if o["UniqueName"] == "go")["objectivesToStart"].append("Mixed")
+check("CompleteAll of a timer and an event: lower bound is the later lower bound, no upper bound", _row(graph.analyze(_gm), "Mixed")["fires_between"] == [5.0, None], str(_row(graph.analyze(_gm), "Mixed")))
+_gm["objectives"][-1]["completeOrder"] = "CompleteAny"
+check("CompleteAny of a timer and an event: fires between the timer's lower bound and the timer's time", _row(graph.analyze(_gm), "Mixed")["fires_between"] == [0.0, 5.0], str(_row(graph.analyze(_gm), "Mixed")))
+_uc = graph.analyze(gm)["unit_counts"]
+check("unit_counts: a ceiling that adds the units spawned at a known and at an unknown time to those at the start", _uc["max_simultaneous"] == _uc["at_start"] + _uc["spawned_at_known_time"] + _uc["spawned_at_unknown_time"] and sum(_uc["max_simultaneous_by_faction"].values()) == _uc["max_simultaneous"] and "RemoveUnit" in _uc["ignores"], str(_uc))
+check("graph text shows an interval and (conditional) for an event objective and the unit ceiling", "0..?" in graph.to_text(_g2) and "(conditional)" in graph.to_text(_g2) and "AT MOST" in graph.to_text(_g2))
+
 _gd = copy.deepcopy(gm)
 _gd["objectives"].append(mb.destroy_units("Kill B", "Boscali", ["B"], ["Win"]))
 _gd["outcomes"].append(mb.end_game("Win", True))
@@ -362,6 +392,16 @@ _pn = [n for n in compile_spec(_np)["report"]["graph_notes"] if "unk.spawn-point
 _mn = copy.deepcopy(_np); _mn["airbases"] = [{"name": "Maris Airport", "owner": "Boscali"}]
 check("a spec whose player can only spawn at an untested airbase gets a graph note naming unk.spawn-points; Maris Airport and a player aircraft do not",
       len(_pn) == 1 and not [n for n in compile_spec(_mn)["report"]["graph_notes"] if "unk.spawn-points" in n] and not [n for n in compile_spec(spec())["report"]["graph_notes"] if "unk.spawn-points" in n], str(_pn))
+
+# ---- an authored building on top of a built-in one is a second building (TODO O25) -------------------------------------------------------------------------------------
+from nomlib import builtins as _bi
+_b0 = _bi.load()["maps"]["Terrain1"]["buildings"][0]
+_bm = compile_spec(spec())["mission"]
+_unit_b = lambda n, t, x, z: {"type": t, "faction": "", "UniqueName": n, "globalPosition": {"x": x, "y": _b0["position"]["y"], "z": z}, "rotation": {"x": 0.0, "y": 0.0, "z": 0.0, "w": 1.0}}
+_bm["buildings"] = [_unit_b("Dup", _b0["type"], _b0["position"]["x"] + 1.0, _b0["position"]["z"]), _unit_b("OtherType", "no_such_type", _b0["position"]["x"], _b0["position"]["z"]), _unit_b("Far", _b0["type"], _b0["position"]["x"] + 400.0, _b0["position"]["z"])]
+_dn = [n for n in graph.analyze(_bm)["notes"] if "built-in" in n]
+check("graph: an authored building within 5 m of a built-in building of the same type is noted (with the built-in's name); another type or a building far away is not", len(_dn) == 1 and "Dup" in _dn[0] and _b0["map_unit_name"] in _dn[0], str(_dn))
+check("graph: a mission without buildings has no built-in note", not [n for n in graph.analyze(compile_spec(spec())["mission"])["notes"] if "built-in" in n])
 
 # ---- built-in buildings: nom near (candidates/builtins/game-buildings.json) and the map names ------------------------------------------------------------------
 _nr = run("near", "13045", "19568", "--radius", "400")

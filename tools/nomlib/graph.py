@@ -7,14 +7,101 @@
 An objective is *activated* when Mission Start (or an activated objective's completion) fires a StartObjective outcome that names it. Times are
 earliest-possible seconds from mission start where every step before is a WaitSeconds; a step that depends on a player or on an event in the world makes the
 time unknown (None). The recorder reads about 1 s later than these times.
+Each timeline row also has starts_between and fires_between ([earliest, latest], latest None when it waits for a player or an event) and certain (reached from Mission Start through timers only);
+unit_counts is a ceiling on units present at once; a note says when the only path to an EndGame is conditional.
 """
 import math
 
 import validate_mission as vm
+from nomlib import builtins
 from nomlib.ops import UNIT_LISTS
 
 POSITION_TYPES = ("DestroyUnits", "CaptureAirbase", "ReachWaypoints", "ReachUnits")
 PLAYER_TYPES = ("ReachWaypoints", "ReachUnits", "DialogueBox", "CrashAircraft", "SpotUnit", "SuccessfulSortie")
+
+
+def builtin_duplicates(mission, within_m=5.0):
+    """Notes for authored buildings that stand within `within_m` of a built-in building of the same type: the map already has that building, so this would be a second one, and a count of buildings must not count both (candidates/builtins)."""
+    key = vm.map_name_of(mission)
+    out = []
+    if key is None:
+        return out
+    for b in mission.get("buildings", []):
+        p = b.get("globalPosition") if isinstance(b, dict) else None
+        if not isinstance(p, dict) or not all(isinstance(p.get(k), (int, float)) for k in ("x", "z")):
+            continue
+        for r in builtins.nearby(key, p["x"], p["z"], within_m, type=b.get("type")):
+            out.append(f"building {b.get('UniqueName')!r} ({b.get('type')}) stands {r['distance_m']:g} m from the built-in {r['type']} {r['map_unit_name']}: the mission would have two; count the built-in buildings and the mission's separately")
+    return out
+
+
+def _bounds(objs, starts, root, order):
+    """Per activated objective {starts_lo, starts_hi, fires_lo, fires_hi, certain}: the earliest and latest second (from mission start) at which it can start and fire, hi None when no upper bound
+    is known (it waits for a player or an event), and whether it is certain to fire (reached from Mission Start through timers only). Lower bounds are valid even when a step depends on an event:
+    nothing fires before it starts, a timer adds its seconds, CompleteOtherObjective cannot fire before the targets it needs."""
+    parents = {n: [] for n in objs}
+    for p, kids in starts.items():
+        for c in kids:
+            parents[c].append(p)
+    s_lo, s_hi, f_lo, f_hi, sure = {}, {}, {}, {}, {}
+    if root:
+        s_lo[root], s_hi[root] = 0.0, 0.0
+    hi_add = lambda a, b: None if a is None or b is None else a + b
+    for _ in range(len(order) + 2):
+        for n in order:
+            if n != root:
+                ps = [p for p in parents[n] if p in f_lo]
+                if not ps:
+                    continue
+                s_lo[n] = min(f_lo[p] for p in ps)
+                finite = [f_hi[p] for p in ps if f_hi.get(p) is not None]
+                s_hi[n] = min(finite) if finite else None
+            if n not in s_lo:
+                continue
+            o, t = objs[n], objs[n].get("Type")
+            lo, hi = s_lo[n], s_hi[n]
+            if t == "WaitSeconds":
+                sec = float(o.get("seconds", 0.0))
+                lo, hi = s_lo[n] + sec, hi_add(s_hi[n], sec)
+            elif t == "CompleteOtherObjective":
+                targets = [x for x in o.get("targetObjectives", []) if x in objs]
+                known = [x for x in targets if x in f_lo]
+                order_ = o.get("completeOrder", "CompleteAll")
+                need = max(1, math.ceil(float(o.get("completeSomePercent", 0.5)) * len(targets))) if order_ == "CompleteSome" else 1 if order_ == "CompleteAny" else len(targets)
+                if targets and len(known) >= need:
+                    los = sorted(f_lo[x] for x in known)
+                    lo = max(s_lo[n], los[need - 1] if order_ in ("CompleteAny", "CompleteSome") else los[-1])
+                    finite = sorted(h for h in (f_hi[x] for x in known) if h is not None)
+                    if order_ == "CompleteAny":
+                        done = finite[0] if finite else None
+                    elif order_ == "CompleteSome":
+                        done = finite[need - 1] if len(finite) >= need else None
+                    else:
+                        done = max(finite) if len(finite) == len(targets) else None
+                    # an objective activated after its targets finished may or may not see those completions (untested):
+                    # the upper bound only holds when it is activated before the targets can finish
+                    hi = max(hi, done) if done is not None and hi is not None and hi <= los[0] else None
+                else:
+                    lo, hi = s_lo[n], None
+            elif t != "None":
+                hi = None
+            f_lo[n], f_hi[n] = lo, hi
+            sure[n] = (n == root or any(sure.get(p) for p in parents[n])) and hi is not None
+    return {n: {"starts_lo": s_lo.get(n), "starts_hi": s_hi.get(n), "fires_lo": f_lo.get(n), "fires_hi": f_hi.get(n), "certain": bool(sure.get(n))} for n in order}
+
+
+def _unit_counts(unit_rows, units):
+    """Upper bounds on how many units can be present at once: everything at the start plus everything any SpawnUnit outcome can bring in, whenever it fires.
+    RemoveUnit outcomes and losses in play are ignored, so this is a ceiling, not a prediction."""
+    by_faction, tally = {}, {"at_start": 0, "spawned_at_known_time": 0, "spawned_at_unknown_time": 0, "never": 0}
+    for u in unit_rows:
+        key = {"start": "at_start", "never": "never"}.get(u["present"]) or ("spawned_at_known_time" if u["at"] is not None else "spawned_at_unknown_time")
+        tally[key] += 1
+        if key != "never":
+            fac = units[u["unit"]][1].get("faction") or "none"
+            by_faction[fac] = by_faction.get(fac, 0) + 1
+    return {**tally, "max_simultaneous": tally["at_start"] + tally["spawned_at_known_time"] + tally["spawned_at_unknown_time"],
+            "max_simultaneous_by_faction": dict(sorted(by_faction.items())), "ignores": "RemoveUnit outcomes and losses in play"}
 
 
 def analyze(mission):
@@ -22,6 +109,7 @@ def analyze(mission):
     outs = {o["UniqueName"]: o for o in mission.get("outcomes", []) if isinstance(o, dict) and "UniqueName" in o}
     units = {u["UniqueName"]: (k, u) for k in UNIT_LISTS for u in mission.get(k, []) if isinstance(u, dict) and "UniqueName" in u}
     problems, notes = [], []
+    notes.extend(builtin_duplicates(mission))
     # which objective fires which outcome
     fired_by = {}
     for on, o in objs.items():
@@ -92,10 +180,13 @@ def analyze(mission):
                 if c not in t_start or (cand is not None and (t_start[c] is None or cand < t_start[c])):
                     t_start[c] = cand
     # outcomes: which fire
+    bounds = _bounds(objs, starts, root, order)
     timeline = []
     for n in order:
         o = objs[n]
-        timeline.append({"objective": n, "type": o.get("Type"), "starts_at": t_start.get(n), "fires_at": t_fire.get(n), "outcomes": o.get("Outcomes", [])})
+        b = bounds[n]
+        timeline.append({"objective": n, "type": o.get("Type"), "starts_at": t_start.get(n), "fires_at": t_fire.get(n), "outcomes": o.get("Outcomes", []),
+                         "starts_between": [b["starts_lo"], b["starts_hi"]], "fires_between": [b["fires_lo"], b["fires_hi"]], "certain": b["certain"]})
     # in time order; what depends on a player or an event (no time) last, in activation order
     timeline.sort(key=lambda r: (r["starts_at"] is None, r["starts_at"] or 0.0, r["fires_at"] is None, r["fires_at"] or 0.0))
     spawn_time, spawners = {}, {}
@@ -162,8 +253,12 @@ def analyze(mission):
             notes.append(f"ReachWaypoints {n!r} is active for {objs[n].get('Faction')}: armed Fighter1 of that faction kept flying while it was active (one run); other objective types were not tested for this")
     if not any(o.get("Type") == "EndGame" for o in outs.values()):
         notes.append("no EndGame outcome: the mission never ends by itself")
+    else:
+        enders = [on for oc, o in outs.items() if o.get("Type") == "EndGame" for on in fired_by.get(oc, []) if on in activated]
+        if enders and not any(bounds[on]["certain"] for on in enders):
+            notes.append("the mission ends only if " + " or ".join(repr(on) for on in enders) + " completes, and that depends on a player or an event (no timer path from Mission Start reaches it): it may never end by itself")
     return {"objectives": [{"name": n, "type": objs[n].get("Type"), "faction": objs[n].get("Faction"), "activated": n in activated or n == root, "starts": starts[n], "outcomes": objs[n].get("Outcomes", [])} for n in objs],
-            "outcomes": [{"name": n, "type": o.get("Type"), "fired_by": fired_by.get(n, [])} for n, o in outs.items()], "units": unit_rows, "timeline": timeline, "problems": problems, "notes": notes}
+            "outcomes": [{"name": n, "type": o.get("Type"), "fired_by": fired_by.get(n, [])} for n, o in outs.items()], "units": unit_rows, "timeline": timeline, "unit_counts": _unit_counts(unit_rows, units), "problems": problems, "notes": notes}
 
 
 def _q(text):
@@ -186,10 +281,15 @@ def to_dot(g):
 
 
 def to_text(g):
-    out = ["TIMELINE (earliest seconds from mission start, the replay reads about 1 s + 2% later; ? = depends on a player or an event)"]
+    out = ["TIMELINE (earliest seconds from mission start, the replay reads about 1 s + 2% later; a..? = no latest time is known because it depends on a player or an event)"]
     f = lambda t: "?" if t is None else f"{t:g}"
+    rng = lambda exact, between: f(exact) if exact is not None else (f"{f(between[0])}..{f(between[1])}" if between and between[0] is not None else "?")
     for t in g["timeline"]:
-        out.append(f"  {t['objective']:30} {t['type']:22} starts {f(t['starts_at']):>6}  fires {f(t['fires_at']):>6}  -> {', '.join(t['outcomes'])}")
+        cond = "" if t.get("certain", True) else "  (conditional)"
+        out.append(f"  {t['objective']:30} {t['type']:22} starts {rng(t['starts_at'], t.get('starts_between')):>9}  fires {rng(t['fires_at'], t.get('fires_between')):>9}{cond}  -> {', '.join(t['outcomes'])}")
+    uc = g.get("unit_counts")
+    if uc:
+        out.append(f"AT MOST {uc['max_simultaneous']} units at once ({uc['at_start']} at the start, {uc['spawned_at_known_time']} spawned at a known time, {uc['spawned_at_unknown_time']} at an unknown time; {uc['ignores']} ignored)")
     held = [u for u in g["units"] if u["present"] != "start"]
     out.append(f"UNITS: {sum(1 for u in g['units'] if u['present'] == 'start')} present at the start; held back:")
     for u in held:
