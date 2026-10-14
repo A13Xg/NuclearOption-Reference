@@ -247,7 +247,7 @@ def main():
         for u in r.get("units", []):
             if u["found"]:
                 gone = f", gone at {u['removed']:.1f} s" if u.get("removed") is not None else ""
-                print(f"{'':36}{u['name']:26} appears at {u['t_first']:6.1f} s{gone}; {u['status']}; coalition {u['coalition']}; path {u['path_m']} m, net {u['net_m']} m  ({u['note']})" + (f"  EXPECTED: {u['expect']}" if u.get("expect") else "") + ("  [present from the start: a placeholder, not a completion]" if u.get("placeholder") else ""))
+                print(f"{'':36}{u['name']:26} appears at {u['t_first']:6.1f} s{gone}; {u['status']}; coalition {u['coalition']}; path {u['path_m']} m, net {u['net_m']} m  ({u['note']})" + (f"  EXPECTED: {u['expect']}" if u.get("expect") else "") + ("  [present from the start: may be a completion at mission start, see session 24t]" if u.get("placeholder") else ""))
             else:
                 print(f"{'':36}{u['name']:26} NOT IN THE REPLAY  ({u['note']})" + (f"  EXPECTED: {u['expect']}" if u.get("expect") else ""))
     return 1 if failed else 0

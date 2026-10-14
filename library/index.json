@@ -4935,7 +4935,7 @@
    "kind": "unknown",
    "path": "library/unknowns.json",
    "title": "unk.destroy-target-kinds",
-   "summary": "Whether an AI aircraft that lands at an airbase and is then removed counts for a DestroyUnits objective. Settled in session 24r and 24u: De…",
+   "summary": "Whether an AI aircraft that lands at an airbase and is then removed counts for a DestroyUnits objective. Narrowed in sessions 24r and 24u:…",
    "test": "headless",
    "value": "low",
    "entities": [

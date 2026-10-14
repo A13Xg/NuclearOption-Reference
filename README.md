@@ -17,7 +17,8 @@ Reference data, schemas, a validator and a framework for generating Nuclear Opti
 | `examples/` | A blank editor-saved mission, one with units, one with an objective chain |
 | `candidates/` | Unverified extractions and behaviours read only from the game's code (not product) |
 | `tools/` | Scripts (below) |
-| `tests/`, `test_cases/` | `pytest` entry point; the evidence: sessions 1-22 and the discovery phase (`INDEX.md` lists every folder) |
+| `tests/`, `test_cases/` | `pytest` entry point; the evidence: sessions 1-22, the session 24 series (24, 24r to 24u) and the discovery phase (`INDEX.md` lists every folder) |
+| `bugs.md` | Issues found while generating and testing: resolved (with how each was checked) and open |
 
 Only verified material is kept in the product folders; unverified extractions live in `candidates/` and the evidence in `test_cases/`.
 

@@ -14,7 +14,7 @@ Where knowledge comes from, strongest first: (1) runs in the game (`test_cases/`
 - **Loadouts:** stations and options of all 14 aircraft; 221 game mounts (13 disabled, 5 event-content refused); the editor's behaviour (wrong-station key shown empty, short list padded, exclusive stations emptied); in play a key on a station that does not list it is mounted, a short list gets the default loadout, both stations of an exclusive pair are carried.
 - **What loads and what aborts:** duplicate names, a missing Mission Start, an objective naming a missing outcome and a ship key in `vehicles` stop the mission; omitted fields, unknown fields, Neutral owners and UTF-16 files load.
 
-### 1.2 Behaviour in play, by topic (sessions 1-22: `test_cases/sessionN/`, each with `plan.json`, `missions/`, `results.json`, `RESULTS.md`; session 5 differs, see ONBOARDING)
+### 1.2 Behaviour in play, by topic (sessions 1-22 and 24, 24r to 24u: `test_cases/sessionN/`, each with `plan.json`, `missions/`, `results.json`, `RESULTS.md`; session 5 differs, see ONBOARDING)
 | Topic | Verified | Sessions |
 |---|---|---|
 | Objectives and orders | `WaitSeconds`, `CompleteOtherObjective`, `DestroyUnits`, `DialogueBox`, `ReachWaypoints`, `ReachUnits`, `CrashAircraft`, `CaptureAirbase`; every order (`CompleteAny`, `CompleteSome`, `CompleteAll`, `InOrder`) for destroy and reach, and `CompleteAny` and `CompleteAll` (differing) for capture; a destroy objective on a late unit; a second start; an outcome listed by several objectives fires each time | 2, 3, 9, 12, 20 |
@@ -75,7 +75,7 @@ These are behaviours no run has settled. None of them blocks generating a missio
 | Id | Not confirmed | Checkable by | Value | Possible check |
 |---|---|---|---|---|
 | `unk.capture-orders` | Capture beyond what was run: CompleteSome and InOrder over several airbases, a capture defense above 50, a weaker capturer, other APC types and ranges (only CompleteAny and CompleteAll and one default APC 200-300 m away were run). | headless | low | CaptureAirbase over three airbases with CompleteSome and InOrder; a defense of 500; a lighter vehicle; read the marker times and the log. |
-| `unk.destroy-target-kinds` | Whether an AI aircraft that lands at an airbase and is then removed counts for a DestroyUnits objective. Settled in session 24r and 24u: DestroyUnits completes for an aircraft in the air, a ship, an own-faction vehicle, and a building the mission places (sessions 24r, 24u); it does not complete for a built-in building (sessions 24r to 24t, see facts). | headless | low | An AI aircraft landing at Maris Airport with a DestroyUnits on it, removed after it lands; read the replay for the landing and the marker. |
+| `unk.destroy-target-kinds` | Whether an AI aircraft that lands at an airbase and is then removed counts for a DestroyUnits objective. Narrowed in sessions 24r and 24u: DestroyUnits completes for an aircraft in the air, a ship, an own-faction vehicle, and a building the mission places (sessions 24r, 24u); a built-in building completes at mission start with no removal, so it is not a destroy target (session 24t). | headless | low | An AI aircraft landing at Maris Airport with a DestroyUnits on it, removed after it lands; read the replay for the landing and the marker. |
 | `unk.hidden-objectives` | Whether a hidden DestroyUnits objective that nothing starts changes what the AI does. Settled in session 24r for the objective graph: it has no effect on any other objective (its target stayed on the map and no marker appeared). The AI question is open: 18 of the 19 never-started objectives in the game's own JsonVersion 6 missions are of this kind. | mixed | medium | An enemy ground group with a hidden, never-started DestroyUnits objective listing it beside the same group without one; compare what the AI attacks and where its aircraft go in the replay. |
 | `unk.reachunits-range` | ReachUnits at ranges other than 4000 m | headless | low | ReachUnits with ranges 500, 1,000 and 2,000 m for a flight that passes at known distances. |
 | `unk.player-triggers-headless` | Whether a headless run's unattended player aircraft can complete SpotUnit, SuccessfulSortie, CrashAircraft or DialogueBox (ReachWaypoints was completed that way) | headless | medium | One mission each: a SpotUnit target under the flight path at low altitude, a player aircraft that lands and stops, a crash into the ground, a DialogueBox; read which complete. |
@@ -99,3 +99,29 @@ These are behaviours no run has settled. None of them blocks generating a missio
 | `unk.headless-primeva` | Headless runs with a Primeva player: -autoHost joins Boscali, so Primeva-faction player objectives (ReachWaypoints, SpotUnit) could not be completed in a headless run | mixed | low | A mission where Boscali cannot be joined (preventJoin) and a ReachWaypoints objective for Primeva; read who the player becomes. |
 
 How an item is closed if someone does run it (a session, then facts, components, cards, index, tests) is in `ONBOARDING.md` section 5.
+
+## 3. Next work (handoff)
+
+### 3.1 Prompt and skill modification (not started)
+The skill and the instructions an agent follows were written before session 24 and the Silent Eclipse work. Bring them into line with what is now verified:
+- `skills/nuclear-option-missions/SKILL.md`: a `DestroyUnits` target must be a unit the mission places. A built-in building completes at mission start, so it is not a destroy target (session 24t). An unattended player aircraft flies into the ground at about 139 s, so a mission that relies on it must end before then (session 24r). A `UniqueName` used on both an aircraft and a vehicle stops the load (session 24). The "Not known" list must match `library/unknowns.json` (checked by the framework tests).
+- Spawn-only units: a unit named in a `SpawnUnit` is absent until the spawn fires (`spawn.held-back`). Say so in the skill with an example, from `library/patterns/timed_waves.json`.
+- Campaign notes: the game keeps no state between missions, so the operator picks each variant; every mission needs a timed end (the graph check warns when the end depends only on the player); a reached point needs `alt`; the `end` action takes an object.
+- Agent prompts: install only into the game folder; `nom compile --install` no longer writes into the repo.
+- After any edit: `python tools/test_framework.py` (checks the SKILL) and `python tools/index.py`.
+
+### 3.2 Headless chunks left (`plan01.md`)
+- HL-2 `session25`: carrier and neutral. The generator is to be written and checked offline first.
+- HL-3 `session26`: combat, skill and capture.
+- HL-4 `session27`: fields and sweep.
+- HL-5 `session28`: player-free triggers.
+- U-1, U-2, U-3: need the owner in the game.
+Each chunk: write and check the generator offline, then one run with hands off the keyboard. Do not rerun a mission without asking.
+
+### 3.3 Silent Eclipse campaign
+- The seven missions are not installed now. Replays of mission 1 exist in the game's Replays folder (22:17); the run is not recorded in the repo. Reinstall needs the specs, which are not in the repo (second bullet).
+- The generator and specs were written in a session scratchpad and are not in the repo. Decide whether to keep them (for example under `candidates/silent-eclipse/`) or to rebuild them from this description.
+- Limits: no state carries from one mission to the next; the Full variant of mission 2 differs only by a message; no session plan exists for these missions, so `check_session` cannot read them yet.
+
+### 3.4 Open problems
+`bugs.md`, open items A to E: unit matching by position in the replay checks, the duplicate ship in the played session 24 plan, `mission_builder.install` writing into `out/` by default, unverified design-document keys, and the limits of the Silent Eclipse missions.

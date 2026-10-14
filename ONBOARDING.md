@@ -15,7 +15,7 @@ To **use** the framework (make, change, check missions) read `skills/nuclear-opt
 3. **Method for any question the repo cannot answer**: (1) a targeted look at the replay with `tools/acmi_check.py` / `tools/check_session.py` and say what the recording cannot show; (2) scoped web research; (3) a targeted scan of the game's code (`tools/decompile_game.py`; paraphrase, never copy or commit decompiled source); (4) conclusion plus a falsifiable test in the game.
 4. **A loadout key that works on one aircraft is assumed to work on another only on stations that list it.**
 5. **Missions written by AI tools are not evidence** (the survey skips `_claude/_codex/_google`, `ReferenceMaterial`, anything with a `.noref-generated` marker). Only editor-saved missions are shape evidence.
-6. **Do not commit or push unless the owner asks.** Never overwrite the owner's missions: `tools/install.py` refuses a folder it did not generate.
+6. **Commit to `main` only when the owner asks; push only when asked.** Never overwrite the owner's missions: `tools/install.py` refuses a folder it did not generate.
 7. Keep the evidence: run `python tools/evidence.py archive` before and after each session (the game keeps only two log files and deletes the older at each launch). Archives live outside the repo, in `~/Documents/NuclearOption-Reference-archive/` (also the headless logs and the raw review reports). No usernames or home paths in tracked files.
 8. **Keep the index current**: after adding or renaming a file, a fact, a component or a test folder run `python tools/index.py`; the tests fail on a stale `INDEX.md` / `library/index.json`.
 
@@ -68,7 +68,13 @@ To **use** the framework (make, change, check missions) read `skills/nuclear-opt
 - Read files you did not write before publishing them; never put usernames or home paths in tracked files.
 
 ## 7. Where the project stands (details in `ROADMAP.md`)
-Sessions 1-22 are played and folded into the product. What is done is summarized in `ROADMAP.md` section 1. What is open is exactly `library/unknowns.json` (36 edge items, each classified `headless` / `player` / `mixed`, with value and the test to settle it; mirrored in `ROADMAP.md` section 2). `TODO.md` has every tool edit, document fix and process item from the reviews (`test_cases/block10_review/REVIEWS.md`); all are done except P02 (after a game update) and P06 (session 23, not yet run). Nothing is committed or pushed unless the owner asks.
+Sessions 1-22 and the session 24 series (24, 24r, 24s, 24t, 24u) are played. What is verified is in the product and summarized in `ROADMAP.md` section 1; what is open is in section 2 (36 edge items: exactly `library/unknowns.json`). Session 24 settled three unknowns (duplicate names, built-in names, friendly loss) and narrowed two.
+
+Handoff state:
+- Repo: `main` only, one worktree, no other branches. Generated outputs (`out/`, caches) are removed. `.claude/settings.local.json` is the owner's local permission setting, not a repo artifact; leave it.
+- Game folder: the seven Silent Eclipse missions are not installed now (the folder was checked after the last install). Replays of mission 1 are in the game's Replays folder (`SilentEclipse_1_SilentVector`, 22:17); no record of who ran them is in the repo. Rebuild the specs (ROADMAP 3.3) before reinstalling.
+- Open problems: `bugs.md`, with resolved items (and how each was checked) and open items.
+- Next: `plan01.md` (headless chunks HL-2 to HL-5, then the owner chunks U-1 to U-3) and ROADMAP section 3 (skill and prompt changes, Silent Eclipse).
 
 ## 8. Working with the owner
 They want fewer words, honesty about what is unverified, no unrequested files or commits, deletion of things that served their purpose, and every question deferred to the end unless you are blocked. They were happy with: combined sessions, short numbered instructions, results explained in plain terms with the consequence for the product, tests run without them whenever the game allows it. Tell them plainly when a prediction failed.

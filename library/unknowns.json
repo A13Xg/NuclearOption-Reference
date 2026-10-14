@@ -339,7 +339,7 @@
   },
   {
    "id": "unk.destroy-target-kinds",
-   "text": "Whether an AI aircraft that lands at an airbase and is then removed counts for a DestroyUnits objective. Settled in session 24r and 24u: DestroyUnits completes for an aircraft in the air, a ship, an own-faction vehicle, and a building the mission places (sessions 24r, 24u); it does not complete for a built-in building (sessions 24r to 24t, see facts).",
+   "text": "Whether an AI aircraft that lands at an airbase and is then removed counts for a DestroyUnits objective. Narrowed in sessions 24r and 24u: DestroyUnits completes for an aircraft in the air, a ship, an own-faction vehicle, and a building the mission places (sessions 24r, 24u); a built-in building completes at mission start with no removal, so it is not a destroy target (session 24t).",
    "entities": [
     "objective.DestroyUnits",
     "aircraft",

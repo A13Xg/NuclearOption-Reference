@@ -197,7 +197,7 @@ Every entry has an id `kind:name`: `component:` (37), `config:` (4), `data:` (40
 | `unknown:unk.carrier-air-defence` | headless | low | Whether a carrier shoots down enemy aircraft: three missiles left a carrier's position 48 s before an enemy Fighter1 that an objective kept… |
 | `unknown:unk.committed-landing` | headless | low | Whether aircraft already committed to an airbase that is then disabled land or divert (one landed, one left) |
 | `unknown:unk.container-height` | headless | low | A container placed well above the ground (it sat on the ground when 8 m above the measured terrain; placements below buried it) |
-| `unknown:unk.destroy-target-kinds` | headless | low | Whether an AI aircraft that lands at an airbase and is then removed counts for a DestroyUnits objective. Settled in session 24r and 24u: De… |
+| `unknown:unk.destroy-target-kinds` | headless | low | Whether an AI aircraft that lands at an airbase and is then removed counts for a DestroyUnits objective. Narrowed in sessions 24r and 24u:… |
 | `unknown:unk.double-spawn` | headless | low | A unit named in two SpawnUnit outcomes: whether the second spawn does anything or duplicates the unit (the compiler warns; the format allow… |
 | `unknown:unk.economy` | player | medium | Faction economy (startingBalance, income, AIAircraftLimit, reserves, starting supply) and AI limits in play |
 | `unknown:unk.effects` | player | low | What ModifyFaction does (kill reward 2000 and income 500 showed nothing on the funds; ModifyEnvironment, RevealUnit and GiveScore were seen) |

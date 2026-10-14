@@ -1,6 +1,6 @@
 # plan01: play the remaining game questions in chunks
 
-Status at writing: HL-1 is generated and checked offline (`test_cases/session24/`). Nothing has been run in the game. Nothing is committed. Commits and pushes wait for the owner's request.
+Status: HL-1 is done and closed out (`test_cases/session24/` and the follow-ups 24r to 24u; see the status table in section 6). HL-2 to HL-5 and U-1 to U-3 are not started. Commits and pushes happen when the owner asks.
 
 ## 0. Rules for the run
 
