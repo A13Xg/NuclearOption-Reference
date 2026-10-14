@@ -10,7 +10,7 @@
   "fact": 116,
   "pattern": 6,
   "rule": 34,
-  "tool": 55,
+  "tool": 57,
   "unknown": 34
  },
  "entries": [
@@ -387,21 +387,21 @@
    "kind": "data",
    "path": "candidates/builtins/Terrain1.json",
    "title": "Terrain1.json",
-   "summary": "Built-in buildings of Heartland from a third-party survey (121; not verified, not mission objects)"
+   "summary": "Built-in buildings of Heartland from a third-party survey (121; a cross-check of game-buildings.json; not verified)"
   },
   {
    "id": "data:candidates/builtins/Terrain_naval",
    "kind": "data",
    "path": "candidates/builtins/Terrain_naval.json",
    "title": "Terrain_naval.json",
-   "summary": "Built-in buildings of Ignus from a third-party survey (106; not verified, not mission objects)"
+   "summary": "Built-in buildings of Ignus from a third-party survey (106; a cross-check of game-buildings.json; not verified)"
   },
   {
    "id": "data:candidates/builtins/game-buildings",
    "kind": "data",
    "path": "candidates/builtins/game-buildings.json",
    "title": "game-buildings.json",
-   "summary": "Built-in buildings of both maps read from the game's scene data (sharedassets1.assets: <map>/NetworkBuildings). Not seen in play; the game'…"
+   "summary": "The 121 and 106 built-in buildings of the two maps read from the game's scene data (the game's MapUniqueName, type, position, heading); sta…"
   },
   {
    "id": "data:candidates/extraction-build",
@@ -604,7 +604,7 @@
    "kind": "data",
    "path": "world/maps.json",
    "title": "maps.json",
-   "summary": "Map keys"
+   "summary": "The two maps: display name, MapKey, extra spellings (tools/maps.py resolves them)"
   },
   {
    "id": "data:world/terrain/Terrain1.heightmap.raw",
@@ -688,7 +688,7 @@
    "kind": "doc",
    "path": "candidates/builtins/README.md",
    "title": "Nuclear Option built-in world objects",
-   "summary": "What the third-party survey of the built-in buildings is, its provenance and why it is not used in missions"
+   "summary": "The built-in buildings: the file read from the game, the third-party survey kept as a cross-check, and why neither is used in missions"
   },
   {
    "id": "doc:candidates/game-code-behaviours",
@@ -4422,6 +4422,13 @@
    "summary": "The one guarded writer for generated missions. Nothing else in this repo writes into the game's Missions folder or into test_cases/."
   },
   {
+   "id": "tool:maps",
+   "kind": "tool",
+   "path": "tools/maps.py",
+   "title": "maps.py",
+   "summary": "The one place that knows the maps' names: world/maps.json lists each map's key (the MapKey Path), display name and extra spellings; everyth…"
+  },
+  {
    "id": "tool:mission_builder",
    "kind": "tool",
    "path": "tools/mission_builder.py",
@@ -4448,6 +4455,13 @@
    "path": "tools/nomlib/__init__.py",
    "title": "__init__.py",
    "summary": "Framework library for building, checking and editing Nuclear Option missions (see library/DESIGN.md)."
+  },
+  {
+   "id": "tool:nomlib/builtins",
+   "kind": "tool",
+   "path": "tools/nomlib/builtins.py",
+   "title": "builtins.py",
+   "summary": "The built-in (map-provided) buildings of the two maps, read from candidates/builtins/game-buildings.json (extracted from the game's scene d…"
   },
   {
    "id": "tool:nomlib/cards",

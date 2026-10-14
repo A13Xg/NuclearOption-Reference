@@ -15,6 +15,7 @@ import math
 import re
 
 import grid
+import maps
 import mission_builder as mb
 import terrain
 import validate_mission as vm
@@ -48,7 +49,7 @@ class Compiler:
         self.spec = spec
         self.problems, self.warnings, self.notes = [], [], []
         self.comps = library.components()
-        self.map = spec.get("map", "Terrain1")
+        self.map = maps.canonical(spec.get("map", "Terrain1")) or spec.get("map", "Terrain1")  # build() reports an unknown name
         self.positions = {}      # unit id -> (x, z)
         self.members = {}        # group id -> [member ids]
         self.unit_kind = {}      # unit id -> list name
@@ -382,9 +383,11 @@ class Compiler:
     def build(self):
         spec = self.spec
         self.check_shape()
-        if spec.get("map", "Terrain1") not in ("Terrain1", "Terrain_naval"):
-            self.err("map", "must be Terrain1 (Heartland) or Terrain_naval (Ignus Archipelago)")
+        map_key = maps.canonical(spec.get("map", "Terrain1"))
+        if map_key is None:
+            self.err("map", "must be " + " or ".join(f"{k} ({maps.display_name(k)})" for k in maps.keys()))
             raise SpecError(self.problems)
+        self.spec = spec = dict(spec, map=map_key)  # a display name or alias in the spec is the canonical key from here on
         for k in spec:
             if k not in ("spec", "name", "description", "map", "settings", "player", "airbases", "units", "events", "notes"):
                 self.err("spec", f"unknown top-level key {k!r}.{_near(k, ['name', 'description', 'map', 'settings', 'player', 'airbases', 'units', 'events'])}")

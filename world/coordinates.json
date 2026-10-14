@@ -9,9 +9,6 @@
     "V": "equals mission z",
     "lon_lat_degrees_to_meters": 111319.49
   },
-  "map_key_aliases": {
-    "{\"Type\": \"None\", \"Path\": \"\"}": "Terrain1"
-  },
   "maps": {
     "Terrain1": {
       "grid": {

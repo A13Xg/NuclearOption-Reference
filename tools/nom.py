@@ -8,6 +8,7 @@ Look things up
                                the index form  kind:id  works too (fact:ai.eject, entity:unit.aircraft, component:trigger.reached, unknown:unk.spot)
   search TEXT                  search cards, components, patterns, facts, unknowns and rules
   unit KEY | mount KEY | airbase NAME | where X Z [--map Terrain_naval]
+  near X Z [--map M] [--radius METRES] [--type T] [--json]   built-in buildings near a point (from the game's scene data; context only, not mission objects)
 Build
   compile SPEC [-o FILE] [--install NAME] [--force] [--json]   spec -> mission (checked); --install also writes the game's Missions folder
   sweep SPEC --vary path=v1;v2 [--vary ...] -o DIR    bulk: one mission per combination of the varied spec values (values separated by ; or by ,)
@@ -29,9 +30,10 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import grid  # noqa: E402
+import maps  # noqa: E402
 import terrain  # noqa: E402
 import validate_mission as vm  # noqa: E402
-from nomlib import cards as cardmod, graph, library  # noqa: E402
+from nomlib import builtins as builtins_mod, cards as cardmod, graph, library  # noqa: E402
 from nomlib.compile import SpecError, compile_spec  # noqa: E402
 from nomlib.ops import Mission, OpError  # noqa: E402
 
@@ -244,6 +246,20 @@ def cmd_where(a):
     print(f"  heightmap: {h if h is None else round(h, 1)} m;  in terrain data: {terrain.in_bounds(mp, a.x, a.z)}")
     if h is not None:
         print(f"  open water (300 m clear): {terrain.is_open_water(mp, a.x, a.z, 300.0)};  flat land: {terrain.is_flat_land(mp, a.x, a.z)};  distance to land: {terrain.distance_to_land(mp, a.x, a.z)}")
+
+
+def cmd_near(a):
+    rows = builtins_mod.nearby(a.map, a.x, a.z, a.radius, a.type)
+    note = builtins_mod.build_note()
+    if a.json:
+        print(json.dumps({"map": a.map, "x": a.x, "z": a.z, "radius": a.radius, "buildings": rows, "note": note}, indent=1))
+        return 0
+    if note:
+        print("note:", note, file=sys.stderr)
+    print(f"{len(rows)} built-in buildings within {a.radius:g} m of ({a.x:g}, {a.z:g}) on {a.map} (read from the game's files, not seen in play; not mission objects)")
+    for r in rows:
+        print(f"  {r['distance_m']:8.1f} m  {r['type']:18} {r['map_unit_name']}  ({r['position']['x']:g}, {r['position']['z']:g})")
+    return 0
 
 
 # ---- build ---------------------------------------------------------------------------------------------------------------------------
@@ -509,7 +525,8 @@ def main():
     s = sp.add_parser("unit"); s.add_argument("key"); s.set_defaults(f=cmd_unit)
     s = sp.add_parser("mount"); s.add_argument("key"); s.set_defaults(f=cmd_mount)
     s = sp.add_parser("airbase"); s.add_argument("name"); s.set_defaults(f=cmd_airbase)
-    s = sp.add_parser("where"); s.add_argument("x", type=float); s.add_argument("z", type=float); s.add_argument("--map", default="Terrain1"); s.set_defaults(f=cmd_where)
+    s = sp.add_parser("near"); s.add_argument("x", type=float); s.add_argument("z", type=float); s.add_argument("--map", default="Terrain1", type=maps.resolve, help="map key, display name or alias"); s.add_argument("--radius", type=float, default=3000.0); s.add_argument("--type"); s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_near)
+    s = sp.add_parser("where"); s.add_argument("x", type=float); s.add_argument("z", type=float); s.add_argument("--map", default="Terrain1", type=maps.resolve, help="map key, display name or alias (python tools/maps.py)"); s.set_defaults(f=cmd_where)
     s = sp.add_parser("compile"); s.add_argument("spec"); s.add_argument("-o"); s.add_argument("--install"); s.add_argument("--force", action="store_true"); s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_compile)
     s = sp.add_parser("sweep"); s.add_argument("spec"); s.add_argument("--vary", action="append", required=True, help="path=v1;v2;v3 (values separated by semicolons; JSON or text; dotted path into the spec, list entries by number, e.g. units.2.heading=0;90;180)"); s.add_argument("-o", required=True); s.set_defaults(f=cmd_sweep)
     s = sp.add_parser("new"); s.add_argument("pattern"); s.set_defaults(f=cmd_new)

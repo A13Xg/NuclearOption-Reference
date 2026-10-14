@@ -96,6 +96,23 @@ def has(ps, text):
     return any(text in p for p in ps)
 
 
+import maps as _maps
+check("maps.canonical resolves keys, display names, aliases (any case) and MapKey dicts; unknown names give None and resolve raises", _maps.canonical("Terrain1") == _maps.canonical("heartland") == _maps.canonical({"Type": "None", "Path": ""}) == "Terrain1" and _maps.canonical("Ignus") == _maps.canonical("IGNUS ARCHIPELAGO") == _maps.canonical({"Type": "GameWorldPrefab", "Path": "Terrain_naval"}) == "Terrain_naval" and _maps.canonical("Atlantis") is None and _maps.canonical({"Type": "GameWorldPrefab", "Path": "Atlantis"}) is None and _maps.canonical(None) is None and raises(lambda: _maps.resolve("Atlantis"), ValueError, "Terrain_naval"))
+_ig = compile_spec(spec(map="Ignus", units=[]))["mission"]
+check("a spec may name its map by display name or alias; the mission carries the canonical MapKey", _ig["MapKey"]["Path"] == "Terrain_naval" and compile_spec(spec(map="Heartland"))["mission"]["MapKey"]["Path"] == "Terrain1", _ig["MapKey"]["Path"])
+check("an unknown map in a spec lists the valid maps with their display names", any("Terrain_naval (Ignus Archipelago)" in x for x in problems(spec(map="Atlantis"))), str(problems(spec(map="Atlantis"))))
+import glob as _glob
+_tables = []
+for _f in _glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "**", "*.py"), recursive=True):
+    _b = os.path.basename(_f)
+    if _b.startswith(("gen_session", "test_")) or _b == "maps.py":
+        continue
+    for _n, _line in enumerate(open(_f, encoding="utf-8"), 1):
+        if re.search(r"""["']Terrain1["'][^
+]*["']Terrain_naval["']|["']Terrain_naval["'][^
+]*["']Terrain1["']""", _line):
+            _tables.append(f"{_b}:{_n}")
+check("no tool keeps its own table of the two maps (tools/maps.py and world/maps.json are the one place)", not _tables, str(_tables))
 check("a minimal spec compiles", compile_spec(spec())["report"]["validator"]["ok"])
 _real_validate = vm.validate
 def _rule_error_only(m):  # a validator that fails only because a rule raised
@@ -337,6 +354,15 @@ with tempfile.TemporaryDirectory() as tmp:
     json.dump(spec(units=[{"kind": "vehicle", "id": "A", "type": "Nope", "faction": "Primeva", "at": {"auto": "land"}}]), open(bad_spec, "w"))
     p = run("compile", bad_spec, "-o", os.path.join(tmp, "x.json"))
     check("nom compile of a bad spec lists the problems and writes nothing", p.returncode != 0 and not os.path.exists(os.path.join(tmp, "x.json")) and b"not a vehicle key" in p.stdout)
+
+# ---- built-in buildings: nom near (candidates/builtins/game-buildings.json) and the map names ------------------------------------------------------------------
+_nr = run("near", "13045", "19568", "--radius", "400")
+check("nom near lists the control tower at Maris Airport with the game's own name", _nr.returncode == 0 and b"controlTower1" in _nr.stdout and b"<MAP_UNIT>++controlTower1_1" in _nr.stdout, _nr.stdout[:300].decode())
+_nj = run("near", "0", "0", "--map", "Ignus", "--radius", "100000", "--type", "radarStation1", "--json")
+_nd = json.loads(_nj.stdout) if _nj.returncode == 0 else {}
+check("nom near --map Ignus --type --json: two radar stations, all of the requested type, nearest first", len(_nd.get("buildings", [])) == 2 and all(b["type"] == "radarStation1" for b in _nd["buildings"]) and _nd["buildings"][0]["distance_m"] <= _nd["buildings"][1]["distance_m"], str(_nd)[:200])
+check("nom near with an unknown map is a usage error (exit 2)", run("near", "0", "0", "--map", "Atlantis").returncode == 2)
+check("nom where accepts a display name for --map", run("where", "0", "0", "--map", "Ignus").returncode == 0)
 
 # ---- command line (review 13, T07) -------------------------------------------------------------------------------------------------------------------------
 def text(p):

@@ -21,9 +21,9 @@ Reference data, schemas, a validator and a framework for generating Nuclear Opti
 
 Only verified material is kept in the product folders; unverified extractions live in `candidates/` and the evidence in `test_cases/`.
 
-## Inspecting built-in map structures (unverified)
+## Built-in map buildings (candidate)
 
-`candidates/builtins/` holds a third-party survey of the built-in buildings of both maps (not verified, not mission objects, never serialized into missions). `python candidates/builtins/catalog.py --check` validates it and `python candidates/builtins/catalog.py --map Terrain1 --near 1000 2000 --radius 3000 --json` lists nearby buildings. Provenance and limits: `candidates/builtins/README.md` and `test_cases/block10_review/BUILTINS-AUDIT.md`.
+`candidates/builtins/game-buildings.json` holds the 121 and 106 built-in buildings of the two maps, read from the game's scene data (`python tools/extract_builtins.py`; a candidate, not seen in play; not mission objects, never written into missions). `python tools/nom.py near X Z --map Ignus --radius 3000` lists the buildings near a point. The third-party survey beside it is only a cross-check. Details: `candidates/builtins/README.md`.
 
 ## Validating a mission
 `pip install -r requirements.txt`, then `python tools/validate_mission.py <mission.json> [...]` (`--json` for machine output, `--strict` to fail on warnings, `--list-rules`, `--explain ID`). From Python: put `tools/` on `sys.path`, `from validate_mission import validate`, `validate(mission_dict)`; it never raises. The result lists schema errors, broken error-level rules and warnings (naming the units involved), values outside the editor's ranges, and units outside the terrain data.

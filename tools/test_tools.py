@@ -443,7 +443,7 @@ check("extract_builtins --check without the game exits 2 with a message (no trac
 # ---- one command-line convention (review 13, T16): Usage line, argparse (--help exits 0, a bad flag exits 2), --json where results are printed, positional session ------------------
 import ast as _ast
 _HERE = os.path.dirname(os.path.abspath(__file__))
-CLI_TOOLS = ("acmi_check", "acmi_objects", "build_example", "check_run", "check_session", "decompile_game", "evidence", "extract_builtins", "extract_game_data", "gamelog", "headless", "index", "mission_diff",
+CLI_TOOLS = ("acmi_check", "acmi_objects", "build_example", "check_run", "check_session", "decompile_game", "evidence", "extract_builtins", "extract_game_data", "gamelog", "headless", "index", "maps", "mission_diff",
              "nom", "paths", "promote_loadout_registries", "session", "survey_missions", "validate_mission")
 
 

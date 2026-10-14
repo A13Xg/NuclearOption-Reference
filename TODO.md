@@ -64,6 +64,7 @@ Item format: `- [ ] T01 text`. Tool ids start with T, other work with O, process
 - [ ] O30 Tactical knowledge layer (sensor and weapon envelopes, line of sight), kept apart from the file-format rules and labelled predicted; benchmark MASK's terrain against replay truth before any change to ours. (TK01 to TK03)
 - [ ] O31 Built-in mission fixtures (original mission, the editor-upgraded one, generator output) compared by meaning, not text. (no-mission-analysis; needs the game's own mission assets)
 - [ ] O32 Opt-in game-installed test matrix that records version, hashes and passed / failed / not run, kept apart from the hermetic CI. (GPT-Audit A02)
+- [x] O33 One place for the map names, and the built-in buildings from the game's data. (`tools/maps.py` + `world/maps.json` (display names, alias Ignus) are used by grid, terrain, the validator, the compiler (a spec may say map: Ignus), nom `where`/`near` and extract_builtins; a test fails if a tool keeps its own table of the two maps; `nomlib/builtins.py` and `nom.py near` read `candidates/builtins/game-buildings.json`, the survey is a cross-check only and `catalog.py` with its importer is gone; `.gitattributes` has eol=lf)
 
 ## Process
 - [x] P01 After the tools edit: a Codex-only review of the tools, summarised in `test_cases/block10_review/REVIEWS.md` section 8 (the raw report is in the local archive), done at the owner's request. (three moderate findings resolved; the earlier Opus attempt stopped at its session limit and was not resumed)

@@ -5,6 +5,8 @@ import os
 import re
 import sys
 
+import maps
+
 _COORDS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "world", "coordinates.json")
 _GRID_RE = re.compile(r"^([A-P])([a-j])(\d{2}|[1-9]\d\d)\Z")
 
@@ -15,12 +17,11 @@ def _load():
 
 
 def resolve_map(map_key):
-    """Accept a map name or a MapKey dict and return the map name."""
-    data = _load()
+    """Accept a map key, display name, alias or MapKey dict and return the canonical map key (tools/maps.py); an unknown name is returned unchanged so the caller can report it."""
+    key = maps.canonical(map_key)
+    if key is not None:
+        return key
     if isinstance(map_key, dict):
-        for alias_key, name in data["map_key_aliases"].items():
-            if json.loads(alias_key) == map_key:  # compare contents, not key order
-                return name
         if map_key.get("Type") == "GameWorldPrefab":
             return map_key.get("Path")
         raise ValueError(f"not a known MapKey: {map_key!r}")
@@ -28,11 +29,11 @@ def resolve_map(map_key):
 
 
 def _grid(map_name):
-    maps = _load()["maps"]
+    table = _load()["maps"]
     name = resolve_map(map_name)
-    if name not in maps:
-        raise ValueError(f"unknown map {map_name!r}; use Terrain1, Terrain_naval or a MapKey")
-    return maps[name]["grid"]
+    if name not in table:
+        raise ValueError(f"unknown map {map_name!r}; use " + ", ".join(maps.keys()) + " or a MapKey")
+    return table[name]["grid"]
 
 
 def encode(x, z, map_name="Terrain1"):

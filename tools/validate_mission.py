@@ -28,6 +28,7 @@ import sys
 import jsonschema
 from referencing import Registry, Resource
 
+import maps
 import terrain
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -65,12 +66,6 @@ def _data_init():
     _data["stations"] = {a["key"]: a["stations"] for a in _load("registries", "aircraft-hardpoints.json")["aircraft"]}
     _data["mounts"] = {m["key"]: m for m in _load("registries", "weapon-mounts.json")["mounts"]}
     _data["grids"] = {name: m["grid"] for name, m in _load("world", "coordinates.json")["maps"].items()}
-    maps = _load("world", "maps.json")
-    by_name = {m["name"]: m["map_key"] for m in maps["maps"]}
-    keys = {(m["map_key"]["Type"], m["map_key"]["Path"]): m["map_key"]["Path"] for m in maps["maps"]}
-    default = maps["default_map_key"]
-    keys[(default["map_key"]["Type"], default["map_key"]["Path"])] = by_name[default["loads"]]["Path"]
-    _data["map_paths"] = keys
     _data["ranges"] = _load("schema", "editor-ranges.json")
     resources = {}
     for name in ("mission", "mission-settings", "environment", "faction"):
@@ -85,7 +80,7 @@ def map_name_of(mission):
     key = mission.get("MapKey") if isinstance(mission, dict) else None
     if not isinstance(key, dict) or not isinstance(key.get("Type"), str) or not isinstance(key.get("Path"), str):
         return None
-    return _data_init()["map_paths"].get((key.get("Type"), key.get("Path")))
+    return maps.canonical(key)
 
 
 # ---- helper functions available to rules.json expressions ---------------------------------------------------------------

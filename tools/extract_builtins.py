@@ -15,13 +15,14 @@ import os
 import re
 import sys
 
+import maps
 import paths
 
 GAME = paths.GAME_INSTALL
 UNITY_VERSION = "2022.3.62f2"
 OUT = os.path.join(paths.REPO, "candidates", "builtins")
 FILE = "game-buildings.json"
-MAPS = ("Terrain1", "Terrain_naval")
+MAPS = maps.keys()
 SURVEY_TOLERANCE_M = 1.0
 
 

@@ -4,12 +4,15 @@ import gzip
 import json
 import os
 
+import maps
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TERRAIN_DIR = os.path.join(ROOT, "world", "terrain")
 _cache = {}
 
 
 def _load(map_name):
+    map_name = maps.canonical(map_name) or map_name  # a display name or alias also works
     if map_name not in _cache:
         with open(os.path.join(TERRAIN_DIR, "terrain.json"), encoding="utf-8") as f:
             meta = json.load(f)
@@ -42,7 +45,7 @@ def height_at(map_name, x, z):
 
 
 if __name__ == "__main__":
-    for name in ("Terrain1", "Terrain_naval"):
+    for name in maps.keys():
         _, half, _ = _load(name)
         print(f"{name}: half extent {half} m | height at (0, 0): {height_at(name, 0, 0):.1f} m | outside: {height_at(name, half + 1, 0)}")
     print("Maris Airport area (13045, 19568):", round(height_at("Terrain1", 13045, 19568), 1), "m")

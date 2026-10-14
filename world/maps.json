@@ -1,16 +1,30 @@
 {
+  "description": "The two maps: display name, the MapKey the mission file uses (Path is the canonical key everywhere in this repository), and the names tools accept for it (case-insensitive; tools/maps.py is the one place that resolves them).",
   "maps": [
     {
       "name": "Heartland",
-      "map_key": { "Type": "GameWorldPrefab", "Path": "Terrain1" }
+      "map_key": {
+        "Type": "GameWorldPrefab",
+        "Path": "Terrain1"
+      },
+      "aliases": []
     },
     {
       "name": "Ignus Archipelago",
-      "map_key": { "Type": "GameWorldPrefab", "Path": "Terrain_naval" }
+      "map_key": {
+        "Type": "GameWorldPrefab",
+        "Path": "Terrain_naval"
+      },
+      "aliases": [
+        "Ignus"
+      ]
     }
   ],
   "default_map_key": {
-    "map_key": { "Type": "None", "Path": "" },
+    "map_key": {
+      "Type": "None",
+      "Path": ""
+    },
     "loads": "Heartland"
   }
 }

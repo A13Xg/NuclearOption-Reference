@@ -1,57 +1,58 @@
-"""Regress built-in scene catalog: identity, provenance, querying and non-emission."""
+"""The built-in buildings (candidates/builtins/game-buildings.json): counts, names, queries by map name, and a damaged file is refused."""
 import copy
-import importlib.util
+import json
+import os
 import pathlib
+import sys
 
-P = pathlib.Path(__file__).resolve().parents[1] / "candidates" / "builtins" / "catalog.py"
-spec = importlib.util.spec_from_file_location("builtins_catalog", P)
-cat = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(cat)
+import pytest
 
-
-def test_catalogs_have_expected_observed_counts():
-    for key, expected in (("Terrain1", 121), ("Terrain_naval", 106)):
-        data = cat.load(key)
-        assert data["counts"] == {"aircraft": 0, "vehicles": 0, "ships": 0, "buildings": expected}
-        assert data["source"]["game_build"] is None
-        assert len({x["id"] for x in data["entities"]}) == expected
-        assert all(x["mission_authored"] is False and x["faction_status"] == "not-established" for x in data["entities"])
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from nomlib import builtins as bi  # noqa: E402
 
 
-def test_query_position():
-    first = cat.load("Terrain1")["entities"][0]
+def test_counts_and_names():
+    doc = bi.load()
+    assert {k: v["total"] for k, v in doc["maps"].items()} == {"Terrain1": 121, "Terrain_naval": 106}
+    for v in doc["maps"].values():
+        assert all(r["map_unit_name"].startswith("<MAP_UNIT>++") for r in v["buildings"])
+
+
+def test_nearby_accepts_every_spelling_of_the_map():
+    first = bi.load()["maps"]["Terrain_naval"]["buildings"][0]
     p = first["position"]
-    found = cat.nearby("Heartland", p["x"], p["z"], 0)
-    assert any(x["id"] == first["id"] for x in found)
-    assert all(x["distance_m"] == 0 for x in found)
+    for name in ("Terrain_naval", "Ignus", "ignus archipelago"):
+        found = bi.nearby(name, p["x"], p["z"], 0)
+        assert any(r["map_unit_name"] == first["map_unit_name"] for r in found) and all(r["distance_m"] == 0 for r in found)
+    assert bi.nearby("Heartland", p["x"], p["z"], 0.5, type="no_such_type") == []
+    with pytest.raises(ValueError):
+        bi.nearby("Atlantis", 0, 0, 10)
+    with pytest.raises(ValueError):
+        bi.nearby("Terrain1", 0, 0, -1)
 
 
-def test_reject_wrong_or_overpromoted_snapshot():
-    d = cat.load("Terrain1")
-    t = copy.deepcopy(d)
-    t["entities"][0]["mission_authored"] = True
-    try:
-        cat.validate_catalog(t)
-        assert False, "invalid catalog was accepted"
-    except ValueError:
-        pass
-    t = copy.deepcopy(d)
-    t["counts"]["buildings"] += 1
-    try:
-        cat.validate_catalog(t)
-        assert False, "invalid counts were accepted"
-    except ValueError:
-        pass
+@pytest.mark.parametrize("damage", ["total", "duplicate", "prefix", "nan", "missing_map"])
+def test_a_damaged_file_is_refused(tmp_path, damage):
+    d = copy.deepcopy(bi.load())
+    rows = d["maps"]["Terrain1"]["buildings"]
+    if damage == "total":
+        d["maps"]["Terrain1"]["total"] += 1
+    elif damage == "duplicate":
+        rows[1]["map_unit_name"] = rows[0]["map_unit_name"]
+    elif damage == "prefix":
+        rows[0]["map_unit_name"] = "shelter1@1,2"
+    elif damage == "nan":
+        rows[0]["position"]["x"] = float("nan")
+    else:
+        del d["maps"]["Terrain_naval"]
+    p = tmp_path / "g.json"
+    p.write_text(json.dumps(d), encoding="utf-8")
+    with pytest.raises(ValueError):
+        bi.load(str(p))
 
 
-def test_source_import_retains_unknown_ownership_and_does_not_modify_input():
-    source = {"_format": "mask-builtin", "_map": "Heartland",
-              "_from": "test.survey.json", "_surveyTakenUtc": "2026-09-11T00:00:00Z",
-              "buildings": [{"type": "shelter1", "UniqueName": "A",
-                             "globalPosition": {"x": 1.0, "y": 2.0, "z": 3.0},
-                             "placement": "BuiltIn", "observedSide": "Primeva", "attached": True}]}
-    old = copy.deepcopy(source)
-    d = cat.normalize_source(source, map_key="Terrain1", source_path="test.survey.json")
-    assert source == old
-    assert cat.validate_catalog(d)["entities"][0]["observed_side"] == "Primeva"
-    assert d["entities"][0]["faction_status"] == "not-established"
+def test_the_survey_files_are_a_cross_check_only():
+    for m in ("Terrain1", "Terrain_naval"):
+        survey = json.loads((ROOT / "candidates" / "builtins" / (m + ".json")).read_text(encoding="utf-8"))
+        assert survey["status"] == "external-survey-not-game-verified" and survey["source"]["game_build"] is None

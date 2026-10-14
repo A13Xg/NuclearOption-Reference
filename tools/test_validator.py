@@ -775,7 +775,8 @@ for bad_ref in ("Hj080", "Aa000", "Qa10", "Hk10", "H10", "Hj80" + chr(10)):
         check("grid.decode rejects " + bad_ref, True)
 
 check("grid.decode accepts a MapKey dict", grid.decode("Hj80", {"Type": "GameWorldPrefab", "Path": "Terrain_naval"}) == grid.decode("Hj80", "Terrain_naval"))
-for bad_map in ("Heartland", {"Type": "None", "Path": "Terrain_naval"}, None):
+check("grid.decode accepts the display name and an alias of a map (tools/maps.py)", grid.decode("Hj80", "Heartland") == grid.decode("Hj80", "Terrain1") and grid.decode("Hj80", "ignus") == grid.decode("Hj80", "Terrain_naval"))
+for bad_map in ("Atlantis", {"Type": "None", "Path": "Terrain_naval"}, None):
     try:
         grid.decode("Hj80", bad_map)
         check("grid.decode rejects the map " + repr(bad_map), False)
