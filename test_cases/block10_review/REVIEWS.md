@@ -129,6 +129,6 @@ Checked against the code:
 | A01 the repository lags the game (0.34.2 exists) | the installed game's `Assembly-CSharp.dll` hash equals `candidates/extraction-build.json`, so this machine is on the verified 0.34.1 build; nothing was run on 0.34.2 (TODO P02) |
 | A05 no GUI specification | answered by `GUI-BuildSpec.md` for the generator; the editor-style needs (B01-B09) are TODO O28 |
 | A09 external-editor file ownership | already handled: `tools/install.py` writes only folders it marked and whose file is unchanged |
-| survey names such as `ammunitionBunker@-2085,-1299` called "original UniqueName" | the number pair is x/z divided by 5, so the names look made by the survey tool; whether the game names built-in objects is open (TODO O22, O23) |
+| survey names such as `ammunitionBunker@-2085,-1299` called "original UniqueName" | the number pair is x/z divided by 5, so the names look made by the survey tool; the game stores its own `MapUniqueName` on each (`<MAP_UNIT>++type_N`, read from the scene data by `tools/extract_builtins.py`); the survey's counts, types and positions are exact (within 7 cm), its names are not the game's; whether objectives can name them is `unk.builtin-references` |
 
 Not acted on: A10 (loadout migration for five aircraft) and A11 (VT-7 player spawn) need old editor saves or a game run (TODO O18, O21). Terrain: the repository's own heightmaps stay; the comparison with MASK found no accuracy data to compare.

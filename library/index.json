@@ -3,15 +3,15 @@
  "counts": {
   "component": 37,
   "config": 4,
-  "data": 35,
+  "data": 36,
   "doc": 18,
   "entity": 48,
   "evidence": 56,
   "fact": 116,
   "pattern": 6,
   "rule": 34,
-  "tool": 54,
-  "unknown": 33
+  "tool": 55,
+  "unknown": 34
  },
  "entries": [
   {
@@ -395,6 +395,13 @@
    "path": "candidates/builtins/Terrain_naval.json",
    "title": "Terrain_naval.json",
    "summary": "Built-in buildings of Ignus from a third-party survey (106; not verified, not mission objects)"
+  },
+  {
+   "id": "data:candidates/builtins/game-buildings",
+   "kind": "data",
+   "path": "candidates/builtins/game-buildings.json",
+   "title": "game-buildings.json",
+   "summary": "Built-in buildings of both maps read from the game's scene data (sharedassets1.assets: <map>/NetworkBuildings). Not seen in play; the game'…"
   },
   {
    "id": "data:candidates/extraction-build",
@@ -4212,6 +4219,13 @@
    "summary": "Keep the game's logs and replays, which the game overwrites or the user may clean up, and prove they are unchanged."
   },
   {
+   "id": "tool:extract_builtins",
+   "kind": "tool",
+   "path": "tools/extract_builtins.py",
+   "title": "extract_builtins.py",
+   "summary": "Extract the built-in (map-provided) buildings of both maps from the installed game into candidates/builtins/game-buildings.json, and compar…"
+  },
+  {
    "id": "tool:extract_game_data",
    "kind": "tool",
    "path": "tools/extract_game_data.py",
@@ -4551,6 +4565,18 @@
    "entities": [
     "airbase.native",
     "unit.aircraft"
+   ]
+  },
+  {
+   "id": "unknown:unk.builtin-references",
+   "kind": "unknown",
+   "path": "library/unknowns.json",
+   "title": "unk.builtin-references",
+   "summary": "Whether an objective or outcome can name a built-in building by its MapUniqueName (for example <MAP_UNIT>++Helipad_2): the game registers t…",
+   "test": "headless",
+   "value": "medium",
+   "entities": [
+    "building"
    ]
   },
   {

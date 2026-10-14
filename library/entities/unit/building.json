@@ -115,7 +115,9 @@
     "place.building-y",
     "ai.hold-fires-buildings"
   ],
-  "unknowns": [],
+  "unknowns": [
+    "unk.builtin-references"
+  ],
   "builder": null,
   "components": [
     "unit.building",

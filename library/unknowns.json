@@ -347,6 +347,16 @@
       "test": "headless",
       "value": "low",
       "how": "An armed enemy Fighter1 kept flying past a carrier with nothing else in range; read the weapons launched, their tracks and the fate."
+    },
+    {
+      "id": "unk.builtin-references",
+      "text": "Whether an objective or outcome can name a built-in building by its MapUniqueName (for example <MAP_UNIT>++Helipad_2): the game registers these names as custom ids and reads them from the scene, and the validator skips names that start with '<', but no mission named one.",
+      "entities": [
+        "building"
+      ],
+      "test": "headless",
+      "value": "medium",
+      "how": "A DestroyUnits objective on a built-in shelter and a RemoveUnit/DestroyUnits outcome naming a built-in; read whether the load warns and the objective completes when the building is destroyed."
     }
   ]
 }

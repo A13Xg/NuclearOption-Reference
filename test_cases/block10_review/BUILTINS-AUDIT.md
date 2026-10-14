@@ -40,3 +40,6 @@ Run a controlled survey on an installed, build-hashed game, separately on both m
 ## Prior audit continuity
 
 See [GPT-Audit.md](GPT-Audit.md) findings A01, B01 and PC01 (in [pubCompare.md](pubCompare.md)) for versioning, project-state and native-scene motivations. The earlier recommendation to keep the repository's own higher-resolution heightmaps is unchanged.
+
+## Result of the deferred check (2026-10-13)
+The "controlled survey" was done without a play session by reading the game's scene data (`tools/extract_builtins.py`, game build 0.34.1): the MASK counts, types and positions are exact (see `candidates/builtins/README.md`), but the names are not the game's, which are `<MAP_UNIT>++type_N`. Ownership, destructibility and referencing by objectives still need the game (TODO O23-O24, `unk.builtin-references`).

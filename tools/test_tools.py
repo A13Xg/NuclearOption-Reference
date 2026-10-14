@@ -402,10 +402,48 @@ _env = dict(os.environ, NUCLEAR_OPTION_DIR=os.path.join(tempfile.gettempdir(), "
 _r = _subp.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "extract_game_data.py"), "--check"], capture_output=True, text=True, env=_env)
 check("extract_game_data --check without the game exits 2 with a message (no traceback)", _r.returncode == 2 and "Traceback" not in _r.stderr and "game" in (_r.stdout + _r.stderr).lower(), _r.stdout + _r.stderr)
 
+# ---- extract_builtins: scene transforms, the comparison with the survey, write / --check / --compare with a fake extractor ----------------------------------------------------
+import extract_builtins as eb
+_nodes = {1: {"father": 0, "pos": (100.0, 0.0, 0.0), "rot": (0.0, 1.0, 0.0, 0.0), "scl": (1.0, 1.0, 1.0)},   # a parent turned 180 degrees about y
+          2: {"father": 1, "pos": (10.0, 5.0, 0.0), "rot": (0.0, 0.0, 0.0, 1.0), "scl": (1.0, 1.0, 1.0)}}
+_wp, _wr = eb.world_transform(_nodes, 2)
+check("extract_builtins composes a child under a rotated parent (10 m east of a parent turned 180 degrees is 10 m west of it)", abs(_wp[0] - 90.0) < 1e-6 and abs(_wp[1] - 5.0) < 1e-6 and abs(_wp[2]) < 1e-6, str(_wp))
+check("extract_builtins heading: an object under a parent turned 180 degrees faces 180, an unrotated one faces 0", eb.heading_deg(_wr) == 180.0 and eb.heading_deg((0.0, 0.0, 0.0, 1.0)) == 0.0, str(eb.heading_deg(_wr)))
+_row = lambda n, t, x, z: {"map_unit_name": n, "scene_name": t, "type": t, "script": "Building", "position": {"x": x, "y": 1.0, "z": z}, "heading_deg": 0.0}
+_fake_rows = {"Terrain1": [_row("<MAP_UNIT>++shelter1", "shelter1", 10.0, 20.0), _row("<MAP_UNIT>++shelter1_1", "shelter1", 500.0, 600.0)], "Terrain_naval": [_row("<MAP_UNIT>++Helipad", "Helipad", 1.0, 2.0)]}
+_doc = eb.document("a" * 64, _fake_rows)
+check("extract_builtins document: counts per type and totals per map", _doc["maps"]["Terrain1"]["counts"] == {"shelter1": 2} and _doc["maps"]["Terrain1"]["total"] == 2 and _doc["assembly_csharp_sha256"] == "a" * 64)
+_sv = lambda i, t, x, z: {"id": "buildings:" + i, "type": t, "original_name": i, "position": {"x": x, "y": 1.0, "z": z}}
+_cmp = eb.compare(_doc, {"Terrain1": [_sv("s@2,4", "shelter1", 10.4, 20.0), _sv("far", "shelter1", 900.0, 900.0)], "Terrain_naval": [_sv("h", "Helipad", 1.0, 2.0)]})
+check("extract_builtins compare: a match within a metre, one building only in the game, one only in the survey, names counted separately",
+      _cmp["Terrain1"]["matched"] == 1 and _cmp["Terrain1"]["in_game_not_in_survey"] == ["<MAP_UNIT>++shelter1_1"] and _cmp["Terrain1"]["in_survey_not_in_game"] == ["buildings:far"]
+      and _cmp["Terrain1"]["names_equal"] == 0 and _cmp["Terrain_naval"]["matched"] == 1, str(_cmp))
+check("extract_builtins compare: the same type nearby but not within the tolerance is not a match", eb.compare(_doc, {"Terrain1": [_sv("n", "shelter1", 14.0, 20.0)], "Terrain_naval": []})["Terrain1"]["matched"] == 0)
+import tempfile as _tf2
+with _tf2.TemporaryDirectory() as _bd:
+    _w = eb.main([], extractor=lambda g: copy.deepcopy(_fake_rows), build=lambda: "b" * 64, out_dir=_bd)
+    _c0 = eb.main(["--check"], extractor=lambda g: copy.deepcopy(_fake_rows), build=lambda: "b" * 64, out_dir=_bd)
+    _ch = copy.deepcopy(_fake_rows); _ch["Terrain1"][0]["position"]["x"] = 11.0
+    _c1 = eb.main(["--check"], extractor=lambda g: _ch, build=lambda: "b" * 64, out_dir=_bd)
+    _c2 = eb.main(["--check"], extractor=lambda g: copy.deepcopy(_fake_rows), build=lambda: "c" * 64, out_dir=_bd)
+    _c3 = eb.main(["--check"], extractor=lambda g: copy.deepcopy(_fake_rows), build=lambda: "b" * 64, out_dir=os.path.join(_bd, "none"))
+    check("extract_builtins writes the file with the game build stamp", _w == 0 and json.load(open(os.path.join(_bd, eb.FILE)))["assembly_csharp_sha256"] == "b" * 64)
+    check("extract_builtins --check passes when nothing changed", _c0 == 0)
+    check("extract_builtins --check fails when a position differs", _c1 == 1)
+    check("extract_builtins --check fails when the game build differs, even if the data is equal", _c2 == 1)
+    check("extract_builtins --check fails when there is no file yet", _c3 == 1)
+    for _m, _list in (("Terrain1", [_sv("a", "shelter1", 10.0, 20.0), _sv("b", "shelter1", 500.0, 600.0)]), ("Terrain_naval", [_sv("h", "Helipad", 1.0, 2.0)])):
+        json.dump({"entities": _list}, open(os.path.join(_bd, _m + ".json"), "w"))
+    check("extract_builtins --compare exits 0 when every building matches", eb.main(["--compare"], out_dir=_bd) == 0)
+    json.dump({"entities": [_sv("a", "shelter1", 10.0, 20.0)]}, open(os.path.join(_bd, "Terrain1.json"), "w"))
+    check("extract_builtins --compare exits 1 when a building is missing from the survey", eb.main(["--compare"], out_dir=_bd) == 1)
+_r = _subp.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "extract_builtins.py"), "--check"], capture_output=True, text=True, env=_env)
+check("extract_builtins --check without the game exits 2 with a message (no traceback)", _r.returncode == 2 and "Traceback" not in _r.stderr and "game" in (_r.stdout + _r.stderr).lower(), _r.stdout + _r.stderr)
+
 # ---- one command-line convention (review 13, T16): Usage line, argparse (--help exits 0, a bad flag exits 2), --json where results are printed, positional session ------------------
 import ast as _ast
 _HERE = os.path.dirname(os.path.abspath(__file__))
-CLI_TOOLS = ("acmi_check", "acmi_objects", "build_example", "check_run", "check_session", "decompile_game", "evidence", "extract_game_data", "gamelog", "headless", "index", "mission_diff",
+CLI_TOOLS = ("acmi_check", "acmi_objects", "build_example", "check_run", "check_session", "decompile_game", "evidence", "extract_builtins", "extract_game_data", "gamelog", "headless", "index", "mission_diff",
              "nom", "paths", "promote_loadout_registries", "session", "survey_missions", "validate_mission")
 
 

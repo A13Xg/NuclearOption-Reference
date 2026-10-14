@@ -7,6 +7,7 @@ Definitions extracted from the installed game (Nuclear Option 0.34.x, Unity 2022
 | weapon-mounts.json | WeaponMount | 221 mounts; `key` is the value used in `savedLoadout`; `internal_name` is the mount's asset name, which the game's code compares with `restrictions.weapons` (untested) |
 | objective-outcome-types.json | (game code, editor-written missions) | objective and outcome types in the game's code, and the fields the editor writes for each (from the editor-written Workshop missions); input for the objectives batch |
 | game-code-behaviours.md | (decompiled code) | behaviours read from the game's code in the full review and not yet seen in play, each with the test that would settle it |
+| builtins/game-buildings.json | scene objects `<map>/NetworkBuildings` | the 121 (Heartland) and 106 (Ignus) built-in buildings read from the game's scene data with `tools/extract_builtins.py`: the game's own `MapUniqueName`, type, mission-metre position and heading; `builtins/Terrain1.json` and `Terrain_naval.json` are a third-party survey of the same buildings (see `builtins/README.md`) |
 | aircraft-hardpoints.json | WeaponManager | per aircraft, the ordered hardpoint sets with allowed mount keys; `Selected[i]` in a saved loadout corresponds to set `i`, and `""` means an empty option |
 
 Notes:
