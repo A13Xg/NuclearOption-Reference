@@ -337,18 +337,18 @@ def cmd_compile(a):
             print("wrote", a.o)
     if a.install:
         import install
-        folder = install.install_mission(a.install, m, os.path.join(vm.ROOT, "out"), "nom.compile", a.force)
-        written.append(folder)
-        if not a.json:
-            print("wrote", folder)
         missions = install.game_missions_dir()
         if missions:
             installed = install.install_mission(a.install, m, missions, "nom.compile", a.force)
             written.append(installed)
             if not a.json:
                 print("installed in the game:", installed)
-        elif not a.json:
-            print("the game's data folder was not found; copy the folder to Missions yourself")
+        else:
+            # no game folder here: keep a copy in out/ so the mission can be copied by hand (never written to the game without it)
+            folder = install.install_mission(a.install, m, os.path.join(vm.ROOT, "out"), "nom.compile", a.force)
+            written.append(folder)
+            if not a.json:
+                print("the game's data folder was not found; wrote", folder, "- copy the folder to Missions yourself")
     if a.json:
         out({"ok": True, "name": name, **r["report"], "written": written})
     elif not a.o and not a.install:
