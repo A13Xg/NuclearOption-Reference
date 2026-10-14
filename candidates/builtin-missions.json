@@ -1,12 +1,10 @@
 {
- "description": "A summary of the missions that ship inside the game, checked with this repository's validator and graph. The missions themselves are the game developer's content and are not stored here; python tools/survey_builtin_missions.py --export DIR writes them elsewhere for reading. Not seen in play.",
+ "description": "A summary of the version-6 missions that ship inside the game, checked with this repository's validator and graph. The missions themselves are the game developer's content and are not stored here; python tools/survey_builtin_missions.py --export DIR writes them elsewhere for reading. Not seen in play.",
  "assembly_csharp_sha256": "eb3b93bdaec37dd7b3bab72f801a2c84e5be2ae3c559f39251e2320ae6b11ccc",
  "resources_assets_sha256": "88cb99ea168de540fa1406ac6d12942bd3cac634597616e8e5eb057c95205d7d",
  "unity_version": "2022.3.62f2",
  "totals": {
-  "missions": 39,
-  "json_version_6": 34,
-  "older_json_version": 5,
+  "missions": 34,
   "unreadable": 0,
   "valid": 34,
   "with_schema_errors": 0,
@@ -320,43 +318,6 @@
    }
   },
   {
-   "name": "07. Blackout",
-   "json_version": 4,
-   "map": null,
-   "counts": {
-    "aircraft": 5,
-    "vehicles": 37,
-    "ships": 0,
-    "buildings": 9,
-    "scenery": 0,
-    "factions": 2,
-    "airbases": 0
-   },
-   "objective_types": [],
-   "outcome_types": [],
-   "verdict": "older JsonVersion: the game converts it when it loads it; this repository checks only JsonVersion 6"
-  },
-  {
-   "name": "08. Infiltration",
-   "json_version": 5,
-   "map": null,
-   "counts": {
-    "aircraft": 4,
-    "vehicles": 32,
-    "ships": 0,
-    "containers": 0,
-    "buildings": 6,
-    "scenery": 9,
-    "missiles": 0,
-    "pilots": 0,
-    "factions": 2,
-    "airbases": 0
-   },
-   "objective_types": [],
-   "outcome_types": [],
-   "verdict": "older JsonVersion: the game converts it when it loads it; this repository checks only JsonVersion 6"
-  },
-  {
    "name": "09. Depot Strike",
    "json_version": 6,
    "map": "Terrain1",
@@ -404,66 +365,6 @@
     "notes": 5,
     "hidden_unstarted_objectives": 0
    }
-  },
-  {
-   "name": "10. Dustbowl",
-   "json_version": 5,
-   "map": null,
-   "counts": {
-    "aircraft": 10,
-    "vehicles": 8,
-    "ships": 1,
-    "containers": 0,
-    "buildings": 3,
-    "scenery": 0,
-    "missiles": 0,
-    "pilots": 0,
-    "factions": 2,
-    "airbases": 1
-   },
-   "objective_types": [],
-   "outcome_types": [],
-   "verdict": "older JsonVersion: the game converts it when it loads it; this repository checks only JsonVersion 6"
-  },
-  {
-   "name": "11. Expedition",
-   "json_version": 5,
-   "map": null,
-   "counts": {
-    "aircraft": 9,
-    "vehicles": 67,
-    "ships": 2,
-    "containers": 0,
-    "buildings": 3,
-    "scenery": 1,
-    "missiles": 0,
-    "pilots": 0,
-    "factions": 2,
-    "airbases": 2
-   },
-   "objective_types": [],
-   "outcome_types": [],
-   "verdict": "older JsonVersion: the game converts it when it loads it; this repository checks only JsonVersion 6"
-  },
-  {
-   "name": "12. Shifting Tide",
-   "json_version": 5,
-   "map": null,
-   "counts": {
-    "aircraft": 8,
-    "vehicles": 2,
-    "ships": 0,
-    "containers": 0,
-    "buildings": 9,
-    "scenery": 68,
-    "missiles": 0,
-    "pilots": 0,
-    "factions": 2,
-    "airbases": 3
-   },
-   "objective_types": [],
-   "outcome_types": [],
-   "verdict": "older JsonVersion: the game converts it when it loads it; this repository checks only JsonVersion 6"
   },
   {
    "name": "13. Reprisal",

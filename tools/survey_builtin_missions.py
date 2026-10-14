@@ -4,7 +4,7 @@ Usage: python tools/survey_builtin_missions.py                 # read the missio
        python tools/survey_builtin_missions.py --check         # read again and compare with the file; exit 1 on a difference, 2 when the game or UnityPy is missing
        python tools/survey_builtin_missions.py --export DIR    # also write the mission files to DIR for reading (DIR must be outside this repository)
 The missions are text assets in NuclearOption_Data/resources.assets. They are the game developer's content: they are read here, summarised and never copied into the repository.
-The summary says, per mission: the JsonVersion (older ones are converted by the game when it loads them), the map, how many units of each kind, the objective and outcome types used, what
+The summary says, per mission: the map, how many units of each kind, the objective and outcome types used, what
 the validator and the graph say, so the game's own missions act as a corpus the framework is checked against. Nothing here was seen in play. Requires UnityPy (pip install UnityPy).
 """
 import hashlib
@@ -59,9 +59,6 @@ def summarize(name, text):
            "counts": {k: len(m[k]) for k in UNIT_LISTS + ("buildings", "scenery", "missiles", "pilots", "factions", "airbases", "objectives", "outcomes") if isinstance(m.get(k), list)},
            "objective_types": sorted({o.get("Type") for o in m.get("objectives", []) if isinstance(o, dict)} - {None}),
            "outcome_types": sorted({o.get("Type") for o in m.get("outcomes", []) if isinstance(o, dict)} - {None})}
-    if m.get("JsonVersion") != vm_json_version():
-        row["verdict"] = "older JsonVersion: the game converts it when it loads it; this repository checks only JsonVersion 6"
-        return row
     res = vm.validate(m)
     g = graph.analyze(m)
     row["verdict"] = {"ok": res["ok"], "schema_errors": len(res["schema_errors"]), "unknown_fields": len(vm.unknown_fields(m)),
@@ -70,21 +67,26 @@ def summarize(name, text):
     return row
 
 
-def vm_json_version():
-    return 6
-
-
 def document(build, resources_hash, rows):
     v6 = [r for r in rows if "verdict" in r and isinstance(r["verdict"], dict)]
-    return {"description": "A summary of the missions that ship inside the game, checked with this repository's validator and graph. The missions themselves are the game developer's content and are not stored here; "
+    return {"description": "A summary of the version-6 missions that ship inside the game, checked with this repository's validator and graph. The missions themselves are the game developer's content and are not stored here; "
                            "python tools/survey_builtin_missions.py --export DIR writes them elsewhere for reading. Not seen in play.",
             "assembly_csharp_sha256": build, "resources_assets_sha256": resources_hash, "unity_version": UNITY_VERSION,
-            "totals": {"missions": len(rows), "json_version_6": len(v6), "older_json_version": sum(1 for r in rows if isinstance(r.get("verdict"), str)), "unreadable": sum(1 for r in rows if "parse_error" in r),
+            "totals": {"missions": len(rows), "unreadable": sum(1 for r in rows if "parse_error" in r),
                        "valid": sum(r["verdict"]["ok"] for r in v6), "with_schema_errors": sum(r["verdict"]["schema_errors"] > 0 for r in v6), "with_unknown_fields": sum(r["verdict"]["unknown_fields"] > 0 for r in v6),
                        "with_graph_problems": sum(r["graph"]["problems"] > 0 for r in v6)},
             "objective_types_used": sorted({t for r in rows for t in r.get("objective_types", [])}),
             "outcome_types_used": sorted({t for r in rows for t in r.get("outcome_types", [])}),
             "missions": rows}
+
+
+def _is_version_6(text):
+    """True for a JsonVersion 6 mission, and for text that cannot be read (those are recorded as unreadable)."""
+    try:
+        m = json.loads(text, parse_constant=lambda c: (_ for _ in ()).throw(ValueError(c)))
+    except ValueError:
+        return True
+    return isinstance(m, dict) and m.get("JsonVersion") == 6
 
 
 def file_hash(path):
@@ -114,7 +116,7 @@ def main(argv=None, extractor=None, build=None, out_dir=None, resources_hash=Non
     if now is None:
         print(f"the game was not found at {GAME}: no Assembly-CSharp.dll to stamp the summary with; set NUCLEAR_OPTION_DIR")
         return 2
-    texts = sorted((extractor or extract)(GAME))
+    texts = [(n, t) for n, t in sorted((extractor or extract)(GAME)) if _is_version_6(t)]
     res_hash = resources_hash if resources_hash is not None else file_hash(os.path.join(GAME, "NuclearOption_Data", "resources.assets"))
     doc = document(now, res_hash, [summarize(n, t) for n, t in texts])
     text = json.dumps(doc, indent=1) + chr(10)

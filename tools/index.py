@@ -42,7 +42,7 @@ DOCS = [
     ("tests/corpus/README.md", "The mission corpus: small edits of editor saves with the verdict the validator must give, and the load-and-save round trip of every editor-written and generated mission"),
     ("candidates/builtins/README.md", "The built-in buildings: the file read from the game, the third-party survey kept as a cross-check, and why neither is used in missions"),
     ("test_cases/block10_review/GPT-Audit.md", "The GPT audit of the repository (PR 2): findings A01-A19, the agent/GUI architecture review B01-B09, and what was done about them (REVIEWS.md section 9)"),
-    ("test_cases/block10_review/pubCompare.md", "Comparison with the public Nuclear Option repositories (MASK, Horus, NO_MissionGen, no-mission-analysis)"),
+    ("test_cases/block10_review/pubCompare.md", "Comparison with the public Nuclear Option repositories (MASK, Horus, no-mission-analysis)"),
     ("test_cases/block10_review/mapCapabilityCompare.md", "Comparison of MASK's map data and Horus's unit capability data with this repository's"),
     ("test_cases/block10_review/BUILTINS-AUDIT.md", "Audit of the decision to keep the built-in building survey as a separate unverified candidate"),
     ("test_cases/block10_review/REVIEWS.md", "Summary of the independent reviews (Opus, the pre-tools review, the Codex audit) and what was done about each finding"),

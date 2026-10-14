@@ -3,7 +3,6 @@
  "play": [
   "Start the game once and leave it at the main menu. Open the mission list.",
   "Start each mission named s1_* in the order shown below, one at a time: start it, wait until you are in the cockpit or the spawn screen (or 5 s after the loading screen disappears), then exit to the mission list. If a mission does not start, or the game says it could not load it, just go on to the next. No notes needed.",
-  "Then start these three Workshop missions the same way: \"Area 88\" (JsonVersion 2); \"Operation Rising Toilet Water 3\" (JsonVersion 4); \"01. So That Others May Live\" (JsonVersion 5).",
   "Quit the game and tell me 'done'. I read the log and the replays."
  ],
  "missions": [

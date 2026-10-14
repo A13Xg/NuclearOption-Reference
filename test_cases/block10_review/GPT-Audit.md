@@ -56,7 +56,7 @@ No GUI-specific spec, wireframes, frontend source, or user-interaction contract 
 
 ### A08 — P2 / Risk: validation needs explicit negative/round-trip compatibility corpus
 
-The current project has many discovery fixtures and test scripts, but passing a JSON-schema or spec compile test is not equivalent to an Editor save/load round trip or compatibility with older JsonVersion inputs. `ROADMAP.md` notes legacy JsonVersion 2/4/5 conversion; `mission.schema.json` only accepts 6, which is appropriate for emission but leaves conversion responsibility with the game.
+The current project has many discovery fixtures and test scripts, but passing a JSON-schema or spec compile test is not equivalent to an Editor save/load round trip. `mission.schema.json` accepts only JsonVersion 6, which is appropriate for emission.
 
 **Action:** build a golden corpus of editor-authored input -> parsed internal representation -> emitted V6 -> game/editor reload; verify stable semantics, refs, naming, group counts, objectives/outcomes, loadouts, faction ownership and map positions. Include invalid-but-parseable, unknown-field, Unicode, duplicate-name, partial/omitted-field, and older-version fixtures with expected dispositions. Distinguish lossless preservation from normalized output.
 
@@ -90,14 +90,6 @@ Source: [Steam community guide](https://steamcommunity.com/sharedfiles/filedetai
 
 This follow-up uses [official Steam game announcements](https://steamcommunity.com/app/2168680/announcements/), the [Nuclear Option wiki version history](https://nuclearoption.wiki.gg/wiki/Development), and a [third-party analysis of original built-in missions](https://github.com/9138noms/no-mission-analysis). Public changelogs are evidence of changes, **not proof of the resulting serialized fields or a reproduced failure in this repository**. Specific code and registry references below were inspected on the original base tree.
 
-### A10 — P1 / Targeted compatibility risk: five aircraft have 0.34.1 loadout migration warnings
-
-The official **July 31, 2026, 0.34.1** notes explicitly warn that older custom mission loadouts must be reassigned for **CI-22 Cricket (`COIN`), A-19 Brawler (`CAS1`), SAH-46 Chicane (`AttackHelo1`), UH-90 Ibis (`UtilityHelo1`), and VL-49 Tarantula (`QuadVTOL1`)** because pylons were added/split. `registries/aircraft-hardpoints.json` and associated tests document current station sets, but schema/validation of current station counts cannot determine whether an *imported old mission* still semantically mounts what its author intended.
-
-**Action:** add a loadout migration audit for these five types: compare actual pre-0.34.1 editor saves with 0.34.1/0.34.2 post-editor reloads, assert station-to-weapon mapping and exclusion indices, and report a **semantic-migration warning** on affected older source files. Do not auto-repair without the prior hardpoint layout and explicit user approval; a list with a valid current length can still represent a different intended arrangement.
-
-Source: [Official 0.34.1 release notes](https://steamcommunity.com/app/2168680/announcements/), “Known Issues” under 0.34.1.
-
 ### A11 — P1 / Version-specific acceptance test: VT-7 player spawn at South Boscali
 
 The official **August 12, 2026, 0.34.2** patch specifically fixes a **VT-7 Vagrant** being unspawnable from the **South Boscali General Aviation hangar**. The repository includes `VTOLTrainer1` in `registries/ai-airbase-landings.json` for that airbase; however, this registry is explicitly about **unattended AI aircraft coming to rest after being spawned in the air**, not player selection/hangar spawn. These are different capabilities. Do **not** treat the existing AI landing result as proof of player-spawn availability, or mislabel it an inconsistency.
@@ -116,9 +108,9 @@ Source: [Official Update 0.34 notes](https://steamcommunity.com/app/2168680/anno
 
 ### A13 — P2 / Ecosystem interoperability: built-in missions provide a separate evidence channel
 
-The third-party project [9138noms/no-mission-analysis](https://github.com/9138noms/no-mission-analysis) documents extraction of original built-in mission TextAssets without editor reserialization, and warns that the editor can alter field order, numeric precision and structure as versions upgrade. Its examples include old `Data`-based trigger arrays. **The old format is not necessarily a valid V6 schema target**: use this source to test migration and semantic preservation, not to replace current editor-written evidence.
+The third-party project [9138noms/no-mission-analysis](https://github.com/9138noms/no-mission-analysis) documents extraction of original built-in mission TextAssets without editor reserialization, and warns that the editor can alter field order, numeric precision and structure as versions upgrade. **Use this source to test semantic preservation, not to replace current editor-written evidence.**
 
-**Action:** add a provenance-labelled corpus for (a) original built-in mission asset, (b) same mission after official editor load/save upgrade, and (c) generator output. Compare normalized semantics (objective reachability, outcomes, unit references, loadouts and win conditions), not literal serialized equality. Treat third-party claims as hypotheses until replicated.
+**Action:** add a provenance-labelled corpus for (a) original built-in mission asset, (b) same mission after an official editor load and save, and (c) generator output. Compare normalized semantics (objective reachability, outcomes, unit references, loadouts and win conditions), not literal serialized equality. Treat third-party claims as hypotheses until replicated.
 
 ### A14 — P2 / Coverage gap to test: editor file-management semantics and safety
 
@@ -138,16 +130,14 @@ Official 0.34.1 notes also mention altered vehicle AI target/path selection and 
 
 - `RevealUnit` (singular internal outcome Type) in the checked V6 schema is not demonstrably wrong merely because patch notes call the feature “RevealUnits.”
 - `VTOLTrainer1` listed as **AI landed** at South Boscali does not contradict the pre-0.34.2 **player hangar spawning** bug.
-- Original built-in missions with old `Data` arrays do not establish that V6 must accept those arrays.
 - The publicly announced 0.35 devstream is about **upcoming** content, not evidence that a stable 0.35 release is installed.
 
 ### Revised top-priority next tests
 
 1. Verify current live executable version and reconcile the 0.34.1 → 0.34.2 target, then rerun existing session corpus.
-2. Run migration round-trips for all five specifically affected aircraft and demonstrate preserved stations/weapons.
-3. Test independently AI land, player spawn, AI launch and service capabilities per airbase/type.
-4. Build a field-by-field 0.34 change matrix with fixtures and compiler/validator coverage, particularly skill/bravery, faction multipliers and missile linking.
-5. Add editor autosave coexistence and semantic mission-upgrade tests.
+2. Test independently AI land, player spawn, AI launch and service capabilities per airbase/type.
+3. Build a field-by-field 0.34 change matrix with fixtures and compiler/validator coverage, particularly skill/bravery, faction multipliers and missile linking.
+4. Add editor autosave coexistence and semantic tests of editor saves.
 
 **Follow-up limits:** This pass inspected release notes and targeted registry/schema/validator/compiler/test content. It did not exhaustively parse all 480 files, run the game, or assert undocumented fields as facts.
 

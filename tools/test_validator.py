@@ -103,8 +103,8 @@ def case(name, m, errors=(), warnings=(), ok=None, unverified=0, clean=None):
 
 case("untouched example with a player aircraft added", mission(), ok=True, clean=True)
 case("untouched example with no player aircraft and no airbase", mission(player=False), warnings={"player-can-spawn"}, ok=True)
-r = vm.validate(mission(lambda m: m.__setitem__("JsonVersion", 5)))
-check("JsonVersion 5 is a schema error", not r["ok"] and r["schema_errors"])
+r = vm.validate(mission(lambda m: m.__setitem__("JsonVersion", 7)))
+check("a JsonVersion other than 6 is a schema error", not r["ok"] and r["schema_errors"])
 r = vm.validate(mission(lambda m: m.pop("outcomes")))
 check("missing outcomes is a schema error", not r["ok"] and r["schema_errors"])
 r = vm.validate(mission(lambda m: m.__setitem__("extra", 1)))

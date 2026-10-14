@@ -40,10 +40,8 @@ def fixtures():
     for k in ("skill", "holdPosition", "waypoints"):
         del m["vehicles"][0][k]
     add("omitted_optional_vehicle_fields.json", m, "vehicles[0] loses skill, holdPosition and waypoints (the game loaded such units)")
-    m = copy.deepcopy(b); m["JsonVersion"] = 5
-    add("older_json_version_5.json", m, "JsonVersion 5 on a version 6 body")
-    m = copy.deepcopy(b); m["JsonVersion"] = 2
-    add("older_json_version_2.json", m, "JsonVersion 2 on a version 6 body")
+    m = copy.deepcopy(b); m["JsonVersion"] = 7
+    add("wrong_json_version.json", m, "JsonVersion 7 on a version 6 body (only 6 is accepted)")
     m = copy.deepcopy(b); m["vehicles"][0]["UniqueName"] = "Pánzer 坦克 \U0001F680"
     add("unicode_names.json", m, "vehicles[0] is named with accents, CJK and an emoji")
     m = copy.deepcopy(b)

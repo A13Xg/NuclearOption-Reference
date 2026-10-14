@@ -46,7 +46,7 @@
    "missing_in_schema": [],
    "schema_only": {
     "WorkshopId": "written for Steam Workshop items; not a field of the Mission class",
-    "unitInventories": "a JsonVersion 5 field; the game converts it, a JsonVersion 6 unit has its own inventory"
+    "unitInventories": "a root field the game's Mission class does not serialize; a unit carries its own inventory"
    },
    "closed": true,
    "status": "complete"

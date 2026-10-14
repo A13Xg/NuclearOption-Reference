@@ -126,17 +126,6 @@
       ]
     },
     {
-      "id": "load.old-versions",
-      "text": "Missions of JsonVersion 2, 4 and 5 are converted step by step to 6 when loaded (the log lists each step) and run.",
-      "entities": [
-        "mission"
-      ],
-      "status": "observed",
-      "evidence": [
-        "test_cases/session1/RESULTS.md"
-      ]
-    },
-    {
       "id": "load.list-parse",
       "text": "The game reads every mission file when the mission list is opened; JSON that does not convert to its classes is logged then, everything else only when the mission starts.",
       "entities": [

@@ -480,7 +480,7 @@ check("nom can with an unknown airbase fails with a message", run("can", "Nowher
 # ---- candidates/builtin-missions.json: the game's own missions are a corpus this repository's schema and validator accept (TODO O31) ----------------------------------------------
 _bmj = json.load(open(os.path.join(ROOT, "candidates", "builtin-missions.json"), encoding="utf-8"))
 _t = _bmj["totals"]
-check("every JsonVersion 6 mission that ships in the game is valid here, with no schema error and no unknown field", _t["json_version_6"] >= 30 and _t["valid"] == _t["json_version_6"] and _t["with_schema_errors"] == 0 and _t["with_unknown_fields"] == 0 and _t["unreadable"] == 0, str(_t))
+check("every mission that ships in the game is valid here, with no schema error and no unknown field", _t["missions"] >= 30 and _t["valid"] == _t["missions"] and _t["with_schema_errors"] == 0 and _t["with_unknown_fields"] == 0 and _t["unreadable"] == 0, str(_t))
 check("the summary stores no mission content: only counts, type names and verdicts", set(_bmj["missions"][0]) <= {"name", "json_version", "map", "counts", "objective_types", "outcome_types", "verdict", "graph"})
 check("the objective and outcome types the game's own missions use are all in the schema", set(_bmj["objective_types_used"]) <= set(json.load(open(os.path.join(ROOT, "schema", "mission.schema.json"), encoding="utf-8"))["$defs"]["objective"]["properties"]["Type"]["enum"]) and set(_bmj["outcome_types_used"]) <= set(json.load(open(os.path.join(ROOT, "schema", "mission.schema.json"), encoding="utf-8"))["$defs"]["outcome"]["properties"]["Type"]["enum"]))
 

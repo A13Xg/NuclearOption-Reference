@@ -137,7 +137,6 @@
     "load.unknown-type",
     "load.unknown-fields",
     "load.utf16",
-    "load.old-versions",
     "load.list-parse"
   ],
   "unknowns": [

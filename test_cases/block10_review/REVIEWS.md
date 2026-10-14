@@ -23,7 +23,7 @@ Report: review_5 (the full report is kept in the local archive `~/Documents/Nucl
 | M7 evidence files with superseded conclusions | Banners added in the cleanup pass |
 | M8 tools overwrite user files | Guard added in the tools pass |
 | M9 coverage gaps | In `ROADMAP.md` (now section 2, unconfirmed edge cases) |
-| L1-L8 | Wording fixes; Legacy retired in the cleanup pass |
+| L1-L8 | Wording fixes |
 
 Also found while acting on this review: the Mission Editor's own missions contain many airbases the author made (`IsOverride` false, with runways or vertical landing points). The airbase and AI rules now count such an airbase as a place to land or spawn, and `airbase-names-known` no longer flags them.
 
@@ -45,7 +45,7 @@ Report: review_6. The reviewer built five missions from the guide alone, ran eve
 | M8 contradictory statements about what was run | Aligned in GUIDE, README and ROADMAP |
 | M9 game version and recorder not recorded | In README |
 | M10 tool name | `tools/evidence.py` in ROADMAP |
-| L1-L6 | ROADMAP wording; status field renamed `ownership_entries_supported`; test ids and tallies trimmed from product text; usernames scrubbed from review files; stale BULK_RESULTS line corrected; `Legacy/NuclearOptionNotes.md` leaves the repo in the cleanup |
+| L1-L6 | ROADMAP wording; status field renamed `ownership_entries_supported`; test ids and tallies trimmed from product text; usernames scrubbed from review files; stale BULK_RESULTS line corrected |
 Open for the owner: the licence of the 10.5 MB heightmap pack (the README credits the author; "released for community use" is not a licence).
 
 ## 3. Opus check 3: the tools, after the tools pass
@@ -131,6 +131,6 @@ Checked against the code:
 | A09 external-editor file ownership | already handled: `tools/install.py` writes only folders it marked and whose file is unchanged |
 | survey names such as `ammunitionBunker@-2085,-1299` called "original UniqueName" | the number pair is x/z divided by 5, so the names look made by the survey tool; the game stores its own `MapUniqueName` on each (`<MAP_UNIT>++type_N`, read from the scene data by `tools/extract_builtins.py`); the survey's counts, types and positions are exact (within 7 cm), its names are not the game's; whether objectives can name them is `unk.builtin-references` |
 
-The game's own shipped missions were then used as a corpus (`tools/survey_builtin_missions.py`, `candidates/builtin-missions.json`, TODO O31): of 39, 34 are JsonVersion 6 and 5 are older versions the game converts. They exposed three gaps in this repository, fixed: an aircraft with faction Neutral and an aircraft with an empty UniqueName were schema errors (now accepted, the empty name is the warning `unit-names-not-empty`), and hidden DestroyUnits objectives that nothing starts and that have no outcomes (18 of the 19 never-started objectives) were graph problems (now a note and `unk.hidden-objectives`). All 34 are valid here and a test keeps it so.
+The game's own shipped missions were then used as a corpus (`tools/survey_builtin_missions.py`, `candidates/builtin-missions.json`, TODO O31): 34 version-6 missions were checked. They exposed three gaps in this repository, fixed: an aircraft with faction Neutral and an aircraft with an empty UniqueName were schema errors (now accepted, the empty name is the warning `unit-names-not-empty`), and hidden DestroyUnits objectives that nothing starts and that have no outcomes (18 of the 19 never-started objectives) were graph problems (now a note and `unk.hidden-objectives`). All 34 are valid here and a test keeps it so.
 
-A11 (VT-7 spawn at South Boscali) is answered as far as the files go: `nom.py can` reports AI landing and player spawn as separate answers (an AI landing was seen, a player spawn was not; TODO O21, O35). Not acted on: A10 (loadout migration for five aircraft) needs old editor saves of known date (TODO O18). Terrain: the repository's own heightmaps stay; the comparison with MASK found no accuracy data to compare.
+A11 (VT-7 spawn at South Boscali) is answered as far as the files go: `nom.py can` reports AI landing and player spawn as separate answers (an AI landing was seen, a player spawn was not; TODO O21, O35). Terrain: the repository's own heightmaps stay; the comparison with MASK found no accuracy data to compare.

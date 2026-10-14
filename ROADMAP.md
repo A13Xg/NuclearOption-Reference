@@ -12,7 +12,7 @@ Where knowledge comes from, strongest first: (1) runs in the game (`test_cases/`
 - **Identity:** keys of 14 aircraft, 44 vehicles, 8 ships, 8 containers, 22 buildings, 38 scenery items; unspawnable keys; a wrong-category key aborts the mission start; buildings and scenery spawn at exactly the given `y`.
 - **Placement:** vehicles under the heightmap fall through, vanish over water; ships need 100 m or more from land; containers sit on the ground at +8 m; the heightmap is a guide only (the editor's own missions stand vehicles on bridges and decks).
 - **Loadouts:** stations and options of all 14 aircraft; 221 game mounts (13 disabled, 5 event-content refused); the editor's behaviour (wrong-station key shown empty, short list padded, exclusive stations emptied); in play a key on a station that does not list it is mounted, a short list gets the default loadout, both stations of an exclusive pair are carried.
-- **What loads and what aborts:** duplicate names, a missing Mission Start, an objective naming a missing outcome and a ship key in `vehicles` stop the mission; omitted fields, unknown fields, Neutral owners and UTF-16 files load; JsonVersions 2, 4, 5 convert to 6.
+- **What loads and what aborts:** duplicate names, a missing Mission Start, an objective naming a missing outcome and a ship key in `vehicles` stop the mission; omitted fields, unknown fields, Neutral owners and UTF-16 files load.
 
 ### 1.2 Behaviour in play, by topic (sessions 1-22: `test_cases/sessionN/`, each with `plan.json`, `missions/`, `results.json`, `RESULTS.md`; session 5 differs, see ONBOARDING)
 | Topic | Verified | Sessions |

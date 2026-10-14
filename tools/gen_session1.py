@@ -5,7 +5,7 @@
 
 One 'keep' mission carries every omission and unusual value that is expected to load (a successful load answers all of them at once; if it fails,
 the omissions are split into halves and run again). Then one mission per mistake that might abort a load (a mission with two mistakes cannot say which one
-aborted it). Then three old-format Workshop missions are listed for the user to start (JsonVersion 2, 4 and 5).
+aborted it).
 """
 import argparse
 import sys
@@ -148,14 +148,9 @@ def abort_missions():
     return out
 
 
-OLD_VERSION = [  # Workshop items written by the editor in older formats: start them from the game's Workshop list
-    ("Area 88", 2), ("Operation Rising Toilet Water 3", 4), ("01. So That Others May Live", 5),
-]
-
 PLAY_STEPS = [
     "Start the game once and leave it at the main menu. Open the mission list.",
     "Start each mission named s1_* in the order shown below, one at a time: start it, wait until you are in the cockpit or the spawn screen (or 5 s after the loading screen disappears), then exit to the mission list. If a mission does not start, or the game says it could not load it, just go on to the next. No notes needed.",
-    "Then start these three Workshop missions the same way: " + "; ".join(f'"{t}" (JsonVersion {v})' for t, v in OLD_VERSION) + ".",
     "Quit the game and tell me 'done'. I read the log and the replays.",
 ]
 

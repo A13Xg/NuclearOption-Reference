@@ -1,5 +1,5 @@
 {
-  "JsonVersion": 5,
+  "JsonVersion": 7,
   "MapKey": {
     "Type": "GameWorldPrefab",
     "Path": "Terrain1"

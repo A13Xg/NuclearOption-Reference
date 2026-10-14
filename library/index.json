@@ -7,7 +7,7 @@
   "doc": 19,
   "entity": 48,
   "evidence": 56,
-  "fact": 116,
+  "fact": 115,
   "pattern": 6,
   "rule": 35,
   "tool": 62,
@@ -387,7 +387,7 @@
    "kind": "data",
    "path": "candidates/builtin-missions.json",
    "title": "builtin-missions.json",
-   "summary": "A summary of the missions that ship inside the game, checked with this repository's validator and graph. The missions themselves are the ga…"
+   "summary": "A summary of the version-6 missions that ship inside the game, checked with this repository's validator and graph. The missions themselves…"
   },
   {
    "id": "data:candidates/builtins/Terrain1",
@@ -779,7 +779,7 @@
    "kind": "doc",
    "path": "test_cases/block10_review/pubCompare.md",
    "title": "Public Nuclear Option repository comparison",
-   "summary": "Comparison with the public Nuclear Option repositories (MASK, Horus, NO_MissionGen, no-mission-analysis)"
+   "summary": "Comparison with the public Nuclear Option repositories (MASK, Horus, no-mission-analysis)"
   },
   {
    "id": "doc:tests/corpus/README",
@@ -1451,7 +1451,6 @@
     "load.missing-outcome",
     "load.neutral-faction",
     "load.no-mission-start",
-    "load.old-versions",
     "load.omitted-fields",
     "load.ship-in-supply",
     "load.ship-in-vehicles",
@@ -2712,20 +2711,6 @@
    ],
    "entities": [
     "objective.None"
-   ]
-  },
-  {
-   "id": "fact:load.old-versions",
-   "kind": "fact",
-   "path": "library/facts.json",
-   "title": "load.old-versions",
-   "summary": "Missions of JsonVersion 2, 4 and 5 are converted step by step to 6 when loaded (the log lists each step) and run.",
-   "status": "observed",
-   "evidence": [
-    "test_cases/session1/RESULTS.md"
-   ],
-   "entities": [
-    "mission"
    ]
   },
   {

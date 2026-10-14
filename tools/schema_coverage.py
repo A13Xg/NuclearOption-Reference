@@ -45,7 +45,7 @@ SECTIONS = [
 SCHEMA_ONLY_OK = {
     "$.objectives[]": {"Type": "the discriminator of the polymorphic list; the other fields depend on the Type (validated per Type by the validator)"},
     "$.outcomes[]": {"Type": "the discriminator of the polymorphic list; the other fields depend on the Type (validated per Type by the validator)"},
-    "$": {"WorkshopId": "written for Steam Workshop items; not a field of the Mission class", "unitInventories": "a JsonVersion 5 field; the game converts it, a JsonVersion 6 unit has its own inventory"},
+    "$": {"WorkshopId": "written for Steam Workshop items; not a field of the Mission class", "unitInventories": "a root field the game's Mission class does not serialize; a unit carries its own inventory"},
 }
 # polymorphic lists: the game has one class per Type, so the base class is compared here and the typed fields are checked per Type (library/components, validator unknown-field check)
 PER_TYPE = {"$.objectives[]", "$.outcomes[]"}
