@@ -6,11 +6,11 @@
   "data": 40,
   "doc": 18,
   "entity": 48,
-  "evidence": 56,
+  "evidence": 57,
   "fact": 115,
   "pattern": 6,
   "rule": 35,
-  "tool": 62,
+  "tool": 63,
   "unknown": 39
  },
  "entries": [
@@ -1863,6 +1863,20 @@
    "cited_by_facts": [
     "ai.airbase-types-heartland-more"
    ]
+  },
+  {
+   "id": "evidence:session24",
+   "kind": "evidence",
+   "path": "test_cases/session24",
+   "title": "2 mission(s): s24_a_targets, s24_b_dup",
+   "summary": "2 mission(s): s24_a_targets, s24_b_dup",
+   "phase": "session",
+   "files": {
+    "results": false,
+    "plan": true,
+    "results_json": false
+   },
+   "cited_by_facts": []
   },
   {
    "id": "evidence:test_03_unit_destruction_and_spawn",
@@ -4420,6 +4434,13 @@
    "path": "tools/gen_session23.py",
    "title": "gen_session23.py",
    "summary": "Session 23 (headless, not yet run): what does the game assume for fields omitted from a unit (unk.omitted-defaults)?"
+  },
+  {
+   "id": "tool:gen_session24",
+   "kind": "tool",
+   "path": "tools/gen_session24.py",
+   "title": "gen_session24.py",
+   "summary": "Session 24 (headless, not yet run), chunk HL-1: which kinds of unit does DestroyUnits accept, can a built-in building be named, does a frie…"
   },
   {
    "id": "tool:grid",

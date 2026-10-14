@@ -48,7 +48,7 @@ class Session:
         entry = {"mission": name, "question": question, "predict": predict, "encoding": encoding, "units": units or [],
                  "validator": {"schema_errors": len(res["schema_errors"]), "rule_failures": sorted({r["id"] for r in res["rule_failures"]}),
                                "warnings": sorted({r["id"] for r in res["rule_warnings"]})}}
-        with open(os.path.join(self.folder, "missions", name + ".json"), "w", encoding="utf-8") as f:
+        with open(os.path.join(self.folder, "missions", name + ".json"), "w", encoding="utf-8", newline="\n") as f:
             json.dump(mission, f, indent=2)
         missions = guard.game_missions_dir() if self.game else None
         entry["installed"] = bool(missions)
@@ -62,7 +62,7 @@ class Session:
         plan = {"session": self.name, "created_utc": datetime.now(timezone.utc).isoformat(),
                 "git_commit": revision.stdout.strip() if revision.returncode == 0 else None,
                 "game_assembly_sha256": paths.build_stamp(), "play": steps or [], "missions": self.entries}
-        with open(os.path.join(self.folder, "plan.json"), "w", encoding="utf-8") as f:
+        with open(os.path.join(self.folder, "plan.json"), "w", encoding="utf-8", newline="\n") as f:
             json.dump(plan, f, indent=1)
         return plan
 
@@ -109,7 +109,7 @@ def read_session(name, root=None, logs=None, tol=400.0):
     with open(os.path.join(folder, "plan.json"), encoding="utf-8") as f:
         plan = json.load(f)
     rows = check_session.read_rows(plan["missions"], logs, tol, check_session.load_record(name, root))
-    with open(os.path.join(folder, "results.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(folder, "results.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(rows, f, indent=1)
         f.write(chr(10))
     return rows
