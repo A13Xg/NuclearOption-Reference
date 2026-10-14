@@ -12,14 +12,18 @@ Reference data, schemas, a validator and a framework for generating Nuclear Opti
 | `library/` | The framework's database: entity cards, components, patterns, facts with evidence, unknowns, relations; `DESIGN.md` explains it |
 | `schema/` | `mission.schema.json` and the settings, environment and faction schemas; `editor-ranges.json` (ranges of the editor's controls) |
 | `registries/` | Valid type keys with display names (aircraft, vehicles, ships, buildings, scenery, containers), native airbases, hardpoint stations, weapon mounts, and which aircraft types were seen to land where |
-| `world/` | Map keys, the grid reference system, terrain heightmaps |
+| `world/` | Map keys, the grid reference system, terrain heightmaps and a **separate, unverified** catalog of built-in scene instances (`world/builtins/`) |
 | `rules.json` | Cross-field rules with a level (`error` = seen in the game, `warning` = editor constraint or precaution) |
 | `examples/` | A blank editor-saved mission, one with units, one with an objective chain |
 | `candidates/` | Unverified extractions and behaviours read only from the game's code (not product) |
 | `tools/` | Scripts (below) |
 | `tests/`, `test_cases/` | `pytest` entry point; the evidence: sessions 1-22 and the discovery phase (`INDEX.md` lists every folder) |
 
-Only verified material is kept in the product folders; unverified extractions live in `candidates/` and the evidence in `test_cases/`.
+Only verified behavior is promoted into the authoritative game rules and facts. Unverified code extractions live in `candidates/`; experimental evidence lives in `test_cases/`. **Exception, clearly isolated:** `world/builtins/` contains external scene-observation snapshots marked `external-survey-not-game-verified`, and must not be treated as authoritative mission objects or rules.
+
+## Inspecting built-in map structures
+
+`python world/builtins/catalog.py --check` validates the recorded survey snapshots; `python world/builtins/catalog.py --map Terrain1 --near 1000 2000 --radius 3000 --json` reports nearby map-provided structures. These are **not mission-authored objects** and must not be serialized into missions. See `world/builtins/README.md`, `world/builtins/INDEPENDENT-AUDIT.md` and the categorized `ROADMAP.md` section 3 for provenance and verification limits.
 
 ## Validating a mission
 `pip install -r requirements.txt`, then `python tools/validate_mission.py <mission.json> [...]` (`--json` for machine output, `--strict` to fail on warnings, `--list-rules`, `--explain ID`). From Python: put `tools/` on `sys.path`, `from validate_mission import validate`, `validate(mission_dict)`; it never raises. The result lists schema errors, broken error-level rules and warnings (naming the units involved), values outside the editor's ranges, and units outside the terrain data.
