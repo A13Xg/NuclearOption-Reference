@@ -131,6 +131,7 @@
   ],
   "rules": [
     "unique-names",
+    "unique-names-across-unit-lists",
     "unit-type-in-registry",
     "waypoints-have-a-label"
   ],
@@ -148,14 +149,15 @@
     "place.vehicle-below",
     "place.vehicle-drop",
     "spawn.rough-ground",
-    "ai.hold-fires-buildings"
+    "ai.hold-fires-buildings",
+    "load.dup-cross-list",
+    "obj.destroy-kinds",
+    "obj.destroy-friendly-completes"
   ],
   "unknowns": [
     "unk.neutral-units",
     "unk.omitted-defaults",
-    "unk.duplicate-names",
     "unk.hold-false-drive",
-    "unk.friendly-loss",
     "unk.ai-skill"
   ],
   "builder": "mission_builder.place_vehicle",

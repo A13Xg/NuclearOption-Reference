@@ -714,7 +714,7 @@ check("SKILL and ONBOARDING say a headless run completed ReachWaypoints and that
 _nk = _skill[_skill.index("## Not known"):_skill.index("## Adding knowledge")]
 check("the SKILL 'Not known' list names every unknown of unknowns.json and nothing verified (no K92 strip types, no funds scale)", all(f"`{u['id']}`" in _nk for u in _unk) and "K92" not in _nk and "millions" not in _nk and "3.3 km" not in _nk, str([u["id"] for u in _unk if f"`{u['id']}`" not in _nk]))
 check("the verified items that used to sit in that list are in the hard requirements instead (short strips, funds in millions)", "Dustbowl Highway Strip" in _skill[:_skill.index("## Not known")] and "millions" in _skill[:_skill.index("## Not known")])
-_new_unknowns = ("unk.strip-armed-types", "unk.airbase-types-other", "unk.runway-length", "unk.duplicate-names", "unk.ignus-airbase-owner", "unk.givescore-faction", "unk.reachunits-range",
+_new_unknowns = ("unk.strip-armed-types", "unk.airbase-types-other", "unk.runway-length", "unk.ignus-airbase-owner", "unk.givescore-faction", "unk.reachunits-range",
                  "unk.short-loadout-default", "unk.container-height", "unk.hold-false-drive", "unk.double-spawn", "unk.headless-primeva", "unk.player-triggers-headless")
 check("the not-tested items that product files state (review 13 section 2) are unknowns, and each is a row of ROADMAP section 2", all(i in {u["id"] for u in _unk} for i in _new_unknowns) and all(f"`{i}`" in _road[_road.index("## 2."):] for i in _new_unknowns),
       str([i for i in _new_unknowns if i not in {u["id"] for u in _unk}]))

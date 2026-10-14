@@ -174,6 +174,7 @@
     "ai-aircraft-need-friendly-airbase",
     "ai-aircraft-only-refusing-airbase",
     "aircraft-event-content",
+    "unique-names-across-unit-lists",
     "unit-type-in-registry"
   ],
   "facts": [
@@ -208,7 +209,10 @@
     "ai.objective-keepalive",
     "ai.single-airbase",
     "format.aircraft-no-orders",
-    "ai.airbase-types"
+    "ai.airbase-types",
+    "load.dup-cross-list",
+    "obj.destroy-kinds",
+    "player.unattended-flies-into-ground"
   ],
   "unknowns": [
     "unk.relaunch-enemy",
@@ -217,7 +221,6 @@
     "unk.omitted-defaults",
     "unk.strip-armed-types",
     "unk.airbase-types-other",
-    "unk.duplicate-names",
     "unk.opposing-airbase",
     "unk.carrier-air-defence",
     "unk.destroy-target-kinds",

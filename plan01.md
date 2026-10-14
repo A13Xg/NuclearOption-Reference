@@ -91,7 +91,7 @@ These need the owner in the game. Each chunk is one sitting. The plan gives the 
 
 | Chunk | Session | Status | Estimate | Actual | Notes |
 |---|---|---|---|---|---|
-| HL-1 | session24 | ready (offline checks passed) | ~12 min | | |
+| HL-1 | session24 (+ 24r, 24s, 24t, 24u follow-ups) | done: settled `unk.duplicate-names`, `unk.builtin-references`, `unk.friendly-loss`; narrowed `unk.destroy-target-kinds` (landing aircraft open) and `unk.hidden-objectives` (AI effect open); built-in buildings are not destroy targets | ~12 min | about 2.5 min for the first full run; follow-ups about 4 min each | 24 failed to load missions (installed flag), fixed; keep mission ended in Defeat (unattended aircraft flew into the ground); gate: built-in ownership and capture (O24) not applicable |
 | HL-2 | session25 | generator to write | ~25 min | | |
 | HL-3 | session26 | generator to write | ~35 min (+25 gated) | | |
 | HL-4 | session27 | generator to write (session23 ready) | ~35 min | | |

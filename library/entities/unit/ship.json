@@ -150,7 +150,8 @@
     "ai.carrier-enemy-vehicle-air-no-launch",
     "ai.carrier-relaunch-second-landing",
     "ai.deck-spawn-stays",
-    "out.spawn-ship"
+    "out.spawn-ship",
+    "obj.destroy-kinds"
   ],
   "unknowns": [
     "unk.relaunch-enemy",

@@ -128,10 +128,11 @@
   "facts": [
     "load.neutral-faction",
     "place.building-y",
-    "ai.hold-fires-buildings"
+    "ai.hold-fires-buildings",
+    "obj.destroy-kinds",
+    "obj.destroy-builtin-completes-at-start"
   ],
   "unknowns": [
-    "unk.builtin-references",
     "unk.destroy-target-kinds"
   ],
   "builder": null,

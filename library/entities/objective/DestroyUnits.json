@@ -116,11 +116,15 @@
     "obj.destroy-spawned",
     "obj.destroy-late",
     "obj.multi-destroy",
-    "ai.objective-keepalive"
+    "ai.objective-keepalive",
+    "obj.destroy-kinds",
+    "obj.destroy-builtin-completes-at-start",
+    "obj.destroy-missing-name-never-completes",
+    "obj.destroy-friendly-completes",
+    "obj.hidden-no-graph-effect"
   ],
   "unknowns": [
     "unk.destroy-target-kinds",
-    "unk.friendly-loss",
     "unk.hidden-objectives"
   ],
   "builder": "mission_builder.destroy_units",

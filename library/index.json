@@ -7,11 +7,11 @@
   "doc": 18,
   "entity": 48,
   "evidence": 61,
-  "fact": 115,
+  "fact": 122,
   "pattern": 6,
   "rule": 35,
   "tool": 67,
-  "unknown": 39
+  "unknown": 36
  },
  "entries": [
   {
@@ -1876,7 +1876,9 @@
     "plan": true,
     "results_json": true
    },
-   "cited_by_facts": []
+   "cited_by_facts": [
+    "load.dup-cross-list"
+   ]
   },
   {
    "id": "evidence:session24r",
@@ -1890,7 +1892,13 @@
     "plan": true,
     "results_json": true
    },
-   "cited_by_facts": []
+   "cited_by_facts": [
+    "obj.destroy-builtin-completes-at-start",
+    "obj.destroy-friendly-completes",
+    "obj.destroy-kinds",
+    "obj.hidden-no-graph-effect",
+    "player.unattended-flies-into-ground"
+   ]
   },
   {
    "id": "evidence:session24s",
@@ -1904,7 +1912,10 @@
     "plan": true,
     "results_json": true
    },
-   "cited_by_facts": []
+   "cited_by_facts": [
+    "obj.destroy-builtin-completes-at-start",
+    "obj.destroy-friendly-completes"
+   ]
   },
   {
    "id": "evidence:session24t",
@@ -1918,7 +1929,10 @@
     "plan": true,
     "results_json": true
    },
-   "cited_by_facts": []
+   "cited_by_facts": [
+    "obj.destroy-builtin-completes-at-start",
+    "obj.destroy-missing-name-never-completes"
+   ]
   },
   {
    "id": "evidence:session24u",
@@ -1932,7 +1946,9 @@
     "plan": true,
     "results_json": true
    },
-   "cited_by_facts": []
+   "cited_by_facts": [
+    "obj.destroy-kinds"
+   ]
   },
   {
    "id": "evidence:test_03_unit_destruction_and_spawn",
@@ -2683,6 +2699,21 @@
    ]
   },
   {
+   "id": "fact:load.dup-cross-list",
+   "kind": "fact",
+   "path": "library/facts.json",
+   "title": "load.dup-cross-list",
+   "summary": "The same UniqueName on an aircraft and a vehicle (not two in one list) stops the mission from loading: the game adds every unit to one look…",
+   "status": "observed",
+   "evidence": [
+    "test_cases/session24/RESULTS.md"
+   ],
+   "entities": [
+    "unit.aircraft",
+    "unit.vehicle"
+   ]
+  },
+  {
    "id": "fact:load.dup-names",
    "kind": "fact",
    "path": "library/facts.json",
@@ -3114,6 +3145,58 @@
    ]
   },
   {
+   "id": "fact:obj.destroy-builtin-completes-at-start",
+   "kind": "fact",
+   "path": "library/facts.json",
+   "title": "obj.destroy-builtin-completes-at-start",
+   "summary": "A DestroyUnits objective on a built-in building named by its game name (<MAP_UNIT>++shelter1 and ++shelter1_1) completes at mission start,…",
+   "status": "observed",
+   "evidence": [
+    "test_cases/session24r/RESULTS.md",
+    "test_cases/session24s/RESULTS.md",
+    "test_cases/session24t/RESULTS.md"
+   ],
+   "entities": [
+    "objective.DestroyUnits",
+    "unit.building"
+   ]
+  },
+  {
+   "id": "fact:obj.destroy-friendly-completes",
+   "kind": "fact",
+   "path": "library/facts.json",
+   "title": "obj.destroy-friendly-completes",
+   "summary": "A DestroyUnits objective of the player's own faction on one of its own vehicles completes when that vehicle is removed (removed at 81.4 s,…",
+   "status": "observed",
+   "evidence": [
+    "test_cases/session24r/RESULTS.md",
+    "test_cases/session24s/RESULTS.md"
+   ],
+   "entities": [
+    "objective.DestroyUnits",
+    "vehicle"
+   ]
+  },
+  {
+   "id": "fact:obj.destroy-kinds",
+   "kind": "fact",
+   "path": "library/facts.json",
+   "title": "obj.destroy-kinds",
+   "summary": "A DestroyUnits objective completes when its target is removed by RemoveUnit, for an enemy aircraft in the air (removed at 18.6 s, marker at…",
+   "status": "observed",
+   "evidence": [
+    "test_cases/session24r/RESULTS.md",
+    "test_cases/session24u/RESULTS.md"
+   ],
+   "entities": [
+    "objective.DestroyUnits",
+    "aircraft",
+    "ship",
+    "vehicle",
+    "building"
+   ]
+  },
+  {
    "id": "fact:obj.destroy-late",
    "kind": "fact",
    "path": "library/facts.json",
@@ -3126,6 +3209,20 @@
    "entities": [
     "objective.DestroyUnits",
     "outcome.SpawnUnit"
+   ]
+  },
+  {
+   "id": "fact:obj.destroy-missing-name-never-completes",
+   "kind": "fact",
+   "path": "library/facts.json",
+   "title": "obj.destroy-missing-name-never-completes",
+   "summary": "A DestroyUnits objective on a name that does not exist in the game never completes, with no removal and no marker, in the same mission wher…",
+   "status": "observed",
+   "evidence": [
+    "test_cases/session24t/RESULTS.md"
+   ],
+   "entities": [
+    "objective.DestroyUnits"
    ]
   },
   {
@@ -3170,6 +3267,20 @@
    "entities": [
     "objective.WaitSeconds",
     "outcome.StartObjective"
+   ]
+  },
+  {
+   "id": "fact:obj.hidden-no-graph-effect",
+   "kind": "fact",
+   "path": "library/facts.json",
+   "title": "obj.hidden-no-graph-effect",
+   "summary": "A hidden DestroyUnits objective that nothing starts and that has no outcomes does not affect any other objective; its target stayed on the…",
+   "status": "observed",
+   "evidence": [
+    "test_cases/session24r/RESULTS.md"
+   ],
+   "entities": [
+    "objective.DestroyUnits"
    ]
   },
   {
@@ -3766,6 +3877,20 @@
    ],
    "entities": [
     "vehicle"
+   ]
+  },
+  {
+   "id": "fact:player.unattended-flies-into-ground",
+   "kind": "fact",
+   "path": "library/facts.json",
+   "title": "player.unattended-flies-into-ground",
+   "summary": "An unattended player aircraft with no control input (a Fighter1 flying from 9 km) descends steadily and reaches the ground at about 139 s,…",
+   "status": "observed",
+   "evidence": [
+    "test_cases/session24r/RESULTS.md"
+   ],
+   "entities": [
+    "unit.aircraft"
    ]
   },
   {
@@ -4756,18 +4881,6 @@
    ]
   },
   {
-   "id": "unknown:unk.builtin-references",
-   "kind": "unknown",
-   "path": "library/unknowns.json",
-   "title": "unk.builtin-references",
-   "summary": "Whether an objective or outcome can name a built-in building by its MapUniqueName (for example <MAP_UNIT>++Helipad_2): the game registers t…",
-   "test": "headless",
-   "value": "medium",
-   "entities": [
-    "building"
-   ]
-  },
-  {
    "id": "unknown:unk.capture-orders",
    "kind": "unknown",
    "path": "library/unknowns.json",
@@ -4822,9 +4935,9 @@
    "kind": "unknown",
    "path": "library/unknowns.json",
    "title": "unk.destroy-target-kinds",
-   "summary": "Whether DestroyUnits completes for aircraft, ships and buildings as it does for vehicles, and whether an aircraft that lands and is removed…",
+   "summary": "Whether an AI aircraft that lands at an airbase and is then removed counts for a DestroyUnits objective. Settled in session 24r and 24u: De…",
    "test": "headless",
-   "value": "medium",
+   "value": "low",
    "entities": [
     "objective.DestroyUnits",
     "aircraft",
@@ -4842,19 +4955,6 @@
    "value": "low",
    "entities": [
     "outcome.SpawnUnit"
-   ]
-  },
-  {
-   "id": "unknown:unk.duplicate-names",
-   "kind": "unknown",
-   "path": "library/unknowns.json",
-   "title": "unk.duplicate-names",
-   "summary": "Whether the same UniqueName in two unit lists (an aircraft and a vehicle, say) loads and works; the validator only warns (rule unique-names…",
-   "test": "headless",
-   "value": "low",
-   "entities": [
-    "unit.aircraft",
-    "unit.vehicle"
    ]
   },
   {
@@ -4891,19 +4991,6 @@
    "value": "low",
    "entities": [
     "environment"
-   ]
-  },
-  {
-   "id": "unknown:unk.friendly-loss",
-   "kind": "unknown",
-   "path": "library/unknowns.json",
-   "title": "unk.friendly-loss",
-   "summary": "A DestroyUnits objective of the player's own faction on one of its own units (a 'friendly lost' defeat): whether it completes and ends the…",
-   "test": "headless",
-   "value": "medium",
-   "entities": [
-    "objective.DestroyUnits",
-    "vehicle"
    ]
   },
   {
@@ -4947,7 +5034,7 @@
    "kind": "unknown",
    "path": "library/unknowns.json",
    "title": "unk.hidden-objectives",
-   "summary": "What a hidden DestroyUnits objective does when nothing starts it and it has no outcomes: 18 of the 19 never-started objectives in the game'…",
+   "summary": "Whether a hidden DestroyUnits objective that nothing starts changes what the AI does. Settled in session 24r for the objective graph: it ha…",
    "test": "mixed",
    "value": "medium",
    "entities": [

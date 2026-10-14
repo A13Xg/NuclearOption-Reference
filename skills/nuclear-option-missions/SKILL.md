@@ -43,9 +43,9 @@ From Python: `from nomlib.compile import compile_spec`, `from nomlib.ops import 
 
 ## Not known: do not depend on these (`nom.py list unknowns`, `nom.py show unknown:ID`)
 Each of these is open in `library/unknowns.json` and in `ROADMAP.md` section 2, with how to settle it. Everything else in this file was seen.
-- **Objectives and outcomes:** `unk.spot` (how close SpotUnit needs the player), `unk.builtin-references` (naming a built-in building), `unk.destroy-target-kinds` (DestroyUnits on aircraft, ships, buildings), `unk.hidden-objectives` (hidden, never-started DestroyUnits objectives), `unk.friendly-loss` (DestroyUnits on the player's own unit), `unk.capture-orders`, `unk.reachunits-range`, `unk.player-triggers-headless`, `unk.effects` (ModifyFaction), `unk.givescore-faction`, `unk.sortie-bonus`, `unk.double-spawn`, `unk.spawn-ships`.
+- **Objectives and outcomes:** `unk.spot` (how close SpotUnit needs the player), `unk.destroy-target-kinds` (DestroyUnits on aircraft, ships, buildings), `unk.hidden-objectives` (hidden, never-started DestroyUnits objectives), `unk.capture-orders`, `unk.reachunits-range`, `unk.player-triggers-headless`, `unk.effects` (ModifyFaction), `unk.givescore-faction`, `unk.sortie-bonus`, `unk.double-spawn`, `unk.spawn-ships`.
 - **AI aircraft and airbases:** `unk.relaunch-enemy`, `unk.carrier-air-defence`, `unk.opposing-airbase`, `unk.committed-landing`, `unk.strip-armed-types`, `unk.airbase-types-other`, `unk.runway-length`, `unk.ground-start`, `unk.vtol-service`, `unk.spawn-points`, `unk.neutral-units`, `unk.ignus-airbase-owner`.
-- **Units and fields:** `unk.ai-skill` (skill, bravery, skill multipliers), `unk.player-aircraft-types` (air starts of other player types), `unk.omitted-defaults`, `unk.duplicate-names`, `unk.short-loadout-default`, `unk.container-height`, `unk.hold-false-drive`, `unk.roads`.
+- **Units and fields:** `unk.ai-skill` (skill, bravery, skill multipliers), `unk.player-aircraft-types` (air starts of other player types), `unk.omitted-defaults`, `unk.short-loadout-default`, `unk.container-height`, `unk.hold-false-drive`, `unk.roads`.
 - **Settings and economy:** `unk.economy`, `unk.restrictions-purchase`, `unk.environment`, `unk.timefactor-10x`, `unk.misc-lists`.
 - **Running:** `unk.headless-primeva`.
 
