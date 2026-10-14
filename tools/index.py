@@ -39,6 +39,7 @@ DOCS = [
     ("candidates/README.md", "What the unverified extractions are and how they are used"),
     ("candidates/game-code-behaviours.md", "Behaviours read only from the game's code: predictions, not facts"),
     ("test_cases/TOOLS_RETIRED.md", "Tools that were removed and what replaced them"),
+    ("tests/corpus/README.md", "The mission corpus: small edits of editor saves with the verdict the validator must give, and the load-and-save round trip of every editor-written and generated mission"),
     ("candidates/builtins/README.md", "The built-in buildings: the file read from the game, the third-party survey kept as a cross-check, and why neither is used in missions"),
     ("test_cases/block10_review/GPT-Audit.md", "The GPT audit of the repository (PR 2): findings A01-A19, the agent/GUI architecture review B01-B09, and what was done about them (REVIEWS.md section 9)"),
     ("test_cases/block10_review/pubCompare.md", "Comparison with the public Nuclear Option repositories (MASK, Horus, NO_MissionGen, no-mission-analysis)"),

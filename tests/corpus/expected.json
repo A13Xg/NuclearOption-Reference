@@ -1,0 +1,18 @@
+{
+  "description": "What the validator must say about each fixture of tests/corpus. load=false means load_mission refuses the file. schema = number of schema errors. errors / warnings are rule ids. Unknown fields and dangling references are warnings because the game ignored them or loaded the mission anyway; an older JsonVersion is a schema error because the repository emits and checks JsonVersion 6 only (the game converts older files itself).",
+  "fixtures": {
+    "unknown_field_in_unit.json":            {"load": true,  "ok": true,  "clean": false, "schema": 0, "errors": [], "warnings": ["unknown-fields-ignored"]},
+    "unknown_field_at_root.json":            {"load": true,  "ok": true,  "clean": false, "schema": 0, "errors": [], "warnings": ["unknown-fields-ignored"]},
+    "duplicate_unit_name.json":              {"load": true,  "ok": false, "clean": false, "schema": 0, "errors": ["unique-names"], "warnings": []},
+    "omitted_required_field.json":           {"load": true,  "ok": false, "clean": false, "schema": 1, "errors": [], "warnings": []},
+    "omitted_optional_vehicle_fields.json":  {"load": true,  "ok": true,  "clean": true,  "schema": 0, "errors": [], "warnings": []},
+    "older_json_version_5.json":             {"load": true,  "ok": false, "clean": false, "schema": 1, "errors": [], "warnings": []},
+    "older_json_version_2.json":             {"load": true,  "ok": false, "clean": false, "schema": 1, "errors": [], "warnings": []},
+    "unicode_names.json":                    {"load": true,  "ok": true,  "clean": true,  "schema": 0, "errors": [], "warnings": []},
+    "dangling_spawn_reference.json":         {"load": true,  "ok": true,  "clean": false, "schema": 0, "errors": [], "warnings": ["references-exist"]},
+    "missile_dangling_target.json":          {"load": true,  "ok": true,  "clean": false, "schema": 0, "errors": [], "warnings": ["references-exist"]},
+    "encoded_utf16.json":                    {"load": true,  "ok": true,  "clean": true,  "schema": 0, "errors": [], "warnings": []},
+    "encoded_utf8_bom.json":                 {"load": true,  "ok": true,  "clean": true,  "schema": 0, "errors": [], "warnings": []},
+    "not_a_number.json":                     {"load": false}
+  }
+}

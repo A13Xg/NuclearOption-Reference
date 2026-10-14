@@ -4,7 +4,7 @@
   "component": 37,
   "config": 4,
   "data": 38,
-  "doc": 18,
+  "doc": 19,
   "entity": 48,
   "evidence": 56,
   "fact": 116,
@@ -766,6 +766,13 @@
    "path": "test_cases/block10_review/pubCompare.md",
    "title": "Public Nuclear Option repository comparison",
    "summary": "Comparison with the public Nuclear Option repositories (MASK, Horus, NO_MissionGen, no-mission-analysis)"
+  },
+  {
+   "id": "doc:tests/corpus/README",
+   "kind": "doc",
+   "path": "tests/corpus/README.md",
+   "title": "Mission corpus",
+   "summary": "The mission corpus: small edits of editor saves with the verdict the validator must give, and the load-and-save round trip of every editor-…"
   },
   {
    "id": "entity:airbase.custom",
