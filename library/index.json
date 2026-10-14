@@ -6,11 +6,11 @@
   "data": 40,
   "doc": 18,
   "entity": 48,
-  "evidence": 57,
+  "evidence": 59,
   "fact": 115,
   "pattern": 6,
   "rule": 35,
-  "tool": 63,
+  "tool": 65,
   "unknown": 39
  },
  "entries": [
@@ -1868,13 +1868,41 @@
    "id": "evidence:session24",
    "kind": "evidence",
    "path": "test_cases/session24",
-   "title": "2 mission(s): s24_a_targets, s24_b_dup",
+   "title": "Session 24: DestroyUnits kinds, built-in name, friendly target, duplicate name (chunk HL-1)",
    "summary": "2 mission(s): s24_a_targets, s24_b_dup",
    "phase": "session",
    "files": {
-    "results": false,
+    "results": true,
     "plan": true,
-    "results_json": false
+    "results_json": true
+   },
+   "cited_by_facts": []
+  },
+  {
+   "id": "evidence:session24r",
+   "kind": "evidence",
+   "path": "test_cases/session24r",
+   "title": "Session 24r: rerun of the keep mission with the player unarmed (chunk HL-1)",
+   "summary": "1 mission(s): s24_a_targets",
+   "phase": "session",
+   "files": {
+    "results": true,
+    "plan": true,
+    "results_json": true
+   },
+   "cited_by_facts": []
+  },
+  {
+   "id": "evidence:session24s",
+   "kind": "evidence",
+   "path": "test_cases/session24s",
+   "title": "Session 24s: built-in shelters by game name, with controls (chunk HL-1 follow-up)",
+   "summary": "1 mission(s): s24_a_shelter",
+   "phase": "session",
+   "files": {
+    "results": true,
+    "plan": true,
+    "results_json": true
    },
    "cited_by_facts": []
   },
@@ -4441,6 +4469,20 @@
    "path": "tools/gen_session24.py",
    "title": "gen_session24.py",
    "summary": "Session 24 (headless, not yet run), chunk HL-1: which kinds of unit does DestroyUnits accept, can a built-in building be named, does a frie…"
+  },
+  {
+   "id": "tool:gen_session24r",
+   "kind": "tool",
+   "path": "tools/gen_session24r.py",
+   "title": "gen_session24r.py",
+   "summary": "Session 24r: rerun of the keep mission of session 24 (chunk HL-1), with the player aircraft unarmed."
+  },
+  {
+   "id": "tool:gen_session24s",
+   "kind": "tool",
+   "path": "tools/gen_session24s.py",
+   "title": "gen_session24s.py",
+   "summary": "Session 24s: built-in shelters referenced by game name, with a positive and a negative control. Chunk HL-1 follow-up."
   },
   {
    "id": "tool:grid",

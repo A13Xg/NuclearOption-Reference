@@ -45,7 +45,7 @@ def pair(entries, objs, tol):
         if not all(k in e for k in ("x", "z")):
             continue
         for oid, o in objs.items():
-            if o["first"]:
+            if o["first"] and not o["props"].get("Type", "").startswith("Weapon"):
                 d = math.hypot(o["first"][0] - e["x"], o["first"][1] - e["z"])
                 if d <= tol:
                     cands.append((d, i, oid))

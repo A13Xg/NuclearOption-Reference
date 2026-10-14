@@ -1,0 +1,97 @@
+[
+ {
+  "mission": "s24_a_shelter",
+  "predict": "D_friend 45 s; D_shelter1 30 s and D_shelter1_1 60 s only if the game name resolves; D_missing never",
+  "question": "does DestroyUnits complete for a built-in shelter named by its game name (<MAP_UNIT>++shelter1 and ++shelter1_1) when RemoveUnit removes it; does a friendly-vehicle control complete; does a name that does not exist complete?",
+  "player_altitude_drops": [],
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-13T20-49-31_s24_a_shelter_Terrain1.acmi",
+   "choice": "latest headless run",
+   "seconds": 127.107,
+   "objects": 127,
+   "air": 1
+  },
+  "weapons": {},
+  "units": [
+   {
+    "name": "FRIEND",
+    "note": "own-faction vehicle (control)",
+    "found": true,
+    "status": "removed (no destroyed message)",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": 45.891,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -26250,
+     1250
+    ],
+    "expect": "removed at 45 s; D_friend completes",
+    "final_alt": 19
+   },
+   {
+    "name": "<MAP_UNIT>++shelter1",
+    "note": "built-in shelter, game name",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     27568,
+     -19406
+    ],
+    "expect": "removed at 30 s",
+    "final_alt": 135
+   },
+   {
+    "name": "<MAP_UNIT>++shelter1_1",
+    "note": "built-in shelter, game name",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     27533,
+     -19315
+    ],
+    "expect": "removed at 60 s",
+    "final_alt": 135
+   },
+   {
+    "name": "<MAP_UNIT>++shelter1_nonexistent",
+    "note": "name that does not exist (negative control)",
+    "found": false,
+    "expect": "never completes"
+   }
+  ],
+  "unplanned_air": [
+   {
+    "name": "FS-12 Revoker",
+    "t_first": 1.0,
+    "at": [
+     -19821,
+     0,
+     8994
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   }
+  ],
+  "result": "ran clean"
+ }
+]

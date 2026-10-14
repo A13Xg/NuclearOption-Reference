@@ -1,7 +1,7 @@
 {
  "session": "session24",
- "created_utc": "2026-10-14T02:45:11.840242+00:00",
- "git_commit": "2276bf12d2a64f83f02b54cd51b82d3511492c7e",
+ "created_utc": "2026-10-14T03:31:24.254790+00:00",
+ "git_commit": "3b1f3305d22cd942ac41204118a2860c8f29fcd9",
  "game_assembly_sha256": "eb3b93bdaec37dd7b3bab72f801a2c84e5be2ae3c559f39251e2320ae6b11ccc",
  "play": [],
  "missions": [
@@ -115,7 +115,7 @@
      "ai-aircraft-landing-not-observed"
     ]
    },
-   "installed": false
+   "installed": true
   },
   {
    "mission": "s24_b_dup",
@@ -132,7 +132,7 @@
      "unique-names-across-unit-lists"
     ]
    },
-   "installed": false
+   "installed": true
   }
  ]
 }

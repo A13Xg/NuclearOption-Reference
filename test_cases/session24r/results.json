@@ -1,0 +1,261 @@
+[
+ {
+  "mission": "s24_a_targets",
+  "predict": "D_air 20 s, D_ship 40 s, D_bld 60 s, D_friend 80 s; D_stay and the hidden objective never; no other effect",
+  "question": "does DestroyUnits complete for an aircraft, a ship, a built-in building (named by the game) and an own-faction vehicle when each is removed; does a never-removed target and a hidden never-started objective change anything?",
+  "player_altitude_drops": [
+   {
+    "name": "FS-12 Revoker",
+    "drop_m": 921,
+    "from_s": 94.7,
+    "to_s": 104.7
+   }
+  ],
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-13T20-40-03_s24_a_targets_Terrain1.acmi",
+   "choice": "latest headless run",
+   "seconds": 145.485,
+   "objects": 133,
+   "air": 2
+  },
+  "weapons": {
+   "NL-98 (Weapon+Missile)": {
+    "count": 2,
+    "first_t": 5.1
+   }
+  },
+  "units": [
+   {
+    "name": "TGT_STAY",
+    "note": "enemy vehicle never removed (control)",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Primeva",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -24750,
+     16750
+    ],
+    "expect": "D_stay never completes",
+    "final_alt": 133
+   },
+   {
+    "name": "TGT_HID",
+    "note": "enemy vehicle for the hidden objective (control)",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Primeva",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -23500,
+     17750
+    ],
+    "expect": "no effect on any other objective",
+    "final_alt": 125
+   },
+   {
+    "name": "TGT_SHIP",
+    "note": "enemy ship",
+    "found": true,
+    "status": "destroyed",
+    "coalition": "Primeva",
+    "type": "Sea+Watercraft",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": 40.561,
+    "path_m": 1,
+    "net_m": 0,
+    "end": [
+     0,
+     0
+    ],
+    "expect": "removed at 40 s",
+    "final_alt": 6
+   },
+   {
+    "name": "TGT_AIR",
+    "note": "enemy Fighter1 (aircraft)",
+    "found": true,
+    "status": "destroyed",
+    "coalition": "Primeva",
+    "type": "Air+FixedWing",
+    "off_m": 178,
+    "t_first": 1.0,
+    "removed": 18.644,
+    "path_m": 2956,
+    "net_m": 2047,
+    "end": [
+     -13942,
+     -7038
+    ],
+    "expect": "removed at 20 s",
+    "final_alt": 2971
+   },
+   {
+    "name": "TGT_SHIP",
+    "note": "enemy Frigate1 (ship)",
+    "found": true,
+    "status": "removed (no destroyed message)",
+    "coalition": "Primeva",
+    "type": "Weapon+Missile",
+    "off_m": 8,
+    "t_first": 5.1,
+    "removed": 26.022,
+    "path_m": 14763,
+    "net_m": 14763,
+    "end": [
+     -14770,
+     -1
+    ],
+    "expect": "removed at 40 s",
+    "final_alt": 8613
+   },
+   {
+    "name": "<MAP_UNIT>++shelter1",
+    "note": "built-in shelter, game name",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     27568,
+     -19406
+    ],
+    "expect": "removed at 60 s",
+    "final_alt": 135
+   },
+   {
+    "name": "FRIEND",
+    "note": "own-faction vehicle",
+    "found": true,
+    "status": "removed (no destroyed message)",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": 81.361,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -26250,
+     1250
+    ],
+    "expect": "removed at 80 s",
+    "final_alt": 19
+   },
+   {
+    "name": "M_D_air",
+    "note": "marker",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 19.4,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -22500,
+     -19000
+    ],
+    "expect": "D_air completes when the enemy Fighter1 (aircraft) is removed at 20 s",
+    "final_alt": 117
+   },
+   {
+    "name": "M_D_ship",
+    "note": "marker",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 40.8,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -20250,
+     -19500
+    ],
+    "expect": "D_ship completes when the enemy Frigate1 (ship) is removed at 40 s",
+    "final_alt": 145
+   },
+   {
+    "name": "M_D_bld",
+    "note": "marker",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -19500,
+     18750
+    ],
+    "expect": "D_bld completes when the built-in shelter, game name is removed at 60 s",
+    "final_alt": 21
+   },
+   {
+    "name": "M_D_friend",
+    "note": "marker",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 81.6,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -18500,
+     30000
+    ],
+    "expect": "D_friend completes when the own-faction vehicle is removed at 80 s",
+    "final_alt": 135
+   },
+   {
+    "name": "M_D_stay",
+    "note": "marker",
+    "found": false,
+    "expect": "control: must never appear (the target is never removed)"
+   }
+  ],
+  "unplanned_air": [
+   {
+    "name": "FS-12 Revoker",
+    "t_first": 1.0,
+    "at": [
+     -19821,
+     0,
+     8994
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   }
+  ],
+  "result": "ran clean"
+ }
+]

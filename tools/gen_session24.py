@@ -1,6 +1,6 @@
 """Session 24 (headless, not yet run), chunk HL-1: which kinds of unit does DestroyUnits accept, can a built-in building be named, does a friendly target count, does a hidden objective that nothing starts change anything, and does a duplicate name stop the load?
 
-    python tools/gen_session24.py            # writes test_cases/session24/ (plan and missions); installs nothing
+    python tools/gen_session24.py            # writes test_cases/session24/ (plan and missions) and installs them in the game's Missions folder
     python tools/session.py run session24 --headless
     python tools/check_session.py session24
 
@@ -113,7 +113,7 @@ def duplicate_mission():
 
 
 def main():
-    s = session.Session("session24", force="--force" in sys.argv, game=False)
+    s = session.Session("session24", force="--force" in sys.argv)
     m, units = keep_mission()
     s.add("s24_a_targets", m, "does DestroyUnits complete for an aircraft, a ship, a built-in building (named by the game) and an own-faction vehicle when each is removed; does a never-removed target and a hidden never-started objective change anything?",
           "D_air 20 s, D_ship 40 s, D_bld 60 s, D_friend 80 s; D_stay and the hidden objective never; no other effect", units=units)

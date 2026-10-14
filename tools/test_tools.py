@@ -288,7 +288,7 @@ session_mod.Session = _TempSession
 _diff, _count, _skipped = [], 0, []
 _old_argv = sys.argv
 for _g in _gens:
-    _n = re.search(r"gen_session(\d+)\.py$", _g).group(1)
+    _n = re.search(r"gen_session(\d+[a-z]?)\.py$", _g).group(1)
     if not os.path.isdir(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "test_cases", f"session{_n}")):
         _skipped.append(_n)   # a generator whose session has not been played yet
         continue
