@@ -516,10 +516,41 @@ with tempfile.TemporaryDirectory() as _cd2:
     check("schema_coverage --check fails when the game build differs", _k2 == 1)
     check("schema_coverage --check without the game exits 2", sc.main(["--check"], computer=_same, build=lambda: None, path=_cf) == 2)
 
+# ---- matrix: passed / failed / not run, by the tools' exit codes ------------------------------------------------------------------------------------------------------
+import matrix as mx
+check("matrix: exit 0 is passed, 1 is failed, 2 is not run only for a check that needs the game (a hermetic check that exits 2 failed)",
+      mx.status_of(0, False) == "passed" and mx.status_of(1, True) == "failed" and mx.status_of(2, True) == "not run" and mx.status_of(2, False) == "failed" and mx.status_of(124, True) == "failed")
+_fake = [("h-ok", ["x"], False), ("h-bad", ["y"], False), ("g-missing", ["z"], True), ("g-ok", ["w"], True)]
+_codes = {"x": 0, "y": 1, "z": 2, "w": 0}
+_rep = mx.collect(_fake, runner=lambda cmd: (_codes[cmd[0]], "line one last line"), build=lambda: None)
+check("matrix: the report tallies passed, failed and not run, and records the game block and the commit", _rep["summary"] == {"passed": 2, "failed": 1, "not run": 1} and _rep["game"]["installed_matches_manifest"] is None
+      and _rep["game"]["manifest_version"] and "commit" in _rep and [r["status"] for r in _rep["checks"]] == ["passed", "failed", "not run", "passed"], str(_rep["summary"]))
+_same = mx.collect(_fake[:1], runner=lambda cmd: (0, ""), build=lambda: _rep["game"]["manifest_assembly_csharp_sha256"])
+check("matrix: an installed build equal to the manifest's is reported as matching, another as not", _same["game"]["installed_matches_manifest"] is True and mx.collect(_fake[:1], runner=lambda cmd: (0, ""), build=lambda: "f" * 64)["game"]["installed_matches_manifest"] is False)
+_orig = mx.CHECKS
+import contextlib as _cl, io as _io
+try:
+  with _cl.redirect_stdout(_io.StringIO()):
+    mx.CHECKS = _fake
+    with tempfile.TemporaryDirectory() as _md:
+        _out = os.path.join(_md, "r.json")
+        _e1 = mx.main(["--output", _out], runner=lambda cmd: (_codes[cmd[0]], ""), build=lambda: None)
+        _saved = json.load(open(_out))
+    mx.CHECKS = [c for c in _fake if c[0] != "h-bad"]
+    _e2 = mx.main([], runner=lambda cmd: (_codes[cmd[0]], ""), build=lambda: None)
+    _e3 = mx.main(["--require-game"], runner=lambda cmd: (_codes[cmd[0]], ""), build=lambda: None)
+    _e4 = mx.main(["--only", "nope"], runner=lambda cmd: (0, ""), build=lambda: None)
+finally:
+    mx.CHECKS = _orig
+check("matrix: exit 1 when something failed, and --output writes the report", _e1 == 1 and _saved["summary"]["failed"] == 1)
+check("matrix: a check that was not run is not a failure unless --require-game (then exit 2)", _e2 == 0 and _e3 == 2)
+check("matrix: an unknown check id is a usage error (exit 2)", _e4 == 2)
+check("matrix: every check id is unique and the hermetic ones come first", len({c[0] for c in _orig}) == len(_orig) and [c[2] for c in _orig] == sorted(c[2] for c in _orig))
+
 # ---- one command-line convention (review 13, T16): Usage line, argparse (--help exits 0, a bad flag exits 2), --json where results are printed, positional session ------------------
 import ast as _ast
 _HERE = os.path.dirname(os.path.abspath(__file__))
-CLI_TOOLS = ("acmi_check", "acmi_objects", "build_example", "check_run", "check_session", "compat", "decompile_game", "evidence", "extract_builtins", "extract_game_data", "gamelog", "headless", "index", "maps", "mission_diff",
+CLI_TOOLS = ("acmi_check", "acmi_objects", "build_example", "check_run", "check_session", "compat", "decompile_game", "evidence", "extract_builtins", "extract_game_data", "gamelog", "headless", "index", "maps", "matrix", "mission_diff",
              "nom", "paths", "promote_loadout_registries", "schema_coverage", "session", "survey_missions", "validate_mission")
 
 

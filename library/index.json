@@ -10,7 +10,7 @@
   "fact": 116,
   "pattern": 6,
   "rule": 34,
-  "tool": 59,
+  "tool": 60,
   "unknown": 38
  },
  "entries": [
@@ -4455,6 +4455,13 @@
    "path": "tools/maps.py",
    "title": "maps.py",
    "summary": "The one place that knows the maps' names: world/maps.json lists each map's key (the MapKey Path), display name and extra spellings; everyth…"
+  },
+  {
+   "id": "tool:matrix",
+   "kind": "tool",
+   "path": "tools/matrix.py",
+   "title": "matrix.py",
+   "summary": "Run every check of the repository and record what passed, what failed and what was not run, with the game build, the commit and the date."
   },
   {
    "id": "tool:mission_builder",
