@@ -1,6 +1,6 @@
 # Nuclear Option Mission Reference
 
-Reference data, schemas, a validator and a framework for generating Nuclear Option (JsonVersion 6) missions programmatically and with agents. Verified on game version 0.34.1 (build hash 3413400940, Unity 2022.3.62); re-run the tests and `tools/survey_missions.py` after a game update.
+Reference data, schemas, a validator and a framework for generating Nuclear Option (JsonVersion 6) missions programmatically and with agents. Minimum game version 0.34.1 (build hash 3413400940, Unity 2022.3.62), the only mission format is JsonVersion 6, and everything is verified on that build; re-run the tests and `tools/survey_missions.py` after a game update.
 
 **Start here:** `INDEX.md` (the map of everything, generated), `ONBOARDING.md` (taking over the project), `skills/nuclear-option-missions/SKILL.md` (using the framework), `GUIDE.md` (every verified fact), `ROADMAP.md` (done, and what is still open).
 

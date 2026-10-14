@@ -3,7 +3,7 @@
 For an agent (or person) taking over this project. With this file, `INDEX.md`, `ROADMAP.md` and the repo you have everything needed; nothing lives only in a chat.
 
 ## 1. What this project is
-A **verified-only reference and framework** for generating **Nuclear Option** missions (game build 0.34.1, `JsonVersion` 6) from programs and agents: JSON schemas, registries of unit and weapon keys, world and terrain data, a rule set, a validator, a library of entity cards, components, patterns, facts and unknowns, a spec compiler, edit operations, and tools. "Verified" means the behaviour was **seen in the game** (a replay or the game log) or in a mission written by the game's own Mission Editor. Everything else is kept apart so an agent never treats a guess as a fact.
+A **verified-only reference and framework** for generating **Nuclear Option** missions (minimum game version 0.34.1; the only mission format is `JsonVersion` 6) from programs and agents: JSON schemas, registries of unit and weapon keys, world and terrain data, a rule set, a validator, a library of entity cards, components, patterns, facts and unknowns, a spec compiler, edit operations, and tools. "Verified" means the behaviour was **seen in the game** (a replay or the game log) or in a mission written by the game's own Mission Editor. Everything else is kept apart so an agent never treats a guess as a fact.
 
 Tests of the game are run by you: build a test mission, run it (headless when the aircraft only has to fly straight; otherwise the owner plays and quits), read the log and the replay. Ask the owner for things only when nothing in the log or replay can answer it.
 

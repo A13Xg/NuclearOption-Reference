@@ -1,6 +1,6 @@
 ---
 name: nuclear-option-missions
-description: Create, modify, check and bulk-generate Nuclear Option (game 0.34.1, JsonVersion 6) custom missions with the framework in this repository. Use when asked to make, change, fix, validate or generate a Nuclear Option mission, scenario, campaign phase, or mission JSON.
+description: Create, modify, check and bulk-generate Nuclear Option (minimum game 0.34.1; JsonVersion 6 only) custom missions with the framework in this repository. Use when asked to make, change, fix, validate or generate a Nuclear Option mission, scenario, campaign phase, or mission JSON.
 ---
 
 # Nuclear Option missions: how to work with this framework

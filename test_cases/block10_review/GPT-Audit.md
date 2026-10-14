@@ -32,15 +32,9 @@ In `schema/mission.schema.json`, `pilots.items` accepts any object; `unitInvento
 
 ### A04 — P1 / Risk: version-sensitive data may be presented without compatibility constraints
 
-`registries/`, `schema/`, `world/`, candidate extractions and game-runtime facts serve different purposes, but version identity is currently mainly documented in the README/skill. A downstream agent or GUI could combine schema from one build with a registry/editor behavior from another without machine-enforced version checks.
+`registries/`, `schema/`, `world/`, candidate extractions and game-runtime facts serve different purposes, but version identity is currently mainly documented in the README/skill. A downstream agent could combine schema from one build with a registry/editor behavior from another without machine-enforced version checks.
 
 **Action:** write a machine-readable `compatibility.json` manifest containing exact game version/hash, JsonVersion, captured-at date, data provenance, extractor version, and last-tested status per artifact family. Warn (do not silently mutate) when game version differs; preserve versioned snapshots.
-
-### A05 — P2 / Observed architectural gap: no GUI design specification
-
-No GUI-specific spec, wireframes, frontend source, or user-interaction contract was found in the entire 480-path inventory. `library/DESIGN.md` describes a programmatic spec/compiler, not a graphical interface. `tools/mission_builder.py` is a Python utility; `library/components/` and `library/relations.json` are potential GUI metadata sources, not a UX specification.
-
-**Action:** add `GUI-DESIGN.md` separately when building the GUI. Define: mission file lifecycle and lossless import/export; map/terrain coordinate transform and altitude modes; selection, multi-select, clone and bulk edits; schema-driven property inspector with source/evidence badges; objective/outcome DAG and temporal dependencies; asset palette and loadout compatibility; errors/warnings inline; undo/redo transaction model; state serialization; snapshot tests and representative mission end-to-end tests. **Use the existing compiler/schema/registry as the single source of truth**, not independent hardcoded UI enum lists. Ensure edits to imported JSON do not silently discard unknown fields. A useful MVP is map canvas + searchable unit palette + property inspector + live validate/compile, followed by event graph and loadout editor.
 
 ### A06 — P2 / Observed coverage boundary: runtime objective behavior is not fully settled
 
@@ -60,7 +54,7 @@ The current project has many discovery fixtures and test scripts, but passing a 
 
 **Action:** build a golden corpus of editor-authored input -> parsed internal representation -> emitted V6 -> game/editor reload; verify stable semantics, refs, naming, group counts, objectives/outcomes, loadouts, faction ownership and map positions. Include invalid-but-parseable, unknown-field, Unicode, duplicate-name, partial/omitted-field, and older-version fixtures with expected dispositions. Distinguish lossless preservation from normalized output.
 
-### A09 — P3 / UX/integration risk: external editor workflow and file ownership
+### A09 — P3 / integration risk: external editor workflow and file ownership
 
 The game's own Mission Editor and Steam Workshop have a specific save/load workflow; community guidance describes copying Workshop JSON into the editor's user folder and reloading. Such community instructions are not authoritative API documentation and may differ across versions.
 
@@ -73,8 +67,7 @@ Source: [Steam community guide](https://steamcommunity.com/sharedfiles/filedetai
 1. **Version gate:** run `TODO.md` P02 on installed 0.34.2 (or whatever current executable reports), record version and evidence, update compatibility manifest; confirm whether the editor changes introduce new JSON fields.
 2. **Coverage inventory:** annotate every mission schema section and registry with strictness, evidence type and game build; prioritize opaque `pilots`, `unitInventories`, and `missiles`.
 3. **Assurance:** enhance CI reporting to show skipped game-dependent checks explicitly; add golden round-trip/negative examples and evidence provenance checks.
-4. **GUI contract:** draft `GUI-DESIGN.md` and prototype through existing schema/components/compiler; do not fork the domain model.
-5. **Targeted experiments:** execute `TODO.md` P06 (session 23) and selected high-risk unknowns with logged controls, then promote only confirmed findings.
+4. **Targeted experiments:** execute `TODO.md` P06 (session 23) and selected high-risk unknowns with logged controls, then promote only confirmed findings.
 
 ## What this review did *not* prove
 
@@ -100,7 +93,7 @@ Source: [Official 0.34.2 release notes](https://steamcommunity.com/app/2168680/a
 
 ### A12 — P2 / High-value semantic regression targets explicitly named in release notes
 
-The 0.34 release on July 26 added an **aircraft skill/bravery editor setting, faction skill multipliers, missile faction/target/guiding-radar fields, RevealUnits, and ReachWaypoints completeOnEnterRange**, as well as a fundamental move from objective/outcome `Data` lists to directly serialized fields. These are particularly important for cross-layer equality because they change parser semantics, not just cosmetic UI. The current `schema/mission.schema.json` already includes `completeOnEnterRange`, missile `faction`, `targetUnitName`, `guidingUnit`, and `RevealUnit`, so **do not file those as wholly missing**. `tools/nomlib/compile.py` already handles aircraft skill. Outstanding verification is correct field naming, defaults, cross-field references, and whether the compiler/validator round-trips all relevant values; also inspect whether there is full *bravery* and faction-multiplier authoring exposure rather than assuming missing from a filename scan.
+The 0.34 release on July 26 added an **aircraft skill/bravery editor setting, faction skill multipliers, missile faction/target/guiding-radar fields, RevealUnits, and ReachWaypoints completeOnEnterRange**, as well as a fundamental move from objective/outcome `Data` lists to directly serialized fields. These are particularly important for cross-layer equality because they change parser semantics, not just cosmetic presentation. The current `schema/mission.schema.json` already includes `completeOnEnterRange`, missile `faction`, `targetUnitName`, `guidingUnit`, and `RevealUnit`, so **do not file those as wholly missing**. `tools/nomlib/compile.py` already handles aircraft skill. Outstanding verification is correct field naming, defaults, cross-field references, and whether the compiler/validator round-trips all relevant values; also inspect whether there is full *bravery* and faction-multiplier authoring exposure rather than assuming missing from a filename scan.
 
 **Action:** generate a matrix of each published change → editor-authored V6 fixture → JSON Schema path → registry/card path → compiler parameter → validator rule → test; require an explicit status at each hop. Compare editor saves for each modifier to avoid inferring serialized keys from release-note display names.
 
@@ -124,7 +117,7 @@ Source: [Official 0.34.1 release notes](https://steamcommunity.com/app/2168680/a
 
 Official 0.34.1 notes also mention altered vehicle AI target/path selection and weapon pylon availability, while 0.34.2 fixes a neutral player aircraft restriction. A static validator can prove a mission is structurally valid but cannot guarantee reachable AI movement, mission fairness, correct player-spawn offers or a satisfactory experience. This reinforces A02, not a claim of current incorrect rules.
 
-**Action:** split reports into independent dimensions: **JSON schema**, **reference integrity**, **documented engine rejection**, **editor-normalization risk**, **runtime behavior evidence**, and **design-quality heuristic**. Have AI/GUI display the first three as hard validation and the latter categories as build-specific warnings or unresolved hypotheses.
+**Action:** split reports into independent dimensions: **JSON schema**, **reference integrity**, **documented engine rejection**, **editor-normalization risk**, **runtime behavior evidence**, and **design-quality heuristic**. Have the tools display the first three as hard validation and the latter categories as build-specific warnings or unresolved hypotheses.
 
 ### Explicit non-findings / avoided false positives
 
@@ -171,72 +164,12 @@ Official 0.34.1 notes also mention altered vehicle AI target/path selection and 
 These findings should be addressed in new tests and implementation PRs separately from this documentation-only audit.
 
 
-## Dual-consumer architecture review — agentic authoring versus GUI authoring (2026-10-13)
-
-**Goal restatement:** a defensible, game-version-aware reference/logic base that lets an AI agent *and* a faster manual graphical builder create, inspect, modify and validate the same Nuclear Option missions. The system must retain a trustworthy mapping from high-level intent to legal JSON, expected event timing, unit counts, spatial placement and game-observed behavior, without duplicating rules between authoring surfaces.
-
-### Architecture verdict
-
-The existing layers are a strong foundation for **agentic generation**: `schema/` + `registries/` + `rules.json` + `library/{components,entities,relations,facts,unknowns,patterns}` + `tools/nomlib/{compile,ops,graph}` + `tools/nom.py` and the agent skill. **But this is not yet a shared application backend usable interchangeably by AI and GUI clients.** The compiler consumes a **high-level spec** and produces a mission, while `Mission` operations edit **raw compiled V6 missions**. They are not presently one reversible representation of a mission. There is no GUI application contract in the tree.
-
-#### Perspective 1 — AI autonomous mission construction
-
-**What works architecturally:** discoverable components with typed parameters and evidence links, patterns, compiler, auto-placement via terrain, semantic validation and graph inspection, scenario sweeps, batch CLI and explicit unknowns; an agent can iterate by asking the catalog what is known rather than inventing JSON.
-
-**Gaps to close:**
-- **B01 — P1 / representation divergence (observed architecture):** `compile_spec(spec)` maps a high-level intent/spec into mission JSON, whereas `nomlib.ops.Mission` mutates raw JSON; no demonstrably complete *mission JSON → equivalent high-level spec* inverse exists. An agent creating a mission via a spec and later editing its generated JSON can drift from the source spec; recompiling from an older spec can discard later raw edits. **Recommendation:** define a canonical editable project/IR with stable IDs and a provenance map, explicitly supporting `source spec → normalized IR → mission JSON` and `existing JSON → lossless imported document/IR`. Where inverse lifting is ambiguous, preserve native opaque nodes and label them—not guess an equivalent intent. Round-trip semantic equality is a required acceptance test.
-- **B02 — P1 / graph truthfulness (risk):** `nomlib.graph` reports earliest-possible timed paths while non-timer gameplay predicates have unknown completion times. Counting units and asserting event timelines only from a statically derived earliest time can produce false certainty, especially for multi-branch objectives, asynchronous spawns and player-dependent outcomes. **Recommendation:** add scenario execution-state modeling: initial/dormant/active/completed/failed events, conditional cardinality ranges for units (initial, per wave and simultaneous peaks), dependency cycles/unreachable nodes, and known/unknown timing intervals. Expose assumptions rather than predicting exact runtime behavior unsupported by evidence.
-- **B03 — P2 / agent query efficiency:** `nom.py` offers list/show/search and JSON in some commands, but CLI output and knowledge-file prose are not an explicit versioned contract for automated tool discovery, typed parameter choices, compatibility checks and minimal retrieval. **Recommendation:** machine-query endpoints with filters, pagination, linked evidence, status, constraints, accepted examples, and a `manifest_version`; schema exports for specs and UI alike. Agents should retrieve the minimum relevant verified card rather than ingest the whole library.
-- **B04 — P2 / iterative repair:** generation checks exist, but no stable structured remediation interface is shown for rule id, diagnostic code, JSON path, related object IDs, evidence, severity, and suggested **machine-applicable** change. **Recommendation:** deterministic structured diagnostics and optional preview patches; agents should apply a patch, revalidate, compare semantic diff, and retain a changelog before saving. Avoid autonomous game-rule inventions.
-
-#### Perspective 2 — Manual GUI mission building
-
-**What can be reused:** reference cards for property controls; registries for type/weapon palettes; terrain + map transforms; components and patterns for templates; relations for safe rename/delete; graph for objectives and outcomes; `Mission` operations for mutations.
-
-**Missing contracts:**
-- **B05 — P1 / document state and transaction boundary (confirmed by code inspection):** `nomlib.ops.Mission.save` directly opens the destination path in write mode and `json.dump`s into it; the method has no temporary-file + atomic replace, rollback or optimistic concurrency check. `Mission.set_field` edits selected dictionaries directly. No persisted undo/redo transaction log is exposed. A GUI needs draft state, per-action validation, undo/redo, crash-safe save, and detection of editor/external modifications. **Recommendation:** command-based mutation service (precondition/version, apply, inverse, validate, commit), atomic fsync+rename where supported, backups/version snapshots, conflict detection using file digest/mtime, and replayable changes. Do not imply these protections already exist.
-- **B06 — P1 / identity and view state:** `mission_diff.py` pairs arrays on `UniqueName` (fallback Type+index); `Mission.rename` changes human-visible unique names. This does not provide stable internal identity across user renames, copies, array reorderings, or simultaneous edits. **Recommendation:** sidecar project metadata with immutable editor-side IDs mapped to game `UniqueName`, stable map/graph selections, history pointers, and evidence links. Never add unsupported editor-only IDs directly to emitted game JSON.
-- **B07 — P1 / editor schema isn't a widget contract:** `library/components/*.json` provides `type`, `required`, `enum`, some defaults and prose, but does not establish sufficient UI metadata for all fields—units, contextual visibility, dependencies, field groups, validators, async lookups, coordinates, station-slot constraints, proven/unknown game semantics, error locations or suitable control types. **Recommendation:** a *derived UI metadata adapter* from canonical schemas/cards/registries (with only presentation annotations), not a forked hand-authored ruleset. Test that every supported component parameter has a renderable editor and produces an acceptable IR mutation.
-- **B08 — P2 / spatial and graph interactions:** no explicit map-canvas coordinate/picking contract, altitude reference policy, snap rules, terrain-relative placement preview, multi-selection grouping, waypoint spline/route editing, DAG interaction, trigger/outcome editing or selection synchronization appears in the GUI specification (none exists). **Recommendation:** define spatial units/transforms, latched coordinate conventions, and normalized graph node/edge types before implementing frontend components.
-- **B09 — P2 / imported mission fidelity:** missions imported from an editor, Workshop or a future version may include opaque/unknown fields. A GUI that redraws only “known component fields” and exports by recompiling from the high-level spec could silently drop them. **Recommendation:** preserve imported raw trees + field order where practicable, preserve unknown values by default, identify unsupported fields in the property inspector, and require an explicit lossy-conversion acknowledgement.
-
-#### Perspective 3 — one common application core (required for both)
-
-The desired architecture should look like:
-
-```text
-          Agent / CLI / MCP                GUI / visual editor
-                   |                               |
-                   +----------- shared API --------+
-                               |
-           Canonical project IR + immutable object IDs
-           transaction log / undo / provenance / version
-                               |
-             domain operations + component registry
-                               |
-       compile / import / graph / rules / diagnostics
-                               |
-      JSON V6 emit + semantic diff + evidence-backed test
-                               |
-                   Nuclear Option game
-```
-
-Keep **compiled game JSON as the wire/export artifact**, not the only editable project state. Use one authoritative catalog for allowed attributes and evidence. Require separate compatibility/provenance metadata; distinguish observed game behavior from authoring defaults, UX heuristics and engine invariants.
-
-### Delivery plan and acceptance criteria
-
-1. **Core, ahead of GUI:** document `PROJECT-IR.md` with game JSON import/export semantics, versioning, immutable internal identity, opaque-node retention, source-to-output mapping, and rollbackable command operations. Explicitly support both newly generated missions and editing arbitrary editor-authored V6 missions.
-2. **Agent contract:** export machine-readable component/spec contracts, searchable evidence-backed capabilities, deterministic validation/graph diagnostics, patches + semantic diffs, and integration-test result artifacts. Acceptance: agent generates a mission from natural-language constraints, discovers only supported entities, repairs a deliberately invalid reference, and can safely revise a pre-existing mission without losing unmanaged fields.
-3. **GUI design contract:** `GUI-DESIGN.md` for mission canvas/map, unit/property palette, airbase ownership, loadouts, objective/outcome graph, timeline, validation, imported fields, keyboard/selection/undo behavior, and save/conflict handling. Acceptance: both GUI and agent make the same logical edits and produce equivalent serialized missions through the same service.
-4. **Cross-surface parity suite:** golden cases including formation, convoy, carrier, staged reinforcements, multi-faction capture, player objective chain, and imported mixed-content editor mission. Test GUI command stream versus agent command stream: equal normalized IR, equal emitted mission semantics, same warnings, and same unit/event counts and timeline bounds.
-5. **Version-specific live verification:** run headless/player-dependent scenarios under the actual installed game build and separately record what CI can establish versus what requires the game/editor.
-
 ### Correction/precision for prior finding A16
 
 `library/relations.json` **already declares** `missiles.targetUnitName` and `missiles.guidingUnit`, and `nomlib.ops.Mission.dangling()` traverses that table. Thus the missing coverage is **specifically** the standalone `validate_mission.py:dangling_references()` implementation, which checks objective/outcome references but does not traverse missile fields. Do **not** describe missile references as completely absent from the repository or from all editing tools. Add parity tests so all validation and editing entrypoints use the same reference registry.
 
 ### Overall decision
 
-**Keep the existing library/validator/compiler and evidence-first methodology.** The biggest gap is not the quantity of mechanics documented; it is a missing canonical *editable project model and shared transactional application boundary*. Solve that first, then give agents and GUI different interaction surfaces over the same invariant-preserving operations. Treat the GUI as a first-class consumer rather than a parallel mission implementation.
+**Keep the existing library/validator/compiler and evidence-first methodology.** The biggest gap is not the quantity of mechanics documented; it is the lack of one authoritative mission representation edited through shared operations. Keep one authoritative mission representation that every tool edits through the same validated operations.
 
-**Evidence limits:** This architecture assessment is based on inspected files and static interfaces; no live GUI exists to test and no executable game sessions were run. Claims about unimplemented contracts mean “not found in inspected source/tree,” not proof they cannot exist outside this repository.
+**Evidence limits:** This architecture assessment is based on inspected files and static interfaces; no executable game sessions were run. Claims about unimplemented contracts mean “not found in inspected source/tree,” not proof they cannot exist outside this repository.

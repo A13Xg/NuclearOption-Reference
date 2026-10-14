@@ -484,6 +484,28 @@ check("every mission that ships in the game is valid here, with no schema error 
 check("the summary stores no mission content: only counts, type names and verdicts", set(_bmj["missions"][0]) <= {"name", "json_version", "map", "counts", "objective_types", "outcome_types", "verdict", "graph"})
 check("the objective and outcome types the game's own missions use are all in the schema", set(_bmj["objective_types_used"]) <= set(json.load(open(os.path.join(ROOT, "schema", "mission.schema.json"), encoding="utf-8"))["$defs"]["objective"]["properties"]["Type"]["enum"]) and set(_bmj["outcome_types_used"]) <= set(json.load(open(os.path.join(ROOT, "schema", "mission.schema.json"), encoding="utf-8"))["$defs"]["outcome"]["properties"]["Type"]["enum"]))
 
+# ---- no reference to any old format, and the minimum versions are stated (the latest verified: game 0.34.1, JsonVersion 6) ------------------------------------------
+_old_pat = re.compile(r"JsonVersion\s*[2-5]|older JsonVersion|legacy|NO_MissionGen|V5_|_V5|_OLD|converted step by step|old-format|old format|old version|version ?[2-5] mission", re.I)
+_old_hits = []
+for _dp, _dn, _fn in os.walk(ROOT):
+    _dn[:] = [d for d in _dn if d not in (".git", "out", "__pycache__", ".pytest_cache")]
+    for _f in _fn:
+        if _f.endswith((".gz", ".zip", ".acmi", ".pyc", ".dll", ".bundle", ".png", ".jpg")) or _f in ("EVIDENCE_MANIFEST.json", "test_framework.py"):
+            continue
+        _path = os.path.join(_dp, _f)
+        try:
+            _text = open(_path, encoding="utf-8").read()
+        except (UnicodeDecodeError, OSError):
+            continue
+        for _m in _old_pat.finditer(_text):
+            _old_hits.append(f"{os.path.relpath(_path, ROOT)}: {_m.group(0)!r}")
+check("no file in the repository refers to an old mission format or an older JsonVersion", not _old_hits, str(_old_hits[:8]))
+_cmin = json.load(open(os.path.join(ROOT, "compatibility.json"), encoding="utf-8"))["minimum"]
+check("compatibility.json states the minimum game version and JsonVersion (the latest verified)", _cmin["game_version"] == "0.34.1" and _cmin["json_version"] == 6, str(_cmin))
+_min_docs = {f: open(os.path.join(ROOT, f), encoding="utf-8").read() for f in ("README.md", "ONBOARDING.md", "skills/nuclear-option-missions/SKILL.md")}
+check("README, ONBOARDING and SKILL state the minimum game version and that JsonVersion 6 is the only format", all("0.34.1" in t and "JsonVersion" in t and "6" in t and "minimum" in t.lower() for t in _min_docs.values()), str({f: "minimum" in t.lower() for f, t in _min_docs.items()}))
+check("the UI specification is gone from the repository", not os.path.exists(os.path.join(ROOT, "GUI-BuildSpec.md")))
+
 # ---- command line (review 13, T07) -------------------------------------------------------------------------------------------------------------------------
 def text(p):
     return p.stdout.decode("utf-8", "replace") + p.stderr.decode("utf-8", "replace")

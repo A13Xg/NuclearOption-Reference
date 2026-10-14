@@ -2,7 +2,7 @@
 
 ## Scope and verification
 
-Only Nuclear Option repositories. Directly inspected MASK `terrain/index.json`, `builtin/Heartland.json`, `builtin/Ignus.json`, Horus `CatalogModels.cs`, `UnitCatalog.cs`, `SupplyCapabilities.cs`, `LoadoutModels.cs`, `LoadoutService.cs`, `HorusOrdnanceTargeting.cs`, and our `world/terrain/terrain.json`, `world/maps.json`, `world/coordinates.json`, `registries/aircraft.json`, and `registries/supply-unit-types.json`. The published underlying binary height arrays were **not obtained or numerically compared**: the comparison is metadata and JSON-content based, not an actual per-cell elevation accuracy benchmark. Do not claim a measured accuracy improvement. GUI benefits are deliberately **out of scope**; list MASK and Horus as future GUI references only.
+Only Nuclear Option repositories. Directly inspected MASK `terrain/index.json`, `builtin/Heartland.json`, `builtin/Ignus.json`, Horus `CatalogModels.cs`, `UnitCatalog.cs`, `SupplyCapabilities.cs`, `LoadoutModels.cs`, `LoadoutService.cs`, `HorusOrdnanceTargeting.cs`, and our `world/terrain/terrain.json`, `world/maps.json`, `world/coordinates.json`, `registries/aircraft.json`, and `registries/supply-unit-types.json`. The published underlying binary height arrays were **not obtained or numerically compared**: the comparison is metadata and JSON-content based, not an actual per-cell elevation accuracy benchmark. Do not claim a measured accuracy improvement.
 
 ## MASK: exact elevation JSON metadata
 
@@ -85,9 +85,9 @@ Horus caches a runtime catalog revision, maintains `FindAll(jsonKey)`, source cl
 
 ### Horus reference only — deferred
 
-[Horus-Mod](https://github.com/ReapeRAlan/Horus-Mod) remains a **future GUI implementation/reference source**. GUI, undo, panel, input routing, formation interaction and other presentation comparisons are **intentionally excluded from this report**.
+[Horus-Mod](https://github.com/ReapeRAlan/Horus-Mod) is a reference for runtime capabilities; its interaction and presentation code is outside this report.
 
-## Recommended design, without GUI
+## Recommended design
 
 1. Keep `schema/`, `registries/`, `library/facts.json`, and V6 mission compiler as the authoritative file-format source.
 2. Add versioned **`candidates/builtins/`** map-scene instances, with strict distinction between observed and inferred attributes.
@@ -98,7 +98,7 @@ Horus caches a runtime catalog revision, maintains `FindAll(jsonKey)`, source cl
 
 ## Decision
 
-**Do not replace our map files with MASK.** Its terrain JSON primarily offers a smaller, differently bounded grid and useful captured-at metadata; it has no published comparable accuracy benchmarks in the inspected file. Importing and verifying **built-in map entity instances** is the strongest immediate addition. Horus' most valuable nongraphical contribution is its **rich, tri-state runtime unit capabilities, particularly logistics/service functionality**. Keep any GUI exploration separately deferred.
+**Do not replace our map files with MASK.** Its terrain JSON primarily offers a smaller, differently bounded grid and useful captured-at metadata; it has no published comparable accuracy benchmarks in the inspected file. Importing and verifying **built-in map entity instances** is the strongest immediate addition. Horus' most valuable nongraphical contribution is its **rich, tri-state runtime unit capabilities, particularly logistics/service functionality**.
 
 ## Links
 - [MASK terrain/index.json](https://github.com/BlackoutBrannon/nuclear-option-mission-planner/blob/main/terrain/index.json)
