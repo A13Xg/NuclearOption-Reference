@@ -6,7 +6,7 @@
   ],
   "summary": "A weapon mount key: display name, disabled, requires_event_content, on_station.",
   "status": "verified",
-  "path": "registries/weapon-mounts.json",
+  "path": "catalog/catalog.json (weapons)",
   "fields": [],
   "lifecycle": "",
   "requires": [],

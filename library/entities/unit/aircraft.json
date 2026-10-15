@@ -75,7 +75,7 @@
       "name": "savedLoadout",
       "type": "object",
       "required": false,
-      "doc": "One entry per hardpoint set of the aircraft type, in the order of registries/aircraft-hardpoints.json."
+      "doc": "One entry per hardpoint set of the aircraft type, in the order of catalog/catalog.json (aircraft stations)."
     },
     {
       "name": "livery",

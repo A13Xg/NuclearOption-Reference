@@ -1,4 +1,4 @@
-"""The one guarded writer for generated missions. Nothing else in this repo writes into the game's Missions folder or into test_cases/.
+"""The one guarded writer for generated missions. Nothing else in this repo writes into the game's Missions folder.
 
 install_mission(name, mission, dest_root)  writes <dest_root>/<name>/<name>.json and meta.json plus a marker file '.noref-generated' that
 records the SHA-256 of the mission it wrote. A folder is overwritten only if it carries the marker and its mission file still has that hash
@@ -32,7 +32,7 @@ def _json_bytes(mission, encoding="utf-8"):
 
 def install_mission(name, mission, dest_root, generator="mission_builder", force=False, encoding="utf-8"):
     """Write a mission folder under dest_root; returns the folder path. Raises RefusedOverwrite instead of replacing a folder that is not ours."""
-    if not re.fullmatch(r"[\w][\w .+()-]*", name) or ".." in name:
+    if not re.fullmatch(r"[\w][\w .+()-]*", name) or ".." in name or name.lower() == "meta":   # meta.json is written beside the mission
         raise ValueError(f"not a usable mission folder name: {name!r} (letters, digits, space and _ . + ( ) - only)")
     folder = os.path.join(dest_root, name)
     data = _json_bytes(mission, encoding)

@@ -8,7 +8,12 @@
       "name": "dialogue",
       "type": "object",
       "required": true,
-      "doc": "{title, body, button}."
+      "doc": "{title, body, button}.",
+      "keys": [
+        "title",
+        "body",
+        "button"
+      ]
     }
   ],
   "compiles_to": "a DialogueBox objective",

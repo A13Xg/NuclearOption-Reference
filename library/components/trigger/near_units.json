@@ -8,7 +8,11 @@
       "name": "near_units",
       "type": "object",
       "required": true,
-      "doc": "{units: [ids], range: metres}."
+      "doc": "{units: [ids], range: metres}.",
+      "keys": [
+        "units",
+        "range"
+      ]
     }
   ],
   "compiles_to": "a ReachUnits objective",

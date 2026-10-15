@@ -8,7 +8,15 @@
       "name": "score",
       "type": "object",
       "required": true,
-      "doc": "{faction_score, player_score, faction_funds, player_funds, rank, both_factions}."
+      "doc": "{faction_score, player_score, faction_funds, player_funds, rank, both_factions}.",
+      "keys": [
+        "faction_score",
+        "player_score",
+        "faction_funds",
+        "player_funds",
+        "rank",
+        "both_factions"
+      ]
     }
   ],
   "compiles_to": "a GiveScore outcome",

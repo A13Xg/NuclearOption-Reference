@@ -1,0 +1,3037 @@
+[
+ {
+  "mission": "s27_a_fields",
+  "predict": "read log and ACMI; ACMI omits some static categories",
+  "question": "short loadout, raised containers, hold-false drive and duplicate SpawnUnit",
+  "player_altitude_drops": [],
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-14T18-42-40_s27_a_fields_Terrain1.acmi",
+   "choice": "latest headless run",
+   "seconds": 127.09,
+   "objects": 140,
+   "air": 3
+  },
+  "weapons": {
+   "AAM-29 Scythe (Weapon+Missile)": {
+    "count": 3,
+    "first_t": 8.2
+   },
+   "MMR-S3 (Weapon+Missile)": {
+    "count": 2,
+    "first_t": 26.5
+   }
+  },
+  "units": [
+   {
+    "name": "A_short",
+    "note": "short loadout; unusual station-0 key",
+    "found": true,
+    "status": "destroyed",
+    "coalition": "Boscali",
+    "type": "Air+FixedWing",
+    "off_m": 178,
+    "t_first": 1.0,
+    "removed": 32.007,
+    "path_m": 6273,
+    "net_m": 3093,
+    "end": [
+     -28036,
+     22476
+    ],
+    "expect": "read fired weapons",
+    "final_alt": 1657,
+    "placeholder": false
+   },
+   {
+    "name": "A_enemy",
+    "note": "combat target",
+    "found": true,
+    "status": "destroyed",
+    "coalition": "Primeva",
+    "type": "Air+FixedWing",
+    "off_m": 178,
+    "t_first": 1.0,
+    "removed": 34.863,
+    "path_m": 6760,
+    "net_m": 4031,
+    "end": [
+     -28844,
+     21600
+    ],
+    "expect": "read fate",
+    "final_alt": 853,
+    "placeholder": false
+   },
+   {
+    "name": "C_20",
+    "note": "container 20 m above terrain",
+    "found": false,
+    "expect": "not in ACMI; inspect log"
+   },
+   {
+    "name": "C_60",
+    "note": "container 60 m above terrain",
+    "found": false,
+    "expect": "not in ACMI; inspect log"
+   },
+   {
+    "name": "C_150",
+    "note": "container 150 m above terrain",
+    "found": false,
+    "expect": "not in ACMI; inspect log"
+   },
+   {
+    "name": "V_3",
+    "note": "holdPosition false, no waypoints, 3 m up",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -29750,
+     19750
+    ],
+    "expect": "path unknown",
+    "final_alt": 233,
+    "placeholder": false
+   },
+   {
+    "name": "V_60",
+    "note": "holdPosition false, no waypoints, 60 m up",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -29500,
+     23000
+    ],
+    "expect": "path unknown",
+    "final_alt": 100,
+    "placeholder": false
+   },
+   {
+    "name": "V_twice",
+    "note": "spawn at 10 and 30 s",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 10.2,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -29250,
+     24250
+    ],
+    "expect": "one or two ACMI objects",
+    "final_alt": 118,
+    "placeholder": false
+   }
+  ],
+  "unplanned_air": [
+   {
+    "name": "FS-12 Revoker",
+    "t_first": 1.0,
+    "at": [
+     20178,
+     20000,
+     8994
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   }
+  ],
+  "result": "ran clean"
+ },
+ {
+  "mission": "s27_b_misc_fields",
+  "predict": "read log and ACMI; ACMI omits some static categories",
+  "question": "optional mission, building and scenery fields",
+  "player_altitude_drops": [],
+  "log": "header failed",
+  "exceptions": [
+   "ArgumentException: Could not cast or convert from System.String to NuclearOption.SavedMission.MissionTag.",
+   "Rethrow as JsonSerializationException: Error converting value \"codex-test\" to type 'NuclearOption.SavedMission.MissionTag'. Path 'missionSettings.Tags[0]', line 11, position 18.",
+   "UnityEngine.DebugLogHandler:Internal_LogException(Exception, Object)",
+   "UnityEngine.DebugLogHandler:LogException(Exception, Object)",
+   "UnityEngine.Logger:LogException(Exception, Object)",
+   "UnityEngine.Debug:LogException(Exception)",
+   "Rethrow as JsonSerializationException: Error converting value \"codex-test\" to type 'NuclearOption.SavedMission.MissionTag'. Path 'missionSet"
+  ],
+  "replay": null,
+  "result": "refused when the mission list was read (JSON does not convert)"
+ },
+ {
+  "mission": "s27_b_misc_lists",
+  "predict": "read log and ACMI; ACMI omits some static categories",
+  "question": "saved missile and pilot lists",
+  "player_altitude_drops": [],
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-14T18-46-55_s27_b_misc_lists_Terrain1.acmi",
+   "choice": "latest headless run",
+   "seconds": 65.69,
+   "objects": 123,
+   "air": 1
+  },
+  "weapons": {
+   "MMR-S3 (Weapon+Missile)": {
+    "count": 1,
+    "first_t": 1.0
+   }
+  },
+  "units": [],
+  "unplanned_air": [
+   {
+    "name": "FS-12 Revoker",
+    "t_first": 1.0,
+    "at": [
+     20179,
+     20000,
+     8994
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   }
+  ],
+  "result": "ran clean"
+ },
+ {
+  "mission": "s27_b_misc_multiplayer",
+  "predict": "read log and ACMI; ACMI omits some static categories",
+  "question": "multiplayer-only mission setting",
+  "player_altitude_drops": [],
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-14T18-48-07_s27_b_misc_multiplayer_Terrain1.acmi",
+   "choice": "latest headless run",
+   "seconds": 65.695,
+   "objects": 122,
+   "air": 1
+  },
+  "weapons": {},
+  "units": [],
+  "unplanned_air": [
+   {
+    "name": "FS-12 Revoker",
+    "t_first": 1.0,
+    "at": [
+     20178,
+     20000,
+     8994
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   }
+  ],
+  "result": "ran clean"
+ },
+ {
+  "mission": "s27_c_timefactor",
+  "predict": "read log and ACMI; ACMI omits some static categories",
+  "question": "10x time factor versus timer/replay clock",
+  "player_altitude_drops": [],
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-14T18-49-19_s27_c_timefactor_Terrain1.acmi",
+   "choice": "latest headless run",
+   "seconds": 65.697,
+   "objects": 122,
+   "air": 1
+  },
+  "weapons": {},
+  "units": [],
+  "unplanned_air": [
+   {
+    "name": "FS-12 Revoker",
+    "t_first": 1.0,
+    "at": [
+     20178,
+     20000,
+     8994
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   }
+  ],
+  "result": "ran clean"
+ },
+ {
+  "mission": "s27_d_sweep_aircraft",
+  "predict": "read log and ACMI; ACMI omits some static categories",
+  "question": "which aircraft definitions spawn?",
+  "player_altitude_drops": [],
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-14T18-50-31_s27_d_sweep_aircraft_Terrain1.acmi",
+   "choice": "latest headless run",
+   "seconds": 98.761,
+   "objects": 136,
+   "air": 15
+  },
+  "weapons": {},
+  "units": [
+   {
+    "name": "SW_00",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "still moving at the end",
+    "coalition": "Boscali",
+    "type": "Air+Rotorcraft",
+    "off_m": 79,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 8468,
+    "net_m": 8053,
+    "end": [
+     -23998,
+     -19713
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 204,
+    "placeholder": false
+   },
+   {
+    "name": "SW_01",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "destroyed",
+    "coalition": "Boscali",
+    "type": "Air+FixedWing",
+    "off_m": 178,
+    "t_first": 1.0,
+    "removed": 18.156,
+    "path_m": 2814,
+    "net_m": 2694,
+    "end": [
+     -32319,
+     -25035
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 1186,
+    "placeholder": false
+   },
+   {
+    "name": "SW_02",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "destroyed",
+    "coalition": "Boscali",
+    "type": "Air+FixedWing",
+    "off_m": 149,
+    "t_first": 1.0,
+    "removed": 19.006,
+    "path_m": 1847,
+    "net_m": 1725,
+    "end": [
+     -30862,
+     -24208
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 1419,
+    "placeholder": false
+   },
+   {
+    "name": "SW_03",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "destroyed",
+    "coalition": "Boscali",
+    "type": "Air+FixedWing",
+    "off_m": 178,
+    "t_first": 1.0,
+    "removed": 19.006,
+    "path_m": 2927,
+    "net_m": 2754,
+    "end": [
+     -31355,
+     -24145
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 1290,
+    "placeholder": false
+   },
+   {
+    "name": "SW_04",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "destroyed",
+    "coalition": "Boscali",
+    "type": "Air+FixedWing",
+    "off_m": 178,
+    "t_first": 1.0,
+    "removed": 20.077,
+    "path_m": 3040,
+    "net_m": 2080,
+    "end": [
+     -29935,
+     -24113
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 2169,
+    "placeholder": false
+   },
+   {
+    "name": "SW_05",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "destroyed",
+    "coalition": "Boscali",
+    "type": "Air+FixedWing",
+    "off_m": 178,
+    "t_first": 1.0,
+    "removed": 18.87,
+    "path_m": 2980,
+    "net_m": 2646,
+    "end": [
+     -30177,
+     -23366
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 1618,
+    "placeholder": false
+   },
+   {
+    "name": "SW_06",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "destroyed",
+    "coalition": "Boscali",
+    "type": "Air+FixedWing",
+    "off_m": 178,
+    "t_first": 1.0,
+    "removed": 18.751,
+    "path_m": 3153,
+    "net_m": 2109,
+    "end": [
+     -28847,
+     -20711
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 2003,
+    "placeholder": false
+   },
+   {
+    "name": "SW_07",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "destroyed",
+    "coalition": "Boscali",
+    "type": "Air+FixedWing",
+    "off_m": 178,
+    "t_first": 1.0,
+    "removed": 18.887,
+    "path_m": 3292,
+    "net_m": 1931,
+    "end": [
+     -28424,
+     -22325
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 2170,
+    "placeholder": false
+   },
+   {
+    "name": "SW_08",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "still moving at the end",
+    "coalition": "Boscali",
+    "type": "Air+Rotorcraft",
+    "off_m": 82,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 13658,
+    "net_m": 10691,
+    "end": [
+     -19595,
+     -12503
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 117,
+    "placeholder": false
+   },
+   {
+    "name": "SW_09",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "destroyed",
+    "coalition": "Boscali",
+    "type": "Air+FixedWing",
+    "off_m": 178,
+    "t_first": 1.0,
+    "removed": 18.462,
+    "path_m": 2700,
+    "net_m": 1935,
+    "end": [
+     -27431,
+     -21317
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 1720,
+    "placeholder": false
+   },
+   {
+    "name": "SW_10",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "destroyed",
+    "coalition": "Boscali",
+    "type": "Air",
+    "off_m": 169,
+    "t_first": 1.0,
+    "removed": 19.55,
+    "path_m": 4015,
+    "net_m": 2180,
+    "end": [
+     -26486,
+     -21736
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 3238,
+    "placeholder": false
+   },
+   {
+    "name": "SW_11",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "destroyed",
+    "coalition": "Boscali",
+    "type": "Air+Rotorcraft",
+    "off_m": 176,
+    "t_first": 1.0,
+    "removed": 24.735,
+    "path_m": 1999,
+    "net_m": 1983,
+    "end": [
+     -26654,
+     -19625
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 329,
+    "placeholder": false
+   },
+   {
+    "name": "SW_12",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "destroyed",
+    "coalition": "Boscali",
+    "type": "Air+FixedWing",
+    "off_m": 83,
+    "t_first": 1.0,
+    "removed": 19.635,
+    "path_m": 2211,
+    "net_m": 1977,
+    "end": [
+     -26026,
+     -19370
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 1774,
+    "placeholder": false
+   },
+   {
+    "name": "SW_13",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "destroyed",
+    "coalition": "Boscali",
+    "type": "Air+FixedWing",
+    "off_m": 178,
+    "t_first": 1.0,
+    "removed": 19.091,
+    "path_m": 2774,
+    "net_m": 1883,
+    "end": [
+     -25478,
+     -19050
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 2556,
+    "placeholder": false
+   }
+  ],
+  "unplanned_air": [
+   {
+    "name": "FS-12 Revoker",
+    "t_first": 1.0,
+    "at": [
+     20178,
+     20000,
+     8994
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   }
+  ],
+  "result": "ran clean"
+ },
+ {
+  "mission": "s27_d_sweep_vehicles",
+  "predict": "read log and ACMI; ACMI omits some static categories",
+  "question": "which vehicles definitions spawn?",
+  "player_altitude_drops": [],
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-14T18-52-14_s27_d_sweep_vehicles_Terrain1.acmi",
+   "choice": "latest headless run",
+   "seconds": 95.502,
+   "objects": 166,
+   "air": 1
+  },
+  "weapons": {},
+  "units": [
+   {
+    "name": "SW_00",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "still moving at the end",
+    "coalition": "Boscali",
+    "type": "Ground+Medium+Vehicle+AntiAircraft",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 14,
+    "net_m": 0,
+    "end": [
+     -30000,
+     25000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 31,
+    "placeholder": false
+   },
+   {
+    "name": "SW_01",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "still moving at the end",
+    "coalition": "Boscali",
+    "type": "Ground+Medium+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 14,
+    "net_m": 0,
+    "end": [
+     -30000,
+     29000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 91,
+    "placeholder": false
+   },
+   {
+    "name": "SW_02",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Medium+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -29750,
+     10000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 20,
+    "placeholder": false
+   },
+   {
+    "name": "SW_03",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Medium+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -29750,
+     17750
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 188,
+    "placeholder": false
+   },
+   {
+    "name": "SW_04",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Medium+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -29750,
+     19750
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 233,
+    "placeholder": false
+   },
+   {
+    "name": "SW_05",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Medium+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -29500,
+     23000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 100,
+    "placeholder": false
+   },
+   {
+    "name": "SW_06",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Medium+Vehicle+AntiAircraft",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -29250,
+     24250
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 118,
+    "placeholder": false
+   },
+   {
+    "name": "SW_07",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -29000,
+     21000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 240,
+    "placeholder": false
+   },
+   {
+    "name": "SW_08",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -28750,
+     -27000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 103,
+    "placeholder": false
+   },
+   {
+    "name": "SW_09",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -28500,
+     -21500
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 148,
+    "placeholder": false
+   },
+   {
+    "name": "SW_10",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -28500,
+     16000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 61,
+    "placeholder": false
+   },
+   {
+    "name": "SW_11",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -28250,
+     15500
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 51,
+    "placeholder": false
+   },
+   {
+    "name": "SW_12",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -28000,
+     16000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 64,
+    "placeholder": false
+   },
+   {
+    "name": "SW_13",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle+Sensor",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -28000,
+     18500
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 50,
+    "placeholder": false
+   },
+   {
+    "name": "SW_14",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -28000,
+     23500
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 78,
+    "placeholder": false
+   },
+   {
+    "name": "SW_15",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Light+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -28000,
+     24000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 70,
+    "placeholder": false
+   },
+   {
+    "name": "SW_16",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -27500,
+     17750
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 51,
+    "placeholder": false
+   },
+   {
+    "name": "SW_17",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Light+Vehicle+AntiAircraft",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -27250,
+     7000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 598,
+    "placeholder": false
+   },
+   {
+    "name": "SW_18",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Light+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -27250,
+     16500
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 119,
+    "placeholder": false
+   },
+   {
+    "name": "SW_19",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Medium+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -27250,
+     18250
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 46,
+    "placeholder": false
+   },
+   {
+    "name": "SW_20",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Medium+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -27000,
+     -27500
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 70,
+    "placeholder": false
+   },
+   {
+    "name": "SW_21",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Medium+Vehicle+AntiAircraft",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -27000,
+     -26750
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 115,
+    "placeholder": false
+   },
+   {
+    "name": "SW_22",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -27000,
+     -25500
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 65,
+    "placeholder": false
+   },
+   {
+    "name": "SW_23",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -27000,
+     16000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 105,
+    "placeholder": false
+   },
+   {
+    "name": "SW_24",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle+AntiAircraft",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -27000,
+     17250
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 45,
+    "placeholder": false
+   },
+   {
+    "name": "SW_25",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle+AntiAircraft",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -26750,
+     -24750
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 77,
+    "placeholder": false
+   },
+   {
+    "name": "SW_26",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Medium+Vehicle+AntiAircraft",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -26500,
+     -27500
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 79,
+    "placeholder": false
+   },
+   {
+    "name": "SW_27",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Medium+Vehicle+AntiAircraft",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -26500,
+     1500
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 20,
+    "placeholder": false
+   },
+   {
+    "name": "SW_28",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -26500,
+     10250
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 168,
+    "placeholder": false
+   },
+   {
+    "name": "SW_29",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -26250,
+     -28500
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 59,
+    "placeholder": false
+   },
+   {
+    "name": "SW_30",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -26250,
+     2000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 21,
+    "placeholder": false
+   },
+   {
+    "name": "SW_31",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -26250,
+     11000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 195,
+    "placeholder": false
+   },
+   {
+    "name": "SW_32",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -26250,
+     16250
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 109,
+    "placeholder": false
+   },
+   {
+    "name": "SW_33",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -26000,
+     1250
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 20,
+    "placeholder": false
+   },
+   {
+    "name": "SW_34",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -26000,
+     10250
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 169,
+    "placeholder": false
+   },
+   {
+    "name": "SW_35",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "still moving at the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle",
+    "off_m": 1,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 24,
+    "net_m": 0,
+    "end": [
+     -25751,
+     -28749
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 57,
+    "placeholder": false
+   },
+   {
+    "name": "SW_36",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -25750,
+     -28000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 72,
+    "placeholder": false
+   },
+   {
+    "name": "SW_37",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+AntiAircraft+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -25750,
+     -26500
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 75,
+    "placeholder": false
+   },
+   {
+    "name": "SW_38",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -25750,
+     -25750
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 55,
+    "placeholder": false
+   },
+   {
+    "name": "SW_39",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -25750,
+     11250
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 201,
+    "placeholder": false
+   },
+   {
+    "name": "SW_40",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -25750,
+     18000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 146,
+    "placeholder": false
+   },
+   {
+    "name": "SW_41",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Medium+AntiAircraft+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -25750,
+     18500
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 125,
+    "placeholder": false
+   },
+   {
+    "name": "SW_42",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Medium+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -25500,
+     -27250
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 113,
+    "placeholder": false
+   },
+   {
+    "name": "SW_43",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Medium+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -25500,
+     -23500
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 56,
+    "placeholder": false
+   }
+  ],
+  "unplanned_air": [
+   {
+    "name": "FS-12 Revoker",
+    "t_first": 1.0,
+    "at": [
+     20180,
+     20000,
+     8994
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   }
+  ],
+  "result": "ran clean"
+ },
+ {
+  "mission": "s27_d_sweep_ships",
+  "predict": "read log and ACMI; ACMI omits some static categories",
+  "question": "which ships definitions spawn?",
+  "player_altitude_drops": [],
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-14T18-53-56_s27_d_sweep_ships_Terrain1.acmi",
+   "choice": "latest headless run",
+   "seconds": 97.339,
+   "objects": 130,
+   "air": 1
+  },
+  "weapons": {},
+  "units": [
+   {
+    "name": "SW_00",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "still moving at the end",
+    "coalition": "Boscali",
+    "type": "Sea+Watercraft+Heavy+AircraftCarrier",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -30000,
+     -18000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 6,
+    "placeholder": false
+   },
+   {
+    "name": "SW_01",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "still moving at the end",
+    "coalition": "Boscali",
+    "type": "Sea+Watercraft+Medium+Warship",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 3,
+    "net_m": 3,
+    "end": [
+     -30000,
+     -16003
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 8,
+    "placeholder": false
+   },
+   {
+    "name": "SW_02",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "still moving at the end",
+    "coalition": "Boscali",
+    "type": "Sea+Watercraft+Medium+Warship",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 3,
+    "net_m": 2,
+    "end": [
+     -30000,
+     -14003
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 8,
+    "placeholder": false
+   },
+   {
+    "name": "SW_03",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "still moving at the end",
+    "coalition": "Boscali",
+    "type": "Sea+Watercraft+Heavy+AircraftCarrier",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -30000,
+     -12000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 6,
+    "placeholder": false
+   },
+   {
+    "name": "SW_04",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "still moving at the end",
+    "coalition": "Boscali",
+    "type": "Sea+Watercraft",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 1,
+    "net_m": 0,
+    "end": [
+     -30000,
+     -10000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 6,
+    "placeholder": false
+   },
+   {
+    "name": "SW_05",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Sea+Watercraft",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -30000,
+     -8000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 3,
+    "placeholder": false
+   },
+   {
+    "name": "SW_06",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "still moving at the end",
+    "coalition": "Boscali",
+    "type": "Sea+Watercraft",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -30000,
+     -6000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 3,
+    "placeholder": false
+   },
+   {
+    "name": "SW_07",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "still moving at the end",
+    "coalition": "Boscali",
+    "type": "Sea+Watercraft",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 1,
+    "net_m": 1,
+    "end": [
+     -30000,
+     -3999
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 6,
+    "placeholder": false
+   }
+  ],
+  "unplanned_air": [
+   {
+    "name": "FS-12 Revoker",
+    "t_first": 1.0,
+    "at": [
+     20180,
+     20000,
+     8994
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   }
+  ],
+  "result": "ran clean"
+ },
+ {
+  "mission": "s27_d_sweep_buildings",
+  "predict": "read log and ACMI; ACMI omits some static categories",
+  "question": "which buildings definitions spawn?",
+  "player_altitude_drops": [],
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-14T18-55-38_s27_d_sweep_buildings_Terrain1.acmi",
+   "choice": "latest headless run",
+   "seconds": 98.955,
+   "objects": 144,
+   "air": 1
+  },
+  "weapons": {},
+  "units": [
+   {
+    "name": "SW_00",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -30000,
+     25000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 31,
+    "placeholder": false
+   },
+   {
+    "name": "SW_01",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -30000,
+     29000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 92,
+    "placeholder": false
+   },
+   {
+    "name": "SW_02",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -29750,
+     10000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 22,
+    "placeholder": false
+   },
+   {
+    "name": "SW_03",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -29750,
+     17750
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 189,
+    "placeholder": false
+   },
+   {
+    "name": "SW_04",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -29750,
+     19750
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 235,
+    "placeholder": false
+   },
+   {
+    "name": "SW_05",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -29500,
+     23000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 101,
+    "placeholder": false
+   },
+   {
+    "name": "SW_06",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -29250,
+     24250
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 119,
+    "placeholder": false
+   },
+   {
+    "name": "SW_07",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -29000,
+     21000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 240,
+    "placeholder": false
+   },
+   {
+    "name": "SW_08",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -28750,
+     -27000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 103,
+    "placeholder": false
+   },
+   {
+    "name": "SW_09",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -28500,
+     -21500
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 149,
+    "placeholder": false
+   },
+   {
+    "name": "SW_10",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -28500,
+     16000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 61,
+    "placeholder": false
+   },
+   {
+    "name": "SW_11",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -28250,
+     15500
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 53,
+    "placeholder": false
+   },
+   {
+    "name": "SW_12",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -28000,
+     16000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 65,
+    "placeholder": false
+   },
+   {
+    "name": "SW_13",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -28000,
+     18500
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 51,
+    "placeholder": false
+   },
+   {
+    "name": "SW_14",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -28000,
+     23500
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 84,
+    "placeholder": false
+   },
+   {
+    "name": "SW_15",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -28000,
+     24000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 69,
+    "placeholder": false
+   },
+   {
+    "name": "SW_16",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -27500,
+     17750
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 52,
+    "placeholder": false
+   },
+   {
+    "name": "SW_17",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -27250,
+     7000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 598,
+    "placeholder": false
+   },
+   {
+    "name": "SW_18",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -27250,
+     16500
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 120,
+    "placeholder": false
+   },
+   {
+    "name": "SW_19",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -27250,
+     18250
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 46,
+    "placeholder": false
+   },
+   {
+    "name": "SW_20",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -27000,
+     -27500
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 70,
+    "placeholder": false
+   },
+   {
+    "name": "SW_21",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -27000,
+     -26750
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 115,
+    "placeholder": false
+   }
+  ],
+  "unplanned_air": [
+   {
+    "name": "FS-12 Revoker",
+    "t_first": 1.0,
+    "at": [
+     20179,
+     20000,
+     8994
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   }
+  ],
+  "result": "ran clean"
+ },
+ {
+  "mission": "s27_d_sweep_scenery",
+  "predict": "read log and ACMI; ACMI omits some static categories",
+  "question": "which scenery definitions spawn?",
+  "player_altitude_drops": [],
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-14T18-57-21_s27_d_sweep_scenery_Terrain1.acmi",
+   "choice": "latest headless run",
+   "seconds": 94.458,
+   "objects": 160,
+   "air": 1
+  },
+  "weapons": {},
+  "units": [
+   {
+    "name": "SW_00",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -30000,
+     25000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 31,
+    "placeholder": false
+   },
+   {
+    "name": "SW_01",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -30000,
+     29000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 92,
+    "placeholder": false
+   },
+   {
+    "name": "SW_02",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -29750,
+     10000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 22,
+    "placeholder": false
+   },
+   {
+    "name": "SW_03",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -29750,
+     17750
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 189,
+    "placeholder": false
+   },
+   {
+    "name": "SW_04",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -29750,
+     19750
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 235,
+    "placeholder": false
+   },
+   {
+    "name": "SW_05",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -29500,
+     23000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 101,
+    "placeholder": false
+   },
+   {
+    "name": "SW_06",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -29250,
+     24250
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 119,
+    "placeholder": false
+   },
+   {
+    "name": "SW_07",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -29000,
+     21000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 240,
+    "placeholder": false
+   },
+   {
+    "name": "SW_08",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -28750,
+     -27000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 103,
+    "placeholder": false
+   },
+   {
+    "name": "SW_09",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -28500,
+     -21500
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 149,
+    "placeholder": false
+   },
+   {
+    "name": "SW_10",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -28500,
+     16000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 61,
+    "placeholder": false
+   },
+   {
+    "name": "SW_11",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -28250,
+     15500
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 53,
+    "placeholder": false
+   },
+   {
+    "name": "SW_12",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -28000,
+     16000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 65,
+    "placeholder": false
+   },
+   {
+    "name": "SW_13",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -28000,
+     18500
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 51,
+    "placeholder": false
+   },
+   {
+    "name": "SW_14",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -28000,
+     23500
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 84,
+    "placeholder": false
+   },
+   {
+    "name": "SW_15",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -28000,
+     24000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 69,
+    "placeholder": false
+   },
+   {
+    "name": "SW_16",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -27500,
+     17750
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 52,
+    "placeholder": false
+   },
+   {
+    "name": "SW_17",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -27250,
+     7000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 598,
+    "placeholder": false
+   },
+   {
+    "name": "SW_18",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -27250,
+     16500
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 120,
+    "placeholder": false
+   },
+   {
+    "name": "SW_19",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -27250,
+     18250
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 46,
+    "placeholder": false
+   },
+   {
+    "name": "SW_20",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -27000,
+     -27500
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 70,
+    "placeholder": false
+   },
+   {
+    "name": "SW_21",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -27000,
+     -26750
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 115,
+    "placeholder": false
+   },
+   {
+    "name": "SW_22",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -27000,
+     -25500
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 67,
+    "placeholder": false
+   },
+   {
+    "name": "SW_23",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -27000,
+     16000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 105,
+    "placeholder": false
+   },
+   {
+    "name": "SW_24",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -27000,
+     17250
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 46,
+    "placeholder": false
+   },
+   {
+    "name": "SW_25",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -26750,
+     -24750
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 77,
+    "placeholder": false
+   },
+   {
+    "name": "SW_26",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -26500,
+     -27500
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 81,
+    "placeholder": false
+   },
+   {
+    "name": "SW_27",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -26500,
+     1500
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 22,
+    "placeholder": false
+   },
+   {
+    "name": "SW_28",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -26500,
+     10250
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 169,
+    "placeholder": false
+   },
+   {
+    "name": "SW_29",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -26250,
+     -28500
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 59,
+    "placeholder": false
+   },
+   {
+    "name": "SW_30",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -26250,
+     2000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 23,
+    "placeholder": false
+   },
+   {
+    "name": "SW_31",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -26250,
+     11000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 197,
+    "placeholder": false
+   },
+   {
+    "name": "SW_32",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -26250,
+     16250
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 111,
+    "placeholder": false
+   },
+   {
+    "name": "SW_33",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -26000,
+     1250
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 22,
+    "placeholder": false
+   },
+   {
+    "name": "SW_34",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -26000,
+     10250
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 170,
+    "placeholder": false
+   },
+   {
+    "name": "SW_35",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -25750,
+     -28750
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 57,
+    "placeholder": false
+   },
+   {
+    "name": "SW_36",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -25750,
+     -28000
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 73,
+    "placeholder": false
+   },
+   {
+    "name": "SW_37",
+    "note": "definition spawn probe",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Neutral",
+    "type": "Ground+Static+Building",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -25750,
+     -26500
+    ],
+    "expect": "spawn or refusal",
+    "final_alt": 78,
+    "placeholder": false
+   }
+  ],
+  "unplanned_air": [
+   {
+    "name": "FS-12 Revoker",
+    "t_first": 1.0,
+    "at": [
+     20179,
+     20000,
+     8994
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   }
+  ],
+  "result": "ran clean"
+ },
+ {
+  "mission": "s27_d_sweep_containers",
+  "predict": "read log and ACMI; ACMI omits some static categories",
+  "question": "which containers definitions spawn?",
+  "player_altitude_drops": [],
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-14T18-59-03_s27_d_sweep_containers_Terrain1.acmi",
+   "choice": "latest headless run",
+   "seconds": 98.56,
+   "objects": 122,
+   "air": 1
+  },
+  "weapons": {},
+  "units": [
+   {
+    "name": "SW_00",
+    "note": "definition spawn probe",
+    "found": false,
+    "expect": "spawn or refusal"
+   },
+   {
+    "name": "SW_01",
+    "note": "definition spawn probe",
+    "found": false,
+    "expect": "spawn or refusal"
+   },
+   {
+    "name": "SW_02",
+    "note": "definition spawn probe",
+    "found": false,
+    "expect": "spawn or refusal"
+   },
+   {
+    "name": "SW_03",
+    "note": "definition spawn probe",
+    "found": false,
+    "expect": "spawn or refusal"
+   },
+   {
+    "name": "SW_04",
+    "note": "definition spawn probe",
+    "found": false,
+    "expect": "spawn or refusal"
+   },
+   {
+    "name": "SW_05",
+    "note": "definition spawn probe",
+    "found": false,
+    "expect": "spawn or refusal"
+   },
+   {
+    "name": "SW_06",
+    "note": "definition spawn probe",
+    "found": false,
+    "expect": "spawn or refusal"
+   },
+   {
+    "name": "SW_07",
+    "note": "definition spawn probe",
+    "found": false,
+    "expect": "spawn or refusal"
+   }
+  ],
+  "unplanned_air": [
+   {
+    "name": "FS-12 Revoker",
+    "t_first": 1.0,
+    "at": [
+     20179,
+     20000,
+     8994
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   }
+  ],
+  "result": "ran clean"
+ }
+]

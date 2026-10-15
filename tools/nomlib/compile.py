@@ -1,4 +1,4 @@
-"""Compile a mission spec into a JsonVersion 6 mission (see library/DESIGN.md and library/components/).
+"""Compile a mission spec into a JsonVersion 6 mission (see library/components/).
 
     from nomlib.compile import compile_spec, SpecError
     result = compile_spec(spec)          # raises SpecError(problems) when the spec cannot be built
@@ -83,6 +83,10 @@ class Compiler:
                 continue
             if not self._type_ok(obj[n], p, where):
                 ok = False
+            elif p.get("keys") and isinstance(obj[n], dict):   # the object's documented fields: a misspelt one would be ignored silently
+                for bad in sorted(set(obj[n]) - set(p["keys"])):
+                    self.err(where, f"{n}: unknown field {bad!r}.{_near(bad, p['keys'])} Fields: {', '.join(p['keys'])}")
+                    ok = False
         return ok
 
     def _type_ok(self, v, p, where):
@@ -95,7 +99,7 @@ class Compiler:
             reg = t[4:]
             keys = self._registry(reg)
             if v not in keys:
-                self.err(where, f"{n}={v!r} is not a {reg} key.{_near(v, keys)} See registries/{reg}s.json" if reg != "scenery" else f"{n}={v!r} is not a scenery key.{_near(v, keys)}")
+                self.err(where, f"{n}={v!r} is not a {reg} key.{_near(v, keys)} See catalog/catalog.json ({ {"aircraft": "aircraft", "vehicle": "groundVehicles"}.get(reg, reg + "s") } section)" if reg != "scenery" else f"{n}={v!r} is not a scenery key.{_near(v, keys)}")
                 return False
             return True
         if t in ("enum", "const") and v not in p.get("enum", []):
@@ -205,8 +209,8 @@ class Compiler:
                 self.err(where, f"not weapon mounts: {bad}.{_near(bad[0], sorted(vm._data_init()['mounts']))}")
                 return None
             return keys
-        except StopIteration:
-            self.err(where, f"{typ} has no entry in registries/aircraft-hardpoints.json")
+        except KeyError:
+            self.err(where, f"{typ} has no stations in catalog/catalog.json (aircraft section)")
             return None
 
     def route_points(self, route, kind, where):

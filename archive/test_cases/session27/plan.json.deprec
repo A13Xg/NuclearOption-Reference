@@ -1,0 +1,1322 @@
+{
+ "session": "session27",
+ "created_utc": "2026-10-15T01:42:36.495208+00:00",
+ "git_commit": "f41e376db1888be298963e397151e5712a8ad51c",
+ "game_assembly_sha256": "eb3b93bdaec37dd7b3bab72f801a2c84e5be2ae3c559f39251e2320ae6b11ccc",
+ "play": [
+  "Run unattended in order; keep refused-load findings and continue."
+ ],
+ "missions": [
+  {
+   "mission": "s27_a_fields",
+   "question": "short loadout, raised containers, hold-false drive and duplicate SpawnUnit",
+   "predict": "read log and ACMI; ACMI omits some static categories",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "A_short",
+     "type": "Fighter1",
+     "x": -30000,
+     "z": 25000,
+     "note": "short loadout; unusual station-0 key",
+     "expect": "read fired weapons"
+    },
+    {
+     "name": "A_enemy",
+     "type": "Fighter1",
+     "x": -26500,
+     "z": 25000,
+     "note": "combat target",
+     "expect": "read fate"
+    },
+    {
+     "name": "C_20",
+     "type": "FuelContainer1",
+     "x": -30000,
+     "z": 29000,
+     "note": "container 20 m above terrain",
+     "expect": "not in ACMI; inspect log"
+    },
+    {
+     "name": "C_60",
+     "type": "FuelContainer1",
+     "x": -29750,
+     "z": 10000,
+     "note": "container 60 m above terrain",
+     "expect": "not in ACMI; inspect log"
+    },
+    {
+     "name": "C_150",
+     "type": "FuelContainer1",
+     "x": -29750,
+     "z": 17750,
+     "note": "container 150 m above terrain",
+     "expect": "not in ACMI; inspect log"
+    },
+    {
+     "name": "V_3",
+     "type": "MBT1",
+     "x": -29750,
+     "z": 19750,
+     "note": "holdPosition false, no waypoints, 3 m up",
+     "expect": "path unknown"
+    },
+    {
+     "name": "V_60",
+     "type": "MBT1",
+     "x": -29500,
+     "z": 23000,
+     "note": "holdPosition false, no waypoints, 60 m up",
+     "expect": "path unknown"
+    },
+    {
+     "name": "V_twice",
+     "type": "MBT1",
+     "x": -29250,
+     "z": 24250,
+     "note": "spawn at 10 and 30 s",
+     "expect": "one or two ACMI objects"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": [
+     "ai-aircraft-landing-not-observed",
+     "ai-aircraft-need-friendly-airbase",
+     "loadout-key-in-station-options",
+     "loadout-length-matches-stations"
+    ]
+   },
+   "installed": true
+  },
+  {
+   "mission": "s27_b_misc_fields",
+   "question": "optional mission, building and scenery fields",
+   "predict": "read log and ACMI; ACMI omits some static categories",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "Factory",
+     "type": "factory_large",
+     "x": -30000,
+     "z": 25000,
+     "note": "factoryOptions",
+     "expect": "load/spawn status"
+    },
+    {
+     "name": "Indestructible",
+     "type": "ConcreteBarrier1",
+     "x": -30000,
+     "z": 29000,
+     "note": "indestructible scenery",
+     "expect": "load/spawn status"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  },
+  {
+   "mission": "s27_b_misc_lists",
+   "question": "saved missile and pilot lists",
+   "predict": "read log and ACMI; ACMI omits some static categories",
+   "encoding": "utf-8",
+   "units": [],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  },
+  {
+   "mission": "s27_b_misc_multiplayer",
+   "question": "multiplayer-only mission setting",
+   "predict": "read log and ACMI; ACMI omits some static categories",
+   "encoding": "utf-8",
+   "units": [],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  },
+  {
+   "mission": "s27_c_timefactor",
+   "question": "10x time factor versus timer/replay clock",
+   "predict": "read log and ACMI; ACMI omits some static categories",
+   "encoding": "utf-8",
+   "units": [],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  },
+  {
+   "mission": "s27_d_sweep_aircraft",
+   "question": "which aircraft definitions spawn?",
+   "predict": "read log and ACMI; ACMI omits some static categories",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "SW_00",
+     "type": "AttackHelo1",
+     "x": -30000,
+     "z": -25000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_01",
+     "type": "CAS1",
+     "x": -29500,
+     "z": -24500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_02",
+     "type": "COIN",
+     "x": -29000,
+     "z": -24000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_03",
+     "type": "Darkreach",
+     "x": -28500,
+     "z": -23500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_04",
+     "type": "EW1",
+     "x": -28000,
+     "z": -23000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_05",
+     "type": "FastBomber1",
+     "x": -27500,
+     "z": -22500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_06",
+     "type": "Fighter1",
+     "x": -27000,
+     "z": -22000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_07",
+     "type": "Multirole1",
+     "x": -26500,
+     "z": -21500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_08",
+     "type": "QuadVTOL1",
+     "x": -26000,
+     "z": -21000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_09",
+     "type": "SmallFighter1",
+     "x": -25500,
+     "z": -20500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_10",
+     "type": "UFO",
+     "x": -25000,
+     "z": -20000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_11",
+     "type": "UtilityHelo1",
+     "x": -24500,
+     "z": -19500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_12",
+     "type": "VTOLTrainer1",
+     "x": -24000,
+     "z": -19000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_13",
+     "type": "trainer",
+     "x": -23500,
+     "z": -18500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": [
+     "ai-aircraft-landing-not-observed",
+     "ai-aircraft-need-friendly-airbase"
+    ]
+   },
+   "installed": true
+  },
+  {
+   "mission": "s27_d_sweep_vehicles",
+   "question": "which vehicles definitions spawn?",
+   "predict": "read log and ACMI; ACMI omits some static categories",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "SW_00",
+     "type": "6x6_1_AA",
+     "x": -30000,
+     "z": 25000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_01",
+     "type": "6x6_1_APC",
+     "x": -30000,
+     "z": 29000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_02",
+     "type": "6x6_1_AT",
+     "x": -29750,
+     "z": 10000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_03",
+     "type": "6x6_1_IFV",
+     "x": -29750,
+     "z": 17750,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_04",
+     "type": "AFV8_APC",
+     "x": -29750,
+     "z": 19750,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_05",
+     "type": "AFV8_IFV",
+     "x": -29500,
+     "z": 23000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_06",
+     "type": "AFV8_SAM",
+     "x": -29250,
+     "z": 24250,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_07",
+     "type": "CRAMTrailer1",
+     "x": -29000,
+     "z": 21000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_08",
+     "type": "HLT-FC",
+     "x": -28750,
+     "z": -27000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_09",
+     "type": "HLT-FT",
+     "x": -28500,
+     "z": -21500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_10",
+     "type": "HLT-L",
+     "x": -28500,
+     "z": 16000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_11",
+     "type": "HLT-M",
+     "x": -28250,
+     "z": 15500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_12",
+     "type": "HLT-MART",
+     "x": -28000,
+     "z": 16000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_13",
+     "type": "HLT-R",
+     "x": -28000,
+     "z": 18500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_14",
+     "type": "HLT-T",
+     "x": -28000,
+     "z": 23500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_15",
+     "type": "LCV45",
+     "x": -28000,
+     "z": 24000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_16",
+     "type": "LaserTrailer1",
+     "x": -27500,
+     "z": 17750,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_17",
+     "type": "LightTruck1_AA",
+     "x": -27250,
+     "z": 7000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_18",
+     "type": "LightTruck1_AT",
+     "x": -27250,
+     "z": 16500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_19",
+     "type": "Linebreaker_APC",
+     "x": -27250,
+     "z": 18250,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_20",
+     "type": "Linebreaker_IFV",
+     "x": -27000,
+     "z": -27500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_21",
+     "type": "Linebreaker_SAM",
+     "x": -27000,
+     "z": -26750,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_22",
+     "type": "MBT",
+     "x": -27000,
+     "z": -25500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_23",
+     "type": "MBT1",
+     "x": -27000,
+     "z": 16000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_24",
+     "type": "RadarSAM1",
+     "x": -27000,
+     "z": 17250,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_25",
+     "type": "SAMTrailer1",
+     "x": -26750,
+     "z": -24750,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_26",
+     "type": "SPAAG1",
+     "x": -26500,
+     "z": -27500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_27",
+     "type": "SPAAG2",
+     "x": -26500,
+     "z": 1500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_28",
+     "type": "Truck2-CRAM",
+     "x": -26500,
+     "z": 10250,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_29",
+     "type": "Truck2-FC",
+     "x": -26250,
+     "z": -28500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_30",
+     "type": "Truck2-FT",
+     "x": -26250,
+     "z": 2000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_31",
+     "type": "Truck2-L",
+     "x": -26250,
+     "z": 11000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_32",
+     "type": "Truck2-LADS",
+     "x": -26250,
+     "z": 16250,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_33",
+     "type": "Truck2-M",
+     "x": -26000,
+     "z": 1250,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_34",
+     "type": "Truck2-MLRS",
+     "x": -26000,
+     "z": 10250,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_35",
+     "type": "Truck2-MRAP",
+     "x": -25750,
+     "z": -28750,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_36",
+     "type": "Truck2-R",
+     "x": -25750,
+     "z": -28000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_37",
+     "type": "Truck2-RSAM",
+     "x": -25750,
+     "z": -26500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_38",
+     "type": "Truck2-T",
+     "x": -25750,
+     "z": -25750,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_39",
+     "type": "Truck2-TBM",
+     "x": -25750,
+     "z": 11250,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_40",
+     "type": "Truck2-TBM-N",
+     "x": -25750,
+     "z": 18000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_41",
+     "type": "UGV1_SAM",
+     "x": -25750,
+     "z": 18500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_42",
+     "type": "UGV1_grenade",
+     "x": -25500,
+     "z": -27250,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_43",
+     "type": "UGVDozer1",
+     "x": -25500,
+     "z": -23500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  },
+  {
+   "mission": "s27_d_sweep_ships",
+   "question": "which ships definitions spawn?",
+   "predict": "read log and ACMI; ACMI omits some static categories",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "SW_00",
+     "type": "AssaultCarrier1",
+     "x": -30000,
+     "z": -18000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_01",
+     "type": "Corvette1",
+     "x": -30000,
+     "z": -16000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_02",
+     "type": "Destroyer1",
+     "x": -30000,
+     "z": -14000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_03",
+     "type": "FleetCarrier1",
+     "x": -30000,
+     "z": -12000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_04",
+     "type": "Frigate1",
+     "x": -30000,
+     "z": -10000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_05",
+     "type": "LandingCraft1",
+     "x": -30000,
+     "z": -8000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_06",
+     "type": "PatrolBoat1",
+     "x": -30000,
+     "z": -6000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_07",
+     "type": "SmallCarrier1",
+     "x": -30000,
+     "z": -4000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  },
+  {
+   "mission": "s27_d_sweep_buildings",
+   "question": "which buildings definitions spawn?",
+   "predict": "read log and ACMI; ACMI omits some static categories",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "SW_00",
+     "type": "Emplacement1_23mm",
+     "x": -30000,
+     "z": 25000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_01",
+     "type": "Emplacement1_ATGM",
+     "x": -30000,
+     "z": 29000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_02",
+     "type": "Emplacement1_MANPADS",
+     "x": -29750,
+     "z": 10000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_03",
+     "type": "Emplacement1_MG",
+     "x": -29750,
+     "z": 17750,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_04",
+     "type": "Helipad",
+     "x": -29750,
+     "z": 19750,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_05",
+     "type": "VehicleDepot1",
+     "x": -29500,
+     "z": 23000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_06",
+     "type": "ammoDump",
+     "x": -29250,
+     "z": 24250,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_07",
+     "type": "ammunitionBunker",
+     "x": -29000,
+     "z": 21000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_08",
+     "type": "controlTower1",
+     "x": -28750,
+     "z": -27000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_09",
+     "type": "enrichmentPlant1",
+     "x": -28500,
+     "z": -21500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_10",
+     "type": "factory_large",
+     "x": -28500,
+     "z": 16000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_11",
+     "type": "factory_tall",
+     "x": -28250,
+     "z": 15500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_12",
+     "type": "fuelTank1",
+     "x": -28000,
+     "z": 16000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_13",
+     "type": "gabionBunker1",
+     "x": -28000,
+     "z": 18500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_14",
+     "type": "guardTower1",
+     "x": -28000,
+     "z": 23500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_15",
+     "type": "hangar_med",
+     "x": -28000,
+     "z": 24000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_16",
+     "type": "pillbox",
+     "x": -27500,
+     "z": 17750,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_17",
+     "type": "radarStation1",
+     "x": -27250,
+     "z": 7000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_18",
+     "type": "refinery_main",
+     "x": -27250,
+     "z": 16500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_19",
+     "type": "revetment1",
+     "x": -27250,
+     "z": 18250,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_20",
+     "type": "shelter1",
+     "x": -27000,
+     "z": -27500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_21",
+     "type": "storageTank",
+     "x": -27000,
+     "z": -26750,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  },
+  {
+   "mission": "s27_d_sweep_scenery",
+   "question": "which scenery definitions spawn?",
+   "predict": "read log and ACMI; ACMI omits some static categories",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "SW_00",
+     "type": "Bend2",
+     "x": -30000,
+     "z": 25000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_01",
+     "type": "Bend4",
+     "x": -30000,
+     "z": 29000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_02",
+     "type": "Column1",
+     "x": -29750,
+     "z": 10000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_03",
+     "type": "ConcreteBarrier1",
+     "x": -29750,
+     "z": 17750,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_04",
+     "type": "ConcretePad1",
+     "x": -29750,
+     "z": 19750,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_05",
+     "type": "ConcreteWall1",
+     "x": -29500,
+     "z": 23000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_06",
+     "type": "ConcreteWall1x5",
+     "x": -29250,
+     "z": 24250,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_07",
+     "type": "Cone1",
+     "x": -29000,
+     "z": 21000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_08",
+     "type": "Cone2",
+     "x": -28750,
+     "z": -27000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_09",
+     "type": "Cone3",
+     "x": -28500,
+     "z": -21500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_10",
+     "type": "Container1",
+     "x": -28500,
+     "z": 16000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_11",
+     "type": "Container2",
+     "x": -28250,
+     "z": 15500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_12",
+     "type": "Container3",
+     "x": -28000,
+     "z": 16000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_13",
+     "type": "Container4",
+     "x": -28000,
+     "z": 18500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_14",
+     "type": "ContainerStack1",
+     "x": -28000,
+     "z": 23500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_15",
+     "type": "Cylinder1",
+     "x": -28000,
+     "z": 24000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_16",
+     "type": "Cylinder2",
+     "x": -27500,
+     "z": 17750,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_17",
+     "type": "FlareStack1",
+     "x": -27250,
+     "z": 7000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_18",
+     "type": "HarborCrane",
+     "x": -27250,
+     "z": 16500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_19",
+     "type": "Hulldown1",
+     "x": -27250,
+     "z": 18250,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_20",
+     "type": "Hulldown2",
+     "x": -27000,
+     "z": -27500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_21",
+     "type": "Platform_flat",
+     "x": -27000,
+     "z": -26750,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_22",
+     "type": "Platform_large",
+     "x": -27000,
+     "z": -25500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_23",
+     "type": "Platform_slope",
+     "x": -27000,
+     "z": 16000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_24",
+     "type": "Platform_small",
+     "x": -27000,
+     "z": 17250,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_25",
+     "type": "Platform_small_columns",
+     "x": -26750,
+     "z": -24750,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_26",
+     "type": "Ring1",
+     "x": -26500,
+     "z": -27500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_27",
+     "type": "Ruin_Building1",
+     "x": -26500,
+     "z": 1500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_28",
+     "type": "SolarPanels1",
+     "x": -26500,
+     "z": 10250,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_29",
+     "type": "TowerCrane",
+     "x": -26250,
+     "z": -28500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_30",
+     "type": "Truss1",
+     "x": -26250,
+     "z": 2000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_31",
+     "type": "Wreck_HLT",
+     "x": -26250,
+     "z": 11000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_32",
+     "type": "Wreck_MBT",
+     "x": -26250,
+     "z": 16250,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_33",
+     "type": "camoNet1",
+     "x": -26000,
+     "z": 1250,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_34",
+     "type": "coolingTower",
+     "x": -26000,
+     "z": 10250,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_35",
+     "type": "gabionWall_20x3x3",
+     "x": -25750,
+     "z": -28750,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_36",
+     "type": "hesco5",
+     "x": -25750,
+     "z": -28000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_37",
+     "type": "pipeline1",
+     "x": -25750,
+     "z": -26500,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  },
+  {
+   "mission": "s27_d_sweep_containers",
+   "question": "which containers definitions spawn?",
+   "predict": "read log and ACMI; ACMI omits some static categories",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "SW_00",
+     "type": "FuelContainer1",
+     "x": -30000,
+     "z": 25000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_01",
+     "type": "FuelContainer2",
+     "x": -30000,
+     "z": 29000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_02",
+     "type": "FuelContainer3",
+     "x": -29750,
+     "z": 10000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_03",
+     "type": "MunitionsContainer1",
+     "x": -29750,
+     "z": 17750,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_04",
+     "type": "MunitionsPallet1",
+     "x": -29750,
+     "z": 19750,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_05",
+     "type": "MunitionsPallet2",
+     "x": -29500,
+     "z": 23000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_06",
+     "type": "NavalPallet1",
+     "x": -29250,
+     "z": 24250,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    },
+    {
+     "name": "SW_07",
+     "type": "NavalSupplyContainer1",
+     "x": -29000,
+     "z": 21000,
+     "note": "definition spawn probe",
+     "expect": "spawn or refusal"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  }
+ ]
+}

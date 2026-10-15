@@ -23,7 +23,7 @@
       "name": "type",
       "type": "ref:scenery",
       "required": true,
-      "doc": "Scenery key from registries/scenery.json."
+      "doc": "Scenery key from catalog/catalog.json (scenery)."
     },
     {
       "name": "at",

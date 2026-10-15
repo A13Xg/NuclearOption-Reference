@@ -1,0 +1,125 @@
+[
+ {
+  "mission": "s25r_a_relaunch",
+  "predict": "compare two landings and any later aircraft against session17 ACMI",
+  "question": "does the second carrier landing precede a new launch when the run reaches it?",
+  "player_altitude_drops": [],
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-14T18-02-40_s25r_a_relaunch_Terrain1.acmi",
+   "choice": "latest headless run",
+   "seconds": 364.393,
+   "objects": 127,
+   "air": 4
+  },
+  "weapons": {},
+  "units": [
+   {
+    "name": "CARRIER",
+    "note": "carrier",
+    "found": true,
+    "status": "still moving at the end",
+    "coalition": "Boscali",
+    "type": "Sea+Watercraft+Heavy+AircraftCarrier",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 11,
+    "net_m": 11,
+    "end": [
+     -38000,
+     -4989
+    ],
+    "expect": "present throughout",
+    "final_alt": 6,
+    "placeholder": false
+   },
+   {
+    "name": "R1_3km",
+    "note": "hooked approach",
+    "found": true,
+    "status": "removed (no destroyed message)",
+    "coalition": "Boscali",
+    "type": "Air+FixedWing",
+    "off_m": 178,
+    "t_first": 1.0,
+    "removed": 135.54,
+    "path_m": 18520,
+    "net_m": 2853,
+    "end": [
+     -37931,
+     -5001
+    ],
+    "expect": "land or otherwise leave",
+    "final_alt": 19,
+    "placeholder": false
+   },
+   {
+    "name": "R2_9km",
+    "note": "hooked approach",
+    "found": true,
+    "status": "removed (no destroyed message)",
+    "coalition": "Boscali",
+    "type": "Air+FixedWing",
+    "off_m": 178,
+    "t_first": 1.0,
+    "removed": 284.922,
+    "path_m": 45094,
+    "net_m": 8786,
+    "end": [
+     -37932,
+     -5001
+    ],
+    "expect": "land or otherwise leave",
+    "final_alt": 18,
+    "placeholder": false
+   },
+   {
+    "name": "E_tank",
+    "note": "enemy present from 60 s",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Primeva",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 61.2,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -22500,
+     -19000
+    ],
+    "expect": "appears near 61 s",
+    "final_alt": 117,
+    "placeholder": false
+   }
+  ],
+  "unplanned_air": [
+   {
+    "name": "FS-12 Revoker",
+    "t_first": 1.0,
+    "at": [
+     -19822,
+     0,
+     8994
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   },
+   {
+    "name": "KR-67 Ifrit",
+    "t_first": 292.7,
+    "at": [
+     -38067,
+     -5016,
+     9
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   }
+  ],
+  "result": "ran clean"
+ }
+]

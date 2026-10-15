@@ -8,19 +8,19 @@
     {
       "id": "loadout-key-known",
       "level": "error",
-      "description": "Each loadout key is a mount in registries/weapon-mounts.json (case sensitive); an empty string is an empty station. A key that is not a game mount at all (a misspelling, a wrong case) is logged by the game as not found.",
+      "description": "Each loadout key is a mount in catalog/catalog.json (weapons) (case sensitive); an empty string is an empty station. A key that is not a game mount at all (a misspelling, a wrong case) is logged by the game as not found.",
       "expr": "all(k['Key'] == '' or known_mount(k['Key']) for a in mission['aircraft'] if known_type('aircraft', a['type']) for i, k in enumerate(selected(a)) if i < station_count(a['type']))"
     },
     {
       "id": "loadout-length-matches-stations",
       "level": "warning",
-      "description": "An aircraft's savedLoadout.Selected has exactly one entry per hardpoint set (station) of its type (registries/aircraft-hardpoints.json). The Mission Editor pads or trims a list of another length when the aircraft panel is opened. In play a two-entry list on a Fighter1 gave the aircraft its default loadout on the stations the list did not reach (six AAM-29 and four MMR-S3 were fired), so the result is not what the list says.",
+      "description": "An aircraft's savedLoadout.Selected has exactly one entry per hardpoint set (station) of its type (catalog/catalog.json (aircraft stations)). The Mission Editor pads or trims a list of another length when the aircraft panel is opened. In play a two-entry list on a Fighter1 gave the aircraft its default loadout on the stations the list did not reach (six AAM-29 and four MMR-S3 were fired), so the result is not what the list says.",
       "expr": "all(len(selected(a)) == station_count(a['type']) for a in mission['aircraft'] if known_type('aircraft', a['type']) and 'savedLoadout' in a)"
     },
     {
       "id": "loadout-no-disabled-mounts",
       "level": "error",
-      "description": "A weapon mount flagged disabled in registries/weapon-mounts.json is always refused when the aircraft loads (the log says it is disabled or blocked).",
+      "description": "A weapon mount flagged disabled in catalog/catalog.json (weapons) is always refused when the aircraft loads (the log says it is disabled or blocked).",
       "expr": "not any(mount_flag(k['Key'], 'disabled') for a in mission['aircraft'] if known_type('aircraft', a['type']) for i, k in enumerate(selected(a)) if i < station_count(a['type']))"
     },
     {
@@ -32,19 +32,19 @@
     {
       "id": "aircraft-event-content",
       "level": "error",
-      "description": "An aircraft type flagged requires_event_content in registries/aircraft.json (the UFO) does not spawn unless missionSettings.allowEventContent is true.",
+      "description": "An aircraft type flagged requires_event_content in catalog/catalog.json (aircraft) (the UFO) does not spawn unless missionSettings.allowEventContent is true.",
       "expr": "mission['missionSettings']['allowEventContent'] or not any(aircraft_requires_event_content(a['type']) for a in mission['aircraft'])"
     },
     {
       "id": "loadout-key-in-station-options",
       "level": "warning",
-      "description": "Each loadout key is in the option list of the station at its index (registries/aircraft-hardpoints.json). The Mission Editor shows a station whose key is not in its list as empty, but in play the game mounted it (a missile key written on the gun station was fired). The mount is then not where the editor would put it.",
+      "description": "Each loadout key is in the option list of the station at its index (catalog/catalog.json (aircraft stations)). The Mission Editor shows a station whose key is not in its list as empty, but in play the game mounted it (a missile key written on the gun station was fired). The mount is then not where the editor would put it.",
       "expr": "all(k['Key'] == '' or not known_mount(k['Key']) or k['Key'] in station_options(a['type'], i) for a in mission['aircraft'] if known_type('aircraft', a['type']) for i, k in enumerate(selected(a)) if i < station_count(a['type']))"
     },
     {
       "id": "loadout-exclusive-stations",
       "level": "warning",
-      "description": "Two stations that exclude each other (the `excludes` lists in registries/aircraft-hardpoints.json) are not both filled. The Mission Editor greys out the stations that a filled station excludes, and when a file fills two stations that exclude each other it shows every station of that exclusion group empty. In play a CAS1 with both stations filled carried both (the gun pod was fired and the bomb dropped), so the exclusion exists only in the editor.",
+      "description": "Two stations that exclude each other (the `excludes` lists in catalog/catalog.json (aircraft stations)) are not both filled. The Mission Editor greys out the stations that a filled station excludes, and when a file fills two stations that exclude each other it shows every station of that exclusion group empty. In play a CAS1 with both stations filled carried both (the gun pod was fired and the bomb dropped), so the exclusion exists only in the editor.",
       "expr": "not exclusive_station_conflicts(mission)"
     },
     {
@@ -164,13 +164,13 @@
     {
       "id": "faction-supply-types-known",
       "level": "warning",
-      "description": "Each starting-supply UnitType is a key in registries/supply-unit-types.json.",
+      "description": "Each starting-supply UnitType is a key in catalog/catalog.json (aircraft and groundVehicles).",
       "expr": "all(known_supply(s['UnitType']) for f in mission['factions'] for s in f['supplies'])"
     },
     {
       "id": "faction-restricted-aircraft-known",
       "level": "warning",
-      "description": "Each restricted aircraft key is a key in registries/aircraft.json.",
+      "description": "Each restricted aircraft key is a key in catalog/catalog.json (aircraft).",
       "expr": "all(known_type('aircraft', k) for f in mission['factions'] if 'restrictions' in f for k in f['restrictions']['aircraft'])"
     },
     {

@@ -1,0 +1,93 @@
+{
+  "description": "Which game build each family of data in this repository belongs to and how it was obtained. Verified material is tied to the play sessions and editor saves of that build; extracted material carries a stamp (sha256 of Assembly-CSharp.dll). python tools/compat.py checks that the stamps agree with each other and, with --installed, with the installed game. A newer game build does not make older entries wrong: it means they have not been re-checked (TODO P02).",
+  "game": {
+    "version": "0.34.1",
+    "build_label": "3413400940",
+    "build_label_source": "as written in README.md and SKILL.md; the sha256 below is what the tools compare",
+    "assembly_csharp_sha256": "eb3b93bdaec37dd7b3bab72f801a2c84e5be2ae3c559f39251e2320ae6b11ccc",
+    "unity_version": "2022.3.62f2"
+  },
+  "json_version": 6,
+  "last_checked": "2026-10-13",
+  "stamped_files": [
+    {
+      "file": "candidates/extraction-build.json",
+      "key": "assembly_csharp_sha256",
+      "covers": "candidates/weapon-mounts.json, candidates/aircraft-hardpoints.json, candidates/unit-definitions.json"
+    },
+    {
+      "file": "candidates/builtins/game-buildings.json",
+      "key": "assembly_csharp_sha256",
+      "covers": "the built-in buildings of both maps"
+    },
+    {
+      "file": "schema/coverage.json",
+      "key": "assembly_csharp_sha256",
+      "covers": "which fields of the game's saved-mission classes the schema lists"
+    },
+    {
+      "file": "candidates/builtin-missions.json",
+      "key": "assembly_csharp_sha256",
+      "covers": "the summary of the missions that ship in the game"
+    }
+  ],
+  "families": [
+    {
+      "id": "facts-and-rules",
+      "paths": [
+        "library/facts.json",
+        "rules.json",
+        "test_cases/"
+      ],
+      "basis": "play and headless sessions 1-22 on this build, each with a replay or log",
+      "status": "verified on this build"
+    },
+    {
+      "id": "schema",
+      "paths": [
+        "schema/"
+      ],
+      "basis": "missions written by the Mission Editor and Steam Workshop items (tools/survey_missions.py), and the field lists of the game's saved-mission classes (schema/coverage.json)",
+      "status": "verified on this build"
+    },
+    {
+      "id": "registries",
+      "paths": [
+        "registries/"
+      ],
+      "basis": "type keys and stations extracted from the game's assets and checked against editor saves; the landing registries from sessions",
+      "status": "verified on this build"
+    },
+    {
+      "id": "extracted-candidates",
+      "paths": [
+        "candidates/weapon-mounts.json",
+        "candidates/aircraft-hardpoints.json"
+      ],
+      "basis": "read from the game's files (tools/extract_game_data.py), not seen in play",
+      "status": "candidate, stamped"
+    },
+    {
+      "id": "builtin-buildings",
+      "paths": [
+        "candidates/builtins/game-buildings.json"
+      ],
+      "basis": "read from the game's scene data (tools/extract_builtins.py), not seen in play",
+      "status": "candidate, stamped"
+    },
+    {
+      "id": "terrain",
+      "paths": [
+        "world/terrain/"
+      ],
+      "basis": "third-party heightmaps checked against 3,491 replay samples on this build; approximate",
+      "status": "approximate"
+    }
+  ],
+  "minimum": {
+    "game_version": "0.34.1",
+    "game_assembly_csharp_sha256": "eb3b93bdaec37dd7b3bab72f801a2c84e5be2ae3c559f39251e2320ae6b11ccc",
+    "json_version": 6,
+    "note": "The lowest versions this repository supports, which are also the latest it has verified. No other mission format is read or written."
+  }
+}

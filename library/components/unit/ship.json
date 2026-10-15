@@ -23,7 +23,7 @@
       "name": "type",
       "type": "ref:ship",
       "required": true,
-      "doc": "Ship key from registries/ships.json."
+      "doc": "Ship key from catalog/catalog.json (ships)."
     },
     {
       "name": "faction",

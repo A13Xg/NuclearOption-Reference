@@ -8,7 +8,15 @@
       "name": "environment",
       "type": "object",
       "required": true,
-      "doc": "{weather, time_of_day, cloud_altitude, wind_speed, wind_turbulence, wind_heading}."
+      "doc": "{weather, time_of_day, cloud_altitude, wind_speed, wind_turbulence, wind_heading}.",
+      "keys": [
+        "weather",
+        "time_of_day",
+        "cloud_altitude",
+        "wind_speed",
+        "wind_turbulence",
+        "wind_heading"
+      ]
     }
   ],
   "compiles_to": "a ModifyEnvironment outcome",

@@ -1,0 +1,93 @@
+"""Compare what the community wiki still contributes to the catalog (candidates/catalog-research.json) with what the game's files give.
+
+Usage: python tools/catalog_compare.py           # print every difference; exit 1 when one is not listed under known_differences in the research file
+       python tools/catalog_compare.py --json    # the same as JSON
+       python tools/catalog_compare.py --all     # also list the known differences
+The game's files are the source of the catalog; the wiki file only supplies the unit classes, the weapon types and subtypes, and a few numbers the game's
+files do not give (a radar cross-section range, fuel, flares). Checks: every thing and weapon family has a research entry and the other way round; a weapon type
+against the type the game's flags give; a weapon subtype against the one the game's files support; a radar cross-section against the game's radar signature. A difference is not necessarily an error: the wiki is community-written and from several game versions. Each one is looked at and either fixed or recorded as known.
+"""
+import argparse
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from nomlib import catalog as C  # noqa: E402
+
+
+def compare(root=None):
+    root = root or C.ROOT
+    res = C._load(root, C.RESEARCH)
+    all_entries = C.build_entries(root)
+    entries = {e["id"]: e for e in all_entries}
+    known = res.get("known_differences", {})
+    out = {}
+
+    def add(section, key, text):
+        out.setdefault(section, []).append({"key": key, "text": text, "known": key in known.get(section, {}), "why": known.get(section, {}).get(key, "")})
+
+    for kind, bucket in C.RESEARCH_KEY.items():
+        keys = {e["key"] for e in all_entries if e["kind"] == kind}
+        rkeys = set(res.get(bucket, {}))
+        for k in sorted(keys - rkeys):
+            add("coverage", f"{kind}:{k}", f"{entries[kind + ':' + k]['name']} is in the catalog but not in the research")
+        for k in sorted(rkeys - keys):
+            add("coverage", f"{kind}:{k}", f"{k} is in the research but not in the catalog")
+    fams = {C.family(e["name"]) for e in all_entries if e["kind"] == "mount"}
+    for f in sorted(fams - set(res["weapons"])):
+        add("coverage", f"weapon:{f}", f"weapon family {f!r} has no research entry")
+    for f in sorted(set(res["weapons"]) - fams):
+        add("coverage", f"weapon:{f}", f"research weapon {f!r} matches no mount")
+    for f, w in res["weapons"].items():
+        if w["type"] not in C.WEAPON_TYPES:
+            add("coverage", f"weapon:{f}", f"type {w['type']!r} is not one of the weapon types")
+
+    for k, rs in res.get("aircraft", {}).items():
+        e = entries.get(f"aircraft:{k}")
+        if e and rs.get("rcs") and e["stats"].get("radar_signature") is not None and abs(rs["rcs"][0] - e["stats"]["radar_signature"]) > 1e-6:
+            add("rcs", f"aircraft:{k}", f"wiki clean RCS {rs['rcs'][0]:g}, game radar signature {e['stats']['radar_signature']:g}")
+
+    mounts = [e for e in all_entries if e["kind"] == "mount"]
+    # weapon type: the game's flags against the research
+    for m in mounts:
+        if m["reference"].get("derived_category") and m["reference"]["derived_category"] != m["category"]:
+            add("category", C.family(m["name"]), f"game flags give {m['reference']['derived_category']!r}, research says {m['category']!r} ({m['key']})")
+
+    # subtype: what the wiki says against what the game's files support (the catalog uses the latter)
+    for f, w in res["weapons"].items():
+        ms = [m for m in mounts if C.family(m["name"]) == f]
+        if ms and w.get("subtype") and ms[0].get("subtype") != w["subtype"]:
+            add("subtype", f, f"wiki says {w['subtype']!r}, the game's files give {ms[0].get('subtype')!r}")
+
+    for section, keys in known.items():  # a known difference that no longer occurs must be removed from the list
+        hit = {d["key"] for d in out.get(section, [])}
+        for k in sorted(set(keys) - hit):
+            out.setdefault("stale_known", []).append({"key": f"{section}:{k}", "text": "listed as a known difference but it no longer occurs: remove it from known_differences", "known": False, "why": ""})
+    return out
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--all", action="store_true", help="also list the known differences")
+    a = ap.parse_args(argv)
+    res = compare()
+    unknown = [(s, d) for s, ds in res.items() if not s.startswith("_") for d in ds if not d["known"]]
+    if a.json:
+        print(json.dumps(res, indent=1, ensure_ascii=False))
+        return 1 if unknown else 0
+    for section, ds in res.items():
+        if section.startswith("_"):
+            continue
+        shown = [d for d in ds if a.all or not d["known"]]
+        if shown:
+            print(f"\n{section} ({sum(1 for d in ds if not d['known'])} to look at, {sum(1 for d in ds if d['known'])} known)")
+            for d in shown:
+                print(f"  {'[known] ' if d['known'] else ''}{d['key']}: {d['text']}" + (f"  -- {d['why']}" if d["known"] and d["why"] else ""))
+    print(f"\n{len(unknown)} difference(s) not yet recorded as known")
+    return 1 if unknown else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -36,6 +36,7 @@ BASE_URI = "https://nuclearoption-reference/schema/"
 FLOAT32_MAX = 3.4028235e38  # the game reads numbers into 32-bit floats
 OUTSIDE = -1e9  # terrain_height outside the terrain data; rules guard with terrain_known so this never decides a result
 UNIT_CATEGORIES = ("aircraft", "vehicles", "ships", "containers", "buildings", "scenery")
+CATALOG_SECTION = {"aircraft": "aircraft", "vehicles": "groundVehicles", "ships": "ships", "containers": "containers", "buildings": "buildings", "scenery": "scenery"}  # the sections of catalog/catalog.json
 
 
 def _load(*parts):
@@ -52,11 +53,12 @@ def _data_init():
     if _data:
         return _data
     _data["rules"] = _load("rules.json")["rules"]
-    _data["types"] = {cat: {u["key"]: u for u in _load("registries", cat + ".json")["unit_types"]} for cat in UNIT_CATEGORIES}
+    doc = _load("catalog", "catalog.json")
+    _data["types"] = {cat: {k: {"key": k, "display_name": o["name"], "requires_event_content": o["flags"]["event_content"]} for k, o in doc[CATALOG_SECTION[cat]].items()} for cat in UNIT_CATEGORIES}
     _data["airbases"] = {m: {a["key"] for a in lst} for m, lst in _load("registries", "airbases.json")["maps"].items()}
     _data["airbase_centers"] = {m: {a["key"]: a["center"] for a in lst} for m, lst in _load("registries", "airbases.json")["maps"].items()}
-    _data["supply"] = {u["key"] for u in _load("registries", "supply-unit-types.json")["unit_types"]}
-    _data["airbase_ships"] = set(_load("registries", "airbase-ships.json")["ship_types"])
+    _data["supply"] = set(doc["aircraft"]) | set(doc["groundVehicles"])  # a faction supply may name an aircraft or a ground vehicle
+    _data["airbase_ships"] = {k for k, o in doc["ships"].items() if o["airbase"]}
     _data["ship_landings"] = _load("registries", "ai-ship-landings.json")["seen_on_ship"]
     _data["entries_supported"] = set(_load("registries", "airbases.json")["ownership_entries_supported"])
     _data["spawn_seen"] = {m: set(names) for m, names in _load("registries", "airbases.json")["player_spawn_seen"]["airbases"].items()}
@@ -64,8 +66,8 @@ def _data_init():
     _data["airbase_refusals"] = _load("registries", "ai-airbase-landings.json")["seen_destroyed_when_only_airbase"]["types_by_airbase"]
     _data["author_runway_types"] = set(_load("registries", "ai-airbase-landings.json")["seen_at_author_runway"]["types"])
     _data["author_runway_min"] = _load("registries", "ai-airbase-landings.json")["seen_at_author_runway"].get("min_length_m", {})
-    _data["stations"] = {a["key"]: a["stations"] for a in _load("registries", "aircraft-hardpoints.json")["aircraft"]}
-    _data["mounts"] = {m["key"]: m for m in _load("registries", "weapon-mounts.json")["mounts"]}
+    _data["stations"] = {k: o["stats"]["stations"] for k, o in doc["aircraft"].items()}
+    _data["mounts"] = {k: {"key": k, "display_name": o["name"], "disabled": o["flags"]["disabled"], "requires_event_content": o["flags"]["event_content"], "on_station": bool(o["use"]["stations"])} for k, o in doc["weapons"].items()}
     _data["grids"] = {name: m["grid"] for name, m in _load("world", "coordinates.json")["maps"].items()}
     _data["ranges"] = _load("schema", "editor-ranges.json")
     resources = {}
@@ -134,7 +136,7 @@ def known_supply(key):
 
 
 def exclusive_station_conflicts(mission):
-    """UniqueNames of aircraft that load mounts on two stations that exclude each other (registries/aircraft-hardpoints.json).
+    """UniqueNames of aircraft that load mounts on two stations that exclude each other (catalog/catalog.json (aircraft stations)).
     A station counts as loaded when its key is in that station's option list and the mount is allowed in this mission."""
     allow = mission.get("missionSettings", {}).get("allowEventContent") is True
     out = []

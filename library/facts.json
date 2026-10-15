@@ -1426,8 +1426,8 @@
    "runs": "one run each"
   },
   {
-   "id": "obj.destroy-builtin-completes-at-start",
-   "text": "A DestroyUnits objective on a built-in building named by its game name (<MAP_UNIT>++shelter1 and ++shelter1_1) completes at mission start, with no removal: each produced a completion marker at 1.0 s and no other removal was needed. Removing the shelter later (RemoveUnit at 30 s or 60 s) changed nothing. Do not use a built-in building as a destroy target.",
+   "id": "obj.destroy-unresolved-name-fires-at-start",
+   "text": "A DestroyUnits objective whose target name the game does not resolve fires its outcomes at mission start. The log reported the built-in shelter names (<MAP_UNIT>++shelter1, ++shelter1_1) and a nonexistent name as not found in the SavedUnit lookup, and the marker of each such objective appeared at about 1.0 s; resolved targets fired at their removal times, and a resolved target that stayed alive never fired. A built-in building named this way is not a usable destroy target, and a misspelled target name ends the objective at once.",
    "entities": [
     "objective.DestroyUnits",
     "unit.building"
@@ -1438,19 +1438,7 @@
     "test_cases/session24s/RESULTS.md",
     "test_cases/session24t/RESULTS.md"
    ],
-   "runs": "three runs with the same pattern; not confirmed in the game's log"
-  },
-  {
-   "id": "obj.destroy-missing-name-never-completes",
-   "text": "A DestroyUnits objective on a name that does not exist in the game never completes, with no removal and no marker, in the same mission where the built-in names complete at start.",
-   "entities": [
-    "objective.DestroyUnits"
-   ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session24t/RESULTS.md"
-   ],
-   "runs": "one run"
+   "runs": "three runs (sessions 24r, 24s, 24t), replay markers and log lookup lines"
   },
   {
    "id": "obj.destroy-friendly-completes",
@@ -1480,7 +1468,7 @@
   },
   {
    "id": "player.unattended-flies-into-ground",
-   "text": "An unattended player aircraft with no control input (a Fighter1 flying from 9 km) descends steadily and reaches the ground at about 139 s, ending the mission in Defeat; no weapon hit it. A mission that keeps the player unattended must end before that, or keep it in the air.",
+   "text": "In session 24r, the player aircraft reached AGL 0 at about 138.753 s and the log recorded Defeat about 150 s after Running. ACMI control fields were nonzero and varied, so the run does not establish absence of input or that ground contact caused Defeat. Use no-touch as a run procedure and treat this as one observed trajectory, not a general time limit.",
    "entities": [
     "unit.aircraft"
    ],

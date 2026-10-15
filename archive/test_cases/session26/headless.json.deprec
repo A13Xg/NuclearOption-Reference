@@ -1,0 +1,76 @@
+{
+ "runs": [
+  {
+   "mission": "s26_a_skill01",
+   "session": "session26",
+   "stamp": "20261014T180937",
+   "cap": 270.0,
+   "log": "session26/s26_a_skill01-20261014T180937.log",
+   "seconds": 252.3,
+   "loaded": true,
+   "finish": "Victory",
+   "finish_at": 240.0,
+   "exceptions": [],
+   "exit": 1,
+   "replay": "2026-10-14T18-09-41_s26_a_skill01_Terrain1.acmi",
+   "replays": [
+    "2026-10-14T18-09-41_s26_a_skill01_Terrain1.acmi"
+   ],
+   "player_altitude_drops": []
+  },
+  {
+   "mission": "s26_b_skill10",
+   "session": "session26",
+   "stamp": "20261014T181349",
+   "cap": 270.0,
+   "log": "session26/s26_b_skill10-20261014T181349.log",
+   "seconds": 252.3,
+   "loaded": true,
+   "finish": "Victory",
+   "finish_at": 240.0,
+   "exceptions": [],
+   "exit": 1,
+   "replay": "2026-10-14T18-13-53_s26_b_skill10_Terrain1.acmi",
+   "replays": [
+    "2026-10-14T18-13-53_s26_b_skill10_Terrain1.acmi"
+   ],
+   "player_altitude_drops": []
+  },
+  {
+   "mission": "s26_c_capture",
+   "session": "session26",
+   "stamp": "20261014T181802",
+   "cap": 330.0,
+   "log": "session26/s26_c_capture-20261014T181802.log",
+   "seconds": 312.3,
+   "loaded": true,
+   "finish": "Victory",
+   "finish_at": 300.0,
+   "exceptions": [],
+   "exit": 1,
+   "replay": "2026-10-14T18-18-06_s26_c_capture_Terrain1.acmi",
+   "replays": [
+    "2026-10-14T18-18-06_s26_c_capture_Terrain1.acmi"
+   ],
+   "player_altitude_drops": []
+  },
+  {
+   "mission": "s26_d_ignus",
+   "session": "session26",
+   "stamp": "20261014T182314",
+   "cap": 230.0,
+   "log": "session26/s26_d_ignus-20261014T182314.log",
+   "seconds": 212.2,
+   "loaded": true,
+   "finish": "Victory",
+   "finish_at": 200.0,
+   "exceptions": [],
+   "exit": 1,
+   "replay": "2026-10-14T18-23-18_s26_d_ignus_Terrain_naval.acmi",
+   "replays": [
+    "2026-10-14T18-23-18_s26_d_ignus_Terrain_naval.acmi"
+   ],
+   "player_altitude_drops": []
+  }
+ ]
+}

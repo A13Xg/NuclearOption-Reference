@@ -1,0 +1,603 @@
+"""catalogUse: the one place to look a value up and learn how to use it.
+
+Usage: python tools/catalogUse.py <command> ...      (from the repo root; most commands take --json)
+
+  guide                         the whole vocabulary on one page: unit kinds, triggers, actions, with a working example of each
+  find WORDS... [filters]       search units, weapon mounts and airbases by name, keyword or description ('fighter', 'truck', 'anti-radiation')
+                                filters: --kind K  --tag T  --category C  --type T  --spec S  --where P=V (armor_tier>=6, 'cost_musd<10')  --limit N
+  use WHAT                      everything about one thing and how to put it in a mission. WHAT is a unit, weapon or airbase key or name
+                                (Fighter1, MBT1, AAM1_single, "Maris Airport"), a component (trigger.destroyed, unit.vehicle, action.spawn),
+                                an entity card (objective.DestroyUnits), a pattern, a fact, an unknown or a rule id. Prints the facts, then
+                                the exact missionEngine.py command that adds it. (show, unit, mount and airbase are other names for use)
+  list WHAT                     units | mounts | airbases | components | patterns | cards | facts | unknowns | rules | tags | kinds | categories | types | specs
+  search TEXT                   look in everything (catalog, components, cards, patterns, facts, unknowns, rules)
+  where X Z [--map M]           grid reference, ground height, land or water at a position
+  can AIRBASE TYPE [--map M]    what is known about an aircraft type at a native airbase (landing, spawn, launch, servicing)
+"""
+import argparse
+import copy
+import difflib
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import grid  # noqa: E402
+import maps  # noqa: E402
+import terrain  # noqa: E402
+import validate_mission as vm  # noqa: E402
+from nomlib import capability, catalog as catalog_mod, library  # noqa: E402
+
+ENGINE = "python tools/missionEngine.py"
+CARD_SECTION = {"aircraft": "units", "vehicle": "units", "ship": "units", "container": "units", "building": "units", "scenery": "units"}
+LIST_OF = {"aircraft": "aircraft", "vehicle": "vehicles", "ship": "ships", "container": "containers", "building": "buildings", "scenery": "scenery"}
+KIND_WORDS = {"unit": catalog_mod.UNIT_KINDS, "units": catalog_mod.UNIT_KINDS, "weapon": ["mount"], "weapons": ["mount"], "mounts": ["mount"], "loadout": ["mount"],
+              "ground": ["vehicle"], "vehicles": ["vehicle"], "ships": ["ship"], "containers": ["container"], "buildings": ["building"], "airbases": ["airbase"],
+              "airplane": ["aircraft"], "airplanes": ["aircraft"], "plane": ["aircraft"], "planes": ["aircraft"]}
+KIND_PREFIX = {"card": "card", "entity": "card", "component": "component", "pattern": "pattern", "fact": "fact", "unknown": "unknown", "rule": "rule"}
+PLACEHOLDER = {"string": "Name", "array": ["Name"], "object": {}, "number": 0, "integer": 1, "boolean": True, "position": {"x": 0, "z": 0},
+               "route": [{"x": 0, "z": 0}, {"x": 500, "z": 0}], "loadout": "armed"}
+
+
+def out(obj):
+    print(json.dumps(obj, indent=2, ensure_ascii=False) if not isinstance(obj, str) else obj)
+
+
+def short(text, n):
+    return text if len(text) <= n else text[: n - 1].rstrip() + "…"
+
+
+def die(msg):
+    sys.exit(msg)
+
+
+# ---- the catalog ----------------------------------------------------------------------------------------------------------------------------
+_CAT = []
+
+
+def catalog():
+    if not _CAT:
+        try:
+            _CAT.append(catalog_mod.Catalog())
+        except (OSError, ValueError):
+            die("catalog/catalog.json is missing or unreadable")
+    return _CAT[0]
+
+
+def kinds_of(values):
+    found, bad = [], []
+    for v in values or []:
+        for w in v.replace(",", " ").split():
+            k = KIND_WORDS.get(w.lower()) or ([w.lower()] if w.lower() in catalog_mod.KINDS else None)
+            if k:
+                found.extend(k)
+            else:
+                bad.append(w)
+    if bad:
+        die(f"unknown kind {', '.join(bad)}: use {', '.join(catalog_mod.KINDS)}, units or weapons")
+    return found or None
+
+
+def where_of(a):
+    try:
+        return [catalog_mod.parse_where(t) for t in (getattr(a, "where", None) or [])]
+    except ValueError as ex:
+        die(str(ex))
+
+
+def prop_filters(a):
+    return {f: v for f, v in (("type", getattr(a, "prop_type", None)), ("spec", getattr(a, "prop_spec", None))) if v}
+
+
+# ---- examples: every component's fragment is taken from the verified patterns ----------------------------------------------------------------
+_EX = {}
+
+
+LAND = {"auto": "land", "near": {"x": -30000, "z": 25000}}
+# components no pattern uses: a hand-written fragment that compiles (checked by compiling each one)
+CURATED = {
+    "action.complete": {"complete": ["Event to finish now"]},
+    "action.environment": {"environment": {"time_of_day": 18.5, "wind_speed": 8, "cloud_altitude": 1500}},
+    "action.faction": {"faction": {"both_factions": False, "regularIncome": 10}},
+    "action.remove": {"remove": ["Unit id"]},
+    "action.reveal": {"reveal": ["Unit id"]},
+    "action.score": {"score": {"faction_score": 100, "player_score": 50}},
+    "airbase.custom": {"name": "Forward Strip", "owner": "Boscali", "start": {"x": -30000, "z": -8000}, "end": {"x": -28200, "z": -8000}},
+    "group.cluster": {"id": "Depot", "kind": "cluster", "types": ["ammunitionBunker", "shelter1"], "at": LAND, "count": 4, "radius": 200},
+    "settings": {"environment": {"timeOfDay": 6.5}, "missionSettings": {}},
+    "trigger.crash": {"crash": True},
+    "trigger.near_units": {"near_units": {"units": ["Unit id"], "range": 3000}},
+    "trigger.reached": {"reached": [{"x": -20000, "z": 5000, "alt": 3000, "range": 1000}]},
+    "trigger.spot": {"spot": ["Unit id"]},
+    "unit.building": {"kind": "building", "id": "Bunker", "type": "ammunitionBunker", "faction": "Primeva", "at": LAND},
+    "unit.container": {"kind": "container", "id": "Fuel", "type": "FuelContainer1", "faction": "Primeva", "at": LAND},
+    "unit.scenery": {"kind": "scenery", "id": "Barrier", "type": "ConcreteBarrier1", "at": LAND, "heading": 90},
+}
+
+
+def examples():
+    """{component id: a working JSON fragment}: mined from library/patterns (a unit of each kind, each trigger and action used, the airbase and player forms), then CURATED."""
+    if _EX:
+        return _EX
+    comps = library.components()
+    for p in library.patterns().values():
+        for u in p.get("units", []):
+            for cid in (f"unit.{u.get('kind')}", f"group.{u.get('kind')}"):
+                if cid in comps:
+                    _EX.setdefault(cid, u)
+        for ev in p.get("events", []):
+            for k, v in (ev.get("when") or {}).items():
+                if f"trigger.{k}" in comps:
+                    _EX.setdefault(f"trigger.{k}", {k: v, **{kk: vv for kk, vv in ev["when"].items() if kk != k and kk == "order"}})
+            for act in ev.get("do", []):
+                for k in act:
+                    if f"action.{k}" in comps:
+                        _EX.setdefault(f"action.{k}", {k: act[k]})
+        for ab in p.get("airbases", []):
+            _EX.setdefault("airbase.custom" if "start" in ab else "airbase.native", ab)
+        if p.get("player"):
+            _EX.setdefault("player", p["player"])
+    for cid, frag in CURATED.items():
+        _EX.setdefault(cid, frag)
+    return _EX
+
+
+def skeleton(comp):
+    """A fragment built from a component's required parameters when no pattern uses it."""
+    frag = {}
+    for p in comp["params"]:
+        if not p.get("required"):
+            continue
+        t = p["type"]
+        if t == "const":
+            frag[p["name"]] = p["enum"][0]
+        elif t == "enum":
+            frag[p["name"]] = p["enum"][0]
+        elif t.startswith("ref:"):
+            frag[p["name"]] = "KEY"
+        else:
+            frag[p["name"]] = copy.deepcopy(PLACEHOLDER.get(t, "?"))
+    return frag
+
+
+def fragment_of(cid):
+    comp = library.components().get(cid)
+    return copy.deepcopy(examples().get(cid)) if cid in examples() else (skeleton(comp) if comp else None)
+
+
+def engine_line(section, frag, comment=None):
+    return (f"{ENGINE} add NAME {section} '{json.dumps(frag, separators=(',', ':'))}'" + (f"    # {comment}" if comment else ""))
+
+
+def event_line(when, do):
+    frag = {"id": "EventName", "when": when, "do": do}
+    return f"{ENGINE} add NAME events '{json.dumps(frag, separators=(',', ':'))}'"
+
+
+DEFAULT_AT = {"aircraft": {"x": -35000, "z": -5750}, "ship": {"auto": "water", "near": {"x": -20000, "z": -30000}}}
+LAND_AT = {"auto": "land", "near": {"x": -30000, "z": 25000}}
+
+
+def unit_fragment(kind, key, faction="Boscali"):
+    """A ready-to-add unit of this kind and type: the component's required fields, a position that works on Heartland, an id built from the key."""
+    comp = library.components().get(f"unit.{kind}", {"params": []})
+    ex = examples().get(f"unit.{kind}", {})
+    frag = {"kind": kind, "id": "".join(c for c in key if c.isalnum() or c in " _") + "_1", "type": key}
+    for p in comp["params"]:
+        n = p["name"]
+        if p.get("required") and n not in frag and n in ex:
+            frag[n] = copy.deepcopy(ex[n])
+    if "faction" in {p["name"] for p in comp["params"]}:
+        frag["faction"] = faction
+    frag["at"] = copy.deepcopy(DEFAULT_AT.get(kind, LAND_AT))
+    if kind == "aircraft":
+        frag["loadout"] = "armed"
+    return frag
+
+
+def print_pitfalls(cid, limit=4):
+    comp = library.components().get(cid)
+    if not comp:
+        return
+    for p in comp.get("pitfalls", [])[:limit]:
+        print("  - " + p)
+    for uid in comp.get("unknowns", []):
+        u = library.unknowns().get(uid)
+        if u:
+            print(f"  UNKNOWN {uid}: {short(u['text'], 160)}")
+
+
+# ---- find / list / search -------------------------------------------------------------------------------------------------------------------
+def use_line(e):
+    k = e["kind"]
+    if k == "mount":
+        return "a key on a station of an aircraft's loadout (use KEY lists the aircraft and stations)"
+    if k == "airbase":
+        return 'airbases[] {"name": NAME, "owner": faction}'
+    return f'units[] {{"kind": "{k}", "type": KEY, ...}}'
+
+
+def cmd_find(a):
+    cat = catalog()
+    kinds, query, props, where = kinds_of(a.kind), " ".join(a.terms), prop_filters(a), where_of(a)
+    if not (query or a.tag or a.category or props or where):
+        die("find: give words (fighter, truck, anti-radiation), --tag, --category, --type, --spec or --where")
+    mode = "every word matched"
+    res = cat.find(query, kinds, a.tag, category=a.category, props=props, where=where)
+    if not res and len(query.split()) > 1:
+        res, mode = cat.find(query, kinds, a.tag, match_all=False, category=a.category, props=props, where=where), "nothing matched every word; showing matches for any word"
+    order = {k: i for i, k in enumerate(catalog_mod.KINDS)}
+    res = sorted(res, key=lambda x: (order[x[1]["kind"]], -x[0], x[1]["key"]))
+    total = len(res)
+    limit = a.limit if a.limit is not None else (0 if a.json else 30)
+    shown = res if limit == 0 else res[:limit]
+    counts = {}
+    for _, e in res:
+        counts[e["kind"]] = counts.get(e["kind"], 0) + 1
+    related = cat.related_tags(res, exclude=set(cat._terms(query)) | set(a.tag))
+    if a.json:
+        out({"query": query, "mode": mode, "count": total, "by_kind": counts, "related_keywords": related, "results": [{"score": s, **e} for s, e in shown]})
+        return
+    if not res:
+        near = [e for _, e in cat.find(query, kinds, match_all=False)[:5]] if query else []
+        for f in ("type", "spec"):
+            if props.get(f) and props[f].lower() not in {x.lower() for x in cat.values(f)}:
+                die(f"no {f} {props[f]!r}. catalogUse.py list {f}s shows them: " + "; ".join(f"{c} ({n})" for c, n in cat.values(f).items()))
+        if a.category and a.category.lower() not in {c.lower() for c in cat.categories()}:
+            die(f"no category {a.category!r}. Categories: " + "; ".join(f"{c} ({n})" for c, n in cat.categories().items()))
+        print(f"no match for {query!r}." + (" Closest: " + "; ".join(f"{e['key']} ({e['kind']})" for e in near) + "." if near else "") + "  Browse: catalogUse.py list tags | list units --kind aircraft")
+        return
+    print(f"{total} result(s) for {query or 'the filters'!r}" + (f" [{mode}]" if mode != "every word matched" else "") + ":")
+    last = None
+    for s, e in shown:
+        if e["kind"] != last:
+            last = e["kind"]
+            print(f"\n{cat.kind_labels.get(last, last)} ({counts[last]})   {use_line(e)}")
+        print(f"  {e['key']:30} {short(e['description'], 230)}")
+    if len(shown) < total:
+        print(f"\n... {total - len(shown)} more: --limit 0 shows all, --kind / --tag narrow")
+    if related:
+        print("related keywords: " + ", ".join(related))
+    print("how to use one: python tools/catalogUse.py use KEY")
+
+
+def cmd_list(a):
+    what = a.what
+    cat_things = ("units", "mounts", "airbases", "tags", "kinds", "categories", "types", "specs")
+    if what in cat_things:
+        cat = catalog()
+        kinds = kinds_of(a.kind) or {"units": catalog_mod.UNIT_KINDS, "mounts": ["mount"], "airbases": ["airbase"]}.get(what)
+        if what == "kinds":
+            return out(cat.kinds()) if a.json else [print(f"{k:11} {n:4}  {cat.kind_labels.get(k, k)}") for k, n in cat.kinds().items()]
+        if what in ("categories", "types", "specs"):
+            fn = (lambda k: cat.categories(k)) if what == "categories" else (lambda k, f={"types": "type", "specs": "spec"}.get(what): cat.values(f, k))
+            data = {k: fn(k) for k in (kinds or catalog_mod.KINDS) if fn(k)}
+            if a.json:
+                return out(data)
+            for k, vals in data.items():
+                print(f"{cat.kind_labels.get(k, k)}: " + "; ".join(f"{c} ({n})" for c, n in vals.items()))
+            return
+        if what == "tags":
+            tg = cat.tags(kinds[0] if kinds and len(kinds) == 1 else None)
+            return out(tg) if a.json else print("  ".join(f"{t}({n})" for t, n in tg.items()))
+        props, where = prop_filters(a), where_of(a)
+        rows = [e for _, e in cat.find("", kinds, a.tag, category=a.category, props=props, where=where)] if (a.tag or a.category or props or where) else [e for e in cat.entries if e["kind"] in kinds]
+        if a.json:
+            return out(rows)
+        for e in rows:
+            print(f"{e['kind']:10} {e['key']:30} {e['category']:24} {short(e['description'].split(': ', 1)[1], 110)}")
+        return
+    src = {"components": library.components, "patterns": library.patterns, "cards": library.cards, "facts": library.facts, "unknowns": library.unknowns,
+           "rules": lambda: {r["id"]: r for r in vm._data_init()["rules"]}}.get(what)
+    if src is None:
+        die("list: " + " | ".join(cat_things + ("components", "patterns", "cards", "facts", "unknowns", "rules")))
+    items = src()
+    if a.json:
+        return out([{"id": k, "summary": (v.get("summary") or v.get("description") or v.get("text") or "") if isinstance(v, dict) else ""} for k, v in items.items()])
+    for k, v in items.items():
+        status = v.get("status") or v.get("level") or ""
+        text = v.get("summary") or v.get("description") or v.get("text") or ""
+        print(f"{k:34} {status:11} {short(text, 100)}")
+
+
+def cmd_search(a):
+    t = a.text.lower()
+    hits = []
+    for c in library.cards().values():
+        if t in json.dumps(c).lower():
+            hits.append(("card", c["id"], c["summary"]))
+    for c in library.components().values():
+        if t in json.dumps(c).lower():
+            hits.append(("component", c["id"], c["summary"]))
+    for n, p in library.patterns().items():
+        if t in json.dumps(p).lower():
+            hits.append(("pattern", n, p.get("description", "")))
+    for f in library.facts().values():
+        if t in f["text"].lower():
+            hits.append(("fact", f["id"], f["text"]))
+    for u in library.unknowns().values():
+        if t in u["text"].lower():
+            hits.append(("unknown", u["id"], u["text"]))
+    for r in vm._data_init()["rules"]:
+        if t in (r["id"] + " " + r["description"]).lower():
+            hits.append(("rule", r["id"], r["description"]))
+    cat_hits = catalog().find(a.text)
+    hits += [(e["kind"], e["key"], e["description"]) for _, e in cat_hits[:15]]
+    if a.json:
+        return out([{"kind": k, "id": i, "summary": s} for k, i, s in hits])
+    for k, i, s in hits:
+        print(f"{k:10} {i:32} {short(s, 90)}")
+    if len(cat_hits) > 15:
+        print(f"... {len(cat_hits) - 15} more units, mounts or airbases: catalogUse.py find {a.text}")
+    if not hits:
+        print("no match")
+
+
+# ---- use ------------------------------------------------------------------------------------------------------------------------------------
+def print_catalog_entry(e):
+    print(f"  {e['description']}")
+    extra = [f"category: {e['category']}"] + ([f"guidance: {e['guidance']}"] if e.get("guidance") else []) + ([f"subtype: {e['subtype']}"] if e.get("subtype") else [])
+    print("  " + "; ".join(extra))
+    print(f"  keywords: {', '.join(e['keywords'])}")
+    fields = [f"{k}={json.dumps(e[k], ensure_ascii=False) if not isinstance(e[k], str) else e[k]}" for k in ("type", "spec", "seeker", "game_type", "game_code", "rank", "cost_musd", "range_km", "airbase", "armor_tier", "speed_kmh", "sight_range_km", "status") if e.get(k) is not None]
+    print("  " + "; ".join(fields))
+    print("  summary: " + e["summary"])
+    ref = {k: v for k, v in e.get("reference", {}).items() if k not in ("family", "derived_category", "cargo", "wiki_role")}
+    if ref:
+        print("  community wiki (not the game's files): " + json.dumps(ref, ensure_ascii=False))
+    st = e.get("stats", {})
+    if st.get("weapons"):
+        print("  shoots: " + "; ".join(f"{(str(w['count']) + 'x ') if w['count'] > 1 else ''}{w['name']}" + (f" ({w['rounds']:g} rounds)" if w["rounds"] else "") for w in st["weapons"]))
+    if st.get("services"):
+        print("  services: " + "; ".join(k.replace("_", " ") for k in st["services"]))
+
+
+def use_unit(e):
+    d, kind, key = vm._data_init(), e["kind"], e["key"]
+    print(f"# {kind} {key}: {e['name']}")
+    print_catalog_entry(e)
+    if kind == "aircraft":
+        for st in d["stations"].get(key, []):
+            print(f"  station {st['index']} {st['name']}: {', '.join(o or '(empty)' for o in st['options'])}" + (f"  [excludes stations {st['excludes']}]" if st["excludes"] else ""))
+        hooks = [o for st in d["stations"].get(key, []) for o in st["options"] if o.startswith("TailHook")]
+        print("  tail hook mount:", hooks[0] if hooks else "none (does not land on carriers)")
+        print("  event content required:", vm.aircraft_requires_event_content(key))
+        seen = d["ship_landings"].get(key)
+        print("  seen landing on ships:", json.dumps(seen) if seen else "none recorded")
+        print("  seen landing at native airbases:", [b for b, ts in d["airbase_landings"].items() if key in ts] or "none recorded")
+    print("\nUSE")
+    print("  " + engine_line("units", unit_fragment(kind, key), "at: also a grid reference 'Hj80' or {auto:'land'|'water', near:{x,z}}"))
+    if kind == "aircraft":
+        print("  loadout: a preset 'armed' | 'empty' | 'hook' | 'armed_hook', or one mount key per station (see the stations above)")
+        print(f"  as the player: {ENGINE} set NAME player '{{\"faction\":\"Boscali\",\"aircraft\":{{\"type\":\"{key}\",\"at\":{{\"x\":0,\"z\":0}},\"alt\":5000}}}}'")
+        print("  AI aircraft need an airbase of their faction to land at, or they eject within about 20 s")
+    cid = f"unit.{kind}"
+    if cid in library.components():
+        print_pitfalls(cid)
+
+
+def use_mount(e):
+    d, key = vm._data_init(), e["key"]
+    print(f"# mount {key}: {e['name']}")
+    print_catalog_entry(e)
+    print("  mount data:", json.dumps(d["mounts"].get(key, {})))
+    on = [(ac, st["index"]) for ac, sts in d["stations"].items() for st in sts if key in st["options"]]
+    print("  on stations (aircraft, index):", on or "none (no station lists it; the game mounts it anyway)")
+    print("\nUSE")
+    print("  put the key at a station index of an aircraft's loadout list:")
+    if on:
+        ac, idx = on[0]
+        n = len(d["stations"][ac])
+        lo = [""] * n
+        lo[idx] = key
+        print(f"  {ENGINE} add NAME units '{json.dumps({**unit_fragment('aircraft', ac), 'loadout': lo}, separators=(',', ':'))}'")
+        print("  (one key per station, '' = empty; a short list is padded with the aircraft's default loadout)")
+
+
+def use_airbase(e, map_hint=None):
+    d, name = vm._data_init(), e["key"]
+    print(f"# airbase {name}")
+    print_catalog_entry(e)
+    for mp, names in d["airbases"].items():
+        if name in names:
+            print(f"  on {mp}, centre {vm.airbase_center(mp, name)}")
+    print("  AI types seen at rest:", d["airbase_landings"].get(name, "none recorded"))
+    print("\nUSE")
+    print("  " + engine_line("airbases", {"name": name, "owner": "Boscali"}, "gives the faction a place for its aircraft to land and spawn"))
+    print(f"  placed relative to it: \"at\": {{\"airbase\": \"{name}\", \"range\": 500, \"bearing\": 90}}")
+    print(f"  what an aircraft type can do there: python tools/catalogUse.py can \"{name}\" Fighter1")
+
+
+def use_component(c):
+    cid = c["id"]
+    print(f"# component {cid} [{c['status']}]: {c['summary']}")
+    print("  compiles to:", c.get("compiles_to", ""))
+    print("  parameters:")
+    for p in c["params"]:
+        extra = []
+        if "default" in p:
+            extra.append(f"default {p['default']}")
+        if p.get("enum"):
+            extra.append(f"one of {p['enum']}")
+        print(f"    {p['name']:14} {p['type']:10} {'required' if p.get('required') else 'optional':8} {'; '.join(extra)}  {p['doc']}")
+    frag = fragment_of(cid)
+    print("\nUSE")
+    kind = c["kind"]
+    if kind in ("unit", "group"):
+        print("  " + engine_line("units", frag))
+    elif kind == "trigger":
+        print("  " + event_line(frag, [{"message": "text"}]))
+    elif kind == "action":
+        print("  " + event_line({"seconds": 60}, [frag]))
+    elif cid == "player":
+        print(f"  {ENGINE} set NAME player '{json.dumps(frag, separators=(',', ':'))}'")
+    elif cid == "settings":
+        print(f"  {ENGINE} set NAME settings '{json.dumps(frag or {'missionSettings': {}}, separators=(',', ':'))}'")
+    elif kind == "airbase":
+        print("  " + engine_line("airbases", frag))
+    else:
+        print("  fragment:", json.dumps(frag))
+    for fid in c.get("facts", []):
+        print(f"  fact {fid}: {short(library.facts()[fid]['text'], 200)}")
+    print_pitfalls(cid, limit=6)
+
+
+def use_card(c):
+    print(f"# entity card {c['id']} [{c['status']}]: {c['summary']}")
+    print("  fields:")
+    for f in c["fields"]:
+        extra = ", ".join(f"{k}={f[k]}" for k in ("enum", "const", "default", "items") if k in f)
+        print(f"    {f['name']:26} {f['type']:8} {'required' if f['required'] else 'optional':8} {extra}")
+    for fid in c["facts"]:
+        print(f"  fact {fid}: {short(library.facts()[fid]['text'], 200)}")
+    for uid in c["unknowns"]:
+        print(f"  UNKNOWN {uid}: {short(library.unknowns()[uid]['text'], 200)}")
+
+
+def use_pattern(name, p):
+    print(f"# pattern {name}: {p.get('description', '')}")
+    print(f"  start from it: {ENGINE} new NAME --pattern {name}")
+    print("\n" + json.dumps(p, indent=2))
+
+
+def find_library(text):
+    """(kind, item) for a library id; kind:id restricts the search."""
+    only, id_ = None, text
+    head, _, rest = text.partition(":")
+    if rest and head in KIND_PREFIX:
+        only, id_ = KIND_PREFIX[head], rest
+    if only in (None, "component") and id_ in library.components():
+        return "component", library.components()[id_]
+    if only in (None, "card"):
+        if id_ in library.cards():
+            return "card", library.cards()[id_]
+        for c in library.cards().values():
+            if id_ in c.get("aliases", []):
+                return "card", c
+    if only in (None, "pattern") and id_ in library.patterns():
+        return "pattern", (id_, library.patterns()[id_])
+    if only in (None, "fact") and id_ in library.facts():
+        return "fact", library.facts()[id_]
+    if only in (None, "unknown") and id_ in library.unknowns():
+        return "unknown", library.unknowns()[id_]
+    if only in (None, "rule"):
+        for r in vm._data_init()["rules"]:
+            if r["id"] == id_:
+                return "rule", r
+    return None, None
+
+
+def cmd_use(a):
+    text = a.what
+    cat = catalog()
+    only = None
+    head, _, rest = text.partition(":")
+    if rest and head in catalog_mod.KINDS:
+        only, text = [head], rest
+    entry = None
+    if only is None and not (":" in text and text.split(":")[0] in KIND_PREFIX):
+        for k in catalog_mod.KINDS:  # an exact key first
+            entry = cat.get(k, text)
+            if entry:
+                break
+    elif only:
+        entry = cat.get(only[0], text)
+    kind, item = (None, None) if entry else find_library(a.what)
+    if entry is None and item is None:
+        entry, cands = cat.resolve(only or catalog_mod.KINDS, text)
+        if entry:
+            print(f"({text!r} matched by name: {entry['kind']} {entry['key']})")
+        else:
+            names = list(library.components()) + list(library.cards()) + list(library.patterns()) + list(library.facts()) + list(library.unknowns())
+            close = [f"{c['key']} ({c['kind']})" for c in (cands or [])[:6]] + difflib.get_close_matches(text, names, 4)
+            die(f"nothing named {a.what!r}." + (" Closest: " + "; ".join(close) + "." if close else "") + " Search by word: catalogUse.py find WORD | search WORD")
+    if a.json:
+        return out({"kind": entry["kind"], "item": entry} if entry else {"kind": kind, "item": item})
+    if entry:
+        {"mount": use_mount, "airbase": use_airbase}.get(entry["kind"], use_unit)(entry)
+    elif kind == "component":
+        use_component(item)
+    elif kind == "card":
+        use_card(item)
+    elif kind == "pattern":
+        use_pattern(*item)
+    elif kind == "fact":
+        print(f"# fact {item['id']} [{item['status']}]\n  {item['text']}")
+        if item.get("evidence"):
+            print("  evidence:", item["evidence"])
+    elif kind == "unknown":
+        print(f"# UNKNOWN {item['id']}\n  {item['text']}")
+    else:
+        print(f"# rule {item['id']} [{item.get('level', 'error')}]\n  {item['description']}\n  explain: python tools/verification.py --explain {item['id']}")
+
+
+# ---- guide, where, can ----------------------------------------------------------------------------------------------------------------------
+def cmd_guide(a):
+    comps = library.components()
+    if a.json:
+        return out({cid: {"summary": c["summary"], "status": c["status"], "example": fragment_of(cid)} for cid, c in comps.items()})
+    print("MISSION VOCABULARY. A mission is a spec built up with missionEngine.py: new NAME, then add/set, then build NAME.")
+    print("Look any key up with: catalogUse.py use KEY  (it prints the exact add command).\n")
+    for title, prefix in (("Unit kinds (add NAME units ...)", "unit."), ("Groups (add NAME units ...)", "group."), ("Triggers (the 'when' of an event)", "trigger."), ("Actions (the 'do' list of an event)", "action.")):
+        print(title)
+        for cid, c in comps.items():
+            if cid.startswith(prefix):
+                print(f"  {cid:20} [{c['status']:10}] {short(c['summary'], 80)}")
+                print(f"      e.g. {json.dumps(fragment_of(cid), separators=(',', ':'))}")
+        print()
+    print("Shell: player (set NAME player ...), settings (set NAME settings ...), airbase.native / airbase.custom (add NAME airbases ...)")
+    print("Events: {\"id\", \"when\": {trigger}, \"do\": [actions], \"after\": id, \"dormant\": true, \"for\": faction}. Patterns to start from: " + ", ".join(library.patterns()))
+    print("Positions: {x,z} | 'Hj80' | {unit: id, range, bearing} | {airbase: name, range, bearing} | {auto: 'land'|'water', near: {x,z}}")
+
+
+def cmd_where(a):
+    mp = a.map
+    h = terrain.height_at(mp, a.x, a.z)
+    print(f"({a.x:g}, {a.z:g}) on {mp}: grid {grid.encode(a.x, a.z, mp) if vm.in_grid(mp, a.x, a.z) else 'outside the grid'}")
+    print(f"  ground height: {h if h is None else round(h, 1)} m;  in terrain data: {terrain.in_bounds(mp, a.x, a.z)}")
+    if h is not None:
+        print(f"  open water (300 m clear): {terrain.is_open_water(mp, a.x, a.z, 300.0)};  flat land: {terrain.is_flat_land(mp, a.x, a.z)};  distance to land: {terrain.distance_to_land(mp, a.x, a.z)}")
+
+
+def cmd_can(a):
+    try:
+        res = capability.airbase_capabilities(a.map, a.airbase, a.type)
+    except ValueError as e:
+        die(str(e))
+    if a.json:
+        return out({"map": a.map, "airbase": a.airbase, "type": a.type, "capabilities": res})
+    print(f"{a.type} at {a.airbase} ({a.map}):")
+    for k, v in res.items():
+        print(f"  {k:17} {v['answer']:8} {v['basis']}  [{v['evidence']}]")
+
+
+def main(argv=None):
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+    ap = argparse.ArgumentParser(prog="catalogUse", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sp = ap.add_subparsers(dest="cmd", required=True)
+
+    def filters(s):
+        s.add_argument("--kind", action="append", help="aircraft, vehicle, ship, container, building, scenery, mount, airbase (also units, weapons)")
+        s.add_argument("--tag", action="append", default=[], help="require this keyword (repeat for several)")
+        s.add_argument("--category", help="a unit's class or a weapon's type: 'A2G Missile', 'Main Battle Tank' (list categories)")
+        s.add_argument("--type", dest="prop_type", help="'Tank', 'Air Defense', 'A2A Missile' (list types)")
+        s.add_argument("--spec", dest="prop_spec", help="a weapon's seeker or calibre: 'IR', 'ARH', '30 mm' (list specs)")
+        s.add_argument("--where", action="append", default=[], metavar="P=V", help="a property test: armor_tier>=6, 'cost_musd<10', 'rank>=4', status!=Disabled (repeat to combine)")
+        s.add_argument("--json", action="store_true")
+
+    s = sp.add_parser("find", help="search units, mounts and airbases"); s.add_argument("terms", nargs="*"); filters(s); s.add_argument("--limit", type=int, help="results to print (default 30; 0 = all)"); s.set_defaults(f=cmd_find)
+    s = sp.add_parser("list", help="list a kind of thing"); s.add_argument("what"); filters(s); s.set_defaults(f=cmd_list)
+    s = sp.add_parser("use", aliases=["show", "unit", "mount", "airbase"], help="everything about one thing and how to add it"); s.add_argument("what"); s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_use)
+    s = sp.add_parser("search", help="search everything"); s.add_argument("text"); s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_search)
+    s = sp.add_parser("guide", help="the whole vocabulary with examples"); s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_guide)
+    s = sp.add_parser("where", help="a position"); s.add_argument("x", type=float); s.add_argument("z", type=float); s.add_argument("--map", default="Terrain1", type=maps.resolve); s.set_defaults(f=cmd_where)
+    s = sp.add_parser("can", help="what an aircraft type can do at an airbase"); s.add_argument("airbase"); s.add_argument("type"); s.add_argument("--map", default="Terrain1", type=maps.resolve); s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_can)
+    a = ap.parse_args(argv)
+    a.f(a)
+
+
+if __name__ == "__main__":
+    main()

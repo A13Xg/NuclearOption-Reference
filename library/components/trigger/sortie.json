@@ -8,7 +8,11 @@
       "name": "sortie",
       "type": "object",
       "required": true,
-      "doc": "{minimum_score, additive}."
+      "doc": "{minimum_score, additive}.",
+      "keys": [
+        "minimum_score",
+        "additive"
+      ]
     }
   ],
   "compiles_to": "a SuccessfulSortie objective",

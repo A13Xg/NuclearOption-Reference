@@ -118,12 +118,12 @@
     "obj.multi-destroy",
     "ai.objective-keepalive",
     "obj.destroy-kinds",
-    "obj.destroy-builtin-completes-at-start",
-    "obj.destroy-missing-name-never-completes",
+    "obj.destroy-unresolved-name-fires-at-start",
     "obj.destroy-friendly-completes",
     "obj.hidden-no-graph-effect"
   ],
   "unknowns": [
+    "unk.builtin-references",
     "unk.destroy-target-kinds",
     "unk.hidden-objectives"
   ],

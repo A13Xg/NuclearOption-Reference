@@ -6,7 +6,7 @@
   ],
   "summary": "A hardpoint set of an aircraft type: index, name, option list, stations it excludes.",
   "status": "verified",
-  "path": "registries/aircraft-hardpoints.json",
+  "path": "catalog/catalog.json (aircraft stations)",
   "fields": [],
   "lifecycle": "",
   "requires": [],

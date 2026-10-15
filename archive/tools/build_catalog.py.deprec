@@ -1,0 +1,79 @@
+"""Build catalog/catalog.json (the catalog) and catalog/catalog-spec.json (every constant value its properties take), for `nom.py find`.
+
+Usage: python tools/build_catalog.py           # write both files
+       python tools/build_catalog.py --check   # build again and compare with the files; exit 1 when one is stale
+       python tools/build_catalog.py --summary # print the counts and the most common keywords, write nothing
+The catalog is grouped in sections (aircraft, groundVehicles, ships, buildings, containers, scenery, weapons, airbases); each thing is an object named by its key with its fields as properties.
+A property that applies but has no value is UNK; a value the game's files do not support (the wiki says it) ends with -UNV.
+The inputs are the registries/airbases.json and ai-airbase-landings.json, candidates/unit-definitions.json, candidates/aircraft-hardpoints.json, candidates/weapon-mounts.json, candidates/catalog-research.json, candidates/catalog-rules.json and
+candidates/catalog-evidence.json; no game install is needed. Run tools/extract_game_data.py first after a game update, then this, then tools/index.py.
+"""
+import argparse
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from nomlib import catalog  # noqa: E402
+
+
+def _scalar(x):
+    return not isinstance(x, (dict, list))
+
+
+def _enc(x, level):
+    """JSON with one property per line, except that a list of plain values stays on one line, so a grep of a property shows its value and a thing's keywords are one line."""
+    pad, inner = " " * level, " " * (level + 1)
+    if isinstance(x, dict):
+        if not x:
+            return "{}"
+        return "{\n" + ",\n".join(f"{inner}{json.dumps(k, ensure_ascii=False)}: {_enc(v, level + 1)}" for k, v in x.items()) + f"\n{pad}}}"
+    if isinstance(x, list):
+        if all(_scalar(v) for v in x):
+            return json.dumps(x, ensure_ascii=False)
+        return "[\n" + ",\n".join(inner + _enc(v, level + 1) for v in x) + f"\n{pad}]"
+    return json.dumps(x, ensure_ascii=False)
+
+
+def text_of(doc):
+    return _enc(doc, 0) + "\n"
+
+
+def main(argv=None, root=None, out_path=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--check", action="store_true", help="compare with the written files; exit 1 when stale")
+    ap.add_argument("--summary", action="store_true", help="print counts and common keywords; write nothing")
+    a = ap.parse_args(argv)
+    root = root or catalog.ROOT
+    doc = catalog.build(root)
+    files = {out_path or os.path.join(root, catalog.FILE): text_of(doc), os.path.join(root, catalog.SPEC_FILE): text_of(catalog.spec_of(doc))}
+    if a.summary:
+        print("entries:", doc["counts"])
+        tags = {}
+        for e in catalog.entries_of(doc):
+            for t in e["keywords"]:
+                tags[t] = tags.get(t, 0) + 1
+        print("keywords:", ", ".join(f"{t} {n}" for t, n in sorted(tags.items(), key=lambda x: (-x[1], x[0]))[:40]))
+        return 0
+    if a.check:
+        stale = []
+        for path, text in files.items():
+            try:
+                with open(path, encoding="utf-8", newline=None) as f:
+                    same = f.read() == text
+            except OSError:
+                same = False
+            if not same:
+                stale.append(os.path.relpath(path, root))
+        print("catalog is current" if not stale else f"STALE {', '.join(stale)}: run python tools/build_catalog.py")
+        return 0 if not stale else 1
+    for path, text in files.items():
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+        print("wrote", os.path.relpath(path, root))
+    print(doc["counts"])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

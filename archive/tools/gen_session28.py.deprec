@@ -1,0 +1,124 @@
+"""Session 28: unattended player triggers, ReachUnits ranges, player types and Primeva join."""
+import sys
+
+import mission_builder as mb
+import session
+import terrain
+from sessionlib import B, MAP, P, Marks, base, center_of, land_lines, player_idle, timers
+
+
+def marker(m, name):
+    k = Marks(m, 2)
+    k.i = 1
+    k.add(name, "appears only if the trigger fires")
+    return k.units
+
+
+def player_at(m, x, y, z, faction=B, speed=150):
+    m["aircraft"] = [mb.aircraft_unit("Fighter1", "Player", x, y, z,
+                      mb.loadout_for("Fighter1", False), speed=speed,
+                      player=True, faction=faction, rotation=mb.heading(90))]
+
+
+def single_trigger(kind):
+    m = base("session28: unattended player trigger " + kind)
+    x, z = land_lines(1)[0]
+    player_at(m, x - 1500, terrain.height_at(MAP, x, z) + 250, z)
+    units = marker(m, "M_" + kind)
+    outcome = "Sp " + kind
+    if kind == "spot":
+        m["vehicles"].append(mb.place_vehicle("MBT1", "T_spot", x, z, MAP, faction=P))
+        units.append({"name": "T_spot", "type": "MBT1", "x": x, "z": z,
+                      "note": "target near unattended flight path", "expect": "present"})
+        obj = mb.spot_unit("Trigger", B, ["T_spot"], [outcome])
+    elif kind == "sortie":
+        m["airbases"].append(mb.airbase_entry("Maris Airport", B))
+        obj = mb.successful_sortie("Trigger", B, [outcome], minimum_score=0.0)
+    elif kind == "crash":
+        player_at(m, x, terrain.height_at(MAP, x, z) + 10, z, speed=250)
+        obj = mb.crash_aircraft("Trigger", B, [outcome], extra_lives=1)
+    elif kind == "dialogue":
+        obj = mb.dialogue_box("Trigger", B, "Headless prompt", "No input should be sent", outcomes=[outcome])
+    else:
+        raise ValueError(kind)
+    m["objectives"].append(obj)
+    m["outcomes"].append(mb.spawn_unit(outcome, ["M_" + kind]))
+    timers(m, 120, ["Trigger"])
+    return m, units
+
+
+def reach():
+    m = base("session28: ReachUnits 500, 1000 and 2000 metre thresholds")
+    x, z = land_lines(1)[0]
+    player_at(m, x - 1500, terrain.height_at(MAP, x, z) + 250, z)
+    k = Marks(m, 5)
+    k.i = 2
+    units = []
+    for i, (distance, dx) in enumerate(((500, 0), (1000, 750), (2000, 1500))):
+        target = f"T_{distance}"
+        tx = x + dx
+        m["vehicles"].append(mb.place_vehicle("MBT1", target, tx, z, MAP, faction=P))
+        units.append({"name": target, "type": "MBT1", "x": tx, "z": z,
+                      "note": f"ReachUnits {distance} m target", "expect": "present"})
+        obj = f"R_{distance}"
+        mark = f"M_{distance}"
+        m["objectives"].append(mb.reach_units(obj, B, [target], distance,
+                                               ["Sp " + obj]))
+        m["outcomes"].append(mb.spawn_unit("Sp " + obj, [mark]))
+        k.add(mark, "completion marker for " + obj)
+    timers(m, 200, ["R_500", "R_1000", "R_2000"])
+    return m, units + k.units
+
+
+def types():
+    m = base("session28: five air-start player aircraft classes")
+    m["aircraft"] = []
+    units = []
+    for i, typ in enumerate(("AttackHelo1", "QuadVTOL1", "FastBomber1", "trainer", "SmallFighter1")):
+        name = "Player_" + str(i)
+        x, z = -20000 + i*2000, 15000 + i*1000
+        speed = 65 if typ in ("AttackHelo1", "QuadVTOL1") else 150
+        m["aircraft"].append(mb.aircraft_unit(typ, name, x, 2500 + i*200, z,
+                             mb.loadout_for(typ, False), speed=speed, player=True,
+                             rotation=mb.heading(90)))
+        units.append({"name": name, "type": typ, "x": x, "z": z,
+                      "note": "playerControlled air start", "expect": "loads/spawns or refuses"})
+    timers(m, 90)
+    return m, units
+
+
+def primeva():
+    m = base("session28: Primeva-only join and unattended waypoint")
+    m["factions"][0]["preventJoin"] = True
+    player_at(m, -20000, 9000, 0, faction=P)
+    k = Marks(m, 2)
+    k.add("M_primeva", "Primeva ReachWaypoints completion")
+    m["objectives"].append(mb.reach_waypoints("P_reach", P,
+                           [(-16000, 9000, 0)], range_m=1000,
+                           outcomes=["Sp primeva"]))
+    m["outcomes"].append(mb.spawn_unit("Sp primeva", ["M_primeva"]))
+    timers(m, 120, ["P_reach"])
+    return m, k.units
+
+
+def main():
+    s = session.Session("session28", force="--force" in sys.argv)
+    cases = [
+        ("s28_a_spot", lambda: single_trigger("spot"), "does unattended SpotUnit complete?"),
+        ("s28_b_sortie", lambda: single_trigger("sortie"), "does unattended SuccessfulSortie complete?"),
+        ("s28_c_crash", lambda: single_trigger("crash"), "does unattended CrashAircraft complete?"),
+        ("s28_d_dialogue", lambda: single_trigger("dialogue"), "does unattended DialogueBox complete?"),
+        ("s28_e_reach", reach, "what ranges complete ReachUnits?"),
+        ("s28_f_types", types, "do five player-controlled aircraft types air-start?"),
+        ("s28_g_primeva", primeva, "does a Primeva-only unattended waypoint complete?"),
+    ]
+    for name, fn, question in cases:
+        m, units = fn()
+        s.add(name, m, question, "read game log and ACMI; marker is an outcome indicator", units=units)
+    s.finish(["Run unattended in order; verify every replay."])
+    for e in s.entries:
+        print(e["mission"], e["validator"])
+
+
+if __name__ == "__main__":
+    main()

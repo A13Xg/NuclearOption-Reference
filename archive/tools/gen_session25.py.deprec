@@ -1,0 +1,95 @@
+"""Session 25: carrier relaunch, carrier air defence, and neutral units."""
+import sys
+
+import mission_builder as mb
+import session
+from sessionlib import B, MAP, P, ai, base, land_lines, player_idle, timers
+
+CX, CZ = -38000.0, -5000.0
+
+
+def carrier(m):
+    m["ships"].append(mb.place_ship("FleetCarrier1", "CARRIER", CX, CZ, MAP,
+                                    rotation=mb.heading(90)))
+
+
+def relaunch():
+    # Session 17's comparable second landing was at 302 s. A 180 s cap would
+    # end before the observation, so keep this run through 350 s.
+    m = base("session25: two carrier landings with a timed enemy tank")
+    player_idle(m, x=20000, y=9000, z=20000)
+    carrier(m)
+    units = [{"name": "CARRIER", "type": "FleetCarrier1", "x": CX, "z": CZ,
+              "note": "carrier", "expect": "present throughout"}]
+    for i, d in enumerate((3, 9)):
+        name = f"R{i+1}_{d}km"
+        x, z = CX + d * 1000, CZ - 750
+        m["aircraft"].append(ai("Multirole1", name, x, 1500 + 60*i, z,
+                                mb.loadout_for("Multirole1", True, True)))
+        units.append({"name": name, "type": "Multirole1", "x": x, "z": z,
+                      "note": "hooked approach", "expect": "land or otherwise leave"})
+    x, z = land_lines(6)[3]
+    tank = mb.place_vehicle("MBT1", "E_tank", x, z, MAP, faction=P)
+    tank["holdPosition"] = True
+    m["vehicles"].append(tank)
+    m["objectives"].append(mb.wait_seconds("W_tank", B, 60, ["Spawn tank"]))
+    m["outcomes"].append(mb.spawn_unit("Spawn tank", ["E_tank"]))
+    timers(m, 350, ["W_tank"])
+    units.append({"name": "E_tank", "type": "MBT1", "x": x, "z": z,
+                  "note": "enemy present from 60 s", "expect": "appears near 61 s"})
+    return m, units
+
+
+def airdef():
+    m = base("session25: lone enemy fighter crossing carrier air defence")
+    player_idle(m, x=20000, y=9000, z=20000)
+    carrier(m)
+    x, z = CX - 9000, CZ + 1000
+    m["aircraft"].append(ai("Fighter1", "E_fighter", x, 1600, z,
+                            mb.loadout_for("Fighter1", True, False), faction=P,
+                            hdg=90))
+    # A position objective keeps an AI fighter flying without a friendly base.
+    m["objectives"].append(mb.reach_waypoints("Keep flying", P,
+                            [(CX + 15000, 1600, CZ + 1000)], range_m=500))
+    timers(m, 120, ["Keep flying"])
+    return m, [{"name": "CARRIER", "type": "FleetCarrier1", "x": CX, "z": CZ,
+                "note": "only Boscali combatant nearby", "expect": "possible weapons fire"},
+               {"name": "E_fighter", "type": "Fighter1", "x": x, "z": z,
+                "note": "Primeva crossing carrier", "expect": "fate and weapon tracks unknown"}]
+
+
+def neutral():
+    m = base("session25: neutral armed vehicle and aircraft among both factions")
+    player_idle(m, x=20000, y=9000, z=20000)
+    sites = land_lines(4)
+    units = []
+    for i, (faction, name) in enumerate((("Neutral", "N_tank"), (B, "B_tank"), (P, "P_tank"))):
+        x, z = sites[0][0] + i*400, sites[0][1]
+        m["vehicles"].append(mb.place_vehicle("MBT1", name, x, z, MAP, faction=faction))
+        units.append({"name": name, "type": "MBT1", "x": x, "z": z,
+                      "note": faction, "expect": "observe attacks and survival"})
+    x, z = sites[1]
+    m["aircraft"].append(ai("Fighter1", "N_fighter", x, 1300, z,
+                            mb.loadout_for("Fighter1", True, False), faction="Neutral"))
+    units.append({"name": "N_fighter", "type": "Fighter1", "x": x, "z": z,
+                  "note": "neutral armed aircraft", "expect": "observe attacks and fate"})
+    timers(m, 120)
+    return m, units
+
+
+def main():
+    s = session.Session("session25", force="--force" in sys.argv)
+    for name, fn, question in (
+        ("s25_a_relaunch", relaunch, "does a second carrier landing with an enemy tank precede a new launch?"),
+        ("s25_b_airdef", airdef, "does a carrier fire on a lone enemy aircraft?"),
+        ("s25_c_neutral", neutral, "how do neutral armed units interact with Boscali and Primeva units?"),
+    ):
+        m, units = fn()
+        s.add(name, m, question, "read game log and ACMI; compare against controls", units=units)
+    s.finish(["Run unattended, one mission at a time; verify each replay."])
+    for e in s.entries:
+        print(e["mission"], e["validator"])
+
+
+if __name__ == "__main__":
+    main()

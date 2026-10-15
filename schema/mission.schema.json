@@ -395,7 +395,7 @@
           "required": [
             "Selected"
           ],
-          "description": "One entry per hardpoint set of the aircraft type, in the order of registries/aircraft-hardpoints.json.",
+          "description": "One entry per hardpoint set of the aircraft type, in the order of catalog/catalog.json (aircraft stations).",
           "properties": {
             "Selected": {
               "type": "array",

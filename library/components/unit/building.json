@@ -23,7 +23,7 @@
       "name": "type",
       "type": "ref:building",
       "required": true,
-      "doc": "Building key from registries/buildings.json."
+      "doc": "Building key from catalog/catalog.json (buildings)."
     },
     {
       "name": "faction",

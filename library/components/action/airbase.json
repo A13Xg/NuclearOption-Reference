@@ -8,7 +8,14 @@
       "name": "airbase",
       "type": "object",
       "required": true,
-      "doc": "{name, disabled, owner, capturable, capture_defense}; leave out what should not change."
+      "doc": "{name, disabled, owner, capturable, capture_defense}; leave out what should not change.",
+      "keys": [
+        "name",
+        "disabled",
+        "owner",
+        "capturable",
+        "capture_defense"
+      ]
     }
   ],
   "compiles_to": "a ModifyAirbase outcome",

@@ -1,5 +1,2 @@
-# Needed by tools/validate_mission.py and tools/test_validator.py
+# Needed by tools/validate_mission.py
 jsonschema>=4.18
-
-# Only for tools/extract_game_data.py (reads the installed game files)
-# UnityPy

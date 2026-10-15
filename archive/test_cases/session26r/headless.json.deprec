@@ -1,0 +1,40 @@
+{
+ "runs": [
+  {
+   "mission": "s26r_capture",
+   "session": "session26r",
+   "stamp": "20261014T182918",
+   "cap": 330.0,
+   "log": "session26r/s26r_capture-20261014T182918.log",
+   "seconds": 312.3,
+   "loaded": true,
+   "finish": "Victory",
+   "finish_at": 300.0,
+   "exceptions": [],
+   "exit": 1,
+   "replay": "2026-10-14T18-29-22_s26r_capture_Terrain1.acmi",
+   "replays": [
+    "2026-10-14T18-29-22_s26r_capture_Terrain1.acmi"
+   ],
+   "player_altitude_drops": []
+  },
+  {
+   "mission": "s26r_ignus",
+   "session": "session26r",
+   "stamp": "20261014T183431",
+   "cap": 250.0,
+   "log": "session26r/s26r_ignus-20261014T183431.log",
+   "seconds": 232.2,
+   "loaded": true,
+   "finish": "Victory",
+   "finish_at": 220.0,
+   "exceptions": [],
+   "exit": 1,
+   "replay": "2026-10-14T18-34-34_s26r_ignus_Terrain_naval.acmi",
+   "replays": [
+    "2026-10-14T18-34-34_s26r_ignus_Terrain_naval.acmi"
+   ],
+   "player_altitude_drops": []
+  }
+ ]
+}

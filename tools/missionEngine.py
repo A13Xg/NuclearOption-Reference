@@ -1,0 +1,484 @@
+"""missionEngine: build a mission step by step from a name, then compile, verify and install it.
+
+Usage: python tools/missionEngine.py <command> NAME ...      (from the repo root)
+
+  new NAME [--map M] [--faction F] [--description T] [--pattern P] [--force]    start a mission (blank, or from a pattern)
+  add NAME SECTION JSON [--replace]       append to units | events | airbases. JSON is one object or a list of them
+                                          (or - to read stdin, or @file). catalogUse.py use KEY prints the exact command for anything
+  set NAME PATH JSON                      set a field anywhere in the spec: player, map, description, settings, events.0.when ...
+  remove NAME SECTION ID                  remove a unit, event or airbase by id (airbase: by name)
+  show NAME [--spec]                      what the mission holds so far and whether it builds; --spec prints the whole spec
+  build NAME [--timeline]                 compile the spec to work/NAME/NAME.json and verify it (verification.py): PASS or FAIL with metrics
+  install NAME [--as GAMENAME] [--force]  copy a built, passing mission into the game's Missions folder (or out/ when the game is not found)
+  sweep NAME --vary PATH=v1;v2 [...]      one mission per combination of the varied spec values, in work/NAME/sweep/
+  ops TARGET OP ARGS... [-o FILE]         edit a finished mission file (an editor-saved one too): rename, remove, clone, move, height, heading,
+                                          faction, loadout, field, translate; TARGET is a file or a built mission name. Every change is re-checked
+  list                                    the missions in work/
+  delete NAME --yes                       remove a mission's folder
+
+A mission lives in work/NAME/: spec.json (what you edit) and NAME.json (what build writes). The spec is the source of truth; build always starts from it.
+Events: {"id", "when": {trigger}, "do": [actions], "after"?, "dormant"?, "for"?}. Units, groups, triggers and actions are listed by: catalogUse.py guide
+After every add/set/remove the engine says whether the spec builds yet; an unfinished mission lists what is missing.
+"""
+import argparse
+import copy
+import itertools
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import install  # noqa: E402
+import validate_mission as vm  # noqa: E402
+import verification  # noqa: E402
+from nomlib import library  # noqa: E402
+from nomlib.compile import SpecError, compile_spec  # noqa: E402
+from nomlib.ops import Mission, OpError  # noqa: E402
+
+WORK = verification.WORK
+NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.\-]{0,59}$")
+SECTIONS = {"units": "id", "events": "id", "airbases": "name"}
+# names the engine cannot use for a mission: files it writes in a mission's folder, and Windows device names
+RESERVED = {"spec", "meta", "sweep", "con", "prn", "aux", "nul"} | {f"com{i}" for i in range(1, 10)} | {f"lpt{i}" for i in range(1, 10)}
+SPEC_VERSION = 1
+SPEC_KEYS = ("spec", "name", "description", "map", "settings", "player", "airbases", "units", "events")   # what the compiler reads at the top of a spec
+
+
+def die(msg, code=1):
+    print(msg, file=sys.stderr)
+    sys.exit(code)
+
+
+# ---- the workspace --------------------------------------------------------------------------------------------------------------------------
+def folder(name):
+    if not NAME_RE.match(name):
+        die(f"{name!r} is not a usable mission name: letters, digits, _ . - only, starting with a letter or digit, at most 60 characters")
+    if name.lower().split(".")[0] in RESERVED or name.endswith("."):
+        die(f"{name!r} is reserved (the engine writes spec.json, meta.json and a sweep folder in a mission's folder, and Windows reserves device names): pick another name")
+    return os.path.join(WORK, name)
+
+
+def spec_path(name):
+    return os.path.join(folder(name), "spec.json")
+
+
+def mission_path(name):
+    return os.path.join(folder(name), name + ".json")
+
+
+def load_spec(name):
+    p = spec_path(name)
+    if not os.path.isfile(p):
+        die(f"no mission named {name!r}: start one with  python tools/missionEngine.py new {name}   (missions: {', '.join(names()) or 'none yet'})")
+    try:
+        with open(p, encoding="utf-8") as f:
+            return json.load(f)
+    except ValueError as e:
+        die(f"{p} is not valid JSON ({e}); fix it by hand or recreate the mission")
+
+
+def atomic_write(path, text):
+    """Write text to path through a temporary file, so a failure part-way never leaves a truncated file behind."""
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+    os.replace(tmp, path)
+
+
+def save_spec(name, spec):
+    text = json.dumps(spec, indent=2, ensure_ascii=False) + "\n"
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:   # a lone surrogate from a bad escape: keep it as an escape instead of failing
+        text = json.dumps(spec, indent=2) + "\n"
+    atomic_write(spec_path(name), text)
+
+
+def names():
+    return sorted(d for d in os.listdir(WORK) if os.path.isfile(os.path.join(WORK, d, "spec.json"))) if os.path.isdir(WORK) else []
+
+
+def parse_json(text):
+    """The JSON an argument holds: '-' reads stdin, '@file' reads a file, anything else is parsed (a bare word is taken as a string)."""
+    if text == "-":
+        text = sys.stdin.read()
+    elif text.startswith("@"):
+        with open(text[1:], encoding="utf-8-sig") as f:
+            text = f.read()
+    def no_constant(c):
+        raise ValueError(f"{c} is not a number a mission can hold")
+    try:
+        return json.loads(text, parse_constant=no_constant)
+    except ValueError as e:
+        if re.match(r"^[A-Za-z][A-Za-z0-9 _.\-]*$", text.strip()):
+            return text.strip()
+        die(f"that is not valid JSON ({e}). In a shell wrap the JSON in single quotes ('...'); in PowerShell put it in a file and pass @file, or pass - and pipe it in")
+
+
+def trial(spec):
+    """(True, result) when the spec compiles, else (False, [problems])."""
+    try:
+        return True, compile_spec(copy.deepcopy(spec))
+    except SpecError as e:
+        return False, e.problems
+    except Exception as e:  # a spec so broken the compiler trips: say so instead of a traceback
+        return False, [f"{type(e).__name__}: {e}"]
+
+
+def status_line(spec):
+    ok, r = trial(spec)
+    if ok:
+        m = r["mission"]
+        n = sum(len(m[k]) for k in ("aircraft", "vehicles", "ships", "buildings", "scenery", "containers"))
+        return f"builds: yes ({n} units, {len(m['objectives'])} objectives, {len(m['outcomes'])} outcomes). Next: build {spec['name']}"
+    shown = r[:6]
+    return f"builds: not yet ({len(r)} problem(s))" + "".join(f"\n  - {p}" for p in shown) + (f"\n  ... and {len(r) - len(shown)} more" if len(r) > len(shown) else "")
+
+
+# ---- editing --------------------------------------------------------------------------------------------------------------------------------
+def blank(name, a):
+    return {"spec": SPEC_VERSION, "name": name, "description": a.description or "", "map": a.map or "Terrain1", "player": {"faction": a.faction or "Boscali"}, "airbases": [], "units": [], "events": []}
+
+
+def cmd_new(a):
+    p = spec_path(a.name)
+    if os.path.exists(p) and not a.force:
+        die(f"{a.name} already exists (work/{a.name}). Use --force to start over, or pick another name")
+    if a.pattern:
+        pat = library.patterns().get(a.pattern)
+        if pat is None:
+            die(f"no pattern {a.pattern!r}; patterns: {', '.join(library.patterns())}")
+        spec = copy.deepcopy(pat)
+        spec["name"] = a.name
+        if a.faction:
+            die("--faction does not apply with --pattern: the pattern fixes the sides. Change the result with set/add/remove")
+        if a.description:
+            spec["description"] = a.description
+        if a.map:
+            spec["map"] = a.map
+    else:
+        spec = blank(a.name, a)
+    save_spec(a.name, spec)
+    print(f"created work/{a.name}/spec.json" + (f" from pattern {a.pattern}" if a.pattern else ""))
+    print(status_line(spec))
+    if not a.pattern:
+        print("Next: set a player aircraft (set NAME player ...), add units and events (add NAME units|events ...). catalogUse.py guide lists what exists.")
+
+
+def items_of(value):
+    return value if isinstance(value, list) else [value]
+
+
+def cmd_add(a):
+    if a.section not in SECTIONS:
+        die(f"section must be one of {', '.join(SECTIONS)}")
+    spec = load_spec(a.name)
+    key = SECTIONS[a.section]
+    new = items_of(parse_json(a.json))
+    for it in new:
+        if not isinstance(it, dict):
+            die(f"each {a.section} entry must be a JSON object, got {it!r}")
+        if key not in it:
+            die(f"every {a.section} entry needs a '{key}': {json.dumps(it)[:120]}")
+    lst = spec.setdefault(a.section, [])
+    existing = {x.get(key): i for i, x in enumerate(lst)}
+    for it in new:
+        if it[key] in existing:
+            if not a.replace:
+                die(f"{a.section} already has {it[key]!r}. Use --replace to overwrite it, or pick another {key}")
+            lst[existing[it[key]]] = it
+            print(f"replaced {a.section[:-1]} {it[key]}")
+        else:
+            lst.append(it)
+            existing[it[key]] = len(lst) - 1
+            print(f"added {a.section[:-1]} {it[key]}  ({a.section}: {len(lst)})")
+    save_spec(a.name, spec)
+    print(status_line(spec))
+
+
+def set_path(obj, path, value):
+    cur, parts = obj, path.split(".")
+    if isinstance(obj, dict) and parts[0] not in obj and parts[0] not in SPEC_KEYS:
+        import difflib
+        die(f"{parts[0]!r} is not a spec field (the compiler would ignore it). Fields: {', '.join(SPEC_KEYS)}" + (f". Did you mean {difflib.get_close_matches(parts[0], SPEC_KEYS, 1)[0]!r}?" if difflib.get_close_matches(parts[0], SPEC_KEYS, 1) else ""))
+    for p in parts[:-1]:
+        try:
+            cur = cur[int(p)] if isinstance(cur, list) else cur.setdefault(p, {})
+        except (KeyError, IndexError, ValueError, TypeError):
+            die(f"cannot reach {path!r}: {p!r} is not there")
+    last = parts[-1]
+    try:
+        if isinstance(cur, list):
+            cur[int(last)] = value
+        else:
+            cur[last] = value
+    except (IndexError, ValueError, TypeError):
+        die(f"cannot set {path!r}")
+
+
+def cmd_set(a):
+    if a.path == "name":
+        die("the name is the mission's folder; start a new mission to rename it")
+    spec = load_spec(a.name)
+    set_path(spec, a.path, parse_json(a.json))
+    save_spec(a.name, spec)
+    print(f"set {a.path}")
+    print(status_line(spec))
+
+
+def cmd_remove(a):
+    if a.section not in SECTIONS:
+        die(f"section must be one of {', '.join(SECTIONS)}")
+    spec = load_spec(a.name)
+    key = SECTIONS[a.section]
+    before = len(spec.get(a.section, []))
+    spec[a.section] = [x for x in spec.get(a.section, []) if x.get(key) != a.id]
+    if len(spec[a.section]) == before:
+        die(f"{a.section} has no {a.id!r}: " + ", ".join(str(x.get(key)) for x in spec.get(a.section, [])))
+    save_spec(a.name, spec)
+    print(f"removed {a.section[:-1]} {a.id}")
+    print(status_line(spec))
+
+
+# ---- show / list / delete -------------------------------------------------------------------------------------------------------------------
+def brief(d):
+    return json.dumps(d, separators=(",", ":"), ensure_ascii=False)
+
+
+def cmd_show(a):
+    spec = load_spec(a.name)
+    if a.spec:
+        return print(json.dumps(spec, indent=2, ensure_ascii=False))
+    pl = spec.get("player", {})
+    print(f"mission {spec['name']}   map {spec.get('map')}   player {pl.get('faction')}" + (f" in {pl['aircraft'].get('type')}" if pl.get("aircraft") else " (no aircraft yet)"))
+    if spec.get("description"):
+        print(f"  {spec['description'][:160]}")
+    print(f"airbases ({len(spec.get('airbases', []))}): " + ", ".join(f"{x.get('name')} -> {x.get('owner')}" for x in spec.get("airbases", [])))
+    print(f"units ({len(spec.get('units', []))}):")
+    for u in spec.get("units", []):
+        extra = f" x{u['count']}" if u.get("count") else ""
+        print(f"  {str(u.get('id')):24} {u.get('kind', '?'):10} {str(u.get('type') or u.get('types') or ''):18} {u.get('faction', ''):9}{extra}")
+    print(f"events ({len(spec.get('events', []))}):")
+    for e in spec.get("events", []):
+        flags = "".join([f" after {e['after']}" if e.get("after") else "", " dormant" if e.get("dormant") else "", f" for {e['for']}" if e.get("for") else ""])
+        print(f"  {str(e.get('id')):24} when {brief(e.get('when'))}{flags}  do {brief(e.get('do'))[:110]}")
+    print(status_line(spec))
+    mp = mission_path(a.name)
+    if os.path.isfile(mp):
+        with open(mp, encoding="utf-8") as f:
+            rep = verification.verify(json.load(f))
+        print(f"last build: work/{a.name}/{a.name}.json   {rep['status']}" + (f" ({', '.join(rep['failed_checks'])})" if rep["failed_checks"] else ""))
+    else:
+        print("last build: none")
+
+
+def cmd_list(a):
+    ns = names()
+    if not ns:
+        return print("no missions yet: python tools/missionEngine.py new NAME")
+    for n in ns:
+        with open(spec_path(n), encoding="utf-8") as f:
+            s = json.load(f)
+        built = "built" if os.path.isfile(mission_path(n)) else "not built"
+        print(f"{n:24} {s.get('map', ''):14} {len(s.get('units', []))} units, {len(s.get('events', []))} events   {built}")
+
+
+def cmd_delete(a):
+    load_spec(a.name)
+    if not a.yes:
+        die(f"this removes work/{a.name}; repeat with --yes")
+    import shutil
+    shutil.rmtree(folder(a.name))
+    print(f"deleted work/{a.name}")
+
+
+# ---- build / install ------------------------------------------------------------------------------------------------------------------------
+def write_json(path, data):
+    atomic_write(path, json.dumps(data, indent=2))
+
+
+def cmd_build(a):
+    spec = load_spec(a.name)
+    ok, r = trial(spec)
+    if not ok:
+        print(f"CANNOT BUILD {a.name}: the spec has {len(r)} problem(s)")
+        for p in r:
+            print("  -", p)
+        sys.exit(1)
+    for w in r["report"]["warnings"]:
+        print("WARNING:", w)
+    for n in r["report"]["notes"] + r["report"]["graph_notes"]:
+        print("NOTE:", n)
+    mission = r["mission"]
+    write_json(mission_path(a.name), mission)
+    rep = verification.verify(mission)
+    print(verification.to_text(rep, f"work/{a.name}/{a.name}.json", timeline=a.timeline))
+    if rep["ok"]:
+        print(f"\nPlay it: python tools/missionEngine.py install {a.name}")
+    sys.exit(0 if rep["ok"] else 1)
+
+
+def cmd_install(a):
+    mp = mission_path(a.name)
+    if not os.path.isfile(mp):
+        die(f"{a.name} is not built: python tools/missionEngine.py build {a.name}")
+    with open(mp, encoding="utf-8") as f:
+        mission = json.load(f)
+    rep = verification.verify(mission)
+    if not rep["ok"] and not a.force:
+        die(f"not installed: verification {rep['status']} ({', '.join(rep['failed_checks'])}). Fix it, build again, or --force")
+    game_name = a.as_name or a.name
+    missions = install.game_missions_dir()
+    try:
+        if missions:
+            print("installed in the game:", install.install_mission(game_name, mission, missions, "missionEngine", a.force))
+        else:
+            print("the game's data folder was not found; wrote", install.install_mission(game_name, mission, os.path.join(vm.ROOT, "out"), "missionEngine", a.force), "- copy the folder into the game's Missions folder yourself")
+    except (install.RefusedOverwrite, ValueError, OSError) as e:
+        die(f"not installed: {e}")
+
+
+def cmd_sweep(a):
+    spec = load_spec(a.name)
+    axes = []
+    for v in a.vary:
+        if "=" not in v:
+            die(f"--vary needs PATH=v1;v2, got {v!r}")
+        path, vals = v.split("=", 1)
+        parts = vals.split(";") if ";" in vals else ([vals] if vals[:1] in "[{\"" else vals.split(","))
+
+        def parse(x):
+            try:
+                return json.loads(x)
+            except ValueError:
+                return x
+        axes.append((path, [parse(x) for x in parts]))
+    out_dir = os.path.join(folder(a.name), "sweep")
+    index = []
+    for i, combo in enumerate(itertools.product(*[vals for _, vals in axes]), 1):
+        s = copy.deepcopy(spec)
+        for (path, _), val in zip(axes, combo):
+            set_path(s, path, val)
+        s["name"] = f"{a.name}_{i:03d}"
+        row = {"name": s["name"], "values": dict(zip([p for p, _ in axes], combo))}
+        ok, r = trial(s)
+        if ok:
+            write_json(os.path.join(out_dir, s["name"] + ".json"), r["mission"])
+            row["status"] = "PASS" if verification.verify(r["mission"])["ok"] else "FAIL"
+        else:
+            row["status"] = "spec error: " + "; ".join(r[:2])
+        index.append(row)
+        print(f"{row['name']}: {row['status']}  {row['values']}")
+    write_json(os.path.join(out_dir, "index.json"), index)
+    print(f"{sum(1 for r in index if r['status'] == 'PASS')} of {len(index)} pass; written to work/{a.name}/sweep/")
+    sys.exit(0 if any(r["status"] == "PASS" for r in index) else 1)
+
+
+# ---- ops: edit a finished mission file ------------------------------------------------------------------------------------------------------
+OPS_USAGE = {"get": "get KIND NAME", "refs": "refs KIND NAME", "rename": "rename KIND OLD NEW", "remove": "remove KIND NAME [--cascade]", "clone": "clone KIND NAME COUNT [DX DZ]",
+             "move": "move SELECTOR DX DZ [--dy DY]", "height": "height SELECTOR Y [--ground]", "heading": "heading SELECTOR DEGREES", "faction": "faction SELECTOR NAME",
+             "loadout": "loadout SELECTOR armed|empty|hook|armed_hook|[keys]", "field": "field SELECTOR PATH JSON", "translate": "translate DX DZ"}
+OPS_MIN = {"get": 2, "refs": 2, "rename": 3, "remove": 2, "clone": 3, "move": 3, "height": 2, "heading": 2, "faction": 2, "loadout": 2, "field": 3, "translate": 2}
+
+
+def num(op, text):
+    try:
+        return float(text)
+    except ValueError:
+        die(f"ops {op}: {text!r} is not a number. Usage: ops TARGET {OPS_USAGE[op]}")
+
+
+def cmd_ops(a):
+    path = a.target if os.path.isfile(a.target) else mission_path(a.target) if NAME_RE.match(a.target) and os.path.isfile(mission_path(a.target)) else None
+    if path is None:
+        die(f"{a.target}: not a mission file, and not a built mission (build it first)")
+    if path != a.target:
+        print(f"note: editing work/{a.target}/{a.target}.json directly; the spec does not change, so a new build discards this edit")
+    try:
+        m = Mission.load(path)
+    except (OSError, ValueError, OpError) as e:
+        die(f"{path}: not a readable mission ({e})")
+    op, args = a.op, a.args
+    sel = lambda s: json.loads(s) if s[:1] == "{" else s
+    if op in OPS_MIN and len(args) < OPS_MIN[op]:
+        die(f"ops {op}: needs {OPS_MIN[op]} argument(s). Usage: ops TARGET {OPS_USAGE[op]}")
+    try:
+        if op == "list":
+            kinds = [args[0]] if args else [k for k in ("aircraft", "vehicles", "ships", "buildings", "scenery", "containers", "objectives", "outcomes", "airbases") if m.data.get(k)]
+            for k in kinds:
+                print(f"{k}: " + ", ".join(map(str, m.names(k))))
+            return
+        if op == "get":
+            return print(json.dumps(m.get(args[0], args[1]), indent=2))
+        if op == "refs":
+            return print(json.dumps(m.refs_to(args[0], args[1]), indent=2))
+        if op == "rename":
+            print(f"renamed; {m.rename(args[0], args[1], args[2])} references updated")
+        elif op == "remove":
+            print(f"removed; {m.remove(args[0], args[1], cascade=a.cascade)} references dropped")
+        elif op == "clone":
+            print("cloned:", ", ".join(m.clone(args[0], args[1], count=int(num(op, args[2])), dx=num(op, args[3]) if len(args) > 3 else 0, dz=num(op, args[4]) if len(args) > 4 else 0)))
+        elif op == "move":
+            print(m.move(sel(args[0]), dx=num(op, args[1]), dy=a.dy, dz=num(op, args[2])), "moved")
+        elif op == "height":
+            print(m.set_height(sel(args[0]), above_ground=num(op, args[1])) if a.ground else m.set_height(sel(args[0]), y=num(op, args[1])), "set")
+        elif op == "heading":
+            print(m.set_heading(sel(args[0]), num(op, args[1])), "set")
+        elif op == "faction":
+            print(m.set_faction(sel(args[0]), args[1]), "set")
+        elif op == "loadout":
+            print(m.set_loadout(sel(args[0]), json.loads(args[1]) if args[1][:1] == "[" else args[1]), "set")
+        elif op == "field":
+            print(m.set_field(sel(args[0]), args[1], json.loads(args[2])), "set")
+        elif op == "translate":
+            m.translate_all(num(op, args[0]), num(op, args[1]))
+            print("translated")
+        else:
+            die(f"unknown op {op!r}; ops are: list, {', '.join(OPS_USAGE)}")
+    except OpError as e:
+        die(f"cannot do that: {e}")
+    except ValueError as e:
+        die(f"ops {op}: bad argument ({e}). Usage: ops TARGET {OPS_USAGE.get(op, op)}")
+    r = m.check()
+    for n in r["new"]:
+        print("NEW FINDING:", n)
+    for d in r["dangling"]:
+        print("DANGLING:", d)
+    if r["blocking"] and not a.force:
+        die("NOT WRITTEN: this change leaves the mission invalid (" + "; ".join(r["blocking"][:3]) + "). Fix it, or pass --force.")
+    target = path if a.inplace else a.o
+    if target:
+        m.save(target, force=True)
+        print("wrote", target)
+    else:
+        print("(not written: pass -o FILE or --inplace)")
+
+
+def main(argv=None):
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+    ap = argparse.ArgumentParser(prog="missionEngine", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sp = ap.add_subparsers(dest="cmd", required=True)
+    s = sp.add_parser("new"); s.add_argument("name"); s.add_argument("--map"); s.add_argument("--faction", choices=["Boscali", "Primeva"]); s.add_argument("--description")
+    s.add_argument("--pattern"); s.add_argument("--force", action="store_true"); s.set_defaults(f=cmd_new)
+    s = sp.add_parser("add"); s.add_argument("name"); s.add_argument("section"); s.add_argument("json"); s.add_argument("--replace", action="store_true"); s.set_defaults(f=cmd_add)
+    s = sp.add_parser("set"); s.add_argument("name"); s.add_argument("path"); s.add_argument("json"); s.set_defaults(f=cmd_set)
+    s = sp.add_parser("remove"); s.add_argument("name"); s.add_argument("section"); s.add_argument("id"); s.set_defaults(f=cmd_remove)
+    s = sp.add_parser("show"); s.add_argument("name"); s.add_argument("--spec", action="store_true"); s.set_defaults(f=cmd_show)
+    s = sp.add_parser("build"); s.add_argument("name"); s.add_argument("--timeline", action="store_true"); s.set_defaults(f=cmd_build)
+    s = sp.add_parser("install"); s.add_argument("name"); s.add_argument("--as", dest="as_name"); s.add_argument("--force", action="store_true"); s.set_defaults(f=cmd_install)
+    s = sp.add_parser("sweep"); s.add_argument("name"); s.add_argument("--vary", action="append", required=True, metavar="PATH=v1;v2"); s.set_defaults(f=cmd_sweep)
+    s = sp.add_parser("ops"); s.add_argument("target"); s.add_argument("op"); s.add_argument("args", nargs="*"); s.add_argument("-o"); s.add_argument("--inplace", action="store_true")
+    s.add_argument("--cascade", action="store_true"); s.add_argument("--ground", action="store_true"); s.add_argument("--dy", type=float, default=0.0); s.add_argument("--force", action="store_true"); s.set_defaults(f=cmd_ops)
+    s = sp.add_parser("list"); s.set_defaults(f=cmd_list)
+    s = sp.add_parser("delete"); s.add_argument("name"); s.add_argument("--yes", action="store_true"); s.set_defaults(f=cmd_delete)
+    a = ap.parse_args(argv)
+    a.f(a)
+
+
+if __name__ == "__main__":
+    main()

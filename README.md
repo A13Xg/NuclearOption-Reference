@@ -1,44 +1,65 @@
-# Nuclear Option Mission Reference
+# Nuclear Option Mission Builder
 
-Reference data, schemas, a validator and a framework for generating Nuclear Option (JsonVersion 6) missions programmatically and with agents. Minimum game version 0.34.1 (build hash 3413400940, Unity 2022.3.62), the only mission format is JsonVersion 6, and everything is verified on that build; re-run the tests and `tools/survey_missions.py` after a game update.
+Build, check and edit [Nuclear Option](https://store.steampowered.com/app/2168680/Nuclear_Option/) custom missions from a short JSON description, by hand or with an LLM agent. The output is a mission file the game loads (`JsonVersion` 6, game 0.34.1 or later).
 
-**Start here:** `INDEX.md` (the map of everything, generated), `ONBOARDING.md` (taking over the project), `skills/nuclear-option-missions/SKILL.md` (using the framework), `GUIDE.md` (every verified fact), `ROADMAP.md` (done, and what is still open).
+```
+look things up  ->  build a named mission step by step  ->  verify  ->  install  ->  play
+catalogUse.py        missionEngine.py                         verification.py
+```
+
+## Quick start
+
+```
+pip install -r requirements.txt
+python tools/catalogUse.py guide                  # the whole vocabulary with examples
+python tools/catalogUse.py find fighter           # find a unit, weapon or airbase by a plain word
+python tools/catalogUse.py use MBT1               # its facts, and the exact command that adds it
+
+python tools/missionEngine.py new my_mission --description "Destroy the convoy"
+python tools/missionEngine.py set my_mission player '{"faction":"Boscali","aircraft":{"type":"Fighter1","at":{"x":-20000,"z":0},"alt":9000}}'
+python tools/missionEngine.py add my_mission units '{"kind":"vehicle","id":"Tank","type":"MBT1","faction":"Primeva","at":{"auto":"land","near":{"x":-30000,"z":25000}}}'
+python tools/missionEngine.py add my_mission events '{"id":"Kill the tank","when":{"destroyed":["Tank"]},"do":[{"end":{"result":"Victory"}}]}'
+python tools/missionEngine.py build my_mission    # compile + verify: PASS or FAIL, with metrics
+python tools/missionEngine.py install my_mission  # copy into the game's Missions folder
+```
+
+`missionEngine.py show NAME` lists what a mission holds and whether it builds yet; after every change the engine tells you what is still missing. `missionEngine.py ops FILE ...` edits a finished mission, including one the Mission Editor saved (rename, remove, clone, move, loadout, ...). `python tools/verification.py FILE` checks any mission file and prints the status and metrics: units per side (BLUFOR = Boscali, OPFOR = Primeva), triggers, outcomes, airbases, how it ends and the timeline.
+
+**PowerShell and cmd mangle quotes inside JSON.** The commands above are for bash. In PowerShell pipe the JSON in and pass `-`, or save it to a file and pass `@file`:
+
+```
+@'
+{"kind":"vehicle","id":"Tank","type":"MBT1","faction":"Primeva","at":{"auto":"land","near":{"x":-30000,"z":25000}}}
+'@ | python tools/missionEngine.py add my_mission units -
+python tools/missionEngine.py add my_mission units @tank.json     # tank.json: the same JSON saved to a file
+```
+
+For an LLM agent, give it `skills/nuclear-option-missions/SKILL.md`; it is the complete instruction set.
+
+## What is here
 
 | Path | Contents |
 |---|---|
-| `INDEX.md`, `library/index.json` | The index of the repository (`python tools/index.py`; search with `python tools/nom.py index TEXT`) |
-| `ONBOARDING.md`, `GUIDE.md`, `ROADMAP.md` | Taking over; how to build, install and check a mission; done and open |
-| `skills/nuclear-option-missions/SKILL.md` | How an agent creates, edits, checks and bulk-generates missions |
-| `library/` | The framework's database: entity cards, components, patterns, facts with evidence, unknowns, relations; `DESIGN.md` explains it |
-| `schema/` | `mission.schema.json` and the settings, environment and faction schemas; `editor-ranges.json` (ranges of the editor's controls) |
-| `registries/` | Valid type keys with display names (aircraft, vehicles, ships, buildings, scenery, containers), native airbases, hardpoint stations, weapon mounts, and which aircraft types were seen to land where |
-| `world/` | Map keys, the grid reference system, terrain heightmaps |
-| `rules.json` | Cross-field rules with a level (`error` = seen in the game, `warning` = editor constraint or precaution) |
-| `examples/` | A blank editor-saved mission, one with units, one with an objective chain |
-| `candidates/` | Unverified extractions and behaviours read only from the game's code (not product) |
-| `tools/` | Scripts (below) |
-| `tests/`, `test_cases/` | `pytest` entry point; the evidence: sessions 1-22, the session 24 series (24, 24r to 24u) and the discovery phase (`INDEX.md` lists every folder) |
-| `bugs.md` | Issues found while generating and testing: resolved (with how each was checked) and open |
+| `skills/nuclear-option-missions/SKILL.md` | How an agent builds a mission with this repository |
+| `ONBOARDING.md` | How the pieces fit together and how to extend them |
+| `ROADMAP.md` | Known gaps and cleanups that do not block use, and the audit record |
+| `tools/` | The three entry points `catalogUse.py`, `missionEngine.py`, `verification.py`; the code under them: `nomlib/` (compiler, graph, edit operations, catalog, library), `validate_mission.py`, `mission_builder.py`, `install.py`, `grid.py`, `terrain.py`, `maps.py`, `paths.py` |
+| `schema/` | JSON Schemas of the mission, settings, environment and faction, and the ranges of the editor's controls |
+| `rules.json` | Cross-field rules the validator applies (`error` = seen to fail in the game, `warning` = editor constraint or precaution) |
+| `catalog/` | Every unit, weapon mount and native airbase with its key, class and numbers (`catalog.json`), and the search vocabulary |
+| `library/` | The vocabulary of the spec: `components/` (triggers, actions, units), `patterns/` (starting specs), `entities/` (what each mission field means), `facts.json`, `unknowns.json` |
+| `registries/` | Native airbases with their centres, and which aircraft were seen to land where |
+| `world/` | Map keys, the grid reference system and the terrain heightmaps |
+| `examples/` | The blank mission the compiler starts from |
+| `work/` | Created when you build: one folder per mission with its `spec.json` and the built `NAME.json` (not tracked) |
+| `archive/` | The research history (test sessions, extraction and test tools); every file ends in `.deprec`. Nothing outside it needs it |
 
-Only verified material is kept in the product folders; unverified extractions live in `candidates/` and the evidence in `test_cases/`.
+## Verifying a mission
 
-## Built-in map buildings (candidate)
+`python tools/verification.py <mission.json | NAME> [--json] [--strict] [--timeline] [--metrics-only]`; `--list-rules` and `--explain RULE` describe the rules. The status is PASS or FAIL (exit 0 or 1). FAIL means a schema error, a rule at error level, a name that points at nothing, or a graph problem (an event nothing starts, a spawn that can never happen). From Python, put `tools/` on `sys.path` and `from verification import verify`; `verify(mission_dict)` never raises.
 
-`candidates/builtins/game-buildings.json` holds the 121 and 106 built-in buildings of the two maps, read from the game's scene data (`python tools/extract_builtins.py`; a candidate, not seen in play; not mission objects, never written into missions). `python tools/nom.py near X Z --map Ignus --radius 3000` lists the buildings near a point. The third-party survey beside it is only a cross-check. Details: `candidates/builtins/README.md`.
+## What to trust
 
-## Validating a mission
-`pip install -r requirements.txt`, then `python tools/validate_mission.py <mission.json> [...]` (`--json` for machine output, `--strict` to fail on warnings, `--list-rules`, `--explain ID`). From Python: put `tools/` on `sys.path`, `from validate_mission import validate`, `validate(mission_dict)`; it never raises. The result lists schema errors, broken error-level rules and warnings (naming the units involved), values outside the editor's ranges, and units outside the terrain data.
+A fact marked `verified` was seen in the game. `catalogUse.py use <component>` prints each component's status; a `not tested` mechanic produces a compiler warning. What is still unknown is listed by `catalogUse.py list unknowns`. Unit and weapon numbers come from the game's files and were not all seen in play. Rules at `warning` level may still produce a mission that runs.
 
-## Tools
-Run as `python tools/<name>.py` from the repo root. `python tools/paths.py` prints where the game's folders were found (override with `NO_GAME_DATA`, `NUCLEAR_OPTION_DIR`, `NO_WORKSHOP`, `NO_ARCHIVE`). The full list with one line each is in `INDEX.md`.
-The tools document `Usage:` and use argparse. `--help` exits 0, invalid usage exits 2; checks exit 1 on a problem. Tools that support `--json` return machine-readable results. Session names are positional. Index ids use `kind:name`, and document ids are `doc:<path without .md>`.
-- **Framework:** `nom.py` is the one command line (look up entities, components, facts, unknowns and the index; `compile` a spec into a checked mission; `check`, `graph`; `ops` to edit; `sweep` for bulk generation); the code is `tools/nomlib/`; `index.py` builds the index.
-- **Check and build:** `validate_mission.py`, `mission_builder.py` (unit, objective and outcome builders; placement helpers check the terrain), `install.py` (the only writer into the game's Missions folder; it never overwrites a folder it did not generate), `grid.py`, `terrain.py`, `mission_diff.py`, `build_example.py`.
-- **Run and read the game:** `sessionlib.py` holds shared generator helpers; `session.py run SESSION --headless` stages, runs, reads and removes a test session, while `session.py read SESSION` writes `results.json` after play. `gen_session*.py` define the missions; `headless.py SESSION` runs staged missions with no window or input and appends each log and replay name to `headless.json`. `check_session.py`, `check_run.py`, `acmi_check.py`, `acmi_objects.py`, `gamelog.py` read the results; `evidence.py` copies logs and replays to an archive outside the repo before the game rotates them; `survey_missions.py` surveys editor-written missions.
-- **Need the installed game:** `extract_game_data.py` (UnityPy; default writes candidates and `candidates/extraction-build.json` with build and file hashes, `--check` compares without writing), `decompile_game.py` (ilspycmd; the decompiled source goes to a temp folder outside the repo), `promote_loadout_registries.py`. `build_example.py --check` compares generated examples; `--write` rewrites them.
-- **Tests:** `python tools/test_validator.py`, `python tools/test_tools.py`, `python tools/test_framework.py`, or `pytest -q` for all; each exits 1 on a failure.
-
-## What is covered and what is not
-Covered (seen in the game): mission settings, environment and faction fields; keys of 14 aircraft, 44 vehicles, 8 ships, 8 containers, 22 buildings and 38 scenery items; hardpoint stations and mounts of all 14 aircraft; placement of vehicles, ships and containers; the grid on both maps and the heightmaps (accuracy in `world/terrain/terrain.json`); what loads and what aborts; objectives and outcomes (all types run except as listed in `ROADMAP.md` section 2); AI landing and carrier behaviour; airbase capture; the framework's triggers and actions (statuses in `library/components/`).
-
-Not covered: the 36 unconfirmed items in `ROADMAP.md` section 2 (also `python tools/nom.py list unknowns`). Altitude (`y`) is checked only for being finite, apart from the terrain rules for vehicles, ships and containers. The grid is larger than the terrain data: units outside the data are reported and the terrain rules are not applied to them. Display names are the game's own; names of containers and of most mounts were not seen in a replay or log. Rules at `warning` level are constraints the editor enforces or precautions; the mission may still run.
+Altitude (`y`) is checked only for being finite, apart from the terrain rules for vehicles, ships and containers. The grid is larger than the terrain data: units outside the data are reported and the terrain rules are not applied to them.

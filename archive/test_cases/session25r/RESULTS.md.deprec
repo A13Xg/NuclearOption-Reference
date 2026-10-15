@@ -1,0 +1,7 @@
+# Session 25r: one carrier relaunch repeat
+
+This is the single authorized repeat after `session25/s25_a_relaunch` ended early. The player start matches the earlier stable session 17 configuration. The mission loaded cleanly and ended by its 350 s timer; no player altitude-drop flag was recorded.
+
+In `2026-10-14T18-02-40_s25r_a_relaunch_Terrain1.acmi`, the first hooked Multirole1 settled on deck near 123-124 s and was removed at 135.557 s. The second made an initial approach and climbed away, then settled on deck near 274.025 s and was removed at 284.939 s. A new Boscali Multirole1 appeared at the carrier at 292.742 s, about 7.8 s after that removal, and was airborne by 314.995 s.
+
+The recording supports a new aircraft appearing and taking off after the second aircraft's return. It does not establish whether this is the same aircraft rearmed, whether the second landing causes the launch, or whether the enemy tank is necessary. The broader `unk.relaunch-enemy` question remains open.

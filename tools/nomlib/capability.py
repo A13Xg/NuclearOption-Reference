@@ -8,7 +8,7 @@
 Each answer is "yes", "no" or "unknown" with the evidence file; nothing is inferred from another question (an AI that lands at an airbase says nothing about a player spawning there).
     from nomlib.capability import airbase_capabilities
     airbase_capabilities("Terrain1", "South Boscali General Aviation", "VTOLTrainer1")
-    python tools/nom.py can "South Boscali General Aviation" VTOLTrainer1 [--map Heartland]
+    python tools/catalogUse.py can "South Boscali General Aviation" VTOLTrainer1 [--map Heartland]
 """
 import json
 import os
@@ -46,5 +46,5 @@ def airbase_capabilities(map_name, airbase, aircraft_type):
     else:
         out["can_player_spawn"] = {"answer": "unknown", "basis": f"no player spawn at {airbase} was run (only {', '.join(seen) or 'none'}), whatever AI aircraft do there", "evidence": AIRBASES + " player_spawn_seen"}
     out["can_ai_launch"] = {"answer": "unknown", "basis": "no run recorded AI aircraft being launched from an airbase (aircraft that came to rest on a carrier were launched again, unk.relaunch-enemy)", "evidence": "library/unknowns.json"}
-    out["can_service"] = {"answer": "unknown", "basis": "servicing at an airbase was not tested (unk.vtol-service for VTOL; candidates/unit-definitions.json lists the units that carry a rearmer or refueler)", "evidence": "library/unknowns.json"}
+    out["can_service"] = {"answer": "unknown", "basis": "servicing at an airbase was not tested (unk.vtol-service for VTOL)", "evidence": "library/unknowns.json"}
     return out

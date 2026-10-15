@@ -56,7 +56,7 @@
         "properties": {
           "UnitType": {
             "type": "string",
-            "description": "A key from registries/supply-unit-types.json (aircraft and ground vehicle keys)."
+            "description": "A key from catalog/catalog.json (aircraft and groundVehicles) (aircraft and ground vehicle keys)."
           },
           "Count": {
             "type": "integer"

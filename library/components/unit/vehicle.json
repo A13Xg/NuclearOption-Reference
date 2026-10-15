@@ -23,7 +23,7 @@
       "name": "type",
       "type": "ref:vehicle",
       "required": true,
-      "doc": "Vehicle key from registries/vehicles.json."
+      "doc": "Vehicle key from catalog/catalog.json (groundVehicles)."
     },
     {
       "name": "faction",

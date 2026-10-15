@@ -1,0 +1,98 @@
+{
+ "session": "session26r",
+ "created_utc": "2026-10-15T01:29:18.518997+00:00",
+ "git_commit": "f41e376db1888be298963e397151e5712a8ad51c",
+ "game_assembly_sha256": "eb3b93bdaec37dd7b3bab72f801a2c84e5be2ae3c559f39251e2320ae6b11ccc",
+ "play": [
+  "Run once, with no input; do not repeat either test again."
+ ],
+ "missions": [
+  {
+   "mission": "s26r_capture",
+   "question": "do default-strength APCs capture defense-500 airbases and fire CompleteSome/InOrder?",
+   "predict": "read per-run log and ACMI; single corrected repeat",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "A1",
+     "type": "6x6_1_APC",
+     "x": 19183.6133,
+     "z": 12873.53,
+     "note": "lighter capture strength at K92 Highway Strip",
+     "expect": "capture timing unknown"
+    },
+    {
+     "name": "A2",
+     "type": "6x6_1_APC",
+     "x": 13526.0,
+     "z": -7150.0,
+     "note": "lighter capture strength at Dustbowl Highway Strip",
+     "expect": "capture timing unknown"
+    },
+    {
+     "name": "A3",
+     "type": "6x6_1_APC",
+     "x": -9854.9023,
+     "z": -6205.8,
+     "note": "lighter capture strength at South Boscali General Aviation",
+     "expect": "capture timing unknown"
+    },
+    {
+     "name": "M_some",
+     "type": "MBT1",
+     "x": -26250,
+     "z": 1250,
+     "note": "marker",
+     "expect": "observe whether/when CompleteSome completes"
+    },
+    {
+     "name": "M_order",
+     "type": "MBT1",
+     "x": -24750,
+     "z": 16750,
+     "note": "marker",
+     "expect": "observe whether/when InOrder completes"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": []
+   },
+   "installed": true
+  },
+  {
+   "mission": "s26r_ignus",
+   "question": "does holding both fighters airborne until 100 s expose native City Airport access?",
+   "predict": "read per-run log and ACMI; single corrected repeat",
+   "encoding": "utf-8",
+   "units": [
+    {
+     "name": "B_city",
+     "type": "Fighter1",
+     "x": -2794.0,
+     "z": 3353.0,
+     "note": "Boscali near City Airport",
+     "expect": "landing/fate unknown"
+    },
+    {
+     "name": "P_city",
+     "type": "Fighter1",
+     "x": -2794.0,
+     "z": 4953.0,
+     "note": "Primeva near City Airport",
+     "expect": "landing/fate unknown"
+    }
+   ],
+   "validator": {
+    "schema_errors": 0,
+    "rule_failures": [],
+    "warnings": [
+     "ai-aircraft-landing-not-observed",
+     "ai-aircraft-need-friendly-airbase"
+    ]
+   },
+   "installed": true
+  }
+ ]
+}

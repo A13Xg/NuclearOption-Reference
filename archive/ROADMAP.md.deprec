@@ -1,0 +1,272 @@
+# Roadmap
+
+The one planning document: what is verified (section 1), what is open (section 2), the work in priority order (section 3), how game runs are done (section 4), deferred gaps (section 5) and the release checklist (section 6). Facts with their evidence are in `library/facts.json`; the full text of each open question is in `library/unknowns.json` (`python tools/nom.py show unknown:ID`). Find any file with `INDEX.md`.
+
+Knowledge is either **verified** (seen in the game, or written by the Mission Editor) or **unconfirmed**. Sources, strongest first: (1) runs in the game (`test_cases/`); (2) missions written by the Mission Editor (editor saves, and Workshop items written by people: shapes, not behaviour); (3) the game's own data and code (a prediction until a run shows it; code-only readings are in `candidates/game-code-behaviours.md`). Missions written by AI tools are not evidence.
+
+## 1. Verified (summary)
+
+### 1.1 Discovery phase (`test_cases/block*`, `test_cases/test_NN_*`)
+- **Mission file and settings:** blank-mission structure, defaults and editor ranges of every settings, environment and faction field; out-of-range values are kept; both factions unjoinable leaves the player no choice.
+- **Maps and terrain:** axes, origin, 1000 m grid, labels and extents on both maps; heightmaps of both maps (median 3 m low, 93% within 25 m of measured heights).
+- **Identity:** keys of 14 aircraft, 44 vehicles, 8 ships, 8 containers, 22 buildings, 38 scenery items; unspawnable keys; a wrong-category key aborts the mission start; buildings and scenery spawn at exactly the given `y`. Session 27 placed every aircraft, vehicle, ship, building and scenery key once and each appeared as its own replay object (supply containers are not recorded).
+- **Placement:** vehicles under the heightmap fall through, vanish over water; ships need 100 m or more from land; containers sit on the ground at +8 m; the heightmap is a guide only.
+- **Loadouts:** stations and options of all 14 aircraft; 221 game mounts (13 disabled, 5 event-content refused); in the editor a wrong-station key shows empty, a short list is padded, exclusive stations are emptied; in play a key on a station that does not list it is mounted, a short list gets the default loadout, both stations of an exclusive pair are carried.
+- **What loads and what aborts:** duplicate names, a missing Mission Start, an objective naming a missing outcome and a ship key in `vehicles` stop the mission; a `Tags` string that is not a `MissionTag` value makes the game load Free Flight instead (session 27); omitted fields, unknown fields, Neutral owners and UTF-16 files load.
+
+### 1.2 Behaviour in play, by topic (sessions 1-27; `test_cases/sessionN/`)
+| Topic | Verified | Sessions |
+|---|---|---|
+| Objectives and orders | `WaitSeconds`, `CompleteOtherObjective`, `DestroyUnits`, `DialogueBox`, `ReachWaypoints`, `ReachUnits`, `CrashAircraft`, `CaptureAirbase`; every order for destroy and reach, and `CompleteAny` and `CompleteAll` (differing) for capture; a destroy objective on a late unit; a second start; an outcome listed by several objectives fires each time. `DestroyUnits` completes for an aircraft in the air, a ship, an own-faction vehicle and a building the mission places; one whose target name the game does not resolve (a built-in `<MAP_UNIT>++` name or a name that does not exist) fires at mission start | 2, 3, 9, 12, 20, 24r-24u |
+| Outcomes | `StartObjective`, `StopOrCompleteObjective`, `SpawnUnit` (units named in it are absent until it fires), `RemoveUnit`, `ShowMessage`, `EndGame` (read from the objective's faction), `ModifyEnvironment`, `RevealUnit`, `GiveScore`; `ModifyAirbase` with `disabled`, a new `faction` and `capturable` false; `ModifyFaction` ran with no visible effect | 2, 3, 8, 9, 11, 18, 19, 20 |
+| Player objectives | `SpotUnit` completed at 3.3-3.4 km and 215-240 m above the ground, not on a 9,000 m fly-over (`unk.spot`); `SuccessfulSortie` completes when the pilot leaves the landed, stopped aircraft; the bonus and funds were seen on screen | 10, 11 |
+| Vehicles, ships and orders | An empty waypoint label freezes vehicles; labelled waypoints are followed; roads and sea lanes showed no effect on routes; an omitted `holdPosition` behaved like `false` and omitted `waypoints` like an empty list in the tested cases | 5, 6, 7, 8, 23 |
+| Airbase capture | One default APC captures an airbase for either faction (3 s at K92, Dustbowl and South Boscali, about a minute at Maris), also with omitted capture fields and against defense 500 (three airbases at once); `Capturable` false prevents capture | 6, 7, 8, 12, 20, 23, 26r |
+| AI aircraft landing | AI aircraft with nowhere to land eject at 18-21 s unless an active objective for their faction supplies a position or an opposing airbase is the only one; Fighter1 and Multirole1 (and Darkreach and FastBomber1 at the three short strips) are destroyed at about 19 s there and on author-made runways of 600-1,200 m; a new `ModifyAirbase` owner makes a flying aircraft land there; a disabled airbase is avoided | block 7, 3, 12, 13, 14, 19, 21 |
+| Airbases by type | Maris Airport, K92, Dustbowl, South Boscali, Sandrift, Vigil Cay, Agrapol and North Boscali: which types came to rest (`registries/ai-airbase-landings.json`); one author-made runway took AI landings | block 7, 3, 9, 13, 21, 22 |
+| Carriers | Five ship types register as airbases (`catalog/catalog.json (ships, airbase)`); hooked aircraft land on carriers (`registries/ai-ship-landings.json`); with an enemy tank present a new aircraft launched after a second landing (8.7-8.8 s in sessions 7, 9, 17; about 8 s in 25r) and 31-40 s after each of three landings (session 3); one landing, or two with no enemy, gave none, so the trigger is not settled (`unk.relaunch-enemy`); an aircraft spawned on the deck did not take off | block 7, 3, 6-9, 15-17, 25r |
+| Environment | Wind pushes aircraft; weather and time of day changed the sky; `timeFactor` 1.0 runs at normal speed | 11, 12, 27 |
+| Headless workflow | Missions run without a game window (`tools/headless.py`) and `ReachWaypoints` was completed that way. "Hands off" is the procedure: the replay still records nonzero control fields for the player aircraft | 9 onward |
+
+### 1.3 Product and framework
+- Schema, registries, 35 rules (`error` = seen in the game, `warning` = editor constraint or precaution), validator, grid and terrain helpers, replay and log readers, extraction and decompile helpers, survey tool, regression suites with boundary and mutation testing; reviews summarised in `test_cases/block10_review/REVIEWS.md`.
+- Framework (`library/`): 48 entity cards, 37 components with a status, 7 patterns, 121 facts with evidence, 37 unknowns, `relations.json`; spec compiler, graph analysis, edit operations, bulk generation (`nom.py sweep`), the skill file, the index, headless runs and CI.
+- Workflow tools: `session.py run SESSION --headless` (stage, run, record in `headless.json`, read, write `results.json`, remove the staged missions); `check_session.py` exits 1 on incomplete evidence; `sessionlib.py` is the shared generator code; `evidence.py` archives and hashes replays and logs; the `--check` modes of `index.py`, `build_example.py` and `extract_game_data.py` detect drift.
+- Tests: `python tools/test_validator.py`, `test_tools.py`, `test_framework.py`, or `pytest -q` for all; all pass before anything is called done.
+
+## 2. Unconfirmed (exactly `library/unknowns.json`)
+None blocks generating a mission; a mission that depends on one should check it first. **Checkable by**: `headless` (nobody at the game), `player` (the owner plays) or `mixed`. **Value**: how much an answer helps mission generation. **Next**: where section 3 schedules it. The evidence so far and a possible check are in each entry of `unknowns.json`.
+
+### 2.1 Carriers, AI aircraft and airbases
+
+| Id | Open question | Checkable by | Value | Next |
+|---|---|---|---|---|
+| `unk.relaunch-enemy` | What triggers a carrier launch (second landing, enemy, interval) | headless | medium | first pass done; no run planned |
+| `unk.carrier-air-defence` | Whether a carrier shoots down enemy aircraft | headless | low | first pass done; no run planned |
+| `unk.opposing-airbase` | What AI aircraft do near an airbase of the other faction | headless | low | not scheduled (W22) |
+| `unk.ground-start` | An aircraft that starts on the ground at a land airbase | headless | low | not scheduled (W22) |
+| `unk.committed-landing` | Aircraft on approach when their airbase is disabled | headless | low | not scheduled (W22) |
+| `unk.strip-armed-types` | Armed variants and COIN, AttackHelo1, SmallFighter1 at the short strips | headless | medium | not scheduled (W22) |
+| `unk.airbase-types-other` | Types still moving at 300 s at four airbases; the other Ignus airbases | headless | low | not scheduled (W22) |
+| `unk.runway-length` | Author-made runway length between 1,200 and 1,600 m for jets | headless | low | not scheduled (W22) |
+| `unk.ignus-airbase-owner` | Starting faction of a native Ignus airbase | headless | low | first pass done; no run planned |
+| `unk.vtol-service` | Vertical landing and service points, capture of an author-made airbase | mixed | low | not scheduled (W22) |
+
+### 2.2 Spawning, units and their fields
+
+| Id | Open question | Checkable by | Value | Next |
+|---|---|---|---|---|
+| `unk.ai-skill` | What skill, bravery and the faction skill multipliers change | mixed | medium | first pass done; no run planned |
+| `unk.spawn-ships` | Whether SpawnUnit works for containers | headless | medium | not scheduled (W22) |
+| `unk.double-spawn` | A unit named in two SpawnUnit outcomes | headless | low | first pass done; no run planned |
+| `unk.omitted-defaults` | The values the game uses for omitted unit fields (skill, savedLoadout) | headless | medium | first pass done; no run planned |
+| `unk.short-loadout-default` | Whether a short loadout list is filled per station or replaced | headless | low | first pass done; no run planned |
+| `unk.container-height` | A container placed well above the ground | headless | low | first pass done; no run planned |
+| `unk.hold-false-drive` | Why vehicles dropped from 60 m with holdPosition false drove away | headless | low | first pass done; no run planned |
+| `unk.neutral-units` | How neutral units and aircraft behave | headless | low | first pass done; no run planned |
+
+### 2.3 Objectives and outcomes
+
+| Id | Open question | Checkable by | Value | Next |
+|---|---|---|---|---|
+| `unk.capture-orders` | CompleteSome and InOrder for capture; weaker capturers | headless | low | first pass done; no run planned |
+| `unk.builtin-references` | Whether any built-in building name form resolves | headless | low | W19 |
+| `unk.destroy-target-kinds` | Whether a landed and removed AI aircraft counts for DestroyUnits | headless | low | first pass done; no run planned |
+| `unk.hidden-objectives` | Whether a never-started hidden DestroyUnits changes the AI | mixed | medium | first pass done; no run planned |
+| `unk.reachunits-range` | ReachUnits at ranges other than 4,000 m | headless | low | W6 |
+| `unk.player-triggers-headless` | SpotUnit, SuccessfulSortie, CrashAircraft, DialogueBox in a headless run | headless | medium | W6 |
+| `unk.spot` | How close and how well the player must see a unit for SpotUnit | player | medium | W12 |
+| `unk.effects` | What ModifyFaction does | player | low | W13 |
+| `unk.givescore-faction` | What the faction score of GiveScore does | player | low | W13 |
+| `unk.sortie-bonus` | What successfulSortieBonus scales; sorties ending by ejection or crash | player | low | W13 |
+
+### 2.4 Player, economy, environment and the rest
+
+| Id | Open question | Checkable by | Value | Next |
+|---|---|---|---|---|
+| `unk.player-aircraft-types` | Player air start in types other than Fighter1, CAS1, AttackHelo1 | headless | low | W6 |
+| `unk.spawn-points` | Player spawn at a ship, a runway-less airbase, native airbases other than Maris | player | medium | W12 |
+| `unk.economy` | Faction economy and AI limits in play | player | medium | W13 |
+| `unk.restrictions-purchase` | What weapon and aircraft restrictions do | player | low | W12 |
+| `unk.environment` | Weather, turbulence, time of day, moon and cloud effects | mixed | low | W14 |
+| `unk.timefactor-10x` | Which timeFactor value gives 10x | headless | low | W5 |
+| `unk.roads` | Whether roads and sea lanes change routes | headless | low | not scheduled (W22) |
+| `unk.misc-lists` | missiles, pilots, unitInventories, factoryOptions, indestructible, tags, camera, liveries, respawn | mixed | low | W5 |
+| `unk.headless-primeva` | A Primeva player in a headless run | mixed | low | W6 |
+
+## 3. Work, in priority order
+Work top to bottom unless the owner says otherwise. Tick an item when it is done and tested, with a few words on how it was checked; add new findings in the right priority band.
+
+### 3.1 First: what agents read must be right
+- [ ] **W1 Skill update.** In `skills/nuclear-option-missions/SKILL.md`:
+  - Step 6: `nom compile --install` writes to the game's Missions folder and uses `out/` only when that folder is not found (`tools/nom.py:338-352`).
+  - A `DestroyUnits` target must be a unit the mission places. A built-in `<MAP_UNIT>++` name, or any name the game does not resolve, fires the objective at mission start (`obj.destroy-unresolved-name-fires-at-start`).
+  - A `UniqueName` on both an aircraft and a vehicle stops the load. A `Tags` value must be a real `MissionTag`.
+  - Spawn-only units are absent until the spawn fires; use the example in `library/patterns/timed_waves.json`.
+  - Campaign notes: no state carries between missions; every mission needs a timed end; a reached point needs `alt`; the `end` action takes an object.
+  - "Not known" equals `unknowns.json`.
+  - Check: `test_framework.py`, which also gets a check for step 6.
+- [ ] **W2 Validator rules from session 24 and 27.**
+  - A `DestroyUnits` target that starts with `<MAP_UNIT>` is a rule failure: `dangling_references` skips names that start with `<`, so today such a mission validates clean and the objective fires at start.
+  - `missionSettings.Tags` gets the `MissionTag` values as an enum, if `candidates/` or the decompile gives the list.
+  - Each rule gets a pinned test.
+- [ ] **W3 Promote sessions 23 and 25-27 into facts.** The results sit in RESULTS files and in `unknowns.json` text, but not in `facts.json`. Add facts for:
+  - the session 27 identity sweep;
+  - the `Tags` load failure;
+  - `timeFactor` 1.0 at normal speed;
+  - the 25r relaunch;
+  - capture against defense 500;
+  - the omitted-field behaviour.
+
+  Then attach them to cards (`python tools/nomlib/cards.py`) and run `python tools/index.py`.
+- [ ] **W4 `nom check`, `nom graph` and `nom ops` must not crash on a schema-invalid mission.** A vehicle with `"faction": true` gives a traceback from `graph.analyze` (`tools/nom.py:428`, `:469`) instead of the schema error that `validate_mission.py` reports. Skip the graph when the schema fails, and add a fuzz test to `test_framework.py`.
+
+### 3.2 Then: finish the headless coverage (rules in section 4)
+- [ ] **W5 HL-4 corrective cases (session 27):**
+  - the optional-fields mission with a valid `Tags` value (`unk.misc-lists`);
+  - a corrected 10x `timeFactor` value (`unk.timefactor-10x`);
+  - one aircraft-sweep repeat for the 12 aircraft destroyed at 18-25 s.
+- [ ] **W6 HL-5 (session28, seven missions staged):**
+  - `s28_a_spot`, `s28_b_sortie`, `s28_c_crash`, `s28_d_dialogue`: one trigger each for the unattended player aircraft (`unk.player-triggers-headless`), 120 s each.
+  - `s28_e_reach`: ReachUnits at 500, 1,000 and 2,000 m (`unk.reachunits-range`), 200 s.
+  - `s28_f_types`: five air-start player types, all in one mission first, one by one if the load refuses (`unk.player-aircraft-types`).
+  - `s28_g_primeva`: Boscali cannot be joined (`unk.headless-primeva`), 120 s.
+  - About 40 min; review every ACMI file.
+
+### 3.3 Then: tool correctness
+- [ ] **W7 `mission_builder.install()` defaults to `out/`.** `tools/build_example.py:110` therefore writes `out/example_units` before the game. Pass the game folder or change the default; check with `build_example.py --check`.
+- [ ] **W8 Regression test for `nom compile --install`:** point `NO_GAME_DATA` at a scratch folder, and assert that the game folder receives the mission and `out/` stays unchanged. The earlier fix was only checked by hand.
+- [ ] **W9 Replay pairing is by position only.** `tools/check_run.py` `pair()` takes the nearest object within 400 m; weapons are already excluded. Until there is an identity source, label each paired row as a position match with its distance.
+- [ ] **W10 `pilotDismounted` mismatch:** the static definition catalog groups it with containers, but the catalog does not list it and the validator rejects it in `containers`. Find which list the game reads it from.
+- [ ] **W11 `compile_spec` crashes on a non-finite `radius`** (`OverflowError` at `tools/nomlib/compile.py:163`; Python's `json` reads `Infinity`). Raise a `SpecError` instead.
+
+### 3.4 Then: owner sittings (need the owner in the game; about 20, 15 and 15 min)
+- [ ] **W12 U-1 Spawn tour (session29):**
+  - `unk.spawn-points`, `unk.spot`, `unk.restrictions-purchase`;
+  - player spawn at South Boscali General Aviation as a VT-7 (the 0.34.2 fix) and at the other native airbases, so `can_player_spawn` can be filled in.
+- [ ] **W13 U-2 Money and score (session30):**
+  - `unk.economy`, `unk.effects`, `unk.givescore-faction`, `unk.sortie-bonus`;
+  - default and changed settings, with the second mission only if the first shows a difference.
+- [ ] **W14 U-3 Editor (session31):**
+  - whether live targeting modes are saved by the editor and accepted by the game (read the JSON; no game run needed);
+  - `unk.environment`, only if screenshots are still wanted.
+
+- [ ] **W23 Play `branch_recover` (`library/patterns/branch_recover.json`).** Stage it with `session.py`, then in play check:
+  - the dialogue box and messages read well and appear at the kill;
+  - how the objective names are listed;
+  - the finish needs land, stop and leave the aircraft;
+  - whether a sortie started by the kill still counts when the aircraft had already landed earlier (not tested; a landing before the kill is the case to try).
+
+### 3.5 Decisions for the owner
+- [ ] **W15 Silent Eclipse.** The seven missions are not installed, their generator and specs exist only in an old session scratchpad, and mission 1 has replays (`SilentEclipse_1_SilentVector`, 22:17) but no record.
+  - Decide: keep (under `candidates/silent-eclipse/`, with the run recorded in `test_cases/`) or rebuild from this note.
+  - Known limits: no state carries between missions, so the operator picks the mission 2 and 4 variants; the Full variant of mission 2 differs only by a message; the EW1 has no flare or smoke pod.
+  - The external design document's `StratoLance`, `RevealUnits`, `StopObjective`, `CompleteOne` and `Intel Detector` are not keys or types in this repo; check them against the game before any use. `EW-25 Medusa` is the `EW1` key.
+
+- [ ] **W24 Default loadout for every aircraft and every tasking (a separate effort; work it out with the owner).** A baseline to start a mission from. The catalog already holds what it needs: each mount's roles, range, target limits and damage (`nom.py find --kind mount --tag anti-radiation`), each aircraft's stations and options (`nom.py unit KEY`), the tail hook (carrier landings) and the longest weapon range an aircraft can carry per role. To decide together before building:
+  - the taskings to cover (for example: air patrol, intercept, escort, ground strike, close air support, anti-radar, anti-ship, bombing, electronic warfare, transport);
+  - what a good baseline means (range first, or payload, or a balanced mix) and how much margin of weapons per target;
+  - how to handle the hook, event content and disabled mounts, and whether a loadout is a preset name or a full station list;
+  - where it lives (a data file the compiler can read, so a spec could say `loadout: {tasking: "strike"}`), and how it is checked (the loadout rules in `rules.json` and a play check).
+
+### 3.6 Low priority
+- [ ] **W16** The `--check` fixture at `tools/test_tools.py:515` prints `STALE schema/coverage.json` during a passing run; capture or label it.
+- [ ] **W17** Historical review files name things that no longer exist: `tools/extract_terrain_samples.py` (in `test_cases/block10_review/REVIEWS.md`) and `registries/capabilities/` (in `mapCapabilityCompare.md`). Add a "removed since" note.
+- [ ] **W18** The played record `test_cases/session24/plan.json` lists `TGT_SHIP` twice. It stays as played; the rerun generator (24r) is fixed. No action unless the record is reissued.
+
+### 3.7 Long-term (need the game; not scheduled)
+- [ ] **W19** Built-in buildings: ownership, airbase association, destructibility and capture, and whether any name form resolves (`unk.builtin-references`).
+- [ ] **W20** What the definitions cannot say: whether a defined unit is registered, allowed in the current mode and spawnable in a given place, and what Rearmers and Refuelers serve in play.
+- [ ] **W21** A tactical knowledge layer (sensor and weapon envelopes, line of sight), kept apart from the file-format rules and labelled predicted. Benchmark MASK's terrain against replay truth before any change to ours.
+- [ ] **W25 Catalog gaps and the owner's review.** The catalog (`catalog/catalog.json`) marks what the game's files do not support: `UNK` is missing, a value ending `-UNV` is unverified. The game's own data now settles most of it (`candidates/catalog-evidence.json`; rank, speed, class enums and codes, descriptions, flags and the seeker class on each weapon's prefab were added to `extract_game_data.py`): 1333 markers fell to 7 `UNK` and no `-UNV`. Open:
+  - the 7 left are the UFO placeholders (the game's text is `?????`; its two guns have no calibre in their names). The Alkyon is `Bomber` (the game's text says bomber; the wiki's interdictor is kept in `reference.wiki_class`) and the Hexhound GMG is `Grenade Launcher (unmanned)` (the game's text says a Hexhound with an automatic grenade launcher; the wiki's Light IFV is kept in `reference.wiki_class`);
+  - the game's bombs are optically guided (description and `OpticalSeekerBomb`, label "Optical"), not unguided: the catalog now says Optical for them (candidates/game-code-behaviours.md has the test that would settle it in play);
+  - open questions for the owner (the rest of the old review file was settled by the game's own data: Tusko-B is A2G, since the game calls it an anti-surface missile; names are the game's; the MSV R9 launcher is the game's long range R_SAM class): give nuclear weapons their own weapon type instead of the `nuclear` keyword; keep the class names `Strategic Bomber` / `Bomber (interdictor)`, `Light Attack Trainer` / `Multirole VTOL Trainer` and `Multirole Fighter` / `Multirole Fighter (STOVL)` or merge them; the type of the four UFO event weapons. The owner's v2 catalog was merged and then removed (its types now come from the evidence rows); faction and the v2 class are left out; the gravity-bomb type and subtype labels and the Low/Med/High armor buckets are dropped (the game's armor tier is used);
+  - what a vehicle, ship or building shoots now comes from its prefab (`stats.weapons`: the Gun, MissileLauncher and Laser components grouped by weapon, with the count and the rounds when full; a gun's rounds are its magazine capacity times its magazines plus the loaded one, per `Gun.GetFullAmmo`); the wiki lists were removed from `candidates/catalog-research.json`. The earlier note that Destroyer1 has two countermeasure launchers was a miscount: its six launchers are 3 AShM-300, 2 MMR-S3 and 1 StratoLance R9. Where the game differs from the wiki: 6x6_1_AT also carries a 12.7mm MG (4000 rounds), VehicleDepot1 has 3 turrets with 40mm Grenade, 70mm Light AT and Light Machine Gun each; a wiki "2x" on one gun (SPAAG1) is probably two barrels (the game has one Gun component; barrels are not extracted);
+  - 6 differences between the wiki and the game files are recorded in `known_differences` with reasons (the research file now holds only what the game's files do not give); after a game update run `python tools/extract_game_data.py`, `python tools/build_catalog.py` and `python tools/catalog_compare.py`.
+- [ ] **W22** The unscheduled unknowns: `unk.roads`, `unk.spawn-ships`, `unk.opposing-airbase`, `unk.committed-landing`, `unk.ground-start`, `unk.airbase-types-other`, and the HL-3 gated ones (`unk.strip-armed-types`, `unk.vtol-service`, `unk.runway-length`). Run them only if a generator needs them.
+
+## 4. How game runs are done
+**Rules**
+- **Hands off during headless runs.** A run the owner touches is discarded and not mentioned in tracked files.
+- **Report during the run.** Post the estimate and mission count before a run; check every 3-5 minutes (process list, newest log, session folder); report at the end of each mission and chunk.
+- **New session names only.** `session.py` refuses a folder with results.
+- **One repeat at most.** A mission that does not load is recorded and the run goes on. On a crash or a stall past the cap: record it, kill the game, and ask before a rerun. Never rerun a mission more than once without asking.
+- **Evidence first:** `python tools/evidence.py archive` before and after every chunk. No commits or pushes until the owner asks.
+
+**Pre-flight (once per sitting)**
+1. `python tools/compat.py --installed` reports build 0.34.1.
+2. `python tools/matrix.py --only suite-validator suite-tools suite-framework index-current` passes.
+3. The game is closed and Steam is running (`tasklist`).
+4. `python tools/evidence.py archive`.
+
+**After each chunk**
+1. Run `python tools/check_session.py sessionN` and compare it with the predictions in `plan.json`.
+2. Write `test_cases/sessionN/RESULTS.md`: what was asked, what was seen, and what it means for the framework. Corrections found later are appended under "Audit correction"; the played record is not rewritten.
+3. For each question settled:
+   - add the fact with its evidence to `library/facts.json`;
+   - remove or narrow the unknown in `library/unknowns.json`;
+   - update section 1, the table in section 2, GUIDE and the skill's "Not known" list;
+   - run `python tools/nomlib/cards.py`, `python tools/index.py` and the three suites.
+4. Tick the item in section 3 with the real time taken, and say which gated runs were dropped.
+
+**After a game update** (`python tools/compat.py --installed` reports it): run `python tools/extract_game_data.py`, then `python tools/build_catalog.py`, `python tools/catalog_compare.py` and `python tools/index.py`, then `python tools/matrix.py --output out/matrix.json`, the three suites, `tools/survey_missions.py` and `tools/decompile_game.py`, then `tools/evidence.py archive`.
+
+## 5. Deferred
+These block nothing today: CI passes, and the tools run on the owner's machine.
+- **CI covers one platform and one Python version.** `.github/workflows/tests.yml` runs only `ubuntu-latest` with Python 3.11. The tools are written for Windows (`tools/paths.py`, and `tools/headless.py` needs `tasklist`), and local work uses 3.14. Add `windows-latest` and 3.14 to a job matrix.
+- **`pytest` is not in `requirements.txt`.** CI installs it separately. `jsonschema>=4.18` has a floor only. Add `pytest` (or a `requirements-dev.txt`) and pin the versions CI last passed with.
+
+## 6. Release
+Work on a clean checkout of `main`. Each step ends with a check that passes, or a written reason why not.
+
+### 6.1 Polish and cleanup
+- [ ] Every item in sections 3.1-3.3 is done, or moved to section 5 with a reason.
+- [ ] Every `tools/gen_session*.py` has its session folder with `plan.json` and `RESULTS.md`; no untracked generator or session folder is left.
+- [ ] Generated files are current:
+  - `python tools/index.py --check`;
+  - `python tools/build_example.py --check`;
+  - `python tools/build_catalog.py --check`;
+  - `python tools/catalog_compare.py`;
+  - `python tools/survey_builtin_missions.py --check`;
+  - with the game installed: `schema_coverage.py --check`, `extract_game_data.py --check` and `compat.py --installed`.
+- [ ] Every count in prose matches the data: unknowns, facts, rules, keys per category, sessions played (README, ONBOARDING, SKILL, this file).
+- [ ] No working files: `out/` is empty or absent, there are no scratch missions and no decompiled source, and `git status` shows only intended changes.
+- [ ] Full verification: run `pytest -q`, then `python tools/matrix.py --require-game --output out/matrix.json`.
+- [ ] Release notes give:
+  - the game version and build hash (`compatibility.json`) and JsonVersion 6;
+  - the changes since the last release;
+  - the number of open unknowns.
+
+  Then tag the commit.
+
+### 6.2 Audit of the JSON key data bank
+Scope:
+- `catalog/catalog.json`: 14 aircraft, 44 vehicles, 8 ships, 8 containers, 22 buildings, 38 scenery, 221 weapon mounts (stations and exclusions for 14 aircraft), 17 native airbases and 5 airbase ships, each with the game's class, speed, rank and seeker; `registries/`: airbases on 2 maps with their centres, and the landing registries;
+- `schema/`: four schemas, `editor-ranges.json` and `coverage.json`;
+- `rules.json` (35 rules), `world/`, `compatibility.json`;
+- `library/`: 48 cards, 121 facts, 37 unknowns and `relations.json`.
+
+Checks:
+- [ ] **Matches the game build:** every unit, mount and airbase key (`extract_game_data.py --check`); missing or renamed keys are listed.
+- [ ] **Has evidence:** every product key has a fact or a `test_cases/` file behind it. Anything without one goes back to `candidates/`.
+- [ ] **Agrees across files:**
+  - hardpoint stations name only known mounts;
+  - supply types are aircraft or vehicle keys;
+  - airbase ships are ship keys;
+  - landing registries name known types and airbases;
+  - every `relations.json` path, rule field and `editor-ranges.json` field exists in the schema.
+- [ ] **No duplicates:** no key is in two categories; no display name clashes within a category.
+- [ ] **No overreach:** product files carry no evidence or status tags, and no candidate-only data has leaked in. Every entry in `facts.json` states an observation; open questions live only in `unknowns.json`.
+- [ ] **Schema coverage:** every section is complete or explained.
+- [ ] **Format:** UTF-8 and LF, and every generated file is byte-for-byte reproducible from its tool.
+- [ ] **Write it up:** results per check go in `test_cases/release_audit/RESULTS.md`, and every cross-file check not yet in the suites is added to `tools/test_validator.py`.
+
+### 6.3 Verification of SKILL.md and ONBOARDING.md
+- [ ] **SKILL commands:** every command in "The workflow" and "Commands at a glance" runs on a clean checkout with an example spec, and its flags and output match `python tools/nom.py --help`.
+- [ ] **SKILL hard requirements:** each line names its rule in `rules.json` or its compiler check.
+- [ ] **SKILL cold test:** a fresh agent with only the skill builds a mission from a short brief. It compiles and validates clean, and every warning is one the skill predicts.
+- [ ] **ONBOARDING paths and tools:** every path exists, and the tool list matches `tools/` (generators excepted).
+- [ ] **ONBOARDING session pattern:** it matches what `session.py` and `headless.py` do.
+- [ ] **ONBOARDING pointers:** the status pointer leads to section 3 of this file, and its rules agree with section 4.
+- [ ] **ONBOARDING cold test:** a fresh agent with only ONBOARDING stages a session without the game (`python tools/session.py run sessionN`), reads it, and names the next step correctly.

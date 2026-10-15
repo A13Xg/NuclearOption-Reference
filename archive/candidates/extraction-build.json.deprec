@@ -1,0 +1,9 @@
+{
+ "assembly_csharp_sha256": "eb3b93bdaec37dd7b3bab72f801a2c84e5be2ae3c559f39251e2320ae6b11ccc",
+ "unity_version": "2022.3.62f2",
+ "files": {
+  "aircraft-hardpoints.json": "46c15b435598757787ae5c6e0c05682f7618e94ac1f4d6bda2d9d43aea8d2e4f",
+  "unit-definitions.json": "f2a48080f3cdbf3a21e2849f48d54009228eeeb3d1121e5b805aff2f8effcd7d",
+  "weapon-mounts.json": "82d9b3a2831137a520d7dcb3bf9faba1d084ed5dd68afc9b166dc7008284b382"
+ }
+}

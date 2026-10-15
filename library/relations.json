@@ -235,7 +235,7 @@
       "id": "loadout-key",
       "owner": "aircraft[].savedLoadout.Selected[]",
       "field": "Key",
-      "registry": "registries/weapon-mounts.json; the station's option list in registries/aircraft-hardpoints.json",
+      "registry": "catalog/catalog.json (weapons); the station's option list in catalog/catalog.json (aircraft stations)",
       "rule": "loadout-key-known / loadout-key-in-station-options",
       "level": "error / warning"
     },
@@ -243,7 +243,7 @@
       "id": "supply-type",
       "owner": "factions[].supplies[]",
       "field": "UnitType",
-      "registry": "registries/supply-unit-types.json (aircraft and ground vehicles only)",
+      "registry": "catalog/catalog.json (aircraft and groundVehicles) (aircraft and ground vehicles only)",
       "rule": "faction-supply-types-known / faction-supply-aircraft-or-vehicle",
       "level": "warning"
     },
@@ -251,7 +251,7 @@
       "id": "restriction-aircraft",
       "owner": "factions[].restrictions.aircraft[]",
       "field": "(key)",
-      "registry": "registries/aircraft.json",
+      "registry": "catalog/catalog.json (aircraft)",
       "rule": "faction-restricted-aircraft-known",
       "level": "warning"
     },

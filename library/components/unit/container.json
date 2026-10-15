@@ -23,7 +23,7 @@
       "name": "type",
       "type": "ref:container",
       "required": true,
-      "doc": "Container key from registries/containers.json."
+      "doc": "Container key from catalog/catalog.json (containers)."
     },
     {
       "name": "faction",

@@ -12,7 +12,7 @@
       "name": "UnitType",
       "type": "string",
       "required": true,
-      "doc": "A key from registries/supply-unit-types.json (aircraft and ground vehicle keys)."
+      "doc": "A key from catalog/catalog.json (aircraft and groundVehicles) (aircraft and ground vehicle keys)."
     },
     {
       "name": "Count",
@@ -22,7 +22,7 @@
   ],
   "lifecycle": "",
   "requires": [
-    "UnitType is a key of registries/supply-unit-types.json (aircraft and ground vehicles only)"
+    "UnitType is a key of catalog/catalog.json (aircraft and groundVehicles) (aircraft and ground vehicles only)"
   ],
   "pitfalls": [
     "A ship key here let the mission run but threw hundreds of exceptions.",

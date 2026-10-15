@@ -356,8 +356,8 @@ class Mission:
                     raise OpError("loadout must be armed, empty, hook, armed_hook or a list of keys")
                 try:
                     lst = mb.loadout_for(o["type"], *keys)
-                except StopIteration:
-                    raise OpError(f"{o['type']} is not an aircraft type in registries/aircraft-hardpoints.json")
+                except KeyError:
+                    raise OpError(f"{o['type']} is not an aircraft type in catalog/catalog.json")
             else:
                 lst = list(loadout)
             n = vm.station_count(o["type"])
@@ -365,7 +365,7 @@ class Mission:
                 raise OpError(f"{o['UniqueName']} ({o['type']}) has {n} stations; the loadout has {len(lst)} entries")
             bad = [k for k in lst if k and not vm.known_mount(k)]
             if bad:
-                raise OpError(f"not mounts in registries/weapon-mounts.json: {bad}")
+                raise OpError(f"not mounts in catalog/catalog.json (weapons section): {bad}")
             o["savedLoadout"] = {"Selected": [{"Key": k} for k in lst]}
         return len(sel)
 

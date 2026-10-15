@@ -234,11 +234,11 @@ def modify_faction(name, both_factions=False, **overrides):
 # ---- loadouts from the registry -------------------------------------------------------------------------------------------------------------------
 
 def loadout_for(aircraft_type, armed=True, hook=False):
-    """A full-length list of loadout keys for an aircraft type, built from registries/aircraft-hardpoints.json: every station takes its first non-empty option
+    """A full-length list of loadout keys for an aircraft type, built from the stations in catalog/catalog.json: every station takes its first non-empty option
     when armed (a tail hook station only when hook is true; a station that an already filled station excludes stays empty), else empty. With armed=False and
     hook=True only the tail hook is mounted."""
-    with open(os.path.join(ROOT, "registries", "aircraft-hardpoints.json"), encoding="utf-8") as f:
-        stations = next(a["stations"] for a in json.load(f)["aircraft"] if a["key"] == aircraft_type)
+    import validate_mission as vm  # lazily: only the loadout helpers need the catalog and jsonschema
+    stations = vm._data_init()["stations"][aircraft_type]  # KeyError for a type that is not an aircraft
     out, filled = [], set()
     for st in stations:
         opts = [o for o in st["options"] if o]

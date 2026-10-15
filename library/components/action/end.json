@@ -8,7 +8,11 @@
       "name": "end",
       "type": "object",
       "required": true,
-      "doc": "{result: Victory|Defeat, delay: seconds}."
+      "doc": "{result: Victory|Defeat, delay: seconds}.",
+      "keys": [
+        "result",
+        "delay"
+      ]
     }
   ],
   "compiles_to": "an EndGame outcome",

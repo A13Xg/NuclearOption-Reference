@@ -1,0 +1,96 @@
+# Mission and campaign prompts
+
+> **For humans.** This is a reference of prompts to paste into a chat with an agent. **An agent working in this repository should not read this file unless the owner asks it to.** The rules an agent needs are in `skills/nuclear-option-missions/SKILL.md`; the worked example is `library/patterns/branch_recover.json`.
+
+Use these prompts with [the mission skill](skills/nuclear-option-missions/SKILL.md). They describe design requirements; field names and supported behavior must come from the repository. Read the relevant components, facts, unknowns and latest session results before implementing a mechanic. Treat examples below as design examples, not ready-to-compile mission JSON.
+
+## Mission generation prompt
+
+> Build a playable Nuclear Option mission from my brief using this repository. Apply the mission design rules below. Use verified mechanics and valid aircraft, weapons, airbases and terrain placements. Produce a reproducible source spec, the compiled mission, a short player briefing, and the validation report. State any behavior that still needs a play test.
+>
+> Brief: [mission purpose and setting]
+> Player: [faction, solo/co-op, experience level]
+> Aircraft: [fixed aircraft/loadout, or player choice within a suitable role]
+> Duration and difficulty: [desired flight time and threat level]
+> Required outcome: [what must be accomplished and protected]
+> Recovery: [destination and landing requirement]
+> Optional objectives: [bonuses or campaign consequences]
+
+If details are missing, choose sensible defaults and list them briefly. Ask only about choices that materially change the mission, such as aircraft freedom, player count, nuclear weapons, or campaign branching. Respect prior answers and permissions.
+
+### Clear tasks and fair outcomes
+
+- Define the mission before placing units: primary tasks, optional tasks, protected assets, failure conditions, time limits and recovery requirement. Give each condition a measurable event and an understandable player instruction.
+- Keep the player's current task obvious. Use short objective names such as `Destroy Radar`, `Protect Convoy` and `Return to Maris`. Explain the required target count or capture state. Optional objectives must be labelled optional and must not accidentally block Victory.
+- Make outcomes match the mission requirements regardless of the aircraft chosen. A strike mission succeeds through the required target destruction, not merely reaching the target area. An escort succeeds through the protected asset reaching its destination alive, only if that condition can actually be detected with supported mechanics.
+- Define what counts as failure: loss of a critical asset, an actual deadline, or the agreed player life limit. Distinguish a recoverable setback from terminal failure. Do not make every player aircraft loss a campaign failure when respawns or co-op recovery are intended; verify those rules before relying on them.
+- Prevent conflicting endings. Once a result is resolved, stop incompatible objectives and timers as appropriate. A combat deadline must not produce Defeat during an otherwise successful return flight unless the brief explicitly imposes a recovery deadline.
+- Use a deliberate overall time limit or another justified termination path. Give a clear warning before a gameplay deadline and allow realistic transit and landing time. Keep headless test caps separate from player mission deadlines; a watchdog must never grant unearned Victory.
+
+### Aircraft, weapons and recovery
+
+- Match aircraft and loadout to target type, defenses, range, recovery site and player ability. Consult aircraft, mount, hardpoint and landing registries; do not infer capability from a display name or from a successful spawn.
+- For a fixed loadout, use valid station assignments and a full station list or a suitable documented preset. Include the required carrier hook and sensible defensive equipment. Do not rely on short-list padding, an illegal mount being accepted, or unverified rearm behavior.
+- Provide enough suitable weapons for the required targets with a reasonable margin for misses. Account for interception threats and return fuel. If the repository cannot establish an equipment capability, record the assumption and verify it in play before claiming it works.
+- For player choice, explain the required role and minimum capabilities, and provide at least one recommended aircraft/loadout. Ensure the actual spawn or purchase setup permits a viable option. Do not claim restrictions are enforced merely because they appear in the briefing; purchase restrictions and other unresolved mechanics need verification.
+- Concrete choices for the player's aircraft: give a fixed `player.aircraft` (type, start, `alt`, `heading`, `speed`, `loadout`) when the mission depends on a role; omit `aircraft` to let the player buy at an airbase the faction owns. In play, only Fighter1, CAS1 and AttackHelo1 have been run as air-start player aircraft (`unk.player-aircraft-types`), and only Maris Airport as a player spawn (`unk.spawn-points`). Loadout presets are `armed`, `empty`, `hook` and `armed_hook`; or give a full list, one key per station (`nom.py unit KEY`, `nom.py mount KEY`). Success and failure must be written in terms of the target and the recovery, never of one aircraft type, so every allowed choice can win.
+- Give both player and AI aircraft suitable recovery options. Check ownership, runway/type compatibility and carrier equipment independently. Do not infer player spawn support from AI landing evidence. Avoid relying on an unverified carrier relaunch trigger.
+- Choose safe starts, readable approach routes and achievable flight geometry. Check terrain, waypoint altitude, sea clearance, factions and unit category keys. Avoid arbitrary aircraft orders that the mission format does not support.
+
+### Dialogue, messages and markers
+
+- Use `DialogueBox` for a compact initial briefing, an important decision acknowledgement, and the campaign handoff. Aim for 25–50 words per box, with a short title and a clear button such as `Understood`. Put longer context in the mission description. Do not stack boxes or repeat the briefing at every phase.
+- A dialogue objective completes when its button is clicked. Acknowledging instructions must not count as accomplishing the combat task or landing. Do not assume the box pauses the simulation or that it implements a multi-choice menu.
+- Use `ShowMessage` for concise system updates: a phase change, reinforcements, an asset under threat, a deadline warning, objective resolution and recovery instructions. Prefer one or two short sentences. Trigger meaningful updates once; avoid per-target spam and repeated timers.
+- **Event ids are the objectives' display names.** The compiler copies each event `id` into the objective's `UniqueName` and `DisplayName`, and ids may hold letters, digits, spaces and underscores. Write them as short player-facing titles (`Destroy the radar truck`, `Return to Maris and land`), not code names (`RadarFirst`). Check in play how the game lists them.
+- Provide clear, consistently named navigation and target references using the supported objective/waypoint fields. Include a recovery destination and approach guidance. Use `RevealUnit` only when the player is intended to know a target's location; discovery missions should reveal information progressively.
+- Ensure every marker, objective and briefing names the same place or target. A named waypoint is navigation guidance, not proof of landing. Do not use test-only spawned objects as player-facing markers or assume an objective is visibly marked without checking its display behavior.
+- Keep critical instructions available in the mission description or objective text after a transient message disappears. Avoid lengthy modal text during an attack or final approach.
+
+## Campaign and dynamic outcome prompt
+
+> Generate a set of missions using the rules above. Give each mission a distinct purpose, a consistent naming scheme and a clear start/recovery plan. Build a branch table listing each outcome condition, the exact next mission variant to select, and how that variant changes the next mission. Every announced variant must be included in the delivered set.
+>
+> When a mission's combat objective resolves, select and lock the applicable branch, then immediately start a short dialogue box telling the player which next mission variant to select. Also send a concise system message with the result and recovery instructions. Do not end the mission at the combat event or when the player acknowledges the box. Trigger final completion only after the required recovery. Repeat the exact next-variant name at final completion.
+
+### Branch and landing sequence
+
+Use this conceptual sequence, implementing only supported objectives and outcomes:
+
+1. **Resolve the operational result.** Evaluate primary and optional objectives at a defined cutoff. Give branches explicit, mutually exclusive conditions and precedence for simultaneous events. Stop competing branch paths so a later event cannot change the announced variant. Optional tasks that affect the branch must be settled or explicitly closed at this point.
+2. **Announce the next variant immediately.** Start the appropriate `DialogueBox` from the resolution event; display the exact mission-list name, a short reason and the recovery instruction. Start the recovery objective from the same event so it does not depend on the acknowledgement click. Do not attach `EndGame` to the combat event or the dialogue acknowledgement.
+3. **Recover before ending.** Require the operational result and a subsequent valid recovery. The verified `SuccessfulSortie` behavior is **land at an airbase, stop, then exit the aircraft**; touchdown alone did not complete it. Use a positive, attainable `minimum_score`: zero was observed to complete immediately. Verify the score requirement against the mission's actual activities; a `GiveScore` action alone has not established a reliable recovery gate.
+4. **Finish consistently.** On valid recovery, show the resolved result and exact next-variant name again, then issue the appropriate `EndGame` with a short readable delay. A recoverable setback can lead to another campaign variant after recovery. A terminal failure may end immediately when required by the brief; define how a loss on the return leg changes or cancels the earlier branch instruction.
+
+Activate recovery only after the operational result is resolved, and verify that an earlier sortie cannot satisfy it. Do not substitute a timer, low altitude, proximity waypoint, dialogue click or aircraft removal for a landing. `SuccessfulSortie` does not establish touchdown-only completion, a specific destination check, or all-player recovery in co-op. If those are required, identify the missing capability and validate a dedicated solution before promising it. State the supported land/stop/exit procedure plainly in the player briefing.
+
+Example branch dialogue (use actual delivered mission names):
+
+> **Operation complete — return to base**
+>
+> Radar destroyed; convoy survived. After this mission, select **02B — Open Corridor**. Return to Maris, land, stop and exit your aircraft to finish.
+>
+> **Button:** Understood
+
+The game does not carry campaign state between these missions. The player manually selects the named variant. Encode its starting situation in that variant's own mission file; do not invent automatic unlocks, persistent inventory or save-state transfer. Use a small number of meaningful branches, normally two or three, and reconverge them when appropriate to avoid an unmanageable number of missions. Make variants differ in objectives, threats, support or available routes, rather than dialogue alone.
+
+## Worked example: branch, announce, then recover
+
+`python tools/nom.py new branch_recover` prints a complete spec (`library/patterns/branch_recover.json`) that the test suite compiles and graph-checks. It follows the sequence above:
+
+- Two strike events are active from the start: `Destroy the radar truck` and `Destroy the convoy`. Whichever target falls first fires its event.
+- That event **stops** the other branch and the strike deadline, so two variants can never be announced and the combat deadline cannot defeat a successful return. It shows a short `ShowMessage`, and starts the recovery events.
+- The matching dialogue event (`Next mission 02A` or `02B`) is `after` the kill, so the box appears at once and does not wait for anything. Its text names the exact next variant and the landing procedure.
+- `Return to Maris and land` is a `sortie` event, dormant until the kill starts it. It ends the mission in Victory after the pilot leaves the stopped aircraft. `Recovery deadline` is a separate, longer timer that ends in Defeat.
+- Adapt it: change targets, units and positions; add a second `Brief` line only if needed; keep one dialogue box per decision. If the branches should depend on something other than "which falls first", design a different exclusive rule with `stop`, and check it with `nom.py graph`. The compiler's two notes that `Return to Maris and land` and `Recovery deadline` are started twice are expected: the second start does nothing.
+- Not yet played: this pattern is compiled and graph-checked only. Whether the box and the messages read well, how objective names are listed, and the full land-stop-exit finish need a played check.
+
+## Review and delivery prompt
+
+> Review the generated mission or campaign against its brief. Trace every path from Mission Start through objective activation, operational resolution, branch announcement, recovery and ending. Check early landing, ignored dialogue, optional-objective failure, loss of protected assets, deadlines during recovery and simultaneous branch conditions. Check each playable aircraft/loadout and recovery option. Fix contradictions in the source, compile again, and report remaining uncertainties without calling them verified.
+
+- Compile and run the repository's schema, rule, reference and graph checks. Inspect the warnings and the generated objectives/outcomes; do not equate a valid JSON file with a working mission. Use `nom.py` lookups and the current component definitions for syntax, including `end` as an object and explicit altitude for reached waypoints.
+- Keep regenerable specs or generators, consistent variant filenames, a brief phase outline and a branch table. Deliver clear installation and selection instructions. Install only when requested; the compiler uses the game Missions folder when found and otherwise falls back to `out/`.
+- Verify game events using the tools on the exact run's ACMI and log. Distinguish observed events from inferred cause or position matches. ACMI does not represent every unit category and cannot verify dialogue readability; record those limits and use an appropriate visual or played check where necessary.
+- Separate headless automation coverage from played verification. Dialogue acknowledgement, score qualification and landing/stop/exit recovery require appropriate player testing; do not remove these requirements merely to make a headless run pass. Notify the owner before any headless launch and honor the current run/pause instructions.
+- Record what a run showed in that session's `test_cases/sessionN/RESULTS.md`, and new work or open problems as an item in `ROADMAP.md` section 3 (see its section 4 for the run rules). A run the owner disturbed is discarded, repeated once if allowed, and not mentioned in any tracked file. State which paths were compiled only, run headless, or verified in play.

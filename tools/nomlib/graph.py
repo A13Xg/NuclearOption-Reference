@@ -2,7 +2,7 @@
 
     from nomlib.graph import analyze
     g = analyze(mission)       # dict: objectives, outcomes, units, timeline, problems, notes
-    python tools/nom.py graph mission.json [--json | --dot]
+    python tools/verification.py mission.json --timeline   (text); graph.analyze(mission) / to_dot(g) from Python
 
 An objective is *activated* when Mission Start (or an activated objective's completion) fires a StartObjective outcome that names it. Times are
 earliest-possible seconds from mission start where every step before is a WaitSeconds; a step that depends on a player or on an event in the world makes the
@@ -13,26 +13,10 @@ unit_counts is a ceiling on units present at once; a note says when the only pat
 import math
 
 import validate_mission as vm
-from nomlib import builtins
 from nomlib.ops import UNIT_LISTS
 
 POSITION_TYPES = ("DestroyUnits", "CaptureAirbase", "ReachWaypoints", "ReachUnits")
 PLAYER_TYPES = ("ReachWaypoints", "ReachUnits", "DialogueBox", "CrashAircraft", "SpotUnit", "SuccessfulSortie")
-
-
-def builtin_duplicates(mission, within_m=5.0):
-    """Notes for authored buildings that stand within `within_m` of a built-in building of the same type: the map already has that building, so this would be a second one, and a count of buildings must not count both (candidates/builtins)."""
-    key = vm.map_name_of(mission)
-    out = []
-    if key is None:
-        return out
-    for b in mission.get("buildings", []):
-        p = b.get("globalPosition") if isinstance(b, dict) else None
-        if not isinstance(p, dict) or not all(isinstance(p.get(k), (int, float)) for k in ("x", "z")):
-            continue
-        for r in builtins.nearby(key, p["x"], p["z"], within_m, type=b.get("type")):
-            out.append(f"building {b.get('UniqueName')!r} ({b.get('type')}) stands {r['distance_m']:g} m from the built-in {r['type']} {r['map_unit_name']}: the mission would have two; count the built-in buildings and the mission's separately")
-    return out
 
 
 def _bounds(objs, starts, root, order):
@@ -109,7 +93,6 @@ def analyze(mission):
     outs = {o["UniqueName"]: o for o in mission.get("outcomes", []) if isinstance(o, dict) and "UniqueName" in o}
     units = {u["UniqueName"]: (k, u) for k in UNIT_LISTS for u in mission.get(k, []) if isinstance(u, dict) and "UniqueName" in u}
     problems, notes = [], []
-    notes.extend(builtin_duplicates(mission))
     # which objective fires which outcome
     fired_by = {}
     for on, o in objs.items():
@@ -250,6 +233,38 @@ def analyze(mission):
                 problems.append(f"objective {n!r} (DestroyUnits, {order_}) targets {bad}, which nothing ever spawns: it never completes (a target that does not exist is not counted as destroyed, fact obj.destroy-late)")
             else:
                 notes.append(f"objective {n!r} (DestroyUnits, {order_}) lists {bad}, which nothing ever spawns; the other targets decide when it completes")
+    # CompleteOtherObjective that needs all its targets: a ring of them waits for itself and none ever completes
+    needs = {n: [t for t in o.get("targetObjectives", []) if t in objs] for n, o in objs.items()
+             if o.get("Type") == "CompleteOtherObjective" and o.get("completeOrder", "CompleteAll") in ("CompleteAll", "InOrder")}
+    done, ringed = set(), set()
+
+    def walk(n, path):
+        if n in path:
+            ring = path[path.index(n):] + [n]
+            if not (set(ring) & ringed):
+                problems.append("objectives " + " -> ".join(repr(r) for r in ring) + " each wait for the next to complete first (CompleteAll/InOrder): none of them ever completes")
+            ringed.update(ring)
+            return
+        if n in done or n not in needs:
+            return
+        for t in needs[n]:
+            walk(t, path + [n])
+        done.add(n)
+    for n in sorted(needs):
+        walk(n, [])
+    # a timer that a certain event stops before the timer can fire
+    for oc, x in outs.items():
+        if x.get("Type") != "StopOrCompleteObjective" or x.get("options") != "Stop":
+            continue
+        for stopper in fired_by.get(oc, []):
+            if stopper not in activated or not bounds[stopper]["certain"] or t_fire.get(stopper) is None:
+                continue
+            for tgt in x.get("objectivesToStart", []):
+                o = objs.get(tgt)
+                if o and o.get("Type") == "WaitSeconds" and tgt in activated and t_start.get(tgt) is not None and t_fire.get(tgt) is not None \
+                        and t_start[tgt] <= t_fire[stopper] < t_fire[tgt]:
+                    ends = any(objs_o.get("Type") == "EndGame" for objs_o in (outs.get(c, {}) for c in o.get("Outcomes", [])))
+                    problems.append(f"timer {tgt!r} (fires at {t_fire[tgt]:g} s) is stopped by {stopper!r} at {t_fire[stopper]:g} s, before it can fire" + (": the ending it carries never happens" if ends else ""))
     ai = [a for a in mission.get("aircraft", []) if isinstance(a, dict) and not a.get("playerControlled")]
     for n in sorted(activated):
         if objs[n].get("Type") == "ReachWaypoints" and any(a.get("faction") == objs[n].get("Faction") for a in ai):

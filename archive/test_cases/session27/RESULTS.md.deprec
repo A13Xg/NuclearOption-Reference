@@ -1,0 +1,9 @@
+# Session 27 first-pass results
+
+The headless batch contained 11 missions. Ten loaded and wrote ACMI replays; `s27_b_misc_fields` failed mission deserialization because its arbitrary `Tags` string could not convert to the `MissionTag` enum, then the game loaded Free Flight. See `headless.json` and `results.json`. A corrected repeat is pending.
+
+The six definition sweeps independently matched the mission's configured starts to distinct ACMI objects: aircraft 14/14, vehicles 44/44, ships 8/8, buildings 22/22, and scenery 38/38. All six reached timed Victory around 90 seconds. None of the eight supply container definitions was represented in ACMI; this does not establish whether physical containers spawned. Twelve aircraft sweep probes were destroyed between 18.156 and 24.735 seconds without an identified cause, so the sweep demonstrates initial appearance only.
+
+The short aircraft loadout mission operated and fired Scythe/MMR, but the replay does not prove station override or default fill behavior. Repeating a SpawnUnit action for the same named unit produced one ACMI object, with no second object at the later action. The saved missile appeared as a moving Boscali MMR-S3; the saved pilot's physical spawn was not observable. `playerMode: "Multiplayer"` was accepted by the headless auto-host, without establishing GUI or network behavior. `timeFactor=1.0` did not accelerate a 60-second timer. See the per-run records for replay and log filenames.
+
+These are first-pass observations, not final conclusions on the failed mission, time factor, aircraft survival, or supply containers.

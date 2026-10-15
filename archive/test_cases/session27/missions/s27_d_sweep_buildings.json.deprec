@@ -1,0 +1,758 @@
+{
+  "JsonVersion": 6,
+  "MapKey": {
+    "Type": "GameWorldPrefab",
+    "Path": "Terrain1"
+  },
+  "missionSettings": {
+    "description": "session27: spawnability sweep of buildings",
+    "allowEventContent": true,
+    "Tags": [],
+    "playerMode": "SingleAndMultiplayer",
+    "allowRespawn": false,
+    "playerStartingRank": 0,
+    "rankMultiplier": 1.0,
+    "successfulSortieBonus": 0.25,
+    "nuclearEscalationThreshold": 0.0,
+    "strategicEscalationThreshold": 0.0,
+    "minRankTacticalWarhead": 0,
+    "minRankStrategicWarhead": 0,
+    "cameraStartPosition": {
+      "IsOverride": false,
+      "Value": {
+        "Position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "Rotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        }
+      }
+    },
+    "missionRoads": {
+      "roads": []
+    },
+    "missionSeaLanes": {
+      "roads": []
+    },
+    "wrecksMaxNumber": 0,
+    "wrecksDecayTime": 0.0
+  },
+  "environment": {
+    "timeOfDay": 10.0,
+    "timeFactor": 0.0,
+    "weatherIntensity": 0.0,
+    "cloudAltitude": 1800.0,
+    "windSpeed": 0.0,
+    "windTurbulence": 0.0,
+    "windHeading": 0.0,
+    "windRandomHeading": 0.0,
+    "moonPhase": 14.0
+  },
+  "aircraft": [
+    {
+      "type": "Fighter1",
+      "faction": "Boscali",
+      "UniqueName": "Player",
+      "globalPosition": {
+        "x": 20000.0,
+        "y": 9000.0,
+        "z": 20000.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.7071068,
+        "z": 0.0,
+        "w": 0.7071068
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "playerControlled": true,
+      "playerControlledPriority": 0,
+      "savedLoadout": {
+        "Selected": [
+          {
+            "Key": "gun_20mm_internal"
+          },
+          {
+            "Key": "AAM2_double_internal"
+          },
+          {
+            "Key": "AAM1_double"
+          },
+          {
+            "Key": "AAM2_single"
+          }
+        ]
+      },
+      "livery": 0,
+      "liveryType": "Builtin",
+      "liveryName": "",
+      "fuel": 1.0,
+      "skill": 1.0,
+      "bravery": 0.5,
+      "startingSpeed": 150.0
+    }
+  ],
+  "vehicles": [],
+  "ships": [],
+  "buildings": [
+    {
+      "type": "Emplacement1_23mm",
+      "faction": "Boscali",
+      "UniqueName": "SW_00",
+      "globalPosition": {
+        "x": -30000.0,
+        "y": 31.043653356403865,
+        "z": 25000.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "Emplacement1_ATGM",
+      "faction": "Boscali",
+      "UniqueName": "SW_01",
+      "globalPosition": {
+        "x": -30000.0,
+        "y": 91.79828728117096,
+        "z": 29000.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "Emplacement1_MANPADS",
+      "faction": "Boscali",
+      "UniqueName": "SW_02",
+      "globalPosition": {
+        "x": -29750.0,
+        "y": 21.986996792365673,
+        "z": 10000.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "Emplacement1_MG",
+      "faction": "Boscali",
+      "UniqueName": "SW_03",
+      "globalPosition": {
+        "x": -29750.0,
+        "y": 189.0,
+        "z": 17750.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "Helipad",
+      "faction": "Boscali",
+      "UniqueName": "SW_04",
+      "globalPosition": {
+        "x": -29750.0,
+        "y": 235.0,
+        "z": 19750.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "VehicleDepot1",
+      "faction": "Boscali",
+      "UniqueName": "SW_05",
+      "globalPosition": {
+        "x": -29500.0,
+        "y": 101.0,
+        "z": 23000.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "ammoDump",
+      "faction": "Boscali",
+      "UniqueName": "SW_06",
+      "globalPosition": {
+        "x": -29250.0,
+        "y": 119.0,
+        "z": 24250.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "ammunitionBunker",
+      "faction": "Boscali",
+      "UniqueName": "SW_07",
+      "globalPosition": {
+        "x": -29000.0,
+        "y": 240.0,
+        "z": 21000.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "controlTower1",
+      "faction": "Boscali",
+      "UniqueName": "SW_08",
+      "globalPosition": {
+        "x": -28750.0,
+        "y": 102.75285437508364,
+        "z": -27000.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "enrichmentPlant1",
+      "faction": "Boscali",
+      "UniqueName": "SW_09",
+      "globalPosition": {
+        "x": -28500.0,
+        "y": 149.0,
+        "z": -21500.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "factory_large",
+      "faction": "Boscali",
+      "UniqueName": "SW_10",
+      "globalPosition": {
+        "x": -28500.0,
+        "y": 60.872061851901435,
+        "z": 16000.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "factory_tall",
+      "faction": "Boscali",
+      "UniqueName": "SW_11",
+      "globalPosition": {
+        "x": -28250.0,
+        "y": 53.0,
+        "z": 15500.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "fuelTank1",
+      "faction": "Boscali",
+      "UniqueName": "SW_12",
+      "globalPosition": {
+        "x": -28000.0,
+        "y": 64.95536343444462,
+        "z": 16000.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "gabionBunker1",
+      "faction": "Boscali",
+      "UniqueName": "SW_13",
+      "globalPosition": {
+        "x": -28000.0,
+        "y": 50.597812707932135,
+        "z": 18500.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "guardTower1",
+      "faction": "Boscali",
+      "UniqueName": "SW_14",
+      "globalPosition": {
+        "x": -28000.0,
+        "y": 84.0,
+        "z": 23500.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "hangar_med",
+      "faction": "Boscali",
+      "UniqueName": "SW_15",
+      "globalPosition": {
+        "x": -28000.0,
+        "y": 68.88381444429524,
+        "z": 24000.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "pillbox",
+      "faction": "Boscali",
+      "UniqueName": "SW_16",
+      "globalPosition": {
+        "x": -27500.0,
+        "y": 52.0,
+        "z": 17750.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "radarStation1",
+      "faction": "Boscali",
+      "UniqueName": "SW_17",
+      "globalPosition": {
+        "x": -27250.0,
+        "y": 598.0,
+        "z": 7000.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "refinery_main",
+      "faction": "Boscali",
+      "UniqueName": "SW_18",
+      "globalPosition": {
+        "x": -27250.0,
+        "y": 119.7725821584803,
+        "z": 16500.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "revetment1",
+      "faction": "Boscali",
+      "UniqueName": "SW_19",
+      "globalPosition": {
+        "x": -27250.0,
+        "y": 46.0,
+        "z": 18250.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "shelter1",
+      "faction": "Boscali",
+      "UniqueName": "SW_20",
+      "globalPosition": {
+        "x": -27000.0,
+        "y": 70.1734916090343,
+        "z": -27500.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    },
+    {
+      "type": "storageTank",
+      "faction": "Boscali",
+      "UniqueName": "SW_21",
+      "globalPosition": {
+        "x": -27000.0,
+        "y": 115.0,
+        "z": -26750.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      }
+    }
+  ],
+  "scenery": [],
+  "containers": [],
+  "missiles": [],
+  "pilots": [],
+  "factions": [
+    {
+      "factionName": "Boscali",
+      "preventJoin": false,
+      "preventDonation": false,
+      "supplies": [],
+      "startingBalance": 0.0,
+      "playerJoinAllowance": 20.0,
+      "playerTaxRate": 0.2,
+      "regularIncome": 5.0,
+      "excessFundsDistributePercent": 0.25,
+      "killReward": 1.0,
+      "airSkillMultiplier": 1.0,
+      "surfaceSkillMultiplier": 1.0,
+      "startingWarheads": 0,
+      "reserveWarheads": 0,
+      "reserveAirframes": 0,
+      "extraReservesPerPlayer": 1,
+      "AIAircraftLimit": 16,
+      "reduceAIPerFriendlyPlayer": 1.0,
+      "addAIPerEnemyPlayer": 1.0,
+      "cameraStartPosition": {
+        "IsOverride": false,
+        "Value": {
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 0.0
+          }
+        }
+      }
+    },
+    {
+      "factionName": "Primeva",
+      "preventJoin": false,
+      "preventDonation": false,
+      "supplies": [],
+      "startingBalance": 0.0,
+      "playerJoinAllowance": 20.0,
+      "playerTaxRate": 0.2,
+      "regularIncome": 5.0,
+      "excessFundsDistributePercent": 0.25,
+      "killReward": 1.0,
+      "airSkillMultiplier": 1.0,
+      "surfaceSkillMultiplier": 1.0,
+      "startingWarheads": 0,
+      "reserveWarheads": 0,
+      "reserveAirframes": 0,
+      "extraReservesPerPlayer": 1,
+      "AIAircraftLimit": 16,
+      "reduceAIPerFriendlyPlayer": 1.0,
+      "addAIPerEnemyPlayer": 1.0,
+      "cameraStartPosition": {
+        "IsOverride": false,
+        "Value": {
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 0.0
+          }
+        }
+      }
+    }
+  ],
+  "airbases": [],
+  "objectives": [
+    {
+      "Type": "None",
+      "UniqueName": "Mission Start",
+      "Faction": "",
+      "DisplayName": "Mission Start",
+      "Hidden": true,
+      "Outcomes": [
+        "Start timers"
+      ]
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "W_end",
+      "Faction": "Boscali",
+      "DisplayName": "W_end",
+      "Hidden": false,
+      "Outcomes": [
+        "End"
+      ],
+      "seconds": 90.0
+    }
+  ],
+  "outcomes": [
+    {
+      "Type": "StartObjective",
+      "UniqueName": "Start timers",
+      "objectivesToStart": [
+        "W_end"
+      ]
+    },
+    {
+      "Type": "EndGame",
+      "UniqueName": "End",
+      "endType": "Victory",
+      "endDelay": 0.0
+    }
+  ]
+}

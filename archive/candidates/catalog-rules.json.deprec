@@ -1,0 +1,976 @@
+{
+ "description": "The curated vocabulary that tools/build_catalog.py uses to give every unit and weapon mount of the game's definitions keywords and a description. Keywords from name_rules are this repository's reading of the display names (a search aid, not a game fact); stats come from candidates/unit-definitions.json and candidates/weapon-mounts.json, which were read from the game's files and not seen in play. Rules apply in order: every matching rule adds its tags, and the first matching rule with a 'says' supplies the category of a thing the research file has no class for (the scenery). Units that are disabled in the game's definitions (they never spawn) are left out automatically; not_listed names the others left out; name_overrides gives the one mount whose name in the game's log differs from its asset (the log writes it as CBO-400 x2).",
+ "kind_tags": {
+  "aircraft": [
+   "aircraft",
+   "air",
+   "flying"
+  ],
+  "vehicle": [
+   "vehicle",
+   "ground",
+   "land"
+  ],
+  "ship": [
+   "ship",
+   "naval",
+   "sea",
+   "vessel"
+  ],
+  "container": [
+   "container",
+   "cargo",
+   "supply"
+  ],
+  "building": [
+   "building",
+   "structure",
+   "static",
+   "ground"
+  ],
+  "scenery": [
+   "scenery",
+   "decor",
+   "static",
+   "prop"
+  ],
+  "mount": [
+   "weapon",
+   "mount",
+   "loadout",
+   "ordnance"
+  ],
+  "airbase": [
+   "airbase",
+   "airfield",
+   "runway",
+   "base"
+  ]
+ },
+ "kind_labels": {
+  "aircraft": "aircraft",
+  "vehicle": "ground vehicles",
+  "ship": "ships",
+  "container": "containers",
+  "building": "buildings",
+  "scenery": "scenery",
+  "mount": "weapon mounts",
+  "airbase": "airbases"
+ },
+ "aliases": {
+  "airplane": "aircraft",
+  "airplanes": "aircraft",
+  "plane": "aircraft",
+  "planes": "aircraft",
+  "aeroplane": "aircraft",
+  "jet": "aircraft",
+  "jets": "aircraft",
+  "airframe": "aircraft",
+  "aircrafts": "aircraft",
+  "heli": "helicopter",
+  "helo": "helicopter",
+  "chopper": "helicopter",
+  "helicopters": "helicopter",
+  "rotorcraft": "helicopter",
+  "fighters": "fighter",
+  "bombers": "bomber",
+  "trucks": "truck",
+  "tanks": "tank",
+  "armour": "armor",
+  "armoured": "armor",
+  "armored": "armor",
+  "boat": "ship",
+  "boats": "ship",
+  "ships": "ship",
+  "navy": "naval",
+  "warship": "ship",
+  "carriers": "carrier",
+  "vehicles": "vehicle",
+  "ground-vehicle": "vehicle",
+  "car": "vehicle",
+  "buildings": "building",
+  "missiles": "missile",
+  "bombs": "bomb",
+  "guns": "gun",
+  "cannon": "gun",
+  "cannons": "gun",
+  "autocannon": "gun",
+  "rockets": "rocket",
+  "weapons": "weapon",
+  "munition": "weapon",
+  "munitions-weapon": "weapon",
+  "aam": "air-to-air",
+  "a2a": "air-to-air",
+  "agm": "air-to-ground",
+  "a2g": "air-to-ground",
+  "sead": "anti-radiation",
+  "arm": "anti-radiation",
+  "antiradiation": "anti-radiation",
+  "aa": "anti-air",
+  "antiair": "anti-air",
+  "aaa": "anti-air",
+  "flak": "anti-air",
+  "sams": "sam",
+  "antitank": "anti-tank",
+  "atgm": "anti-tank",
+  "antiship": "anti-ship",
+  "asm": "anti-ship",
+  "ashm": "anti-ship",
+  "airport": "airbase",
+  "airfield": "airbase",
+  "airstrip": "airbase",
+  "runways": "runway",
+  "nuke": "nuclear",
+  "nukes": "nuclear",
+  "atomic": "nuclear",
+  "ew": "electronic-warfare",
+  "ecm": "electronic-warfare",
+  "jammer": "electronic-warfare",
+  "jamming": "electronic-warfare",
+  "apcs": "apc",
+  "ifvs": "ifv",
+  "lorry": "truck",
+  "supplies": "supply",
+  "fuel-tanker": "tanker",
+  "unmanned": "ugv",
+  "drone": "ugv",
+  "dozer": "engineer",
+  "bulldozer": "engineer",
+  "vtols": "vtol",
+  "radars": "radar",
+  "lasers": "laser",
+  "artillery-piece": "artillery",
+  "howitzer": "artillery",
+  "mlrs": "rocket-artillery"
+ },
+ "name_rules": [
+  {
+   "kinds": [
+    "aircraft"
+   ],
+   "match": "AttackHelo",
+   "tags": [
+    "helicopter",
+    "rotary",
+    "attack"
+   ]
+  },
+  {
+   "kinds": [
+    "aircraft"
+   ],
+   "match": "UtilityHelo",
+   "tags": [
+    "helicopter",
+    "rotary",
+    "utility",
+    "transport"
+   ]
+  },
+  {
+   "kinds": [
+    "aircraft"
+   ],
+   "match": "QuadVTOL",
+   "tags": [
+    "vtol",
+    "transport",
+    "heavy-lift"
+   ]
+  },
+  {
+   "kinds": [
+    "aircraft"
+   ],
+   "match": "VTOLTrainer",
+   "tags": [
+    "vtol",
+    "trainer"
+   ]
+  },
+  {
+   "kinds": [
+    "aircraft"
+   ],
+   "match": "^trainer$|Compass",
+   "tags": [
+    "trainer"
+   ]
+  },
+  {
+   "kinds": [
+    "aircraft"
+   ],
+   "match": "SmallFighter",
+   "tags": [
+    "fighter",
+    "light",
+    "jet"
+   ]
+  },
+  {
+   "kinds": [
+    "aircraft"
+   ],
+   "match": "^Fighter1$",
+   "tags": [
+    "fighter",
+    "jet"
+   ]
+  },
+  {
+   "kinds": [
+    "aircraft"
+   ],
+   "match": "Multirole",
+   "tags": [
+    "multirole",
+    "jet",
+    "fighter-bomber"
+   ]
+  },
+  {
+   "kinds": [
+    "aircraft"
+   ],
+   "match": "FastBomber",
+   "tags": [
+    "bomber",
+    "jet",
+    "strike"
+   ]
+  },
+  {
+   "kinds": [
+    "aircraft"
+   ],
+   "match": "Darkreach",
+   "tags": [
+    "jet",
+    "strike"
+   ]
+  },
+  {
+   "kinds": [
+    "aircraft"
+   ],
+   "match": "^CAS1$|Brawler",
+   "tags": [
+    "cas",
+    "close-air-support",
+    "attack",
+    "strike"
+   ]
+  },
+  {
+   "kinds": [
+    "aircraft"
+   ],
+   "match": "^COIN$|Cricket",
+   "tags": [
+    "coin",
+    "light-attack",
+    "attack"
+   ]
+  },
+  {
+   "kinds": [
+    "aircraft"
+   ],
+   "match": "^EW1$|Medusa",
+   "tags": [
+    "electronic-warfare",
+    "support"
+   ]
+  },
+  {
+   "kinds": [
+    "aircraft"
+   ],
+   "match": "^UFO$",
+   "tags": [
+    "event-content"
+   ]
+  },
+  {
+   "kinds": [
+    "vehicle"
+   ],
+   "match": "UGV1_grenade|Hexhound GMG",
+   "tags": [
+    "ugv",
+    "unmanned",
+    "grenade"
+   ]
+  },
+  {
+   "kinds": [
+    "vehicle"
+   ],
+   "match": "UGV1_SAM|Hexhound SAM",
+   "tags": [
+    "ugv",
+    "unmanned",
+    "sam",
+    "anti-air"
+   ]
+  },
+  {
+   "kinds": [
+    "vehicle"
+   ],
+   "match": "UGVDozer|Jackknife",
+   "tags": [
+    "ugv",
+    "unmanned",
+    "engineer"
+   ]
+  },
+  {
+   "kinds": [
+    "vehicle"
+   ],
+   "match": "SAMTrailer|Boltstrike|RSAM|StratoLance|_SAM|R9",
+   "tags": [
+    "sam",
+    "anti-air",
+    "missile",
+    "air-defense"
+   ]
+  },
+  {
+   "kinds": [
+    "vehicle"
+   ],
+   "match": "SPAAG|Anvil|_AA\\b|6x6_1_AA|AFV8_SAM|Air Defense",
+   "tags": [
+    "anti-air",
+    "air-defense"
+   ]
+  },
+  {
+   "kinds": [
+    "vehicle"
+   ],
+   "match": "CRAM",
+   "tags": [
+    "c-ram",
+    "air-defense",
+    "anti-air"
+   ]
+  },
+  {
+   "kinds": [
+    "vehicle"
+   ],
+   "match": "LADS|HEL\\b|Laser",
+   "tags": [
+    "laser",
+    "air-defense"
+   ]
+  },
+  {
+   "kinds": [
+    "vehicle"
+   ],
+   "match": "TBM-N",
+   "tags": [
+    "ballistic-missile",
+    "nuclear",
+    "strategic",
+    "missile",
+    "artillery"
+   ]
+  },
+  {
+   "kinds": [
+    "vehicle"
+   ],
+   "match": "TBM",
+   "tags": [
+    "ballistic-missile",
+    "strategic",
+    "missile",
+    "artillery"
+   ]
+  },
+  {
+   "kinds": [
+    "vehicle"
+   ],
+   "match": "MLRS",
+   "tags": [
+    "artillery",
+    "rocket-artillery",
+    "missile"
+   ]
+  },
+  {
+   "kinds": [
+    "vehicle"
+   ],
+   "match": "MART|Artillery",
+   "tags": [
+    "artillery"
+   ]
+  },
+  {
+   "kinds": [
+    "vehicle"
+   ],
+   "match": "APC",
+   "tags": [
+    "apc",
+    "armor",
+    "troop-transport"
+   ]
+  },
+  {
+   "kinds": [
+    "vehicle"
+   ],
+   "match": "IFV",
+   "tags": [
+    "ifv",
+    "armor",
+    "troop-transport"
+   ]
+  },
+  {
+   "kinds": [
+    "vehicle"
+   ],
+   "match": "^MBT|Spearhead|Type-12",
+   "tags": [
+    "tank",
+    "mbt",
+    "armor"
+   ]
+  },
+  {
+   "kinds": [
+    "vehicle"
+   ],
+   "match": "_AT\\b|AFV6 AT|LCV25 AT",
+   "tags": [
+    "anti-tank"
+   ]
+  },
+  {
+   "kinds": [
+    "vehicle"
+   ],
+   "match": "Radar",
+   "tags": [
+    "radar",
+    "sensor"
+   ]
+  },
+  {
+   "kinds": [
+    "vehicle"
+   ],
+   "match": "Fire Control|-FC\\b",
+   "tags": [
+    "fire-control",
+    "sensor"
+   ]
+  },
+  {
+   "kinds": [
+    "vehicle"
+   ],
+   "match": "MRAP",
+   "tags": [
+    "mrap",
+    "armor",
+    "troop-transport"
+   ]
+  },
+  {
+   "kinds": [
+    "vehicle"
+   ],
+   "match": "Recon",
+   "tags": [
+    "recon",
+    "sensor"
+   ]
+  },
+  {
+   "kinds": [
+    "vehicle"
+   ],
+   "match": "Tanker|-FT\\b",
+   "tags": [
+    "tanker",
+    "fuel",
+    "logistics"
+   ]
+  },
+  {
+   "kinds": [
+    "vehicle"
+   ],
+   "match": "Munitions|-M\\b",
+   "tags": [
+    "munitions",
+    "ammo",
+    "logistics"
+   ]
+  },
+  {
+   "kinds": [
+    "vehicle"
+   ],
+   "match": "Flatbed|-L\\b",
+   "tags": [
+    "flatbed",
+    "logistics"
+   ]
+  },
+  {
+   "kinds": [
+    "vehicle"
+   ],
+   "match": "Tractor|-T\\b",
+   "tags": [
+    "tractor",
+    "logistics"
+   ]
+  },
+  {
+   "kinds": [
+    "vehicle"
+   ],
+   "match": "Truck|MSV|HLT|LCV|LightTruck",
+   "tags": [
+    "truck"
+   ]
+  },
+  {
+   "kinds": [
+    "ship"
+   ],
+   "match": "Carrier|LFD",
+   "tags": [
+    "carrier",
+    "flight-deck",
+    "capital"
+   ]
+  },
+  {
+   "kinds": [
+    "ship"
+   ],
+   "match": "Destroyer",
+   "tags": [
+    "destroyer",
+    "warship",
+    "surface-combatant"
+   ]
+  },
+  {
+   "kinds": [
+    "ship"
+   ],
+   "match": "Frigate",
+   "tags": [
+    "frigate",
+    "warship",
+    "surface-combatant"
+   ]
+  },
+  {
+   "kinds": [
+    "ship"
+   ],
+   "match": "Corvette",
+   "tags": [
+    "corvette",
+    "warship",
+    "surface-combatant"
+   ]
+  },
+  {
+   "kinds": [
+    "ship"
+   ],
+   "match": "PatrolBoat",
+   "tags": [
+    "patrol-boat",
+    "small-craft"
+   ]
+  },
+  {
+   "kinds": [
+    "ship"
+   ],
+   "match": "LandingCraft",
+   "tags": [
+    "landing-craft",
+    "amphibious",
+    "transport",
+    "small-craft"
+   ]
+  },
+  {
+   "kinds": [
+    "building"
+   ],
+   "match": "Emplacement1_23mm",
+   "tags": [
+    "emplacement",
+    "anti-air",
+    "air-defense",
+    "defense"
+   ]
+  },
+  {
+   "kinds": [
+    "building"
+   ],
+   "match": "Emplacement1_MANPADS",
+   "tags": [
+    "emplacement",
+    "anti-air",
+    "air-defense",
+    "defense",
+    "missile"
+   ]
+  },
+  {
+   "kinds": [
+    "building"
+   ],
+   "match": "Emplacement1_ATGM",
+   "tags": [
+    "emplacement",
+    "anti-tank",
+    "defense",
+    "missile"
+   ]
+  },
+  {
+   "kinds": [
+    "building"
+   ],
+   "match": "Emplacement1_MG",
+   "tags": [
+    "emplacement",
+    "defense",
+    "gun"
+   ]
+  },
+  {
+   "kinds": [
+    "building"
+   ],
+   "match": "Helipad",
+   "tags": [
+    "helipad",
+    "airbase"
+   ]
+  },
+  {
+   "kinds": [
+    "building"
+   ],
+   "match": "controlTower",
+   "tags": [
+    "tower",
+    "airbase",
+    "control-tower"
+   ]
+  },
+  {
+   "kinds": [
+    "building"
+   ],
+   "match": "hangar|shelter|revetment",
+   "tags": [
+    "hangar",
+    "airbase",
+    "aircraft-shelter"
+   ]
+  },
+  {
+   "kinds": [
+    "building"
+   ],
+   "match": "radarStation",
+   "tags": [
+    "radar",
+    "sensor"
+   ]
+  },
+  {
+   "kinds": [
+    "building"
+   ],
+   "match": "ammo|ammunition",
+   "tags": [
+    "munitions",
+    "ammo",
+    "storage"
+   ]
+  },
+  {
+   "kinds": [
+    "building"
+   ],
+   "match": "fuelTank|storageTank|refinery",
+   "tags": [
+    "fuel",
+    "storage",
+    "industrial"
+   ]
+  },
+  {
+   "kinds": [
+    "building"
+   ],
+   "match": "enrichment",
+   "tags": [
+    "nuclear",
+    "industrial",
+    "strategic"
+   ]
+  },
+  {
+   "kinds": [
+    "building"
+   ],
+   "match": "factory",
+   "tags": [
+    "factory",
+    "industrial"
+   ]
+  },
+  {
+   "kinds": [
+    "building"
+   ],
+   "match": "VehicleDepot",
+   "tags": [
+    "depot",
+    "logistics"
+   ]
+  },
+  {
+   "kinds": [
+    "building"
+   ],
+   "match": "bunker|pillbox|guardTower",
+   "tags": [
+    "fortification",
+    "defense"
+   ]
+  },
+  {
+   "kinds": [
+    "container"
+   ],
+   "match": "Fuel",
+   "tags": [
+    "fuel",
+    "tanker",
+    "logistics"
+   ]
+  },
+  {
+   "kinds": [
+    "container"
+   ],
+   "match": "Munitions",
+   "tags": [
+    "munitions",
+    "ammo",
+    "logistics"
+   ]
+  },
+  {
+   "kinds": [
+    "container"
+   ],
+   "match": "Naval",
+   "tags": [
+    "naval",
+    "logistics"
+   ]
+  },
+  {
+   "kinds": [
+    "scenery"
+   ],
+   "match": "Wall|Barrier|hesco|gabion|camoNet",
+   "tags": [
+    "barrier",
+    "wall",
+    "cover"
+   ],
+   "says": "Wall or barrier"
+  },
+  {
+   "kinds": [
+    "scenery"
+   ],
+   "match": "Hulldown",
+   "tags": [
+    "cover",
+    "fighting-position"
+   ],
+   "says": "Vehicle fighting position"
+  },
+  {
+   "kinds": [
+    "scenery"
+   ],
+   "match": "Wreck",
+   "tags": [
+    "wreck",
+    "ruin"
+   ],
+   "says": "Wreck"
+  },
+  {
+   "kinds": [
+    "scenery"
+   ],
+   "match": "Ruin",
+   "tags": [
+    "ruin"
+   ],
+   "says": "Ruined building"
+  },
+  {
+   "kinds": [
+    "scenery"
+   ],
+   "match": "Crane",
+   "tags": [
+    "crane",
+    "industrial"
+   ],
+   "says": "Crane"
+  },
+  {
+   "kinds": [
+    "scenery"
+   ],
+   "match": "Container",
+   "tags": [
+    "container-prop"
+   ],
+   "says": "Shipping container prop"
+  },
+  {
+   "kinds": [
+    "scenery"
+   ],
+   "match": "Platform|ConcretePad",
+   "tags": [
+    "platform",
+    "pad"
+   ],
+   "says": "Platform or pad"
+  },
+  {
+   "kinds": [
+    "scenery"
+   ],
+   "match": "Cone|Cylinder|Column|Ring|Truss|Bend|pipeline|coolingTower|SolarPanels|FlareStack",
+   "tags": [
+    "structure-prop"
+   ],
+   "says": "Structural prop"
+  }
+ ],
+ "mount_key_rules": [
+  {
+   "match": "^AAM",
+   "tags": [
+    "air-to-air"
+   ]
+  },
+  {
+   "match": "^AGM|^ATGM|^IRMS",
+   "tags": [
+    "air-to-ground"
+   ]
+  },
+  {
+   "match": "^ARM",
+   "tags": [
+    "anti-radiation",
+    "air-to-ground"
+   ]
+  },
+  {
+   "match": "^AShM",
+   "tags": [
+    "anti-ship",
+    "air-to-ground"
+   ]
+  },
+  {
+   "match": "^CruiseMissile",
+   "tags": [
+    "cruise-missile",
+    "air-to-ground",
+    "long-range"
+   ]
+  },
+  {
+   "match": "BallisticMissile",
+   "tags": [
+    "ballistic-missile",
+    "long-range"
+   ]
+  },
+  {
+   "match": "^Rocket",
+   "tags": [
+    "rocket",
+    "air-to-ground"
+   ]
+  },
+  {
+   "match": "scanner",
+   "tags": [
+    "scanner"
+   ]
+  },
+  {
+   "match": "penetrator",
+   "tags": [
+    "penetrator",
+    "bunker-buster"
+   ]
+  },
+  {
+   "match": "demolition",
+   "tags": [
+    "demolition"
+   ]
+  },
+  {
+   "match": "cluster",
+   "tags": [
+    "cluster"
+   ]
+  },
+  {
+   "match": "internal",
+   "tags": [
+    "internal-bay"
+   ]
+  }
+ ],
+ "not_listed": {
+  "pilotDismounted": "the dismounted pilot is a game definition but not a unit a mission lists (the validator rejects it in `containers`; ROADMAP W10)"
+ },
+ "name_overrides": {
+  "bomb_cluster1_dual_internal": "CBO-400 x2"
+ }
+}

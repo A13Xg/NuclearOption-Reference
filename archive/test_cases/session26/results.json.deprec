@@ -1,0 +1,340 @@
+[
+ {
+  "mission": "s26_a_skill01",
+  "predict": "read game log and ACMI; compare with controls",
+  "question": "what changes when Boscali aircraft skill is 0.1?",
+  "player_altitude_drops": [],
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-14T18-09-41_s26_a_skill01_Terrain1.acmi",
+   "choice": "latest headless run",
+   "seconds": 249.595,
+   "objects": 129,
+   "air": 3
+  },
+  "weapons": {
+   "AAM-29 Scythe (Weapon+Missile)": {
+    "count": 3,
+    "first_t": 9.2
+   },
+   "MMR-S3 (Weapon+Missile)": {
+    "count": 2,
+    "first_t": 25.5
+   }
+  },
+  "units": [
+   {
+    "name": "B_skill",
+    "note": "skill 0.1",
+    "found": true,
+    "status": "destroyed",
+    "coalition": "Boscali",
+    "type": "Air+FixedWing",
+    "off_m": 180,
+    "t_first": 1.0,
+    "removed": 32.496,
+    "path_m": 6099,
+    "net_m": 3455,
+    "end": [
+     616,
+     1362
+    ],
+    "expect": "compare fate and weapons",
+    "final_alt": 1805,
+    "placeholder": false
+   },
+   {
+    "name": "P_control",
+    "note": "control skill 0.7",
+    "found": true,
+    "status": "destroyed",
+    "coalition": "Primeva",
+    "type": "Air+FixedWing",
+    "off_m": 180,
+    "t_first": 1.0,
+    "removed": 30.218,
+    "path_m": 5917,
+    "net_m": 2676,
+    "end": [
+     -564,
+     401
+    ],
+    "expect": "compare fate and weapons",
+    "final_alt": 1772,
+    "placeholder": false
+   }
+  ],
+  "unplanned_air": [
+   {
+    "name": "FS-12 Revoker",
+    "t_first": 1.0,
+    "at": [
+     -19820,
+     0,
+     8994
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   }
+  ],
+  "result": "ran clean"
+ },
+ {
+  "mission": "s26_b_skill10",
+  "predict": "read game log and ACMI; compare with controls",
+  "question": "what changes when Boscali aircraft skill is 1.0?",
+  "player_altitude_drops": [],
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-14T18-13-53_s26_b_skill10_Terrain1.acmi",
+   "choice": "latest headless run",
+   "seconds": 249.545,
+   "objects": 133,
+   "air": 3
+  },
+  "weapons": {
+   "AAM-29 Scythe (Weapon+Missile)": {
+    "count": 2,
+    "first_t": 21.4
+   },
+   "MMR-S3 (Weapon+Missile)": {
+    "count": 1,
+    "first_t": 25.5
+   }
+  },
+  "units": [
+   {
+    "name": "B_skill",
+    "note": "skill 1.0",
+    "found": true,
+    "status": "destroyed",
+    "coalition": "Boscali",
+    "type": "Air+FixedWing",
+    "off_m": 178,
+    "t_first": 1.0,
+    "removed": 30.458,
+    "path_m": 5313,
+    "net_m": 2518,
+    "end": [
+     -257,
+     782
+    ],
+    "expect": "compare fate and weapons",
+    "final_alt": 2047,
+    "placeholder": false
+   },
+   {
+    "name": "P_control",
+    "note": "control skill 0.7",
+    "found": true,
+    "status": "destroyed",
+    "coalition": "Primeva",
+    "type": "Air+FixedWing",
+    "off_m": 178,
+    "t_first": 1.0,
+    "removed": 30.322,
+    "path_m": 5662,
+    "net_m": 2700,
+    "end": [
+     -598,
+     399
+    ],
+    "expect": "compare fate and weapons",
+    "final_alt": 1787,
+    "placeholder": false
+   }
+  ],
+  "unplanned_air": [
+   {
+    "name": "FS-12 Revoker",
+    "t_first": 1.0,
+    "at": [
+     -19821,
+     0,
+     8994
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   }
+  ],
+  "result": "ran clean"
+ },
+ {
+  "mission": "s26_c_capture",
+  "predict": "read game log and ACMI; compare with controls",
+  "question": "when do CompleteSome/InOrder capture objectives fire at defense 500?",
+  "player_altitude_drops": [],
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-14T18-18-06_s26_c_capture_Terrain1.acmi",
+   "choice": "latest headless run",
+   "seconds": 311.113,
+   "objects": 1725,
+   "air": 1
+  },
+  "weapons": {},
+  "units": [
+   {
+    "name": "A1",
+    "note": "lighter capture strength at K92 Highway Strip",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Medium+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     19184,
+     12874
+    ],
+    "expect": "capture timing unknown",
+    "final_alt": 134,
+    "placeholder": false
+   },
+   {
+    "name": "A2",
+    "note": "lighter capture strength at Dustbowl Highway Strip",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Medium+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     13526,
+     -7150
+    ],
+    "expect": "capture timing unknown",
+    "final_alt": 144,
+    "placeholder": false
+   },
+   {
+    "name": "A3",
+    "note": "lighter capture strength at South Boscali General Aviation",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Medium+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -9855,
+     -6206
+    ],
+    "expect": "capture timing unknown",
+    "final_alt": 140,
+    "placeholder": false
+   },
+   {
+    "name": "M_some",
+    "note": "marker",
+    "found": false,
+    "expect": "observe whether/when CompleteSome completes"
+   },
+   {
+    "name": "M_order",
+    "note": "marker",
+    "found": false,
+    "expect": "observe whether/when InOrder completes"
+   }
+  ],
+  "unplanned_air": [
+   {
+    "name": "FS-12 Revoker",
+    "t_first": 1.0,
+    "at": [
+     -19821,
+     0,
+     8994
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   }
+  ],
+  "result": "ran clean"
+ },
+ {
+  "mission": "s26_d_ignus",
+  "predict": "read game log and ACMI; compare with controls",
+  "question": "which faction owns native City Airport without an entry?",
+  "player_altitude_drops": [],
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-14T18-23-18_s26_d_ignus_Terrain_naval.acmi",
+   "choice": "latest headless run",
+   "seconds": 207.072,
+   "objects": 109,
+   "air": 3
+  },
+  "weapons": {},
+  "units": [
+   {
+    "name": "B_city",
+    "note": "Boscali near City Airport",
+    "found": true,
+    "status": "destroyed",
+    "coalition": "Boscali",
+    "type": "Air+FixedWing",
+    "off_m": 179,
+    "t_first": 1.0,
+    "removed": 18.911,
+    "path_m": 3253,
+    "net_m": 2072,
+    "end": [
+     -973,
+     2089
+    ],
+    "expect": "landing/fate unknown",
+    "final_alt": 1118,
+    "placeholder": false
+   },
+   {
+    "name": "P_city",
+    "note": "Primeva near City Airport",
+    "found": true,
+    "status": "destroyed",
+    "coalition": "Primeva",
+    "type": "Air+FixedWing",
+    "off_m": 179,
+    "t_first": 1.0,
+    "removed": 18.231,
+    "path_m": 3179,
+    "net_m": 2208,
+    "end": [
+     -651,
+     3945
+    ],
+    "expect": "landing/fate unknown",
+    "final_alt": 1122,
+    "placeholder": false
+   }
+  ],
+  "unplanned_air": [
+   {
+    "name": "FS-12 Revoker",
+    "t_first": 1.0,
+    "at": [
+     679,
+     500,
+     8994
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   }
+  ],
+  "result": "ran clean"
+ }
+]

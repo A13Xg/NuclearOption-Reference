@@ -23,7 +23,7 @@
       "name": "type",
       "type": "ref:aircraft",
       "required": true,
-      "doc": "Aircraft type key from registries/aircraft.json."
+      "doc": "Aircraft type key from catalog/catalog.json (aircraft)."
     },
     {
       "name": "faction",

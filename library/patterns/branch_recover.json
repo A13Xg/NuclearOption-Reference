@@ -1,0 +1,218 @@
+{
+ "spec": 1,
+ "name": "branch_recover",
+ "description": "A branching strike with a recovery gate. Destroying the radar truck or the convoy first decides the next mission variant: a dialogue box and a message announce it at once, the other branch and the strike deadline are stopped, and the mission ends in Victory only when the player lands, stops and leaves the aircraft (SuccessfulSortie, started by the kill, so an earlier landing cannot count). Event ids are the objectives' display names, so they read as player-facing titles. A separate recovery deadline replaces the strike deadline.",
+ "map": "Terrain1",
+ "player": {
+  "faction": "Boscali",
+  "aircraft": {
+   "type": "CAS1",
+   "at": {
+    "x": -5000,
+    "z": 15000
+   },
+   "alt": 3000,
+   "heading": 270,
+   "speed": 200,
+   "loadout": "armed"
+  }
+ },
+ "airbases": [
+  {
+   "name": "Maris Airport",
+   "owner": "Boscali"
+  },
+  {
+   "name": "Sandrift Airbase",
+   "owner": "Primeva"
+  }
+ ],
+ "units": [
+  {
+   "kind": "vehicle",
+   "id": "Radar",
+   "type": "HLT-R",
+   "faction": "Primeva",
+   "at": {
+    "auto": "land",
+    "near": {
+     "x": -30000,
+     "z": 20000
+    }
+   },
+   "hold": true
+  },
+  {
+   "kind": "convoy",
+   "id": "Convoy",
+   "type": "MBT1",
+   "faction": "Primeva",
+   "count": 3,
+   "spacing": 60,
+   "route": [
+    {
+     "x": -34250,
+     "z": 25500
+    },
+    {
+     "x": -33750,
+     "z": 25500
+    },
+    {
+     "x": -33250,
+     "z": 25500
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "id": "Brief",
+   "when": {
+    "start": true
+   },
+   "do": [
+    {
+     "message": "Strike the Radar or the Convoy. Your first kill decides the next mission."
+    }
+   ]
+  },
+  {
+   "id": "Read the briefing",
+   "when": {
+    "dialogue": {
+     "title": "Briefing",
+     "body": "Destroy the radar truck or the tank convoy. Whichever falls first sets your next mission. Then return to Maris, land, stop and leave the aircraft.",
+     "button": "Understood"
+    }
+   }
+  },
+  {
+   "id": "Strike deadline",
+   "when": {
+    "seconds": 600
+   },
+   "do": [
+    {
+     "message": "Out of time."
+    },
+    {
+     "end": {
+      "result": "Defeat",
+      "delay": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "Destroy the radar truck",
+   "when": {
+    "destroyed": [
+     "Radar"
+    ]
+   },
+   "do": [
+    {
+     "stop": [
+      "Destroy the convoy",
+      "Strike deadline"
+     ]
+    },
+    {
+     "message": "Radar destroyed. Return to Maris, land, stop and leave the aircraft."
+    },
+    {
+     "start": [
+      "Return to Maris and land",
+      "Recovery deadline"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Next mission 02A",
+   "after": "Destroy the radar truck",
+   "when": {
+    "dialogue": {
+     "title": "Radar down",
+     "body": "Next mission: select 02A - Dark Skies. Return to Maris, land, stop and leave the aircraft to finish.",
+     "button": "Understood"
+    }
+   }
+  },
+  {
+   "id": "Destroy the convoy",
+   "when": {
+    "destroyed": [
+     "Convoy"
+    ]
+   },
+   "do": [
+    {
+     "stop": [
+      "Destroy the radar truck",
+      "Strike deadline"
+     ]
+    },
+    {
+     "message": "Convoy destroyed. Return to Maris, land, stop and leave the aircraft."
+    },
+    {
+     "start": [
+      "Return to Maris and land",
+      "Recovery deadline"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Next mission 02B",
+   "after": "Destroy the convoy",
+   "when": {
+    "dialogue": {
+     "title": "Convoy down",
+     "body": "Next mission: select 02B - Open Corridor. Return to Maris, land, stop and leave the aircraft to finish.",
+     "button": "Understood"
+    }
+   }
+  },
+  {
+   "id": "Return to Maris and land",
+   "dormant": true,
+   "when": {
+    "sortie": {
+     "minimum_score": 1
+    }
+   },
+   "do": [
+    {
+     "message": "Sortie complete."
+    },
+    {
+     "end": {
+      "result": "Victory",
+      "delay": 5
+     }
+    }
+   ]
+  },
+  {
+   "id": "Recovery deadline",
+   "dormant": true,
+   "when": {
+    "seconds": 900
+   },
+   "do": [
+    {
+     "message": "You did not recover in time."
+    },
+    {
+     "end": {
+      "result": "Defeat",
+      "delay": 3
+     }
+    }
+   ]
+  }
+ ]
+}

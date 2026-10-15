@@ -1,0 +1,206 @@
+[
+ {
+  "mission": "s26r_capture",
+  "predict": "read per-run log and ACMI; single corrected repeat",
+  "question": "do default-strength APCs capture defense-500 airbases and fire CompleteSome/InOrder?",
+  "player_altitude_drops": [],
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-14T18-29-22_s26r_capture_Terrain1.acmi",
+   "choice": "latest headless run",
+   "seconds": 310.748,
+   "objects": 127,
+   "air": 1
+  },
+  "weapons": {},
+  "units": [
+   {
+    "name": "A1",
+    "note": "lighter capture strength at K92 Highway Strip",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Medium+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     19184,
+     12874
+    ],
+    "expect": "capture timing unknown",
+    "final_alt": 134,
+    "placeholder": false
+   },
+   {
+    "name": "A2",
+    "note": "lighter capture strength at Dustbowl Highway Strip",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Medium+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     13526,
+     -7150
+    ],
+    "expect": "capture timing unknown",
+    "final_alt": 144,
+    "placeholder": false
+   },
+   {
+    "name": "A3",
+    "note": "lighter capture strength at South Boscali General Aviation",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Medium+Vehicle",
+    "off_m": 0,
+    "t_first": 1.0,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -9855,
+     -6206
+    ],
+    "expect": "capture timing unknown",
+    "final_alt": 140,
+    "placeholder": false
+   },
+   {
+    "name": "M_some",
+    "note": "marker",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 3.1,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -26250,
+     1250
+    ],
+    "expect": "observe whether/when CompleteSome completes",
+    "final_alt": 19,
+    "placeholder": false
+   },
+   {
+    "name": "M_order",
+    "note": "marker",
+    "found": true,
+    "status": "stopped moving before the end",
+    "coalition": "Boscali",
+    "type": "Ground+Heavy+Vehicle+Tank",
+    "off_m": 0,
+    "t_first": 3.1,
+    "removed": null,
+    "path_m": 0,
+    "net_m": 0,
+    "end": [
+     -24750,
+     16750
+    ],
+    "expect": "observe whether/when InOrder completes",
+    "final_alt": 133,
+    "placeholder": false
+   }
+  ],
+  "unplanned_air": [
+   {
+    "name": "FS-12 Revoker",
+    "t_first": 1.0,
+    "at": [
+     -19822,
+     0,
+     8994
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   }
+  ],
+  "result": "ran clean"
+ },
+ {
+  "mission": "s26r_ignus",
+  "predict": "read per-run log and ACMI; single corrected repeat",
+  "question": "does holding both fighters airborne until 100 s expose native City Airport access?",
+  "player_altitude_drops": [],
+  "log": "loaded",
+  "exceptions": [],
+  "replay": {
+   "file": "2026-10-14T18-34-34_s26r_ignus_Terrain_naval.acmi",
+   "choice": "latest headless run",
+   "seconds": 231.162,
+   "objects": 109,
+   "air": 3
+  },
+  "weapons": {},
+  "units": [
+   {
+    "name": "B_city",
+    "note": "Boscali near City Airport",
+    "found": true,
+    "status": "destroyed",
+    "coalition": "Boscali",
+    "type": "Air+FixedWing",
+    "off_m": 179,
+    "t_first": 1.0,
+    "removed": 22.056,
+    "path_m": 4468,
+    "net_m": 4466,
+    "end": [
+     1849,
+     3237
+    ],
+    "expect": "landing/fate unknown",
+    "final_alt": 969,
+    "placeholder": false
+   },
+   {
+    "name": "P_city",
+    "note": "Primeva near City Airport",
+    "found": true,
+    "status": "destroyed",
+    "coalition": "Primeva",
+    "type": "Air+FixedWing",
+    "off_m": 179,
+    "t_first": 1.0,
+    "removed": 22.039,
+    "path_m": 4417,
+    "net_m": 4415,
+    "end": [
+     1799,
+     4851
+    ],
+    "expect": "landing/fate unknown",
+    "final_alt": 945,
+    "placeholder": false
+   }
+  ],
+  "unplanned_air": [
+   {
+    "name": "FS-12 Revoker",
+    "t_first": 1.0,
+    "at": [
+     680,
+     500,
+     8994
+    ],
+    "status": "still moving at the end",
+    "removed": null
+   }
+  ],
+  "result": "ran clean"
+ }
+]
