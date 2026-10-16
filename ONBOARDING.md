@@ -48,7 +48,3 @@ How the pieces fit together. To build a mission, read `skills/nuclear-option-mis
 - A new spec block: add a component under `library/components/` and handle it in `tools/nomlib/compile.py`.
 - A new check: add a rule to `rules.json`; see the existing entries for the expression form.
 - A newly observed behaviour: add a fact to `library/facts.json`, and update or remove the matching entry in `library/unknowns.json`.
-
-## The archive
-
-`archive/` holds the research this repository grew from: the test sessions, replays' summaries, the extraction scripts that built the catalog from the game's files, the regression tests and the earlier documents. Every file there ends in `.deprec`; strip the suffix and put the file back at the same path to use it again. The `evidence` paths in `library/facts.json` such as `test_cases/session7/RESULTS.md` now live at `archive/test_cases/session7/RESULTS.md.deprec`. Nothing outside `archive/` imports from it.

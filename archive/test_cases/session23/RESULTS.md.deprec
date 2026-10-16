@@ -1,9 +1,0 @@
-# Session 23: omitted vehicle fields
-
-The mission loaded, ran for its full 120 s timer, and produced an ACMI replay. Independent review compared the five vehicle trajectories and the airbase capture marker with the mission fields.
-
-- A vehicle with `holdPosition` omitted and three waypoints moved about 1,851 m; the explicit `false` control with three waypoints moved about 2,028 m. Different terrain prevents a precise speed or route comparison.
-- A vehicle with `holdPosition` omitted and no waypoints stayed horizontally still. Controls with `holdPosition: false` and either an empty or omitted `waypoints` field also stayed still. In this run, omitting `holdPosition` matched the move/stay classification of explicit `false`, while omitting `waypoints` matched an empty list.
-- The APC with `CaptureStrength` and `CaptureDefense` omitted captured K92, whose configured defense was 1.0. Five airbase objects switched coalition and the completion marker appeared at 3.068 s in ACMI. The log confirms K92 moved from PrimevaHQ to BoscaliHQ.
-
-These are observations for the tested units and terrain, not universal default values. The plan note for `V_wpkey_omit` incorrectly says “three waypoints”; its mission entry omits the key and has none. The log's `TOTAL CAPTURE 36` is not a timestamp.

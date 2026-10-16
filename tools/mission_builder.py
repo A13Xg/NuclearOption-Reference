@@ -75,7 +75,7 @@ def add_player(m):
 def install(name, mission, out_dir=None, game=False, force=False):
     """Save mission as <out_dir>/<name>/<name>.json with its meta.json (default out_dir: out/ in this repo, git-ignored).
     With game=True also install it into the game's Missions folder. Both go through install.install_mission: a folder that was not generated
-    here (or was edited since, for example re-saved in the Mission Editor) is never overwritten unless force=True, and then it is moved to the archive."""
+    here (or was edited since, for example re-saved in the Mission Editor) is never overwritten unless force=True, and then it is moved to the backup folder (paths.BACKUP)."""
     import install as guard
     folder = guard.install_mission(name, mission, out_dir or os.path.join(ROOT, "out"), "mission_builder.install", force)
     target = "(not installed in the game)"

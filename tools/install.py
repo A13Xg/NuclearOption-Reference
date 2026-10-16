@@ -3,7 +3,7 @@
 install_mission(name, mission, dest_root)  writes <dest_root>/<name>/<name>.json and meta.json plus a marker file '.noref-generated' that
 records the SHA-256 of the mission it wrote. A folder is overwritten only if it carries the marker and its mission file still has that hash
 (so it was generated here and not edited since). A folder without the marker (a mission the user made or re-saved in the editor) is never touched;
-with force=True it is first moved to <ARCHIVE>/overwritten/ and then replaced.
+with force=True it is first moved to <BACKUP>/overwritten/ (paths.BACKUP, outside the repo) and then replaced.
 """
 import datetime
 import hashlib
@@ -11,6 +11,7 @@ import json
 import os
 import re
 import shutil
+import sys
 
 import paths
 
@@ -47,11 +48,12 @@ def install_mission(name, mission, dest_root, generator="mission_builder", force
                 ours = False
         if not ours:
             if not force:
-                raise RefusedOverwrite(f"{folder} exists and was not generated here (or was edited since); pass force=True to move it to the archive and replace it")
+                raise RefusedOverwrite(f"{folder} exists and was not generated here (or was edited since); pass force=True to move it to the backup folder and replace it")
             stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
-            keep = os.path.join(paths.ARCHIVE, "overwritten", f"{name}-{stamp}")
+            keep = os.path.join(paths.BACKUP, "overwritten", f"{name}-{stamp}")
             os.makedirs(os.path.dirname(keep), exist_ok=True)
             shutil.move(folder, keep)
+            print(f"moved the existing {folder} to {keep}", file=sys.stderr)
     os.makedirs(folder, exist_ok=True)
     with open(os.path.join(folder, name + ".json"), "wb") as f:
         f.write(data)
