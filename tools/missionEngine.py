@@ -31,7 +31,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import install  # noqa: E402
-import validate_mission as vm  # noqa: E402
+import paths  # noqa: E402
 import verification  # noqa: E402
 from nomlib import library  # noqa: E402
 from nomlib.compile import SpecError, compile_spec  # noqa: E402
@@ -185,17 +185,19 @@ def cmd_add(a):
             die(f"every {a.section} entry needs a '{key}': {json.dumps(it)[:120]}")
     lst = spec.setdefault(a.section, [])
     existing = {x.get(key): i for i, x in enumerate(lst)}
+    done = []
     for it in new:
         if it[key] in existing:
             if not a.replace:
                 die(f"{a.section} already has {it[key]!r}. Use --replace to overwrite it, or pick another {key}")
             lst[existing[it[key]]] = it
-            print(f"replaced {a.section[:-1]} {it[key]}")
+            done.append(f"replaced {a.section[:-1]} {it[key]}")
         else:
             lst.append(it)
             existing[it[key]] = len(lst) - 1
-            print(f"added {a.section[:-1]} {it[key]}  ({a.section}: {len(lst)})")
-    save_spec(a.name, spec)
+            done.append(f"added {a.section[:-1]} {it[key]}  ({a.section}: {len(lst)})")
+    save_spec(a.name, spec)  # save before reporting, so a closed output pipe cannot leave a reported change unsaved
+    print("\n".join(done))
     print(status_line(spec))
 
 
@@ -336,7 +338,7 @@ def cmd_install(a):
         if missions:
             print("installed in the game:", install.install_mission(game_name, mission, missions, "missionEngine", a.force))
         else:
-            print("the game's data folder was not found; wrote", install.install_mission(game_name, mission, os.path.join(vm.ROOT, "out"), "missionEngine", a.force), "- copy the folder into the game's Missions folder yourself")
+            print("the game's data folder was not found; wrote", install.install_mission(game_name, mission, paths.OUT, "missionEngine", a.force), "- copy the folder into the game's Missions folder yourself")
     except (install.RefusedOverwrite, ValueError, OSError) as e:
         die(f"not installed: {e}")
 
@@ -480,5 +482,14 @@ def main(argv=None):
     a.f(a)
 
 
+def _run(main):
+    """Run main; when the reader of stdout goes away (piped into head), stop quietly with exit 1 instead of a traceback."""
+    try:
+        return main()
+    except BrokenPipeError:
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())  # the interpreter flushes stdout at exit
+        return 1
+
+
 if __name__ == "__main__":
-    main()
+    sys.exit(_run(main))

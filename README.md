@@ -51,6 +51,7 @@ For an LLM agent, give it `skills/nuclear-option-missions/SKILL.md`; it is the c
 | `registries/` | Native airbases with their centres, and which aircraft were seen to land where |
 | `world/` | Map keys, the grid reference system and the terrain heightmaps |
 | `examples/` | The blank mission the compiler starts from |
+| `tests/` | The regression suite: `pip install -r requirements-dev.txt`, then `python -m pytest` (it runs in CI on every pull request) |
 | `work/` | Created when you build: one folder per mission with its `spec.json` and the built `NAME.json` (not tracked) |
 
 ## Verifying a mission

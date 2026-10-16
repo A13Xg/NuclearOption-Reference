@@ -21,6 +21,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import paths  # noqa: E402
 import validate_mission as vm  # noqa: E402
 from nomlib import graph  # noqa: E402
 from nomlib.ops import Mission  # noqa: E402
@@ -28,7 +29,7 @@ from nomlib.ops import Mission  # noqa: E402
 SIDE = {"Boscali": "BLUFOR", "Primeva": "OPFOR", "": "Neutral"}
 SIDES = ("BLUFOR", "OPFOR", "Neutral")
 LISTS = ("aircraft", "vehicles", "ships", "buildings", "scenery", "containers")
-WORK = os.path.join(vm.ROOT, "work")
+WORK = paths.WORK
 
 
 def side_of(faction):
@@ -288,5 +289,14 @@ def main(argv=None):
     return worst
 
 
+def _run(main):
+    """Run main; when the reader of stdout goes away (piped into head), stop quietly with exit 1 instead of a traceback."""
+    try:
+        return main()
+    except BrokenPipeError:
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())  # the interpreter flushes stdout at exit
+        return 1
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(_run(main))

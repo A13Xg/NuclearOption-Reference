@@ -12,7 +12,6 @@ Every parameter is defined in library/components/*.json.
 import copy
 import difflib
 import math
-import re
 
 import grid
 import maps
@@ -241,7 +240,6 @@ class Compiler:
 
     def add_unit(self, kind, d, where, uid=None, at_override=None):
         uid = uid or d["id"]
-        comp = self.comps[f"unit.{kind}"]
         if kind == "scenery":
             fac = ""
         else:
@@ -554,7 +552,8 @@ class Compiler:
                 seen.append(cur)
                 cur = by[cur].get("after")
             return seen
-        anc = {eid: ancestors(eid) for eid in by}
+        for eid in by:
+            ancestors(eid)  # reports any cycle in the after chains
         if self.problems:
             return
         pf = self.player_faction

@@ -1,0 +1,140 @@
+"""The three command-line tools: the documented commands run, a full build-and-install cycle works, and bad input fails cleanly."""
+import json
+import os
+
+import pytest
+
+PLAYER = '{"faction":"Boscali","aircraft":{"type":"Fighter1","at":{"x":-20000,"z":0},"alt":9000,"heading":90,"speed":150}}'
+SAM = '{"kind":"vehicle","id":"SAM Truck","type":"Truck2-RSAM","faction":"Primeva","at":{"auto":"land","near":{"x":-30000,"z":25000}},"heading":90}'
+EVENTS = ('[{"id":"Destroy the SAM truck","when":{"destroyed":["SAM Truck"]},"do":[{"message":"SAM destroyed"},{"end":{"result":"Victory"}}]},'
+          '{"id":"Out of time","when":{"seconds":600},"do":[{"end":{"result":"Defeat"}}]}]')
+
+DOCUMENTED = [
+    ("catalogUse", "guide"), ("catalogUse", "find", "fighter"), ("catalogUse", "find", "sam truck"), ("catalogUse", "use", "MBT1"),
+    ("catalogUse", "use", "trigger.destroyed"), ("catalogUse", "use", "load.dup-names"), ("catalogUse", "list", "patterns"),
+    ("catalogUse", "list", "unknowns"), ("catalogUse", "list", "types"), ("catalogUse", "where", "-30000", "25000"),
+    ("catalogUse", "can", "Maris Airport", "Fighter1"), ("catalogUse", "find", "tank", "--where", "cost_musd<20"),
+    ("verification", "--list-rules"), ("verification", "--explain", "unique-names"),
+    ("missionEngine", "--help"), ("verification", "--help"), ("catalogUse", "--help"),
+]
+
+
+@pytest.mark.parametrize("args", DOCUMENTED, ids=lambda a: " ".join(a))
+def test_documented_command_runs(cli, args):
+    r = cli(*args)
+    assert r.returncode == 0, r.stderr[-800:]
+    assert "Traceback" not in r.stderr
+    assert r.stdout.strip()
+
+
+def test_worked_example_builds_and_installs(cli):
+    """The worked example in SKILL.md, end to end (install goes to the temporary game folder set up in conftest)."""
+    name = "sam_strike"
+    steps = [("new", name, "--description", "Destroy the SAM truck before the clock runs out", "--force"),
+             ("set", name, "player", PLAYER),
+             ("add", name, "airbases", '{"name":"Maris Airport","owner":"Boscali"}'),
+             ("add", name, "units", SAM),
+             ("add", name, "events", EVENTS)]
+    for step in steps:
+        r = cli("missionEngine", *step)
+        assert r.returncode == 0, (step, r.stdout, r.stderr)
+    r = cli("missionEngine", "build", name)
+    assert r.returncode == 0 and "VERIFICATION: PASS" in r.stdout, r.stdout[-1500:]
+    os.makedirs(os.environ["NO_GAME_DATA"], exist_ok=True)
+    r = cli("missionEngine", "install", name)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert os.path.isfile(os.path.join(os.environ["NO_GAME_DATA"], "Missions", name, name + ".json"))
+    r = cli("verification", name, "--json")
+    assert r.returncode == 0 and json.loads(r.stdout)["status"] == "PASS"
+
+
+def test_install_refuses_a_foreign_folder_and_force_backs_it_up(cli):
+    name = "foreign"
+    for step in [("new", name, "--pattern", "single_tank", "--force"), ("build", name)]:
+        assert cli("missionEngine", *step).returncode == 0
+    folder = os.path.join(os.environ["NO_GAME_DATA"], "Missions", name)
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, "mine.json"), "w") as f:
+        f.write("{}")
+    r = cli("missionEngine", "install", name)
+    assert r.returncode != 0 and "not generated here" in (r.stdout + r.stderr)
+    r = cli("missionEngine", "install", name, "--force")
+    assert r.returncode == 0, r.stderr
+    assert "moved the existing" in r.stderr
+    backups = os.listdir(os.path.join(os.environ["NO_BACKUP"], "overwritten"))
+    assert any(b.startswith(name + "-") for b in backups)
+
+
+def test_stdin_and_file_json(cli, tmp_path):
+    name = "stdin_json"
+    assert cli("missionEngine", "new", name, "--force").returncode == 0
+    assert cli("missionEngine", "add", name, "units", "-", stdin=SAM).returncode == 0
+    f = tmp_path / "events.json"
+    f.write_text(EVENTS)
+    assert cli("missionEngine", "add", name, "events", "@" + str(f)).returncode == 0
+    r = cli("missionEngine", "show", name)
+    assert "SAM Truck" in r.stdout and "Out of time" in r.stdout
+
+
+@pytest.mark.parametrize("bad", ['{"kind":"vehicle"', '{"kind":"vehicle","id":"A","type":"MBT1","faction":"Primeva","at":{"x":NaN,"z":0}}', "[1, 2]"])
+def test_bad_json_is_refused_without_traceback(cli, bad):
+    assert cli("missionEngine", "new", "badjson", "--force").returncode == 0
+    r = cli("missionEngine", "add", "badjson", "units", bad)
+    assert r.returncode != 0
+    assert "Traceback" not in r.stderr
+
+
+@pytest.mark.parametrize("name", ["../escape", "a/b", "spec", ""])
+def test_unusable_mission_names_are_refused(cli, name):
+    r = cli("missionEngine", "new", name, "--force")
+    assert r.returncode != 0
+    assert "Traceback" not in r.stderr
+
+
+def test_unknown_parameter_suggests_the_right_one(cli):
+    assert cli("missionEngine", "new", "typo", "--force").returncode == 0
+    r = cli("missionEngine", "add", "typo", "units", '{"kind":"vehicle","id":"T","type":"MBT1","faction":"Primeva","at":{"x":-30000,"z":25000},"hdg":90}')
+    assert "Did you mean: heading?" in r.stdout
+    r = cli("missionEngine", "build", "typo")
+    assert r.returncode != 0
+
+
+def test_verification_of_a_missing_file_fails_cleanly(cli):
+    r = cli("verification", "no_such_mission")
+    assert r.returncode != 0 and "Traceback" not in r.stderr
+
+
+def test_ops_rename_updates_references(cli, tmp_path):
+    name = "ops_src"
+    for step in [("new", name, "--pattern", "single_tank", "--force"), ("build", name)]:
+        assert cli("missionEngine", *step).returncode == 0
+    src = os.path.join(os.environ["NO_WORK"], name, name + ".json")
+    out = tmp_path / "renamed.json"
+    r = cli("missionEngine", "ops", src, "rename", "vehicles", "Tank", "Panzer", "-o", str(out))
+    assert r.returncode == 0, r.stdout + r.stderr
+    text = out.read_text()
+    assert "Panzer" in text and '"Tank"' not in text
+    assert cli("verification", str(out)).returncode == 0
+
+
+def test_ops_singular_list_name_gets_a_suggestion(cli):
+    name = "ops_kind"
+    for step in [("new", name, "--pattern", "single_tank", "--force"), ("build", name)]:
+        assert cli("missionEngine", *step).returncode == 0
+    src = os.path.join(os.environ["NO_WORK"], name, name + ".json")
+    r = cli("missionEngine", "ops", src, "get", "vehicle", "Tank")
+    assert r.returncode != 0 and "did you mean 'vehicles'" in r.stderr
+
+
+@pytest.mark.skipif(os.name == "nt", reason="uses a POSIX shell pipe")
+@pytest.mark.parametrize("tool,args", [("catalogUse", "list mounts"), ("verification", "--list-rules")])
+def test_piped_output_closed_early_has_no_traceback(tool, args):
+    """`tool ... | head -1`: the reader leaves early; the tool must stop quietly, not print a BrokenPipeError traceback."""
+    import shlex
+    import subprocess
+    import sys
+    from conftest import ROOT
+    cmd = f"{shlex.quote(sys.executable)} tools/{tool}.py {args} | head -1 > /dev/null"
+    for _ in range(3):  # the race between the writer and head exiting means one run may not hit the closed pipe
+        r = subprocess.run(["sh", "-c", cmd], cwd=ROOT, capture_output=True, text=True, timeout=60)
+        assert "Traceback" not in r.stderr, r.stderr

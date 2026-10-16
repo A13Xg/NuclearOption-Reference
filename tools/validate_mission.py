@@ -1,7 +1,6 @@
 """Validate a Nuclear Option mission file (JsonVersion 6) against the schemas, registries and rules in this repo.
 
-CLI:     python tools/validate_mission.py <mission.json> [<mission.json> ...] [--json] [--strict]
-Library: put tools/ on sys.path, then  from validate_mission import validate; result = validate(mission_dict)
+Library only (the command line is tools/verification.py): put tools/ on sys.path, then  from validate_mission import validate; result = validate(mission_dict)
 Needs:   Python 3.9+, jsonschema 4.18+ (it installs `referencing`). Reads only files in this repo; no game install needed.
 
 validate() never raises. It returns a dict:
@@ -15,15 +14,12 @@ validate() never raises. It returns a dict:
   rule_errors    rules that raised while running; rules_skipped lists rules not run because the structure is wrong
   unverified     things outside the terrain data (their terrain rules are skipped)
 offenders names the units (UniqueName) that break a rule, or is None when the rule is not about a list of units.
-Exit code of the CLI: 1 if any file is not ok; with --strict also 1 if any is not clean.
 """
-import argparse
 import ast
 import collections
 import json
 import math
 import os
-import sys
 
 import jsonschema
 from referencing import Registry, Resource
@@ -683,83 +679,3 @@ def load_mission(path):
         raw = f.read()
     text = raw.decode("utf-16") if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else raw.decode("utf-8-sig")
     return json.loads(text, parse_constant=_reject_constant)
-
-
-def _show(entries, label, limit=110):
-    for f in entries:
-        who = f["offenders"]
-        shown = "" if who is None else f" [{len(who)}: {', '.join(who[:6])}{'...' if len(who) > 6 else ''}]"
-        print(f"  {label} {f['id']}: {f['description'][:limit]}{shown}")
-
-
-def _report(path, args, results):
-    try:
-        mission = load_mission(path)
-    except (OSError, ValueError, RecursionError) as e:
-        r = {"ok": False, "clean": False, "map": None, "schema_errors": [f"cannot read {path}: {type(e).__name__}: {e}"],
-             "rule_failures": [], "rule_warnings": [], "range_warnings": [], "rule_errors": [], "rules_skipped": [], "unverified": []}
-    else:
-        r = validate(mission)
-    results[path] = r
-    if not args.json:
-        status = "OK" if r["ok"] else "NOT OK"
-        print(f"{path}: {status}{' (clean)' if r['clean'] else ''} (map {r['map']})")
-        for e in r["schema_errors"][:25]:
-            print("  schema:", e)
-        if len(r["schema_errors"]) > 25:
-            print(f"  schema: ... {len(r['schema_errors']) - 25} more")
-        _show(r["rule_failures"], "ERROR")
-        _show(r["rule_warnings"], "warning")
-        for w in r["range_warnings"][:15]:
-            print("  range:", w)
-        if len(r["range_warnings"]) > 15:
-            print(f"  range: ... {len(r['range_warnings']) - 15} more")
-        for e in r["rule_errors"]:
-            print(f"  rule error {e['id']}: {e['error']}")
-        if r["rules_skipped"] and not r["map"]:
-            print(f"  rules not run: no known map ({len(r['rules_skipped'])} skipped)")
-        elif r["rules_skipped"]:
-            print(f"  rules not run because the structure is wrong: {', '.join(r['rules_skipped'])}")
-        for u in r["unverified"][:15]:
-            print("  unverified:", u)
-        if len(r["unverified"]) > 15:
-            print(f"  unverified: ... {len(r['unverified']) - 15} more")
-    return not r["ok"] or (args.strict and not r["clean"])
-
-
-def main():
-    for stream in (sys.stdout, sys.stderr):  # unit names may not be encodable in the console code page
-        if hasattr(stream, "reconfigure"):
-            stream.reconfigure(encoding="utf-8", errors="replace")
-    ap = argparse.ArgumentParser(description="Validate Nuclear Option mission files (JsonVersion 6).", allow_abbrev=False)
-    ap.add_argument("files", nargs="*", help="mission .json files")
-    ap.add_argument("--list-rules", action="store_true", help="print every rule: id, level, first sentence")
-    ap.add_argument("--explain", metavar="RULE_ID", help="print one rule: level, full description and the expression it evaluates")
-    ap.add_argument("--json", action="store_true", help="machine-readable output (one object; with several files an object keyed by file name)")
-    ap.add_argument("--strict", action="store_true", help="exit 1 on warnings and unverified notes too")
-    args = ap.parse_args()
-    if args.list_rules or args.explain:
-        rules = _data_init()["rules"]
-        if args.explain:
-            hit = [r for r in rules if r["id"] == args.explain]
-            if not hit:
-                sys.exit(f"no rule {args.explain!r}; --list-rules shows the ids")
-            r = hit[0]
-            print(f"{r['id']}  [{r['level']}]")
-            print(r["description"])
-            print("expression:", r["expr"])
-        else:
-            for r in rules:
-                print(f"{r['level']:8} {r['id']:44} {r['description'].split('. ')[0][:110]}")
-        return
-    if not args.files:
-        ap.error("give at least one mission file (or --list-rules / --explain)")
-    results = {}
-    failed = [_report(p, args, results) for p in args.files]
-    if args.json:
-        print(json.dumps(next(iter(results.values())) if len(results) == 1 else results, indent=1))
-    sys.exit(1 if any(failed) else 0)
-
-
-if __name__ == "__main__":
-    main()

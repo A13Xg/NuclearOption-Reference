@@ -16,7 +16,7 @@ How the pieces fit together. To build a mission, read `skills/nuclear-option-mis
 2. **Compile** (`tools/nomlib/compile.py`). Each spec block is a *component* (`library/components/`) that knows which mission fields it writes. The compiler starts from the editor's blank mission (`examples/empty-mission-both-factions.json`, loaded by `tools/mission_builder.py`), adds units, objectives and outcomes, resolves positions (coordinates, grid references, "near this airbase", "any safe land or water near here"), and checks the result.
 3. **Verify.** `tools/validate_mission.py` applies the schemas (`schema/`), the cross-field rules (`rules.json`), the editor's value ranges and the terrain (`world/`). `tools/nomlib/graph.py` follows the objectives and reports what starts when and what can never happen. `verification.py` combines them and adds the metrics.
 4. **Edit** a finished mission with `missionEngine.py ops` (`tools/nomlib/ops.py`). Each operation re-validates and refuses to write a change that makes the mission invalid.
-5. **Install** (`tools/install.py`) writes `out/<name>/` and, when the game's data folder exists, the game's Missions folder. It refuses to overwrite a folder it did not generate. `python tools/paths.py` prints where the game's folders were found; override with `NUCLEAR_OPTION_DIR` or `NO_GAME_DATA`.
+5. **Install** (`tools/install.py`) writes `out/<name>/` and, when the game's data folder exists, the game's Missions folder. It refuses to overwrite a folder it did not generate. `python tools/paths.py` prints where the game's folders were found; override with `NUCLEAR_OPTION_DIR` or `NO_GAME_DATA`. `NO_WORK` and `NO_OUT` move `work/` and `out/`, and `NO_BACKUP` the folder `install --force` moves a replaced mission to.
 
 ## Where the knowledge lives
 
@@ -41,6 +41,10 @@ How the pieces fit together. To build a mission, read `skills/nuclear-option-mis
 - **Levels.** A rule at `error` was seen to make the game refuse or drop the mission; `warning` is an editor constraint or a precaution. A component with status `not tested` was never seen to work.
 - **Names are unique inside a list**, and every name an objective lists as an outcome must exist, or the game refuses the mission.
 - **The tools are run from the repository root** as `python tools/<name>.py`. Each documents its usage with `--help`; a failed check or build exits 1 and invalid usage exits 2.
+
+## Tests
+
+`pip install -r requirements-dev.txt`, then `python -m pytest` from the repository root. The suite builds every pattern, compiles the `use` fragment of every catalog unit and weapon mount, runs the documented commands, a full build-and-install cycle and bad input. It redirects `work/`, `out/` and the game folder into a temporary directory. `python -m pyflakes tools tests` is the lint step. Both run in CI (`.github/workflows/tests.yml`). Add a test with every new component, rule or fix.
 
 ## Extending it
 
