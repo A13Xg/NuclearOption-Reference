@@ -15,7 +15,6 @@ The reference table is library/relations.json. Operations raise OpError with a m
 import copy
 import fnmatch
 import json
-import math
 import os
 import re
 
@@ -105,6 +104,9 @@ class Mission:
         return {n for k in UNIT_LISTS for n in self.names(k)}
 
     def get(self, kind, name):
+        if kind not in NAMED_LISTS:
+            near = [k for k in NAMED_LISTS if k.rstrip("s") == str(kind).rstrip("s")]
+            raise OpError(f"unknown list {kind!r}" + (f"; did you mean {near[0]!r}?" if near else "") + f" Lists: {', '.join(NAMED_LISTS)}")
         for o in self.data.get(kind, []):
             if isinstance(o, dict) and o.get("UniqueName") == name:
                 return o

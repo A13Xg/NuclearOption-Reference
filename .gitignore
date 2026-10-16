@@ -2,5 +2,6 @@ __pycache__/
 *.pyc
 .venv/
 .claude/
-out/
+exportedMissions/
 work/
+.pytest_cache/

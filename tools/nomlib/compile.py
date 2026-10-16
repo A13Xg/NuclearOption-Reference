@@ -12,7 +12,6 @@ Every parameter is defined in library/components/*.json.
 import copy
 import difflib
 import math
-import re
 
 import grid
 import maps
@@ -31,6 +30,9 @@ GROUP_KINDS = ("formation", "convoy", "fleet", "cluster")
 LIST_OF = {"aircraft": "aircraft", "vehicle": "vehicles", "ship": "ships", "building": "buildings", "scenery": "scenery", "container": "containers"}
 POSITION_TRIGGERS = ("destroyed", "captured", "reached", "near_units")
 PLAYER_TRIGGERS = ("reached", "near_units", "dialogue", "crash", "spot", "sortie")   # objectives only a player's aircraft can complete (graph.PLAYER_TYPES)
+
+
+SECTION_OF = {"aircraft": "aircraft", "vehicle": "groundVehicles"}  # catalog.json section of a registry kind, where it is not the kind + "s"
 
 
 class SpecError(Exception):
@@ -99,7 +101,7 @@ class Compiler:
             reg = t[4:]
             keys = self._registry(reg)
             if v not in keys:
-                self.err(where, f"{n}={v!r} is not a {reg} key.{_near(v, keys)} See catalog/catalog.json ({ {"aircraft": "aircraft", "vehicle": "groundVehicles"}.get(reg, reg + "s") } section)" if reg != "scenery" else f"{n}={v!r} is not a scenery key.{_near(v, keys)}")
+                self.err(where, f"{n}={v!r} is not a {reg} key.{_near(v, keys)} See catalog/catalog.json ({SECTION_OF.get(reg, reg + 's')} section)" if reg != "scenery" else f"{n}={v!r} is not a scenery key.{_near(v, keys)}")
                 return False
             return True
         if t in ("enum", "const") and v not in p.get("enum", []):
@@ -241,7 +243,6 @@ class Compiler:
 
     def add_unit(self, kind, d, where, uid=None, at_override=None):
         uid = uid or d["id"]
-        comp = self.comps[f"unit.{kind}"]
         if kind == "scenery":
             fac = ""
         else:
@@ -554,7 +555,8 @@ class Compiler:
                 seen.append(cur)
                 cur = by[cur].get("after")
             return seen
-        anc = {eid: ancestors(eid) for eid in by}
+        for eid in by:
+            ancestors(eid)  # reports any cycle in the after chains
         if self.problems:
             return
         pf = self.player_faction

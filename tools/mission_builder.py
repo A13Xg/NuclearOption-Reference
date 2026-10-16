@@ -1,7 +1,7 @@
 """Helpers for generating missions from the editor's blank Heartland mission (examples/empty-mission-both-factions.json).
 
 new_mission, base_unit, aircraft_unit, vehicle_unit, ship_unit, container_unit, airbase_entry and add_player only need the repo.
-install() saves a mission under out/<name>/ (git-ignored) and, with game=True and if the game's data folder exists on this machine, also copies it
+install() saves a mission under exportedMissions/<name>/ (git-ignored) and, with game=True and if the game's data folder exists on this machine, also copies it
 into the game's Missions folder: use it to make your own missions. It goes through install.py, which never replaces a mission folder it did not generate
 or one edited since. Played test sessions are staged by session.py."""
 import json
@@ -73,11 +73,12 @@ def add_player(m):
 
 
 def install(name, mission, out_dir=None, game=False, force=False):
-    """Save mission as <out_dir>/<name>/<name>.json with its meta.json (default out_dir: out/ in this repo, git-ignored).
+    """Save mission as <out_dir>/<name>/<name>.json with its meta.json (default out_dir: exportedMissions/ in this repo, git-ignored).
     With game=True also install it into the game's Missions folder. Both go through install.install_mission: a folder that was not generated
     here (or was edited since, for example re-saved in the Mission Editor) is never overwritten unless force=True, and then it is moved to the backup folder (paths.BACKUP)."""
     import install as guard
-    folder = guard.install_mission(name, mission, out_dir or os.path.join(ROOT, "out"), "mission_builder.install", force)
+    import paths
+    folder = guard.install_mission(name, mission, out_dir or paths.OUT, "mission_builder.install", force)
     target = "(not installed in the game)"
     if game:
         missions = guard.game_missions_dir()

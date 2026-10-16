@@ -9,7 +9,10 @@ Usage: python tools/missionEngine.py <command> NAME ...      (from the repo root
   remove NAME SECTION ID                  remove a unit, event or airbase by id (airbase: by name)
   show NAME [--spec]                      what the mission holds so far and whether it builds; --spec prints the whole spec
   build NAME [--timeline]                 compile the spec to work/NAME/NAME.json and verify it (verification.py): PASS or FAIL with metrics
-  install NAME [--as GAMENAME] [--force]  copy a built, passing mission into the game's Missions folder (or out/ when the game is not found)
+  install NAME [--export game|local] [--as GAMENAME] [--force]
+                                          (alias: export) copy a built, passing mission to the game's Missions folder and to
+                                          exportedMissions/ in this repo (both by default; --export picks one). When the game's folder
+                                          is not found the mission still goes to exportedMissions/, and the output says so
   sweep NAME --vary PATH=v1;v2 [...]      one mission per combination of the varied spec values, in work/NAME/sweep/
   ops TARGET OP ARGS... [-o FILE]         edit a finished mission file (an editor-saved one too): rename, remove, clone, move, height, heading,
                                           faction, loadout, field, translate; TARGET is a file or a built mission name. Every change is re-checked
@@ -31,7 +34,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import install  # noqa: E402
-import validate_mission as vm  # noqa: E402
+import paths  # noqa: E402
 import verification  # noqa: E402
 from nomlib import library  # noqa: E402
 from nomlib.compile import SpecError, compile_spec  # noqa: E402
@@ -185,17 +188,19 @@ def cmd_add(a):
             die(f"every {a.section} entry needs a '{key}': {json.dumps(it)[:120]}")
     lst = spec.setdefault(a.section, [])
     existing = {x.get(key): i for i, x in enumerate(lst)}
+    done = []
     for it in new:
         if it[key] in existing:
             if not a.replace:
                 die(f"{a.section} already has {it[key]!r}. Use --replace to overwrite it, or pick another {key}")
             lst[existing[it[key]]] = it
-            print(f"replaced {a.section[:-1]} {it[key]}")
+            done.append(f"replaced {a.section[:-1]} {it[key]}")
         else:
             lst.append(it)
             existing[it[key]] = len(lst) - 1
-            print(f"added {a.section[:-1]} {it[key]}  ({a.section}: {len(lst)})")
-    save_spec(a.name, spec)
+            done.append(f"added {a.section[:-1]} {it[key]}  ({a.section}: {len(lst)})")
+    save_spec(a.name, spec)  # save before reporting, so a closed output pipe cannot leave a reported change unsaved
+    print("\n".join(done))
     print(status_line(spec))
 
 
@@ -331,14 +336,34 @@ def cmd_install(a):
     if not rep["ok"] and not a.force:
         die(f"not installed: verification {rep['status']} ({', '.join(rep['failed_checks'])}). Fix it, build again, or --force")
     game_name = a.as_name or a.name
+    want = EXPORT_TARGETS[a.export.lower()] if a.export else {"game", "local"}
     missions = install.game_missions_dir()
-    try:
-        if missions:
-            print("installed in the game:", install.install_mission(game_name, mission, missions, "missionEngine", a.force))
-        else:
-            print("the game's data folder was not found; wrote", install.install_mission(game_name, mission, os.path.join(vm.ROOT, "out"), "missionEngine", a.force), "- copy the folder into the game's Missions folder yourself")
-    except (install.RefusedOverwrite, ValueError, OSError) as e:
-        die(f"not installed: {e}")
+    if "game" in want and not missions:
+        only = "only " if "local" in want else ""
+        print(f"the game's Missions folder was not found (looked in {paths.MISSIONS}; set NO_GAME_DATA to the game's data folder). "
+              f"Exporting {only}to {paths.OUT}: copy the folder into the game's Missions folder yourself")
+        want = (want - {"game"}) | {"local"}
+    failed = False
+    for target, dest, label in (("game", missions, "exported to the game's Missions folder"), ("local", paths.OUT, "exported to the local folder")):
+        if target not in want:
+            continue
+        try:
+            print(f"{label}: {install.install_mission(game_name, mission, dest, 'missionEngine', a.force)}")
+        except (install.RefusedOverwrite, ValueError, OSError) as e:
+            print(f"not exported to the {'game' if target == 'game' else 'local folder'}: {e}", file=sys.stderr)
+            failed = True
+    if failed:
+        sys.exit(1)
+
+
+# --export values: the two destinations, with the longer spellings accepted too
+EXPORT_TARGETS = {"game": {"game"}, "gamedir": {"game"}, "local": {"local"}, "localfolder": {"local"}}
+
+
+def export_target(value):
+    if value.lower() not in EXPORT_TARGETS:
+        raise argparse.ArgumentTypeError("use game (the game's Missions folder) or local (exportedMissions/ in this repo)")
+    return value
 
 
 def cmd_sweep(a):
@@ -470,7 +495,9 @@ def main(argv=None):
     s = sp.add_parser("remove"); s.add_argument("name"); s.add_argument("section"); s.add_argument("id"); s.set_defaults(f=cmd_remove)
     s = sp.add_parser("show"); s.add_argument("name"); s.add_argument("--spec", action="store_true"); s.set_defaults(f=cmd_show)
     s = sp.add_parser("build"); s.add_argument("name"); s.add_argument("--timeline", action="store_true"); s.set_defaults(f=cmd_build)
-    s = sp.add_parser("install"); s.add_argument("name"); s.add_argument("--as", dest="as_name"); s.add_argument("--force", action="store_true"); s.set_defaults(f=cmd_install)
+    s = sp.add_parser("install", aliases=["export"]); s.add_argument("name"); s.add_argument("--as", dest="as_name"); s.add_argument("--force", action="store_true")
+    s.add_argument("--export", type=export_target, metavar="game|local", help="only this destination (default: both the game's Missions folder and exportedMissions/)")
+    s.set_defaults(f=cmd_install)
     s = sp.add_parser("sweep"); s.add_argument("name"); s.add_argument("--vary", action="append", required=True, metavar="PATH=v1;v2"); s.set_defaults(f=cmd_sweep)
     s = sp.add_parser("ops"); s.add_argument("target"); s.add_argument("op"); s.add_argument("args", nargs="*"); s.add_argument("-o"); s.add_argument("--inplace", action="store_true")
     s.add_argument("--cascade", action="store_true"); s.add_argument("--ground", action="store_true"); s.add_argument("--dy", type=float, default=0.0); s.add_argument("--force", action="store_true"); s.set_defaults(f=cmd_ops)
@@ -480,5 +507,14 @@ def main(argv=None):
     a.f(a)
 
 
+def _run(main):
+    """Run main; when the reader of stdout goes away (piped into head), stop quietly with exit 1 instead of a traceback."""
+    try:
+        return main()
+    except BrokenPipeError:
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())  # the interpreter flushes stdout at exit
+        return 1
+
+
 if __name__ == "__main__":
-    main()
+    sys.exit(_run(main))

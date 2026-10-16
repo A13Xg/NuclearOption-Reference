@@ -115,6 +115,15 @@ CURATED = {
     "unit.scenery": {"kind": "scenery", "id": "Barrier", "type": "ConcreteBarrier1", "at": LAND, "heading": 90},
 }
 
+# examples that replace what the patterns would give: the fleet sits in water on both maps, the dialogue is not tied to one pattern's story
+OVERRIDE = {
+    "group.fleet": {"kind": "fleet", "id": "Escort Ships", "type": "Destroyer1", "faction": "Boscali", "at": {"x": -38000, "z": -5000}, "heading": 90, "count": 2, "spacing": 800,
+                    "route": [{"x": -36500, "z": -5000}]},
+    "trigger.dialogue": {"dialogue": {"title": "Briefing", "body": "Destroy the target APC, then return to base.", "button": "Understood"}},
+}
+# ids in mined examples that came from a pattern's story, and the neutral names the guide shows instead (kept consistent across examples)
+RENAME = {"Taker": "Target APC", "Escort": "Escort Ships", "ConvoyDown": "Destroy the convoy", "Taken": "Capture the airbase", "Hook1": "Wingman"}
+
 
 def examples():
     """{component id: a working JSON fragment}: mined from library/patterns (a unit of each kind, each trigger and action used, the airbase and player forms), then CURATED."""
@@ -140,6 +149,10 @@ def examples():
             _EX.setdefault("player", p["player"])
     for cid, frag in CURATED.items():
         _EX.setdefault(cid, frag)
+    for cid, frag in OVERRIDE.items():
+        _EX[cid] = frag
+    for cid, frag in _EX.items():  # ids mined from a pattern read as that pattern's story; give them neutral names
+        _EX[cid] = json.loads(json.dumps(frag), object_hook=lambda o: {k: RENAME.get(v, v) if isinstance(v, str) else [RENAME.get(x, x) if isinstance(x, str) else x for x in v] if isinstance(v, list) else v for k, v in o.items()})
     return _EX
 
 
@@ -353,6 +366,13 @@ def print_catalog_entry(e):
         print("  services: " + "; ".join(k.replace("_", " ") for k in st["services"]))
 
 
+def print_event_content(e):
+    """Event-content things (the UFO and its weapons) do not appear unless the mission allows event content: print the command that allows it."""
+    if (e.get("flags") or {}).get("event_content"):
+        print("  needs event content; allow it first (this sets one field and keeps the other settings):")
+        print(f"  {ENGINE} set NAME settings.missionSettings.allowEventContent true")
+
+
 def use_unit(e):
     d, kind, key = vm._data_init(), e["kind"], e["key"]
     print(f"# {kind} {key}: {e['name']}")
@@ -367,6 +387,7 @@ def use_unit(e):
         print("  seen landing on ships:", json.dumps(seen) if seen else "none recorded")
         print("  seen landing at native airbases:", [b for b, ts in d["airbase_landings"].items() if key in ts] or "none recorded")
     print("\nUSE")
+    print_event_content(e)
     print("  " + engine_line("units", unit_fragment(kind, key), "at: also a grid reference 'Hj80' or {auto:'land'|'water', near:{x,z}}"))
     if kind == "aircraft":
         print("  loadout: a preset 'armed' | 'empty' | 'hook' | 'armed_hook', or one mount key per station (see the stations above)")
@@ -385,6 +406,10 @@ def use_mount(e):
     on = [(ac, st["index"]) for ac, sts in d["stations"].items() for st in sts if key in st["options"]]
     print("  on stations (aircraft, index):", on or "none (no station lists it; the game mounts it anyway)")
     print("\nUSE")
+    if (e.get("flags") or {}).get("disabled"):
+        print("  do not use: this mount is disabled in the game, which refuses it when the aircraft loads (rule loadout-no-disabled-mounts)")
+        return
+    print_event_content(e)
     print("  put the key at a station index of an aircraft's loadout list:")
     if on:
         ac, idx = on[0]
@@ -597,5 +622,14 @@ def main(argv=None):
     a.f(a)
 
 
+def _run(main):
+    """Run main; when the reader of stdout goes away (piped into head), stop quietly with exit 1 instead of a traceback."""
+    try:
+        return main()
+    except BrokenPipeError:
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())  # the interpreter flushes stdout at exit
+        return 1
+
+
 if __name__ == "__main__":
-    main()
+    sys.exit(_run(main))
