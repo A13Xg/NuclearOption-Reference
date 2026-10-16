@@ -52,7 +52,6 @@ For an LLM agent, give it `skills/nuclear-option-missions/SKILL.md`; it is the c
 | `world/` | Map keys, the grid reference system and the terrain heightmaps |
 | `examples/` | The blank mission the compiler starts from |
 | `work/` | Created when you build: one folder per mission with its `spec.json` and the built `NAME.json` (not tracked) |
-| `archive/` | The research history (test sessions, extraction and test tools); every file ends in `.deprec`. Nothing outside it needs it |
 
 ## Verifying a mission
 

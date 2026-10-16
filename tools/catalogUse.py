@@ -524,8 +524,6 @@ def cmd_use(a):
         use_pattern(*item)
     elif kind == "fact":
         print(f"# fact {item['id']} [{item['status']}]\n  {item['text']}")
-        if item.get("evidence"):
-            print("  evidence:", item["evidence"])
     elif kind == "unknown":
         print(f"# UNKNOWN {item['id']}\n  {item['text']}")
     else:

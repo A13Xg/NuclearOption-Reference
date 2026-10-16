@@ -1,5 +1,5 @@
 {
- "description": "Behaviour seen in the game (or written by the Mission Editor) with the evidence files (an array) for each. status: observed = a game run; editor = a mission the editor wrote; data = the game's data. 'rule' names the rule in rules.json that encodes it. 'runs' notes a thin basis. Nothing here is read from the game's code alone.",
+ "description": "Behaviour seen in the game (or written by the Mission Editor). status: observed = a game run; editor = a mission the editor wrote; data = the game's data. 'rule' names the rule in rules.json that encodes it. 'runs' notes a thin basis. Nothing here is read from the game's code alone.",
  "facts": [
   {
    "id": "load.dup-names",
@@ -11,9 +11,6 @@
     "airbase.custom"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/session1/RESULTS.md"
-   ],
    "rule": "unique-names"
   },
   {
@@ -23,9 +20,6 @@
     "mission.root"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/session1/RESULTS.md"
-   ],
    "rule": "objective-outcomes-exist"
   },
   {
@@ -34,10 +28,7 @@
    "entities": [
     "mission.root"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session1/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "load.no-mission-start",
@@ -46,9 +37,6 @@
     "objective.None"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/session1/RESULTS.md"
-   ],
    "rule": "mission-start-objective"
   },
   {
@@ -59,9 +47,6 @@
     "ship"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/session1/RESULTS.md"
-   ],
    "rule": "unit-type-in-registry"
   },
   {
@@ -71,9 +56,6 @@
     "faction"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/session1/RESULTS.md"
-   ],
    "rule": "faction-supply-aircraft-or-vehicle"
   },
   {
@@ -83,9 +65,6 @@
     "outcome.SpawnUnit"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/session1/RESULTS.md"
-   ],
    "rule": "references-exist"
   },
   {
@@ -97,10 +76,7 @@
     "aircraft",
     "container"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session1/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "load.unknown-fields",
@@ -109,9 +85,6 @@
     "mission"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/session1/RESULTS.md"
-   ],
    "rule": "unknown-fields-ignored"
   },
   {
@@ -120,10 +93,7 @@
    "entities": [
     "mission"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session1/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "load.list-parse",
@@ -131,10 +101,7 @@
    "entities": [
     "mission"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session1/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "load.wrong-category-key",
@@ -145,9 +112,6 @@
     "aircraft"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/block03_game_data/IDENTITY_RESULTS.md"
-   ],
    "rule": "unit-type-in-registry"
   },
   {
@@ -159,9 +123,6 @@
     "missionSettings"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/block03_game_data/IDENTITY_RESULTS.md"
-   ],
    "rule": "aircraft-event-content"
   },
   {
@@ -174,11 +135,7 @@
     "building",
     "airbase.native"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session1/RESULTS.md",
-    "test_cases/session5/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "time.recorder-offset",
@@ -186,11 +143,7 @@
    "entities": [
     "objective.WaitSeconds"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session2/RESULTS.md",
-    "test_cases/session8/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "spawn.held-back",
@@ -200,11 +153,7 @@
     "vehicle",
     "aircraft"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session2/RESULTS.md",
-    "test_cases/test_03_unit_destruction_and_spawn/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "spawn.remove",
@@ -213,10 +162,7 @@
     "outcome.RemoveUnit",
     "objective.DestroyUnits"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session2/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "obj.waitseconds",
@@ -224,10 +170,7 @@
    "entities": [
     "objective.WaitSeconds"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session2/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "obj.complete-other",
@@ -235,10 +178,7 @@
    "entities": [
     "objective.CompleteOtherObjective"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session2/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "obj.destroy",
@@ -246,11 +186,7 @@
    "entities": [
     "objective.DestroyUnits"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session2/RESULTS.md",
-    "test_cases/session7/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "obj.stop-complete",
@@ -258,10 +194,7 @@
    "entities": [
     "outcome.StopOrCompleteObjective"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session2/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "obj.outcome-list",
@@ -274,10 +207,7 @@
     "outcome.ModifyAirbase",
     "outcome.RevealUnit"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session2/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "obj.dialogue",
@@ -285,10 +215,7 @@
    "entities": [
     "objective.DialogueBox"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session2/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "obj.reachwaypoints",
@@ -296,11 +223,7 @@
    "entities": [
     "objective.ReachWaypoints"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session3/RESULTS.md",
-    "test_cases/block07_runs/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "obj.reachunits",
@@ -309,9 +232,6 @@
     "objective.ReachUnits"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/session3/RESULTS.md"
-   ],
    "runs": "one run"
   },
   {
@@ -321,9 +241,6 @@
     "objective.CrashAircraft"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/session3/RESULTS.md"
-   ],
    "runs": "one run"
   },
   {
@@ -333,11 +250,7 @@
     "objective.CaptureAirbase",
     "airbase.native"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session6/RESULTS.md",
-    "test_cases/session7/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "obj.sortie-default",
@@ -345,10 +258,7 @@
    "entities": [
     "objective.SuccessfulSortie"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session6/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "obj.sortie-min1",
@@ -357,9 +267,6 @@
     "objective.SuccessfulSortie"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/session7/RESULTS.md"
-   ],
    "runs": "one run"
   },
   {
@@ -369,10 +276,6 @@
     "objective.SpotUnit"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/session3/RESULTS.md",
-    "test_cases/session10/RESULTS.md"
-   ],
    "runs": "one run"
   },
   {
@@ -381,10 +284,7 @@
    "entities": [
     "outcome.EndGame"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session4/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "out.showmessage",
@@ -392,10 +292,7 @@
    "entities": [
     "outcome.ShowMessage"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session2/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "out.modifyairbase-disabled",
@@ -405,9 +302,6 @@
     "airbase.native"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/session3/RESULTS.md"
-   ],
    "runs": "two aircraft, one run"
   },
   {
@@ -419,9 +313,6 @@
     "ship"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/session7/RESULTS.md"
-   ],
    "rule": "waypoints-have-a-label"
   },
   {
@@ -432,10 +323,7 @@
     "vehicle",
     "ship"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session7/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "unit.hold-false-idle",
@@ -444,11 +332,7 @@
     "vehicle",
     "ship"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session7/RESULTS.md",
-    "test_cases/session3/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "unit.roads-no-effect",
@@ -457,10 +341,7 @@
     "road",
     "sea_lane"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session7/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "unit.editor-untouched",
@@ -470,10 +351,7 @@
     "vehicle",
     "ship"
    ],
-   "status": "editor",
-   "evidence": [
-    "test_cases/session5/RESULTS.md"
-   ]
+   "status": "editor"
   },
   {
    "id": "place.vehicle-below",
@@ -481,10 +359,7 @@
    "entities": [
     "vehicle"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/block05_placement/PLACEMENT_RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "place.vehicle-drop",
@@ -493,9 +368,6 @@
     "vehicle"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/session3/RESULTS.md"
-   ],
    "runs": "four vehicles, one run"
   },
   {
@@ -504,10 +376,7 @@
    "entities": [
     "ship"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/block05_placement/PLACEMENT_RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "place.container",
@@ -515,10 +384,7 @@
    "entities": [
     "container"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/block05_placement/PLACEMENT_RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "place.building-y",
@@ -527,10 +393,7 @@
     "building",
     "scenery"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/block03_game_data/IDENTITY_RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "place.aircraft",
@@ -538,10 +401,7 @@
    "entities": [
     "aircraft"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/block07_runs/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "map.grid",
@@ -549,10 +409,7 @@
    "entities": [
     "map"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/block02_grid/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "map.terrain",
@@ -561,10 +418,7 @@
     "map",
     "terrain"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/block05_terrain/HEIGHTMAP_CHECK.txt"
-   ]
+   "status": "observed"
   },
   {
    "id": "ai.eject",
@@ -573,9 +427,6 @@
     "aircraft"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/block07_runs/RESULTS.md"
-   ],
    "rule": "ai-aircraft-need-friendly-airbase"
   },
   {
@@ -586,10 +437,6 @@
     "aircraft"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/block07_runs/RESULTS.md",
-    "test_cases/session3/RESULTS.md"
-   ],
    "rule": "ai-aircraft-landing-not-observed"
   },
   {
@@ -600,9 +447,6 @@
     "aircraft"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/block07_runs/RESULTS.md"
-   ],
    "rule": "ai-aircraft-need-friendly-airbase"
   },
   {
@@ -614,9 +458,6 @@
     "ship"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/session3/RESULTS.md"
-   ],
    "runs": "one aircraft per variant"
   },
   {
@@ -625,10 +466,7 @@
    "entities": [
     "airbase.custom"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session3/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "ai.ignus",
@@ -637,10 +475,7 @@
     "airbase.native",
     "map"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session6/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "ai.relaunch",
@@ -650,11 +485,6 @@
     "aircraft"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/session6/RESULTS.md",
-    "test_cases/session7/RESULTS.md",
-    "test_cases/session9/RESULTS.md"
-   ],
    "runs": "two runs"
   },
   {
@@ -664,9 +494,6 @@
     "aircraft"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/session6/RESULTS.md"
-   ],
    "runs": "one aircraft"
   },
   {
@@ -676,10 +503,7 @@
     "aircraft",
     "objective.ReachWaypoints"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/block07_runs/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "airbase.entry",
@@ -687,11 +511,7 @@
    "entities": [
     "airbase.native"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/block07_runs/RESULTS.md",
-    "test_cases/block08_airbases/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "airbase.custom-shape",
@@ -700,10 +520,7 @@
     "airbase.custom",
     "runway"
    ],
-   "status": "editor",
-   "evidence": [
-    "test_cases/session5/RESULTS.md"
-   ]
+   "status": "editor"
   },
   {
    "id": "airbase.road-shape",
@@ -712,10 +529,7 @@
     "road",
     "sea_lane"
    ],
-   "status": "editor",
-   "evidence": [
-    "test_cases/session5/RESULTS.md"
-   ]
+   "status": "editor"
   },
   {
    "id": "loadout.wrong-station",
@@ -725,9 +539,6 @@
     "station"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/session4/RESULTS.md"
-   ],
    "rule": "loadout-key-in-station-options"
   },
   {
@@ -737,9 +548,6 @@
     "loadout"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/session4/RESULTS.md"
-   ],
    "rule": "loadout-length-matches-stations"
   },
   {
@@ -750,9 +558,6 @@
     "station"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/session4/RESULTS.md"
-   ],
    "rule": "loadout-exclusive-stations"
   },
   {
@@ -762,9 +567,6 @@
     "faction"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/session4/RESULTS.md"
-   ],
    "runs": "one run each"
   },
   {
@@ -775,9 +577,6 @@
     "loadout"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/block04_loadouts/BULK_RESULTS.md"
-   ],
    "rule": "loadout-no-disabled-mounts"
   },
   {
@@ -786,10 +585,7 @@
    "entities": [
     "loadout"
    ],
-   "status": "editor",
-   "evidence": [
-    "test_cases/block07_runs/RESULTS.md"
-   ]
+   "status": "editor"
   },
   {
    "id": "settings.ranges",
@@ -798,11 +594,7 @@
     "missionSettings",
     "faction"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/block01_confirm/RESULTS.md",
-    "test_cases/block07_runs/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "settings.timefactor",
@@ -810,10 +602,7 @@
    "entities": [
     "environment"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/block01_editor_saves/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "obj.wait-chain",
@@ -821,10 +610,7 @@
    "entities": [
     "objective.WaitSeconds"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session8/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "obj.destroy-spawned",
@@ -833,10 +619,7 @@
     "objective.DestroyUnits",
     "outcome.SpawnUnit"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session8/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "obj.complete-any-all",
@@ -844,10 +627,7 @@
    "entities": [
     "objective.CompleteOtherObjective"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session8/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "obj.capture-primeva",
@@ -856,10 +636,7 @@
     "objective.CaptureAirbase",
     "airbase.native"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session8/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "out.endgame-side",
@@ -867,11 +644,7 @@
    "entities": [
     "outcome.EndGame"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session8/RESULTS.md",
-    "test_cases/session9/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "ai.carrier-landing",
@@ -881,9 +654,6 @@
     "aircraft"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/session8/RESULTS.md"
-   ],
    "rule": "ai-aircraft-need-friendly-airbase"
   },
   {
@@ -892,10 +662,7 @@
    "entities": [
     "unit.vehicle"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session8/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "ai.hold-fires-buildings",
@@ -904,10 +671,7 @@
     "unit.vehicle",
     "unit.building"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session8/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "obj.complete-some",
@@ -915,10 +679,7 @@
    "entities": [
     "objective.CompleteOtherObjective"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session9/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "obj.complete-inorder",
@@ -926,11 +687,7 @@
    "entities": [
     "objective.CompleteOtherObjective"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session9/RESULTS.md",
-    "test_cases/session12/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "obj.destroy-late",
@@ -939,10 +696,7 @@
     "objective.DestroyUnits",
     "outcome.SpawnUnit"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session9/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "obj.double-start",
@@ -951,10 +705,7 @@
     "objective.WaitSeconds",
     "outcome.StartObjective"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session9/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "obj.sortie-score",
@@ -963,10 +714,7 @@
     "objective.SuccessfulSortie",
     "outcome.GiveScore"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session9/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "obj.spot-fly-over",
@@ -974,10 +722,7 @@
    "entities": [
     "objective.SpotUnit"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session9/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "out.givescore-rank",
@@ -985,10 +730,7 @@
    "entities": [
     "outcome.GiveScore"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session9/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "ai.native-landings-heartland",
@@ -998,9 +740,6 @@
     "aircraft"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/session9/RESULTS.md"
-   ],
    "rule": "ai-aircraft-need-friendly-airbase"
   },
   {
@@ -1010,10 +749,7 @@
     "airbase.native",
     "aircraft"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session9/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "ai.carrier-relaunch-enemy",
@@ -1022,10 +758,7 @@
     "ship",
     "aircraft"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session9/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "ai.carrier-enemy-air-no-launch",
@@ -1034,10 +767,7 @@
     "ship",
     "aircraft"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session15/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "ai.carrier-enemy-vehicle-air-no-launch",
@@ -1046,10 +776,7 @@
     "ship",
     "aircraft"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session16/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "ai.keepalive-primeva",
@@ -1057,10 +784,7 @@
    "entities": [
     "aircraft"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session16/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "ai.carrier-relaunch-second-landing",
@@ -1069,10 +793,7 @@
     "ship",
     "aircraft"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session17/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "ai.deck-spawn-stays",
@@ -1081,10 +802,7 @@
     "ship",
     "aircraft"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session17/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "out.spawn-ship",
@@ -1093,10 +811,7 @@
     "outcome.SpawnUnit",
     "ship"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session18/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "out.modifyairbase-owner",
@@ -1106,10 +821,7 @@
     "airbase.native",
     "aircraft"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session19/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "ai.circles-enemy-airbase",
@@ -1118,10 +830,7 @@
     "aircraft",
     "airbase.native"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session19/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "out.capture-any-all",
@@ -1130,10 +839,7 @@
     "objective.CaptureAirbase",
     "airbase.native"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session20/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "out.capture-defense-no-effect",
@@ -1143,10 +849,7 @@
     "outcome.ModifyAirbase",
     "airbase.native"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session20/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "out.capturable-false",
@@ -1155,10 +858,7 @@
     "outcome.ModifyAirbase",
     "airbase.native"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session20/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "ai.runway-length",
@@ -1168,11 +868,7 @@
     "airbase.runway",
     "aircraft"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session21/RESULTS.md",
-    "test_cases/session3/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "ai.airbase-types-heartland-more",
@@ -1181,10 +877,7 @@
     "airbase.native",
     "aircraft"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session22/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "out.endgame-both-ways",
@@ -1192,10 +885,7 @@
    "entities": [
     "outcome.EndGame"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session9/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "obj.spot-range",
@@ -1203,11 +893,7 @@
    "entities": [
     "objective.SpotUnit"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session10/RESULTS.md",
-    "test_cases/session11/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "out.environment-effect",
@@ -1215,10 +901,7 @@
    "entities": [
     "outcome.ModifyEnvironment"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session10/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "out.reveal-effect",
@@ -1226,10 +909,7 @@
    "entities": [
     "outcome.RevealUnit"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session10/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "out.funds-units",
@@ -1237,10 +917,7 @@
    "entities": [
     "outcome.GiveScore"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session10/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "obj.sortie-long",
@@ -1248,10 +925,7 @@
    "entities": [
     "objective.SuccessfulSortie"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session10/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "obj.sortie-exit",
@@ -1260,10 +934,7 @@
     "objective.SuccessfulSortie",
     "aircraft"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session11/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "out.sortie-payout",
@@ -1272,10 +943,7 @@
     "mission.settings",
     "objective.SuccessfulSortie"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session11/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "out.faction-no-visible",
@@ -1283,10 +951,7 @@
    "entities": [
     "outcome.ModifyFaction"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session11/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "obj.multi-destroy",
@@ -1294,10 +959,7 @@
    "entities": [
     "objective.DestroyUnits"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session12/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "obj.multi-reach",
@@ -1305,10 +967,7 @@
    "entities": [
     "objective.ReachWaypoints"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session12/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "obj.multi-capture",
@@ -1316,10 +975,7 @@
    "entities": [
     "objective.CaptureAirbase"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session12/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "out.shared-outcome",
@@ -1328,10 +984,7 @@
     "outcome.GiveScore",
     "objective.WaitSeconds"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session12/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "out.wind-push",
@@ -1339,10 +992,7 @@
    "entities": [
     "outcome.ModifyEnvironment"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session12/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "ai.objective-keepalive",
@@ -1353,10 +1003,7 @@
     "objective.CaptureAirbase",
     "objective.ReachUnits"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session14/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "ai.single-airbase",
@@ -1365,10 +1012,7 @@
     "airbase.native",
     "aircraft"
    ],
-   "status": "observed",
-   "evidence": [
-    "test_cases/session12/RESULTS.md"
-   ]
+   "status": "observed"
   },
   {
    "id": "format.aircraft-no-orders",
@@ -1376,10 +1020,7 @@
    "entities": [
     "aircraft"
    ],
-   "status": "observed",
-   "evidence": [
-    "schema/mission.schema.json"
-   ]
+   "status": "observed"
   },
   {
    "id": "ai.airbase-types",
@@ -1389,9 +1030,6 @@
     "aircraft"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/session13/RESULTS.md"
-   ],
    "rule": "ai-aircraft-only-refusing-airbase"
   },
   {
@@ -1402,9 +1040,6 @@
     "unit.vehicle"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/session24/RESULTS.md"
-   ],
    "rule": "unique-names-across-unit-lists",
    "runs": "one run"
   },
@@ -1419,10 +1054,6 @@
     "building"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/session24r/RESULTS.md",
-    "test_cases/session24u/RESULTS.md"
-   ],
    "runs": "one run each"
   },
   {
@@ -1433,11 +1064,6 @@
     "unit.building"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/session24r/RESULTS.md",
-    "test_cases/session24s/RESULTS.md",
-    "test_cases/session24t/RESULTS.md"
-   ],
    "runs": "three runs (sessions 24r, 24s, 24t), replay markers and log lookup lines"
   },
   {
@@ -1448,10 +1074,6 @@
     "vehicle"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/session24r/RESULTS.md",
-    "test_cases/session24s/RESULTS.md"
-   ],
    "runs": "two runs"
   },
   {
@@ -1461,9 +1083,6 @@
     "objective.DestroyUnits"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/session24r/RESULTS.md"
-   ],
    "runs": "one run"
   },
   {
@@ -1473,9 +1092,6 @@
     "unit.aircraft"
    ],
    "status": "observed",
-   "evidence": [
-    "test_cases/session24r/RESULTS.md"
-   ],
    "runs": "one run"
   }
  ]
