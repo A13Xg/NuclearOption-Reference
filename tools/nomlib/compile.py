@@ -32,6 +32,9 @@ POSITION_TRIGGERS = ("destroyed", "captured", "reached", "near_units")
 PLAYER_TRIGGERS = ("reached", "near_units", "dialogue", "crash", "spot", "sortie")   # objectives only a player's aircraft can complete (graph.PLAYER_TYPES)
 
 
+SECTION_OF = {"aircraft": "aircraft", "vehicle": "groundVehicles"}  # catalog.json section of a registry kind, where it is not the kind + "s"
+
+
 class SpecError(Exception):
     def __init__(self, problems):
         self.problems = list(problems)
@@ -98,7 +101,7 @@ class Compiler:
             reg = t[4:]
             keys = self._registry(reg)
             if v not in keys:
-                self.err(where, f"{n}={v!r} is not a {reg} key.{_near(v, keys)} See catalog/catalog.json ({ {"aircraft": "aircraft", "vehicle": "groundVehicles"}.get(reg, reg + "s") } section)" if reg != "scenery" else f"{n}={v!r} is not a scenery key.{_near(v, keys)}")
+                self.err(where, f"{n}={v!r} is not a {reg} key.{_near(v, keys)} See catalog/catalog.json ({SECTION_OF.get(reg, reg + 's')} section)" if reg != "scenery" else f"{n}={v!r} is not a scenery key.{_near(v, keys)}")
                 return False
             return True
         if t in ("enum", "const") and v not in p.get("enum", []):
