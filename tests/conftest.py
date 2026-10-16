@@ -1,5 +1,5 @@
 """Shared setup: tools/ on sys.path, and every folder the tools write to redirected into a temporary directory,
-so the tests never touch the real work/, out/ or the game's Missions folder."""
+so the tests never touch the real work/, exportedMissions/ or the game's Missions folder."""
 import os
 import subprocess
 import sys

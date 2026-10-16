@@ -44,6 +44,7 @@ def test_worked_example_builds_and_installs(cli):
     r = cli("missionEngine", "install", name)
     assert r.returncode == 0, r.stdout + r.stderr
     assert os.path.isfile(os.path.join(os.environ["NO_GAME_DATA"], "Missions", name, name + ".json"))
+    assert os.path.isfile(os.path.join(os.environ["NO_OUT"], name, name + ".json"))  # both destinations by default
     r = cli("verification", name, "--json")
     assert r.returncode == 0 and json.loads(r.stdout)["status"] == "PASS"
 
@@ -138,3 +139,38 @@ def test_piped_output_closed_early_has_no_traceback(tool, args):
     for _ in range(3):  # the race between the writer and head exiting means one run may not hit the closed pipe
         r = subprocess.run(["sh", "-c", cmd], cwd=ROOT, capture_output=True, text=True, timeout=60)
         assert "Traceback" not in r.stderr, r.stderr
+
+
+def _built(cli, name):
+    for step in [("new", name, "--pattern", "single_tank", "--force"), ("build", name)]:
+        assert cli("missionEngine", *step).returncode == 0
+
+
+@pytest.mark.parametrize("flag,game,local", [("game", True, False), ("GameDir", True, False), ("local", False, True), ("LocalFolder", False, True)])
+def test_export_flag_picks_one_destination(cli, flag, game, local):
+    name = f"exp_{flag.lower()}"
+    _built(cli, name)
+    os.makedirs(os.environ["NO_GAME_DATA"], exist_ok=True)
+    r = cli("missionEngine", "export", name, "--export", flag)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert os.path.isfile(os.path.join(os.environ["NO_GAME_DATA"], "Missions", name, name + ".json")) == game
+    assert os.path.isfile(os.path.join(os.environ["NO_OUT"], name, name + ".json")) == local
+
+
+def test_export_without_the_game_falls_back_to_the_local_folder(cli, tmp_path):
+    import subprocess
+    import sys
+    from conftest import ROOT, TOOLS
+    name = "exp_nogame"
+    _built(cli, name)
+    env = dict(os.environ, NO_GAME_DATA=str(tmp_path / "no-game-here"))
+    r = subprocess.run([sys.executable, os.path.join(TOOLS, "missionEngine.py"), "install", name, "--export", "game"], cwd=ROOT, env=env,
+                       capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stderr
+    assert "Missions folder was not found" in r.stdout
+    assert os.path.isfile(os.path.join(os.environ["NO_OUT"], name, name + ".json"))
+
+
+def test_export_rejects_an_unknown_destination(cli):
+    r = cli("missionEngine", "install", "anything", "--export", "cloud")
+    assert r.returncode == 2 and "use game" in r.stderr

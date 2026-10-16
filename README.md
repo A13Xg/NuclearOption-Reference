@@ -20,7 +20,7 @@ python tools/missionEngine.py set my_mission player '{"faction":"Boscali","aircr
 python tools/missionEngine.py add my_mission units '{"kind":"vehicle","id":"Tank","type":"MBT1","faction":"Primeva","at":{"auto":"land","near":{"x":-30000,"z":25000}}}'
 python tools/missionEngine.py add my_mission events '{"id":"Kill the tank","when":{"destroyed":["Tank"]},"do":[{"end":{"result":"Victory"}}]}'
 python tools/missionEngine.py build my_mission    # compile + verify: PASS or FAIL, with metrics
-python tools/missionEngine.py install my_mission  # copy into the game's Missions folder
+python tools/missionEngine.py install my_mission  # copy into the game's Missions folder and exportedMissions/ (--export game|local for one)
 ```
 
 `missionEngine.py show NAME` lists what a mission holds and whether it builds yet; after every change the engine tells you what is still missing. `missionEngine.py ops FILE ...` edits a finished mission, including one the Mission Editor saved (rename, remove, clone, move, loadout, ...). `python tools/verification.py FILE` checks any mission file and prints the status and metrics: units per side (BLUFOR = Boscali, OPFOR = Primeva), triggers, outcomes, airbases, how it ends and the timeline.
@@ -53,6 +53,7 @@ For an LLM agent, give it `skills/nuclear-option-missions/SKILL.md`; it is the c
 | `examples/` | The blank mission the compiler starts from |
 | `tests/` | The regression suite: `pip install -r requirements-dev.txt`, then `python -m pytest` (it runs in CI on every pull request) |
 | `work/` | Created when you build: one folder per mission with its `spec.json` and the built `NAME.json` (not tracked) |
+| `exportedMissions/` | Created by `install`/`export`: a copy of each exported mission, ready to drop into the game's Missions folder (not tracked) |
 
 ## Verifying a mission
 

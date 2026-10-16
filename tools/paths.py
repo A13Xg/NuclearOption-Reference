@@ -6,7 +6,7 @@
   BACKUP        where install.py --force moves a mission folder it replaces, outside the repo. Override: NO_BACKUP.
   REPO          this repository.
   WORK          where missionEngine.py keeps missions being built (<WORK>/<name>/spec.json). Override: NO_WORK.
-  OUT           where install writes when the game is not found. Override: NO_OUT.
+  OUT           exportedMissions/: the local copy install writes (always, unless --export game finds the game). Override: NO_OUT.
 
 Usage: python tools/paths.py [--json]   print them and whether they exist.
 """
@@ -16,7 +16,7 @@ import re
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HOME = os.path.expanduser("~")
 WORK = os.environ.get("NO_WORK") or os.path.join(REPO, "work")
-OUT = os.environ.get("NO_OUT") or os.path.join(REPO, "out")
+OUT = os.environ.get("NO_OUT") or os.path.join(REPO, "exportedMissions")
 GAME_DATA = os.environ.get("NO_GAME_DATA") or os.path.join(HOME, "AppData", "LocalLow", "Shockfront", "NuclearOption")
 MISSIONS = os.path.join(GAME_DATA, "Missions")
 PLAYER_LOG = os.path.join(GAME_DATA, "Player.log")

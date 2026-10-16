@@ -48,7 +48,7 @@ def install_mission(name, mission, dest_root, generator="mission_builder", force
                 ours = False
         if not ours:
             if not force:
-                raise RefusedOverwrite(f"{folder} exists and was not generated here (or was edited since); pass force=True to move it to the backup folder and replace it")
+                raise RefusedOverwrite(f"{folder} exists and was not generated here (or was edited since); use --force (force=True) to move it to the backup folder and replace it")
             stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
             keep = os.path.join(paths.BACKUP, "overwritten", f"{name}-{stamp}")
             os.makedirs(os.path.dirname(keep), exist_ok=True)
