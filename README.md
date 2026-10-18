@@ -46,6 +46,7 @@ For an LLM agent, give it `skills/nuclear-option-missions/SKILL.md`; it is the c
 | `ONBOARDING.md` | How the pieces fit together and how to extend them |
 | `ROADMAP.md` | Known gaps and cleanups that do not block use, and the audit record |
 | `HANDOFF.md` | Where the work stands, what was learned, open decisions and the next steps |
+| `testPromptGuide.md` | How to run a field test of the agent workflow with sub-agents (pseudo-user, builder, reviewer) |
 | `tools/` | The three entry points `catalogUse.py`, `missionEngine.py`, `verification.py`; the code under them: `nomlib/` (compiler, graph, edit operations, catalog, library), `validate_mission.py`, `mission_builder.py`, `install.py`, `grid.py`, `terrain.py`, `maps.py`, `paths.py` |
 | `schema/` | JSON Schemas of the mission, settings, environment and faction, and the ranges of the editor's controls |
 | `rules.json` | Cross-field rules the validator applies (`error` = seen to fail in the game, `warning` = editor constraint or precaution) |
@@ -56,7 +57,7 @@ For an LLM agent, give it `skills/nuclear-option-missions/SKILL.md`; it is the c
 | `examples/` | The blank mission the compiler starts from |
 | `tests/` | The regression suite: `pip install -r requirements-dev.txt`, then `python -m pytest` (it runs in CI on every pull request) |
 | `work/` | Created when you build: one folder per mission with its `spec.json` and the built `NAME.json` (not tracked) |
-| `exportedMissions/` | Created by `install`/`export`: a copy of each exported mission, ready to drop into the game's Missions folder (not tracked) |
+| `exportedMissions/` | Created by `install`/`export`: a copy of each exported mission, ready to drop into the game's Missions folder, with its `logs/` (not tracked) |
 
 ## Verifying a mission
 

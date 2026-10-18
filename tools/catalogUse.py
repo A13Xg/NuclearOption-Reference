@@ -622,14 +622,6 @@ def main(argv=None):
     a.f(a)
 
 
-def _run(main):
-    """Run main; when the reader of stdout goes away (piped into head), stop quietly with exit 1 instead of a traceback."""
-    try:
-        return main()
-    except BrokenPipeError:
-        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())  # the interpreter flushes stdout at exit
-        return 1
-
-
 if __name__ == "__main__":
-    sys.exit(_run(main))
+    import sessionlog  # noqa: E402
+    sys.exit(sessionlog.run(main, "catalogUse"))

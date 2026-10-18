@@ -31,6 +31,14 @@ Three tools, run from the repository root (`pip install -r requirements.txt` onc
 6. **Install** only when the user wants to play: `missionEngine.py install NAME [--as GAMENAME]` (alias `export`) copies it to the game's Missions folder and to `exportedMissions/NAME/` in the repository; `--export game` or `--export local` picks one. When the game's folder is not found it says so and writes `exportedMissions/NAME/` only: tell the user to copy that folder into the game's Missions folder. It will not overwrite a mission it did not generate, and it refuses a mission that fails verification.
 7. **Hand over.** Say what the mission does phase by phase (from the timeline), the unit counts per side, which mechanics are `not tested`, and what to watch for when playing. Do not claim it works in the game until it has been played.
 
+## Keep the session log
+Each mission keeps a readable log for the user in `work/NAME/logs/`, copied to `exportedMissions/NAME/logs/` on export (never to the game's folder). The tools record every command they run (`tool_calls.md`); you record the conversation (`conversation.md`):
+- First, before anything else, the user's message verbatim: `missionEngine.py log user @request.txt` (or `-` and pipe it in). Entries made before `new` join the mission when it is created.
+- `log agent "..."` for what you tell the user (your plan, decisions, compromises); `log question` and `log answer` for a question and its reply; another `log user` for later instructions; `log final @handover.md` for your final message.
+- Optionally `--why "short reason"` on any command; it is recorded with that call.
+
+Log only what you say to the user, never your internal reasoning, and reuse the text you send anyway rather than writing it twice.
+
 ## Changing an existing mission
 For a finished mission file, including one the Mission Editor saved, use `missionEngine.py ops FILE OP ARGS` instead of editing JSON by hand: `rename` (updates every reference), `remove` (refuses while referenced; `--cascade` drops the names), `clone`, `move`, `height`, `heading`, `faction`, `loadout`, `field`, `translate`, `list`, `get`, `refs`. It reports the findings the change introduces and refuses to write a change that leaves the mission invalid (`--force` overrides); write with `-o FILE` or `--inplace`. A mission you are building is better changed in its spec (`set`, `add --replace`, `remove`) and rebuilt. For variants: `missionEngine.py sweep NAME --vary "units.0.heading=0;90;180"` builds and verifies one mission per value.
 

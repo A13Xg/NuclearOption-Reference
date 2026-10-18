@@ -42,6 +42,10 @@ How the pieces fit together. To build a mission, read `skills/nuclear-option-mis
 - **Names are unique inside a list**, and every name an objective lists as an outcome must exist, or the game refuses the mission.
 - **The tools are run from the repository root** as `python tools/<name>.py`. Each documents its usage with `--help`; a failed check or build exits 1 and invalid usage exits 2.
 
+## Session logs
+
+`tools/sessionlog.py` keeps a readable record of how each mission was made, in `work/NAME/logs/`: `conversation.md` (the human's messages and the agent's visible replies, questions, answers and final message, written with `missionEngine.py log KIND TEXT`) and `tool_calls.md` (every run of the three tools with the agent's optional `--why` reason, exit code, duration and an output excerpt, written by the tools). Lookups made before a mission exists wait in `work/.pending/` and join the first mission created. A local export copies `logs/` along and keeps it current; the game's folder never gets it. `NO_LOG=1` turns it off.
+
 ## Tests
 
 `pip install -r requirements-dev.txt`, then `python -m pytest` from the repository root. The suite builds every pattern, compiles the `use` fragment of every catalog unit and weapon mount, runs the documented commands, a full build-and-install cycle and bad input. It redirects `work/`, `out/` and the game folder into a temporary directory. `python -m pyflakes tools tests` is the lint step. Both run in CI (`.github/workflows/tests.yml`). Add a test with every new component, rule or fix.

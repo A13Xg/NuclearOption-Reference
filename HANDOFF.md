@@ -10,6 +10,8 @@ An LLM agent takes a mission described in plain words and, using only this repos
 - **PASS does not yet mean playable.** Two field tests produced missions that passed with 0 warnings and would most likely not play as asked (details below). Closing that gap is the next phase of work.
 - **Tests and CI.** 400+ pytest tests plus pyflakes run on every pull request (Python 3.10 and 3.13). Run locally with `pip install -r requirements-dev.txt` then `python -m pytest`. The tests redirect `work/`, `exportedMissions/` and the game folder into a temporary directory.
 - **Python 3.10 or later** is required.
+- **Session logs.** Every mission now keeps a readable record in `work/NAME/logs/`: `conversation.md` (written by the agent with `missionEngine.py log`) and `tool_calls.md` (written by the tools). It is copied into `exportedMissions/NAME/logs/` on export, never to the game.
+- **Field tests are a documented procedure:** `testPromptGuide.md`. Tell an agent "run a test according to testPromptGuide.md".
 
 ## What changed in this round (PRs #4, #5, #6, all merged into `main`)
 - **#4: slimmed the repository.** Deleted `archive/` (about 470 files, 6.4 MB) and everything that pointed into it; removed dead catalog-building code; rewrote the roadmap.
@@ -21,7 +23,7 @@ An LLM agent takes a mission described in plain words and, using only this repos
 - **#6: roadmap** with the findings of both field tests, reorganised into phases.
 
 ## What the field tests taught
-Method (repeatable; the full records are in the claude.ai project as `claude/midnight-hammer-field-test.md` and `claude/night-rescue-field-test.md`):
+Method (now written up in `testPromptGuide.md`; the full records are in the claude.ai project as `claude/midnight-hammer-field-test.md` and `claude/night-rescue-field-test.md`):
 1. A Haiku agent plays a human: researches a topic on the web, without reading the repository, and writes a casual request.
 2. A Sonnet agent builds the mission from that request in a throwaway copy of the repository, logging every command and its friction.
 3. An Opus agent reviews the request, the log and the output against the code and the library, and ranks the faults.

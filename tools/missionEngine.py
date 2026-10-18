@@ -18,6 +18,12 @@ Usage: python tools/missionEngine.py <command> NAME ...      (from the repo root
                                           faction, loadout, field, translate; TARGET is a file or a built mission name. Every change is re-checked
   list                                    the missions in work/
   delete NAME --yes                       remove a mission's folder
+  log user|agent|question|answer|final TEXT [--mission NAME]
+                                          add an entry to the mission's conversation log (TEXT, - for stdin, or @file)
+
+Logs: work/NAME/logs/conversation.md (what the human and the agent said, written with `log`) and tool_calls.md (every tool
+run, written by the tools). Add --why "one line" to any command to record the reason. A local export copies logs/ along.
+NO_LOG=1 turns logging off.
 
 A mission lives in work/NAME/: spec.json (what you edit) and NAME.json (what build writes). The spec is the source of truth; build always starts from it.
 Events: {"id", "when": {trigger}, "do": [actions], "after"?, "dormant"?, "for"?}. Units, groups, triggers and actions are listed by: catalogUse.py guide
@@ -291,6 +297,18 @@ def cmd_list(a):
         print(f"{n:24} {s.get('map', ''):14} {len(s.get('units', []))} units, {len(s.get('events', []))} events   {built}")
 
 
+def cmd_log(a):
+    import sessionlog
+    if not sessionlog.enabled():
+        print("logging is off (NO_LOG is set); nothing written")
+        return
+    try:
+        path = sessionlog.record_conversation(a.kind, a.text, a.mission)
+    except (OSError, ValueError) as e:
+        die(f"not logged: {e}")
+    print(f"logged {a.kind} -> {os.path.relpath(path, WORK)}")
+
+
 def cmd_delete(a):
     load_spec(a.name)
     if not a.yes:
@@ -503,18 +521,13 @@ def main(argv=None):
     s.add_argument("--cascade", action="store_true"); s.add_argument("--ground", action="store_true"); s.add_argument("--dy", type=float, default=0.0); s.add_argument("--force", action="store_true"); s.set_defaults(f=cmd_ops)
     s = sp.add_parser("list"); s.set_defaults(f=cmd_list)
     s = sp.add_parser("delete"); s.add_argument("name"); s.add_argument("--yes", action="store_true"); s.set_defaults(f=cmd_delete)
+    s = sp.add_parser("log"); s.add_argument("kind", choices=["user", "agent", "question", "answer", "final"]); s.add_argument("text")
+    s.add_argument("--mission", help="the mission to log to (default: the active one; before any mission exists the entry waits and joins the first)")
+    s.set_defaults(f=cmd_log)
     a = ap.parse_args(argv)
     a.f(a)
 
 
-def _run(main):
-    """Run main; when the reader of stdout goes away (piped into head), stop quietly with exit 1 instead of a traceback."""
-    try:
-        return main()
-    except BrokenPipeError:
-        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())  # the interpreter flushes stdout at exit
-        return 1
-
-
 if __name__ == "__main__":
-    sys.exit(_run(main))
+    import sessionlog  # noqa: E402
+    sys.exit(sessionlog.run(main, "missionEngine"))
