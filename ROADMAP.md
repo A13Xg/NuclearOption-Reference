@@ -4,6 +4,56 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
 
 Work is grouped into phases in rough priority order. `[x]` is done, `[ ]` is open. Nothing open here stops a mission from being built, verified and played today, but Phase 3 lists ways a mission can PASS and still not play as intended.
 
+## Current plan: the bigger items
+The open items below, ordered so each step builds on the one before. The order is: measure first, then build the shared analysis, then the checks that use it, then the request comparison, and the docs last, so they describe finished tools. Items marked *(added)* were not on the roadmap before. Each step ships with tests and its roadmap item ticked.
+
+1. **Whole-spec workflow** (Phase 4). This comes first because it is small, and the evaluation harness and the restructured SKILL.md both feed whole specs.
+   - `missionEngine.py new NAME --spec FILE|-` and `build NAME --spec FILE|-`: load, trial-compile and save in one step. Report every problem at once.
+   - `add`/`set`/`remove` stay for small fixes. `show NAME --json` prints the spec back.
+   - Tests: a spec read from a file, from stdin, and with Windows quoting; a bad spec reports all of its problems.
+2. **Evaluation set, version 0** (Phase 2). This comes before the checks, so that each check can be scored.
+   - Case format `eval/cases/<id>.json`: the request text plus what a correct mission must contain. That means units per side and kind (with min/max counts), the required triggers and actions, the expected endings, a time window, the objectives the player sees, and the RELIES ON entries that are allowed.
+   - `tools/evaluate.py CASE MISSION`: scores a built mission against its case using only the verification metrics and the build report. It needs no LLM.
+   - Seed cases: Midnight Hammer and Night Rescue, rebuilt from the field-test records. Then 6-10 simple-to-medium cases (strike, escort, defend, naval, timed waves, branching). The set grows to 15-30 later.
+   - A runner script for the LLM loop from `testPromptGuide.md`, run on demand. Record a baseline score per model. Fold in the session-log stats (Usability item).
+   - *(added)* **Field-test regression fixtures**: the two field-test specs as they were built, kept in `tests/fixtures/`. Each later check asserts that it now flags its fault on them, such as the 5 bombs against 12 targets or the pilot stand-in on an enemy route.
+3. **Shared mission analysis**, `tools/nomlib/analysis.py` *(added; the foundation for steps 4, 5 and 7)*.
+   - Unit facts from the catalog: weapons (ammunition, range, pierce and blast damage, roles), armour tier and damage tolerance, sight range and speed.
+   - Geometry: each moving unit's position over time along its route, from its speed, and the time it reaches each point. A unit counts as present from its spawn time, taken from the graph timeline.
+   - Line of sight between two points over the heightmap (sampled along the line, with the Earth's curvature ignored inside 40 km).
+   - Threat envelope: which units can shoot at a point or an altitude, from their weapon ranges and target altitudes.
+   - One place in the verification report, `checks.playability`, with its findings marked *heuristic*, so a warning from these checks is never mistaken for a rule the game enforces.
+4. **Player feasibility** (Phase 3).
+   - Start with a count check that needs no damage data. Take the player's guided rounds that are suitable for ground targets (from the loadout's mounts) and compare them with the targets in the `destroyed` objectives the player must complete, using `order: all`, `some` or `any`. Warn when the rounds are fewer than the targets, and suggest `order: "some"`, fewer targets or a rearm stop.
+   - Then add an armour-aware estimate: rounds needed per target from pierce and blast damage against armour tier and damage tolerance. Label it an estimate and add `unk.weapon-vs-armour`.
+   - *(added)* Rearm awareness: when the player's faction owns an airbase or carrier that can serve the aircraft, the check reports "needs N sorties" instead of a warning.
+   - *(added)* Check the reverse too: a `destroyed` objective whose targets are aircraft, while the player carries no air-to-air weapons.
+5. **Protected units and threats** (Phase 3). This uses step 3.
+   - Protected units are those whose loss ends in Defeat or fails an objective. Warn when an armed enemy unit or route comes within its weapon or sight range while the protected unit exists, and say when (seconds) and who.
+   - Player waypoints: warn when a `reached` point, or the direct line to it from the start, lies inside an enemy SAM envelope with line of sight. Report the time spent inside it at the aircraft's speed.
+   - *(added)* SAM site completeness: warn when a launcher has no radar or fire-control unit of its faction within N km. Add `unk.sam-network` and a `sam_site` group example (Phase 4 docs item).
+   - *(added)* Radar-warning and proximity events: warn when a `reached` or `near_units` warning zone sits more than its range away from the unit it describes (the 7.9 km radar warning in Night Rescue).
+6. **Shadowed and stale events** (Phase 3, `graph.py`). This step is independent and could move earlier if a slot opens.
+   - An event whose firing window cannot overlap the window in which it is active, for example a deadline stopped before the event it depends on can complete.
+   - A message or end that fires after the event that describes its phase has completed or been stopped ("Now or never" after the pickup).
+   - *(added)* A fly-by pickup: a `reached` point with a large range or a high altitude used as "land here", with the 250 m check from Night Rescue as the test case. Point to `sortie` or a small, low point.
+7. **Routes** (Phase 3). This uses step 3.
+   - Per-leg slope, length and travel time at the unit's speed. Warn on grades over a threshold, and print each leg in the placement table.
+   - Routes accept the same position forms as `at`: `{unit}`, a grid reference and `auto`.
+   - *(added)* Placement-table distances to the objectives' positions (`reached` points, target centres), not only the objective names.
+   - *(added)* `auto` `avoid: [ids]`, keeping a site clear of named units or objective positions. This needs placement deferred until after the events are parsed.
+8. **Intent block and the build comparison** (Phase 4).
+   - The `intent` in a spec uses the same schema as an evaluation case's expectations in step 2: one format and one comparer (`evaluate.py`'s scorer reused by `build`).
+   - `build` fails when the metrics and intent disagree, unless the mismatch is waived with a reason. The waiver is recorded in the report and the session log.
+   - The intent includes "the player can complete every objective", checked through steps 4-6.
+9. **SKILL.md restructure** (Phase 4). This comes last, so it documents the finished tools.
+   - A short mandatory procedure: request, intent, plan, spec file, build, compare (feasibility, threats, RELIES ON, placement), test mission for the unknowns, hand over.
+   - A reference file for the hard requirements and pitfalls, a request-to-spec checklist, defaults for whatever the request leaves out, which missing details are worth one question, and a full worked example using `--spec`.
+   - *(added)* `--json` on `build` and `verification.py` covering every new section (Usability "Output fit for agents"), so the agent and `evaluate.py` read it without parsing text.
+10. **Measure.** Run the evaluation set against the baseline from step 2 and record the scores in the audit record. Update `testPromptGuide.md` so the reviewer reads the new report sections.
+
+Not in this plan: the map-understanding work (waiting on the design questions), playing the two field-test missions in the game (needs the owner, but would calibrate steps 4-6), and rejecting invalid edits (waiting on a decision).
+
 ## Audit record
 1. **Outside audit (OpenAI Codex, model `gpt-6-astra`, extra-high reasoning, on a disposable copy).** It built missions with the three tools and attacked them with bad input, then stopped early at a usage limit. All of its findings were fixed: a mission named `spec` overwrote its own spec; installing as `meta` overwrote the mission with its metadata; a lone Unicode escape truncated `spec.json`; the verifier passed a ring of events that wait for each other and a timer stopped before it could fire; `new --pattern` ignored `--map` and `--faction`; a misspelt field inside an action object (`end.dealy`) passed silently. A full Codex report is still wanted when its quota allows.
 2. **Second audit (adversarial, by the maintainer).** Every documented command was run; every catalog unit's `use` fragment was compiled; every component example and pattern was compiled and verified; bad input was fed to all three tools; the tree was scanned for usernames and home paths (none). This is now the regression suite (Phase 2).
