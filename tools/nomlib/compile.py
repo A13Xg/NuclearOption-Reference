@@ -58,6 +58,8 @@ class Compiler:
         self.airbase_pos = {}    # airbase name -> (x, z)
         self.custom_airbases = set()
         self.auto_used = []
+        self.auto_moves = []     # {"where", "want", "near": (x, z), "site": (x, z), "moved_m"} per auto site
+        self.relies = {}         # untested mechanic or unknown id -> one line (shown once per build)
         self.player_faction = "Boscali"
         self.lists = {k: [] for k in ("aircraft", "vehicles", "ships", "containers", "buildings", "scenery")}
 
@@ -146,16 +148,23 @@ class Compiler:
                     raise ValueError(f"airbase {at['airbase']!r} is not a native airbase of {self.map} nor a custom one defined earlier")
                 return polar(c)
             if "auto" in at:
-                return self.auto_site(at)
+                return self.auto_site(at, where)
             raise ValueError("unknown position form; use x/z, a grid reference, unit, airbase or auto")
         except ValueError as e:
             self.err(where, str(e))
             return None
 
-    def auto_site(self, at):
+    AUTO_KEYS = ("auto", "near", "radius", "clear", "index", "spacing", "max_move", "airbase_clear", "prefer", "relief")
+
+    def auto_site(self, at, where="auto", fits=None):
+        """The nearest free flat-land or open-water site to `near`. `fits(x, z)` is an extra test (a group's footprint).
+        Every site is recorded in self.auto_moves; a move over 1 km is a warning, one over `max_move` an error."""
         want = at["auto"]
         if want not in ("land", "water"):
             raise ValueError("auto must be 'land' or 'water'")
+        bad = sorted(set(at) - set(self.AUTO_KEYS))
+        if bad:
+            raise ValueError(f"unknown auto field {bad[0]!r}.{_near(bad[0], self.AUTO_KEYS)} Fields: {', '.join(self.AUTO_KEYS)}")
         near = at.get("near", {"x": 0, "z": 0})
         base = self.resolve(near, "auto.near") if not (isinstance(near, dict) and "x" in near) else (float(near["x"]), float(near["z"]))
         if base is None:
@@ -164,25 +173,66 @@ class Compiler:
         radius = float(at.get("radius", 15000.0))
         clear = float(at.get("clear", 300.0))
         index = int(at.get("index", 0))
+        spacing = float(at.get("spacing", 600.0))
+        if at.get("prefer", "near") not in ("near", "high", "low"):
+            raise ValueError("auto prefer must be near, high or low")
+        # native and custom airbases other than the one named as `near` are kept at a distance
+        ab_clear = float(at.get("airbase_clear", 1000.0))
+        named = near.get("airbase") if isinstance(near, dict) else None
+        bases = [c for nm, c in ((nm, self.center_of_airbase(nm)) for nm in list(self._registry("airbase")) + sorted(self.custom_airbases)) if c and nm != named]
         step = 250
         found = []
         for r in range(0, int(radius) + 1, step):
             pts = [(cx, cz)] if r == 0 else [(cx + r * math.cos(a * math.pi / 18), cz + r * math.sin(a * math.pi / 18)) for a in range(36)]
             for x, z in pts:
                 x, z = round(x / 250) * 250, round(z / 250) * 250
-                if not terrain.in_bounds(self.map, x, z):
+                if (x, z) in found or not terrain.in_bounds(self.map, x, z):
                     continue
-                if want == "land" and not terrain.is_flat_land(self.map, x, z):
+                if want == "land" and not terrain.is_flat_land(self.map, x, z, max_relief=float(at.get("relief", 6.0))):
                     continue
                 if want == "water" and not terrain.is_open_water(self.map, x, z, clear):
                     continue
-                if any(math.hypot(x - a, z - b) < 600 for a, b in self.auto_used) or any(math.hypot(x - a, z - b) < 600 for a, b in found):
+                if any(math.hypot(x - a, z - b) < spacing for a, b in self.auto_used) or any(math.hypot(x - a, z - b) < spacing for a, b in found):
+                    continue
+                if ab_clear > 0 and any(math.hypot(x - a, z - b) < ab_clear for a, b in bases):
+                    continue
+                if fits and not fits(x, z):
                     continue
                 found.append((x, z))
-                if len(found) > index:
-                    self.auto_used.append(found[index])
-                    return found[index]
-        raise ValueError(f"no free {want} site found within {int(radius)} m of ({cx:.0f}, {cz:.0f}); raise radius or move 'near'")
+            if at.get("prefer", "near") == "near" and len(found) > index:
+                break
+        if len(found) <= index:
+            raise ValueError(f"no free {want} site found within {int(radius)} m of ({cx:.0f}, {cz:.0f}); raise radius or move 'near'")
+        if at.get("prefer") in ("high", "low"):
+            found.sort(key=lambda p: terrain.height_at(self.map, *p), reverse=at["prefer"] == "high")
+        site = found[index]
+        moved = math.hypot(site[0] - cx, site[1] - cz)
+        if "max_move" in at and moved > float(at["max_move"]):
+            raise ValueError(f"the nearest free {want} site is {moved:.0f} m from 'near' ({cx:.0f}, {cz:.0f}), more than max_move {float(at['max_move']):.0f} m")
+        self.auto_used.append(site)
+        self.auto_moves.append({"where": where, "want": want, "near": (cx, cz), "site": site, "moved_m": round(moved)})
+        if moved > 1000:
+            self.warnings.append(f"{where}: auto moved this {moved / 1000:.1f} km from 'near' ({cx:.0f}, {cz:.0f}) to ({site[0]:.0f}, {site[1]:.0f}) {self._grid(*site)}; "
+                                 f"check it still fits the plan (max_move limits it)")
+        return site
+
+    PLAYER_AIR_START_SEEN = ("Fighter1", "CAS1", "AttackHelo1")
+
+    def rely(self, comp_id, where, unknown=None):
+        """Record, once per build, that the mission depends on a component that is not verified or on an unknown."""
+        if unknown:
+            u = library.unknowns().get(unknown, {})
+            self.relies.setdefault(unknown, {"what": u.get("text", unknown), "where": []})["where"].append(where)
+            return
+        c = self.comps.get(comp_id, {})
+        if c.get("status", "verified") != "verified":
+            self.relies.setdefault(comp_id, {"what": f"{comp_id} is {c['status']}" + (f" ({', '.join(c.get('unknowns', []))})" if c.get("unknowns") else ""), "where": []})["where"].append(where)
+
+    def _grid(self, x, z):
+        try:
+            return grid.encode(x, z, self.map)
+        except (ValueError, KeyError):
+            return "-"
 
     def heading_of(self, d, x, z, where):
         if "toward" in d:
@@ -284,6 +334,12 @@ class Compiler:
                 h = terrain.height_at(mp, x, z)
                 if h is None:
                     raise ValueError(f"({x:.0f}, {z:.0f}) is outside the {mp} terrain data")
+                if h <= 0 and kind in ("building", "container"):
+                    raise ValueError(f"{uid} at ({x:.0f}, {z:.0f}) is over water (heightmap {h:.0f} m): it would be placed on the sea bed")
+                if h <= 0:
+                    self.warnings.append(f"{where}: {uid} is scenery over water (heightmap {h:.0f} m); it is placed on the sea bed")
+                elif h <= 5 and kind in ("building", "container"):
+                    self.warnings.append(f"{where}: {uid} is at the water's edge (heightmap {h:.0f} m)")
                 if kind == "container":
                     u = mb.container_unit(d["type"], uid, x, h + float(d.get("above_ground", 8.0)), z, fac, rot)
                     self.warnings.append(f"{where}: containers are not recorded in replays and the heightmap is not exact; check {uid} by eye")
@@ -345,13 +401,26 @@ class Compiler:
                 x, z = route[0]["x"] - ux * d.get("spacing", 40.0) * i, route[0]["z"] - uz * d.get("spacing", 40.0) * i
                 self.add_unit("vehicle", {"type": d["type"], "faction": fac, "heading": hd, "hold": False, "route": route[1:]}, where, uid, (x, z))
         elif kind == "cluster":
-            pos = self.resolve(d["at"], where + ".at")
+            rad = d.get("radius", 150.0)
+            ring = [(rad * math.cos(2 * math.pi * i / n), rad * math.sin(2 * math.pi * i / n)) for i in range(n)]
+
+            def on_land(cx, cz):   # every member on dry ground, not only the centre
+                return all((terrain.height_at(self.map, cx + dx, cz + dz) or 0) > 5 for dx, dz in ring)
+            at = d["at"]
+            if isinstance(at, dict) and "auto" in at:
+                try:
+                    pos = self.auto_site(at, where + ".at", fits=on_land if at["auto"] == "land" else None)
+                except ValueError as e:
+                    self.err(where + ".at", str(e))
+                    return
+            else:
+                pos = self.resolve(at, where + ".at")
             if pos is None:
                 return
             cat = d.get("category", "buildings")
             for i, uid in enumerate(ids):
                 a = 2 * math.pi * i / n
-                x, z = pos[0] + d.get("radius", 150.0) * math.cos(a), pos[1] + d.get("radius", 150.0) * math.sin(a)
+                x, z = pos[0] + ring[i][0], pos[1] + ring[i][1]
                 key = d["types"][i % len(d["types"])]
                 if key not in self._registry("building" if cat == "buildings" else "scenery"):
                     self.err(where, f"{key!r} is not a {cat} key.{_near(key, self._registry('building' if cat == 'buildings' else 'scenery'))}")
@@ -457,6 +526,8 @@ class Compiler:
             d.setdefault("loadout", "armed")
             if self.check(d, "unit.aircraft", "player.aircraft"):
                 self.add_unit("aircraft", d, "player.aircraft", "Player")
+                if d["type"] not in self.PLAYER_AIR_START_SEEN:
+                    self.rely(None, f"player.aircraft ({d['type']})", "unk.player-aircraft-types")
         # units and groups
         for i, d in enumerate(spec.get("units", [])):
             w = f"units[{i}]"
@@ -464,6 +535,8 @@ class Compiler:
                 self.err(w, f"needs a 'kind': {', '.join(UNIT_KINDS + GROUP_KINDS)}")
                 continue
             k = d["kind"]
+            if k in UNIT_KINDS + GROUP_KINDS:
+                self.rely(f"{'unit' if k in UNIT_KINDS else 'group'}.{k}", w)
             if k in UNIT_KINDS:
                 if self.check(d, f"unit.{k}", w) and self.name_ok(d["id"], w):
                     self.add_unit(k, d, w)
@@ -480,6 +553,20 @@ class Compiler:
         if self.problems:
             raise SpecError(self.problems)
         return m
+
+    def placement_rows(self, objectives):
+        """One row per placed unit: final position, grid, ground height, relief, and the distance to the nearest objective that names it."""
+        named = {}
+        for ob in objectives:
+            for u in ob.get("targetUnits", []) + [t.get("TargetUnit") for t in ob.get("targets", [])]:
+                named.setdefault(u, []).append(ob["UniqueName"])
+        rows = []
+        for uid, (x, z) in self.positions.items():
+            h = terrain.height_at(self.map, x, z)
+            rel = terrain.relief(self.map, x, z, 60.0)
+            rows.append({"id": uid, "list": self.unit_kind.get(uid), "x": round(x), "z": round(z), "grid": self._grid(x, z),
+                         "ground_m": None if h is None else round(h), "relief_m": None if rel is None else round(rel), "objectives": named.get(uid, [])})
+        return rows
 
     # ---- events ----------------------------------------------------------------------------------------------------------------------------
     def expand(self, ids, where):
@@ -505,10 +592,11 @@ class Compiler:
                 self.err(w, f"event id {e['id']!r} is invalid or used twice")
                 continue
             for k in e:
-                if k not in ("id", "after", "dormant", "for", "when", "do", "note"):
-                    self.err(w, f"unknown key {k!r} in an event.{_near(k, ['id', 'after', 'dormant', 'for', 'when', 'do'])}")
-            if "dormant" in e and not isinstance(e["dormant"], bool):
-                self.err(w, "dormant must be a boolean")
+                if k not in ("id", "after", "dormant", "hidden", "for", "when", "do", "note"):
+                    self.err(w, f"unknown key {k!r} in an event.{_near(k, ['id', 'after', 'dormant', 'hidden', 'for', 'when', 'do'])}")
+            for flag in ("dormant", "hidden"):
+                if flag in e and not isinstance(e[flag], bool):
+                    self.err(w, f"{flag} must be a boolean")
             tk = [k for k in (e.get("when") or {}) if k in TRIGGERS]
             if len(tk) != 1:
                 self.err(w, f"'when' needs exactly one trigger of: {', '.join(TRIGGERS)}")
@@ -575,6 +663,7 @@ class Compiler:
         oc = {}      # event id -> list of outcome names
         outcomes = []
         objectives = []
+        keepalive_noted = set()
         objname = {eid: ("Mission Start" if e["_trigger"] == "start" else eid) for eid, e in by.items()}
         children = {None: []}
         for eid, e in by.items():
@@ -594,9 +683,7 @@ class Compiler:
             trig, wh = e["_trigger"], e["when"]
             if not self.check(wh, f"trigger.{trig}", w):
                 continue
-            cs = self.comps[f"trigger.{trig}"]
-            if cs["status"] != "verified":
-                self.warnings.append(f"{w}: trigger '{trig}' is {cs['status']} (see {', '.join(cs.get('facts', []) + cs.get('unknowns', []))})")
+            self.rely(f"trigger.{trig}", w)
             outs = []
             n = 0
             for a in e.get("do", []):
@@ -607,9 +694,7 @@ class Compiler:
                 k = ak[0]
                 if not self.check(a, f"action.{k}", w):
                     continue
-                ca = self.comps[f"action.{k}"]
-                if ca["status"] != "verified":
-                    self.warnings.append(f"{w}: action '{k}' is {ca['status']}")
+                self.rely(f"action.{k}", w)
                 n += 1
                 oname = f"{eid}.{n}"
                 v = a[k]
@@ -719,8 +804,13 @@ class Compiler:
                     self.warnings.append(f"{w}: '{trig}' needs a player aircraft of {fac} to complete it; the spec places no player aircraft and {fac} owns no airbase to spawn at")
             if trig == "sortie" and not wh["sortie"].get("minimum_score", 0.0) > 0:
                 self.warnings.append(f"{w}: a sortie with minimum_score 0 (the default) completes at the start of the mission (fact obj.sortie-default); set minimum_score above 0")
+            if e.get("hidden"):
+                ob["Hidden"] = True
+                self.relies.setdefault("event.hidden", {"what": "an objective that is hidden and started: the game's own missions hide only objectives nothing starts (unk.hidden-objectives); "
+                                                                "that a hidden objective still completes and fires its outcomes was not tested", "where": []})["where"].append(w)
             objectives.append(ob)
-            if trig == "reached" and any(a["faction"] == FACTIONS.get(fac, fac) and not a.get("playerControlled") for a in m["aircraft"]):
+            if trig == "reached" and fac not in keepalive_noted and any(a["faction"] == FACTIONS.get(fac, fac) and not a.get("playerControlled") for a in m["aircraft"]):
+                keepalive_noted.add(fac)
                 self.notes.append(f"{w}: while this ReachWaypoints objective is active, armed Fighter1 of {fac} kept flying instead of ejecting (one run); other objective types were not tested for this")
         if self.problems:
             return
@@ -748,6 +838,7 @@ class Compiler:
         m["objectives"] += objectives
         m["outcomes"] += outcomes
         # units that an event spawns but that nothing activates
+        self.placement = self.placement_rows(objectives)
         self.report_events = {eid: {"objective": objname[eid], "outcomes": oc.get(eid, []), "after": by[eid].get("after"), "trigger": by[eid]["_trigger"]} for eid in by}
         unreachable = [eid for eid in by if eid not in oc]
         if unreachable:
@@ -768,7 +859,8 @@ def compile_spec(spec):
         raise SpecError(c.problems + [f"the spec has a shape the compiler did not expect ({type(ex).__name__}: {ex}); check each section against library/components/"])
     res = vm.validate(m)
     g = graph.analyze(m)
-    report = {"warnings": c.warnings, "notes": c.notes, "graph_notes": g["notes"], "events": getattr(c, "report_events", {}), "validator": {"ok": res["ok"], "schema_errors": res["schema_errors"],
+    report = {"warnings": c.warnings, "notes": c.notes, "relies_on": [{"id": k, **v} for k, v in c.relies.items()],
+              "auto_moves": c.auto_moves, "placement": getattr(c, "placement", []), "graph_notes": g["notes"], "events": getattr(c, "report_events", {}), "validator": {"ok": res["ok"], "schema_errors": res["schema_errors"],
               "errors": [{"id": f["id"], "offenders": f["offenders"]} for f in res["rule_failures"]], "warnings": [{"id": w["id"], "offenders": w["offenders"]} for w in res["rule_warnings"]],
               "unverified": res["unverified"]}}
     if not res["ok"]:

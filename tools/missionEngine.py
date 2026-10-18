@@ -44,6 +44,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import install  # noqa: E402
+import maps  # noqa: E402
 import paths  # noqa: E402
 import verification  # noqa: E402
 from nomlib import library  # noqa: E402
@@ -170,8 +171,12 @@ def cmd_new(a):
             die("--faction does not apply with --pattern: the pattern fixes the sides. Change the result with set/add/remove")
         if a.description:
             spec["description"] = a.description
-        if a.map:
+        if a.map and maps.canonical(a.map) != maps.canonical(pat.get("map", "Terrain1")):
             spec["map"] = a.map
+            ok, r = trial(spec)
+            if not ok:   # positions, routes and airbases in a pattern belong to its own map
+                die(f"pattern {a.pattern} is made for {maps.display_name(maps.canonical(pat.get('map', 'Terrain1')))} and does not build on {a.map}: {r[0]}. "
+                    f"Start from it without --map, or from a blank mission")
     else:
         spec = blank(a.name, a)
     save_spec(a.name, spec)
@@ -360,6 +365,24 @@ def write_json(path, data):
     atomic_write(path, json.dumps(data, indent=2))
 
 
+def print_relies_and_placement(report):
+    """What the mission depends on that was never seen working, and where every unit ended up."""
+    rel = report.get("relies_on", [])
+    print("RELIES ON (untested or unknown; test these in a short mission before relying on them)" if rel else "RELIES ON  nothing untested")
+    for x in rel:
+        ws = x["where"]
+        print(f"  {x['id']}: {x['what'][:220]}  [{', '.join(ws[:4])}{f' +{len(ws) - 4} more' if len(ws) > 4 else ''}]")
+    rows = report.get("placement", [])
+    if rows:
+        print("PLACEMENT (final position, ground height and relief within 60 m from the heightmap)")
+        print(f"  {'id':<24} {'list':<10} {'x':>7} {'z':>7} {'grid':<5} {'ground':>6} {'relief':>6}  objectives")
+        for p in rows:
+            print(f"  {p['id'][:24]:<24} {str(p['list']):<10} {p['x']:>7} {p['z']:>7} {p['grid']:<5} {str(p['ground_m']):>6} {str(p['relief_m']):>6}  {', '.join(p['objectives'])}")
+    for mv in report.get("auto_moves", []):
+        if mv["moved_m"] > 0:
+            print(f"  auto: {mv['where']} placed {mv['moved_m']} m from its 'near' point")
+
+
 def cmd_build(a):
     spec = load_spec(a.name)
     ok, r = trial(spec)
@@ -374,8 +397,9 @@ def cmd_build(a):
         print("NOTE:", n)
     mission = r["mission"]
     write_json(mission_path(a.name), mission)
-    rep = verification.verify(mission)
+    rep = verification.verify(mission, waive=a.waive)
     print(verification.to_text(rep, f"work/{a.name}/{a.name}.json", timeline=a.timeline))
+    print_relies_and_placement(r["report"])
     if rep["ok"]:
         print(f"\nPlay it: python tools/missionEngine.py install {a.name}")
     sys.exit(0 if rep["ok"] else 1)
@@ -387,7 +411,7 @@ def cmd_install(a):
         die(f"{a.name} is not built: python tools/missionEngine.py build {a.name}")
     with open(mp, encoding="utf-8") as f:
         mission = json.load(f)
-    rep = verification.verify(mission)
+    rep = verification.verify(mission, waive=a.waive)
     if not rep["ok"] and not a.force:
         die(f"not installed: verification {rep['status']} ({', '.join(rep['failed_checks'])}). Fix it, build again, or --force")
     game_name = a.as_name or a.name
@@ -557,8 +581,8 @@ def main(argv=None):
     s = sp.add_parser("set"); s.add_argument("name"); s.add_argument("path"); s.add_argument("json"); s.set_defaults(f=cmd_set)
     s = sp.add_parser("remove"); s.add_argument("name"); s.add_argument("section"); s.add_argument("id"); s.set_defaults(f=cmd_remove)
     s = sp.add_parser("show"); s.add_argument("name"); s.add_argument("--spec", action="store_true"); s.set_defaults(f=cmd_show)
-    s = sp.add_parser("build"); s.add_argument("name"); s.add_argument("--timeline", action="store_true"); s.set_defaults(f=cmd_build)
-    s = sp.add_parser("install", aliases=["export"]); s.add_argument("name"); s.add_argument("--as", dest="as_name"); s.add_argument("--force", action="store_true")
+    s = sp.add_parser("build"); s.add_argument("name"); s.add_argument("--timeline", action="store_true"); s.add_argument("--waive", action="append", default=[], choices=verification.WAIVABLE, help="accept a mission with no units, nobody to fly or no ending"); s.set_defaults(f=cmd_build)
+    s = sp.add_parser("install", aliases=["export"]); s.add_argument("name"); s.add_argument("--as", dest="as_name"); s.add_argument("--force", action="store_true"); s.add_argument("--waive", action="append", default=[], choices=verification.WAIVABLE)
     s.add_argument("--export", type=export_target, metavar="game|local", help="only this destination (default: both the game's Missions folder and exportedMissions/)")
     s.add_argument("--logs", choices=["all", "latest", "none"], default="all", help="session logs copied into the local export (default all runs)")
     s.add_argument("--no-logs", action="store_true", help="same as --logs none: leave the conversation out of the exported folder")

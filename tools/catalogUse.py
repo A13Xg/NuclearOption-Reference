@@ -573,7 +573,7 @@ def cmd_guide(a):
                 print(f"      e.g. {json.dumps(fragment_of(cid), separators=(',', ':'))}")
         print()
     print("Shell: player (set NAME player ...), settings (set NAME settings ...), airbase.native / airbase.custom (add NAME airbases ...)")
-    print("Events: {\"id\", \"when\": {trigger}, \"do\": [actions], \"after\": id, \"dormant\": true, \"for\": faction}. Patterns to start from: " + ", ".join(library.patterns()))
+    print("Events: {\"id\", \"when\": {trigger}, \"do\": [actions], \"after\": id, \"dormant\": true, \"hidden\": true, \"for\": faction}; a group id in an event's unit list means every member. Patterns to start from: " + ", ".join(library.patterns()))
     print("Positions: {x,z} | 'Hj80' | {unit: id, range, bearing} | {airbase: name, range, bearing} | {auto: 'land'|'water', near: {x,z}}")
 
 

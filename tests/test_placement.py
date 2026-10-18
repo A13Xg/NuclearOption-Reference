@@ -1,0 +1,91 @@
+"""Placement and playability checks: buildings over water, group footprints, auto moves, what a mission relies on, empty missions."""
+import copy
+
+import terrain
+from helpers import END, PLAYER, build, spec_with
+from nomlib.compile import compile_spec
+from verification import verify
+
+TANK = {"kind": "vehicle", "id": "Tank", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land", "near": {"x": -30000, "z": 25000}}}
+SEA = {"x": 0, "z": 0}   # the middle of Heartland's inland sea
+
+
+def report(spec):
+    return compile_spec(copy.deepcopy(spec))["report"]
+
+
+def test_building_over_water_is_refused():
+    hq = {"kind": "building", "id": "HQ", "type": "gabionBunker1", "faction": "Primeva", "at": SEA}
+    ok, detail = build(spec_with(units=[TANK, hq]))
+    assert not ok and "over water" in detail
+
+
+def test_cluster_auto_keeps_every_member_on_land():
+    site = {"kind": "cluster", "id": "Site", "types": ["gabionBunker1"], "count": 8, "radius": 600, "faction": "Primeva", "at": {"auto": "land", "near": SEA}}
+    mission = compile_spec(spec_with(units=[TANK, site]))["mission"]
+    members = [b for b in mission["buildings"] if b["UniqueName"].startswith("Site_")]
+    assert len(members) == 8
+    assert all(terrain.height_at("Terrain1", b["globalPosition"]["x"], b["globalPosition"]["z"]) > 5 for b in members)
+
+
+def test_long_auto_move_is_reported_and_max_move_refuses_it():
+    far = dict(TANK, at={"auto": "land", "near": SEA})
+    r = report(spec_with(units=[far]))
+    assert r["auto_moves"][0]["moved_m"] > 1000
+    assert any("auto moved this" in w for w in r["warnings"])
+    ok, detail = build(spec_with(units=[dict(TANK, at={"auto": "land", "near": SEA, "max_move": 500})]))
+    assert not ok and "max_move" in detail
+
+
+def test_misspelt_auto_field_is_refused():
+    ok, detail = build(spec_with(units=[dict(TANK, at={"auto": "land", "near": SEA, "radus": 5000})]))
+    assert not ok and "radius" in detail
+
+
+def test_placement_table_lists_units_and_their_objectives():
+    events = [{"id": "Kill", "when": {"destroyed": ["Tank"]}, "do": [{"end": {"result": "Victory"}}]}]
+    rows = {p["id"]: p for p in report(spec_with(units=[TANK], events=events))["placement"]}
+    assert rows["Tank"]["objectives"] == ["Kill"] and rows["Tank"]["grid"] != "-" and rows["Tank"]["ground_m"] > 15
+
+
+def test_untested_player_aircraft_is_reported_once():
+    s = spec_with(units=[TANK])
+    s["player"]["aircraft"]["type"] = "Multirole1"
+    rel = {x["id"]: x for x in report(s)["relies_on"]}
+    assert "unk.player-aircraft-types" in rel
+    assert "unk.player-aircraft-types" not in {x["id"] for x in report(spec_with(units=[TANK]))["relies_on"]}
+
+
+def test_hidden_event_is_written_and_reported():
+    ev = dict(END, hidden=True)
+    out = compile_spec(spec_with(units=[TANK], events=[ev]))
+    assert next(o for o in out["mission"]["objectives"] if o["UniqueName"] == "End")["Hidden"] is True
+    assert "event.hidden" in {x["id"] for x in out["report"]["relies_on"]}
+    ok, detail = build(spec_with(units=[TANK], events=[dict(END, hidden="yes")]))
+    assert not ok and "boolean" in detail
+
+
+def test_mission_that_never_ends_fails_unless_waived():
+    timer = {"id": "Note", "when": {"seconds": 5}, "do": [{"message": "hello"}]}
+    mission = compile_spec(spec_with(units=[TANK], events=[timer]))["mission"]
+    rep = verify(mission)
+    assert not rep["ok"] and "playable" in rep["failed_checks"]
+    assert verify(mission, waive=["never-ends"])["ok"]
+
+
+def test_nobody_to_fly_fails():
+    s = spec_with(units=[TANK])
+    s["player"] = {"faction": PLAYER["faction"]}
+    rep = verify(compile_spec(s)["mission"])
+    assert not rep["ok"] and any(p.startswith("nobody-to-fly") for p in rep["checks"]["playable"]["problems"])
+
+
+def test_pattern_on_a_map_it_was_not_made_for_is_refused(cli):
+    r = cli("missionEngine", "new", "pattern_wrong_map", "--pattern", "naval_transit", "--map", "Terrain1", "--force")
+    assert r.returncode == 1 and "is made for" in r.stderr + r.stdout
+
+
+def test_build_prints_relies_on_and_placement(cli):
+    assert cli("missionEngine", "new", "placement_cli", "--pattern", "single_tank", "--force").returncode == 0
+    out = cli("missionEngine", "build", "placement_cli").stdout
+    assert "RELIES ON" in out and "PLACEMENT" in out
