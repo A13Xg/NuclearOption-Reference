@@ -1,7 +1,7 @@
 """Validate a Nuclear Option mission file (JsonVersion 6) against the schemas, registries and rules in this repo.
 
 Library only (the command line is tools/verification.py): put tools/ on sys.path, then  from validate_mission import validate; result = validate(mission_dict)
-Needs:   Python 3.9+, jsonschema 4.18+ (it installs `referencing`). Reads only files in this repo; no game install needed.
+Needs:   Python 3.10+, jsonschema 4.18+ (it installs `referencing`). Reads only files in this repo; no game install needed.
 
 validate() never raises. It returns a dict:
   ok             no schema error, no error-level rule failure, no rule that could not run
