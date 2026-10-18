@@ -18,13 +18,16 @@ Usage: python tools/missionEngine.py <command> NAME ...      (from the repo root
                                           faction, loadout, field, translate; TARGET is a file or a built mission name. Every change is re-checked
   list                                    the missions in work/
   delete NAME --yes                       remove a mission's folder
+  logs [NAME] [--json]                    list the logged runs: tool calls, failures, --why coverage, request and final message
+                                          logged, last build; --keep N or --older-than DAYS (with --yes) prunes old runs
   log start [TITLE]                       begin a new run (session) of the log
   log user|agent|question|answer|final TEXT [--mission NAME]
                                           add a conversation entry to the current run (TEXT, - for stdin, or @file)
 
 Logs: logs/<mission>/<run>/conversation.md (what the human and the agent said, written with `log`) and tool_calls.md (every
-tool run, written by the tools), with logs/<mission>/index.md listing the runs. Add --why "one line" to every command to
-record the reason. A local export copies the mission's logs along. NO_LOG=1 turns logging off.
+tool run, written by the tools) and run.jsonl, with logs/<mission>/index.md listing the runs. Add --why "one line" to every
+command to record the reason; --run NAME (or NO_RUN) pins a session to its own run. A local export copies the mission's logs
+along (--logs all|latest|none). NO_LOG=1 turns logging off.
 
 A mission lives in work/NAME/: spec.json (what you edit) and NAME.json (what build writes). The spec is the source of truth; build always starts from it.
 Events: {"id", "when": {trigger}, "do": [actions], "after"?, "dormant"?, "for"?}. Units, groups, triggers and actions are listed by: catalogUse.py guide
@@ -316,6 +319,33 @@ def cmd_log(a):
     print(f"logged {a.kind} -> {os.path.relpath(path, sessionlog.root())}")
 
 
+def cmd_logs(a):
+    import sessionlog
+    if a.keep is not None or a.older_than is not None:
+        doomed = sessionlog.prune(a.name, a.keep, a.older_than, apply=a.yes)
+        verb = "removed" if a.yes else "would remove"
+        for d in doomed:
+            print(f"{verb} {os.path.relpath(d, sessionlog.root())}")
+        print(f"{len(doomed)} run(s) {verb}" + ("" if a.yes or not doomed else "; repeat with --yes"))
+        return
+    rows = []
+    for g in [a.name] if a.name else sessionlog.groups():
+        for r in sessionlog.runs_of(g):
+            st = sessionlog.stats(os.path.join(sessionlog.root(), g, r))
+            last = st["builds"][-1] if st["builds"] else {}
+            rows.append({"mission": g, **st, "last_build": last})
+    if a.json:
+        print(json.dumps(rows, indent=1))
+        return
+    if not rows:
+        print("no session logs" + (f" for {a.name}" if a.name else "") + f" (in {sessionlog.root()})")
+        return
+    for r in rows:
+        build = f"{r['last_build'].get('status')} {str(r['last_build'].get('sha256') or '')[:12]}" if r["last_build"] else "no build"
+        print(f"{r['mission']}/{r['run']}  calls {r['calls']} (failed {r['failed']})  why {r['why']}/{r['calls']}  "
+              f"request {'yes' if r['request'] else 'NO'}  final {'yes' if r['final'] else 'NO'}  {build}  exports {r['exports']}")
+
+
 def cmd_delete(a):
     load_spec(a.name)
     if not a.yes:
@@ -377,6 +407,14 @@ def cmd_install(a):
         except (install.RefusedOverwrite, ValueError, OSError) as e:
             print(f"not exported to the {'game' if target == 'game' else 'local folder'}: {e}", file=sys.stderr)
             failed = True
+    if "local" in want:
+        import sessionlog
+        mode = "none" if a.no_logs else a.logs
+        if sessionlog.enabled() and mode != "none":
+            print(f"session logs ({'all runs' if mode == 'all' else 'the latest run'}) go along in logs/ and stay current; "
+                  "they hold the conversation, so use --logs none (or --no-logs) before sharing the folder")
+        elif sessionlog.enabled():
+            print("session logs left out of the exported folder (--logs none)")
     if failed:
         sys.exit(1)
 
@@ -522,12 +560,17 @@ def main(argv=None):
     s = sp.add_parser("build"); s.add_argument("name"); s.add_argument("--timeline", action="store_true"); s.set_defaults(f=cmd_build)
     s = sp.add_parser("install", aliases=["export"]); s.add_argument("name"); s.add_argument("--as", dest="as_name"); s.add_argument("--force", action="store_true")
     s.add_argument("--export", type=export_target, metavar="game|local", help="only this destination (default: both the game's Missions folder and exportedMissions/)")
+    s.add_argument("--logs", choices=["all", "latest", "none"], default="all", help="session logs copied into the local export (default all runs)")
+    s.add_argument("--no-logs", action="store_true", help="same as --logs none: leave the conversation out of the exported folder")
     s.set_defaults(f=cmd_install)
     s = sp.add_parser("sweep"); s.add_argument("name"); s.add_argument("--vary", action="append", required=True, metavar="PATH=v1;v2"); s.set_defaults(f=cmd_sweep)
     s = sp.add_parser("ops"); s.add_argument("target"); s.add_argument("op"); s.add_argument("args", nargs="*"); s.add_argument("-o"); s.add_argument("--inplace", action="store_true")
     s.add_argument("--cascade", action="store_true"); s.add_argument("--ground", action="store_true"); s.add_argument("--dy", type=float, default=0.0); s.add_argument("--force", action="store_true"); s.set_defaults(f=cmd_ops)
     s = sp.add_parser("list"); s.set_defaults(f=cmd_list)
     s = sp.add_parser("delete"); s.add_argument("name"); s.add_argument("--yes", action="store_true"); s.set_defaults(f=cmd_delete)
+    s = sp.add_parser("logs"); s.add_argument("name", nargs="?"); s.add_argument("--keep", type=int, metavar="N", help="prune: keep the newest N runs")
+    s.add_argument("--older-than", type=float, metavar="DAYS", help="prune: runs started more than DAYS ago"); s.add_argument("--yes", action="store_true")
+    s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_logs)
     s = sp.add_parser("log"); s.add_argument("kind", choices=["start", "user", "agent", "question", "answer", "final"]); s.add_argument("text", nargs="?")
     s.add_argument("--mission", help="file the run under this mission (default: the first mission a command names)")
     s.set_defaults(f=cmd_log)

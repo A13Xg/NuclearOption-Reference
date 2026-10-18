@@ -11,6 +11,9 @@ Sides: BLUFOR is Boscali, OPFOR is Primeva (the game's two factions); an empty f
 Exit 0 = PASS, 1 = FAIL, 2 = invalid usage or an unreadable file.
 
 From Python: from verification import verify; report = verify(mission_dict) (never raises).
+
+Every command takes --why "one line" (the reason, recorded in the session log) and --run NAME (log to that run).
+The session log is described in tools/sessionlog.py; NO_LOG=1 turns it off.
 """
 import argparse
 import collections

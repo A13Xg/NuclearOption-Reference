@@ -77,15 +77,15 @@ Make the agent understand the world and the request, follow the procedure every 
 ## Usability
 - [x] **Session logs.** `logs/<mission>/<run>/` holds `conversation.md` (the user's messages and the agent's visible replies, questions, answers and final message, written with `missionEngine.py log`) and `tool_calls.md` (every tool run with its `--why` reason, exit code and output excerpt, written by the tools). Runs are kept apart, never overwritten, and listed in `logs/<mission>/index.md`; SKILL.md asks for `--why` on every command. A local export carries the logs; the game's folder never does. About 2 % extra tokens for the agent. `NO_LOG=1` turns it off.
 - [x] **Field-test guide.** `testPromptGuide.md`: how to run a test with a pseudo-user, a builder and a reviewer, with the prompts, an optional question round and how to file the findings.
-- [ ] **Session-log follow-ups.**
-  - **Parallel sessions share one current run.** `logs/.current.json` is global, so two agents working in the same repository at once (two field tests, or two missions) write into the same run. Give each session its own run: a `NO_RUN` environment variable or `--run` option that names the run, with the global pointer only as the fallback. Until then, run one session per repository copy (as `testPromptGuide.md` already does).
-  - **Run boundaries depend on the agent.** A new request inside the two-hour idle window joins the previous run unless the agent calls `log start`. Also start a new run on a `log user` that follows a `log final`.
-  - **Link a run to what it produced.** Record the built mission's SHA-256 and the verification status at each `build` and `export` in the run and in `index.md`, so an exported mission can be traced to the run that made it, and a run that ended without a passing build stands out.
-  - **Privacy when sharing an export.** `exportedMissions/NAME/` carries every run's conversation, which is the user's own words. Add `export --no-logs` (or `--logs latest`) and mention it in the export message, so a shared mission folder does not carry the chat by accident.
-  - **Housekeeping.** `logs/` grows without limit. Add `missionEngine.py logs NAME` (list runs) and `logs prune --keep N` or `--older-than DAYS`.
-  - **Machine-readable copy for the evaluation set.** Write a `tool_calls.jsonl` beside the Markdown (tool, arguments, why, exit code, duration, mission), so scoring can count steps, failed calls, missing `--why` reasons and wasted lookups without parsing Markdown. Score `--why` coverage and whether the request and final message were logged.
-  - **Show `--why` and logging in each tool's `--help`.** Only `missionEngine.py`'s help mentions them today; `catalogUse.py` and `verification.py` accept `--why` silently.
-  - The command line written into `tool_calls.md` uses POSIX shell quoting; on Windows it is a record, not a command to paste.
+- [x] **Session-log follow-ups.**
+  - Parallel sessions: `--run NAME` on any command (or `NO_RUN`) pins a session to its own run; the shared pointer is only the fallback.
+  - A `log user` that follows a `log final` starts a new run; `log start` still does.
+  - Each `build` and `export` records the verification status and the built mission's SHA-256 in `tool_calls.md`, `run.jsonl` and `index.md`.
+  - Exports: `--logs all|latest|none` (`--no-logs`), and the export message warns that the logs hold the conversation.
+  - Housekeeping: `missionEngine.py logs [NAME]` lists runs with stats; `--keep N` or `--older-than DAYS` with `--yes` prunes them, never the current run.
+  - `run.jsonl` beside the Markdown for scoring; `logs --json` reports tool calls, failures, `--why` coverage, whether the request and the final message were logged, and the last build.
+  - `--why` and `--run` are in every tool's `--help`; recorded commands use Windows quoting on Windows.
+- [ ] Use the session-log stats in the evaluation set's score (Phase 2): `--why` coverage, failed calls, request and final logged, a passing build.
 - [x] **Export.** `missionEngine.py install NAME` (alias `export`) writes the game's Missions folder and `exportedMissions/NAME/` by default; `--export game` or `--export local` picks one; without the game it says so and writes `exportedMissions/` only.
 - [x] **`use` output works as printed**: event-content things print the `allowEventContent` step; disabled mounts say "do not use"; `guide` examples use neutral ids, and the fleet example works on both maps.
 - [ ] Patterns are map-specific: `naval_transit` fails on Heartland (`--map Terrain1`): not open water, and an airbase Heartland does not have. Say which map each pattern needs, or refuse `--map` for a pattern that cannot move.

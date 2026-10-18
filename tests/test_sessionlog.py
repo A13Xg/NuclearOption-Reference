@@ -95,3 +95,86 @@ def test_log_rejects_an_unknown_kind_and_missing_text(tmp_path):
     env = env_for(tmp_path)
     assert run(env, "missionEngine", "log", "thoughts", "hmm").returncode == 2
     assert run(env, "missionEngine", "log", "user").returncode == 1
+
+
+def test_build_and_export_results_are_linked_to_the_run(tmp_path):
+    import json
+    env = env_for(tmp_path)
+    build_session(env, "linked", "make it", "done")
+    (r,) = runs(tmp_path, "m")
+    folder = tmp_path / "logs" / "m" / r
+    events = [json.loads(line) for line in (folder / "run.jsonl").read_text().splitlines()]
+    builds = [e for e in events if e["type"] == "tool" and e["command"] == "build"]
+    assert builds and builds[-1]["result"]["status"] == "PASS" and len(builds[-1]["result"]["sha256"]) == 64
+    import hashlib
+    sha = hashlib.sha256((tmp_path / "work" / "m" / "m.json").read_bytes()).hexdigest()
+    assert builds[-1]["result"]["sha256"] == sha
+    assert f"PASS {sha[:12]}" in (tmp_path / "logs" / "m" / "index.md").read_text()
+    assert f"mission sha256 {sha}" in (folder / "tool_calls.md").read_text()
+    assert {e["type"] for e in events} == {"tool", "conversation"}
+
+
+def test_a_new_request_after_a_final_message_starts_a_new_run(tmp_path):
+    env = env_for(tmp_path)
+    assert run(env, "missionEngine", "new", "n").returncode == 0
+    assert run(env, "missionEngine", "log", "user", "first request").returncode == 0
+    assert run(env, "missionEngine", "log", "final", "first answer").returncode == 0
+    assert run(env, "missionEngine", "log", "user", "second request").returncode == 0
+    assert run(env, "missionEngine", "show", "n").returncode == 0
+    first, second = runs(tmp_path, "n")
+    assert "second request" not in (tmp_path / "logs" / "n" / first / "conversation.md").read_text()
+    assert "second request" in (tmp_path / "logs" / "n" / second / "conversation.md").read_text()
+
+
+def test_pinned_runs_keep_parallel_sessions_apart(tmp_path):
+    env = env_for(tmp_path)
+    for name in ("a", "b"):
+        assert run(env, "missionEngine", "new", name, "--run", f"session-{name}").returncode == 0
+    for name in ("a", "b"):  # interleaved, as two agents would be
+        assert run(env, "missionEngine", "log", "user", f"request {name}", "--run", f"session-{name}").returncode == 0
+        assert run(dict(env, NO_RUN=f"session-{name}"), "catalogUse", "find", "tank").returncode == 0
+    for name in ("a", "b"):
+        assert runs(tmp_path, name) == [f"session-{name}"]
+        conv = (tmp_path / "logs" / name / f"session-{name}" / "conversation.md").read_text()
+        other = "b" if name == "a" else "a"
+        assert f"request {name}" in conv and f"request {other}" not in conv
+        assert "catalogUse find" in (tmp_path / "logs" / name / f"session-{name}" / "tool_calls.md").read_text()
+
+
+def test_export_log_modes(tmp_path):
+    env = env_for(tmp_path)
+    build_session(env, "one", "first", "done one")
+    build_session(env, "two", "second", "done two")
+    exported = tmp_path / "exported" / "m" / "logs"
+    assert len([d for d in os.listdir(exported) if (exported / d).is_dir()]) == 2  # all runs by default
+    r = run(env, "missionEngine", "export", "m", "--logs", "latest")
+    assert r.returncode == 0 and "the latest run" in r.stdout
+    assert [d for d in os.listdir(exported) if (exported / d).is_dir()] == [runs(tmp_path, "m")[-1]]
+    r = run(env, "missionEngine", "export", "m", "--no-logs")
+    assert r.returncode == 0 and "left out" in r.stdout
+    assert not exported.exists()
+    assert run(env, "missionEngine", "log", "agent", "later note").returncode == 0
+    assert not exported.exists()  # no longer kept in step
+
+
+def test_logs_listing_and_prune(tmp_path):
+    import json
+    env = env_for(tmp_path)
+    for i in range(3):
+        build_session(env, f"r{i}", f"request {i}", f"final {i}")
+    r = run(env, "missionEngine", "logs", "m", "--json")
+    rows = json.loads(r.stdout)
+    assert len(rows) == 3 and all(x["request"] and x["final"] and x["last_build"]["status"] == "PASS" for x in rows)
+    assert all(x["why"] < x["calls"] for x in rows)  # export and log steps had no --why
+    r = run(env, "missionEngine", "logs", "m", "--keep", "1")
+    assert "would remove" in r.stdout and len(runs(tmp_path, "m")) == 3  # a dry run without --yes
+    assert run(env, "missionEngine", "logs", "m", "--keep", "1", "--yes").returncode == 0
+    assert len(runs(tmp_path, "m")) == 1
+
+
+def test_recorded_command_uses_windows_quoting_on_windows(monkeypatch):
+    import sessionlog
+    monkeypatch.setattr(sessionlog.os, "name", "nt")
+    assert sessionlog.command_line("missionEngine", ["add", "m", "units", '{"id": "A B"}']) == 'python tools/missionEngine.py add m units "{\\"id\\": \\"A B\\"}"'
+    monkeypatch.setattr(sessionlog.os, "name", "posix")
+    assert sessionlog.command_line("catalogUse", ["find", "sam truck"]) == "python tools/catalogUse.py find 'sam truck'"

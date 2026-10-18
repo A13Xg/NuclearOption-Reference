@@ -36,6 +36,8 @@ Each working session is a **run**, logged in `logs/<mission>/<run>/` (git-ignore
 - Start each new request with `missionEngine.py log start "short title"`, then log the user's message verbatim: `log user @request.txt` (or `-` and pipe it in). A run begun before `new` moves under the first mission a command names.
 - `log agent "..."` for what you tell the user (your plan, decisions, compromises); `log question` and `log answer` for a question and its reply; another `log user` for later instructions; `log final @handover.md` for your final message.
 - **Always add `--why "short reason"` to every tool command** (one line, a few words). It is recorded with the call and not passed to the tool; a call without one is logged as "why: (not given)".
+- If another session may be working in the same repository, add `--run NAME` to every command (or set `NO_RUN=NAME`) so your entries stay in your own run.
+- An export copies the logs, which hold the user's own words; when the user means to share the folder, export with `--logs none` (or `--logs latest` for the last run only). `missionEngine.py logs NAME` lists the runs.
 
 Log only what you say to the user, never your internal reasoning, and reuse the text you send anyway rather than writing it twice.
 

@@ -13,6 +13,9 @@ Usage: python tools/catalogUse.py <command> ...      (from the repo root; most c
   search TEXT                   look in everything (catalog, components, cards, patterns, facts, unknowns, rules)
   where X Z [--map M]           grid reference, ground height, land or water at a position
   can AIRBASE TYPE [--map M]    what is known about an aircraft type at a native airbase (landing, spawn, launch, servicing)
+
+Every command takes --why "one line" (the reason, recorded in the session log) and --run NAME (log to that run).
+The session log is described in tools/sessionlog.py; NO_LOG=1 turns it off.
 """
 import argparse
 import copy

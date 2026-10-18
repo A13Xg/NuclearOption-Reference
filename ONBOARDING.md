@@ -45,16 +45,25 @@ How the pieces fit together. To build a mission, read `skills/nuclear-option-mis
 ## Session logs
 
 `tools/sessionlog.py` keeps a readable record of how each mission was made, in `logs/` (git-ignored; `NO_LOGS` moves it). It is grouped by mission and split into runs, one per working session:
-- `logs/<mission>/index.md` lists the runs: the user's request, the final message and the number of tool calls;
-- `logs/<mission>/<run>/conversation.md` holds the human's messages and the agent's visible replies, questions, answers and final message, written with `missionEngine.py log KIND TEXT`;
-- `logs/<mission>/<run>/tool_calls.md` holds every run of the three tools, with the agent's `--why` reason, exit code, duration and an output excerpt, written by the tools.
+- `logs/<mission>/index.md`: one line per run, with the request, the final message, tool calls and failures, `--why` coverage, the last build (PASS/FAIL and the mission's SHA-256) and the export count;
+- `logs/<mission>/<run>/conversation.md`: the human's messages and the agent's visible replies, questions, answers and final message, written with `missionEngine.py log KIND TEXT`;
+- `logs/<mission>/<run>/tool_calls.md`: every run of the three tools with the agent's `--why` reason, exit code, duration, an output excerpt, and for build and export the status and the mission's SHA-256. Written by the tools;
+- `logs/<mission>/<run>/run.jsonl`: the same events, one JSON object per line, for scoring.
 
-How runs are made and kept:
-- A run starts with `missionEngine.py log start [TITLE]`, on the first entry, or after `NO_LOG_IDLE_MIN` minutes without one (default 120). Its folder is named by its start time.
-- A run begun before any mission exists waits in `logs/_unassigned/` and moves under the first mission a command names.
+When a run starts:
+- with `missionEngine.py log start [TITLE]`;
+- on a `log user` that follows a `log final`;
+- on the first entry;
+- after `NO_LOG_IDLE_MIN` minutes without an entry (default 120).
+
+Two sessions in one repository stay apart when each passes `--run NAME` (or sets `NO_RUN`); otherwise they share the run named in `logs/.current.json`. A run begun before any mission exists waits in `logs/_unassigned/` and moves under the first mission a command names.
+
+Keeping, exporting and listing:
 - Runs are never overwritten, and `new --force` and `delete` leave them alone.
-- A local export copies the mission's logs and keeps them current; the game's folder never gets them.
-- `NO_LOG=1` turns it off.
+- `missionEngine.py logs [NAME]` lists runs with their stats. `--keep N` or `--older-than DAYS`, with `--yes`, prunes old runs (the current run is never removed).
+- A local export copies the logs (`--logs all` by default, `latest`, or `none` / `--no-logs`) and keeps them current; the game's folder never gets them.
+- Recorded command lines use Windows quoting on Windows.
+- `NO_LOG=1` turns logging off.
 
 ## Tests
 

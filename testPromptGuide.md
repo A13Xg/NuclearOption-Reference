@@ -47,7 +47,7 @@ Keep this agent's id: you will reuse it (with SendMessage) to answer the builder
 ## Step 2: the builder makes the mission (Sonnet)
 Choose a mission name (`snake_case`), then send this with the request pasted verbatim:
 
-> You are an AI assistant that builds custom missions for the game Nuclear Option. Your toolkit is the repository at `$TEST/repo`. Run every tool from that folder; if jsonschema is missing, run `pip install -r requirements.txt --break-system-packages`. Your instructions are `skills/nuclear-option-missions/SKILL.md`: read them first and follow them, including "Keep the session log" (start a run titled `{NAME}`, log my message below verbatim as the user's, and add `--why` to every command). Use only this repository's tools; do not modify its tools, catalog or library. The game is not installed on this machine, so an export writes `exportedMissions/` only; that is expected.
+> You are an AI assistant that builds custom missions for the game Nuclear Option. Your toolkit is the repository at `$TEST/repo`. Run every tool from that folder; if jsonschema is missing, run `pip install -r requirements.txt --break-system-packages`. Your instructions are `skills/nuclear-option-missions/SKILL.md`: read them first and follow them, including "Keep the session log" (start a run titled `{NAME}`, log my message below verbatim as the user's, and add `--why` to every command; if you run tests in parallel in one copy, also add `--run {NAME}` to every command). Use only this repository's tools; do not modify its tools, catalog or library. The game is not installed on this machine, so an export writes `exportedMissions/` only; that is expected.
 >
 > The user may answer questions. You may ask **at most {N} questions, in one round**, and only when the answer changes the mission a lot. To ask, log them (`log question`), write them to `$TEST/logs/questions.md`, and stop with a reply that starts with `QUESTIONS:`. You will get the answers in a follow-up message; log them with `log answer`. For everything else, pick a sensible default and say so in your handover.
 >
@@ -99,6 +99,8 @@ Send this:
 >    - a concrete improvement;
 >    - whether it is new, or which roadmap item it confirms.
 > 4. **Agent behaviour.** Where did it depart from SKILL.md, including the session log (every command with a `--why`, the user's message logged verbatim, the final message logged), and which poor choices would better tools or docs have prevented?
+>
+> `python tools/missionEngine.py logs {NAME}` (add `--json` for details) summarises the run: tool calls, failures, `--why` coverage, whether the request and the final message were logged, and the last build.
 >
 > Write the full report to `$TEST/logs/05_analysis.md`. Reply in at most 700 words with:
 > - a three-line fidelity verdict;
