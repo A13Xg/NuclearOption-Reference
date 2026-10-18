@@ -58,6 +58,7 @@ For an LLM agent, give it `skills/nuclear-option-missions/SKILL.md`; it is the c
 | `tests/` | The regression suite: `pip install -r requirements-dev.txt`, then `python -m pytest` (it runs in CI on every pull request) |
 | `work/` | Created when you build: one folder per mission with its `spec.json` and the built `NAME.json` (not tracked) |
 | `exportedMissions/` | Created by `install`/`export`: a copy of each exported mission, ready to drop into the game's Missions folder, with its `logs/` (not tracked) |
+| `logs/` | Session logs, one folder per mission and one sub-folder per run: the conversation and every tool call (not tracked; see ONBOARDING) |
 
 ## Verifying a mission
 

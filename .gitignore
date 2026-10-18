@@ -5,3 +5,4 @@ __pycache__/
 exportedMissions/
 work/
 .pytest_cache/
+logs/

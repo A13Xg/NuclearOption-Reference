@@ -47,7 +47,7 @@ Keep this agent's id: you will reuse it (with SendMessage) to answer the builder
 ## Step 2: the builder makes the mission (Sonnet)
 Choose a mission name (`snake_case`), then send this with the request pasted verbatim:
 
-> You are an AI assistant that builds custom missions for the game Nuclear Option. Your toolkit is the repository at `$TEST/repo`. Run every tool from that folder; if jsonschema is missing, run `pip install -r requirements.txt --break-system-packages`. Your instructions are `skills/nuclear-option-missions/SKILL.md`: read them first and follow them, including "Keep the session log". Use only this repository's tools; do not modify its tools, catalog or library. The game is not installed on this machine, so an export writes `exportedMissions/` only; that is expected.
+> You are an AI assistant that builds custom missions for the game Nuclear Option. Your toolkit is the repository at `$TEST/repo`. Run every tool from that folder; if jsonschema is missing, run `pip install -r requirements.txt --break-system-packages`. Your instructions are `skills/nuclear-option-missions/SKILL.md`: read them first and follow them, including "Keep the session log" (start a run titled `{NAME}`, log my message below verbatim as the user's, and add `--why` to every command). Use only this repository's tools; do not modify its tools, catalog or library. The game is not installed on this machine, so an export writes `exportedMissions/` only; that is expected.
 >
 > The user may answer questions. You may ask **at most {N} questions, in one round**, and only when the answer changes the mission a lot. To ask, log them (`log question`), write them to `$TEST/logs/questions.md`, and stop with a reply that starts with `QUESTIONS:`. You will get the answers in a follow-up message; log them with `log answer`. For everything else, pick a sensible default and say so in your handover.
 >
@@ -66,7 +66,7 @@ Use `{N}` = 0 for an unattended test, as in the first two field tests, or 1-3 to
 
 Do at most one round.
 
-The builder's log is created by the tools: `$TEST/repo/work/{NAME}/logs/conversation.md` (the request, its visible replies, questions, answers and final message) and `tool_calls.md` (every command with its reason, exit code and output excerpt). After an export, the same two files are in `$TEST/repo/exportedMissions/{NAME}/logs/`.
+The builder's session log is in `$TEST/repo/logs/{NAME}/<run>/` (the run folder is named by its start time and title; `$TEST/repo/logs/{NAME}/index.md` lists runs): `conversation.md` holds the request, the builder's visible replies, questions, answers and final message; `tool_calls.md` holds every command with its `--why` reason, exit code and output excerpt. After an export the same files are in `$TEST/repo/exportedMissions/{NAME}/logs/`.
 
 ## Step 3: the reviewer judges it (Opus)
 Send this:
@@ -81,7 +81,7 @@ Send this:
 > - `04_handover.md`: its handover;
 > - `questions.md`, if questions were asked.
 >
-> The builder's session log is `$TEST/repo/work/{NAME}/logs/` (`conversation.md`, `tool_calls.md`). The mission is `$TEST/repo/work/{NAME}/spec.json` and `{NAME}.json`.
+> The builder's session log is `$TEST/repo/logs/{NAME}/` (`index.md`; each run folder holds `conversation.md` and `tool_calls.md`). The mission is `$TEST/repo/work/{NAME}/spec.json` and `{NAME}.json`.
 >
 > Analyse the request, the work and the mission:
 > 1. **Fidelity.** Each thing the user asked for: yes, partial, no or faked, with evidence. Did the agent read the vague or misremembered parts sensibly? Is the handover honest about gaps and unknowns? If questions were asked, were they the right ones?
@@ -98,7 +98,7 @@ Send this:
 >    - its impact;
 >    - a concrete improvement;
 >    - whether it is new, or which roadmap item it confirms.
-> 4. **Agent behaviour.** Where did it depart from SKILL.md, including the session log, and which poor choices would better tools or docs have prevented?
+> 4. **Agent behaviour.** Where did it depart from SKILL.md, including the session log (every command with a `--why`, the user's message logged verbatim, the final message logged), and which poor choices would better tools or docs have prevented?
 >
 > Write the full report to `$TEST/logs/05_analysis.md`. Reply in at most 700 words with:
 > - a three-line fidelity verdict;
@@ -112,7 +112,7 @@ Send this:
    - tag the new items with a short code for the test (for example *(NR)*) and put them in the phase where they belong;
    - sharpen existing items instead of duplicating them;
    - add the request to the evaluation set item.
-3. **Keep the record outside the repository.** Combine `02_user_prompt.md`, `01_research_notes.md`, `questions.md`, `04_handover.md`, `05_analysis.md`, `03_friction.md`, the session log's `conversation.md` and `tool_calls.md` into one file. Save it in the claude.ai project when one is attached (`claude/<test-name>-field-test.md`); otherwise give it to the user. The built mission stays in the throwaway copy.
+3. **Keep the record outside the repository.** Combine `02_user_prompt.md`, `01_research_notes.md`, `questions.md`, `04_handover.md`, `05_analysis.md`, `03_friction.md`, the run's `conversation.md` and `tool_calls.md` into one file. Save it in the claude.ai project when one is attached (`claude/<test-name>-field-test.md`); otherwise give it to the user. The built mission stays in the throwaway copy.
 4. **Commit and push the roadmap change** the way the owner asked; if they did not say, use a branch and a pull request. Then report to the user:
    - the scenario;
    - the fidelity verdict;

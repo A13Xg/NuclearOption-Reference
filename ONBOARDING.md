@@ -44,7 +44,17 @@ How the pieces fit together. To build a mission, read `skills/nuclear-option-mis
 
 ## Session logs
 
-`tools/sessionlog.py` keeps a readable record of how each mission was made, in `work/NAME/logs/`: `conversation.md` (the human's messages and the agent's visible replies, questions, answers and final message, written with `missionEngine.py log KIND TEXT`) and `tool_calls.md` (every run of the three tools with the agent's optional `--why` reason, exit code, duration and an output excerpt, written by the tools). Lookups made before a mission exists wait in `work/.pending/` and join the first mission created. A local export copies `logs/` along and keeps it current; the game's folder never gets it. `NO_LOG=1` turns it off.
+`tools/sessionlog.py` keeps a readable record of how each mission was made, in `logs/` (git-ignored; `NO_LOGS` moves it). It is grouped by mission and split into runs, one per working session:
+- `logs/<mission>/index.md` lists the runs: the user's request, the final message and the number of tool calls;
+- `logs/<mission>/<run>/conversation.md` holds the human's messages and the agent's visible replies, questions, answers and final message, written with `missionEngine.py log KIND TEXT`;
+- `logs/<mission>/<run>/tool_calls.md` holds every run of the three tools, with the agent's `--why` reason, exit code, duration and an output excerpt, written by the tools.
+
+How runs are made and kept:
+- A run starts with `missionEngine.py log start [TITLE]`, on the first entry, or after `NO_LOG_IDLE_MIN` minutes without one (default 120). Its folder is named by its start time.
+- A run begun before any mission exists waits in `logs/_unassigned/` and moves under the first mission a command names.
+- Runs are never overwritten, and `new --force` and `delete` leave them alone.
+- A local export copies the mission's logs and keeps them current; the game's folder never gets them.
+- `NO_LOG=1` turns it off.
 
 ## Tests
 

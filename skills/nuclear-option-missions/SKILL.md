@@ -32,10 +32,10 @@ Three tools, run from the repository root (`pip install -r requirements.txt` onc
 7. **Hand over.** Say what the mission does phase by phase (from the timeline), the unit counts per side, which mechanics are `not tested`, and what to watch for when playing. Do not claim it works in the game until it has been played.
 
 ## Keep the session log
-Each mission keeps a readable log for the user in `work/NAME/logs/`, copied to `exportedMissions/NAME/logs/` on export (never to the game's folder). The tools record every command they run (`tool_calls.md`); you record the conversation (`conversation.md`):
-- First, before anything else, the user's message verbatim: `missionEngine.py log user @request.txt` (or `-` and pipe it in). Entries made before `new` join the mission when it is created.
+Each working session is a **run**, logged in `logs/<mission>/<run>/` (git-ignored, kept across runs, never overwritten; `logs/<mission>/index.md` lists the runs). A local export copies the mission's logs to `exportedMissions/NAME/logs/`, never to the game's folder. The tools record every command they run (`tool_calls.md`); you record the conversation (`conversation.md`):
+- Start each new request with `missionEngine.py log start "short title"`, then log the user's message verbatim: `log user @request.txt` (or `-` and pipe it in). A run begun before `new` moves under the first mission a command names.
 - `log agent "..."` for what you tell the user (your plan, decisions, compromises); `log question` and `log answer` for a question and its reply; another `log user` for later instructions; `log final @handover.md` for your final message.
-- Optionally `--why "short reason"` on any command; it is recorded with that call.
+- **Always add `--why "short reason"` to every tool command** (one line, a few words). It is recorded with the call and not passed to the tool; a call without one is logged as "why: (not given)".
 
 Log only what you say to the user, never your internal reasoning, and reuse the text you send anyway rather than writing it twice.
 

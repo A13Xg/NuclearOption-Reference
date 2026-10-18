@@ -1,5 +1,5 @@
 """Shared setup: tools/ on sys.path, and every folder the tools write to redirected into a temporary directory,
-so the tests never touch the real work/, exportedMissions/ or the game's Missions folder."""
+so the tests never touch the real work/, exportedMissions/, logs/ or the game's Missions folder."""
 import os
 import subprocess
 import sys
@@ -11,7 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOLS = os.path.join(ROOT, "tools")
 
 _TMP = tempfile.mkdtemp(prefix="noref-tests-")
-for var, sub in (("NO_WORK", "work"), ("NO_OUT", "out"), ("NO_GAME_DATA", "game-data"), ("NO_BACKUP", "backup")):
+for var, sub in (("NO_WORK", "work"), ("NO_OUT", "out"), ("NO_GAME_DATA", "game-data"), ("NO_BACKUP", "backup"), ("NO_LOGS", "logs")):
     os.environ[var] = os.path.join(_TMP, sub)  # set before any tool module is imported: paths.py reads them at import
 
 sys.path.insert(0, TOOLS)

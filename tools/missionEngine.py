@@ -18,12 +18,13 @@ Usage: python tools/missionEngine.py <command> NAME ...      (from the repo root
                                           faction, loadout, field, translate; TARGET is a file or a built mission name. Every change is re-checked
   list                                    the missions in work/
   delete NAME --yes                       remove a mission's folder
+  log start [TITLE]                       begin a new run (session) of the log
   log user|agent|question|answer|final TEXT [--mission NAME]
-                                          add an entry to the mission's conversation log (TEXT, - for stdin, or @file)
+                                          add a conversation entry to the current run (TEXT, - for stdin, or @file)
 
-Logs: work/NAME/logs/conversation.md (what the human and the agent said, written with `log`) and tool_calls.md (every tool
-run, written by the tools). Add --why "one line" to any command to record the reason. A local export copies logs/ along.
-NO_LOG=1 turns logging off.
+Logs: logs/<mission>/<run>/conversation.md (what the human and the agent said, written with `log`) and tool_calls.md (every
+tool run, written by the tools), with logs/<mission>/index.md listing the runs. Add --why "one line" to every command to
+record the reason. A local export copies the mission's logs along. NO_LOG=1 turns logging off.
 
 A mission lives in work/NAME/: spec.json (what you edit) and NAME.json (what build writes). The spec is the source of truth; build always starts from it.
 Events: {"id", "when": {trigger}, "do": [actions], "after"?, "dormant"?, "for"?}. Units, groups, triggers and actions are listed by: catalogUse.py guide
@@ -303,10 +304,16 @@ def cmd_log(a):
         print("logging is off (NO_LOG is set); nothing written")
         return
     try:
+        if a.kind == "start":
+            folder = sessionlog.start_run(sessionlog.read_text(a.text) if a.text else None, a.mission)
+            print(f"new run -> {os.path.relpath(folder, sessionlog.root())}")
+            return
+        if a.text is None:
+            die(f"log {a.kind} needs TEXT (the words, - for stdin, or @file)")
         path = sessionlog.record_conversation(a.kind, a.text, a.mission)
     except (OSError, ValueError) as e:
         die(f"not logged: {e}")
-    print(f"logged {a.kind} -> {os.path.relpath(path, WORK)}")
+    print(f"logged {a.kind} -> {os.path.relpath(path, sessionlog.root())}")
 
 
 def cmd_delete(a):
@@ -521,8 +528,8 @@ def main(argv=None):
     s.add_argument("--cascade", action="store_true"); s.add_argument("--ground", action="store_true"); s.add_argument("--dy", type=float, default=0.0); s.add_argument("--force", action="store_true"); s.set_defaults(f=cmd_ops)
     s = sp.add_parser("list"); s.set_defaults(f=cmd_list)
     s = sp.add_parser("delete"); s.add_argument("name"); s.add_argument("--yes", action="store_true"); s.set_defaults(f=cmd_delete)
-    s = sp.add_parser("log"); s.add_argument("kind", choices=["user", "agent", "question", "answer", "final"]); s.add_argument("text")
-    s.add_argument("--mission", help="the mission to log to (default: the active one; before any mission exists the entry waits and joins the first)")
+    s = sp.add_parser("log"); s.add_argument("kind", choices=["start", "user", "agent", "question", "answer", "final"]); s.add_argument("text", nargs="?")
+    s.add_argument("--mission", help="file the run under this mission (default: the first mission a command names)")
     s.set_defaults(f=cmd_log)
     a = ap.parse_args(argv)
     a.f(a)
