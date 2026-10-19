@@ -1,7 +1,7 @@
 """Heuristic playability findings, each on a small mission that reproduces a field-test fault."""
 import copy
 
-from helpers import spec_with
+from helpers import END as END_EVENT, spec_with
 from nomlib.compile import compile_spec
 from verification import verify
 
@@ -100,3 +100,11 @@ def test_stratolance_needs_a_near_radar():   # facts sam.stratolance-radar-near,
     assert any("SAM" in t for t in findings(spec_with(units=[launcher, far]), "sites"))
     near = dict(far, at={"unit": "SAM", "range": 40, "bearing": 270})
     assert not findings(spec_with(units=[launcher, near]), "sites")
+
+
+def test_radar_must_exist_with_the_launcher():   # a radar removed before the launcher appears does not count
+    launcher = {"kind": "vehicle", "id": "SAM", "type": "SAMTrailer1", "faction": "Primeva", "at": {"auto": "land", "near": NEAR}}
+    radar = {"kind": "vehicle", "id": "Radar", "type": "HLT-R", "faction": "Primeva", "at": {"unit": "SAM", "range": 40, "bearing": 270}}
+    events = [{"id": "Radar gone", "when": {"seconds": 10}, "do": [{"remove": ["Radar"]}]},
+              {"id": "SAM up", "when": {"seconds": 60}, "do": [{"spawn": ["SAM"]}]}, END_EVENT]
+    assert any("SAM" in t for t in findings(spec_with(units=[launcher, radar], events=events), "sites"))

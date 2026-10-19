@@ -22,6 +22,7 @@ import copy
 import difflib
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -234,6 +235,24 @@ def use_line(e):
     return f'units[] {{"kind": "{k}", "type": KEY, ...}}'
 
 
+# things players ask for that the game does not have: what has been used instead (skills/nuclear-option-missions/REFERENCE.md, "Substitutes")
+SUBSTITUTES = {
+    ("submarine", "sub", "cruise-missile", "tomahawk"): "a ship that carries cruise missiles (Destroyer1; firing them was not tested), or a timed 'remove' of the target with a 'message'",
+    ("tanker", "refuel", "refueling", "refuelling", "awacs"): "no scriptable support aircraft: set aircraft 'fuel' below 1 and give the player an airbase or carrier of their faction to land at",
+    ("pilot", "infantry", "soldier", "soldiers", "troops", "beacon", "survivor"): "a vehicle stand-in, such as a light truck (find lcv); keep it out of sight of enemy routes",
+    ("jeep", "humvee", "car"): "the LCV trucks, such as the LCV45 recon truck (find lcv)",
+    ("rescue", "pickup", "extraction", "evac", "evacuation"): "a small, low 'reached' point (its range counts height) followed by a 'sortie' event if the player must land",
+    ("escort", "decoy", "decoys", "cap", "sead", "wingman", "wingmen"): "not scriptable: AI aircraft cannot be given orders; placed beside the player they flew along for about 90 s and then home",
+    ("rain", "night", "storm", "weather", "fog"): "settings.environment (catalogUse.py use settings)",
+    ("lake", "river", "mountain", "mountains", "valley", "city", "town"): "not in the catalog: catalogUse.py where X Z says what is at a point (land or water, height)",
+}
+
+
+def substitutes_for(query):
+    words = set(re.findall(r"[a-z\-]+", query.lower()))
+    return [(w, text) for keys, text in SUBSTITUTES.items() for w in keys if w in words]
+
+
 def cmd_find(a):
     cat = catalog()
     kinds, query, props, where = kinds_of(a.kind), " ".join(a.terms), prop_filters(a), where_of(a)
@@ -253,8 +272,11 @@ def cmd_find(a):
         counts[e["kind"]] = counts.get(e["kind"], 0) + 1
     related = cat.related_tags(res, exclude=set(cat._terms(query)) | set(a.tag))
     if a.json:
-        out({"query": query, "mode": mode, "count": total, "by_kind": counts, "related_keywords": related, "results": [{"score": s, **e} for s, e in shown]})
+        out({"query": query, "mode": mode, "substitutes": [{"word": w, "instead": t} for w, t in substitutes_for(query)] if query else [], "count": total, "by_kind": counts, "related_keywords": related, "results": [{"score": s, **e} for s, e in shown]})
         return
+    subs = substitutes_for(query) if query else []
+    for w, text in subs:
+        print(f"{w!r} is not a unit in the game; instead: {text}")
     if not res:
         near = [e for _, e in cat.find(query, kinds, match_all=False)[:5]] if query else []
         for f in ("type", "spec"):

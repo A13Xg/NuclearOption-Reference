@@ -134,9 +134,17 @@ SAM_RADARS = ("HLT-R", "Truck2-R")
 RADAR_NEAR_M = 250.0   # fired with an HLT or MSV radar 40-250 m away; not at 400 m or with none (facts sam.stratolance-radar-distance, sam.stratolance-radar-near)
 
 
+def overlaps(a, b):
+    """Whether two units can exist at the same time (their [spawn, removal] windows meet; an unknown time counts as overlapping)."""
+    (a0, a1), (b0, b1) = a.get("window", (0.0, None)), b.get("window", (0.0, None))
+    if None in (a0, b0):
+        return True
+    return (a1 is None or b0 <= a1) and (b1 is None or a0 <= b1)
+
+
 def radar_near(u, us):
-    """Distance from a StratoLance launcher to the nearest radar truck of its faction (None without one)."""
-    ds = [math.hypot(r["x"] - u["x"], r["z"] - u["z"]) for r in us if r["type"] in SAM_RADARS and r["faction"] == u["faction"]]
+    """Distance from a StratoLance launcher to the nearest radar truck of its faction that exists at the same time (None without one)."""
+    ds = [math.hypot(r["x"] - u["x"], r["z"] - u["z"]) for r in us if r["type"] in SAM_RADARS and r["faction"] == u["faction"] and overlaps(u, r)]
     return min(ds) if ds else None
 
 
@@ -340,4 +348,8 @@ def playability(mission, g, ends=()):
     if not g or mp is None:
         return []
     us = units(mission)
+    rows = {r["unit"]: r for r in g.get("units", [])}
+    for u in us:   # when each unit exists: from its spawn time (None: unknown) to its removal (None: never or unknown)
+        r = rows.get(u["id"], {})
+        u["window"] = (r.get("at", 0.0), r.get("removed_at"))
     return feasibility(mission, g, us) + threats(mission, g, us, list(ends), mp) + events(mission, g, list(ends)) + sam_sites(us)

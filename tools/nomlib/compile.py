@@ -710,7 +710,6 @@ class Compiler:
         oc = {}      # event id -> list of outcome names
         outcomes = []
         objectives = []
-        keepalive_noted = set()
         objname = {eid: ("Mission Start" if e["_trigger"] == "start" else eid) for eid, e in by.items()}
         children = {None: []}
         for eid, e in by.items():
@@ -856,9 +855,6 @@ class Compiler:
             if e.get("hidden", bookkeeping):
                 ob["Hidden"] = True
             objectives.append(ob)
-            if trig == "reached" and fac not in keepalive_noted and any(a["faction"] == FACTIONS.get(fac, fac) and not a.get("playerControlled") for a in m["aircraft"]):
-                keepalive_noted.add(fac)
-                self.notes.append(f"{w}: while this ReachWaypoints objective is active, armed Fighter1 of {fac} kept flying instead of ejecting (one run); other objective types were not tested for this")
         if self.problems:
             return
         # activation: Mission Start (and start events) start the root events; every parent starts its children

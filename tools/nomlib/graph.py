@@ -182,17 +182,24 @@ def analyze(mission):
                     t = t_fire.get(on)
                     if u not in spawn_time or (t is not None and (spawn_time[u] is None or t < spawn_time[u])):
                         spawn_time[u] = t
+    remove_time = {}   # the earliest certain time a RemoveUnit outcome removes the unit (None: never, or not at a known time)
+    for on in activated:
+        for oc in objs[on].get("Outcomes", []):
+            x = outs.get(oc)
+            if x and x.get("Type") == "RemoveUnit" and t_fire.get(on) is not None:
+                for u in x.get("UnitsToRemove", []):
+                    remove_time[u] = min(remove_time.get(u, t_fire[on]), t_fire[on])
     all_spawn_targets = {u for o in outs.values() if o.get("Type") == "SpawnUnit" for u in o.get("UnitsToSpawn", [])}
     unit_rows = []
     for u, (k, d) in units.items():
         if u in all_spawn_targets:
             if u in spawners:
-                unit_rows.append({"unit": u, "list": k, "type": d.get("type"), "present": "spawned", "at": spawn_time.get(u)})
+                unit_rows.append({"unit": u, "list": k, "type": d.get("type"), "present": "spawned", "at": spawn_time.get(u), "removed_at": remove_time.get(u)})
             else:
-                unit_rows.append({"unit": u, "list": k, "type": d.get("type"), "present": "never", "at": None})
+                unit_rows.append({"unit": u, "list": k, "type": d.get("type"), "present": "never", "at": None, "removed_at": None})
                 problems.append(f"unit {u!r} is held back by a SpawnUnit outcome but nothing that can fire reaches that outcome: it never appears")
         else:
-            unit_rows.append({"unit": u, "list": k, "type": d.get("type"), "present": "start", "at": 0.0})
+            unit_rows.append({"unit": u, "list": k, "type": d.get("type"), "present": "start", "at": 0.0, "removed_at": remove_time.get(u)})
     # problems and notes
     if root is None:
         problems.append("there is no 'Mission Start' objective")
