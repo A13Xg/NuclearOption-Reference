@@ -19,12 +19,12 @@ Three tools, run from the repository root (`pip install -r requirements.txt` onc
 ## The procedure (every step, every time)
 1. **Log and read the request.** `missionEngine.py log start "title"`, then `log user @request.txt`. Add `--why "reason"` to every tool command.
 2. **Write the intent first**, before any unit: what a correct mission must contain, as the spec's `intent` block (format in REFERENCE.md). Units per side and kind, the player's aircraft, the triggers and actions the story needs, the endings, the time window, `"playable": true`. Fill gaps with the defaults below; ask the user **one** question only when a missing detail would change the mission a lot (see "Worth asking").
-3. **Plan from the facts.** `catalogUse.py guide` (every unit kind, trigger and action), `catalogUse.py find WORDS` then `use KEY` (facts, weapons, ranges and a working fragment), `catalogUse.py where X Z` (land or water, height, grid), `catalogUse.py can AIRBASE TYPE`. Check REFERENCE.md "Substitutes" for anything the game lacks (tankers, infantry, aircraft orders) and "Not known" for anything you would rely on.
+3. **Plan from the facts.** `catalogUse.py guide` (every unit kind, trigger and action), `catalogUse.py list patterns` (complete starting specs, such as `sam_site`), `catalogUse.py find WORDS` (it also says what stands in for things the game lacks) then `use KEY` (facts, weapons, ranges and a working fragment), `catalogUse.py where X Z` (land or water, height, grid), `catalogUse.py can AIRBASE TYPE`. Check REFERENCE.md "Substitutes" for anything the game lacks (tankers, infantry, aircraft orders) and "Not known" for anything you would rely on.
 4. **Write the whole spec in one file** (`{"map", "description", "settings", "player", "airbases", "units", "events", "intent"}`; `missionEngine.py show P --spec` after `new P --pattern P` shows a complete model) and build it: `missionEngine.py build NAME --spec FILE`. Every problem is listed at once; edit the file and build again. Never edit the built mission by hand.
 5. **Compare the result with the request.** Read the whole report, not only PASS:
    - **FAIL** (or `CANNOT BUILD`): fix the spec. Never hand over a failing mission.
    - **INTENT**: every `MISS` fails the build. Fix the spec, or, when the difference is deliberate, add `intent.waive {"ITEM": "reason"}` and tell the user.
-   - **PLAYABILITY**: estimates of what the verifier cannot prove: too few rounds for the required targets, a unit whose loss means Defeat within enemy reach, player waypoints inside enemy air defence, events that can never fire, a pickup a fly-by completes. Fix each one or tell the user why it stays.
+   - **PLAYABILITY**: estimates of what the verifier cannot prove: too few rounds for the required targets, a unit whose loss means Defeat within enemy reach (or near enemy vehicles that roam), player waypoints inside enemy air defence, a StratoLance launcher without a radar truck beside it (it will not fire), events that can never fire, a pickup a fly-by completes. Fix each one or tell the user why it stays.
    - **RELIES ON**: every untested mechanic and unknown. Each one goes in the handover; for anything the mission's core depends on, offer a short test mission first.
    - **PLACEMENT**: where every unit ended up (grid, ground height, relief, the objectives naming it, its distance to the nearest waypoint) and each route's legs. Check it against the places the user described ("in the mountains" means high ground; "near the lake" means a short distance from water).
    - **WARNING** lines, the **timeline** and the **ends**: is each phase when it should be, and can the player both win and lose as asked?
@@ -42,7 +42,8 @@ Three tools, run from the repository root (`pip install -r requirements.txt` onc
 | Enemy strength | Enough to matter, few enough for one player: 3-8 ground units per objective, air defence that does not cover every approach |
 | Time limit | A Defeat timer about twice the expected flight time, 10-20 minutes |
 | Ending | Victory on the main objective; Defeat on the time limit and on losing any unit the story protects |
-| Objectives shown | The steps the player acts on; timers and bookkeeping `hidden` |
+| Objectives shown | The steps the player acts on. Timers and `events_done` without a message are hidden automatically (they still run); `hidden: false` shows one |
+| Air defence | A Boltstrike (`RadarSAM1`), or a StratoLance launcher with its radar truck 40 m away (pattern `sam_site`) |
 
 ## Worth asking (once, together)
 Only these change a mission enough to ask: the player's side when the request names both; whether the player flies one sortie or may land and rearm; a place the map does not obviously have; a mechanic that is not tested and carries the whole mission (offer a test mission instead of guessing). Everything else: choose, and say so in the handover.

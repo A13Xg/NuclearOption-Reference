@@ -21,6 +21,11 @@ The hard requirements, pitfalls, unknowns and spec details behind `SKILL.md`. Re
 - **Short strips**: K92 Highway Strip, Dustbowl Highway Strip and South Boscali General Aviation take slow and small aircraft only. Fighter1, Multirole1, Darkreach and FastBomber1 were destroyed about 19 s after the start whenever one of them was the faction's only airbase (the validator reports it as an error; give the faction Maris Airport or another airbase, an author-made runway of 1,600 m or more or a carrier).
 - **Funds** (`GiveScore` funds, balances) are in millions: 5000 shows as $5.0b.
 - **Ground vehicles** go on land (heightmap above 15 m, 3 m above it) on flat ground (use `auto: "land"`; two tanks on 37-43 m of relief fell or never moved); **ships** in open water at least 100 m from land; never a ship key in `vehicles`. **Buildings and containers** over water are refused.
+- **`reached` points**: the range counts height. A point 2 m above the ground with a 300 m range did not complete on a pass 600 m above it and did on one 150-200 m above it.
+- **Hidden objectives** still run and fire their outcomes; they only stay off the player's list. The compiler hides timers and `events_done` without a message by default.
+- **The heightmap is a guide, not the ground.** It was about 20 m too high at one flat-looking spot (a truck placed there fell and was destroyed at 3 s) and several metres off elsewhere. Check PLACEMENT, and prefer `auto` sites.
+- **Ground vehicles with a route** can leave it to attack enemies they can see: two MBT1 drove 10 km off their route to kill a truck in sight, and ignored one behind a ridge.
+- **AI aircraft placed beside the player** fly along for about 90 s, then fly home and land; the faction then launched a new aircraft from that airbase (seen at Maris Airport). AI aircraft placed on the ground at the highway strips took off.
 - **Waypoints** need a non-empty label (the compiler writes `Unit Spawn`) and `hold: false` to move. A vehicle with `hold: false` and no route may stay put or may advance on the enemy on its own: in the game's mission Altercation every such vehicle drove 3.5-12 km towards the enemy (unk.hold-false-drive). Keep `hold: true` (the default) for anything that must stay where it is. A route leg steeper than 40 % over 100 m is a warning.
 - **Units an event spawns** are absent from the start; a `destroyed` trigger on such a unit waits until the unit has existed and stops existing (it does not complete early).
 - **An active `reached` (ReachWaypoints), `destroyed`, `captured` or `near_units` objective** for a faction kept its armed Fighter1 airborne instead of ejecting (one run each, 60 s or more).
@@ -34,7 +39,7 @@ The hard requirements, pitfalls, unknowns and spec details behind `SKILL.md`. Re
 
 ## Substitutes for what the game lacks
 The game has no scripted aircraft orders, submarines, infantry or tankers. What has been used instead (say so to the user):
-- **Rescue or pickup:** a small, low `reached` point (it is completed by a low fly-by; follow it with a `sortie` event if the player must land), with a vehicle as the person to pick up.
+- **Rescue or pickup:** a small, low `reached` point (its range counts height, so a pass higher than the range does not complete it, but a low fly-by does; follow it with a `sortie` event if the player must land), with a vehicle as the person to pick up.
 - **Pilot, beacon, infantry:** a vehicle stand-in (a light truck). Keep it out of reach of enemy routes; the threat check reports it.
 - **Jeep:** the LCV trucks, such as the LCV45 recon truck (`catalogUse.py find lcv`).
 - **Cruise-missile or submarine strike:** a ship that carries cruise missiles (Destroyer1; firing them was not tested), or a timed `remove` of the target with a `message`.
@@ -47,7 +52,7 @@ The game has no scripted aircraft orders, submarines, infantry or tankers. What 
 Each of these is open in `library/unknowns.json`, with how to settle it. `build` lists those a mission touches under RELIES ON.
 - **Objectives and outcomes:** `unk.spot` (how close SpotUnit needs the player), `unk.destroy-target-kinds` (DestroyUnits on a landed and removed AI aircraft), `unk.builtin-references` (naming built-in buildings), `unk.hidden-objectives` (hidden, never-started DestroyUnits objectives), `unk.capture-orders`, `unk.reachunits-range`, `unk.player-triggers-headless`, `unk.effects` (ModifyFaction), `unk.givescore-faction`, `unk.sortie-bonus`, `unk.double-spawn`, `unk.spawn-ships`.
 - **AI aircraft and airbases:** `unk.relaunch-enemy`, `unk.carrier-air-defence`, `unk.opposing-airbase`, `unk.committed-landing`, `unk.strip-armed-types`, `unk.airbase-types-other`, `unk.runway-length`, `unk.ground-start`, `unk.vtol-service`, `unk.spawn-points`, `unk.neutral-units`, `unk.ignus-airbase-owner`.
-- **Units and fields:** `unk.ai-skill` (skill, bravery, skill multipliers), `unk.player-aircraft-types` (air starts of other player types), `unk.omitted-defaults`, `unk.short-loadout-default`, `unk.container-height`, `unk.hold-false-drive`, `unk.roads`.
+- **Units and fields:** `unk.ai-skill` (skill, bravery, skill multipliers), `unk.player-aircraft-types` (air starts of other player types), `unk.omitted-defaults`, `unk.short-loadout-default`, `unk.container-height`, `unk.hold-false-drive`, `unk.vehicle-route-following`, `unk.roads`.
 - **Combat:** `unk.weapon-vs-armour` (hits needed per armour tier), `unk.sam-network` (what a SAM site needs to fire).
 - **Settings and economy:** `unk.economy`, `unk.restrictions-purchase`, `unk.environment`, `unk.timefactor-10x`, `unk.misc-lists`.
 

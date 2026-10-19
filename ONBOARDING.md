@@ -6,8 +6,8 @@ How the pieces fit together. To build a mission, read `skills/nuclear-option-mis
 
 | Tool | Role | Built on |
 |---|---|---|
-| `tools/catalogUse.py` | The one place to look a value up and learn how to use it. `find` searches the catalog; `use` resolves a unit, weapon, airbase, component, card, pattern, fact, unknown or rule and prints the facts plus the exact `missionEngine.py` command that adds it (the examples are mined from the verified patterns); `guide` prints the whole vocabulary; `where` and `can` answer position and airbase questions | `nomlib/catalog.py`, `nomlib/library.py`, `nomlib/capability.py`, `terrain.py`, `grid.py` |
-| `tools/missionEngine.py` | Builds a named mission. A mission is a folder `work/NAME/` holding `spec.json` (what is edited with `new`, `add`, `set`, `remove`) and `NAME.json` (what `build` writes). After each edit the engine trial-compiles the spec and says what is still missing. `build` compiles and verifies; `install` copies a passing mission to the game; `ops` edits finished mission files; `sweep` builds variants | `nomlib/compile.py`, `nomlib/ops.py`, `mission_builder.py`, `install.py` |
+| `tools/catalogUse.py` | The one place to look a value up and learn how to use it. `find` searches the catalog (and says what stands in for things the game does not have, such as a submarine or a tanker); `use` resolves a unit, weapon, airbase, component, card, pattern, fact, unknown or rule and prints the facts plus the exact `missionEngine.py` command that adds it (the examples are mined from the verified patterns); `guide` prints the whole vocabulary; `where` and `can` answer position and airbase questions | `nomlib/catalog.py`, `nomlib/library.py`, `nomlib/capability.py`, `terrain.py`, `grid.py` |
+| `tools/missionEngine.py` | Builds a named mission. A mission is a folder `work/NAME/` holding `spec.json` (written whole with `build NAME --spec FILE`, or edited with `new`, `add`, `set`, `remove`) and `NAME.json` (what `build` writes). After each edit the engine trial-compiles the spec and says what is still missing. `build` compiles and verifies; `install` copies a passing mission to the game; `ops` edits finished mission files; `sweep` builds variants | `nomlib/compile.py`, `nomlib/ops.py`, `mission_builder.py`, `install.py` |
 | `tools/verification.py` | Checks a mission and reports PASS or FAIL with metrics. Runs the schema, the rules, the reference check, the graph analysis and the playable check (units, someone to fly, an ending), then counts units per kind, type and side (BLUFOR = Boscali, OPFOR = Primeva), triggers, outcomes, airbases, how the mission ends and its timeline. Adds heuristic PLAYABILITY findings that never fail a mission | `validate_mission.py`, `nomlib/graph.py`, `nomlib/analysis.py`, `nomlib/ops.py` |
 | `tools/evaluate.py` | Scores a built mission against an evaluation case (`eval/cases/`): the share of expectations met | `nomlib/intent.py` |
 
@@ -42,6 +42,14 @@ How the pieces fit together. To build a mission, read `skills/nuclear-option-mis
 - **Levels.** A rule at `error` was seen to make the game refuse or drop the mission; `warning` is an editor constraint or a precaution. A component with status `not tested` was never seen to work.
 - **Names are unique inside a list**, and every name an objective lists as an outcome must exist, or the game refuses the mission.
 - **The tools are run from the repository root** as `python tools/<name>.py`. Each documents its usage with `--help`; a failed check or build exits 1 and invalid usage exits 2.
+
+## Checking a behaviour in the game
+
+Facts come from play. To settle an unknown:
+1. Build a small test mission with the tools (keep its spec under `work/`, which is not tracked), one variable per site or per time window. Spawning and removing units on timers (`spawn` and `remove` actions) tests one setup at a time in a single run.
+2. Install it and have it played. The game records a Tacview replay of every run in its `Replays` folder (next to `Missions`): every unit's track, every weapon fired and each "destroyed" event.
+3. Read the replay for the units and the time window in question, and check that the run could answer the question (the target was in range, in sight and alive long enough) before concluding.
+4. Record the result in `library/facts.json` (what was seen, and in how many runs), update or close the entry in `library/unknowns.json`, and change the docs, rules or checks that depend on it.
 
 ## Session logs
 
