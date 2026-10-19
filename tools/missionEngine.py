@@ -3,12 +3,14 @@
 Usage: python tools/missionEngine.py <command> NAME ...      (from the repo root)
 
   new NAME [--map M] [--faction F] [--description T] [--pattern P] [--force]    start a mission (blank, or from a pattern)
+  new NAME --spec FILE|-                  start a mission from a whole spec in a JSON file (or stdin); lists every problem
   add NAME SECTION JSON [--replace]       append to units | events | airbases. JSON is one object or a list of them
                                           (or - to read stdin, or @file). catalogUse.py use KEY prints the exact command for anything
   set NAME PATH JSON                      set a field anywhere in the spec: player, map, description, settings, events.0.when ...
   remove NAME SECTION ID                  remove a unit, event or airbase by id (airbase: by name)
   show NAME [--spec]                      what the mission holds so far and whether it builds; --spec prints the whole spec
-  build NAME [--timeline]                 compile the spec to work/NAME/NAME.json and verify it (verification.py): PASS or FAIL with metrics
+  build NAME [--spec FILE|-] [--timeline] [--waive CODE]
+                                          --spec first replaces work/NAME/spec.json with the file (or stdin). Then compile the spec to work/NAME/NAME.json and verify it (verification.py): PASS or FAIL with metrics
   install NAME [--export game|local] [--as GAMENAME] [--force]
                                           (alias: export) copy a built, passing mission to the game's Missions folder and to
                                           exportedMissions/ in this repo (both by default; --export picks one). When the game's folder
@@ -142,13 +144,13 @@ def trial(spec):
         return False, [f"{type(e).__name__}: {e}"]
 
 
-def status_line(spec):
+def status_line(spec, limit=6):
     ok, r = trial(spec)
     if ok:
         m = r["mission"]
         n = sum(len(m[k]) for k in ("aircraft", "vehicles", "ships", "buildings", "scenery", "containers"))
         return f"builds: yes ({n} units, {len(m['objectives'])} objectives, {len(m['outcomes'])} outcomes). Next: build {spec['name']}"
-    shown = r[:6]
+    shown = r[:limit]
     return f"builds: not yet ({len(r)} problem(s))" + "".join(f"\n  - {p}" for p in shown) + (f"\n  ... and {len(r) - len(shown)} more" if len(r) > len(shown) else "")
 
 
@@ -157,10 +159,34 @@ def blank(name, a):
     return {"spec": SPEC_VERSION, "name": name, "description": a.description or "", "map": a.map or "Terrain1", "player": {"faction": a.faction or "Boscali"}, "airbases": [], "units": [], "events": []}
 
 
+def spec_from_file(name, source):
+    """A whole spec read from a file (or - for stdin), named after the mission. Dies on anything that is not a JSON object."""
+    spec = parse_json(source if source == "-" or source.startswith("@") else "@" + source)
+    if not isinstance(spec, dict):
+        die(f"a spec file holds one JSON object (name, map, player, airbases, units, events), not {type(spec).__name__}")
+    if spec.get("name") not in (None, name):
+        print(f"note: the file names the mission {spec['name']!r}; it is saved as {name!r}")
+    spec["name"] = name
+    spec.setdefault("spec", SPEC_VERSION)
+    return spec
+
+
 def cmd_new(a):
     p = spec_path(a.name)
     if os.path.exists(p) and not a.force:
         die(f"{a.name} already exists (work/{a.name}). Use --force to start over, or pick another name")
+    if a.spec:
+        if a.pattern or a.faction:
+            die("--spec holds the whole mission: --pattern and --faction do not apply (put them in the file)")
+        spec = spec_from_file(a.name, a.spec)
+        if a.description:
+            spec["description"] = a.description
+        if a.map:
+            spec["map"] = a.map
+        save_spec(a.name, spec)
+        print(f"created work/{a.name}/spec.json from {'stdin' if a.spec == '-' else a.spec.lstrip('@')}")
+        print(status_line(spec, limit=1000))
+        return
     if a.pattern:
         pat = library.patterns().get(a.pattern)
         if pat is None:
@@ -279,7 +305,7 @@ def cmd_show(a):
     print(f"airbases ({len(spec.get('airbases', []))}): " + ", ".join(f"{x.get('name')} -> {x.get('owner')}" for x in spec.get("airbases", [])))
     print(f"units ({len(spec.get('units', []))}):")
     for u in spec.get("units", []):
-        extra = f" x{u['count']}" if u.get("count") else ""
+        extra = f" x{u['count']}: {u['id']}_1 .. {u['id']}_{u['count']}" if u.get("count") and u.get("id") else ""
         print(f"  {str(u.get('id')):24} {u.get('kind', '?'):10} {str(u.get('type') or u.get('types') or ''):18} {u.get('faction', ''):9}{extra}")
     print(f"events ({len(spec.get('events', []))}):")
     for e in spec.get("events", []):
@@ -384,6 +410,11 @@ def print_relies_and_placement(report):
 
 
 def cmd_build(a):
+    if a.spec:   # the file is the source: it replaces work/NAME/spec.json (keep the file in git to undo)
+        spec = spec_from_file(a.name, a.spec)
+        replaced = os.path.isfile(spec_path(a.name))
+        save_spec(a.name, spec)
+        print(f"{'replaced' if replaced else 'created'} work/{a.name}/spec.json from {'stdin' if a.spec == '-' else a.spec.lstrip('@')}")
     spec = load_spec(a.name)
     ok, r = trial(spec)
     if not ok:
@@ -575,13 +606,13 @@ def main(argv=None):
             stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(prog="missionEngine", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
-    s = sp.add_parser("new"); s.add_argument("name"); s.add_argument("--map"); s.add_argument("--faction", choices=["Boscali", "Primeva"]); s.add_argument("--description")
+    s = sp.add_parser("new"); s.add_argument("name"); s.add_argument("--map"); s.add_argument("--faction", choices=["Boscali", "Primeva"]); s.add_argument("--description"); s.add_argument("--spec", metavar="FILE", help="the whole spec from a JSON file (or - for stdin)")
     s.add_argument("--pattern"); s.add_argument("--force", action="store_true"); s.set_defaults(f=cmd_new)
     s = sp.add_parser("add"); s.add_argument("name"); s.add_argument("section"); s.add_argument("json"); s.add_argument("--replace", action="store_true"); s.set_defaults(f=cmd_add)
     s = sp.add_parser("set"); s.add_argument("name"); s.add_argument("path"); s.add_argument("json"); s.set_defaults(f=cmd_set)
     s = sp.add_parser("remove"); s.add_argument("name"); s.add_argument("section"); s.add_argument("id"); s.set_defaults(f=cmd_remove)
     s = sp.add_parser("show"); s.add_argument("name"); s.add_argument("--spec", action="store_true"); s.set_defaults(f=cmd_show)
-    s = sp.add_parser("build"); s.add_argument("name"); s.add_argument("--timeline", action="store_true"); s.add_argument("--waive", action="append", default=[], choices=verification.WAIVABLE, help="accept a mission with no units, nobody to fly or no ending"); s.set_defaults(f=cmd_build)
+    s = sp.add_parser("build"); s.add_argument("name"); s.add_argument("--timeline", action="store_true"); s.add_argument("--spec", metavar="FILE", help="replace the spec with this JSON file (or - for stdin), then build"); s.add_argument("--waive", action="append", default=[], choices=verification.WAIVABLE, help="accept a mission with no units, nobody to fly or no ending"); s.set_defaults(f=cmd_build)
     s = sp.add_parser("install", aliases=["export"]); s.add_argument("name"); s.add_argument("--as", dest="as_name"); s.add_argument("--force", action="store_true"); s.add_argument("--waive", action="append", default=[], choices=verification.WAIVABLE)
     s.add_argument("--export", type=export_target, metavar="game|local", help="only this destination (default: both the game's Missions folder and exportedMissions/)")
     s.add_argument("--logs", choices=["all", "latest", "none"], default="all", help="session logs copied into the local export (default all runs)")
