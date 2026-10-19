@@ -49,7 +49,7 @@ def test_order_some_lowers_the_need():
 
 def test_protected_unit_within_enemy_reach():   # Night Rescue: the pilot stand-in sat on armed enemy routes
     pilot = {"kind": "vehicle", "id": "Pilot", "type": "Truck2-T", "faction": "Boscali", "at": {"auto": "land", "near": NEAR}}
-    tank = {"kind": "vehicle", "id": "Hunter", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land", "near": NEAR}}
+    tank = {"kind": "vehicle", "id": "Hunter", "type": "MBT1", "faction": "Primeva", "at": {"unit": "Pilot", "range": 300, "bearing": 270}}
     out = findings(spec_with(units=[pilot, tank], events=kill_all(["Pilot"], result="Defeat")), "threats")
     assert any("Pilot" in t and "Hunter" in t for t in out)
 
@@ -77,3 +77,10 @@ def test_small_low_pickup_point_is_flagged():
     ev = [{"id": "Pickup", "when": {"reached": [{"x": -30000, "z": 25000, "alt": 100, "range": 250}]}, "do": [{"end": {"result": "Victory"}}]}]
     out = findings(spec_with(units=[tank], events=ev), "events")
     assert any("fly-by" in t for t in out)
+
+
+def test_no_line_of_sight_no_threat():   # fact ai.vehicle-route-and-sight: the truck the MBT1 could not see was left alone
+    pilot = {"kind": "vehicle", "id": "Pilot", "type": "Truck2-T", "faction": "Boscali", "at": {"x": -30000, "z": 25000}}
+    tank = {"kind": "vehicle", "id": "Hunter", "type": "MBT1", "faction": "Primeva", "at": {"x": -29250, "z": 24250}}   # on the plateau above, ridge between
+    out = findings(spec_with(units=[pilot, tank], events=kill_all(["Pilot"], result="Defeat")), "threats")
+    assert not any("Hunter" in t for t in out)

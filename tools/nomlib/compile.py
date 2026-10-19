@@ -851,10 +851,10 @@ class Compiler:
                     self.warnings.append(f"{w}: '{trig}' needs a player aircraft of {fac} to complete it; the spec places no player aircraft and {fac} owns no airbase to spawn at")
             if trig == "sortie" and not wh["sortie"].get("minimum_score", 0.0) > 0:
                 self.warnings.append(f"{w}: a sortie with minimum_score 0 (the default) completes at the start of the mission (fact obj.sortie-default); set minimum_score above 0")
-            if e.get("hidden"):
+            # bookkeeping (a timer or an events_done that shows no message) is hidden unless the event says otherwise; hidden objectives still run (fact obj.hidden-started)
+            bookkeeping = trig in ("seconds", "events_done") and not any("message" in act for act in e.get("do", []))
+            if e.get("hidden", bookkeeping):
                 ob["Hidden"] = True
-                self.relies.setdefault("event.hidden", {"what": "an objective that is hidden and started: the game's own missions hide only objectives nothing starts (unk.hidden-objectives); "
-                                                                "that a hidden objective still completes and fires its outcomes was not tested", "where": []})["where"].append(w)
             objectives.append(ob)
             if trig == "reached" and fac not in keepalive_noted and any(a["faction"] == FACTIONS.get(fac, fac) and not a.get("playerControlled") for a in m["aircraft"]):
                 keepalive_noted.add(fac)

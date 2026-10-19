@@ -56,11 +56,13 @@ def test_untested_player_aircraft_is_reported_once():
     assert "unk.player-aircraft-types" not in {x["id"] for x in report(spec_with(units=[TANK]))["relies_on"]}
 
 
-def test_hidden_event_is_written_and_reported():
-    ev = dict(END, hidden=True)
-    out = compile_spec(spec_with(units=[TANK], events=[ev]))
-    assert next(o for o in out["mission"]["objectives"] if o["UniqueName"] == "End")["Hidden"] is True
-    assert "event.hidden" in {x["id"] for x in out["report"]["relies_on"]}
+def test_hidden_events_and_bookkeeping_default():
+    hidden = lambda out, name: next(o for o in out["mission"]["objectives"] if o["UniqueName"] == name)["Hidden"]
+    timer = {"id": "Clock", "when": {"seconds": 900}, "do": [{"end": {"result": "Defeat"}}]}
+    told = {"id": "Told", "when": {"seconds": 30}, "do": [{"message": "hello"}]}
+    shown = dict(timer, id="Shown clock", hidden=False)
+    out = compile_spec(spec_with(units=[TANK], events=[END, timer, told, shown, dict(told, id="Quiet", hidden=True)]))
+    assert hidden(out, "Clock") and not hidden(out, "Told") and not hidden(out, "Shown clock") and hidden(out, "Quiet")
     ok, detail = build(spec_with(units=[TANK], events=[dict(END, hidden="yes")]))
     assert not ok and "boolean" in detail
 

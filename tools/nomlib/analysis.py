@@ -176,7 +176,7 @@ def feasibility(mission, g, us):
     over = sorted(t for t in targets if best is not None and by_id[t]["info"]["armor"] > best)
     if over:
         out.append({"check": "feasibility", "text": f"{len(over)} required target(s) ({', '.join(over[:4])}{' ...' if len(over) > 4 else ''}) have a higher armour tier than the best armour-tier effectiveness "
-                                                    f"of the player's air-to-ground weapons ({best:g}); they may take little or no damage (an unconfirmed reading of the game's data, unk.weapon-vs-armour)"})
+                                                    f"of the player's air-to-ground weapons ({best:g}); they may take little or no damage: seven AGM-1 (rated 7) did nothing to a tier-8 bunker, though a 35 mm gun (rated 5) destroyed a tier-6 hangar (fact combat.armour-tier-observed, unk.weapon-vs-armour)"})
     rearm = any(a.get("faction") == pf for a in mission.get("airbases", []) if isinstance(a, dict)) or any(u["faction"] == pf and u["type"] in REARM_SHIPS for u in us)
     if need_s and surf < need_s:
         sorties = math.ceil(need_s / surf) if surf else None
@@ -224,14 +224,19 @@ def threats(mission, g, us, ends, map_name):
                 continue
             etrack = track(e, spawn[e["id"]] or 0.0)
             hit = None
+            ph = terrain.height_at(map_name, p["x"], p["z"])
             for (t1, x1, z1) in etrack:
                 px, pz = min(ptrack, key=lambda s: abs(s[0] - t1))[1:]
-                if t1 >= (spawn.get(pid) or 0.0) and math.hypot(x1 - px, z1 - pz) <= reach:
-                    hit = (t1, math.hypot(x1 - px, z1 - pz))
-                    break
+                d = math.hypot(x1 - px, z1 - pz)
+                if t1 >= (spawn.get(pid) or 0.0) and d <= reach:
+                    eh, th = terrain.height_at(map_name, x1, z1), terrain.height_at(map_name, px, pz) or ph
+                    # direct fire needs a line of sight: a truck 2.1 km from two MBT1 with none was not attacked (fact ai.vehicle-route-and-sight)
+                    if eh is not None and th is not None and line_of_sight(map_name, (x1, eh + 4.0, z1), (px, th + 4.0, pz), 25.0):
+                        hit = (t1, d)
+                        break
             if hit:
                 out.append({"check": "threats", "text": f"{pid} (losing it ends in Defeat via {obj!r}) can be engaged by enemy {e['id']} ({e['info']['name']}, reach {reach / 1000:.1f} km) "
-                                                        f"from about {hit[0]:.0f} s ({hit[1] / 1000:.1f} km apart at top speed)"})
+                                                        f"from about {hit[0]:.0f} s ({hit[1] / 1000:.1f} km apart at top speed, with a line of sight); ground units may also leave their routes to attack what they see (unk.vehicle-route-following)"})
     # player waypoints inside enemy air defence with line of sight
     pf = next((u["faction"] for u in us if u["player"]), None)
     ad = [(e, w) for e in us if e["faction"] not in ("", pf) and e["list"] != "aircraft" for w in air_threats(e)]
@@ -293,7 +298,7 @@ def events(mission, g, ends):
             q = wp.get("Position") or {}
             h = terrain.height_at(mp, _num(q.get("x")), _num(q.get("z")))
             if h is not None and _num(q.get("y")) - h < 150 and _num(wp.get("Range"), 1000.0) <= 500:
-                out.append({"check": "events", "text": f"{o['UniqueName']!r} waypoint {i + 1} is a small, low point ({_num(wp.get('Range')):.0f} m): a low fly-by completes it. "
+                out.append({"check": "events", "text": f"{o['UniqueName']!r} waypoint {i + 1} is a small, low point ({_num(wp.get('Range')):.0f} m): the range counts height (fact obj.reachwaypoints-3d), but a fly-by lower than the range still completes it. "
                                                        f"If the player must land or hover there, follow it with a 'sortie' event or check it by eye in play"})
     return out
 

@@ -1093,6 +1093,66 @@
    ],
    "status": "observed",
    "runs": "one run"
+  },
+  {
+   "id": "obj.hidden-started",
+   "text": "A hidden objective that is started still runs and fires its outcomes: a hidden WaitSeconds of 25 s showed its message at 25 s, and a hidden DestroyUnits completed and showed its message when its target was lost. Neither appeared in the player's objective list.",
+   "entities": [
+    "objective.WaitSeconds",
+    "objective.DestroyUnits"
+   ],
+   "status": "observed",
+   "runs": "one run"
+  },
+  {
+   "id": "obj.destroy-lost-on-spawn",
+   "text": "A DestroyUnits objective completed when its target vehicle was destroyed by the game about 3 s after the start (it spawned about 20 m above the real ground and fell), with no action from the player.",
+   "entities": [
+    "objective.DestroyUnits",
+    "vehicle"
+   ],
+   "status": "observed",
+   "runs": "one run"
+  },
+  {
+   "id": "obj.reachwaypoints-3d",
+   "text": "A ReachWaypoints point's range counts height: a point 2 m above the ground with a range of 300 m did not complete when the player flew straight over it at 600 m or more above the ground, and completed on a pass at 150-200 m above the ground.",
+   "entities": [
+    "objective.ReachWaypoints"
+   ],
+   "status": "observed",
+   "runs": "one run"
+  },
+  {
+   "id": "place.heightmap-local-error",
+   "text": "The heightmap can be wrong by about 20 m in places that look flat on it: a truck placed 3 m above a heightmap value of 34.5 m (relief 8 m within 60 m) was recorded at 17 m at 2 s and destroyed at 3 s. The other nine ground units in the same mission were recorded within 1-9 m of their placed height.",
+   "entities": [
+    "vehicle",
+    "world.terrain"
+   ],
+   "status": "observed",
+   "runs": "one run"
+  },
+  {
+   "id": "combat.armour-tier-observed",
+   "text": "Hits against targets of known armour tier (the weapon's armour-tier effectiveness in brackets): one 500 kg bomb (8) destroyed a tier-8 hardened aircraft shelter (damage tolerance 1); seven AGM-1 missiles (7) that struck within 100 m (one within 9 m) did not destroy a tier-8 munitions bunker (tolerance 3); three AGM-1 destroyed a tier-6 MBT1 (tolerance 3); the CAS1's internal 35 mm cannon (5) destroyed a tier-6 medium hangar (tolerance 2) and a tier-3 revetment. So a weapon rated below the target's tier is not always useless (the gun), and one rated one tier below can fail completely (the AGM-1 against the bunker).",
+   "entities": [
+    "weapon",
+    "building",
+    "vehicle"
+   ],
+   "status": "observed",
+   "runs": "one run"
+  },
+  {
+   "id": "ai.vehicle-route-and-sight",
+   "text": "Two MBT1 with hold false and a two-point route left the route after about 200 s, about 2 km short of its first point, and drove about 10 km east, where they destroyed an enemy truck with two AT-145 missiles from about 3 km with a clear line of sight. A second enemy truck 2.1 km from their closest approach, with no line of sight on the heightmap, was not attacked.",
+   "entities": [
+    "vehicle",
+    "vehicle.route"
+   ],
+   "status": "observed",
+   "runs": "one run"
   }
  ]
 }

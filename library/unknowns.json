@@ -384,7 +384,7 @@
   },
   {
    "id": "unk.hidden-objectives",
-   "text": "Whether a hidden DestroyUnits objective that nothing starts changes what the AI does. Settled in session 24r for the objective graph: it has no effect on any other objective (its target stayed on the map and no marker appeared). The AI question is open: 18 of the 19 never-started objectives in the game's own JsonVersion 6 missions are of this kind.",
+   "text": "Whether a hidden DestroyUnits objective that nothing starts changes what the AI does. Hidden objectives that are started run and fire their outcomes (fact obj.hidden-started); the never-started kind has no effect on other objectives. The AI question is open: 18 of the 19 never-started objectives in the game's own JsonVersion 6 missions are of this kind.",
    "entities": [
     "objective.DestroyUnits"
    ],
@@ -394,7 +394,7 @@
   },
   {
    "id": "unk.weapon-vs-armour",
-   "text": "How many hits of each weapon destroy a unit of each armour tier and damage tolerance. The catalog lists pierce and blast damage for some weapons only, and nothing ties them to armour in play; the playability check assumes one hit per target.",
+   "text": "How damage depends on a weapon's armour-tier effectiveness and the target's armour tier and damage tolerance. One run (fact combat.armour-tier-observed): a 35 mm gun rated 5 destroyed a tier-6 hangar, while seven AGM-1 rated 7 did nothing to a tier-8 bunker. The rule is not a simple threshold.",
    "entities": [
     "aircraft",
     "vehicle",
@@ -402,7 +402,7 @@
    ],
    "test": "mixed",
    "value": "high",
-   "how": "One mission per weapon class (guided bomb, A2G missile, gun) against targets of armour tiers 1, 4, 6 and 8; count hits until each is destroyed."
+   "how": "More pairs one tier apart and two tiers apart (gun and missile each), counting hits until destroyed; and the decompiled damage code."
   },
   {
    "id": "unk.sam-network",
@@ -413,6 +413,17 @@
    "test": "mixed",
    "value": "high",
    "how": "A launcher alone, a launcher with a radar at 500 m and at 3 km, and a full site, each against an aircraft flying through its range; record which ones fire."
+  },
+  {
+   "id": "unk.vehicle-route-following",
+   "text": "When ground vehicles with a route keep to it and when they leave it: in one run two MBT1 left their route after about 200 s and drove 10 km to attack an enemy truck (fact ai.vehicle-route-and-sight). Whether roads, terrain, visible enemies or the faction's knowledge of enemies draw them off is not known.",
+   "entities": [
+    "vehicle",
+    "vehicle.route"
+   ],
+   "test": "mixed",
+   "value": "high",
+   "how": "The same route with no enemies, with an enemy in sight of the route, and with one out of sight; compare the tracks."
   }
  ]
 }
