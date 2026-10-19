@@ -67,7 +67,7 @@
   },
   {
    "id": "unk.ground-start",
-   "text": "An aircraft that starts on the ground at a land airbase (on a carrier deck it stayed put and did not take off in 58 s: ai.deck-spawn-stays)",
+   "text": "An aircraft that starts on the ground at a land airbase other than a highway strip (COIN and QuadVTOL1 took off from K92 and Dustbowl Highway Strips in Altercation, fact ai.ground-start-strip; on a carrier deck one stayed put and did not take off in 58 s: ai.deck-spawn-stays)",
    "entities": [
     "aircraft"
    ],
@@ -263,7 +263,7 @@
   },
   {
    "id": "unk.hold-false-drive",
-   "text": "Why two vehicles dropped from 60 m with holdPosition false drove away, when vehicles with holdPosition false and no waypoints stayed put in three runs",
+   "text": "What makes a vehicle with holdPosition false and no waypoints move: it stayed put in three test runs, but in Altercation all 38 such vehicles advanced 3.5-12 km towards the enemy (fact ai.vehicle-hold-false-advance). Candidates: enemy ground forces or an enemy airbase within some distance, the faction's objectives, or hidden never-started DestroyUnits objectives listing enemy targets (Altercation has one per side).",
    "entities": [
     "unit.vehicle"
    ],

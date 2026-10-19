@@ -84,3 +84,10 @@ def test_no_line_of_sight_no_threat():   # fact ai.vehicle-route-and-sight: the 
     tank = {"kind": "vehicle", "id": "Hunter", "type": "MBT1", "faction": "Primeva", "at": {"x": -29250, "z": 24250}}   # on the plateau above, ridge between
     out = findings(spec_with(units=[pilot, tank], events=kill_all(["Pilot"], result="Defeat")), "threats")
     assert not any("Hunter" in t for t in out)
+
+
+def test_roaming_enemy_vehicle_is_a_threat():   # fact ai.vehicle-hold-false-advance
+    pilot = {"kind": "vehicle", "id": "Pilot", "type": "Truck2-T", "faction": "Boscali", "at": {"x": -30000, "z": 25000}}
+    tank = {"kind": "vehicle", "id": "Rover", "type": "MBT1", "faction": "Primeva", "hold": False, "at": {"auto": "land", "near": {"x": -22000, "z": 25000}}}
+    out = findings(spec_with(units=[pilot, tank], events=kill_all(["Pilot"], result="Defeat")), "threats")
+    assert any("Rover" in t and "hold false and no route" in t for t in out)

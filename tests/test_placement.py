@@ -106,3 +106,10 @@ def test_route_points_take_the_same_forms_as_at():
     out = compile_spec(spec_with(units=[TANK, mover]))
     wps = next(v for v in out["mission"]["vehicles"] if v["UniqueName"] == "Mover")["waypoints"]
     assert len(wps) == 2 and len(out["report"]["routes"]["Mover"]) == 2
+
+
+def test_a_faction_carrier_is_somewhere_to_fly_from():   # the game's own Carrier Duel has no player aircraft and no owned airbase
+    s = spec_with(units=[TANK, {"kind": "ship", "id": "Deck", "type": "FleetCarrier1", "faction": "Boscali", "at": {"auto": "water", "near": {"x": 0, "z": 0}}}])
+    s["player"] = {"faction": "Boscali"}
+    rep = verify(compile_spec(s)["mission"])
+    assert "playable" not in rep["failed_checks"]

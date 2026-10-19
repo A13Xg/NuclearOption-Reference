@@ -84,7 +84,8 @@ def units(mission):
             moves = bool(route) and not u.get("holdPosition", False)
             out.append({"id": u.get("UniqueName"), "list": ln, "type": u.get("type"), "faction": u.get("faction") or "",
                         "x": _num(p.get("x")), "y": _num(p.get("y")), "z": _num(p.get("z")), "route": [r for r in route if None not in r] if moves else [],
-                        "player": bool(u.get("playerControlled")), "info": unit_info(ln, u.get("type"))})
+                        "player": bool(u.get("playerControlled")), "info": unit_info(ln, u.get("type")),
+                        "roams": ln == "vehicles" and not u.get("holdPosition", False) and not route})
     return out
 
 
@@ -234,6 +235,11 @@ def threats(mission, g, us, ends, map_name):
                     if eh is not None and th is not None and line_of_sight(map_name, (x1, eh + 4.0, z1), (px, th + 4.0, pz), 25.0):
                         hit = (t1, d)
                         break
+            d0 = math.hypot(e["x"] - p["x"], e["z"] - p["z"])
+            if not hit and e.get("roams") and d0 <= 12000:   # fact ai.vehicle-hold-false-advance: such vehicles advanced 3.5-12 km on the enemy
+                out.append({"check": "threats", "text": f"{pid} (losing it ends in Defeat via {obj!r}) is {d0 / 1000:.1f} km from enemy {e['id']} ({e['info']['name']}), which has hold false and no route: "
+                                                        f"vehicles like that advanced 3.5-12 km on the enemy in the game's mission Altercation. Set hold true if it should stay"})
+                continue
             if hit:
                 out.append({"check": "threats", "text": f"{pid} (losing it ends in Defeat via {obj!r}) can be engaged by enemy {e['id']} ({e['info']['name']}, reach {reach / 1000:.1f} km) "
                                                         f"from about {hit[0]:.0f} s ({hit[1] / 1000:.1f} km apart at top speed, with a line of sight); ground units may also leave their routes to attack what they see (unk.vehicle-route-following)"})

@@ -59,6 +59,18 @@ Ordered so each step builds on the one before: measure first, then the shared an
 - [ ] **T3, SAM network:** in 100 s no StratoLance setup fired; a Boltstrike fired at its 15 km maximum range and shot the player down (`sam.stratolance-no-launch`, `sam.boltstrike-range`). The follow-up `nt_sam_tests_2` drops the Boltstrike, adds an HLT radar and fire-control site and asks for 5 minutes on station.
 - [ ] **T4a, escorts:** they held the start heading for 80 s, then manoeuvred (`ai.escort-start-heading`); whether they fly home needs the longer run in `nt_sam_tests_2`.
 - [ ] Playing the original Midnight Hammer and Night Rescue missions: their files are not on this machine.
+- [x] **The game's own mission Altercation, one played run, compared with its file:**
+  - The InOrder DestroyUnits over five depots and its 4.08 s EndGame behaved as written (`obj.destroy-inorder-end`).
+  - All 38 vehicles with hold false and no waypoints advanced on the enemy, and all 26 with hold true stayed (`ai.vehicle-hold-false-advance`). REFERENCE.md no longer says such vehicles stay put, and the threat check now reports them.
+  - AI COIN and QuadVTOL1 took off from highway strips (`ai.ground-start-strip`).
+  - Vehicles placed 4-7 m below the heightmap were fine (`place.below-heightmap-ok`).
+- [x] **The verifier against all 39 of the game's own missions** (extracted from `resources.assets` into the scratchpad, not the repository):
+  - 30 pass.
+  - 5 use an older JsonVersion and fail as expected.
+  - The 2 Free Flight sandboxes fail `never-ends`, as intended (waivable).
+  - Carrier Duel failed `nobody-to-fly` because its players spawn on carriers. Fixed: faction carrier-class ships count.
+  - Breaking the Atoll fails `graph` on an objective nothing starts and an outcome nothing fires, which the game tolerates. **needs owner:** keep that as a FAIL for generated missions (dead content is almost always an authoring mistake), or make it a warning?
+
 
 ## Audit record
 1. **Outside audit (OpenAI Codex, model `gpt-6-astra`, extra-high reasoning, on a disposable copy).** It built missions with the three tools and attacked them with bad input, then stopped early at a usage limit. All of its findings were fixed: a mission named `spec` overwrote its own spec; installing as `meta` overwrote the mission with its metadata; a lone Unicode escape truncated `spec.json`; the verifier passed a ring of events that wait for each other and a timer stopped before it could fire; `new --pattern` ignored `--map` and `--faction`; a misspelt field inside an action object (`end.dealy`) passed silently. A full Codex report is still wanted when its quota allows.

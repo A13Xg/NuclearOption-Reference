@@ -1180,6 +1180,45 @@
    ],
    "status": "observed",
    "runs": "one run, 105 s"
+  },
+  {
+   "id": "ai.vehicle-hold-false-advance",
+   "text": "In the game's own mission Altercation, every one of the 38 ground vehicles with holdPosition false and no waypoints drove 3.5-12 km towards the enemy side within 3-15 minutes and fought there, and every one of the 26 with holdPosition true stayed where it was placed. Both factions had ground forces, factories and an airbase. (In three earlier test runs, vehicles with holdPosition false and no waypoints stayed put.)",
+   "entities": [
+    "vehicle"
+   ],
+   "status": "observed",
+   "runs": "one run of a built-in mission"
+  },
+  {
+   "id": "obj.destroy-inorder-end",
+   "text": "In Altercation, an InOrder DestroyUnits objective over five VehicleDepot1 buildings completed when the last one was destroyed (they were destroyed in the listed order over 26 minutes), and its EndGame with endDelay 4.08 s ended the mission 4 s later.",
+   "entities": [
+    "objective.DestroyUnits",
+    "outcome.EndGame"
+   ],
+   "status": "observed",
+   "runs": "one run of a built-in mission"
+  },
+  {
+   "id": "ai.ground-start-strip",
+   "text": "In Altercation, AI COIN (CI-22 Cricket) and QuadVTOL1 placed on the ground at K92 and Dustbowl Highway Strips took off and fought: the Primeva COINs reached about 640 m by 200 s.",
+   "entities": [
+    "aircraft",
+    "airbase.native"
+   ],
+   "status": "observed",
+   "runs": "one run of a built-in mission"
+  },
+  {
+   "id": "place.below-heightmap-ok",
+   "text": "In Altercation, five vehicles placed 4-7 m below the heightmap stood and drove normally (they were placed by the Mission Editor on the real ground), so the heightmap reads several metres high in places.",
+   "entities": [
+    "vehicle",
+    "world.terrain"
+   ],
+   "status": "observed",
+   "runs": "one run of a built-in mission"
   }
  ]
 }

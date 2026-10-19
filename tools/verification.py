@@ -107,6 +107,7 @@ def metrics_of(m, g):
 
 
 WAIVABLE = ("no-units", "nobody-to-fly", "never-ends")
+AIRBASE_SHIPS = ("AssaultCarrier1", "Destroyer1", "FleetCarrier1", "Frigate1", "SmallCarrier1")   # ships that registered as an airbase (rules.json); the game's Carrier Duel spawns its players on them
 
 
 def playable_problems(m, met, waive=()):
@@ -115,8 +116,9 @@ def playable_problems(m, met, waive=()):
     bases = [a for a in m.get("airbases", []) if isinstance(a, dict)]
     if not met["units"]["total"] and "no-units" not in waive:
         out.append("no-units: the mission has no units")
-    if not met["player"]["count"] and not any(a.get("faction") in ("Boscali", "Primeva") for a in bases) and "nobody-to-fly" not in waive:
-        out.append("nobody-to-fly: no player aircraft and no airbase owned by a faction for a player to spawn at")
+    carriers = any(x.get("faction") in ("Boscali", "Primeva") and x.get("type") in AIRBASE_SHIPS for x in m.get("ships", []) if isinstance(x, dict))
+    if not met["player"]["count"] and not any(a.get("faction") in ("Boscali", "Primeva") for a in bases) and not carriers and "nobody-to-fly" not in waive:
+        out.append("nobody-to-fly: no player aircraft, and no airbase or carrier-class ship owned by a faction for a player to spawn at")
     if not met["ends"] and "never-ends" not in waive:
         out.append("never-ends: no EndGame outcome, so the mission never ends by itself")
     return out
