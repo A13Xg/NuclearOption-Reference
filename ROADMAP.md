@@ -29,7 +29,7 @@ Ordered so each step builds on the one before: measure first, then the shared an
 5. **Protected units and threats.**
    - [x] Units whose loss means Defeat, within reach of an armed enemy unit or route, with the time.
    - [x] Player waypoints inside enemy air defence with line of sight.
-   - [ ] The leg from the start to the first waypoint.
+   - [x] The direct line from the player's start to the first waypoint: kilometres inside enemy air defence.
    - [ ] SAM site completeness: waits for `unk.sam-network` (**needs owner**, test group below).
    - [ ] Warning zones far from the unit they describe: needs a link from an event to the unit it warns about (an optional `about: id` on events?). **needs owner** to agree the field.
 6. **Shadowed and stale events.**

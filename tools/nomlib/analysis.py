@@ -226,10 +226,28 @@ def threats(mission, g, us, ends, map_name):
     pf = next((u["faction"] for u in us if u["player"]), None)
     ad = [(e, w) for e in us if e["faction"] not in ("", pf) and e["list"] != "aircraft" for w in air_threats(e)]
     active = {o["name"] for o in g.get("objectives", []) if o["activated"]}
+    player = next((u for u in us if u["player"]), None)
+    first_leg_done = False
     for o in mission.get("objectives", []):
         if o.get("Type") != "ReachWaypoints" or o.get("Faction") != pf or o.get("UniqueName") not in active:
             continue
-        for i, wp in enumerate(o.get("waypoints", []) or []):
+        wps = o.get("waypoints", []) or []
+        if player and wps and ad and not first_leg_done:   # the direct line from the player's start to the first waypoint, sampled every 500 m
+            first_leg_done = True
+            q = wps[0].get("Position") or {}
+            a, b = (player["x"], player["y"], player["z"]), (_num(q.get("x")), _num(q.get("y")), _num(q.get("z")))
+            n = max(1, int(math.dist(a, b) / 500))
+            inside, who = 0, set()
+            for k in range(n + 1):
+                pt = tuple(a[j] + (b[j] - a[j]) * k / n for j in range(3))
+                hits = [e["id"] for e, (_, rng, _alt) in ad if math.dist((e["x"], e["y"], e["z"]), pt) <= rng and line_of_sight(map_name, (e["x"], e["y"] + 3.0, e["z"]), pt)]
+                if hits:
+                    inside += 1
+                    who.update(hits)
+            if inside:
+                out.append({"check": "threats", "text": f"the direct line from the player's start to the first waypoint of {o['UniqueName']!r} spends about {inside * 0.5:.1f} km "
+                                                        f"inside enemy air defence ({', '.join(sorted(who)[:4])}); fine if intended, otherwise move the start or the waypoint"})
+        for i, wp in enumerate(wps):
             q = wp.get("Position") or {}
             pt = (_num(q.get("x")), _num(q.get("y")), _num(q.get("z")))
             seen = []

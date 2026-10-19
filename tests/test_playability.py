@@ -62,6 +62,7 @@ def test_player_waypoint_inside_enemy_sam():
     s["events"] = [{"id": "Fly over", "when": {"reached": [{"x": p["x"] + 2000, "z": p["z"], "alt": p["ground_m"] + 500, "range": 1000}]}, "do": [{"end": {"result": "Victory"}}]}]
     out = findings(s, "threats")
     assert any("inside enemy air defence" in t and "SAM" in t for t in out)
+    assert any("direct line from the player's start" in t for t in out)
 
 
 def test_event_after_a_certain_end_never_happens():
