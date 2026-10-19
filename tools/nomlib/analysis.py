@@ -46,17 +46,21 @@ def _num(v, default=0.0):
 
 
 def weapon_profile(w):
-    """{name, rounds, range_m, alt_m, anti_surface, anti_air, guided} for a catalog weapon entry or a unit's stats.weapons item."""
-    ref = w if "stats" in w else _weapons_by_name().get(w.get("name"))
-    st = (ref or {}).get("stats", {})
+    """{name, rounds, range_m, min_range_m, alt_m, max_target_speed, anti_surface, anti_air, guided, armour} for a catalog weapon mount (has "stats") or a unit's
+    stats.weapons item (carries its own range, altitude and roles from the game's WeaponInfo)."""
+    own = "stats" not in w and "range_m" in w
+    ref = w if "stats" in w else (w if own else _weapons_by_name().get(w.get("name")))
+    st = w if own else (ref or {}).get("stats", {})
     roles = st.get("roles") or {}
     rng = st.get("range_m") or [0.0, 0.0]
     alt = st.get("target_altitude_m") or [0.0, 100000.0]
-    cat = (ref or {}).get("category", "")
-    rounds = w.get("rounds") if "rounds" in w else st.get("ammo")
-    return {"name": w.get("name") or (ref or {}).get("name"), "category": cat, "rounds": _num(rounds, 0.0) * _num(w.get("count", 1), 1.0),
-            "range_m": _num(rng[1]), "alt_m": (_num(alt[0]), _num(alt[1], 100000.0)), "known": ref is not None,
-            "anti_surface": max(_num(roles.get("antiSurface")), _num(roles.get("antiRadar"))), "anti_air": _num(roles.get("antiAir")), "guided": cat not in ("Gun", "Cargo/Utility", "")}
+    cat = "Gun" if own and w.get("kind") == "gun" else (ref or {}).get("category", w.get("kind", ""))
+    rounds = w.get("rounds") if "rounds" in w else st.get("ammo")   # a unit's rounds already total its components
+    return {"name": w.get("name") or (ref or {}).get("name"), "category": cat, "rounds": _num(rounds, 0.0),
+            "range_m": _num(rng[1]), "min_range_m": _num(rng[0]), "alt_m": (_num(alt[0]), _num(alt[1], 100000.0)), "known": ref is not None,
+            "max_target_speed": _num(st.get("target_max_speed_ms"), 100000.0), "armour": _num(st.get("armor_tier_effectiveness"), None),
+            "anti_surface": max(_num(roles.get("antiSurface")), _num(roles.get("antiRadar"))), "anti_air": _num(roles.get("antiAir")),
+            "guided": cat not in ("Gun", "gun", "laser", "Cargo/Utility", "")}
 
 
 def unit_info(list_name, type_key):
@@ -117,7 +121,7 @@ def line_of_sight(map_name, a, b, step=100.0):
 def air_threats(u):
     """Weapons of a unit that can engage aircraft: [(name, range_m, (alt_lo, alt_hi))]. An air-defence unit whose weapons have no range data in the catalog
     is given its sight range (marked 'sight')."""
-    known = [(w["name"], w["range_m"], w["alt_m"]) for w in u["info"]["weapons"] if w["anti_air"] >= 0.3 and w["range_m"] > 0]
+    known = [(w["name"], w["range_m"], w["alt_m"]) for w in u["info"]["weapons"] if w["anti_air"] >= 0.3 and w["range_m"] > 0 and w["max_target_speed"] >= 60]
     if not known and u["info"]["air_defence"] and u["info"]["sight_m"] > 0:
         names = ", ".join(w["name"] for w in u["info"]["weapons"] if not w["known"]) or "its weapons"
         return [(f"{names}, range unknown: sight", u["info"]["sight_m"], (0.0, 100000.0))]
@@ -167,6 +171,12 @@ def feasibility(mission, g, us):
         names.append(o["UniqueName"])
         if n_air and not air:
             out.append({"check": "feasibility", "text": f"{o['UniqueName']!r} needs {n_air} aircraft destroyed, but the player's {pl['type']} carries no air-to-air missiles (guns only at best)"})
+    best = max((p["armour"] for p in profs if p["anti_surface"] >= 0.3 and p["armour"] is not None), default=None)
+    targets = {t for o in mission.get("objectives", []) if o.get("UniqueName") in names for t in o.get("targetUnits", []) if t in by_id and by_id[t]["list"] != "aircraft"}
+    over = sorted(t for t in targets if best is not None and by_id[t]["info"]["armor"] > best)
+    if over:
+        out.append({"check": "feasibility", "text": f"{len(over)} required target(s) ({', '.join(over[:4])}{' ...' if len(over) > 4 else ''}) have a higher armour tier than the best armour-tier effectiveness "
+                                                    f"of the player's air-to-ground weapons ({best:g}); they may take little or no damage (an unconfirmed reading of the game's data, unk.weapon-vs-armour)"})
     rearm = any(a.get("faction") == pf for a in mission.get("airbases", []) if isinstance(a, dict)) or any(u["faction"] == pf and u["type"] in REARM_SHIPS for u in us)
     if need_s and surf < need_s:
         sorties = math.ceil(need_s / surf) if surf else None
