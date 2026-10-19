@@ -165,7 +165,7 @@ def spec_from_file(name, source):
     if not isinstance(spec, dict):
         die(f"a spec file holds one JSON object (name, map, player, airbases, units, events), not {type(spec).__name__}")
     if spec.get("name") not in (None, name):
-        print(f"note: the file names the mission {spec['name']!r}; it is saved as {name!r}")
+        print(f"note: the file names the mission {spec['name']!r}; it is saved as {name!r}", file=sys.stderr)
     spec["name"] = name
     spec.setdefault("spec", SPEC_VERSION)
     return spec

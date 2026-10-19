@@ -14,7 +14,7 @@ def write(tmp_path, spec, name="mission.json"):
 
 def test_new_from_file_names_it_after_the_mission(cli, tmp_path):
     r = cli("missionEngine", "new", "whole_a", "--spec", write(tmp_path, spec_with(units=[TANK])), "--force")
-    assert r.returncode == 0 and "builds: yes" in r.stdout and "saved as 'whole_a'" in r.stdout
+    assert r.returncode == 0 and "builds: yes" in r.stdout and "saved as 'whole_a'" in r.stderr
     assert json.loads(cli("missionEngine", "show", "whole_a", "--spec").stdout)["name"] == "whole_a"
 
 
