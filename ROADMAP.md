@@ -9,7 +9,7 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
 - `build` now shows more than "it loads":
   - RELIES ON: untested mechanics and unknowns;
   - PLACEMENT: where everything ended up, and each route's legs;
-  - PLAYABILITY estimates: ordnance against targets, threats to protected units, air defence along the player's path, SAM sites that will not fire, events that can never happen;
+  - PLAYABILITY estimates: ordnance against targets (with point defence), threats to protected units, air defence along the player's path, SAM sites that will not fire, events that can never happen, where the player rearms and refuels, lulls too short to rearm in, and a difficulty rating;
   - INTENT: a comparison with what was asked.
 - In-game test sessions (October 2026) settled hidden objectives, the 3D range of `reached`, how StratoLance sites must be built, what escorts and AI vehicles do, and how far the heightmap can be trusted. The game's own mission Altercation was compared with its replay.
 - Not yet measured: no end-to-end score exists for the agent. The evaluation runner is open (Phase 2).
@@ -48,11 +48,11 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
   - how to let the player choose their aircraft (no air start; spawn at a faction airbase), with the rank and funds it needs *(NR)*;
   - helicopter air-start speeds *(NR)*;
   - offsets relative to a heading (`ahead`, `right`).
-- [ ] **Deck spawn and faction fit** *(IS)*:
-  - whether a player can start on a carrier deck or spawn at a faction ship (`unk.spawn-points`, **needs owner** to play);
+- [ ] **Faction fit** *(IS)*:
   - which ship and aircraft types belong to which side in the game's own missions (the agent gave a Boscali group Primeva types). Read it from the 39 built-in missions, since the catalog has no faction field.
 - [ ] **`use UNIT` shows the weapon envelopes** the catalog already holds (range, minimum and maximum target altitude, speed limit), and unit weapon names (`RAM-45`, `StratoLance R9`) resolve in `use`. Add a threat query ("what can hit a point at altitude A") so "fly low" or "stand off" can be designed rather than guessed *(IS)*.
-- [ ] RELIES ON should list `unk.ignus-airbase-owner` when a mission uses an Ignus airbase, and rearming at a ship (not tested) when the plan depends on it *(IS)*.
+- [ ] RELIES ON should list `unk.ignus-airbase-owner` when a mission uses an Ignus airbase *(IS)*. Rearming on a carrier deck follows the game code (stop within 120 m) but was not played.
+- [ ] Native runway positions: the tools have only airbase centres, so placed units cannot be kept off a native runway or put on its apron automatically (the Maris apron in `last_stand` was read from a replay). Taking runways and aprons from the game's scene files would allow an `auto` "apron" site.
 - [ ] `list airbases`: show coordinates, grid and which aircraft can use each (*(IS)*: Island7 Airstrip lay 21 km from the target with no owner shown).
 - [ ] `find`: fall back to the description search when nothing matches, and index the weapons that units carry, not only mounts.
 - [ ] **Reject invalid edits (needs owner).** `add` and `set` save an entry that does not compile. A safe version refuses only problems local to the new entry (unknown fields, wrong types, unknown type keys).
@@ -87,6 +87,7 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
   - friendly units that can destroy the player's required targets first (`allies`);
   - air defence at the player's start and along the line to each target group.
   - events after a certain end, and fly-by pickups.
+  - point defence (radar-guided interceptors) counted into the rounds needed; where the player rearms and refuels (`support`, from the native munitions bunkers in `registries/airbases.json` and placed trucks and ships); lulls too short to land, rearm and return (`turnaround`); a `difficulty` rating, also an intent key.
 - **Catalog:** every unit-carried weapon's range, altitude and speed limits, roles, damage and armour-tier effectiveness, from the game's files.
 - **Intent and evaluation:** one format for a spec's `intent` and a case's `expect`; `evaluate.py`; nine cases.
 - **Agent docs:**
@@ -147,8 +148,13 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
      - the compiler did not count a carrier as somewhere the player can spawn;
      - event-id errors now say which characters are allowed.
    - Open: native airbase runways have no position in the tools, so defenders cannot be kept off a runway; there is no "wave, then a lull" pattern.
+8. **Owner play of the two builds (October 2026; seven Island Strike and three Last Stand runs, replays read).**
+   - Island Strike was "very hard, nearly impossible". The carrier spawn worked (an EW-25 Medusa bought on the deck; `spawn.player-carrier`). Two Shard corvettes sat on the approach and fired RAM-45s from up to 14.5 km (`sam.corvette-range`), and RAM-45s and StratoLances locked 11 of the player's 26 ARAD-116s (`combat.point-defence`). No check rated it: the new `difficulty` finding calls it very hard (8). The rebuild (v3) moves the corvettes off the approach, drops one SAM per site and lets the player respawn and rearm on the carrier: hard (4.5).
+   - Last Stand was "okay", but the 2-minute lulls were too short to land, rearm and take off, and landing did not rearm. The game code and the replay agree: the player stopped 850 m from Maris Airport's munitions bunkers, outside their 300 m range (`rearm.player-stop-near`), and no native building refuels (`refuel.no-native-building`). The rebuild (v3) has 330 s lulls with a one-minute warning, the fighters 2 minutes after each wave, a munitions truck and a fuel tanker on the apron where the player stopped, and join funds for rearming.
+   - New checks from it: `support`, `turnaround`, `difficulty`, point defence in feasibility; the registry now holds each native airbase's munitions bunkers and the Annex carrier as a verified spawn.
 
 ## Data
 - `catalog/catalog.json` values ending `-UNV` are not supported by the game's files; 7 `UNK` remain (the UFO placeholders).
 - Unit, ship and building weapons come from the prefabs and their WeaponInfo; the wiki's unit class and weapon type remain the source for those two fields.
-- `library/facts.json` holds 138 observations; `library/unknowns.json` lists 40 open questions.
+- `library/facts.json` holds 143 observations; `library/unknowns.json` lists 40 open questions.
+- `registries/airbases.json` `rearm_points`: each native airbase's Munitions Bunkers, read from replays of both maps.

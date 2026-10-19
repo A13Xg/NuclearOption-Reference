@@ -13,6 +13,7 @@ The format (every key optional):
     time_s         RANGE                              the latest time the mission is certain to have ended by (timeline)
     visible        RANGE                              objectives the player sees (not hidden, Mission Start excluded)
     playable       true                               no playability finding of the feasibility or threats checks
+    difficulty     "normal" | ["easy", "normal"]      the playability difficulty rating (easy, normal, hard, very hard) of the hardest objective
     relies_on      ["unk.x", ...]                     the only untested mechanics or unknowns the mission may rely on (needs the build report)
 A RANGE is a number (exactly), or {"min": a, "max": b}.
 """
@@ -22,7 +23,8 @@ TRIGGER_OF = {"destroyed": "DestroyUnits", "reached": "ReachWaypoints", "seconds
               "dialogue": "DialogueBox", "near_units": "ReachUnits", "crash": "CrashAircraft", "spot": "SpotUnit", "sortie": "SuccessfulSortie"}
 ACTION_OF = {"spawn": "SpawnUnit", "remove": "RemoveUnit", "message": "ShowMessage", "score": "GiveScore", "airbase": "ModifyAirbase", "environment": "ModifyEnvironment",
              "faction": "ModifyFaction", "reveal": "RevealUnit", "stop": "StopOrCompleteObjective", "complete": "StopOrCompleteObjective", "start": "StartObjective", "end": "EndGame"}
-KEYS = ("map", "player", "units", "triggers", "actions", "ends", "time_s", "visible", "playable", "relies_on", "waive", "note")
+KEYS = ("map", "player", "units", "triggers", "actions", "ends", "time_s", "visible", "playable", "difficulty", "relies_on", "waive", "note")
+RATINGS = ("easy", "normal", "hard", "very hard")
 SIDE_FACTION = {"BLUFOR": "Boscali", "OPFOR": "Primeva", "Neutral": ""}
 LISTS = ("aircraft", "vehicles", "ships", "buildings", "scenery", "containers")
 
@@ -63,6 +65,10 @@ def check_shape(expect):
                 out.append(f"intent.{k}: {t!r} is not a {k[:-1]} type ({', '.join(sorted(set(names)))})")
     if "ends" in expect and not (isinstance(expect["ends"], list) and set(expect["ends"]) <= {"Victory", "Defeat"}):
         out.append("intent.ends must be a list of Victory / Defeat")
+    if "difficulty" in expect:
+        d = expect["difficulty"]
+        if not (d in RATINGS or (isinstance(d, list) and d and all(x in RATINGS for x in d))):
+            out.append(f"intent.difficulty must be one of {', '.join(RATINGS)} or a list of them, for example [\"normal\", \"hard\"]")
     return out
 
 
@@ -119,8 +125,12 @@ def compare(expect, mission, rep, build_report=None):
         n = sum(1 for o in objectives if o.get("Type") != "None" and not o.get("Hidden"))
         row("visible", _show(expect["visible"]), n, _fits(expect["visible"], n))
     if expect.get("playable"):
-        bad = [f["text"] for f in rep.get("playability", []) if f["check"] in ("feasibility", "threats")]
-        row("playable", "no feasibility or threat finding", f"{len(bad)} finding(s)" + (f": {bad[0][:120]}" if bad else ""), not bad)
+        bad = [f["text"] for f in rep.get("playability", []) if f["check"] in ("feasibility", "threats", "turnaround")]
+        row("playable", "no feasibility, threat or turnaround finding", f"{len(bad)} finding(s)" + (f": {bad[0][:120]}" if bad else ""), not bad)
+    if "difficulty" in expect:
+        want = [expect["difficulty"]] if isinstance(expect["difficulty"], str) else list(expect["difficulty"])
+        got = next((f.get("rating") for f in rep.get("playability", []) if f["check"] == "difficulty"), None)
+        row("difficulty", " or ".join(want), got or "not rated (no player objective)", got in want)
     if "relies_on" in expect and build_report is not None:
         got = [r["id"] for r in build_report.get("relies_on", [])]
         extra = [g for g in got if g not in expect["relies_on"]]

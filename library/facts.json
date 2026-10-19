@@ -1257,6 +1257,60 @@
    ],
    "status": "observed",
    "runs": "one run, one window per setup"
+  },
+  {
+   "id": "rearm.player-stop-near",
+   "text": "A player aircraft is rearmed only when it is stopped (under 1 m/s, on the ground) within a rearmer's range: a Munitions Bunker 300 m (every native airbase has 1-4 of them, registries/airbases.json rearm_points), an MSV or HLT Munitions truck 300 m, an Annex or Hyperion carrier 120 m, a Cursor LFD 40 m, a frigate or destroyer 20 m, a corvette 15 m, munitions containers and pallets 100-200 m (used up). The game checks every 5 s once any weapon station has fallen below half its rounds, and charges the rounds to the player's funds. A Brawler stopped 33 s near the runway centre of Maris Airport, 760-890 m from its three bunkers, was not rearmed.",
+   "entities": [
+    "aircraft",
+    "airbase.native",
+    "vehicle",
+    "ship"
+   ],
+   "status": "observed",
+   "runs": "one run, and the game code"
+  },
+  {
+   "id": "refuel.no-native-building",
+   "text": "No native airbase building refuels: neither map has a Fuel Depot (the only refuelling building), so refuelling needs a placed fuel tanker (MSV or HLT Fuel Tanker, 300 m), fuel container (50-200 m) or a carrier or ship (15-100 m) of the player's faction. Like rearming, it works on the ground (5 s checks) once the aircraft's fuel is below 90% of its loadout level.",
+   "entities": [
+    "aircraft",
+    "airbase.native",
+    "vehicle"
+   ],
+   "status": "observed",
+   "runs": "replays of both maps, and the game code"
+  },
+  {
+   "id": "combat.point-defence",
+   "text": "Air defence shoots down guided rounds: RAM-45s from T9K41 Boltstrikes and Shard corvettes and StratoLance R9s locked on to and destroyed ARAD-116 anti-radiation missiles aimed at their site (11 of the 26 ARAD-116 fired over five runs were locked by an interceptor), and an AI FS-12 Revoker fired MMR-S3 and AAM-29 at the RAM-45 and StratoLance missiles fired at it. The Linebreaker SAM's IRM-S2 engaged only the aircraft, never an ARAD-116 nearby or an AGM-68 aimed at it.",
+   "entities": [
+    "vehicle",
+    "ship",
+    "aircraft",
+    "weapon"
+   ],
+   "status": "observed",
+   "runs": "six runs"
+  },
+  {
+   "id": "spawn.player-carrier",
+   "text": "With no player aircraft placed and an Annex Class Carrier (AssaultCarrier1) of the player's faction the only spawn place, the player joined, bought an EW-25 Medusa and spawned on its deck, then took off from it (Ignus, six runs).",
+   "entities": [
+    "ship",
+    "aircraft"
+   ],
+   "status": "observed",
+   "runs": "six runs"
+  },
+  {
+   "id": "sam.corvette-range",
+   "text": "Shard Class Corvettes (Corvette1) launched RAM-45s at a player aircraft at 200-500 m above the sea from 14.5, 11 and 10 km (their RAM-45 range is 15 km) and kept firing a missile every 4-12 s while it stayed in reach.",
+   "entities": [
+    "ship"
+   ],
+   "status": "observed",
+   "runs": "three runs"
   }
  ]
 }

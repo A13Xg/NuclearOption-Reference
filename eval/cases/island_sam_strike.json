@@ -31,6 +31,10 @@
    "Victory",
    "Defeat"
   ],
-  "playable": true
+  "playable": true,
+  "difficulty": [
+   "normal",
+   "hard"
+  ]
  }
 }

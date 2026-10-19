@@ -8,7 +8,24 @@
           "y": 138.76001,
           "z": 32049.0
         },
-        "center_note": "airbase centre as the editor writes it (not a runway position)"
+        "center_note": "airbase centre as the editor writes it (not a runway position)",
+        "rearm_points": [
+          {
+            "type": "ammunitionBunker",
+            "x": -19024.2,
+            "z": 32566.2
+          },
+          {
+            "type": "ammunitionBunker",
+            "x": -18959.5,
+            "z": 32399.0
+          },
+          {
+            "type": "ammunitionBunker",
+            "x": -18943.7,
+            "z": 32513.3
+          }
+        ]
       },
       {
         "key": "South Boscali General Aviation",
@@ -17,7 +34,14 @@
           "y": 142.727966,
           "z": -6505.8
         },
-        "center_note": "airbase centre as the editor writes it (not a runway position)"
+        "center_note": "airbase centre as the editor writes it (not a runway position)",
+        "rearm_points": [
+          {
+            "type": "ammunitionBunker",
+            "x": -10422.8,
+            "z": -6496.2
+          }
+        ]
       },
       {
         "key": "Vigil Cay Naval Airbase",
@@ -26,7 +50,24 @@
           "y": 19.3207855,
           "z": -12086.584
         },
-        "center_note": "airbase centre as the editor writes it (not a runway position)"
+        "center_note": "airbase centre as the editor writes it (not a runway position)",
+        "rearm_points": [
+          {
+            "type": "ammunitionBunker",
+            "x": -34112.0,
+            "z": -11526.0
+          },
+          {
+            "type": "ammunitionBunker",
+            "x": -34098.8,
+            "z": -11403.9
+          },
+          {
+            "type": "ammunitionBunker",
+            "x": -34086.0,
+            "z": -11287.5
+          }
+        ]
       },
       {
         "key": "Agrapol Airbase",
@@ -35,7 +76,29 @@
           "y": 155.299988,
           "z": -26894.0
         },
-        "center_note": "airbase centre as the editor writes it (not a runway position)"
+        "center_note": "airbase centre as the editor writes it (not a runway position)",
+        "rearm_points": [
+          {
+            "type": "ammunitionBunker",
+            "x": -1382.2,
+            "z": -27359.3
+          },
+          {
+            "type": "ammunitionBunker",
+            "x": -1382.2,
+            "z": -27271.9
+          },
+          {
+            "type": "ammunitionBunker",
+            "x": -1330.0,
+            "z": -27518.3
+          },
+          {
+            "type": "ammunitionBunker",
+            "x": -1273.5,
+            "z": -27594.5
+          }
+        ]
       },
       {
         "key": "Sandrift Airbase",
@@ -44,7 +107,24 @@
           "y": 138.233459,
           "z": -19056.1543
         },
-        "center_note": "airbase centre as the editor writes it (not a runway position)"
+        "center_note": "airbase centre as the editor writes it (not a runway position)",
+        "rearm_points": [
+          {
+            "type": "ammunitionBunker",
+            "x": 27680.7,
+            "z": -18826.8
+          },
+          {
+            "type": "ammunitionBunker",
+            "x": 27731.7,
+            "z": -18734.8
+          },
+          {
+            "type": "ammunitionBunker",
+            "x": 27782.3,
+            "z": -18643.5
+          }
+        ]
       },
       {
         "key": "Maris Airport",
@@ -53,7 +133,24 @@
           "y": 136.400757,
           "z": 19568.5
         },
-        "center_note": "airbase centre as the editor writes it (not a runway position)"
+        "center_note": "airbase centre as the editor writes it (not a runway position)",
+        "rearm_points": [
+          {
+            "type": "ammunitionBunker",
+            "x": 12891.5,
+            "z": 20309.8
+          },
+          {
+            "type": "ammunitionBunker",
+            "x": 12927.9,
+            "z": 20382.1
+          },
+          {
+            "type": "ammunitionBunker",
+            "x": 12963.8,
+            "z": 20453.0
+          }
+        ]
       },
       {
         "key": "K92 Highway Strip",
@@ -62,7 +159,14 @@
           "y": 134.234192,
           "z": 12573.53
         },
-        "center_note": "airbase centre as the editor writes it (not a runway position)"
+        "center_note": "airbase centre as the editor writes it (not a runway position)",
+        "rearm_points": [
+          {
+            "type": "ammunitionBunker",
+            "x": 18864.5,
+            "z": 12660.7
+          }
+        ]
       },
       {
         "key": "Dustbowl Highway Strip",
@@ -71,7 +175,14 @@
           "y": 146.120056,
           "z": -7450.0
         },
-        "center_note": "airbase centre as the editor writes it (not a runway position)"
+        "center_note": "airbase centre as the editor writes it (not a runway position)",
+        "rearm_points": [
+          {
+            "type": "ammunitionBunker",
+            "x": 13386.0,
+            "z": -7939.4
+          }
+        ]
       }
     ],
     "Terrain_naval": [
@@ -82,7 +193,24 @@
           "y": 8.08,
           "z": 4153.0
         },
-        "center_note": "airbase centre as the editor writes it (not a runway position)"
+        "center_note": "airbase centre as the editor writes it (not a runway position)",
+        "rearm_points": [
+          {
+            "type": "ammunitionBunker",
+            "x": 2121.7,
+            "z": 3143.0
+          },
+          {
+            "type": "ammunitionBunker",
+            "x": 2179.7,
+            "z": 3040.6
+          },
+          {
+            "type": "ammunitionBunker",
+            "x": 2237.9,
+            "z": 2937.8
+          }
+        ]
       },
       {
         "key": "SE Airbase",
@@ -91,7 +219,24 @@
           "y": 0.0,
           "z": -28520.0
         },
-        "center_note": "airbase centre as the editor writes it (not a runway position)"
+        "center_note": "airbase centre as the editor writes it (not a runway position)",
+        "rearm_points": [
+          {
+            "type": "ammunitionBunker",
+            "x": 74088.1,
+            "z": -29618.7
+          },
+          {
+            "type": "ammunitionBunker",
+            "x": 74112.5,
+            "z": -29437.1
+          },
+          {
+            "type": "ammunitionBunker",
+            "x": 74136.7,
+            "z": -29257.3
+          }
+        ]
       },
       {
         "key": "NW Airbase",
@@ -100,7 +245,24 @@
           "y": 13.6,
           "z": 33605.4922
         },
-        "center_note": "airbase centre as the editor writes it (not a runway position)"
+        "center_note": "airbase centre as the editor writes it (not a runway position)",
+        "rearm_points": [
+          {
+            "type": "ammunitionBunker",
+            "x": -75195.6,
+            "z": 32486.3
+          },
+          {
+            "type": "ammunitionBunker",
+            "x": -75114.4,
+            "z": 32405.2
+          },
+          {
+            "type": "ammunitionBunker",
+            "x": -75030.3,
+            "z": 32320.9
+          }
+        ]
       },
       {
         "key": "Island7 Airstrip",
@@ -109,7 +271,14 @@
           "y": 14.6,
           "z": 11240.9443
         },
-        "center_note": "airbase centre as the editor writes it (not a runway position)"
+        "center_note": "airbase centre as the editor writes it (not a runway position)",
+        "rearm_points": [
+          {
+            "type": "ammunitionBunker",
+            "x": -37640.4,
+            "z": 11340.8
+          }
+        ]
       },
       {
         "key": "Island9 Airstrip",
@@ -118,7 +287,14 @@
           "y": 11.0,
           "z": 30503.2
         },
-        "center_note": "airbase centre as the editor writes it (not a runway position)"
+        "center_note": "airbase centre as the editor writes it (not a runway position)",
+        "rearm_points": [
+          {
+            "type": "ammunitionBunker",
+            "x": -13265.7,
+            "z": 31090.8
+          }
+        ]
       },
       {
         "key": "Island14 Airstrip",
@@ -127,7 +303,14 @@
           "y": 10.0,
           "z": -27038.0
         },
-        "center_note": "airbase centre as the editor writes it (not a runway position)"
+        "center_note": "airbase centre as the editor writes it (not a runway position)",
+        "rearm_points": [
+          {
+            "type": "ammunitionBunker",
+            "x": 55976.2,
+            "z": -26943.5
+          }
+        ]
       },
       {
         "key": "SW Airbase",
@@ -136,7 +319,24 @@
           "y": 12.5,
           "z": -28639.36
         },
-        "center_note": "airbase centre as the editor writes it (not a runway position)"
+        "center_note": "airbase centre as the editor writes it (not a runway position)",
+        "rearm_points": [
+          {
+            "type": "ammunitionBunker",
+            "x": -75941.5,
+            "z": -28437.4
+          },
+          {
+            "type": "ammunitionBunker",
+            "x": -75866.3,
+            "z": -28321.7
+          },
+          {
+            "type": "ammunitionBunker",
+            "x": -75774.0,
+            "z": -28434.1
+          }
+        ]
       },
       {
         "key": "NE Airbase",
@@ -145,7 +345,24 @@
           "y": 11.58,
           "z": 26056.8
         },
-        "center_note": "airbase centre as the editor writes it (not a runway position)"
+        "center_note": "airbase centre as the editor writes it (not a runway position)",
+        "rearm_points": [
+          {
+            "type": "ammunitionBunker",
+            "x": 70372.1,
+            "z": 26827.1
+          },
+          {
+            "type": "ammunitionBunker",
+            "x": 70677.4,
+            "z": 27033.2
+          },
+          {
+            "type": "ammunitionBunker",
+            "x": 70835.0,
+            "z": 26727.5
+          }
+        ]
       },
       {
         "key": "Island5 Airstrip",
@@ -154,7 +371,14 @@
           "y": 9.64,
           "z": -213.2
         },
-        "center_note": "airbase centre as the editor writes it (not a runway position)"
+        "center_note": "airbase centre as the editor writes it (not a runway position)",
+        "rearm_points": [
+          {
+            "type": "ammunitionBunker",
+            "x": 42295.7,
+            "z": 63.3
+          }
+        ]
       }
     ]
   },
@@ -163,14 +387,19 @@
     "Terrain_naval"
   ],
   "player_spawn_seen": {
-    "description": "Native airbases at which a player of the owning faction was seen to buy an airframe and spawn. Only Maris Airport was run; any other place where a player might spawn is a potential spawn site, not a verified one.",
+    "description": "Places at which a player of the owning faction was seen to buy an airframe and spawn: native airbases (airbases) and airbase ship types (ship_types, any map). Any other place where a player might spawn is a potential spawn site, not a verified one.",
     "evidence": [
-      "library/facts.json airbase.entry"
+      "library/facts.json airbase.entry",
+      "library/facts.json spawn.player-carrier"
     ],
     "airbases": {
       "Terrain1": [
         "Maris Airport"
       ]
-    }
-  }
+    },
+    "ship_types": [
+      "AssaultCarrier1"
+    ]
+  },
+  "rearm_points_note": "rearm_points: the airbase's native Munitions Bunkers (rearmer, range 300 m), positions from the game's replay of the map; they rearm the owner's aircraft stopped on the ground within 300 m. No native building refuels (no Fuel Depot on either map): refuelling needs a placed fuel tanker or container."
 }

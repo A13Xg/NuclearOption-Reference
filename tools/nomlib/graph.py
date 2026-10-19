@@ -194,7 +194,9 @@ def analyze(mission):
     for u, (k, d) in units.items():
         if u in all_spawn_targets:
             if u in spawners:
-                unit_rows.append({"unit": u, "list": k, "type": d.get("type"), "present": "spawned", "at": spawn_time.get(u), "removed_at": remove_time.get(u)})
+                lo = [bounds[on]["fires_lo"] for on in spawners[u] if bounds[on]["fires_lo"] is not None]
+                unit_rows.append({"unit": u, "list": k, "type": d.get("type"), "present": "spawned", "at": spawn_time.get(u), "removed_at": remove_time.get(u),
+                                  "earliest": min(lo) if lo else None})
             else:
                 unit_rows.append({"unit": u, "list": k, "type": d.get("type"), "present": "never", "at": None, "removed_at": None})
                 problems.append(f"unit {u!r} is held back by a SpawnUnit outcome but nothing that can fire reaches that outcome: it never appears")
@@ -216,7 +218,7 @@ def analyze(mission):
             problems.append(f"outcome {oc!r} is listed only by objectives that are never started")
     can_spawn = vm.player_spawn_possible(mission)
     if vm.player_spawn_status(mission) == "potential":
-        notes.append("the player has no aircraft at the start; the places the player could spawn (an owned airbase other than Maris Airport, an airbase ship, an airbase changed by an outcome) were never tested: only buying at Maris Airport was seen (unk.spawn-points)")
+        notes.append("the player has no aircraft at the start; the places the player could spawn (an owned airbase other than Maris Airport, an airbase ship other than the Annex carrier, an airbase changed by an outcome) were never tested: only buying at Maris Airport and on an Annex carrier was seen (unk.spawn-points)")
     held_back = {u for o in outs.values() for u in o.get("UnitsToSpawn") or []}
     player_facs = {a.get("faction") for a in mission.get("aircraft", []) if isinstance(a, dict) and a.get("playerControlled") and a.get("UniqueName") not in held_back}
     joinable = {f.get("factionName") for f in mission.get("factions", []) if isinstance(f, dict) and not f.get("preventJoin")}
