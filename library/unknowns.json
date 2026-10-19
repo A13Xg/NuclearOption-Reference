@@ -406,13 +406,13 @@
   },
   {
    "id": "unk.sam-network",
-   "text": "What a working surface-to-air missile site needs: whether a launcher (Truck2-RSAM, SAMTrailer1) fires without a radar unit or fire-control truck of its faction nearby, and how far apart they may stand.",
+   "text": "What a StratoLance launcher (Truck2-RSAM, SAMTrailer1) needs to fire: in 100 s none fired, alone, with an MSV Radar at 500 m or 3 km, or with a radar and a fire-control truck (fact sam.stratolance-no-launch), while a Boltstrike fired at its maximum range. Whether they need longer, another radar type (HLT Radar Truck), a closer target, or never fire under AI control is not known.",
    "entities": [
     "vehicle"
    ],
    "test": "mixed",
    "value": "high",
-   "how": "A launcher alone, a launcher with a radar at 500 m and at 3 km, and a full site, each against an aircraft flying through its range; record which ones fire."
+   "how": "Fly above the sites for 5 minutes out of the reach of other air defence, with the HLT radar and fire-control trucks as a further variant."
   },
   {
    "id": "unk.vehicle-route-following",

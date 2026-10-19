@@ -50,12 +50,15 @@ Ordered so each step builds on the one before: measure first, then the shared an
    - `REFERENCE.md` beside it holds the requirements, pitfalls, substitutes and unknowns.
 10. [ ] **Measure.** Run the evaluation loop and record scores in the audit record (after the step 2 runner).
 
-**In-game test group:** built as two missions, installed to the game: `nt_strike_tests` (T1, T2, T4b, T5) and `nt_sam_tests` (T3, T4a; it may end with the player shot down). The specs are in `work/specs/` (not tracked). The owner plays them; the replays are read afterwards.
-- **T1, hidden objectives:** a hidden, started WaitSeconds and DestroyUnits objective still completes and fires its outcomes. This decides whether bookkeeping events become hidden by default.
-- **T2, weapon against armour** (`unk.weapon-vs-armour`): the hypothesis from the game's data is that a weapon damages a target only when its armour-tier effectiveness is at least the target's tier (gun 5 against tiers 3 and 6; AGM-1 7 against tiers 6 and 8; 500 kg bomb 8 against tier 8).
-- **T3, SAM network** (`unk.sam-network`): a launcher alone, a launcher with a radar at 500 m and at 3 km, and a full site, each against an aircraft flying through.
-- **T4, the field-test predictions:** the two field-test missions are not on this machine, so they are replaced by T4a (do AI escorts with an airbase fly home and land?) and T4b (is a stand-in truck 500 m from an enemy armour route destroyed, and a far one left alone?). Playing the original missions stays open until their files are found.
-- **T5, `reached` range:** whether it is 3D, which decides the fly-by finding.
+**In-game test results** (one run each, recorded as facts in `library/facts.json`):
+- [x] **T1, hidden objectives:** hidden objectives that are started run and fire their outcomes, and stay off the objective list (`obj.hidden-started`). Bookkeeping events are now hidden by default.
+- [x] **T5, `reached` range:** counts height (`obj.reachwaypoints-3d`).
+- [x] **T2, weapon against armour:** no simple threshold. A gun rated 5 destroyed a tier-6 hangar; seven AGM-1 rated 7 did nothing to a tier-8 bunker (`combat.armour-tier-observed`). `unk.weapon-vs-armour` stays open.
+- [x] **T4b, stand-in near an armour route:** the MBT1 pair left its route, ignored a truck with no line of sight, and destroyed one 10 km away that they could see (`ai.vehicle-route-and-sight`). The threat check now needs a line of sight; `unk.vehicle-route-following` is new.
+- [x] **Side finding:** the heightmap was about 20 m wrong at one flat-looking spot, and a truck placed there was destroyed at 3 s (`place.heightmap-local-error`).
+- [ ] **T3, SAM network:** in 100 s no StratoLance setup fired; a Boltstrike fired at its 15 km maximum range and shot the player down (`sam.stratolance-no-launch`, `sam.boltstrike-range`). The follow-up `nt_sam_tests_2` drops the Boltstrike, adds an HLT radar and fire-control site and asks for 5 minutes on station.
+- [ ] **T4a, escorts:** they held the start heading for 80 s, then manoeuvred (`ai.escort-start-heading`); whether they fly home needs the longer run in `nt_sam_tests_2`.
+- [ ] Playing the original Midnight Hammer and Night Rescue missions: their files are not on this machine.
 
 ## Audit record
 1. **Outside audit (OpenAI Codex, model `gpt-6-astra`, extra-high reasoning, on a disposable copy).** It built missions with the three tools and attacked them with bad input, then stopped early at a usage limit. All of its findings were fixed: a mission named `spec` overwrote its own spec; installing as `meta` overwrote the mission with its metadata; a lone Unicode escape truncated `spec.json`; the verifier passed a ring of events that wait for each other and a timer stopped before it could fire; `new --pattern` ignored `--map` and `--faction`; a misspelt field inside an action object (`end.dealy`) passed silently. A full Codex report is still wanted when its quota allows.

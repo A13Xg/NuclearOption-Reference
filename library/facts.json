@@ -1153,6 +1153,33 @@
    ],
    "status": "observed",
    "runs": "one run"
+  },
+  {
+   "id": "sam.stratolance-no-launch",
+   "text": "Four MSV R9 StratoLance launchers (Truck2-RSAM) did not launch in 100 s at a Fighter1 flying straight at about 4,000 m: one alone, one with an MSV Radar (Truck2-R) 500 m away, one with the radar 3 km away, and one with the radar 500 m away and an MSV Fire Control truck 300 m away. The aircraft was 4-46 km from them, within the StratoLance's 50 km range, with a line of sight on the heightmap for most of that time. The recording ended at 105 s when the player was shot down.",
+   "entities": [
+    "vehicle"
+   ],
+   "status": "observed",
+   "runs": "one run, 100 s"
+  },
+  {
+   "id": "sam.boltstrike-range",
+   "text": "A T9K41 Boltstrike (RadarSAM1) on its own launched its first RAM-45 at a Fighter1 at about 4,100 m above the ground from 15.0 km, the RAM-45's maximum range, and three more within 20 s; the first one hit.",
+   "entities": [
+    "vehicle"
+   ],
+   "status": "observed",
+   "runs": "one run"
+  },
+  {
+   "id": "ai.escort-start-heading",
+   "text": "Two AI Fighter1 placed 1 km off the player's wing with the player's heading and speed, with an airbase of their faction 40 km away in another direction, held that heading for about 80 s and manoeuvred when missiles were launched; whether they then fly home was not recorded (the run ended at 105 s).",
+   "entities": [
+    "aircraft"
+   ],
+   "status": "observed",
+   "runs": "one run, 105 s"
   }
  ]
 }
