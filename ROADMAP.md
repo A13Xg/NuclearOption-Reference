@@ -21,7 +21,7 @@ Ordered so each step builds on the one before: measure first, then the shared an
    - air-defence envelopes;
    - a PLAYABILITY section in the verification report, marked as estimates, that never fails a mission.
 
-   **Data gap:** 18 of the 32 weapons that vehicles, ships and buildings carry have no range data in the catalog (the SAM launchers StratoLance R9 and RAM-45, most cannons). Air-defence units fall back to their sight range, and say so. Filling the gap needs the game's files: **needs owner**.
+   [x] **Weapon data from the game's files:** every weapon a vehicle, ship or building carries now has its WeaponInfo range, target altitude and speed limits, line-of-sight need, roles, damage and armour-tier effectiveness (87 entries; 218 mounts gained armour-tier effectiveness and target speed). Extracted with a scratch copy of the archived extractor (UnityPy); no extraction tool is kept in the repository.
 4. **Player feasibility.**
    - [x] The count check: guided air-to-ground rounds against the targets the player's `destroyed` objectives need (`all`, `some` and `any` respected). A gun is accepted against light targets. When the player can rearm, it reports the number of sorties instead.
    - [x] A warning for aircraft targets when the player carries no air-to-air missiles.
@@ -50,11 +50,11 @@ Ordered so each step builds on the one before: measure first, then the shared an
    - `REFERENCE.md` beside it holds the requirements, pitfalls, substitutes and unknowns.
 10. [ ] **Measure.** Run the evaluation loop and record scores in the audit record (after the step 2 runner).
 
-**In-game test group (run together; the owner is told before they run):**
+**In-game test group:** built as two missions, installed to the game: `nt_strike_tests` (T1, T2, T4b, T5) and `nt_sam_tests` (T3, T4a; it may end with the player shot down). The specs are in `work/specs/` (not tracked). The owner plays them; the replays are read afterwards.
 - **T1, hidden objectives:** a hidden, started WaitSeconds and DestroyUnits objective still completes and fires its outcomes. This decides whether bookkeeping events become hidden by default.
-- **T2, weapon against armour** (`unk.weapon-vs-armour`): hits needed by a guided bomb, an A2G missile and the gun against armour tiers 1, 4, 6 and 8.
+- **T2, weapon against armour** (`unk.weapon-vs-armour`): the hypothesis from the game's data is that a weapon damages a target only when its armour-tier effectiveness is at least the target's tier (gun 5 against tiers 3 and 6; AGM-1 7 against tiers 6 and 8; 500 kg bomb 8 against tier 8).
 - **T3, SAM network** (`unk.sam-network`): a launcher alone, a launcher with a radar at 500 m and at 3 km, and a full site, each against an aircraft flying through.
-- **T4, play the two field-test missions** (Phase 2): check the predicted faults, and with them the playability findings.
+- **T4, the field-test predictions:** the two field-test missions are not on this machine, so they are replaced by T4a (do AI escorts with an airbase fly home and land?) and T4b (is a stand-in truck 500 m from an enemy armour route destroyed, and a far one left alone?). Playing the original missions stays open until their files are found.
 - **T5, `reached` range:** whether it is 3D, which decides the fly-by finding.
 
 ## Audit record
