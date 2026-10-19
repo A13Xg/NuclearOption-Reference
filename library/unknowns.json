@@ -406,13 +406,13 @@
   },
   {
    "id": "unk.sam-network",
-   "text": "StratoLance launchers fire with an HLT radar truck 40-150 m away and never did with radars 500 m or more away or none (facts sam.stratolance-radar-near, sam.stratolance-no-launch). Open: the largest distance that works (between 150 and 500 m), whether an MSV Radar (Truck2-R) close by works, why one launcher with a radar 40 m away stayed silent in two runs while others fired (one target at a time per faction?), and the minimum range in practice.",
+   "text": "A StratoLance launcher fires with a radar truck (HLT-R or Truck2-R) of its faction 40-250 m away and not with one 400 m or more away or none (facts sam.stratolance-radar-distance, sam.stratolance-radar-near). Open: the exact limit between 250 and 400 m, how many sites engage one target at once, and whether one radar can serve several launchers.",
    "entities": [
     "vehicle"
    ],
    "test": "mixed",
    "value": "high",
-   "how": "Launchers with an HLT radar at 250 m and 400 m and with an MSV radar at 40 m; one target aircraft at a time and two at once."
+   "how": "Radar at 300 and 350 m; two launchers sharing one radar 40 m from each; two targets against three sites."
   },
   {
    "id": "unk.vehicle-route-following",

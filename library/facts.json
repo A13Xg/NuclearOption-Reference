@@ -1248,6 +1248,15 @@
    ],
    "status": "observed",
    "runs": "two runs"
+  },
+  {
+   "id": "sam.stratolance-radar-distance",
+   "text": "With one StratoLance site present at a time, each for 2 minutes with an unarmed AI Fighter1 target starting 20 km away at 3,000 m: a SAMTrailer1 fired (first launch 10-14 s after it appeared, a second about 25 s later) with an HLT Radar Truck 40 m and 250 m away and with an MSV Radar (Truck2-R) 40 m away; it did not fire with the HLT radar 400 m away or with no radar. The site that had stayed silent beside two firing sites (fact sam.stratolance-radar-near) fired when it was alone, so one target is not engaged by every site at once. None of the eight missiles brought down its evading AI target.",
+   "entities": [
+    "vehicle"
+   ],
+   "status": "observed",
+   "runs": "one run, one window per setup"
   }
  ]
 }

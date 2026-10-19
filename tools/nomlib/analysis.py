@@ -131,7 +131,7 @@ def air_threats(u):
 
 STRATOLANCE = ("Truck2-RSAM", "SAMTrailer1")
 SAM_RADARS = ("HLT-R", "Truck2-R")
-RADAR_NEAR_M = 150.0   # fired with an HLT radar 40 m and 150 m away; never with radars 500 m to 3 km away or none (facts sam.stratolance-radar-near, sam.stratolance-no-launch)
+RADAR_NEAR_M = 250.0   # fired with an HLT or MSV radar 40-250 m away; not at 400 m or with none (facts sam.stratolance-radar-distance, sam.stratolance-radar-near)
 
 
 def radar_near(u, us):
@@ -141,14 +141,14 @@ def radar_near(u, us):
 
 
 def sam_sites(us):
-    """StratoLance launchers that, by the test runs, will not fire: no radar truck of their faction within 150 m."""
+    """StratoLance launchers that, by the test runs, will not fire: no radar truck of their faction within RADAR_NEAR_M (250 m)."""
     out = []
     for u in us:
         if u["type"] in STRATOLANCE:
             d = radar_near(u, us)
             if d is None or d > RADAR_NEAR_M:
                 out.append({"check": "sites", "text": f"{u['id']} ({u['info']['name']}) has " + ("no radar truck of its faction" if d is None else f"its nearest radar truck {d:.0f} m away")
-                                                      + f": StratoLance launchers fired with an HLT Radar Truck 40-150 m away and never with radars 500 m or more away or none. "
+                                                      + f": StratoLance launchers fired with a radar truck (HLT-R or Truck2-R) 40-250 m away and not with one 400 m or more away or none. "
                                                       f"Put an HLT-R within {RADAR_NEAR_M:.0f} m (for example at: {{unit: '{u['id']}', range: 40, bearing: 90}})"})
     return out
 
