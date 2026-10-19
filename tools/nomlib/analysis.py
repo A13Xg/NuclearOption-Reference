@@ -129,6 +129,30 @@ def air_threats(u):
     return known
 
 
+STRATOLANCE = ("Truck2-RSAM", "SAMTrailer1")
+SAM_RADARS = ("HLT-R", "Truck2-R")
+RADAR_NEAR_M = 150.0   # fired with an HLT radar 40 m and 150 m away; never with radars 500 m to 3 km away or none (facts sam.stratolance-radar-near, sam.stratolance-no-launch)
+
+
+def radar_near(u, us):
+    """Distance from a StratoLance launcher to the nearest radar truck of its faction (None without one)."""
+    ds = [math.hypot(r["x"] - u["x"], r["z"] - u["z"]) for r in us if r["type"] in SAM_RADARS and r["faction"] == u["faction"]]
+    return min(ds) if ds else None
+
+
+def sam_sites(us):
+    """StratoLance launchers that, by the test runs, will not fire: no radar truck of their faction within 150 m."""
+    out = []
+    for u in us:
+        if u["type"] in STRATOLANCE:
+            d = radar_near(u, us)
+            if d is None or d > RADAR_NEAR_M:
+                out.append({"check": "sites", "text": f"{u['id']} ({u['info']['name']}) has " + ("no radar truck of its faction" if d is None else f"its nearest radar truck {d:.0f} m away")
+                                                      + f": StratoLance launchers fired with an HLT Radar Truck 40-150 m away and never with radars 500 m or more away or none. "
+                                                      f"Put an HLT-R within {RADAR_NEAR_M:.0f} m (for example at: {{unit: '{u['id']}', range: 40, bearing: 90}})"})
+    return out
+
+
 def surface_reach(u):
     """How far a unit can hit a surface target: its longest anti-surface weapon, or its sight range for armed units whose weapons have no range data."""
     ws = [w for w in u["info"]["weapons"] if w["anti_surface"] > 0 or not w["known"]]
@@ -245,7 +269,8 @@ def threats(mission, g, us, ends, map_name):
                                                         f"from about {hit[0]:.0f} s ({hit[1] / 1000:.1f} km apart at top speed, with a line of sight); ground units may also leave their routes to attack what they see (unk.vehicle-route-following)"})
     # player waypoints inside enemy air defence with line of sight
     pf = next((u["faction"] for u in us if u["player"]), None)
-    ad = [(e, w) for e in us if e["faction"] not in ("", pf) and e["list"] != "aircraft" for w in air_threats(e)]
+    ad = [(e, w) for e in us if e["faction"] not in ("", pf) and e["list"] != "aircraft"
+          and not (e["type"] in STRATOLANCE and (radar_near(e, us) or 1e9) > RADAR_NEAR_M) for w in air_threats(e)]   # a launcher without a near radar did not fire
     active = {o["name"] for o in g.get("objectives", []) if o["activated"]}
     player = next((u for u in us if u["player"]), None)
     first_leg_done = False
@@ -276,7 +301,7 @@ def threats(mission, g, us, ends, map_name):
                 d = math.dist((e["x"], e["y"], e["z"]), pt)
                 agl = pt[1] - (terrain.height_at(map_name, pt[0], pt[2]) or 0.0)
                 if d <= rng and alt[0] <= max(agl, 0.0) <= alt[1] and line_of_sight(map_name, (e["x"], e["y"] + 3.0, e["z"]), pt):
-                    seen.append(f"{e['id']} ({wname}, {d / 1000:.1f} of {rng / 1000:.0f} km" + (", never seen to fire: sam.stratolance-no-launch" if "StratoLance" in wname else "") + ")")
+                    seen.append(f"{e['id']} ({wname}, {d / 1000:.1f} of {rng / 1000:.0f} km" + ")")
             if seen:
                 out.append({"check": "threats", "text": f"waypoint {i + 1} of {o['UniqueName']!r} at ({pt[0]:.0f}, {pt[2]:.0f}, alt {pt[1]:.0f}) is inside enemy air defence with line of sight: "
                                                         + ", ".join(sorted(set(seen))[:4]) + (" ..." if len(set(seen)) > 4 else "")})
@@ -315,4 +340,4 @@ def playability(mission, g, ends=()):
     if not g or mp is None:
         return []
     us = units(mission)
-    return feasibility(mission, g, us) + threats(mission, g, us, list(ends), mp) + events(mission, g, list(ends))
+    return feasibility(mission, g, us) + threats(mission, g, us, list(ends), mp) + events(mission, g, list(ends)) + sam_sites(us)

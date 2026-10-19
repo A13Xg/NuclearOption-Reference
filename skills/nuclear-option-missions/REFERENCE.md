@@ -40,7 +40,7 @@ The game has no scripted aircraft orders, submarines, infantry or tankers. What 
 - **Cruise-missile or submarine strike:** a ship that carries cruise missiles (Destroyer1; firing them was not tested), or a timed `remove` of the target with a `message`.
 - **Aerial tanker or fuel pressure:** aircraft `fuel` below 1 and an airbase or carrier of the player's faction to land and refuel at.
 - **Decoys, SEAD, escort, CAP:** not scriptable; AI aircraft fly to targets of their own choosing and then home.
-- **A SAM threat:** the Boltstrike (`RadarSAM1`) fires (first launch at its 15 km maximum range); StratoLance launchers placed by a mission did not fire in two runs (`unk.sam-network`).
+- **A SAM threat:** the Boltstrike (`RadarSAM1`) fires on its own (first launch at its 15 km maximum range). A StratoLance launcher (`SAMTrailer1`, `Truck2-RSAM`) fires only with an HLT Radar Truck (`HLT-R`) of its faction close by: it fired from 27-36 km with the radar 40-150 m away and never with radars 500 m or more away or none. Place the radar with `at: {unit: LAUNCHER, range: 40, bearing: 90}`; the verifier's `sites` finding flags a launcher without one (`unk.sam-network`).
 - **Rain, night:** `settings.environment` (`catalogUse.py use settings`).
 
 ## Not known: do not depend on these (`catalogUse.py list unknowns`, `catalogUse.py use unknown:ID`)

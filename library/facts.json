@@ -1239,6 +1239,15 @@
    ],
    "status": "observed",
    "runs": "one run"
+  },
+  {
+   "id": "sam.stratolance-radar-near",
+   "text": "StratoLance launchers (SAMTrailer1) fired when an HLT Radar Truck (HLT-R) of their faction stood 40 m away (launcher skill 0.7) and 150 m away (skill 1.0): first launches 7-10 s after the start at a Fighter1 at about 3,000 m, 27-36 km away, then again every 20-25 s; the first missile hit. Launchers with radars 500 m to 3 km away, or with none, never fired in three runs (fact sam.stratolance-no-launch). A third launcher with an HLT radar 40 m away and skill 1.0 did not fire in either of two runs although the aircraft passed 3-16 km from it in line of sight while the other two were firing; why is not known.",
+   "entities": [
+    "vehicle"
+   ],
+   "status": "observed",
+   "runs": "two runs"
   }
  ]
 }

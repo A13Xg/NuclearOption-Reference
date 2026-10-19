@@ -406,13 +406,13 @@
   },
   {
    "id": "unk.sam-network",
-   "text": "Whether a StratoLance launcher (Truck2-RSAM, SAMTrailer1) placed by a mission ever fires under AI control: in two runs (100 s and 8 minutes) none of five setups launched, with MSV or HLT radars and fire-control trucks at 500 m to 3 km (fact sam.stratolance-no-launch), while a Boltstrike (RadarSAM1) fired at its maximum range. Until settled, use the Boltstrike or other air defence for a SAM threat.",
+   "text": "StratoLance launchers fire with an HLT radar truck 40-150 m away and never did with radars 500 m or more away or none (facts sam.stratolance-radar-near, sam.stratolance-no-launch). Open: the largest distance that works (between 150 and 500 m), whether an MSV Radar (Truck2-R) close by works, why one launcher with a radar 40 m away stayed silent in two runs while others fired (one target at a time per faction?), and the minimum range in practice.",
    "entities": [
     "vehicle"
    ],
    "test": "mixed",
    "value": "high",
-   "how": "A StratoLance site from one of the game's own missions copied as it stands (units, spacing, any objectives), and a check of the decompiled launcher logic."
+   "how": "Launchers with an HLT radar at 250 m and 400 m and with an MSV radar at 40 m; one target aircraft at a time and two at once."
   },
   {
    "id": "unk.vehicle-route-following",

@@ -56,7 +56,8 @@ def test_protected_unit_within_enemy_reach():   # Night Rescue: the pilot stand-
 
 def test_player_waypoint_inside_enemy_sam():
     sam = {"kind": "vehicle", "id": "SAM", "type": "Truck2-RSAM", "faction": "Primeva", "at": {"auto": "land", "near": NEAR}}
-    s = spec_with(units=[sam])
+    radar = {"kind": "vehicle", "id": "SAM radar", "type": "HLT-R", "faction": "Primeva", "at": {"unit": "SAM", "range": 40, "bearing": 270}}
+    s = spec_with(units=[sam, radar])
     pos = compile_spec(copy.deepcopy(s))["report"]["placement"]
     p = next(r for r in pos if r["id"] == "SAM")
     s["events"] = [{"id": "Fly over", "when": {"reached": [{"x": p["x"] + 2000, "z": p["z"], "alt": p["ground_m"] + 500, "range": 1000}]}, "do": [{"end": {"result": "Victory"}}]}]
@@ -91,3 +92,11 @@ def test_roaming_enemy_vehicle_is_a_threat():   # fact ai.vehicle-hold-false-adv
     tank = {"kind": "vehicle", "id": "Rover", "type": "MBT1", "faction": "Primeva", "hold": False, "at": {"auto": "land", "near": {"x": -22000, "z": 25000}}}
     out = findings(spec_with(units=[pilot, tank], events=kill_all(["Pilot"], result="Defeat")), "threats")
     assert any("Rover" in t and "hold false and no route" in t for t in out)
+
+
+def test_stratolance_needs_a_near_radar():   # facts sam.stratolance-radar-near, sam.stratolance-no-launch
+    launcher = {"kind": "vehicle", "id": "SAM", "type": "SAMTrailer1", "faction": "Primeva", "at": {"auto": "land", "near": NEAR}}
+    far = {"kind": "vehicle", "id": "Radar", "type": "HLT-R", "faction": "Primeva", "at": {"unit": "SAM", "range": 600, "bearing": 270}}
+    assert any("SAM" in t for t in findings(spec_with(units=[launcher, far]), "sites"))
+    near = dict(far, at={"unit": "SAM", "range": 40, "bearing": 270})
+    assert not findings(spec_with(units=[launcher, near]), "sites")
