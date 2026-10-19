@@ -5,54 +5,57 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
 Work is grouped into phases in rough priority order. `[x]` is done, `[ ]` is open. Nothing open here stops a mission from being built, verified and played today, but Phase 3 lists ways a mission can PASS and still not play as intended.
 
 ## Current plan: the bigger items
-The open items below, ordered so each step builds on the one before. The order is: measure first, then build the shared analysis, then the checks that use it, then the request comparison, and the docs last, so they describe finished tools. Items marked *(added)* were not on the roadmap before. Each step ships with tests and its roadmap item ticked.
+Ordered so each step builds on the one before: measure first, then the shared analysis, the checks that use it, the request comparison, and the docs last. `[x]` done, `[ ]` open, **needs owner** = waiting on a decision or on play in the game.
 
-1. **[done] Whole-spec workflow** (Phase 4). This comes first because it is small, and the evaluation harness and the restructured SKILL.md both feed whole specs.
-   - `missionEngine.py new NAME --spec FILE|-` and `build NAME --spec FILE|-`: load, trial-compile and save in one step. Report every problem at once.
-   - `add`/`set`/`remove` stay for small fixes. `show NAME --json` prints the spec back.
-   - Tests: a spec read from a file, from stdin, and with Windows quoting; a bad spec reports all of its problems.
-2. **Evaluation set, version 0** (Phase 2). This comes before the checks, so that each check can be scored.
-   - Case format `eval/cases/<id>.json`: the request text plus what a correct mission must contain. That means units per side and kind (with min/max counts), the required triggers and actions, the expected endings, a time window, the objectives the player sees, and the RELIES ON entries that are allowed.
-   - `tools/evaluate.py CASE MISSION`: scores a built mission against its case using only the verification metrics and the build report. It needs no LLM.
-   - Seed cases: Midnight Hammer and Night Rescue, rebuilt from the field-test records. Then 6-10 simple-to-medium cases (strike, escort, defend, naval, timed waves, branching). The set grows to 15-30 later.
-   - A runner script for the LLM loop from `testPromptGuide.md`, run on demand. Record a baseline score per model. Fold in the session-log stats (Usability item).
-   - *(added)* **Field-test regression fixtures**: the two field-test specs as they were built, kept in `tests/fixtures/`. Each later check asserts that it now flags its fault on them, such as the 5 bombs against 12 targets or the pilot stand-in on an enemy route.
-3. **Shared mission analysis**, `tools/nomlib/analysis.py` *(added; the foundation for steps 4, 5 and 7)*.
-   - Unit facts from the catalog: weapons (ammunition, range, pierce and blast damage, roles), armour tier and damage tolerance, sight range and speed.
-   - Geometry: each moving unit's position over time along its route, from its speed, and the time it reaches each point. A unit counts as present from its spawn time, taken from the graph timeline.
-   - Line of sight between two points over the heightmap (sampled along the line, with the Earth's curvature ignored inside 40 km).
-   - Threat envelope: which units can shoot at a point or an altitude, from their weapon ranges and target altitudes.
-   - One place in the verification report, `checks.playability`, with its findings marked *heuristic*, so a warning from these checks is never mistaken for a rule the game enforces.
-4. **Player feasibility** (Phase 3).
-   - Start with a count check that needs no damage data. Take the player's guided rounds that are suitable for ground targets (from the loadout's mounts) and compare them with the targets in the `destroyed` objectives the player must complete, using `order: all`, `some` or `any`. Warn when the rounds are fewer than the targets, and suggest `order: "some"`, fewer targets or a rearm stop.
-   - Then add an armour-aware estimate: rounds needed per target from pierce and blast damage against armour tier and damage tolerance. Label it an estimate and add `unk.weapon-vs-armour`.
-   - *(added)* Rearm awareness: when the player's faction owns an airbase or carrier that can serve the aircraft, the check reports "needs N sorties" instead of a warning.
-   - *(added)* Check the reverse too: a `destroyed` objective whose targets are aircraft, while the player carries no air-to-air weapons.
-5. **Protected units and threats** (Phase 3). This uses step 3.
-   - Protected units are those whose loss ends in Defeat or fails an objective. Warn when an armed enemy unit or route comes within its weapon or sight range while the protected unit exists, and say when (seconds) and who.
-   - Player waypoints: warn when a `reached` point, or the direct line to it from the start, lies inside an enemy SAM envelope with line of sight. Report the time spent inside it at the aircraft's speed.
-   - *(added)* SAM site completeness: warn when a launcher has no radar or fire-control unit of its faction within N km. Add `unk.sam-network` and a `sam_site` group example (Phase 4 docs item).
-   - *(added)* Radar-warning and proximity events: warn when a `reached` or `near_units` warning zone sits more than its range away from the unit it describes (the 7.9 km radar warning in Night Rescue).
-6. **Shadowed and stale events** (Phase 3, `graph.py`). This step is independent and could move earlier if a slot opens.
-   - An event whose firing window cannot overlap the window in which it is active, for example a deadline stopped before the event it depends on can complete.
-   - A message or end that fires after the event that describes its phase has completed or been stopped ("Now or never" after the pickup).
-   - *(added)* A fly-by pickup: a `reached` point with a large range or a high altitude used as "land here", with the 250 m check from Night Rescue as the test case. Point to `sortie` or a small, low point.
-7. **Routes** (Phase 3). This uses step 3.
-   - Per-leg slope, length and travel time at the unit's speed. Warn on grades over a threshold, and print each leg in the placement table.
-   - Routes accept the same position forms as `at`: `{unit}`, a grid reference and `auto`.
-   - *(added)* Placement-table distances to the objectives' positions (`reached` points, target centres), not only the objective names.
-   - *(added)* `auto` `avoid: [ids]`, keeping a site clear of named units or objective positions. This needs placement deferred until after the events are parsed.
-8. **Intent block and the build comparison** (Phase 4).
-   - The `intent` in a spec uses the same schema as an evaluation case's expectations in step 2: one format and one comparer (`evaluate.py`'s scorer reused by `build`).
-   - `build` fails when the metrics and intent disagree, unless the mismatch is waived with a reason. The waiver is recorded in the report and the session log.
-   - The intent includes "the player can complete every objective", checked through steps 4-6.
-9. **SKILL.md restructure** (Phase 4). This comes last, so it documents the finished tools.
-   - A short mandatory procedure: request, intent, plan, spec file, build, compare (feasibility, threats, RELIES ON, placement), test mission for the unknowns, hand over.
-   - A reference file for the hard requirements and pitfalls, a request-to-spec checklist, defaults for whatever the request leaves out, which missing details are worth one question, and a full worked example using `--spec`.
-   - *(added)* `--json` on `build` and `verification.py` covering every new section (Usability "Output fit for agents"), so the agent and `evaluate.py` read it without parsing text.
-10. **Measure.** Run the evaluation set against the baseline from step 2 and record the scores in the audit record. Update `testPromptGuide.md` so the reviewer reads the new report sections.
+1. [x] **Whole-spec workflow.** `new NAME --spec FILE|-`, `build NAME --spec FILE|-` (every problem listed at once), `show` lists group member ids.
+2. **Evaluation set, version 0.**
+   - [x] One format for an evaluation case's `expect` and a spec's `intent` (`tools/nomlib/intent.py`); `tools/evaluate.py CASE MISSION` scores a mission (no LLM needed).
+   - [x] Eight cases in `eval/cases/`: `midnight_hammer` and `night_rescue`, plus `sam_strike`, `defend_airbase`, `convoy_intercept`, `naval_strike`, `timed_waves` and `branch_recover`.
+   - [ ] **needs owner**: the two field-test requests were reconstructed from the audit record below. Replace them with the original texts from the field-test records (in the claude.ai project), and add the as-built specs as regression fixtures.
+   - [ ] **needs owner**: a runner for the LLM loop in `testPromptGuide.md` (pseudo-user, builder, reviewer, then `evaluate.py`) and a baseline score per model. Decide how it runs (sub-agents in a session or `claude -p`) and what it may cost per run.
+   - [ ] Grow to 15-30 cases (escort, CAP, capture, island hopping, night and weather).
+3. [x] **Shared analysis**, `tools/nomlib/analysis.py`:
+   - weapon profiles from the catalog;
+   - unit tracks along routes at top speed from their spawn time;
+   - line of sight over the heightmap;
+   - air-defence envelopes;
+   - a PLAYABILITY section in the verification report, marked as estimates, that never fails a mission.
 
-Not in this plan: the map-understanding work (waiting on the design questions), playing the two field-test missions in the game (needs the owner, but would calibrate steps 4-6), and rejecting invalid edits (waiting on a decision).
+   **Data gap:** 18 of the 32 weapons that vehicles, ships and buildings carry have no range data in the catalog (the SAM launchers StratoLance R9 and RAM-45, most cannons). Air-defence units fall back to their sight range, and say so. Filling the gap needs the game's files: **needs owner**.
+4. **Player feasibility.**
+   - [x] The count check: guided air-to-ground rounds against the targets the player's `destroyed` objectives need (`all`, `some` and `any` respected). A gun is accepted against light targets. When the player can rearm, it reports the number of sorties instead.
+   - [x] A warning for aircraft targets when the player carries no air-to-air missiles.
+   - [ ] The armour-aware estimate. Pierce and blast damage are missing for most weapons, so it waits for `unk.weapon-vs-armour` to be measured in the game (**needs owner**, test group below).
+5. **Protected units and threats.**
+   - [x] Units whose loss means Defeat, within reach of an armed enemy unit or route, with the time.
+   - [x] Player waypoints inside enemy air defence with line of sight.
+   - [ ] The leg from the start to the first waypoint.
+   - [ ] SAM site completeness: waits for `unk.sam-network` (**needs owner**, test group below).
+   - [ ] Warning zones far from the unit they describe: needs a link from an event to the unit it warns about (an optional `about: id` on events?). **needs owner** to agree the field.
+6. **Shadowed and stale events.**
+   - [x] An event that cannot fire before the mission is certain to end (endings a `stop` can cancel are not counted as certain).
+   - [x] A small, low `reached` point that a fly-by completes.
+   - [ ] Messages that fire after their phase is over. The phase each message describes is not in the data; this could use the same `about` link as step 5.
+7. **Routes.**
+   - [x] Route points take every `at` form.
+   - [x] Per-leg length, steepest grade over 100 m (a warning over 40 %) and arrival time.
+   - [x] The placement table shows the distance to the nearest `reached` waypoint.
+   - [ ] `auto` `avoid: [ids]` (needs placement after the events are read).
+8. [x] **Intent block.** `build` fails on a mismatch unless `intent.waive {"ITEM": "reason"}`. `build --json` returns the build report, verification and intent as one object.
+9. [x] **SKILL.md restructure.**
+   - A mandatory procedure.
+   - Defaults for what a request leaves out, and what is worth asking.
+   - A request-to-spec checklist.
+   - A worked example with `--spec` and `intent`, kept working by a test.
+   - `REFERENCE.md` beside it holds the requirements, pitfalls, substitutes and unknowns.
+10. [ ] **Measure.** Run the evaluation loop and record scores in the audit record (after the step 2 runner).
+
+**In-game test group (run together; the owner is told before they run):**
+- **T1, hidden objectives:** a hidden, started WaitSeconds and DestroyUnits objective still completes and fires its outcomes. This decides whether bookkeeping events become hidden by default.
+- **T2, weapon against armour** (`unk.weapon-vs-armour`): hits needed by a guided bomb, an A2G missile and the gun against armour tiers 1, 4, 6 and 8.
+- **T3, SAM network** (`unk.sam-network`): a launcher alone, a launcher with a radar at 500 m and at 3 km, and a full site, each against an aircraft flying through.
+- **T4, play the two field-test missions** (Phase 2): check the predicted faults, and with them the playability findings.
+- **T5, `reached` range:** whether it is 3D, which decides the fly-by finding.
 
 ## Audit record
 1. **Outside audit (OpenAI Codex, model `gpt-6-astra`, extra-high reasoning, on a disposable copy).** It built missions with the three tools and attacked them with bad input, then stopped early at a usage limit. All of its findings were fixed: a mission named `spec` overwrote its own spec; installing as `meta` overwrote the mission with its metadata; a lone Unicode escape truncated `spec.json`; the verifier passed a ring of events that wait for each other and a timer stopped before it could fire; `new --pattern` ignored `--map` and `--faction`; a misspelt field inside an action object (`end.dealy`) passed silently. A full Codex report is still wanted when its quota allows.
@@ -81,17 +84,17 @@ Every later change should be measured, not guessed.
 ## Phase 3: Make PASS mean playable
 The verifier proves a mission loads and its event graph is sound. Both field tests showed it can still pass a mission the player cannot win or that is broken on the map. These checks close the gaps the tools can see.
 
-- [ ] **Player feasibility check** *(MH)*. For each `destroyed` objective the player must complete, compare the player's ordnance (rounds and weapon type from the loadout) with the number and armour tier of the targets, and warn when it cannot add up (5 bombs, 12 hardened buildings, `order: all`); suggest `order: "some"` or fewer targets. Add an unknown for weapon damage against armour tier: there is no fact on what kills what.
+- [x] **Player feasibility check** *(MH)*. Count check done (plan step 4); the armour estimate waits for T2. Was: For each `destroyed` objective the player must complete, compare the player's ordnance (rounds and weapon type from the loadout) with the number and armour tier of the targets, and warn when it cannot add up (5 bombs, 12 hardened buildings, `order: all`); suggest `order: "some"` or fewer targets. Add an unknown for weapon damage against armour tier: there is no fact on what kills what.
 - [ ] **Placement correctness** *(MH, NR)*.
   - [x] Every member is placed through the same terrain checks; a building or container over water is an error (scenery a warning), one at the water's edge a warning; a `cluster` placed with `auto` gets a site where every member is on land.
   - [x] `auto` keeps 1,000 m from airbases other than the one named as `near` (`airbase_clear`), records every move, warns on a move over 1 km and refuses one over `max_move`; `spacing` (default 600), `relief` (default 6 m) and `prefer: high | low` are parameters; a misspelt `auto` field is an error.
   - [x] `build` prints a placement table: each unit's final x/z, grid, ground height, relief and the objectives naming it.
   - [ ] Keep `auto` sites clear of objective units (an `avoid` option); needs the events before the units are placed.
-  - [ ] Check routes, not only their points *(NR)*: today each point is checked for height above 15 m only (`compile.py`), and 53-65 % grades with 400 m climbs pass. Check each leg's slope, print its length and travel time at the unit's speed, and accept the same position forms in routes as in `at` (`{unit}`, grid, `auto`).
-  - [ ] Distances in the placement table from each unit to the objectives' positions (`reached` points), not just the objective names.
+  - [x] Check routes, not only their points *(NR)*: done (plan step 7). Was: today each point is checked for height above 15 m only (`compile.py`), and 53-65 % grades with 400 m climbs pass. Check each leg's slope, print its length and travel time at the unit's speed, and accept the same position forms in routes as in `at` (`{unit}`, grid, `auto`).
+  - [x] Distances in the placement table from each unit to the nearest `reached` waypoint.
 - [x] **Report the unknowns a mission touches** *(MH)*. `build` prints RELIES ON: every component that is not verified (once, with where it is used), a player air start outside Fighter1/CAS1/AttackHelo1 (`unk.player-aircraft-types`) and hidden started objectives; the keep-alive note prints once per faction. Was: Add a verification section listing every `not tested` mechanic and every `unk.*` the mission depends on (for example a player air start in a type other than Fighter1, CAS1 or AttackHelo1, which `shell/player.json` currently marks as verified). Show each note once and only where it applies (the Fighter1 keep-alive note printed four times, for a faction that had an airbase).
-- [ ] **Protected units and threats** *(NR)*. When losing a unit means Defeat (or failing an objective), warn if an armed enemy route passes within its weapons' or sight range, and say when (the pilot stand-in sat on two armed Primeva routes, reached 300-550 s in). Likewise warn when a waypoint the player must reach lies inside an enemy SAM's range with line of sight.
-- [ ] **Shadowed and stale events** *(NR)*. Flag an event that can only fire in a window another event closes (a recovery deadline that needs pickup before 800 s) and messages that still fire after the phase they describe is over ("Now or never" after the pickup).
+- [x] **Protected units and threats** *(NR)*. Done for Defeat targets and player waypoints (plan step 5). Was: When losing a unit means Defeat (or failing an objective), warn if an armed enemy route passes within its weapons' or sight range, and say when (the pilot stand-in sat on two armed Primeva routes, reached 300-550 s in). Likewise warn when a waypoint the player must reach lies inside an enemy SAM's range with line of sight.
+- [ ] **Shadowed and stale events** *(NR)*. Partly done (plan step 6). Was: Flag an event that can only fire in a window another event closes (a recovery deadline that needs pickup before 800 s) and messages that still fire after the phase they describe is over ("Now or never" after the pickup).
 - [x] **An empty mission passes.** Now the `playable` check fails no units, nobody to fly and never ends; `--waive CODE` on `build`, `install` and `verification.py` accepts one. Was: A mission with no units, no player aircraft and no ending verifies as PASS (with advisories). "Nobody to fly" and "never ends" should fail unless waived.
 - [ ] **Hidden events** (`"hidden": true` on an event is done and reported under RELIES ON; defaulting it on for bookkeeping timers waits for one run showing a hidden, started objective still completes and fires its outcomes) *(MH, NR: 17 of 18 objectives were visible, including "Out of fuel" and three radar-warning zones that would draw the player into the SAMs)*. Add `"hidden": true` to events, defaulting to on for pure timers and bookkeeping (`seconds`, `events_done` with no message), so "Mission too long" and "Volley impact two" do not show up as objectives.
 - [ ] Mark the existing static-analysis limits clearly in the report: a mission that depends on the player flying somewhere is "conditional"; a timer stopped by a conditional stopper is not flagged; `faction`, `settings` and `player.aircraft` contents are checked by the schema only; `warning` rules never fail (`--strict` does); faction names other than Boscali and Primeva report as "Other".
@@ -106,8 +109,8 @@ Make the agent understand the world and the request, follow the procedure every 
   - Derive regions from the heightmaps (islands, lobes and peninsulas, water bodies and straits, mountain areas, flat zones) with boundary, centre, area, height range and grid cells; name them once by hand (a per-map gazetteer).
   - A text overview per map for the agent: map size (Heartland ±41 km of terrain, Ignus ±82 km; neither is in SKILL.md today), regions, airbases with coordinates, and a small ASCII map.
   - Positions by place (`{"place": "...", "auto": "land"}`) and area queries: "N flat sites spaced D apart near X", "open water between X and Y", "a route from X to Y".
-- [ ] **Check the result against the request.** Add an `intent` block to the spec, written from the request before any units: units per side and kind, required events, triggers and actions, expected ending(s), time window, "the player can complete every objective", which objectives the player sees. `build` compares the metrics with it and fails on a mismatch unless waived.
-- [ ] **Substitutes for what the game lacks** *(MH)*. A concept table the agent can search: submarine or cruise-missile strike → ships that fire them (Destroyer1 "vertically launched cruise missiles"; firing untested) or a timed removal; aerial tanker → aircraft `fuel` below 1 plus a refuel stop at an airbase or a refuelling ship; decoys, SEAD, escort, CAP → not scriptable (AI aircraft take no orders). rescue or pickup → a small, low `reached` point plus `sortie` *(NR)*; pilot, beacon, infantry → a vehicle stand-in (the mission format's `pilots[]` list exists but is untested and only `search` finds it); jeep → the LCV recon trucks; rain and night → `settings.environment`; fuel pressure → aircraft `fuel` below 1. `find submarine`, `find jeep`, `find pilot` and `find lake` should answer with these instead of "no match", and fall back to the description search (`search`) when nothing matches; `find` should also index the weapons units carry, not only mounts.
+- [x] **Check the result against the request.** The `intent` block (plan step 8). Was: Add an `intent` block to the spec, written from the request before any units: units per side and kind, required events, triggers and actions, expected ending(s), time window, "the player can complete every objective", which objectives the player sees. `build` compares the metrics with it and fails on a mismatch unless waived.
+- [ ] **Substitutes for what the game lacks** *(MH)*. The table is in `REFERENCE.md`; `find` answering with substitutes is still open. Was: A concept table the agent can search: submarine or cruise-missile strike → ships that fire them (Destroyer1 "vertically launched cruise missiles"; firing untested) or a timed removal; aerial tanker → aircraft `fuel` below 1 plus a refuel stop at an airbase or a refuelling ship; decoys, SEAD, escort, CAP → not scriptable (AI aircraft take no orders). rescue or pickup → a small, low `reached` point plus `sortie` *(NR)*; pilot, beacon, infantry → a vehicle stand-in (the mission format's `pilots[]` list exists but is untested and only `search` finds it); jeep → the LCV recon trucks; rain and night → `settings.environment`; fuel pressure → aircraft `fuel` below 1. `find submarine`, `find jeep`, `find pilot` and `find lake` should answer with these instead of "no match", and fall back to the description search (`search`) when nothing matches; `find` should also index the weapons units carry, not only mounts.
 - [ ] **Correct and complete the docs the agent relies on** *(MH)*.
   - Settings and the `environment` action name the same things differently (`weatherIntensity`/`timeOfDay` against `weather`/`time_of_day`), and `use settings` lists no environment keys *(NR)*. Use one vocabulary, and list the keys with their ranges and what "rain" or "night" mean.
   - Air defence has no facts behind it *(NR)*: the catalog says launchers need nearby radar and a fire-control truck, but nothing in `library/` says what a working SAM site needs. Add `unk.sam-network` and a `sam_site` group example (launchers, radar, fire control, spacing).
@@ -119,9 +122,9 @@ Make the agent understand the world and the request, follow the procedure every 
   - Document whether a `reached` point's range is 3D and how `alt` is used. It now decides whether a small, low `reached` point can stand in for "land or hover here" *(NR)*.
   - `list airbases` should show coordinates, grid and which aircraft can use each (the agent ran `use` seven times); `can ... can_ai_launch` should cite fact `ai.airbase-relaunch`.
 - [x] **Whole-spec workflow.** `new NAME --spec FILE|-` and `build NAME --spec FILE|-` (lists every problem; `show` lists group member ids). Was: Let the agent write one `spec.json` and build it (`missionEngine.py new NAME --spec FILE` or `build FILE`), instead of many `add` calls with JSON in shell quotes. Keep `add`/`set`/`remove` for small fixes. This also removes most shell-quoting trouble on PowerShell and cmd.
-- [ ] **Restructure `SKILL.md`.** A short mandatory procedure (request → intent → plan → spec → build → compare with the request, including feasibility and unknowns → hand over) and a reference file of hard requirements and pitfalls. Add a request-to-spec checklist, defaults for what the request leaves out (map, player aircraft, start, enemy strength, time limit, ending), which missing details are worth one question, and a complete worked example from description to spec. The field-test agents skipped the "compare the metrics with the request" step and missed a listed unknown *(MH)*, and skipped SKILL.md's advice to install a short test mission for the unknown mechanics the whole mission depended on (helicopter air start, `sortie` in a helicopter) *(NR)*.
+- [x] **Restructure `SKILL.md`.** Plan step 9. Was: A short mandatory procedure (request → intent → plan → spec → build → compare with the request, including feasibility and unknowns → hand over) and a reference file of hard requirements and pitfalls. Add a request-to-spec checklist, defaults for what the request leaves out (map, player aircraft, start, enemy strength, time limit, ending), which missing details are worth one question, and a complete worked example from description to spec. The field-test agents skipped the "compare the metrics with the request" step and missed a listed unknown *(MH)*, and skipped SKILL.md's advice to install a short test mission for the unknown mechanics the whole mission depended on (helicopter air start, `sortie` in a helicopter) *(NR)*.
 - [ ] **Reject invalid edits (discuss first).** `add` and `set` save an entry that does not compile. Refusing it outright breaks step-by-step building (an event added before its unit is "not yet", not wrong), and the compiler stops at the first failing stage, so other problems come and go. A safe version refuses only problems local to the new entry (unknown fields, wrong types, unknown type keys).
-- [ ] **Output fit for agents.** Short, stable output with a `--json` mode wherever it is missing.
+- [ ] **Output fit for agents.** `build --json` done; `new`/`add`/`set` still print text only. Was: Short, stable output with a `--json` mode wherever it is missing.
 - [x] No traceback when output is piped into `head`; `add` saves before it reports; `ops` suggests `vehicles` for `vehicle`.
 
 ## Usability

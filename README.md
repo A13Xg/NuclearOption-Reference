@@ -42,12 +42,12 @@ For an LLM agent, give it `skills/nuclear-option-missions/SKILL.md`; it is the c
 
 | Path | Contents |
 |---|---|
-| `skills/nuclear-option-missions/SKILL.md` | How an agent builds a mission with this repository |
+| `skills/nuclear-option-missions/SKILL.md` | How an agent builds a mission with this repository (the procedure); `REFERENCE.md` beside it holds the requirements, pitfalls, substitutes and unknowns |
+| `eval/cases/` | Evaluation requests with what a correct mission must contain; `python tools/evaluate.py CASE MISSION` scores a built mission |
 | `ONBOARDING.md` | How the pieces fit together and how to extend them |
 | `ROADMAP.md` | Known gaps and cleanups that do not block use, and the audit record |
-| `HANDOFF.md` | Where the work stands, what was learned, open decisions and the next steps |
 | `testPromptGuide.md` | How to run a field test of the agent workflow with sub-agents (pseudo-user, builder, reviewer) |
-| `tools/` | The three entry points `catalogUse.py`, `missionEngine.py`, `verification.py`; the code under them: `nomlib/` (compiler, graph, edit operations, catalog, library), `validate_mission.py`, `mission_builder.py`, `install.py`, `grid.py`, `terrain.py`, `maps.py`, `paths.py` |
+| `tools/` | The three entry points `catalogUse.py`, `missionEngine.py`, `verification.py`, and `evaluate.py`; the code under them: `nomlib/` (compiler, graph, playability analysis, intent comparison, edit operations, catalog, library), `validate_mission.py`, `mission_builder.py`, `install.py`, `grid.py`, `terrain.py`, `maps.py`, `paths.py` |
 | `schema/` | JSON Schemas of the mission, settings, environment and faction, and the ranges of the editor's controls |
 | `rules.json` | Cross-field rules the validator applies (`error` = seen to fail in the game, `warning` = editor constraint or precaution) |
 | `catalog/` | Every unit, weapon mount and native airbase with its key, class and numbers (`catalog.json`), and the search vocabulary |

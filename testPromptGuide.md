@@ -85,7 +85,7 @@ Send this:
 >
 > Analyse the request, the work and the mission:
 > 1. **Fidelity.** Each thing the user asked for: yes, partial, no or faked, with evidence. Did the agent read the vague or misremembered parts sensibly? Is the handover honest about gaps and unknowns? If questions were asked, were they the right ones?
-> 2. **Correctness.** Will it play as described? Run `python tools/verification.py {NAME} --timeline` from the repository folder. Check:
+> 2. **Correctness.** Will it play as described? Run `python tools/missionEngine.py build {NAME} --timeline` from the repository folder (it prints PLAYABILITY, RELIES ON, PLACEMENT and, when the spec has one, INTENT) and `python tools/evaluate.py CASE {NAME}` when the request is an evaluation case (`python tools/evaluate.py --list`). Judge whether those sections caught what you find, and report what they missed. Check:
 >    - the event graph;
 >    - positions (land or water, slope, inside the terrain);
 >    - whether the player can complete each objective with the aircraft and loadout given;

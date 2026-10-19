@@ -5,85 +5,84 @@ description: Build, edit and check Nuclear Option custom missions (game 0.34.1 o
 
 # Building Nuclear Option missions
 
-Three tools, run from the repository root (`pip install -r requirements.txt` once). The game need not be installed to build and check a mission; it is needed to play one.
+Three tools, run from the repository root (`pip install -r requirements.txt` once). The game need not be installed to build and check a mission; it is needed to play one. `REFERENCE.md` beside this file holds the hard requirements, pitfalls, substitutes, unknowns and every spec detail: read the sections your mission touches.
 
 | Tool | Job |
 |---|---|
-| `python tools/catalogUse.py` | Look anything up and learn how to use it: units, weapons, airbases, triggers, actions, rules, facts, patterns |
-| `python tools/missionEngine.py` | Build a named mission step by step, build it into a mission file, install it, edit finished missions |
-| `python tools/verification.py` | Check a mission: PASS or FAIL, the findings, and metrics (units per side, triggers, timeline, how it ends) |
+| `python tools/catalogUse.py` | Look anything up: units, weapons, airbases, triggers, actions, rules, facts, unknowns, patterns |
+| `python tools/missionEngine.py` | Build a mission from a spec file, verify it, install it, edit finished missions, keep the session log |
+| `python tools/verification.py` | Check any mission file: PASS or FAIL, findings, playability estimates and metrics |
 
 ## The rule that matters most
-**Only use mechanics that have a fact behind them.** `catalogUse.py use <component>` prints each component's status: `verified` (the behaviour was seen in the game) or `not tested` (never seen; the compiler warns). Prefer verified and read the pitfalls it prints. If the task needs a `not tested` mechanic or something listed under "Not known" below, say so to the user and keep it small. **Never invent a field, key or behaviour:** the game silently ignores fields it does not know, so a misspelt field does nothing and "it loaded" proves nothing. Look every key up.
+**Only use mechanics that have a fact behind them.** `catalogUse.py use <component>` prints each component's status: `verified` (seen in the game) or `not tested`. `build` lists everything untested the mission touches under RELIES ON. **Never invent a field, key or behaviour:** the game silently ignores fields it does not know, so "it loaded" proves nothing. Look every key up.
 
-## The workflow
-1. **Understand the request.** Name the pieces: the map (`Terrain1` = Heartland, `Terrain_naval` = Ignus Archipelago), the player's side and aircraft, the enemy, airbases, and what happens when (timers, kills, captures, the player reaching a point, messages, spawns, an end). If a missing detail changes the mission a lot, ask once; otherwise choose a sensible default and say so in the handover. The player is usually Boscali (BLUFOR) against Primeva (OPFOR).
-2. **Learn the vocabulary.** `catalogUse.py guide` prints every unit kind, trigger and action with a working example. `catalogUse.py list patterns` shows complete starting specs (`single_tank`, `timed_waves`, `assault_phases`, `airbase_defense`, `naval_transit`, `carrier_landing_group`, `branch_recover`); `missionEngine.py new NAME --pattern P` starts from one.
-3. **Find the units.** Search by plain word: `catalogUse.py find fighter`, `find truck`, `find helicopter`, `find anti-radiation --kind mount`, `find air-to-air long-range`. Filter on any property: `--type Tank`, `--spec ARH`, `--category "A2G Missile"`, `--where "cost_musd<10" --where armor_tier>=6`; `list types|specs|categories|tags` show the values. Then `catalogUse.py use KEY` (a key, a display name or a unique part of it) prints the facts (cost, armor, sight, weapons, ranges, stations, rank) and **the exact `missionEngine.py add` command** for it, with a position that works. `use` also explains components (`trigger.destroyed`), entity cards, rules, facts and unknowns. `catalogUse.py where X Z` gives the grid reference, ground height and whether a spot is land or water; `catalogUse.py can "Maris Airport" Fighter1` what an aircraft can do at an airbase. Values ending `-UNV` are not supported by the game's files; `UNK` means no data.
-4. **Build the mission.** Write the whole spec in one file (`work-spec.json`: `{"map", "description", "settings", "player", "airbases", "units", "events"}`; `missionEngine.py show NAME --spec` of a pattern is a model) and build it: `missionEngine.py build NAME --spec work-spec.json` (or `new NAME --spec FILE` to check it without building). Every problem is listed at once; edit the file and build again. This avoids shell quoting entirely. For small fixes the step-by-step commands remain:
-   - `missionEngine.py new NAME [--map Terrain_naval] [--faction Boscali] [--description "..."] [--pattern P]`
-   - `missionEngine.py set NAME player '{...}'` (also `settings`, `description`, any path in the spec)
-   - `missionEngine.py add NAME units|events|airbases '<JSON object or list>'` (`--replace` overwrites an id)
-   - `missionEngine.py remove NAME units|events|airbases ID`; `missionEngine.py show NAME` lists what it holds.
+## The procedure (every step, every time)
+1. **Log and read the request.** `missionEngine.py log start "title"`, then `log user @request.txt`. Add `--why "reason"` to every tool command.
+2. **Write the intent first**, before any unit: what a correct mission must contain, as the spec's `intent` block (format in REFERENCE.md). Units per side and kind, the player's aircraft, the triggers and actions the story needs, the endings, the time window, `"playable": true`. Fill gaps with the defaults below; ask the user **one** question only when a missing detail would change the mission a lot (see "Worth asking").
+3. **Plan from the facts.** `catalogUse.py guide` (every unit kind, trigger and action), `catalogUse.py find WORDS` then `use KEY` (facts, weapons, ranges and a working fragment), `catalogUse.py where X Z` (land or water, height, grid), `catalogUse.py can AIRBASE TYPE`. Check REFERENCE.md "Substitutes" for anything the game lacks (tankers, infantry, aircraft orders) and "Not known" for anything you would rely on.
+4. **Write the whole spec in one file** (`{"map", "description", "settings", "player", "airbases", "units", "events", "intent"}`; `missionEngine.py show P --spec` after `new P --pattern P` shows a complete model) and build it: `missionEngine.py build NAME --spec FILE`. Every problem is listed at once; edit the file and build again. Never edit the built mission by hand.
+5. **Compare the result with the request.** Read the whole report, not only PASS:
+   - **FAIL** (or `CANNOT BUILD`): fix the spec. Never hand over a failing mission.
+   - **INTENT**: every `MISS` fails the build. Fix the spec, or, when the difference is deliberate, add `intent.waive {"ITEM": "reason"}` and tell the user.
+   - **PLAYABILITY**: estimates of what the verifier cannot prove: too few rounds for the required targets, a unit whose loss means Defeat within enemy reach, player waypoints inside enemy air defence, events that can never fire, a pickup a fly-by completes. Fix each one or tell the user why it stays.
+   - **RELIES ON**: every untested mechanic and unknown. Each one goes in the handover; for anything the mission's core depends on, offer a short test mission first.
+   - **PLACEMENT**: where every unit ended up (grid, ground height, relief, the objectives naming it, its distance to the nearest waypoint) and each route's legs. Check it against the places the user described ("in the mountains" means high ground; "near the lake" means a short distance from water).
+   - **WARNING** lines, the **timeline** and the **ends**: is each phase when it should be, and can the player both win and lose as asked?
+6. **Install** only when the user wants to play: `missionEngine.py install NAME` (alias `export`) writes the game's Missions folder and `exportedMissions/NAME/`; without the game it says so and writes `exportedMissions/NAME/` only.
+7. **Hand over** (`log final @handover.md`): what the mission does phase by phase, unit counts per side, every substitute and why, every RELIES ON entry and playability finding left in, and what to watch for. Do not claim it works in the game until it has been played.
 
-   After every change the engine says whether the spec builds yet and lists what is missing, so fix problems as they appear. Units are `{"kind", "id", "type", "faction", "at", ...}`; events are `{"id", "when": {trigger}, "do": [actions]}` plus optional `after`, `dormant`, `hidden` (keeps a bookkeeping event off the player's objective list; not tested once started), `for`. Wherever an event lists units (`destroyed`, `spawn`, `remove`, `reveal`, `spot`, `near_units`), a group id stands for all its members (`Fordow` = `Fordow_1` ... `Fordow_N`). Positions: `{x, z}`, a grid reference `"Hj80"`, `{unit: id, range, bearing}` (for example an escort 2 km off the player's wing: `{unit: "Player", range: 2000, bearing: 90}`), `{airbase: name, range, bearing}`, or `{auto: "land"|"water", near: {x, z}}` so the compiler picks a safe site. `auto` also takes `radius` (search distance, default 15000), `max_move` (refuse a site further than this from `near`), `spacing` (between auto sites, default 600), `airbase_clear` (distance from other airbases, default 1000), `relief` (allowed relief in m, default 6; raise it for stationary units on high ground) and `prefer: "high"|"low"`. A `cluster` placed with `auto` gets a site where every member stands on land. PowerShell mangles JSON quotes: put the JSON in a file and pass `@file`, or pipe it in and pass `-`.
-5. **Build and verify.** `missionEngine.py build NAME` compiles the spec to `work/NAME/NAME.json` and runs the verification. Read all of it. **FAIL means do not hand it over**: the game would refuse or break the mission. Fix the spec (never the output) and build again. Read the warnings and the metrics against the request: are the sides, counts, timeline and ending what was asked? After the report, `RELIES ON` lists every untested mechanic and unknown the mission depends on (tell the user, or test them in a short mission first), and `PLACEMENT` lists where each unit ended up (grid, ground height, relief, the objectives naming it): check it against the places the user described; a warning says when `auto` moved something more than 1 km. `verification.py NAME --timeline` prints the event timeline; `verification.py --explain RULE` explains a rule.
-6. **Install** only when the user wants to play: `missionEngine.py install NAME [--as GAMENAME]` (alias `export`) copies it to the game's Missions folder and to `exportedMissions/NAME/` in the repository; `--export game` or `--export local` picks one. When the game's folder is not found it says so and writes `exportedMissions/NAME/` only: tell the user to copy that folder into the game's Missions folder. It will not overwrite a mission it did not generate, and it refuses a mission that fails verification.
-7. **Hand over.** Say what the mission does phase by phase (from the timeline), the unit counts per side, which mechanics are `not tested`, and what to watch for when playing. Do not claim it works in the game until it has been played.
+## Defaults for what the request leaves out
+| Missing | Default |
+|---|---|
+| Map | Heartland (`Terrain1`); Ignus Archipelago (`Terrain_naval`) for a naval or island mission |
+| Player side | Boscali (BLUFOR) against Primeva (OPFOR) |
+| Player aircraft | One that fits the job and has an air-start fact: Fighter1 (air), CAS1 (ground attack), AttackHelo1 (helicopter); another type is allowed but lands in RELIES ON |
+| Start | In the air, 15-30 km from the first objective, heading towards it (fixed wing 150-250 m/s) |
+| Airbase | One of the player's faction when the mission is longer than one sortie or the loadout cannot cover every target |
+| Enemy strength | Enough to matter, few enough for one player: 3-8 ground units per objective, air defence that does not cover every approach |
+| Time limit | A Defeat timer about twice the expected flight time, 10-20 minutes |
+| Ending | Victory on the main objective; Defeat on the time limit and on losing any unit the story protects |
+| Objectives shown | The steps the player acts on; timers and bookkeeping `hidden` |
 
-## Keep the session log
-Each working session is a **run**, logged in `logs/<mission>/<run>/` (git-ignored, kept across runs, never overwritten; `logs/<mission>/index.md` lists the runs). A local export copies the mission's logs to `exportedMissions/NAME/logs/`, never to the game's folder. The tools record every command they run (`tool_calls.md`); you record the conversation (`conversation.md`):
-- Start each new request with `missionEngine.py log start "short title"`, then log the user's message verbatim: `log user @request.txt` (or `-` and pipe it in). A run begun before `new` moves under the first mission a command names.
-- `log agent "..."` for what you tell the user (your plan, decisions, compromises); `log question` and `log answer` for a question and its reply; another `log user` for later instructions; `log final @handover.md` for your final message.
-- **Always add `--why "short reason"` to every tool command** (one line, a few words). It is recorded with the call and not passed to the tool; a call without one is logged as "why: (not given)".
-- If another session may be working in the same repository, add `--run NAME` to every command (or set `NO_RUN=NAME`) so your entries stay in your own run.
-- An export copies the logs, which hold the user's own words; when the user means to share the folder, export with `--logs none` (or `--logs latest` for the last run only). `missionEngine.py logs NAME` lists the runs.
+## Worth asking (once, together)
+Only these change a mission enough to ask: the player's side when the request names both; whether the player flies one sortie or may land and rearm; a place the map does not obviously have; a mechanic that is not tested and carries the whole mission (offer a test mission instead of guessing). Everything else: choose, and say so in the handover.
 
-Log only what you say to the user, never your internal reasoning, and reuse the text you send anyway rather than writing it twice.
-
-## Changing an existing mission
-For a finished mission file, including one the Mission Editor saved, use `missionEngine.py ops FILE OP ARGS` instead of editing JSON by hand: `rename` (updates every reference), `remove` (refuses while referenced; `--cascade` drops the names), `clone`, `move`, `height`, `heading`, `faction`, `loadout`, `field`, `translate`, `list`, `get`, `refs`. It reports the findings the change introduces and refuses to write a change that leaves the mission invalid (`--force` overrides); write with `-o FILE` or `--inplace`. A mission you are building is better changed in its spec (`set`, `add --replace`, `remove`) and rebuilt. For variants: `missionEngine.py sweep NAME --vary "units.0.heading=0;90;180"` builds and verifies one mission per value.
+## Request-to-spec checklist
+- [ ] Every thing the request names is a unit, a substitute (named in the handover) or explicitly left out.
+- [ ] Every "if", "when", "after" in the request is an event; every outcome the player can reach ends the mission.
+- [ ] The player can win: rounds against required targets, a route past the air defence, time enough.
+- [ ] The player can lose the way the request implies, and protected units are out of reach until the story says otherwise.
+- [ ] Positions match the words: run `catalogUse.py where` on the places you chose and read PLACEMENT.
+- [ ] The intent block says all of the above, and INTENT shows no MISS.
 
 ## Worked example
+Request: *"Destroy a SAM truck north-west of Maris Airport in a Revoker before ten minutes run out."* `catalogUse.py find "sam truck"` gives `Truck2-RSAM`; `use Truck2-RSAM` its facts. The spec, `sam_strike.json`:
+```json
+{
+  "map": "Terrain1",
+  "description": "Destroy the SAM truck before the clock runs out",
+  "player": {"faction": "Boscali", "aircraft": {"type": "Fighter1", "at": {"x": -20000, "z": 0}, "alt": 9000, "heading": 90, "speed": 150}},
+  "airbases": [{"name": "Maris Airport", "owner": "Boscali"}],
+  "units": [{"kind": "vehicle", "id": "SAM Truck", "type": "Truck2-RSAM", "faction": "Primeva", "at": {"auto": "land", "near": {"x": -30000, "z": 25000}}, "heading": 90}],
+  "events": [
+    {"id": "Destroy the SAM truck", "when": {"destroyed": ["SAM Truck"]}, "do": [{"message": "SAM destroyed"}, {"end": {"result": "Victory"}}]},
+    {"id": "Out of time", "when": {"seconds": 600}, "do": [{"end": {"result": "Defeat"}}]}
+  ],
+  "intent": {"map": "Terrain1", "player": {"faction": "Boscali", "aircraft": ["Fighter1"], "air_start": true},
+             "units": {"Primeva": {"total": 1, "types": {"Truck2-RSAM": 1}}}, "triggers": {"DestroyUnits": 1},
+             "ends": ["Victory", "Defeat"], "time_s": {"max": 600}}
+}
 ```
-python tools/catalogUse.py find "sam truck"            # Truck2-RSAM; `use Truck2-RSAM` prints its add command
-python tools/missionEngine.py new sam_strike --description "Destroy the SAM truck before the clock runs out"
-python tools/missionEngine.py set sam_strike player '{"faction":"Boscali","aircraft":{"type":"Fighter1","at":{"x":-20000,"z":0},"alt":9000,"heading":90,"speed":150}}'
-python tools/missionEngine.py add sam_strike airbases '{"name":"Maris Airport","owner":"Boscali"}'
-python tools/missionEngine.py add sam_strike units '{"kind":"vehicle","id":"SAM Truck","type":"Truck2-RSAM","faction":"Primeva","at":{"auto":"land","near":{"x":-30000,"z":25000}},"heading":90}'
-python tools/missionEngine.py add sam_strike events '[{"id":"Destroy the SAM truck","when":{"destroyed":["SAM Truck"]},"do":[{"message":"SAM destroyed"},{"end":{"result":"Victory"}}]},{"id":"Out of time","when":{"seconds":600},"do":[{"end":{"result":"Defeat"}}]}]'
-python tools/missionEngine.py build sam_strike         # VERIFICATION: PASS; 1 BLUFOR, 1 OPFOR; ends Victory or Defeat
-python tools/missionEngine.py install sam_strike
 ```
+python tools/missionEngine.py build sam_strike --spec sam_strike.json --why "build the strike"   # PASS; INTENT 10/10 match; PLAYABILITY: the truck must fall to the gun
+python tools/missionEngine.py install sam_strike --why "user wants to play it"
+```
+The playability finding is the handover's first line: a Revoker's default loadout carries no air-to-ground missiles, so the truck falls to the gun (or choose CAS1).
 
-## Reading a verification report
-`PASS` or `FAIL` first. Checks: **schema** (the file shape), **rules** (errors are things the game refused or broke; warnings are editor constraints or precautions), **references** (a name that points at nothing), **graph** (an event nothing starts, a unit spawned by nothing, an end that can never happen). Metrics: units by kind and type; BLUFOR (Boscali), OPFOR (Primeva) and Neutral counts; the player; airbases by owner; triggers and outcomes by type; waypoints; how the mission ends and what the player sees; the timeline with the earliest and latest time each event can fire (`?` = it waits for a player or an event). **playable** fails a mission with no units, nobody to fly (no player aircraft and no faction airbase) or no `EndGame`; when that is intended (a sandbox), accept it with `--waive no-units|nobody-to-fly|never-ends` on `build`, `install` and `verification.py`.
+## Keep the session log
+Each working session is a **run** in `logs/<mission>/<run>/` (git-ignored, never overwritten; `logs/<mission>/index.md` lists the runs). The tools record every command (`tool_calls.md`); you record the conversation (`conversation.md`):
+- `log start "title"` per new request, then `log user` with the request verbatim (`@file` or `-`). `log agent` for what you tell the user, `log question` / `log answer`, `log final @handover.md`.
+- **`--why "short reason"` on every tool command.** `--run NAME` (or `NO_RUN=NAME`) on every command when another session may share the repository.
+- Exports copy the logs, which hold the user's words: share with `--logs none` (or `--logs latest`).
 
-## Hard requirements the compiler and validator enforce (know why)
-- **Mission Start** must exist and every list name must be unique inside its list, or the mission does not run. Every name an objective lists as an outcome must exist, or the game refuses the mission.
-- **AI aircraft need somewhere to land** owned by their faction (a native airbase given to them with an `airbases` entry, an author-made runway of 1,600 m or more for Fighter1 and Multirole1 (600 m was enough for CAS1), or a carrier-class ship) or they eject within about 20 s (one run saw an airbase of the other faction circled instead). Multirole1 and the trainer land on a carrier only with their tail hook mounted (`loadout: "hook"` or `"armed_hook"`); Fighter1 does not.
-- **Short strips**: K92 Highway Strip, Dustbowl Highway Strip and South Boscali General Aviation take slow and small aircraft only. Fighter1, Multirole1, Darkreach and FastBomber1 were destroyed about 19 s after the start whenever one of them was the faction's only airbase (the validator reports it as an error; give the faction Maris Airport or another airbase, an author-made runway of 1,600 m or more or a carrier).
-- **Funds** (`GiveScore` funds, balances) are in millions: 5000 shows as $5.0b.
-- **Ground vehicles** go on land (heightmap above 15 m, 3 m above it) on flat ground (use `at: {auto: "land", near: {...}}`; two tanks on 37-43 m of relief fell or never moved); **ships** in open water at least 100 m from land; never a ship key in `vehicles`.
-- **Waypoints** need a non-empty label (the compiler writes `Unit Spawn`) and `hold: false` to move. A vehicle with `hold: false` and no route stays put.
-- **Units an event spawns** are absent from the start; a `destroyed` trigger on such a unit waits until the unit has existed and stops existing (it does not complete early).
-- **An active `reached` (ReachWaypoints), `destroyed`, `captured` or `near_units` objective** for a faction kept its armed Fighter1 airborne instead of ejecting (one run each, 60 s or more).
-- **`reached`, `near_units`, `dialogue`, `crash`, `spot` and `sortie` need a player aircraft of the event's faction** (or an airbase of it to spawn at); a mission with none gives the player nothing to fly. `dialogue` needs a click from the player, and `spot` and `sortie` need the player to fly.
-- **Event ids are the objectives' display names** (the compiler copies the id into `UniqueName` and `DisplayName`): write them as short player-facing titles such as `Destroy the radar truck`. Keep a `dialogue` box to a few sentences and use `message` for system updates.
-- **Branch and recovery**: when a result picks the next mission variant, announce it from the result event (`message` and a `dialogue` event `after` it, naming the exact variant), `stop` the competing branches and the combat deadline, and end the mission from a `sortie` event started by that result, with its own recovery deadline. Landing alone does not complete a `sortie`: the player must stop and leave the aircraft.
-- **`end`**: `result` is what the player sees. For an event `for` the other faction the compiler writes the opposite type, because the game reads the end from the event faction's side (run both ways).
-- **Time**: a replay's clock reads about 1 s + 2% more than the mission's timers (a 60 s timer reads 62.2 s).
-- **Loadouts**: use the presets (`armed`, `empty`, `hook`, `armed_hook`) or a full list with one key per station; a short list is padded with the aircraft's default loadout and a key on a station that does not list it is mounted anyway.
-
-## Not known: do not depend on these (`catalogUse.py list unknowns`, `catalogUse.py use unknown:ID`)
-Each of these is open in `library/unknowns.json`, with how to settle it. Everything else in this file was seen.
-- **Objectives and outcomes:** `unk.spot` (how close SpotUnit needs the player), `unk.destroy-target-kinds` (DestroyUnits on a landed and removed AI aircraft), `unk.builtin-references` (naming built-in buildings), `unk.hidden-objectives` (hidden, never-started DestroyUnits objectives), `unk.capture-orders`, `unk.reachunits-range`, `unk.player-triggers-headless`, `unk.effects` (ModifyFaction), `unk.givescore-faction`, `unk.sortie-bonus`, `unk.double-spawn`, `unk.spawn-ships`.
-- **AI aircraft and airbases:** `unk.relaunch-enemy`, `unk.carrier-air-defence`, `unk.opposing-airbase`, `unk.committed-landing`, `unk.strip-armed-types`, `unk.airbase-types-other`, `unk.runway-length`, `unk.ground-start`, `unk.vtol-service`, `unk.spawn-points`, `unk.neutral-units`, `unk.ignus-airbase-owner`.
-- **Units and fields:** `unk.ai-skill` (skill, bravery, skill multipliers), `unk.player-aircraft-types` (air starts of other player types), `unk.omitted-defaults`, `unk.short-loadout-default`, `unk.container-height`, `unk.hold-false-drive`, `unk.roads`.
-- **Settings and economy:** `unk.economy`, `unk.restrictions-purchase`, `unk.environment`, `unk.timefactor-10x`, `unk.misc-lists`.
-
-If a request needs one of these, say so, keep that part small, install a short test mission and ask the user to play it. Do not report it as working until it has been played.
-
-## Where things are
-`catalog/catalog.json` units, weapons, airbases | `library/components/` the spec vocabulary | `library/patterns/` starting specs | `library/facts.json` what was seen | `library/unknowns.json` what was not | `rules.json` the checks | `schema/` the file shape | `world/` maps and terrain | `registries/` native airbases and AI landing observations | `ONBOARDING.md` how it fits together.
-From Python, with `tools/` on `sys.path`: `from nomlib.compile import compile_spec` (spec to mission), `from verification import verify` (mission to report), `from nomlib.ops import Mission` (edit).
+Log only what you say to the user, never your internal reasoning.
