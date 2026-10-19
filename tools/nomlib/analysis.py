@@ -180,7 +180,7 @@ def _need(o, n):
 def feasibility(mission, g, us):
     """Count check: the player's guided rounds against the targets the player's DestroyUnits objectives need."""
     out = []
-    players = [u for u in us if u["player"] and u["list"] == "aircraft"]
+    players = [u for u in us if u["player"] and u["list"] == "aircraft" and not u.get("stand_in")]
     if not players:
         return out
     pl = players[0]
@@ -281,9 +281,11 @@ def start_exposure(mission, g, us, map_name):
         return sorted({e["id"] for e, (_, rng, alt) in ad if math.dist((e["x"], e["y"], e["z"]), pt) <= rng and alt[0] <= max(agl, 0.0) <= alt[1]
                        and line_of_sight(map_name, (e["x"], e["y"] + 3.0, e["z"]), pt)})
     a = (pl["x"], pl["y"], pl["z"])
+    every = ad
+    ad = [(e, w) for e, w in every if e.get("window", (0.0, None))[0] == 0.0]   # present at the start
     at_start = covering(a)
     if at_start:
-        out.append({"check": "threats", "text": f"the player starts inside enemy air defence ({', '.join(at_start[:4])}) at {pl['y']:.0f} m: move the start out of their reach or lower"})
+        out.append({"check": "threats", "text": f"{'the player' if not pl.get('stand_in') else 'the ' + pl['id'][:1].lower() + pl['id'][1:]} starts inside enemy air defence ({', '.join(at_start[:4])}) at {pl['y']:.0f} m: move the start out of their reach or lower"})
     by_id = {u["id"]: u for u in us}
     for o in mission.get("objectives", []):
         if o.get("Type") != "DestroyUnits" or o.get("Faction") != pf:
@@ -291,6 +293,7 @@ def start_exposure(mission, g, us, map_name):
         tg = [by_id[t] for t in o.get("targetUnits", []) if t in by_id and by_id[t]["faction"] not in (pf, "")]
         if not tg or at_start:
             continue
+        ad[:] = [(e, w) for e, w in every if e.get("window", (0.0, None))[0] == 0.0 and overlaps(e, tg[0])]   # present at the start, as the flight in is modelled from it
         b = (sum(t["x"] for t in tg) / len(tg), a[1], sum(t["z"] for t in tg) / len(tg))
         n = max(1, int(math.dist(a, b) / 500))
         inside, who = 0, set()
@@ -300,7 +303,7 @@ def start_exposure(mission, g, us, map_name):
                 inside += 1
                 who.update(hits)
         if inside:
-            out.append({"check": "threats", "text": f"the straight line at {a[1]:.0f} m from the player's start to the targets of {o['UniqueName']!r} spends about {inside * 0.5:.1f} km inside enemy air defence "
+            out.append({"check": "threats", "text": f"the straight line at {a[1]:.0f} m from the start of the {'player' if not pl.get('stand_in') else pl['id'][:1].lower() + pl['id'][1:]} to the targets of {o['UniqueName']!r} spends about {inside * 0.5:.1f} km inside enemy air defence "
                                                     f"({', '.join(sorted(who)[:4])}); fine for a defended target, but say so in the handover"})
     return out
 
@@ -418,12 +421,40 @@ def events(mission, g, ends):
     return out
 
 
+CARRIERS = ("AssaultCarrier1", "FleetCarrier1", "SmallCarrier1", "Destroyer1", "Frigate1")
+
+
+def spawn_stand_in(mission, us):
+    """With no player aircraft placed, the place the player spawns stands in for their start: a carrier-class ship, else an airbase, of the one joinable faction
+    that has one. 500 m above it, no loadout (so the feasibility check stays silent)."""
+    joinable = {f.get("factionName") for f in mission.get("factions", []) if isinstance(f, dict) and not f.get("preventJoin")}
+    ships = [u for u in us if u["type"] in CARRIERS and u["faction"] in joinable]
+    bases = [a for a in mission.get("airbases", []) if isinstance(a, dict) and a.get("faction") in joinable and a.get("faction")]
+    facs = {u["faction"] for u in ships} | {a.get("faction") for a in bases}
+    if len(facs) != 1:
+        return None
+    if ships:
+        x, z = ships[0]["x"], ships[0]["z"]
+        where = ships[0]["id"]
+    else:
+        c = vm.airbase_center(vm.map_name_of(mission), bases[0].get("UniqueName")) or (bases[0].get("Center") or {})
+        if "x" not in c:
+            return None
+        x, z, where = c["x"], c["z"], bases[0].get("UniqueName")
+    return {"id": f"Player (spawning at {where})", "list": "aircraft", "type": "", "faction": facs.pop(), "x": x, "y": 500.0, "z": z, "route": [],
+            "player": True, "info": unit_info("aircraft", ""), "roams": False, "stand_in": True}
+
+
 def playability(mission, g, ends=()):
     """All heuristic findings for a mission. `ends` is verification's metrics['ends'] (who sees Victory or Defeat)."""
     mp = vm.map_name_of(mission)
     if not g or mp is None:
         return []
     us = units(mission)
+    if not any(u["player"] for u in us):
+        stand_in = spawn_stand_in(mission, us)
+        if stand_in:
+            us.append(stand_in)
     rows = {r["unit"]: r for r in g.get("units", [])}
     for u in us:   # when each unit exists: from its spawn time (None: unknown) to its removal (None: never or unknown)
         r = rows.get(u["id"], {})

@@ -69,3 +69,8 @@ def test_build_json_holds_every_section(cli, tmp_path):
     out = json.loads(r.stdout)
     assert r.returncode == 0 and out["verification_status"] == "PASS" and out["intent_ok"]
     assert {"relies_on", "placement", "routes", "auto_moves"} <= set(out["build"]) and "playability" in out["verification"]
+
+
+def test_intent_sections_of_the_wrong_shape_are_refused_not_a_crash():   # field test last_stand: actions given as a list crashed build
+    ok, detail = build(dict(SAM_STRIKE, intent={"actions": ["SpawnUnit"]}))
+    assert not ok and "intent.actions must be an object" in detail

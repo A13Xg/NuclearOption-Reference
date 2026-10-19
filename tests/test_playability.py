@@ -123,3 +123,21 @@ def test_friendly_units_that_can_do_the_players_job():   # field test island_str
     s = spec_with(units=[target, friend], events=[{"id": "Sink it", "when": {"destroyed": ["Picket"]}, "do": [{"end": {"result": "Victory"}}]}])
     out = findings(s, "allies")
     assert len(out) == 1 and "Escort" in out[0] and "Picket" in out[0]
+
+
+def test_air_defence_that_spawns_later_is_not_on_the_way_in():   # field test last_stand: wave 2-4 SAMs counted against wave 1
+    target = {"kind": "vehicle", "id": "Wave1", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land", "near": NEAR}}
+    sam = {"kind": "vehicle", "id": "LaterSAM", "type": "RadarSAM1", "faction": "Primeva", "at": {"unit": "Wave1", "range": 300, "bearing": 270}}
+    events = [{"id": "Wave 1", "when": {"destroyed": ["Wave1"]}, "do": [{"spawn": ["LaterSAM"]}]}, END_EVENT]
+    assert not any("LaterSAM" in t for t in findings(spec_with(units=[target, sam], events=events), "threats"))
+
+
+def test_no_player_aircraft_uses_the_spawn_carrier_as_the_start():   # field test island_strike v2: checks went silent
+    deck = {"kind": "ship", "id": "Deck", "type": "AssaultCarrier1", "faction": "Boscali", "at": {"auto": "water", "near": {"x": 0, "z": 0}}}
+    picket = {"kind": "ship", "id": "Picket", "type": "Corvette1", "faction": "Primeva", "at": {"unit": "Deck", "range": 6000, "bearing": 90}}
+    s = spec_with(units=[deck, picket], events=[{"id": "Sink it", "when": {"destroyed": ["Picket"]}, "do": [{"end": {"result": "Victory"}}]}])
+    s["player"] = {"faction": "Boscali"}
+    out = compile_spec(copy.deepcopy(s))
+    assert "unk.spawn-points" in {r["id"] for r in out["report"]["relies_on"]}
+    assert not any("needs a player aircraft" in w for w in out["report"]["warnings"])
+    assert any("spawning at Deck" in t for t in findings(s, "threats"))
