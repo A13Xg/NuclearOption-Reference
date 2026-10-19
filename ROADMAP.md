@@ -139,6 +139,14 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
      - The session log recorded an intent failure as PASS.
      - `verification.py` accepted `meta.json`.
    - The request is the evaluation case `island_sam_strike`. Its findings are tagged *(IS)* below.
+7. **Builds for the owner to play (October 2026):** Island Strike rebuilt on the fixed tools (`island_strike`: the player spawns at an Annex carrier, a test of `unk.spawn-points`) and a new request, "Last Stand" (`last_stand`: armour waves against Maris Airport, with Revokers from wave 2), by a Sonnet builder from a Haiku pseudo-user. Both PASS and match their intents; both are installed for play.
+   - Fixed from these builds:
+     - `build` crashed on an intent section of the wrong shape;
+     - the start/approach check counted air defence that spawns later;
+     - with no placed player aircraft the checks went silent (the spawn carrier or airbase now stands in) and RELIES ON missed `unk.spawn-points`;
+     - the compiler did not count a carrier as somewhere the player can spawn;
+     - event-id errors now say which characters are allowed.
+   - Open: native airbase runways have no position in the tools, so defenders cannot be kept off a runway; there is no "wave, then a lull" pattern.
 
 ## Data
 - `catalog/catalog.json` values ending `-UNV` are not supported by the game's files; 7 `UNK` remain (the UFO placeholders).

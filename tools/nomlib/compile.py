@@ -598,6 +598,8 @@ class Compiler:
                 self.err(w, f"unknown kind {k!r}.{_near(k, UNIT_KINDS + GROUP_KINDS)}")
         if has_player and player_after:
             add_player()
+        if pl is not None and not has_player:
+            self.rely(None, "player (no aircraft placed: the player spawns at an airbase or carrier of their faction)", "unk.spawn-points")
         if self.problems:
             raise SpecError(self.problems)
         for k, lst in self.lists.items():
@@ -645,7 +647,8 @@ class Compiler:
                 self.err(w, "needs an 'id'")
                 continue
             if not NAME_RE.match(e["id"]) or e["id"] == "Mission Start" or e["id"] in by:
-                self.err(w, f"event id {e['id']!r} is invalid or used twice")
+                why = "is used twice" if e["id"] in by else ("is reserved" if e["id"] == "Mission Start" else "may use only letters, digits, spaces and _ . - (at most 60 characters)")
+                self.err(w, f"event id {e['id']!r} {why}")
                 continue
             for k in e:
                 if k not in ("id", "after", "dormant", "hidden", "for", "when", "do", "note"):
@@ -715,7 +718,8 @@ class Compiler:
             if len(evs) > 1:
                 self.warnings.append(f"unit {u} is spawned by more than one event ({', '.join(sorted(evs))}); a second SpawnUnit for a unit that is already present was not tested")
         has_player_aircraft = any(a.get("playerControlled") for a in m["aircraft"])
-        owners = {a.get("owner") for a in self.spec.get("airbases", []) if isinstance(a, dict)}
+        owners = {a.get("owner") for a in self.spec.get("airbases", []) if isinstance(a, dict)} | {
+            s.get("faction") for s in m["ships"] if s.get("type") in ("AssaultCarrier1", "Destroyer1", "FleetCarrier1", "Frigate1", "SmallCarrier1")}
         oc = {}      # event id -> list of outcome names
         outcomes = []
         objectives = []

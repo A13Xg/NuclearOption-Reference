@@ -48,6 +48,14 @@ def check_shape(expect):
     if not isinstance(expect, dict):
         return ["intent must be an object"]
     out = [f"intent: unknown key {k!r} (keys: {', '.join(KEYS)})" for k in expect if k not in KEYS]
+    shapes = {"player": dict, "units": dict, "triggers": dict, "actions": dict, "ends": list, "relies_on": list, "waive": dict}
+    for k, kind in shapes.items():
+        if k in expect and not isinstance(expect[k], kind):
+            out.append(f"intent.{k} must be {'an object' if kind is dict else 'a list'}, for example " + {
+                "player": '{"faction": "Boscali"}', "units": '{"Primeva": {"vehicles": {"min": 6}}}', "triggers": '{"DestroyUnits": {"min": 1}}',
+                "actions": '{"SpawnUnit": {"min": 2}}', "ends": '["Victory", "Defeat"]', "relies_on": '["unk.sam-network"]', "waive": '{"playable": "reason"}'}[k])
+    if out:
+        return out
     for k in ("triggers", "actions"):
         names = TRIGGER_OF.values() if k == "triggers" else set(ACTION_OF.values())
         for t in (expect.get(k) or {}):
