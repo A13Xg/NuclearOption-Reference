@@ -400,7 +400,7 @@ def _result(tool, argv, output, mission):
     cmd = argv[:1][0] if argv else ""
     if not mission or not ((tool == "missionEngine" and cmd in ("build", "install", "export")) or tool == "verification"):
         return None
-    m = re.search(r"VERIFICATION: (PASS|FAIL)", output)
+    m = re.search(r"VERIFICATION: (PASS|FAIL)", output) or re.search(r'"verification_status": "(PASS|FAIL)"', output)
     status = m.group(1) if m else ("CANNOT BUILD" if "CANNOT BUILD" in output else None)
     if cmd in ("install", "export"):
         status = "exported" if "exported to" in output else "not exported"

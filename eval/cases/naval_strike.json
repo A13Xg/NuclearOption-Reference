@@ -1,0 +1,43 @@
+{
+ "id": "naval_strike",
+ "source": "evaluation seed",
+ "request": "On the Ignus Archipelago, sink a Primeva frigate and two patrol boats with an Ifrit carrying anti-ship missiles. Start in the air near our carrier.",
+ "expect": {
+  "map": "Terrain_naval",
+  "player": {
+   "aircraft": [
+    "Multirole1"
+   ],
+   "air_start": true
+  },
+  "units": {
+   "Primeva": {
+    "ships": {
+     "min": 3
+    },
+    "types": {
+     "Frigate1": {
+      "min": 1
+     },
+     "PatrolBoat1": {
+      "min": 2
+     }
+    }
+   },
+   "Boscali": {
+    "ships": {
+     "min": 1
+    }
+   }
+  },
+  "triggers": {
+   "DestroyUnits": {
+    "min": 1
+   }
+  },
+  "ends": [
+   "Victory"
+  ],
+  "playable": true
+ }
+}

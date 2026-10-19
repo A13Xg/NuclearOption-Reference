@@ -18,7 +18,7 @@ import maps
 import mission_builder as mb
 import terrain
 import validate_mission as vm
-from nomlib import analysis, graph, library, ops
+from nomlib import analysis, graph, intent, library, ops
 
 NAME_RE = ops.NAME_RE
 FACTIONS = {"Boscali": "Boscali", "Primeva": "Primeva", "Neutral": ""}
@@ -504,8 +504,11 @@ class Compiler:
             raise SpecError(self.problems)
         self.spec = spec = dict(spec, map=map_key)  # a display name or alias in the spec is the canonical key from here on
         for k in spec:
-            if k not in ("spec", "name", "description", "map", "settings", "player", "airbases", "units", "events", "notes"):
-                self.err("spec", f"unknown top-level key {k!r}.{_near(k, ['name', 'description', 'map', 'settings', 'player', 'airbases', 'units', 'events'])}")
+            if k not in ("spec", "name", "description", "map", "settings", "player", "airbases", "units", "events", "notes", "intent"):
+                self.err("spec", f"unknown top-level key {k!r}.{_near(k, ['name', 'description', 'map', 'settings', 'player', 'airbases', 'units', 'events', 'intent'])}")
+        if "intent" in spec:
+            for p in intent.check_shape(spec["intent"]):
+                self.err("intent", p)
         name = spec.get("name", "")
         if not NAME_RE.match(name or ""):
             self.err("name", "required: the mission/folder name (letters, digits, space, _ . -)")

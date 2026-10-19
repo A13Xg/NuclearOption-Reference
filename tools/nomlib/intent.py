@@ -1,0 +1,136 @@
+"""Compare a built mission with what was asked: a spec's `intent` block and an evaluation case's `expect` block share this format.
+
+    from nomlib.intent import compare, check_shape
+    rows = compare(expect, mission, verification_report)   # [{"item", "expected", "got", "ok"}]
+
+The format (every key optional):
+    map            "Terrain1" | "Terrain_naval" (or a display name)
+    player         {"faction": "Boscali", "aircraft": ["CAS1", ...] (any of), "air_start": true|false}
+    units          {"<faction or side>": {"total": RANGE, "vehicles": RANGE, ..., "types": {"MBT1": RANGE}}}   the player aircraft is not counted
+    triggers       {"DestroyUnits": RANGE, ...}       objectives by game type (destroyed -> DestroyUnits, reached -> ReachWaypoints, ...)
+    actions        {"SpawnUnit": RANGE, ...}          outcomes by game type (spawn -> SpawnUnit, end -> EndGame, ...)
+    ends           ["Victory", "Defeat"]              endings the player can see (each must be possible)
+    time_s         RANGE                              the latest time the mission is certain to have ended by (timeline)
+    visible        RANGE                              objectives the player sees (not hidden, Mission Start excluded)
+    playable       true                               no playability finding of the feasibility or threats checks
+    relies_on      ["unk.x", ...]                     the only untested mechanics or unknowns the mission may rely on (needs the build report)
+A RANGE is a number (exactly), or {"min": a, "max": b}.
+"""
+import maps
+
+TRIGGER_OF = {"destroyed": "DestroyUnits", "reached": "ReachWaypoints", "seconds": "WaitSeconds", "captured": "CaptureAirbase", "events_done": "CompleteOtherObjective",
+              "dialogue": "DialogueBox", "near_units": "ReachUnits", "crash": "CrashAircraft", "spot": "SpotUnit", "sortie": "SuccessfulSortie"}
+ACTION_OF = {"spawn": "SpawnUnit", "remove": "RemoveUnit", "message": "ShowMessage", "score": "GiveScore", "airbase": "ModifyAirbase", "environment": "ModifyEnvironment",
+             "faction": "ModifyFaction", "reveal": "RevealUnit", "stop": "StopOrCompleteObjective", "complete": "StopOrCompleteObjective", "start": "StartObjective", "end": "EndGame"}
+KEYS = ("map", "player", "units", "triggers", "actions", "ends", "time_s", "visible", "playable", "relies_on", "waive", "note")
+SIDE_FACTION = {"BLUFOR": "Boscali", "OPFOR": "Primeva", "Neutral": ""}
+LISTS = ("aircraft", "vehicles", "ships", "buildings", "scenery", "containers")
+
+
+def _range(v):
+    if isinstance(v, dict):
+        return v.get("min"), v.get("max")
+    return v, v
+
+
+def _fits(v, got):
+    lo, hi = _range(v)
+    return got is not None and (lo is None or got >= lo) and (hi is None or got <= hi)
+
+
+def _show(v):
+    lo, hi = _range(v)
+    return f"{lo}" if lo == hi else f"{lo if lo is not None else ''}..{hi if hi is not None else ''}"
+
+
+def check_shape(expect):
+    """Problems with an intent/expect block's shape (unknown keys, wrong types); [] when it is usable."""
+    if not isinstance(expect, dict):
+        return ["intent must be an object"]
+    out = [f"intent: unknown key {k!r} (keys: {', '.join(KEYS)})" for k in expect if k not in KEYS]
+    for k in ("triggers", "actions"):
+        names = TRIGGER_OF.values() if k == "triggers" else set(ACTION_OF.values())
+        for t in (expect.get(k) or {}):
+            if t not in names and t not in (TRIGGER_OF if k == "triggers" else ACTION_OF):
+                out.append(f"intent.{k}: {t!r} is not a {k[:-1]} type ({', '.join(sorted(set(names)))})")
+    if "ends" in expect and not (isinstance(expect["ends"], list) and set(expect["ends"]) <= {"Victory", "Defeat"}):
+        out.append("intent.ends must be a list of Victory / Defeat")
+    return out
+
+
+def compare(expect, mission, rep, build_report=None):
+    """One row per expectation: {"item", "expected", "got", "ok"}."""
+    rows = []
+
+    def row(item, expected, got, ok):
+        rows.append({"item": item, "expected": expected, "got": got, "ok": bool(ok)})
+    met = rep.get("metrics", {})
+    if "map" in expect:
+        want = maps.canonical(expect["map"]) or expect["map"]
+        row("map", want, met.get("map"), met.get("map") == want)
+    pl = expect.get("player") or {}
+    players = [a for a in mission.get("aircraft", []) if isinstance(a, dict) and a.get("playerControlled")]
+    if "faction" in pl:
+        got = players[0].get("faction") if players else (met.get("player") or {}).get("faction")
+        row("player.faction", pl["faction"], got, got == pl["faction"])
+    if "aircraft" in pl:
+        got = [a.get("type") for a in players]
+        row("player.aircraft", "any of " + ", ".join(pl["aircraft"]), ", ".join(got) or "none (spawns at an airbase)", any(t in pl["aircraft"] for t in got))
+    if "air_start" in pl:
+        row("player.air_start", pl["air_start"], bool(players), bool(players) == pl["air_start"])
+    units = [(ln, u) for ln in LISTS for u in mission.get(ln, []) or [] if isinstance(u, dict) and not u.get("playerControlled")]
+    for who, want in (expect.get("units") or {}).items():
+        fac = SIDE_FACTION.get(who, "" if who == "Neutral" else who)
+        mine = [(ln, u) for ln, u in units if (u.get("faction") or "") == fac]
+        if "total" in want:
+            row(f"units.{who}.total", _show(want["total"]), len(mine), _fits(want["total"], len(mine)))
+        for ln in LISTS:
+            if ln in want:
+                n = sum(1 for l, _ in mine if l == ln)
+                row(f"units.{who}.{ln}", _show(want[ln]), n, _fits(want[ln], n))
+        for t, rng in (want.get("types") or {}).items():
+            n = sum(1 for _, u in mine if u.get("type") == t)
+            row(f"units.{who}.types.{t}", _show(rng), n, _fits(rng, n))
+    objectives = [o for o in mission.get("objectives", []) if isinstance(o, dict)]
+    outcomes = [o for o in mission.get("outcomes", []) if isinstance(o, dict)]
+    for t, rng in (expect.get("triggers") or {}).items():
+        t = TRIGGER_OF.get(t, t)
+        n = sum(1 for o in objectives if o.get("Type") == t)
+        row(f"triggers.{t}", _show(rng), n, _fits(rng, n))
+    for t, rng in (expect.get("actions") or {}).items():
+        t = ACTION_OF.get(t, t)
+        n = sum(1 for o in outcomes if o.get("Type") == t and not str(o.get("UniqueName", "")).endswith(".activate"))
+        row(f"actions.{t}", _show(rng), n, _fits(rng, n))
+    seen = sorted({e.get("player_sees") or e.get("end_type") for e in met.get("ends", [])} - {None})
+    for e in expect.get("ends", []):
+        row(f"ends.{e}", "possible", ", ".join(seen) or "none", e in seen)
+    if "time_s" in expect:
+        got = (met.get("timeline_summary") or {}).get("last_certain_s")
+        row("time_s", _show(expect["time_s"]), got, _fits(expect["time_s"], got))
+    if "visible" in expect:
+        n = sum(1 for o in objectives if o.get("Type") != "None" and not o.get("Hidden"))
+        row("visible", _show(expect["visible"]), n, _fits(expect["visible"], n))
+    if expect.get("playable"):
+        bad = [f["text"] for f in rep.get("playability", []) if f["check"] in ("feasibility", "threats")]
+        row("playable", "no feasibility or threat finding", f"{len(bad)} finding(s)" + (f": {bad[0][:120]}" if bad else ""), not bad)
+    if "relies_on" in expect and build_report is not None:
+        got = [r["id"] for r in build_report.get("relies_on", [])]
+        extra = [g for g in got if g not in expect["relies_on"]]
+        row("relies_on", "only " + (", ".join(expect["relies_on"]) or "nothing untested"), ", ".join(got) or "nothing", not extra)
+    waive = expect.get("waive") or {}
+    for r in rows:
+        if not r["ok"] and r["item"] in waive:
+            r["ok"], r["waived"] = True, waive[r["item"]]
+    return rows
+
+
+def score(rows):
+    return round(sum(r["ok"] for r in rows) / len(rows), 3) if rows else 1.0
+
+
+def to_text(rows, title="INTENT"):
+    out = [f"{title}: {sum(r['ok'] for r in rows)}/{len(rows)} match"]
+    for r in rows:
+        mark = "ok  " if r["ok"] and "waived" not in r else "WAIV" if r["ok"] else "MISS"
+        out.append(f"  {mark} {r['item']:<32} expected {r['expected']}; got {r['got']}" + (f"  (waived: {r['waived']})" if "waived" in r else ""))
+    return "\n".join(out)

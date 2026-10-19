@@ -49,7 +49,7 @@ import install  # noqa: E402
 import maps  # noqa: E402
 import paths  # noqa: E402
 import verification  # noqa: E402
-from nomlib import library  # noqa: E402
+from nomlib import intent, library  # noqa: E402
 from nomlib.compile import SpecError, compile_spec  # noqa: E402
 from nomlib.ops import Mission, OpError  # noqa: E402
 
@@ -421,23 +421,37 @@ def cmd_build(a):
         spec = spec_from_file(a.name, a.spec)
         replaced = os.path.isfile(spec_path(a.name))
         save_spec(a.name, spec)
-        print(f"{'replaced' if replaced else 'created'} work/{a.name}/spec.json from {'stdin' if a.spec == '-' else a.spec.lstrip('@')}")
+        print(f"{'replaced' if replaced else 'created'} work/{a.name}/spec.json from {'stdin' if a.spec == '-' else a.spec.lstrip('@')}", file=sys.stderr if a.json else sys.stdout)
     spec = load_spec(a.name)
     ok, r = trial(spec)
     if not ok:
+        if a.json:
+            print(json.dumps({"mission": a.name, "verification_status": "CANNOT BUILD", "problems": r}, indent=1))
+            sys.exit(1)
         print(f"CANNOT BUILD {a.name}: the spec has {len(r)} problem(s)")
         for p in r:
             print("  -", p)
         sys.exit(1)
+    mission = r["mission"]
+    write_json(mission_path(a.name), mission)
+    rep = verification.verify(mission, waive=a.waive)
+    rows = intent.compare(spec["intent"], mission, rep, r["report"]) if rep["ok"] and spec.get("intent") else None
+    intent_ok = rows is None or all(x["ok"] for x in rows)
+    if a.json:   # one object for agents and scripts: the build report, the verification report and the intent comparison
+        print(json.dumps({"mission": a.name, "file": f"work/{a.name}/{a.name}.json", "verification_status": rep["status"], "intent_ok": intent_ok,
+                          "build": {k: v for k, v in r["report"].items() if k != "validator"}, "verification": rep, "intent": rows}, indent=1, default=list))
+        sys.exit(0 if rep["ok"] and intent_ok else 1)
     for w in r["report"]["warnings"]:
         print("WARNING:", w)
     for n in r["report"]["notes"] + r["report"]["graph_notes"]:
         print("NOTE:", n)
-    mission = r["mission"]
-    write_json(mission_path(a.name), mission)
-    rep = verification.verify(mission, waive=a.waive)
     print(verification.to_text(rep, f"work/{a.name}/{a.name}.json", timeline=a.timeline))
     print_relies_and_placement(r["report"])
+    if rows is not None:
+        print(intent.to_text(rows, "INTENT (what the spec says was asked)"))
+        if not intent_ok:
+            print('\nThe mission does not match its intent: change the spec, or if the difference is deliberate add intent.waive {"ITEM": "reason"} and tell the user why')
+            sys.exit(1)
     if rep["ok"]:
         print(f"\nPlay it: python tools/missionEngine.py install {a.name}")
     sys.exit(0 if rep["ok"] else 1)
@@ -619,7 +633,7 @@ def main(argv=None):
     s = sp.add_parser("set"); s.add_argument("name"); s.add_argument("path"); s.add_argument("json"); s.set_defaults(f=cmd_set)
     s = sp.add_parser("remove"); s.add_argument("name"); s.add_argument("section"); s.add_argument("id"); s.set_defaults(f=cmd_remove)
     s = sp.add_parser("show"); s.add_argument("name"); s.add_argument("--spec", action="store_true"); s.set_defaults(f=cmd_show)
-    s = sp.add_parser("build"); s.add_argument("name"); s.add_argument("--timeline", action="store_true"); s.add_argument("--spec", metavar="FILE", help="replace the spec with this JSON file (or - for stdin), then build"); s.add_argument("--waive", action="append", default=[], choices=verification.WAIVABLE, help="accept a mission with no units, nobody to fly or no ending"); s.set_defaults(f=cmd_build)
+    s = sp.add_parser("build"); s.add_argument("name"); s.add_argument("--timeline", action="store_true"); s.add_argument("--spec", metavar="FILE", help="replace the spec with this JSON file (or - for stdin), then build"); s.add_argument("--json", action="store_true", help="one JSON object: build report, verification, intent"); s.add_argument("--waive", action="append", default=[], choices=verification.WAIVABLE, help="accept a mission with no units, nobody to fly or no ending"); s.set_defaults(f=cmd_build)
     s = sp.add_parser("install", aliases=["export"]); s.add_argument("name"); s.add_argument("--as", dest="as_name"); s.add_argument("--force", action="store_true"); s.add_argument("--waive", action="append", default=[], choices=verification.WAIVABLE)
     s.add_argument("--export", type=export_target, metavar="game|local", help="only this destination (default: both the game's Missions folder and exportedMissions/)")
     s.add_argument("--logs", choices=["all", "latest", "none"], default="all", help="session logs copied into the local export (default all runs)")
