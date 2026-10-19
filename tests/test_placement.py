@@ -113,3 +113,11 @@ def test_a_faction_carrier_is_somewhere_to_fly_from():   # the game's own Carrie
     s["player"] = {"faction": "Boscali"}
     rep = verify(compile_spec(s)["mission"])
     assert "playable" not in rep["failed_checks"]
+
+
+def test_player_can_start_beside_a_unit_defined_later():   # field test island_strike: a start beside the carrier
+    s = spec_with(units=[TANK, {"kind": "ship", "id": "Carrier", "type": "FleetCarrier1", "faction": "Boscali", "at": {"auto": "water", "near": {"x": 0, "z": 0}}}])
+    s["player"]["aircraft"]["at"] = {"unit": "Carrier", "range": 2500, "bearing": 180}
+    out = compile_spec(s)
+    rows = {p["id"]: p for p in out["report"]["placement"]}
+    assert abs(rows["Player"]["x"] - rows["Carrier"]["x"]) < 10 and abs(rows["Player"]["z"] - (rows["Carrier"]["z"] - 2500)) < 10

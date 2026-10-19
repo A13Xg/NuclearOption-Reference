@@ -560,8 +560,8 @@ class Compiler:
                 if not self.check(a, "airbase.native", w):
                     continue
                 m["airbases"].append(mb.airbase_entry(a["name"], FACTIONS[a["owner"]]))
-        # player aircraft
-        if pl is not None and pl.get("aircraft"):
+        # player aircraft: placed first so units can be placed relative to "Player", or after the units when its own position names a unit (a start beside the carrier)
+        def add_player():
             d = dict(pl["aircraft"])
             d.setdefault("id", "Player")
             d.setdefault("kind", "aircraft")
@@ -572,6 +572,11 @@ class Compiler:
                 self.add_unit("aircraft", d, "player.aircraft", "Player")
                 if d["type"] not in self.PLAYER_AIR_START_SEEN:
                     self.rely(None, f"player.aircraft ({d['type']})", "unk.player-aircraft-types")
+        has_player = pl is not None and isinstance(pl.get("aircraft"), dict)
+        at = pl["aircraft"].get("at") if has_player else None
+        player_after = isinstance(at, dict) and ("unit" in at or (isinstance(at.get("near"), dict) and "unit" in at["near"]))
+        if has_player and not player_after:
+            add_player()
         # units and groups
         for i, d in enumerate(spec.get("units", [])):
             w = f"units[{i}]"
@@ -581,6 +586,8 @@ class Compiler:
             k = d["kind"]
             if k in UNIT_KINDS + GROUP_KINDS:
                 self.rely(f"{'unit' if k in UNIT_KINDS else 'group'}.{k}", w)
+            if d.get("type") in ("SAMTrailer1", "Truck2-RSAM"):
+                self.rely(None, f"{w} ({d.get('id')})", "unk.sam-network")
             if k in UNIT_KINDS:
                 if self.check(d, f"unit.{k}", w) and self.name_ok(d["id"], w):
                     self.add_unit(k, d, w)
@@ -589,6 +596,8 @@ class Compiler:
                     self.add_group(k, d, w)
             else:
                 self.err(w, f"unknown kind {k!r}.{_near(k, UNIT_KINDS + GROUP_KINDS)}")
+        if has_player and player_after:
+            add_player()
         if self.problems:
             raise SpecError(self.problems)
         for k, lst in self.lists.items():

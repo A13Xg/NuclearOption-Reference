@@ -108,3 +108,18 @@ def test_radar_must_exist_with_the_launcher():   # a radar removed before the la
     events = [{"id": "Radar gone", "when": {"seconds": 10}, "do": [{"remove": ["Radar"]}]},
               {"id": "SAM up", "when": {"seconds": 60}, "do": [{"spawn": ["SAM"]}]}, END_EVENT]
     assert any("SAM" in t for t in findings(spec_with(units=[launcher, radar], events=events), "sites"))
+
+
+def test_own_units_in_a_defeat_objective_are_not_targets():   # field test island_strike: "carrier lost" counted as a target
+    own = {"kind": "vehicle", "id": "Base truck", "type": "Truck2-T", "faction": "Boscali", "at": {"auto": "land", "near": NEAR}}
+    s = spec_with(units=[own], events=[{"id": "Base lost", "when": {"destroyed": ["Base truck"]}, "do": [{"end": {"result": "Defeat"}}]}, END_EVENT])
+    s["player"]["aircraft"]["loadout"] = "empty"
+    assert not findings(s, "feasibility")
+
+
+def test_friendly_units_that_can_do_the_players_job():   # field test island_strike: escort frigates within reach of the required corvettes
+    target = {"kind": "ship", "id": "Picket", "type": "Corvette1", "faction": "Primeva", "at": {"auto": "water", "near": {"x": 0, "z": 0}}}
+    friend = {"kind": "ship", "id": "Escort", "type": "Frigate1", "faction": "Boscali", "at": {"auto": "water", "near": {"x": 0, "z": 0}, "spacing": 5000}}
+    s = spec_with(units=[target, friend], events=[{"id": "Sink it", "when": {"destroyed": ["Picket"]}, "do": [{"end": {"result": "Victory"}}]}])
+    out = findings(s, "allies")
+    assert len(out) == 1 and "Escort" in out[0] and "Picket" in out[0]

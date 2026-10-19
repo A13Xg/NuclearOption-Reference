@@ -305,6 +305,9 @@ def main(argv=None):
         except (OSError, ValueError) as e:
             print(f"{path}: cannot be read as JSON ({e})", file=sys.stderr)
             return 2
+        if isinstance(mission, dict) and "objectives" not in mission and os.path.basename(str(path)).lower() == "meta.json":
+            print(f"{path} is an export's metadata, not a mission: verify the mission file beside it", file=sys.stderr)
+            return 2
         rep = verify(mission, strict=a.strict, waive=a.waive)
         worst = max(worst, 0 if rep["ok"] else 1)
         if a.json:

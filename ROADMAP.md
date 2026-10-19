@@ -19,6 +19,7 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
 ### 1. Measure the agent (Phase 2)
 - [ ] **needs owner:** replace the two reconstructed field-test requests in `eval/cases/` (`midnight_hammer`, `night_rescue`) with the original texts from the field-test records in the claude.ai project, and add their as-built specs as regression fixtures.
 - [ ] **needs owner:** a runner for the field-test loop in `testPromptGuide.md` (pseudo-user, builder, reviewer, then `evaluate.py`) and a baseline score per model. Decide how it runs (sub-agents in a session or `claude -p`) and the cost per run.
+- [ ] An Ignus carrier-strike pattern *(IS)*; the evaluation set now has `island_sam_strike` (nine cases).
 - [ ] Grow the evaluation set to 15-30 cases (escort, CAP, capture, island hopping, night and weather), and fold the session-log stats into the score (`--why` coverage, failed calls, request and final message logged, a passing build).
 - [ ] Extend the regression suite: the remaining `ops` edits (remove, clone, move, loadout, refusals), `sweep`, a corrupt `spec.json`.
 
@@ -47,7 +48,12 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
   - how to let the player choose their aircraft (no air start; spawn at a faction airbase), with the rank and funds it needs *(NR)*;
   - helicopter air-start speeds *(NR)*;
   - offsets relative to a heading (`ahead`, `right`).
-- [ ] `list airbases`: show coordinates, grid and which aircraft can use each.
+- [ ] **Deck spawn and faction fit** *(IS)*:
+  - whether a player can start on a carrier deck or spawn at a faction ship (`unk.spawn-points`, **needs owner** to play);
+  - which ship and aircraft types belong to which side in the game's own missions (the agent gave a Boscali group Primeva types). Read it from the 39 built-in missions, since the catalog has no faction field.
+- [ ] **`use UNIT` shows the weapon envelopes** the catalog already holds (range, minimum and maximum target altitude, speed limit), and unit weapon names (`RAM-45`, `StratoLance R9`) resolve in `use`. Add a threat query ("what can hit a point at altitude A") so "fly low" or "stand off" can be designed rather than guessed *(IS)*.
+- [ ] RELIES ON should list `unk.ignus-airbase-owner` when a mission uses an Ignus airbase, and rearming at a ship (not tested) when the plan depends on it *(IS)*.
+- [ ] `list airbases`: show coordinates, grid and which aircraft can use each (*(IS)*: Island7 Airstrip lay 21 km from the target with no owner shown).
 - [ ] `find`: fall back to the description search when nothing matches, and index the weapons that units carry, not only mounts.
 - [ ] **Reject invalid edits (needs owner).** `add` and `set` save an entry that does not compile. A safe version refuses only problems local to the new entry (unknown fields, wrong types, unknown type keys).
 - [ ] `--json` output for `new`, `add` and `set` (`build --json` exists).
@@ -66,7 +72,7 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
 
 ## Done
 - **Slimming:** `archive/` and dead code removed; `validate_mission.py` is a library; Python 3.10+; pyflakes and pytest in CI.
-- **Whole-spec workflow:** `new`/`build --spec FILE|-` (every problem at once); `show` lists group members; patterns refuse a map they do not build on.
+- **Whole-spec workflow:** `new`/`build --spec FILE|-` (every problem at once); `show` lists group members; patterns refuse a map they do not build on. The player's start can be placed relative to a unit (a carrier).
 - **Placement:**
   - `auto` reports every move, warns on a move over 1 km and takes `max_move`, `spacing`, `airbase_clear`, `relief` and `prefer`.
   - Buildings and containers over water are errors; a `cluster` placed with `auto` keeps every member on land.
@@ -78,9 +84,11 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
   - threats, with line of sight and vehicles that roam;
   - air defence along the player's path;
   - StratoLance sites without a radar truck within 250 m, aware of spawn and remove times;
+  - friendly units that can destroy the player's required targets first (`allies`);
+  - air defence at the player's start and along the line to each target group.
   - events after a certain end, and fly-by pickups.
 - **Catalog:** every unit-carried weapon's range, altitude and speed limits, roles, damage and armour-tier effectiveness, from the game's files.
-- **Intent and evaluation:** one format for a spec's `intent` and a case's `expect`; `evaluate.py`; eight cases.
+- **Intent and evaluation:** one format for a spec's `intent` and a case's `expect`; `evaluate.py`; nine cases.
 - **Agent docs:**
   - SKILL.md is a mandatory procedure, with defaults, a checklist and a tested worked example;
   - REFERENCE.md holds the requirements, substitutes and unknowns;
@@ -115,7 +123,22 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
    - Escorts fly home and land, and a replacement launches.
    - The game's own Altercation played as its file says; its vehicles with hold false advanced on the enemy.
    - The verifier passes 30 of the game's 39 missions; the rest are older formats, sandboxes and one mission with dead content.
-6. **Field test: end-to-end after the October changes.** See the entry added by that test.
+6. **Field test: "Island Strike" (October 2026)** *(IS)*. Same three-agent process (Haiku pseudo-user, Sonnet builder, Opus reviewer) on the tools after the in-game sessions. An experienced player asked for a carrier-launched strike on a SAM-defended Ignus island with enemy ships nearby, "tough but fair", "get in low, kill the radar first".
+   - It built with **PASS, INTENT 18/18 and no playability finding, and delivered the request in part.**
+     - Good: the StratoLance sites were built to fire (radars 40 m away), and the handover was honest.
+     - Weak: "launch off my carrier" became an air start beside it, since a deck spawn is unknown, and the agent did not ask about it.
+     - The carrier and the player's aircraft were Primeva types for a Boscali group.
+     - "Fly low" is safe from the StratoLance anyway (500 m minimum altitude).
+   - Tool faults found and fixed after the test:
+     - The feasibility check counted the player's own "carrier lost" Defeat as a target, which pushed the agent to delete a protected-unit Defeat.
+     - The player's start could not be placed relative to a unit.
+     - No check saw that the friendly frigates could sink the required targets themselves (new `allies` finding).
+     - No air-defence check ran without waypoints (the start and the line to each target group are now checked).
+     - Anti-radiation missiles counted against every target.
+     - RELIES ON missed `unk.sam-network`.
+     - The session log recorded an intent failure as PASS.
+     - `verification.py` accepted `meta.json`.
+   - The request is the evaluation case `island_sam_strike`. Its findings are tagged *(IS)* below.
 
 ## Data
 - `catalog/catalog.json` values ending `-UNV` are not supported by the game's files; 7 `UNK` remain (the UFO placeholders).

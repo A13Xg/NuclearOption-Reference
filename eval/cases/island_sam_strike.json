@@ -1,0 +1,36 @@
+{
+ "id": "island_sam_strike",
+ "source": "field test 6 (October 2026), pseudo-user request verbatim",
+ "request": "hey, I want a mission on Ignus Archipelago. Naval strike, I launch off my own carrier group and fly to an enemy-held island. Make it the Boscali side (BDF) attacking the Primeva island, or the other way around, whichever fits the map better. The island should have a proper SAM site or two, with the StratoLance launchers and the radar truck in the middle, and a couple of Boltstrike / Linebreaker-type guards around them. There should also be some enemy ships nearby (a destroyer or corvette or two) so I can't just sit off the coast and lob missiles.\n\nWhat I want it to feel like: tough but fair. I should be able to get in low, use the terrain, kill the radar first, and then go for the rest. If I fly straight in at altitude I should get shot down. Don't make it a bullet sponge where every ship is a tank though.\n\nI want to load it in the game and play it, so make it something I can actually fly from the carrier, not just a scripted scene. Thanks.",
+ "expect": {
+  "map": "Terrain_naval",
+  "units": {
+   "Primeva": {
+    "types": {
+     "HLT-R": {
+      "min": 1
+     }
+    },
+    "ships": {
+     "min": 1,
+     "max": 4
+    }
+   },
+   "Boscali": {
+    "ships": {
+     "min": 1
+    }
+   }
+  },
+  "triggers": {
+   "DestroyUnits": {
+    "min": 1
+   }
+  },
+  "ends": [
+   "Victory",
+   "Defeat"
+  ],
+  "playable": true
+ }
+}

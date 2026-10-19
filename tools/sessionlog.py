@@ -402,6 +402,8 @@ def _result(tool, argv, output, mission):
         return None
     m = re.search(r"VERIFICATION: (PASS|FAIL)", output) or re.search(r'"verification_status": "(PASS|FAIL)"', output)
     status = m.group(1) if m else ("CANNOT BUILD" if "CANNOT BUILD" in output else None)
+    if status == "PASS" and ("does not match its intent" in output or '"intent_ok": false' in output):
+        status = "INTENT MISS"
     if cmd in ("install", "export"):
         status = "exported" if "exported to" in output else "not exported"
     return {"status": status or "?", "sha256": _sha(os.path.join(paths.WORK, mission, mission + ".json"))}
