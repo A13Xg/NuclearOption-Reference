@@ -276,7 +276,7 @@ def threats(mission, g, us, ends, map_name):
                 d = math.dist((e["x"], e["y"], e["z"]), pt)
                 agl = pt[1] - (terrain.height_at(map_name, pt[0], pt[2]) or 0.0)
                 if d <= rng and alt[0] <= max(agl, 0.0) <= alt[1] and line_of_sight(map_name, (e["x"], e["y"] + 3.0, e["z"]), pt):
-                    seen.append(f"{e['id']} ({wname}, {d / 1000:.1f} of {rng / 1000:.0f} km)")
+                    seen.append(f"{e['id']} ({wname}, {d / 1000:.1f} of {rng / 1000:.0f} km" + (", never seen to fire: sam.stratolance-no-launch" if "StratoLance" in wname else "") + ")")
             if seen:
                 out.append({"check": "threats", "text": f"waypoint {i + 1} of {o['UniqueName']!r} at ({pt[0]:.0f}, {pt[2]:.0f}, alt {pt[1]:.0f}) is inside enemy air defence with line of sight: "
                                                         + ", ".join(sorted(set(seen))[:4]) + (" ..." if len(set(seen)) > 4 else "")})

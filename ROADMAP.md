@@ -56,8 +56,8 @@ Ordered so each step builds on the one before: measure first, then the shared an
 - [x] **T2, weapon against armour:** no simple threshold. A gun rated 5 destroyed a tier-6 hangar; seven AGM-1 rated 7 did nothing to a tier-8 bunker (`combat.armour-tier-observed`). `unk.weapon-vs-armour` stays open.
 - [x] **T4b, stand-in near an armour route:** the MBT1 pair left its route, ignored a truck with no line of sight, and destroyed one 10 km away that they could see (`ai.vehicle-route-and-sight`). The threat check now needs a line of sight; `unk.vehicle-route-following` is new.
 - [x] **Side finding:** the heightmap was about 20 m wrong at one flat-looking spot, and a truck placed there was destroyed at 3 s (`place.heightmap-local-error`).
-- [ ] **T3, SAM network:** in 100 s no StratoLance setup fired; a Boltstrike fired at its 15 km maximum range and shot the player down (`sam.stratolance-no-launch`, `sam.boltstrike-range`). The follow-up `nt_sam_tests_2` drops the Boltstrike, adds an HLT radar and fire-control site and asks for 5 minutes on station.
-- [ ] **T4a, escorts:** they held the start heading for 80 s, then manoeuvred (`ai.escort-start-heading`); whether they fly home needs the longer run in `nt_sam_tests_2`.
+- [x] **T3, SAM network:** no StratoLance setup fired in two runs (100 s, then 8 minutes on station, including an HLT radar and fire-control site); a Boltstrike fired at its 15 km maximum range (`sam.stratolance-no-launch`, `sam.boltstrike-range`). REFERENCE.md now points SAM threats at the Boltstrike. Why StratoLance never fires stays open (`unk.sam-network`): next, copy a StratoLance site from one of the game's own missions.
+- [x] **T4a, escorts:** they flew with the player for about 90 s, then flew home to Maris Airport, landed and were removed (`ai.escort-return-land`); a new Fighter1 then appeared there and took off (`ai.airbase-relaunch-maris`; `catalogUse.py can` updated).
 - [ ] Playing the original Midnight Hammer and Night Rescue missions: their files are not on this machine.
 - [x] **The game's own mission Altercation, one played run, compared with its file:**
   - The InOrder DestroyUnits over five depots and its 4.08 s EndGame behaved as written (`obj.destroy-inorder-end`).
@@ -69,7 +69,7 @@ Ordered so each step builds on the one before: measure first, then the shared an
   - 5 use an older JsonVersion and fail as expected.
   - The 2 Free Flight sandboxes fail `never-ends`, as intended (waivable).
   - Carrier Duel failed `nobody-to-fly` because its players spawn on carriers. Fixed: faction carrier-class ships count.
-  - Breaking the Atoll fails `graph` on an objective nothing starts and an outcome nothing fires, which the game tolerates. **needs owner:** keep that as a FAIL for generated missions (dead content is almost always an authoring mistake), or make it a warning?
+  - Breaking the Atoll fails `graph` on an objective nothing starts and an outcome nothing fires, which the game tolerates. Decided by the owner: it stays a FAIL for generated missions, where dead content is almost always an authoring mistake.
 
 
 ## Audit record

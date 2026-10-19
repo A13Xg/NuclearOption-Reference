@@ -1156,12 +1156,12 @@
   },
   {
    "id": "sam.stratolance-no-launch",
-   "text": "Four MSV R9 StratoLance launchers (Truck2-RSAM) did not launch in 100 s at a Fighter1 flying straight at about 4,000 m: one alone, one with an MSV Radar (Truck2-R) 500 m away, one with the radar 3 km away, and one with the radar 500 m away and an MSV Fire Control truck 300 m away. The aircraft was 4-46 km from them, within the StratoLance's 50 km range, with a line of sight on the heightmap for most of that time. The recording ended at 105 s when the player was shot down.",
+   "text": "Four MSV R9 StratoLance launchers (Truck2-RSAM) did not launch in 100 s at a Fighter1 flying straight at about 4,000 m: one alone, one with an MSV Radar (Truck2-R) 500 m away, one with the radar 3 km away, and one with the radar 500 m away and an MSV Fire Control truck 300 m away. The aircraft was 4-46 km from them, within the StratoLance's 50 km range, with a line of sight on the heightmap for most of that time. The recording ended at 105 s when the player was shot down. In a second run of about 8 minutes, five StratoLance sites (the four above and a SAMTrailer1 with an HLT Radar Truck and an HLT Fire Control truck) did not launch either, with the player 3-13 km away, above 500 m, in line of sight for 350-485 s each.",
    "entities": [
     "vehicle"
    ],
    "status": "observed",
-   "runs": "one run, 100 s"
+   "runs": "two runs"
   },
   {
    "id": "sam.boltstrike-range",
@@ -1219,6 +1219,26 @@
    ],
    "status": "observed",
    "runs": "one run of a built-in mission"
+  },
+  {
+   "id": "ai.escort-return-land",
+   "text": "Two AI Fighter1 placed beside the player, with the player's heading, flew with the player for about 90 s, then flew about 45 km to their faction's Maris Airport, landed (about 320 and 340 s) and were removed about 30 s after landing.",
+   "entities": [
+    "aircraft",
+    "airbase.native"
+   ],
+   "status": "observed",
+   "runs": "one run"
+  },
+  {
+   "id": "ai.airbase-relaunch-maris",
+   "text": "About 190 s after the second of two AI Fighter1 landed at Maris Airport and was removed, a new Fighter1 of the same faction appeared on the ground there (558 s), took off at about 600 s and flew towards the area its predecessors had come from. The faction had no supplies set in the mission.",
+   "entities": [
+    "aircraft",
+    "airbase.native"
+   ],
+   "status": "observed",
+   "runs": "one run"
   }
  ]
 }

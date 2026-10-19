@@ -45,6 +45,9 @@ def airbase_capabilities(map_name, airbase, aircraft_type):
         out["can_player_spawn"] = {"answer": "yes", "basis": f"a player of the owning faction bought an airframe and spawned at {airbase}; which aircraft types it offers was not recorded", "evidence": AIRBASES + " player_spawn_seen"}
     else:
         out["can_player_spawn"] = {"answer": "unknown", "basis": f"no player spawn at {airbase} was run (only {', '.join(seen) or 'none'}), whatever AI aircraft do there", "evidence": AIRBASES + " player_spawn_seen"}
-    out["can_ai_launch"] = {"answer": "unknown", "basis": "no run recorded AI aircraft being launched from an airbase (aircraft that came to rest on a carrier were launched again, unk.relaunch-enemy)", "evidence": "library/unknowns.json"}
+    if airbase == "Maris Airport":
+        out["can_ai_launch"] = {"answer": "yes", "basis": "a new Fighter1 appeared on the ground at Maris Airport and took off about 190 s after two AI Fighter1 of its faction landed there (one run, fact ai.airbase-relaunch-maris)", "evidence": "library/facts.json"}
+    else:
+        out["can_ai_launch"] = {"answer": "unknown", "basis": f"seen only at Maris Airport (fact ai.airbase-relaunch-maris) and at carriers; not run at {airbase}", "evidence": "library/facts.json"}
     out["can_service"] = {"answer": "unknown", "basis": "servicing at an airbase was not tested (unk.vtol-service for VTOL)", "evidence": "library/unknowns.json"}
     return out
