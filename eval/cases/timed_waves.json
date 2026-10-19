@@ -1,0 +1,33 @@
+{
+ "id": "timed_waves",
+ "source": "evaluation seed",
+ "request": "Hold the line: three waves of Primeva armour arrive two minutes apart. Survive ten minutes and destroy every wave.",
+ "expect": {
+  "units": {
+   "Primeva": {
+    "vehicles": {
+     "min": 6
+    }
+   }
+  },
+  "actions": {
+   "SpawnUnit": {
+    "min": 2
+   }
+  },
+  "triggers": {
+   "WaitSeconds": {
+    "min": 2
+   },
+   "DestroyUnits": {
+    "min": 1
+   }
+  },
+  "ends": [
+   "Victory"
+  ],
+  "time_s": {
+   "max": 900
+  }
+ }
+}

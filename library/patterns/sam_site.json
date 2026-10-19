@@ -1,0 +1,17 @@
+{
+  "spec": 1,
+  "name": "sam_site",
+  "description": "A StratoLance site that fires: a launcher with its radar truck 40 m away (they fired with the radar 40-250 m away and not at 400 m or with none), a Boltstrike for short range, and a player strike on the radar. Ends after 600 s.",
+  "map": "Terrain1",
+  "player": {"faction": "Boscali", "aircraft": {"type": "CAS1", "at": {"x": -20000, "z": 0}, "alt": 2000, "heading": 330, "speed": 150}},
+  "airbases": [{"name": "Maris Airport", "owner": "Boscali"}],
+  "units": [
+    {"kind": "vehicle", "id": "SAM Launcher", "type": "SAMTrailer1", "faction": "Primeva", "at": {"auto": "land", "near": {"x": -24750, "z": -16500}}},
+    {"kind": "vehicle", "id": "SAM Radar", "type": "HLT-R", "faction": "Primeva", "at": {"unit": "SAM Launcher", "range": 40, "bearing": 90}},
+    {"kind": "vehicle", "id": "Point Defence", "type": "RadarSAM1", "faction": "Primeva", "at": {"auto": "land", "near": {"unit": "SAM Launcher"}, "max_move": 3000}}
+  ],
+  "events": [
+    {"id": "Destroy the SAM radar", "when": {"destroyed": ["SAM Radar"]}, "do": [{"message": "Radar down: the StratoLance is blind"}, {"end": {"result": "Victory", "delay": 5}}]},
+    {"id": "Out of time", "when": {"seconds": 600}, "do": [{"end": {"result": "Defeat"}}]}
+  ]
+}

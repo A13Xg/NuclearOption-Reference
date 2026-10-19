@@ -26,7 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import paths  # noqa: E402
 import validate_mission as vm  # noqa: E402
-from nomlib import graph  # noqa: E402
+from nomlib import analysis, graph  # noqa: E402
 from nomlib.ops import Mission  # noqa: E402
 
 SIDE = {"Boscali": "BLUFOR", "Primeva": "OPFOR", "": "Neutral"}
@@ -106,17 +106,29 @@ def metrics_of(m, g):
     return res
 
 
+WAIVABLE = ("no-units", "nobody-to-fly", "never-ends")
+AIRBASE_SHIPS = ("AssaultCarrier1", "Destroyer1", "FleetCarrier1", "Frigate1", "SmallCarrier1")   # ships that registered as an airbase (rules.json); the game's Carrier Duel spawns its players on them
+
+
+def playable_problems(m, met, waive=()):
+    """What makes a mission unplayable although the game loads it. Each fails verification unless waived (--waive CODE)."""
+    out = []
+    bases = [a for a in m.get("airbases", []) if isinstance(a, dict)]
+    if not met["units"]["total"] and "no-units" not in waive:
+        out.append("no-units: the mission has no units")
+    carriers = any(x.get("faction") in ("Boscali", "Primeva") and x.get("type") in AIRBASE_SHIPS for x in m.get("ships", []) if isinstance(x, dict))
+    if not met["player"]["count"] and not any(a.get("faction") in ("Boscali", "Primeva") for a in bases) and not carriers and "nobody-to-fly" not in waive:
+        out.append("nobody-to-fly: no player aircraft, and no airbase or carrier-class ship owned by a faction for a player to spawn at")
+    if not met["ends"] and "never-ends" not in waive:
+        out.append("never-ends: no EndGame outcome, so the mission never ends by itself")
+    return out
+
+
 def advisories_of(m, met):
     """Things the game accepts but that are usually a mistake. They never fail a mission."""
     out = []
     bases = [a for a in m.get("airbases", []) if isinstance(a, dict)]
     pf = met["player"]["faction"]
-    if not met["units"]["total"]:
-        out.append("the mission has no units")
-    if not met["ends"]:
-        out.append("no EndGame outcome: the mission never ends by itself")
-    if not met["player"]["count"] and not any(a.get("faction") in ("Boscali", "Primeva") for a in bases):
-        out.append("nobody to fly: no player aircraft and no airbase owned by a faction for a player to spawn at")
     if met["player"]["count"] and not any(a.get("faction") == pf for a in bases) and not any(s.get("faction") == pf for s in m.get("ships", []) if isinstance(s, dict)):
         out.append(f"the player ({pf}) owns no airbase or ship: nowhere to land or rearm")
     if bool(met["BLUFOR_count"]) != bool(met["OPFOR_count"]):
@@ -124,8 +136,8 @@ def advisories_of(m, met):
     return out
 
 
-def verify(mission, strict=False):
-    """The verification report of a mission dict. Never raises."""
+def verify(mission, strict=False, waive=()):
+    """The verification report of a mission dict. Never raises. `waive` accepts codes from WAIVABLE (a sandbox with no ending, for example)."""
     if not isinstance(mission, dict):
         return {"status": "FAIL", "ok": False, "failed_checks": ["schema"], "warnings": 0, "metrics": {},
                 "checks": {"verifier": {"ok": False, "problems": [f"a mission is a JSON object; this file holds {type(mission).__name__}"]}}}
@@ -151,11 +163,17 @@ def verify(mission, strict=False):
             "references": {"ok": not dangling, "dangling": dangling},
             "graph": {"ok": not graph_problems, "problems": graph_problems, "notes": list(g["notes"]) if g else []},
         }
+        met = metrics_of(data, g)
+        unplayable = playable_problems(data, met, waive)
+        checks["playable"] = {"ok": not unplayable, "problems": unplayable, "waived": sorted(set(waive))}
         failed = [k for k, v in checks.items() if not v["ok"]]
         n_warn = len(warnings) + len(r["range_warnings"])
         status = "FAIL" if failed or (strict and n_warn) else "PASS"
-        met = metrics_of(data, g)
-        return {"status": status, "ok": status == "PASS", "failed_checks": failed + (["strict: warnings"] if strict and n_warn and not failed else []),
+        try:
+            findings = analysis.playability(data, g, met.get("ends", []))
+        except Exception as e:  # a heuristic must never take the verifier down
+            findings = [{"check": "analysis", "text": f"the playability analysis could not run: {type(e).__name__}: {e}"}]
+        return {"status": status, "ok": status == "PASS", "playability": findings, "failed_checks": failed + (["strict: warnings"] if strict and n_warn and not failed else []),
                 "warnings": n_warn, "advisories": advisories_of(data, met), "checks": checks, "metrics": met}
     except Exception as e:  # the verifier itself must not take the caller down
         return {"status": "FAIL", "ok": False, "failed_checks": ["verifier"], "warnings": 0,
@@ -192,8 +210,15 @@ def to_text(rep, source=None, timeline=False, metrics_only=False):
             lines.append(f"  graph       {'ok' if c['graph']['ok'] else str(len(c['graph']['problems'])) + ' problem(s)'}")
             lines += [f"    - {p}" for p in c["graph"]["problems"][:8]]
             lines += [f"    note: {n}" for n in c["graph"]["notes"][:6]]
+            if "playable" in c:
+                pc = c["playable"]
+                lines.append(f"  playable    {'ok' if pc['ok'] else str(len(pc['problems'])) + ' problem(s)'}" + (f" (waived: {', '.join(pc['waived'])})" if pc["waived"] else ""))
+                lines += [f"    - {p} (accept it with --waive {p.split(':')[0]})" for p in pc["problems"]]
         else:
             lines += [f"  verifier: {p}" for p in c["verifier"]["problems"]]
+    if rep.get("playability"):
+        lines.append("PLAYABILITY (estimates from the catalog and the heightmap; they never fail a mission, but each is a way it may not play as intended)")
+        lines += [f"  {f['check']}: {f['text']}" for f in rep["playability"]]
     for adv in rep.get("advisories", []):
         lines.append(f"ADVISORY: {adv}")
     if not m:
@@ -249,6 +274,7 @@ def main(argv=None):
     ap.add_argument("missions", nargs="*")
     ap.add_argument("--json", action="store_true", help="machine-readable report")
     ap.add_argument("--strict", action="store_true", help="warnings also fail")
+    ap.add_argument("--waive", action="append", default=[], choices=WAIVABLE, help="accept a mission with no units, nobody to fly or no ending")
     ap.add_argument("--timeline", action="store_true", help="print the event timeline")
     ap.add_argument("--metrics-only", action="store_true", help="only the metrics")
     ap.add_argument("--list-rules", action="store_true")
@@ -279,7 +305,10 @@ def main(argv=None):
         except (OSError, ValueError) as e:
             print(f"{path}: cannot be read as JSON ({e})", file=sys.stderr)
             return 2
-        rep = verify(mission, strict=a.strict)
+        if isinstance(mission, dict) and "objectives" not in mission and os.path.basename(str(path)).lower() == "meta.json":
+            print(f"{path} is an export's metadata, not a mission: verify the mission file beside it", file=sys.stderr)
+            return 2
+        rep = verify(mission, strict=a.strict, waive=a.waive)
         worst = max(worst, 0 if rep["ok"] else 1)
         if a.json:
             rows.append({"mission": path, **rep})

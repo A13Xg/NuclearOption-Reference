@@ -1,0 +1,36 @@
+{
+ "id": "convoy_intercept",
+ "source": "evaluation seed",
+ "request": "A supply convoy of trucks with two anti-air escorts is moving across Heartland. Catch it with an attack helicopter and destroy the trucks before they reach their base in fifteen minutes.",
+ "expect": {
+  "map": "Terrain1",
+  "player": {
+   "aircraft": [
+    "AttackHelo1"
+   ]
+  },
+  "units": {
+   "Primeva": {
+    "vehicles": {
+     "min": 5
+    }
+   }
+  },
+  "triggers": {
+   "DestroyUnits": {
+    "min": 1
+   },
+   "WaitSeconds": {
+    "min": 1
+   }
+  },
+  "ends": [
+   "Victory",
+   "Defeat"
+  ],
+  "time_s": {
+   "max": 1000
+  },
+  "playable": true
+ }
+}

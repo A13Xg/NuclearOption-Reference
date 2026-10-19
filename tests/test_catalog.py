@@ -57,3 +57,10 @@ def test_guide_ids_are_neutral():
     text = json.dumps(catalogUse.examples())
     for old in catalogUse.RENAME:
         assert f'"{old}"' not in text
+
+
+def test_find_suggests_substitutes_for_what_the_game_lacks(cli):
+    r = cli("catalogUse", "find", "submarine")
+    assert r.returncode == 0 and "not a unit in the game" in r.stdout and "Destroyer1" in r.stdout
+    out = json.loads(cli("catalogUse", "find", "jeep", "--json").stdout)
+    assert out["substitutes"] and "LCV" in out["substitutes"][0]["instead"]

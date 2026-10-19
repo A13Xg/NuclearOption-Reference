@@ -1,0 +1,39 @@
+{
+ "id": "sam_strike",
+ "source": "the SKILL.md worked example",
+ "request": "Destroy a SAM truck north-west of Maris Airport in a Revoker before ten minutes run out.",
+ "expect": {
+  "map": "Terrain1",
+  "player": {
+   "faction": "Boscali",
+   "aircraft": [
+    "Fighter1"
+   ],
+   "air_start": true
+  },
+  "units": {
+   "Primeva": {
+    "total": 1,
+    "types": {
+     "Truck2-RSAM": 1
+    }
+   }
+  },
+  "triggers": {
+   "DestroyUnits": 1,
+   "WaitSeconds": {
+    "min": 1
+   }
+  },
+  "ends": [
+   "Victory",
+   "Defeat"
+  ],
+  "time_s": {
+   "max": 600
+  },
+  "visible": {
+   "max": 3
+  }
+ }
+}

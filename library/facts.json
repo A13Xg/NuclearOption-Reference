@@ -1093,6 +1093,170 @@
    ],
    "status": "observed",
    "runs": "one run"
+  },
+  {
+   "id": "obj.hidden-started",
+   "text": "A hidden objective that is started still runs and fires its outcomes: a hidden WaitSeconds of 25 s showed its message at 25 s, and a hidden DestroyUnits completed and showed its message when its target was lost. Neither appeared in the player's objective list.",
+   "entities": [
+    "objective.WaitSeconds",
+    "objective.DestroyUnits"
+   ],
+   "status": "observed",
+   "runs": "one run"
+  },
+  {
+   "id": "obj.destroy-lost-on-spawn",
+   "text": "A DestroyUnits objective completed when its target vehicle was destroyed by the game about 3 s after the start (it spawned about 20 m above the real ground and fell), with no action from the player.",
+   "entities": [
+    "objective.DestroyUnits",
+    "vehicle"
+   ],
+   "status": "observed",
+   "runs": "one run"
+  },
+  {
+   "id": "obj.reachwaypoints-3d",
+   "text": "A ReachWaypoints point's range counts height: a point 2 m above the ground with a range of 300 m did not complete when the player flew straight over it at 600 m or more above the ground, and completed on a pass at 150-200 m above the ground.",
+   "entities": [
+    "objective.ReachWaypoints"
+   ],
+   "status": "observed",
+   "runs": "one run"
+  },
+  {
+   "id": "place.heightmap-local-error",
+   "text": "The heightmap can be wrong by about 20 m in places that look flat on it: a truck placed 3 m above a heightmap value of 34.5 m (relief 8 m within 60 m) was recorded at 17 m at 2 s and destroyed at 3 s. The other nine ground units in the same mission were recorded within 1-9 m of their placed height.",
+   "entities": [
+    "vehicle",
+    "world.terrain"
+   ],
+   "status": "observed",
+   "runs": "one run"
+  },
+  {
+   "id": "combat.armour-tier-observed",
+   "text": "Hits against targets of known armour tier (the weapon's armour-tier effectiveness in brackets): one 500 kg bomb (8) destroyed a tier-8 hardened aircraft shelter (damage tolerance 1); seven AGM-1 missiles (7) that struck within 100 m (one within 9 m) did not destroy a tier-8 munitions bunker (tolerance 3); three AGM-1 destroyed a tier-6 MBT1 (tolerance 3); the CAS1's internal 35 mm cannon (5) destroyed a tier-6 medium hangar (tolerance 2) and a tier-3 revetment. So a weapon rated below the target's tier is not always useless (the gun), and one rated one tier below can fail completely (the AGM-1 against the bunker).",
+   "entities": [
+    "weapon",
+    "building",
+    "vehicle"
+   ],
+   "status": "observed",
+   "runs": "one run"
+  },
+  {
+   "id": "ai.vehicle-route-and-sight",
+   "text": "Two MBT1 with hold false and a two-point route left the route after about 200 s, about 2 km short of its first point, and drove about 10 km east, where they destroyed an enemy truck with two AT-145 missiles from about 3 km with a clear line of sight. A second enemy truck 2.1 km from their closest approach, with no line of sight on the heightmap, was not attacked.",
+   "entities": [
+    "vehicle",
+    "vehicle.route"
+   ],
+   "status": "observed",
+   "runs": "one run"
+  },
+  {
+   "id": "sam.stratolance-no-launch",
+   "text": "Four MSV R9 StratoLance launchers (Truck2-RSAM) did not launch in 100 s at a Fighter1 flying straight at about 4,000 m: one alone, one with an MSV Radar (Truck2-R) 500 m away, one with the radar 3 km away, and one with the radar 500 m away and an MSV Fire Control truck 300 m away. The aircraft was 4-46 km from them, within the StratoLance's 50 km range, with a line of sight on the heightmap for most of that time. The recording ended at 105 s when the player was shot down. In a second run of about 8 minutes, five StratoLance sites (the four above and a SAMTrailer1 with an HLT Radar Truck and an HLT Fire Control truck) did not launch either, with the player 3-13 km away, above 500 m, in line of sight for 350-485 s each.",
+   "entities": [
+    "vehicle"
+   ],
+   "status": "observed",
+   "runs": "two runs"
+  },
+  {
+   "id": "sam.boltstrike-range",
+   "text": "A T9K41 Boltstrike (RadarSAM1) on its own launched its first RAM-45 at a Fighter1 at about 4,100 m above the ground from 15.0 km, the RAM-45's maximum range, and three more within 20 s; the first one hit.",
+   "entities": [
+    "vehicle"
+   ],
+   "status": "observed",
+   "runs": "one run"
+  },
+  {
+   "id": "ai.escort-start-heading",
+   "text": "Two AI Fighter1 placed 1 km off the player's wing with the player's heading and speed, with an airbase of their faction 40 km away in another direction, held that heading for about 80 s and manoeuvred when missiles were launched; whether they then fly home was not recorded (the run ended at 105 s).",
+   "entities": [
+    "aircraft"
+   ],
+   "status": "observed",
+   "runs": "one run, 105 s"
+  },
+  {
+   "id": "ai.vehicle-hold-false-advance",
+   "text": "In the game's own mission Altercation, every one of the 38 ground vehicles with holdPosition false and no waypoints drove 3.5-12 km towards the enemy side within 3-15 minutes and fought there, and every one of the 26 with holdPosition true stayed where it was placed. Both factions had ground forces, factories and an airbase. (In three earlier test runs, vehicles with holdPosition false and no waypoints stayed put.)",
+   "entities": [
+    "vehicle"
+   ],
+   "status": "observed",
+   "runs": "one run of a built-in mission"
+  },
+  {
+   "id": "obj.destroy-inorder-end",
+   "text": "In Altercation, an InOrder DestroyUnits objective over five VehicleDepot1 buildings completed when the last one was destroyed (they were destroyed in the listed order over 26 minutes), and its EndGame with endDelay 4.08 s ended the mission 4 s later.",
+   "entities": [
+    "objective.DestroyUnits",
+    "outcome.EndGame"
+   ],
+   "status": "observed",
+   "runs": "one run of a built-in mission"
+  },
+  {
+   "id": "ai.ground-start-strip",
+   "text": "In Altercation, AI COIN (CI-22 Cricket) and QuadVTOL1 placed on the ground at K92 and Dustbowl Highway Strips took off and fought: the Primeva COINs reached about 640 m by 200 s.",
+   "entities": [
+    "aircraft",
+    "airbase.native"
+   ],
+   "status": "observed",
+   "runs": "one run of a built-in mission"
+  },
+  {
+   "id": "place.below-heightmap-ok",
+   "text": "In Altercation, five vehicles placed 4-7 m below the heightmap stood and drove normally (they were placed by the Mission Editor on the real ground), so the heightmap reads several metres high in places.",
+   "entities": [
+    "vehicle",
+    "world.terrain"
+   ],
+   "status": "observed",
+   "runs": "one run of a built-in mission"
+  },
+  {
+   "id": "ai.escort-return-land",
+   "text": "Two AI Fighter1 placed beside the player, with the player's heading, flew with the player for about 90 s, then flew about 45 km to their faction's Maris Airport, landed (about 320 and 340 s) and were removed about 30 s after landing.",
+   "entities": [
+    "aircraft",
+    "airbase.native"
+   ],
+   "status": "observed",
+   "runs": "one run"
+  },
+  {
+   "id": "ai.airbase-relaunch-maris",
+   "text": "About 190 s after the second of two AI Fighter1 landed at Maris Airport and was removed, a new Fighter1 of the same faction appeared on the ground there (558 s), took off at about 600 s and flew towards the area its predecessors had come from. The faction had no supplies set in the mission.",
+   "entities": [
+    "aircraft",
+    "airbase.native"
+   ],
+   "status": "observed",
+   "runs": "one run"
+  },
+  {
+   "id": "sam.stratolance-radar-near",
+   "text": "StratoLance launchers (SAMTrailer1) fired when an HLT Radar Truck (HLT-R) of their faction stood 40 m away (launcher skill 0.7) and 150 m away (skill 1.0): first launches 7-10 s after the start at a Fighter1 at about 3,000 m, 27-36 km away, then again every 20-25 s; the first missile hit. Launchers with radars 500 m to 3 km away, or with none, never fired in three runs (fact sam.stratolance-no-launch). A third launcher with an HLT radar 40 m away and skill 1.0 did not fire in either of two runs although the aircraft passed 3-16 km from it in line of sight while the other two were firing; why is not known.",
+   "entities": [
+    "vehicle"
+   ],
+   "status": "observed",
+   "runs": "two runs"
+  },
+  {
+   "id": "sam.stratolance-radar-distance",
+   "text": "With one StratoLance site present at a time, each for 2 minutes with an unarmed AI Fighter1 target starting 20 km away at 3,000 m: a SAMTrailer1 fired (first launch 10-14 s after it appeared, a second about 25 s later) with an HLT Radar Truck 40 m and 250 m away and with an MSV Radar (Truck2-R) 40 m away; it did not fire with the HLT radar 400 m away or with no radar. The site that had stayed silent beside two firing sites (fact sam.stratolance-radar-near) fired when it was alone, so one target is not engaged by every site at once. None of the eight missiles brought down its evading AI target.",
+   "entities": [
+    "vehicle"
+   ],
+   "status": "observed",
+   "runs": "one run, one window per setup"
   }
  ]
 }

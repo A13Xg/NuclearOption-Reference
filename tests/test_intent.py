@@ -1,0 +1,71 @@
+"""Intent blocks in specs and the evaluation cases share one format and one comparer."""
+import copy
+import json
+
+import evaluate
+from helpers import build
+from nomlib import intent
+from nomlib.compile import compile_spec
+
+SAM_STRIKE = {"spec": 1, "name": "sam_strike", "description": "Destroy the SAM truck before the clock runs out", "map": "Terrain1",
+              "player": {"faction": "Boscali", "aircraft": {"type": "Fighter1", "at": {"x": -20000, "z": 0}, "alt": 9000, "heading": 90, "speed": 150}},
+              "airbases": [{"name": "Maris Airport", "owner": "Boscali"}],
+              "units": [{"kind": "vehicle", "id": "SAM Truck", "type": "Truck2-RSAM", "faction": "Primeva", "at": {"auto": "land", "near": {"x": -30000, "z": 25000}}, "heading": 90}],
+              "events": [{"id": "Destroy the SAM truck", "when": {"destroyed": ["SAM Truck"]}, "do": [{"message": "SAM destroyed"}, {"end": {"result": "Victory"}}]},
+                         {"id": "Out of time", "when": {"seconds": 600}, "do": [{"end": {"result": "Defeat"}}]}]}
+
+
+def test_every_case_is_well_formed():
+    ids = evaluate.case_ids()
+    assert {"midnight_hammer", "night_rescue"} <= set(ids)
+    for cid in ids:
+        c = evaluate.load_case(cid)
+        assert c["request"] and c["expect"] and not intent.check_shape(c["expect"])
+
+
+def test_worked_example_meets_its_case():
+    out = compile_spec(copy.deepcopy(SAM_STRIKE))
+    res = evaluate.evaluate(evaluate.load_case("sam_strike"), out["mission"], out["report"])
+    assert res["pass"], [r for r in res["rows"] if not r["ok"]]
+
+
+def test_a_mismatch_is_reported_and_scored():
+    case = evaluate.load_case("sam_strike")
+    case["expect"]["units"]["Primeva"]["total"] = 3
+    res = evaluate.evaluate(case, compile_spec(copy.deepcopy(SAM_STRIKE))["mission"])
+    assert not res["pass"] and 0 < res["score"] < 1
+
+
+def test_unknown_intent_key_is_refused():
+    ok, detail = build(dict(SAM_STRIKE, intent={"unitz": {}}))
+    assert not ok and "intent" in detail
+
+
+def test_build_fails_on_intent_mismatch_unless_waived(cli, tmp_path):
+    spec = dict(SAM_STRIKE, intent={"units": {"Primeva": {"total": 2}}})
+    p = tmp_path / "s.json"
+    p.write_text(json.dumps(spec), encoding="utf-8")
+    r = cli("missionEngine", "build", "intent_a", "--spec", str(p))
+    assert r.returncode == 1 and "MISS" in r.stdout
+    spec["intent"]["waive"] = {"units.Primeva.total": "the second truck was dropped at the user's request"}
+    p.write_text(json.dumps(spec), encoding="utf-8")
+    r = cli("missionEngine", "build", "intent_a", "--spec", str(p))
+    assert r.returncode == 0 and "WAIV" in r.stdout
+
+
+def test_evaluate_cli(cli, tmp_path):
+    p = tmp_path / "s.json"
+    p.write_text(json.dumps(SAM_STRIKE), encoding="utf-8")
+    assert cli("missionEngine", "new", "eval_a", "--spec", str(p), "--force").returncode == 0
+    r = cli("evaluate", "sam_strike", "eval_a")
+    assert r.returncode == 0 and "score 1.00" in r.stdout
+    assert cli("evaluate", "night_rescue", "eval_a").returncode == 1
+
+
+def test_build_json_holds_every_section(cli, tmp_path):
+    p = tmp_path / "s.json"
+    p.write_text(json.dumps(dict(SAM_STRIKE, intent={"units": {"Primeva": {"total": 1}}})), encoding="utf-8")
+    r = cli("missionEngine", "build", "json_a", "--spec", str(p), "--json")
+    out = json.loads(r.stdout)
+    assert r.returncode == 0 and out["verification_status"] == "PASS" and out["intent_ok"]
+    assert {"relies_on", "placement", "routes", "auto_moves"} <= set(out["build"]) and "playability" in out["verification"]

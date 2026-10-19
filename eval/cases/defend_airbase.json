@@ -1,0 +1,31 @@
+{
+ "id": "defend_airbase",
+ "source": "evaluation seed",
+ "request": "Primeva tanks are driving on Maris Airport. Fly a Brawler from there and stop at least four of the six before they reach the runway. If they get there we lose the base.",
+ "expect": {
+  "map": "Terrain1",
+  "player": {
+   "faction": "Boscali",
+   "aircraft": [
+    "CAS1"
+   ]
+  },
+  "units": {
+   "Primeva": {
+    "vehicles": {
+     "min": 6
+    }
+   }
+  },
+  "triggers": {
+   "DestroyUnits": {
+    "min": 1
+   }
+  },
+  "ends": [
+   "Victory",
+   "Defeat"
+  ],
+  "playable": true
+ }
+}

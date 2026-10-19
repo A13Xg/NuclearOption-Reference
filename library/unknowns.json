@@ -67,7 +67,7 @@
   },
   {
    "id": "unk.ground-start",
-   "text": "An aircraft that starts on the ground at a land airbase (on a carrier deck it stayed put and did not take off in 58 s: ai.deck-spawn-stays)",
+   "text": "An aircraft that starts on the ground at a land airbase other than a highway strip (COIN and QuadVTOL1 took off from K92 and Dustbowl Highway Strips in Altercation, fact ai.ground-start-strip; on a carrier deck one stayed put and did not take off in 58 s: ai.deck-spawn-stays)",
    "entities": [
     "aircraft"
    ],
@@ -263,7 +263,7 @@
   },
   {
    "id": "unk.hold-false-drive",
-   "text": "Why two vehicles dropped from 60 m with holdPosition false drove away, when vehicles with holdPosition false and no waypoints stayed put in three runs",
+   "text": "What makes a vehicle with holdPosition false and no waypoints move: it stayed put in three test runs, but in Altercation all 38 such vehicles advanced 3.5-12 km towards the enemy (fact ai.vehicle-hold-false-advance). Candidates: enemy ground forces or an enemy airbase within some distance, the faction's objectives, or hidden never-started DestroyUnits objectives listing enemy targets (Altercation has one per side).",
    "entities": [
     "unit.vehicle"
    ],
@@ -384,13 +384,46 @@
   },
   {
    "id": "unk.hidden-objectives",
-   "text": "Whether a hidden DestroyUnits objective that nothing starts changes what the AI does. Settled in session 24r for the objective graph: it has no effect on any other objective (its target stayed on the map and no marker appeared). The AI question is open: 18 of the 19 never-started objectives in the game's own JsonVersion 6 missions are of this kind.",
+   "text": "Whether a hidden DestroyUnits objective that nothing starts changes what the AI does. Hidden objectives that are started run and fire their outcomes (fact obj.hidden-started); the never-started kind has no effect on other objectives. The AI question is open: 18 of the 19 never-started objectives in the game's own JsonVersion 6 missions are of this kind.",
    "entities": [
     "objective.DestroyUnits"
    ],
    "test": "mixed",
    "value": "medium",
    "how": "An enemy ground group with a hidden, never-started DestroyUnits objective listing it beside the same group without one; compare what the AI attacks and where its aircraft go in the replay."
+  },
+  {
+   "id": "unk.weapon-vs-armour",
+   "text": "How damage depends on a weapon's armour-tier effectiveness and the target's armour tier and damage tolerance. One run (fact combat.armour-tier-observed): a 35 mm gun rated 5 destroyed a tier-6 hangar, while seven AGM-1 rated 7 did nothing to a tier-8 bunker. The rule is not a simple threshold.",
+   "entities": [
+    "aircraft",
+    "vehicle",
+    "building"
+   ],
+   "test": "mixed",
+   "value": "high",
+   "how": "More pairs one tier apart and two tiers apart (gun and missile each), counting hits until destroyed; and the decompiled damage code."
+  },
+  {
+   "id": "unk.sam-network",
+   "text": "A StratoLance launcher fires with a radar truck (HLT-R or Truck2-R) of its faction 40-250 m away and not with one 400 m or more away or none (facts sam.stratolance-radar-distance, sam.stratolance-radar-near). Open: the exact limit between 250 and 400 m, how many sites engage one target at once, and whether one radar can serve several launchers.",
+   "entities": [
+    "vehicle"
+   ],
+   "test": "mixed",
+   "value": "high",
+   "how": "Radar at 300 and 350 m; two launchers sharing one radar 40 m from each; two targets against three sites."
+  },
+  {
+   "id": "unk.vehicle-route-following",
+   "text": "When ground vehicles with a route keep to it and when they leave it: in one run two MBT1 left their route after about 200 s and drove 10 km to attack an enemy truck (fact ai.vehicle-route-and-sight). Whether roads, terrain, visible enemies or the faction's knowledge of enemies draw them off is not known.",
+   "entities": [
+    "vehicle",
+    "vehicle.route"
+   ],
+   "test": "mixed",
+   "value": "high",
+   "how": "The same route with no enemies, with an enemy in sight of the route, and with one out of sight; compare the tracks."
   }
  ]
 }

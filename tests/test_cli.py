@@ -174,3 +174,14 @@ def test_export_without_the_game_falls_back_to_the_local_folder(cli, tmp_path):
 def test_export_rejects_an_unknown_destination(cli):
     r = cli("missionEngine", "install", "anything", "--export", "cloud")
     assert r.returncode == 2 and "use game" in r.stderr
+
+
+def test_skill_md_spec_example_builds_and_meets_its_intent(cli, tmp_path):
+    """The JSON spec in SKILL.md's worked example, built with --spec."""
+    import re
+    text = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills", "nuclear-option-missions", "SKILL.md"), encoding="utf-8").read()
+    spec = json.loads(re.search(r"```json\n(.*?)```", text, re.S).group(1))
+    p = tmp_path / "sam_strike.json"
+    p.write_text(json.dumps(spec), encoding="utf-8")
+    r = cli("missionEngine", "build", "skill_example", "--spec", str(p))
+    assert r.returncode == 0 and "VERIFICATION: PASS" in r.stdout and "INTENT (" in r.stdout and "MISS" not in r.stdout, r.stdout[-1500:]

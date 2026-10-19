@@ -1,0 +1,37 @@
+{
+ "id": "midnight_hammer",
+ "source": "reconstructed from the field-test summary in ROADMAP.md (audit record); replace the request with the original text from the field-test record",
+ "request": "Can you make a stealth bomber strike like Operation Midnight Hammer? I fly a Darkreach as part of a package with some fighters as decoys and a jammer, cruise missiles hit first, then we bomb two hardened underground sites and a city complex. Meet a tanker on the way, enemy interceptors come up in waves, and give me a debrief at the end.",
+ "expect": {
+  "player": {
+   "faction": "Boscali",
+   "aircraft": [
+    "Darkreach"
+   ]
+  },
+  "units": {
+   "Primeva": {
+    "buildings": {
+     "min": 6
+    }
+   }
+  },
+  "triggers": {
+   "DestroyUnits": {
+    "min": 2
+   }
+  },
+  "actions": {
+   "SpawnUnit": {
+    "min": 1
+   },
+   "ShowMessage": {
+    "min": 2
+   }
+  },
+  "ends": [
+   "Victory"
+  ],
+  "playable": true
+ }
+}
