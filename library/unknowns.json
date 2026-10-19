@@ -391,6 +391,28 @@
    "test": "mixed",
    "value": "medium",
    "how": "An enemy ground group with a hidden, never-started DestroyUnits objective listing it beside the same group without one; compare what the AI attacks and where its aircraft go in the replay."
+  },
+  {
+   "id": "unk.weapon-vs-armour",
+   "text": "How many hits of each weapon destroy a unit of each armour tier and damage tolerance. The catalog lists pierce and blast damage for some weapons only, and nothing ties them to armour in play; the playability check assumes one hit per target.",
+   "entities": [
+    "aircraft",
+    "vehicle",
+    "building"
+   ],
+   "test": "mixed",
+   "value": "high",
+   "how": "One mission per weapon class (guided bomb, A2G missile, gun) against targets of armour tiers 1, 4, 6 and 8; count hits until each is destroyed."
+  },
+  {
+   "id": "unk.sam-network",
+   "text": "What a working surface-to-air missile site needs: whether a launcher (Truck2-RSAM, SAMTrailer1) fires without a radar unit or fire-control truck of its faction nearby, and how far apart they may stand.",
+   "entities": [
+    "vehicle"
+   ],
+   "test": "mixed",
+   "value": "high",
+   "how": "A launcher alone, a launcher with a radar at 500 m and at 3 km, and a full site, each against an aircraft flying through its range; record which ones fire."
   }
  ]
 }

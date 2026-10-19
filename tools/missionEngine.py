@@ -401,9 +401,16 @@ def print_relies_and_placement(report):
     rows = report.get("placement", [])
     if rows:
         print("PLACEMENT (final position, ground height and relief within 60 m from the heightmap)")
-        print(f"  {'id':<24} {'list':<10} {'x':>7} {'z':>7} {'grid':<5} {'ground':>6} {'relief':>6}  objectives")
+        print(f"  {'id':<24} {'list':<10} {'x':>7} {'z':>7} {'grid':<5} {'ground':>6} {'relief':>6}  objectives; nearest waypoint of a reached event")
         for p in rows:
-            print(f"  {p['id'][:24]:<24} {str(p['list']):<10} {p['x']:>7} {p['z']:>7} {p['grid']:<5} {str(p['ground_m']):>6} {str(p['relief_m']):>6}  {', '.join(p['objectives'])}")
+            np_ = p.get("nearest_point")
+            print(f"  {p['id'][:24]:<24} {str(p['list']):<10} {p['x']:>7} {p['z']:>7} {p['grid']:<5} {str(p['ground_m']):>6} {str(p['relief_m']):>6}  {', '.join(p['objectives'])}"
+                  + (f"{'; ' if p['objectives'] else ''}{np_['distance_m'] / 1000:.1f} km from {np_['objective']}" if np_ else ""))
+    for uid, legs in report.get("routes", {}).items():
+        km = sum(l["length_m"] for l in legs) / 1000
+        last = legs[-1]["arrives_s"] if legs else None
+        print(f"  route {uid}: {len(legs)} leg(s), {km:.1f} km, steepest {max(l['max_grade'] for l in legs) * 100:.0f} % over 100 m"
+              + (f", at top speed reaches the end at {last} s after it exists" if last is not None else ""))
     for mv in report.get("auto_moves", []):
         if mv["moved_m"] > 0:
             print(f"  auto: {mv['where']} placed {mv['moved_m']} m from its 'near' point")

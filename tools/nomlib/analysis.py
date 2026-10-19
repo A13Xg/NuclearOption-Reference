@@ -1,0 +1,279 @@
+"""Heuristic playability analysis of a built mission: can the player win, what threatens what, which events can never matter.
+
+    from nomlib.analysis import playability
+    findings = playability(mission, graph.analyze(mission))   # [{"check", "text"}]
+
+Everything here is an estimate from the catalog (weapons, ranges, speeds) and the heightmap. A finding never fails a mission; it says where the
+mission may not play as intended. Moving units are assumed to drive at top speed from the moment they exist (the earliest they can arrive).
+"""
+import functools
+import json
+import math
+import os
+
+import terrain
+import validate_mission as vm
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+LISTS = ("aircraft", "vehicles", "ships", "containers", "buildings", "scenery")
+SECTION = {"aircraft": "aircraft", "vehicles": "groundVehicles", "ships": "ships", "containers": "containers", "buildings": "buildings", "scenery": "scenery"}
+SURFACE_LISTS = ("vehicles", "ships", "containers", "buildings")
+REARM_SHIPS = ("AssaultCarrier1", "Destroyer1", "FleetCarrier1", "Frigate1", "SmallCarrier1")   # ships that registered as an airbase (rules.json)
+HORIZON_S = 1800.0   # how far ahead moving units are followed
+
+
+# ---- catalog ---------------------------------------------------------------------------------------------------------------------------
+@functools.lru_cache(maxsize=1)
+def catalog():
+    with open(os.path.join(ROOT, "catalog", "catalog.json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+@functools.lru_cache(maxsize=1)
+def _weapons_by_name():
+    out = {}
+    for k, w in catalog()["weapons"].items():
+        out.setdefault(w.get("name"), w)
+    return out
+
+
+def mount(key):
+    return catalog()["weapons"].get(key)
+
+
+def _num(v, default=0.0):
+    return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else default
+
+
+def weapon_profile(w):
+    """{name, rounds, range_m, alt_m, anti_surface, anti_air, guided} for a catalog weapon entry or a unit's stats.weapons item."""
+    ref = w if "stats" in w else _weapons_by_name().get(w.get("name"))
+    st = (ref or {}).get("stats", {})
+    roles = st.get("roles") or {}
+    rng = st.get("range_m") or [0.0, 0.0]
+    alt = st.get("target_altitude_m") or [0.0, 100000.0]
+    cat = (ref or {}).get("category", "")
+    rounds = w.get("rounds") if "rounds" in w else st.get("ammo")
+    return {"name": w.get("name") or (ref or {}).get("name"), "category": cat, "rounds": _num(rounds, 0.0) * _num(w.get("count", 1), 1.0),
+            "range_m": _num(rng[1]), "alt_m": (_num(alt[0]), _num(alt[1], 100000.0)), "known": ref is not None,
+            "anti_surface": max(_num(roles.get("antiSurface")), _num(roles.get("antiRadar"))), "anti_air": _num(roles.get("antiAir")), "guided": cat not in ("Gun", "Cargo/Utility", "")}
+
+
+def unit_info(list_name, type_key):
+    e = catalog().get(SECTION.get(list_name, ""), {}).get(type_key) or {}
+    st = e.get("stats", {})
+    return {"armor": _num(st.get("armor_tier")), "sight_m": _num(st.get("sight_range_m")), "speed_ms": _num(st.get("top_speed_kmh")) / 3.6,
+            "weapons": [weapon_profile(w) for w in st.get("weapons", []) or []], "name": e.get("name", type_key),
+            "air_defence": e.get("type") == "Air Defense" or "SAM" in str(e.get("game_type", "")) or "AA" in str(e.get("game_code", ""))}
+
+
+# ---- units and motion ------------------------------------------------------------------------------------------------------------------
+def units(mission):
+    """Every placed unit: {id, list, type, faction, x, y, z, route [(x, z)], player, info}."""
+    out = []
+    for ln in LISTS:
+        for u in mission.get(ln, []) or []:
+            if not isinstance(u, dict):
+                continue
+            p = u.get("globalPosition") or {}
+            route = [((w.get("position") or {}).get("x"), (w.get("position") or {}).get("z")) for w in u.get("waypoints", []) or [] if isinstance(w, dict)]
+            moves = bool(route) and not u.get("holdPosition", False)
+            out.append({"id": u.get("UniqueName"), "list": ln, "type": u.get("type"), "faction": u.get("faction") or "",
+                        "x": _num(p.get("x")), "y": _num(p.get("y")), "z": _num(p.get("z")), "route": [r for r in route if None not in r] if moves else [],
+                        "player": bool(u.get("playerControlled")), "info": unit_info(ln, u.get("type"))})
+    return out
+
+
+def track(u, t0=0.0, horizon=HORIZON_S, step=10.0):
+    """[(t, x, z)] for a unit from its spawn time t0, along its route at top speed (static units: one sample per step at their position)."""
+    pts, t, out = [(u["x"], u["z"])] + list(u["route"]), t0, []
+    v = u["info"]["speed_ms"] or 10.0
+    out.append((t, pts[0][0], pts[0][1]))
+    for (ax, az), (bx, bz) in zip(pts, pts[1:]):
+        d = math.hypot(bx - ax, bz - az)
+        n = max(1, int(d / (v * step)))
+        for i in range(1, n + 1):
+            out.append((t + d * i / n / v, ax + (bx - ax) * i / n, az + (bz - az) * i / n))
+        t += d / v
+        if t > horizon:
+            break
+    if out[-1][0] < horizon:
+        out.append((horizon, out[-1][1], out[-1][2]))
+    return out
+
+
+def line_of_sight(map_name, a, b, step=100.0):
+    """True when the straight line between a=(x, y, z) and b=(x, y, z) stays above the heightmap (2 m margin)."""
+    d = math.hypot(b[0] - a[0], b[2] - a[2])
+    n = max(1, int(d / step))
+    for i in range(1, n):
+        f = i / n
+        h = terrain.height_at(map_name, a[0] + (b[0] - a[0]) * f, a[2] + (b[2] - a[2]) * f)
+        if h is not None and h > a[1] + (b[1] - a[1]) * f - 2.0:
+            return False
+    return True
+
+
+def air_threats(u):
+    """Weapons of a unit that can engage aircraft: [(name, range_m, (alt_lo, alt_hi))]. An air-defence unit whose weapons have no range data in the catalog
+    is given its sight range (marked 'sight')."""
+    known = [(w["name"], w["range_m"], w["alt_m"]) for w in u["info"]["weapons"] if w["anti_air"] >= 0.3 and w["range_m"] > 0]
+    if not known and u["info"]["air_defence"] and u["info"]["sight_m"] > 0:
+        names = ", ".join(w["name"] for w in u["info"]["weapons"] if not w["known"]) or "its weapons"
+        return [(f"{names}, range unknown: sight", u["info"]["sight_m"], (0.0, 100000.0))]
+    return known
+
+
+def surface_reach(u):
+    """How far a unit can hit a surface target: its longest anti-surface weapon, or its sight range for armed units whose weapons have no range data."""
+    ws = [w for w in u["info"]["weapons"] if w["anti_surface"] > 0 or not w["known"]]
+    if not ws:
+        return 0.0
+    known = [w["range_m"] for w in ws if w["known"] and w["range_m"] > 0]
+    return max(known) if known else u["info"]["sight_m"]
+
+
+# ---- checks ----------------------------------------------------------------------------------------------------------------------------
+def _need(o, n):
+    order = o.get("completeOrder", "CompleteAll")
+    return 1 if order == "CompleteAny" else max(1, math.ceil(_num(o.get("completeSomePercent"), 0.5) * n)) if order == "CompleteSome" else n
+
+
+def feasibility(mission, g, us):
+    """Count check: the player's guided rounds against the targets the player's DestroyUnits objectives need."""
+    out = []
+    players = [u for u in us if u["player"] and u["list"] == "aircraft"]
+    if not players:
+        return out
+    pl = players[0]
+    pf = pl["faction"]
+    raw = next(a for a in mission["aircraft"] if a.get("UniqueName") == pl["id"])
+    profs = [weapon_profile(m) for m in (mount(s.get("Key")) for s in (raw.get("savedLoadout") or {}).get("Selected", []) if s.get("Key")) if m]
+    surf = sum(p["rounds"] for p in profs if p["guided"] and p["anti_surface"] >= 0.3)
+    gun = any(p["category"] == "Gun" for p in profs)
+    air = sum(p["rounds"] for p in profs if p["guided"] and p["anti_air"] >= 0.3)
+    by_id = {u["id"]: u for u in us}
+    active = {o["name"] for o in g.get("objectives", []) if o["activated"]}
+    need_s, need_a, names = 0, 0, []
+    for o in mission.get("objectives", []):
+        if o.get("Type") != "DestroyUnits" or o.get("Faction") != pf or o.get("UniqueName") not in active:
+            continue
+        tg = [by_id[t] for t in o.get("targetUnits", []) if t in by_id]
+        n_air = sum(1 for t in tg if t["list"] == "aircraft")
+        n_surf = len(tg) - n_air
+        k = _need(o, len(tg))
+        need_a += min(n_air, k)
+        need_s += min(n_surf, max(0, k - min(n_air, k)))
+        names.append(o["UniqueName"])
+        if n_air and not air:
+            out.append({"check": "feasibility", "text": f"{o['UniqueName']!r} needs {n_air} aircraft destroyed, but the player's {pl['type']} carries no air-to-air missiles (guns only at best)"})
+    rearm = any(a.get("faction") == pf for a in mission.get("airbases", []) if isinstance(a, dict)) or any(u["faction"] == pf and u["type"] in REARM_SHIPS for u in us)
+    if need_s and surf < need_s:
+        sorties = math.ceil(need_s / surf) if surf else None
+        if rearm and sorties:
+            out.append({"check": "feasibility", "text": f"the player's DestroyUnits objectives ({', '.join(names)}) need {need_s} surface targets and the loadout carries {surf:g} guided air-to-ground rounds: "
+                                                        f"at least {sorties} sorties with rearming (one hit per target assumed; hardened targets need more)"})
+        else:
+            hardened = [t for o in mission.get("objectives", []) if o.get("UniqueName") in names for t in o.get("targetUnits", []) if t in by_id and by_id[t]["info"]["armor"] >= 4]
+            if gun and not hardened:
+                out.append({"check": "feasibility", "text": f"the player's DestroyUnits objectives ({', '.join(names)}) need {need_s} surface targets; the loadout carries {surf:g} guided air-to-ground rounds, "
+                                                            f"so the rest must fall to the gun (the targets are lightly armoured; check the loadout is what was intended)"})
+                return out
+            out.append({"check": "feasibility", "text": f"the player's DestroyUnits objectives ({', '.join(names)}) need {need_s} surface targets but the loadout carries only {surf:g} guided air-to-ground rounds "
+                                                        f"{'and a gun ' if gun else ''}and the player has nowhere to rearm"
+                                                        f"{f' ({len(hardened)} of the targets have armour tier 4 or more)' if hardened else ''}: likely unwinnable. Use order 'some', fewer targets, a heavier loadout or an airbase of {pf} "
+                                                        f"(one hit per target assumed; weapon damage against armour is not known, unk.weapon-vs-armour)"})
+    return out
+
+
+def _spawn_times(g):
+    return {u["unit"]: (0.0 if u["present"] == "start" else u.get("at")) for u in g.get("units", []) if u["present"] != "never"}
+
+
+def _defeat_targets(mission, ends):
+    """Units whose destruction ends the mission in Defeat for the player (DestroyUnits -> EndGame seen as Defeat)."""
+    defeat_objs = {e["objective"] for e in ends if e.get("player_sees") == "Defeat"}
+    return {t: o["UniqueName"] for o in mission.get("objectives", []) if o.get("UniqueName") in defeat_objs and o.get("Type") == "DestroyUnits" for t in o.get("targetUnits", [])}
+
+
+def threats(mission, g, us, ends, map_name):
+    out = []
+    spawn = _spawn_times(g)
+    protected = _defeat_targets(mission, ends)
+    by_id = {u["id"]: u for u in us}
+    for pid, obj in sorted(protected.items()):
+        p = by_id.get(pid)
+        if not p or spawn.get(pid, 0.0) is None:
+            continue
+        ptrack = track(p, spawn.get(pid) or 0.0)
+        for e in us:
+            if e["faction"] in ("", p["faction"]) or e["list"] == "aircraft":
+                continue
+            reach = surface_reach(e)
+            if reach <= 0 or e["id"] not in spawn:
+                continue
+            etrack = track(e, spawn[e["id"]] or 0.0)
+            hit = None
+            for (t1, x1, z1) in etrack:
+                px, pz = min(ptrack, key=lambda s: abs(s[0] - t1))[1:]
+                if t1 >= (spawn.get(pid) or 0.0) and math.hypot(x1 - px, z1 - pz) <= reach:
+                    hit = (t1, math.hypot(x1 - px, z1 - pz))
+                    break
+            if hit:
+                out.append({"check": "threats", "text": f"{pid} (losing it ends in Defeat via {obj!r}) can be engaged by enemy {e['id']} ({e['info']['name']}, reach {reach / 1000:.1f} km) "
+                                                        f"from about {hit[0]:.0f} s ({hit[1] / 1000:.1f} km apart at top speed)"})
+    # player waypoints inside enemy air defence with line of sight
+    pf = next((u["faction"] for u in us if u["player"]), None)
+    ad = [(e, w) for e in us if e["faction"] not in ("", pf) and e["list"] != "aircraft" for w in air_threats(e)]
+    active = {o["name"] for o in g.get("objectives", []) if o["activated"]}
+    for o in mission.get("objectives", []):
+        if o.get("Type") != "ReachWaypoints" or o.get("Faction") != pf or o.get("UniqueName") not in active:
+            continue
+        for i, wp in enumerate(o.get("waypoints", []) or []):
+            q = wp.get("Position") or {}
+            pt = (_num(q.get("x")), _num(q.get("y")), _num(q.get("z")))
+            seen = []
+            for e, (wname, rng, alt) in ad:
+                d = math.dist((e["x"], e["y"], e["z"]), pt)
+                agl = pt[1] - (terrain.height_at(map_name, pt[0], pt[2]) or 0.0)
+                if d <= rng and alt[0] <= max(agl, 0.0) <= alt[1] and line_of_sight(map_name, (e["x"], e["y"] + 3.0, e["z"]), pt):
+                    seen.append(f"{e['id']} ({wname}, {d / 1000:.1f} of {rng / 1000:.0f} km)")
+            if seen:
+                out.append({"check": "threats", "text": f"waypoint {i + 1} of {o['UniqueName']!r} at ({pt[0]:.0f}, {pt[2]:.0f}, alt {pt[1]:.0f}) is inside enemy air defence with line of sight: "
+                                                        + ", ".join(sorted(set(seen))[:4]) + (" ..." if len(set(seen)) > 4 else "")})
+    return out
+
+
+def events(mission, g, ends):
+    """Events that can never matter: they cannot fire before the mission is certain to have ended. And low, small ReachWaypoints a fly-by completes."""
+    out = []
+    tl = {r["objective"]: r for r in g.get("timeline", [])}
+    stoppable = {t for x in mission.get("outcomes", []) if x.get("Type") == "StopOrCompleteObjective" for t in x.get("objectivesToStart", [])}
+    certain_end = [r["fires_at"] + _num(e.get("delay_s")) for e in ends for r in [tl.get(e["objective"])]
+                   if r and r.get("certain") and r.get("fires_at") is not None and e["objective"] not in stoppable]
+    if certain_end:
+        t_end = min(certain_end)
+        for name, r in tl.items():
+            lo = (r.get("fires_between") or [None])[0]
+            if lo is not None and lo > t_end and r.get("type") not in ("None",):
+                out.append({"check": "events", "text": f"{name!r} cannot fire before {lo:g} s, but the mission is certain to end by {t_end:g} s: it never happens"})
+    mp = vm.map_name_of(mission)
+    for o in mission.get("objectives", []):
+        if o.get("Type") != "ReachWaypoints":
+            continue
+        for i, wp in enumerate(o.get("waypoints", []) or []):
+            q = wp.get("Position") or {}
+            h = terrain.height_at(mp, _num(q.get("x")), _num(q.get("z")))
+            if h is not None and _num(q.get("y")) - h < 150 and _num(wp.get("Range"), 1000.0) <= 500:
+                out.append({"check": "events", "text": f"{o['UniqueName']!r} waypoint {i + 1} is a small, low point ({_num(wp.get('Range')):.0f} m): a low fly-by completes it. "
+                                                       f"If the player must land or hover there, follow it with a 'sortie' event or check it by eye in play"})
+    return out
+
+
+def playability(mission, g, ends=()):
+    """All heuristic findings for a mission. `ends` is verification's metrics['ends'] (who sees Victory or Defeat)."""
+    mp = vm.map_name_of(mission)
+    if not g or mp is None:
+        return []
+    us = units(mission)
+    return feasibility(mission, g, us) + threats(mission, g, us, list(ends), mp) + events(mission, g, list(ends))

@@ -89,3 +89,18 @@ def test_build_prints_relies_on_and_placement(cli):
     assert cli("missionEngine", "new", "placement_cli", "--pattern", "single_tank", "--force").returncode == 0
     out = cli("missionEngine", "build", "placement_cli").stdout
     assert "RELIES ON" in out and "PLACEMENT" in out
+
+
+def test_steep_route_leg_is_reported():
+    t = {"kind": "vehicle", "id": "Climber", "type": "MBT1", "faction": "Primeva", "at": {"x": -29300, "z": -19500}, "hold": False, "route": [{"x": -28800, "z": -19500}]}
+    r = report(spec_with(units=[TANK, t]))
+    assert any("Climber's route leg" in w and "%" in w for w in r["warnings"])
+    assert r["routes"]["Climber"][0]["length_m"] == 500 and r["routes"]["Climber"][0]["arrives_s"] > 0
+
+
+def test_route_points_take_the_same_forms_as_at():
+    mover = {"kind": "vehicle", "id": "Mover", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land", "near": {"x": -30000, "z": 25000}}, "hold": False,
+             "route": [{"unit": "Tank", "range": 0}, {"auto": "land", "near": {"x": -25000, "z": 25000}}]}
+    out = compile_spec(spec_with(units=[TANK, mover]))
+    wps = next(v for v in out["mission"]["vehicles"] if v["UniqueName"] == "Mover")["waypoints"]
+    assert len(wps) == 2 and len(out["report"]["routes"]["Mover"]) == 2

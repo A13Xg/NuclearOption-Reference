@@ -26,7 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import paths  # noqa: E402
 import validate_mission as vm  # noqa: E402
-from nomlib import graph  # noqa: E402
+from nomlib import analysis, graph  # noqa: E402
 from nomlib.ops import Mission  # noqa: E402
 
 SIDE = {"Boscali": "BLUFOR", "Primeva": "OPFOR", "": "Neutral"}
@@ -167,7 +167,11 @@ def verify(mission, strict=False, waive=()):
         failed = [k for k, v in checks.items() if not v["ok"]]
         n_warn = len(warnings) + len(r["range_warnings"])
         status = "FAIL" if failed or (strict and n_warn) else "PASS"
-        return {"status": status, "ok": status == "PASS", "failed_checks": failed + (["strict: warnings"] if strict and n_warn and not failed else []),
+        try:
+            findings = analysis.playability(data, g, met.get("ends", []))
+        except Exception as e:  # a heuristic must never take the verifier down
+            findings = [{"check": "analysis", "text": f"the playability analysis could not run: {type(e).__name__}: {e}"}]
+        return {"status": status, "ok": status == "PASS", "playability": findings, "failed_checks": failed + (["strict: warnings"] if strict and n_warn and not failed else []),
                 "warnings": n_warn, "advisories": advisories_of(data, met), "checks": checks, "metrics": met}
     except Exception as e:  # the verifier itself must not take the caller down
         return {"status": "FAIL", "ok": False, "failed_checks": ["verifier"], "warnings": 0,
@@ -210,6 +214,9 @@ def to_text(rep, source=None, timeline=False, metrics_only=False):
                 lines += [f"    - {p} (accept it with --waive {p.split(':')[0]})" for p in pc["problems"]]
         else:
             lines += [f"  verifier: {p}" for p in c["verifier"]["problems"]]
+    if rep.get("playability"):
+        lines.append("PLAYABILITY (estimates from the catalog and the heightmap; they never fail a mission, but each is a way it may not play as intended)")
+        lines += [f"  {f['check']}: {f['text']}" for f in rep["playability"]]
     for adv in rep.get("advisories", []):
         lines.append(f"ADVISORY: {adv}")
     if not m:

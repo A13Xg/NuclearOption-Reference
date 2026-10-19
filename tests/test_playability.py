@@ -1,0 +1,78 @@
+"""Heuristic playability findings, each on a small mission that reproduces a field-test fault."""
+import copy
+
+from helpers import spec_with
+from nomlib.compile import compile_spec
+from verification import verify
+
+NEAR = {"x": -30000, "z": 25000}
+
+
+def findings(spec, check):
+    rep = verify(compile_spec(copy.deepcopy(spec))["mission"])
+    return [f["text"] for f in rep["playability"] if f["check"] == check]
+
+
+def tanks(n, faction="Primeva"):
+    return {"kind": "cluster", "id": "Site", "types": ["gabionBunker1"], "count": n, "faction": faction, "at": {"auto": "land", "near": NEAR}}
+
+
+def kill_all(ids, result="Victory"):
+    return [{"id": "Strike", "when": {"destroyed": ids}, "do": [{"end": {"result": result}}]}, {"id": "Clock", "when": {"seconds": 900}, "do": [{"end": {"result": "Defeat"}}]}]
+
+
+def test_too_few_rounds_and_nowhere_to_rearm():   # Midnight Hammer: 5 bombs against 12 targets, all required
+    s = spec_with(units=[tanks(12)], events=kill_all(["Site"]))
+    s["player"]["aircraft"]["type"] = "CAS1"
+    s["player"]["aircraft"]["loadout"] = "empty"
+    s["player"]["aircraft"]["alt"] = 2000
+    s["player"]["aircraft"]["speed"] = 150
+    out = findings(s, "feasibility")
+    assert out and "need 12 surface targets" in out[0] and ("unwinnable" in out[0] or "gun" in out[0])
+
+
+def test_with_an_airbase_it_counts_sorties():
+    s = spec_with(units=[tanks(4)], events=kill_all(["Site"]), airbases=[{"name": "Maris Airport", "owner": "Boscali"}])
+    s["player"]["aircraft"].update(type="CAS1", alt=2000, speed=150)
+    out = findings(s, "feasibility")
+    assert not out or "sorties" in out[0] or "gun" in out[0]
+
+
+def test_order_some_lowers_the_need():
+    ev = kill_all(["Site"])
+    ev[0]["when"]["order"] = "some"
+    s = spec_with(units=[tanks(12)], events=ev)
+    s["player"]["aircraft"]["loadout"] = "empty"
+    out = findings(s, "feasibility")
+    assert not out or "need 6 surface targets" in out[0]
+
+
+def test_protected_unit_within_enemy_reach():   # Night Rescue: the pilot stand-in sat on armed enemy routes
+    pilot = {"kind": "vehicle", "id": "Pilot", "type": "Truck2-T", "faction": "Boscali", "at": {"auto": "land", "near": NEAR}}
+    tank = {"kind": "vehicle", "id": "Hunter", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land", "near": NEAR}}
+    out = findings(spec_with(units=[pilot, tank], events=kill_all(["Pilot"], result="Defeat")), "threats")
+    assert any("Pilot" in t and "Hunter" in t for t in out)
+
+
+def test_player_waypoint_inside_enemy_sam():
+    sam = {"kind": "vehicle", "id": "SAM", "type": "Truck2-RSAM", "faction": "Primeva", "at": {"auto": "land", "near": NEAR}}
+    s = spec_with(units=[sam])
+    pos = compile_spec(copy.deepcopy(s))["report"]["placement"]
+    p = next(r for r in pos if r["id"] == "SAM")
+    s["events"] = [{"id": "Fly over", "when": {"reached": [{"x": p["x"] + 2000, "z": p["z"], "alt": p["ground_m"] + 500, "range": 1000}]}, "do": [{"end": {"result": "Victory"}}]}]
+    out = findings(s, "threats")
+    assert any("inside enemy air defence" in t and "SAM" in t for t in out)
+
+
+def test_event_after_a_certain_end_never_happens():
+    ev = [{"id": "Late", "when": {"seconds": 1200}, "do": [{"message": "too late"}]}, {"id": "End", "when": {"seconds": 600}, "do": [{"end": {"result": "Victory"}}]}]
+    tank = {"kind": "vehicle", "id": "Tank", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land", "near": NEAR}}
+    out = findings(spec_with(units=[tank], events=ev), "events")
+    assert any("'Late'" in t and "never happens" in t for t in out)
+
+
+def test_small_low_pickup_point_is_flagged():
+    tank = {"kind": "vehicle", "id": "Tank", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land", "near": NEAR}}
+    ev = [{"id": "Pickup", "when": {"reached": [{"x": -30000, "z": 25000, "alt": 100, "range": 250}]}, "do": [{"end": {"result": "Victory"}}]}]
+    out = findings(spec_with(units=[tank], events=ev), "events")
+    assert any("fly-by" in t for t in out)

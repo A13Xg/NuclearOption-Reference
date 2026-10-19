@@ -18,7 +18,7 @@ import maps
 import mission_builder as mb
 import terrain
 import validate_mission as vm
-from nomlib import graph, library, ops
+from nomlib import analysis, graph, library, ops
 
 NAME_RE = ops.NAME_RE
 FACTIONS = {"Boscali": "Boscali", "Primeva": "Primeva", "Neutral": ""}
@@ -58,6 +58,7 @@ class Compiler:
         self.airbase_pos = {}    # airbase name -> (x, z)
         self.custom_airbases = set()
         self.auto_used = []
+        self.routes = {}         # unit id -> [{to, length_m, max_grade, arrives_s}]
         self.auto_moves = []     # {"where", "want", "near": (x, z), "site": (x, z), "moved_m"} per auto site
         self.relies = {}         # untested mechanic or unknown id -> one line (shown once per build)
         self.player_faction = "Boscali"
@@ -97,7 +98,7 @@ class Compiler:
         t, n = p["type"], p["name"]
         good = {"string": lambda x: isinstance(x, str) and x != "", "number": lambda x: isinstance(x, (int, float)) and not isinstance(x, bool),
                 "integer": lambda x: isinstance(x, int) and not isinstance(x, bool), "boolean": lambda x: isinstance(x, bool), "array": lambda x: isinstance(x, list) and len(x) > 0,
-                "object": lambda x: isinstance(x, dict), "position": lambda x: isinstance(x, (dict, str)), "route": lambda x: isinstance(x, list) and all(isinstance(e, dict) and "x" in e and "z" in e for e in x),
+                "object": lambda x: isinstance(x, dict), "position": lambda x: isinstance(x, (dict, str)), "route": lambda x: isinstance(x, list) and all(isinstance(e, (dict, str)) for e in x),
                 "loadout": lambda x: isinstance(x, (str, list)), "const": lambda x: True, "enum": lambda x: True}
         if t.startswith("ref:"):
             reg = t[4:]
@@ -228,6 +229,9 @@ class Compiler:
         if c.get("status", "verified") != "verified":
             self.relies.setdefault(comp_id, {"what": f"{comp_id} is {c['status']}" + (f" ({', '.join(c.get('unknowns', []))})" if c.get("unknowns") else ""), "where": []})["where"].append(where)
 
+    def _speed(self, kind, typ):
+        return analysis.unit_info("vehicles" if kind == "vehicle" else "ships", typ)["speed_ms"]
+
     def _grid(self, x, z):
         try:
             return grid.encode(x, z, self.map)
@@ -265,10 +269,44 @@ class Compiler:
             self.err(where, f"{typ} has no stations in catalog/catalog.json (aircraft section)")
             return None
 
-    def route_points(self, route, kind, where):
+    def route_xy(self, route, where):
+        """(x, z) for every route point; a point takes the same forms as `at` ({x, z}, grid, {unit}, {airbase}, {auto}). None after a problem."""
         out = []
-        for p in route or []:
-            x, z = float(p["x"]), float(p["z"])
+        for j, p in enumerate(route or []):
+            xy = self.resolve(p, f"{where}.route[{j}]")
+            if xy is None:
+                return None
+            out.append(xy)
+        return out
+
+    STEEP = 0.4   # a grade over 40 % across 100 m is reported
+
+    def route_legs(self, start, pts, kind, speed_ms, uid, where):
+        """Length, steepest grade and travel time of each leg; a steep leg is a warning. Recorded in self.routes for the report."""
+        legs, prev, t = [], start, 0.0
+        for x, z in pts:
+            d = math.hypot(x - prev[0], z - prev[1])
+            grade = 0.0
+            if kind != "ship" and d > 0:
+                n = max(2, int(d / 25))
+                hs = [terrain.height_at(self.map, prev[0] + (x - prev[0]) * i / n, prev[1] + (z - prev[1]) * i / n) for i in range(n + 1)]
+                w = max(1, int(round(100 / (d / n))))
+                grade = max((abs(hs[i + w] - hs[i]) / (w * d / n) for i in range(len(hs) - w) if hs[i] is not None and hs[i + w] is not None), default=0.0)
+            t += d / speed_ms if speed_ms > 0 else 0.0
+            legs.append({"to": (round(x), round(z)), "length_m": round(d), "max_grade": round(grade, 2), "arrives_s": round(t) if speed_ms > 0 else None})
+            if grade > self.STEEP:
+                self.warnings.append(f"{where}: {uid}'s route leg to ({x:.0f}, {z:.0f}) climbs {grade * 100:.0f} % over 100 m; vehicles on steep ground fell or never moved. Add a point around it")
+            prev = (x, z)
+        self.routes[uid] = legs
+
+    def route_points(self, route, kind, where, uid=None, start=None, speed_ms=0.0):
+        out = []
+        pts = self.route_xy(route, where)
+        if pts is None:
+            return out
+        if uid and start and pts:
+            self.route_legs(start, pts, kind, speed_ms, uid, where)
+        for x, z in pts:
             h = terrain.height_at(self.map, x, z)
             if kind == "ship" and not terrain.is_open_water(self.map, x, z, 100.0):
                 self.err(where, f"route point ({x:.0f}, {z:.0f}) is not open water (land within 100 m or outside the terrain data)")
@@ -321,13 +359,13 @@ class Compiler:
                 rough = terrain.relief(mp, x, z, 60.0)
                 if rough is not None and rough > 25.0:
                     self.warnings.append(f"{where}: {uid} stands on rough ground ({rough:.0f} m of relief within 60 m); in one run a tank on 43 m was lost within 4 s and one on 37 m never moved. Use at: {{auto: 'land', near: {{x, z}}}} for a flat site")
-                u["waypoints"] = self.route_points(d.get("route"), "vehicle", where)
+                u["waypoints"] = self.route_points(d.get("route"), "vehicle", where, uid, (x, z), self._speed("vehicle", d["type"]))
                 if u["waypoints"] and u["holdPosition"]:
                     self.warnings.append(f"{where}: {uid} has a route but hold is true, so it will not move (set hold false)")
             elif kind == "ship":
                 u = mb.place_ship(d["type"], uid, x, z, mp, faction=fac, rotation=rot)
                 u["holdPosition"] = bool(d.get("hold", True))
-                u["waypoints"] = self.route_points(d.get("route"), "ship", where)
+                u["waypoints"] = self.route_points(d.get("route"), "ship", where, uid, (x, z), self._speed("ship", d["type"]))
                 if u["waypoints"] and u["holdPosition"]:
                     self.warnings.append(f"{where}: {uid} has a route but hold is true, so it will not move (set hold false)")
             else:
@@ -389,10 +427,13 @@ class Compiler:
                 x, z = pos[0] + across[0] * d.get("spacing", 800.0) * i, pos[1] + across[1] * d.get("spacing", 800.0) * i
                 self.add_unit("ship", {"type": d["type"], "faction": fac, "heading": hd, "hold": not d.get("route"), "route": d.get("route")}, where, uid, (x, z))
         elif kind == "convoy":
-            route = d["route"]
-            if len(route) < 2:
+            if len(d["route"]) < 2:
                 self.err(where, "a convoy route needs at least 2 points")
                 return
+            xy = self.route_xy(d["route"], where)
+            if xy is None:
+                return
+            route = [{"x": x, "z": z} for x, z in xy]
             dx, dz = route[1]["x"] - route[0]["x"], route[1]["z"] - route[0]["z"]
             ln = math.hypot(dx, dz) or 1.0
             ux, uz = dx / ln, dz / ln
@@ -560,12 +601,15 @@ class Compiler:
         for ob in objectives:
             for u in ob.get("targetUnits", []) + [t.get("TargetUnit") for t in ob.get("targets", [])]:
                 named.setdefault(u, []).append(ob["UniqueName"])
+        pts = [((wp.get("Position") or {}).get("x", 0.0), (wp.get("Position") or {}).get("z", 0.0), ob["UniqueName"]) for ob in objectives if ob.get("Type") == "ReachWaypoints" for wp in ob.get("waypoints", [])]
         rows = []
         for uid, (x, z) in self.positions.items():
+            near = min(((math.hypot(x - px, z - pz), on) for px, pz, on in pts), default=None)
             h = terrain.height_at(self.map, x, z)
             rel = terrain.relief(self.map, x, z, 60.0)
             rows.append({"id": uid, "list": self.unit_kind.get(uid), "x": round(x), "z": round(z), "grid": self._grid(x, z),
-                         "ground_m": None if h is None else round(h), "relief_m": None if rel is None else round(rel), "objectives": named.get(uid, [])})
+                         "ground_m": None if h is None else round(h), "relief_m": None if rel is None else round(rel), "objectives": named.get(uid, []),
+                         "nearest_point": None if near is None else {"objective": near[1], "distance_m": round(near[0])}})
         return rows
 
     # ---- events ----------------------------------------------------------------------------------------------------------------------------
@@ -860,7 +904,7 @@ def compile_spec(spec):
     res = vm.validate(m)
     g = graph.analyze(m)
     report = {"warnings": c.warnings, "notes": c.notes, "relies_on": [{"id": k, **v} for k, v in c.relies.items()],
-              "auto_moves": c.auto_moves, "placement": getattr(c, "placement", []), "graph_notes": g["notes"], "events": getattr(c, "report_events", {}), "validator": {"ok": res["ok"], "schema_errors": res["schema_errors"],
+              "auto_moves": c.auto_moves, "routes": c.routes, "placement": getattr(c, "placement", []), "graph_notes": g["notes"], "events": getattr(c, "report_events", {}), "validator": {"ok": res["ok"], "schema_errors": res["schema_errors"],
               "errors": [{"id": f["id"], "offenders": f["offenders"]} for f in res["rule_failures"]], "warnings": [{"id": w["id"], "offenders": w["offenders"]} for w in res["rule_warnings"]],
               "unverified": res["unverified"]}}
     if not res["ok"]:
