@@ -616,3 +616,12 @@ def test_auto_never_asks_for_steps():
     mission = compile_spec(copy.deepcopy(spec))["mission"]
     b = small_brief(spec, mission)
     assert briefing.problems(spec, mission, b) == []
+
+
+def test_a_pacing_mark_later_than_the_limit_is_refused():
+    mission = compile_spec(copy.deepcopy(SMALL))["mission"]
+    b = small_brief(SMALL, mission)
+    b["phases"]["Destroy the SAM truck"]["pace"] = "~15:00"      # the limit is 10:00
+    assert any("later than the limit" in p for p in briefing.problems(SMALL, mission, b))
+    b["phases"]["Destroy the SAM truck"]["pace"] = "~05:00"
+    assert briefing.problems(SMALL, mission, b) == []

@@ -735,7 +735,7 @@ def main(argv=None):
     s = sp.add_parser("logs"); s.add_argument("name", nargs="?"); s.add_argument("--keep", type=int, metavar="N", help="prune: keep the newest N runs")
     s.add_argument("--older-than", type=float, metavar="DAYS", help="prune: runs started more than DAYS ago"); s.add_argument("--yes", action="store_true")
     s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_logs)
-    s = sp.add_parser("log"); s.add_argument("kind", choices=["start", "user", "agent", "question", "answer", "final"]); s.add_argument("text", nargs="?")
+    s = sp.add_parser("log", epilog="--why \"one line\" records the reason for the call (every command takes it); --run NAME pins the session"); s.add_argument("kind", choices=["start", "user", "agent", "question", "answer", "final"]); s.add_argument("text", nargs="?")
     s.add_argument("--mission", help="file the run under this mission (default: the first mission a command names)")
     s.set_defaults(f=cmd_log)
     a = ap.parse_args(argv)

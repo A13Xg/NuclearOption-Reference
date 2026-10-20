@@ -44,6 +44,11 @@ def case_ids():
 def load_mission(ref):
     """(mission, build_report or None) for a work/ mission name or a mission file."""
     spec_p = os.path.join(paths.WORK, ref, "spec.json")
+    built_p = os.path.join(paths.WORK, ref, ref + ".json")
+    if os.path.isfile(spec_p) and os.path.isfile(built_p) and os.path.getmtime(built_p) > os.path.getmtime(spec_p):
+        # the built file is newer than the spec: `ops` edits were made to it, so score that, not a recompile of the spec
+        with open(built_p, encoding="utf-8") as f:
+            return json.load(f), None
     if os.path.isfile(spec_p):
         with open(spec_p, encoding="utf-8") as f:
             spec = json.load(f)

@@ -31,9 +31,7 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
 - [ ] The compiler refuses vehicles at or below 15 m on the heightmap, but the game's Tutorial 5 places its SAM site at 13-14 m. Revisit the limit, which came from vehicles that vanished near a coast (**needs owner** to play a test).
 
 - [ ] **Difficulty at a fixed 300 m attack height** *(IF)*: `ATTACK_AGL_M` leaves out StratoLance sites (their 500 m floor) and the Boltstrike (no line of sight at 300 m), so the score can be wrong either way. The Iraqi Freedom build's 2500 m start scored about 5.5 (HARD), and the builder removed units until it said NORMAL (`analysis.py:482`).
-- [ ] **Waiving `playable` hides every playability finding** *(IF)*: `intent.waive` drops feasibility, threat and turnaround findings, including ones added later (`intent.py:138-141`). Waive one check at a time instead. The `allies` warning cannot be silenced, though it never fails a build.
 - [ ] **Buildings get no relief or coast check** *(IF)*: a required Command Radar stood on 57 m of relief, and emplacements sat 125 m from the sea at 9 m; neither was reported.
-- [ ] **Truck2-RSAM is documented as a proven StratoLance** *(IF)*: REFERENCE.md, `unk.sam-network`, `analysis.py:137` and `compile.py:589` say it fires with a radar within 250 m. The only recorded near-radar launch is `SAMTrailer1`; of the four Truck2-RSAM runs in `sam.stratolance-no-launch`, one had no radar and the other three had radars 500 m or more away. Move Truck2-RSAM to unknown until a near-radar run shows a launch.
 
 ### 3. Agent understanding (Phase 4)
 - [ ] **Map understanding (needs owner: design questions).** The agent cannot see the map; the only names it can look up are airbases, and `where` answers one point at a time *(MH, NR)*.
@@ -64,9 +62,6 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
 - [ ] `--json` output for `new`, `add` and `set` (`build --json` exists).
 
 - [ ] **Loadout presets are hidden and wrong for strike roles** *(IF)*: `armed` takes the first option on every station (`mission_builder.py:237-252`), and `use` lists the preset names without their contents. For the Ifrit that gave air-to-air missiles only, so a second strike wave could not hit ground targets. Print each preset's mounts, add strike and air presets, and warn when a friendly strike group carries no anti-surface weapon (`allies` skips aircraft, `analysis.py:309`).
-- [ ] **Placement errors name an internal function and give no reason** *(IF)*: the error says "use terrain.is_flat_land" (`mission_builder.py:103`), and `where` says "flat land: False" without the slope or relief. On Ignus this cost four placement failures. Report the relief and the nearest valid site.
-- [ ] **`install` writes the game's Missions folder whenever the game's data folder exists** *(IF)*: `install.py:76-78`. A field test installed its mission there although the test prompt said the game was absent, and the game was in fact installed. SKILL step 6 does not mention `--export local`. Document it, and have field tests pass `--export local`.
-- [ ] `log --help` omits `--why` *(IF)*.
 
 ### 4. Open questions for play (needs owner)
 - `unk.sam-network`: the exact radar distance limit (250-400 m), how many sites engage one target, and whether one radar serves several launchers.
@@ -77,11 +72,8 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
 - *(IF)* Does "Lost over the city" fire when the player leaves the aircraft on purpose, for example to win by ejecting or landing on a carrier?
 
 ### 4b. Player briefing
-- [ ] **needs owner:** does a time limit count as one of the "ways to fail" in the auto variant rule (DESIGN_SPEC section 6)? Today a limit plus one protected unit makes a mission Full; count distinct failure conditions rather than events either way.
+- [ ] The auto variant now follows how specialised the tasks are (`pick_variant`): the clock alone no longer counts as a way to fail, so a limit plus one protected unit is Standard, not Full. Revisit the thresholds after the first field-test briefings.
 - [ ] A wave started after a phase (`after`/`dormant`) now makes the auto choice Full, but a user-forced Basic or Standard still does not show it: list relative timed calls in every template, or warn when the forced variant hides one.
-- [ ] Time-bar crowding: the "more than five timed events" rule ignores pacing marks, so many paced phases shrink every label (text cut after two lines without a warning). Count every mark, and have `problems()` reject a pacing mark later than the limit or hold.
-- [ ] `evaluate.py` recompiles `spec.json`, so `ops` edits to a built mission are not scored: load the built file when it is newer than the spec.
-- [ ] `turnaround` (`nomlib/analysis.py`) repeats a finding when several objectives start the same wait.
 
 ### 5. Slimming (Phase 1)
 - [ ] Rewrite wording left over from the research setting in `library/unknowns.json`, `library/facts.json` and component pitfalls ("session N", "headless runs"); this text reaches the agent through `catalogUse.py use`.
@@ -121,6 +113,12 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
   - the auto variant: a hold timer or a single timed warning no longer makes a mission Full; a wave started after a phase does;
   - `install` copies a briefing only if it passed its fit check and is newer than both the build and `brief.json`;
   - CI: the browser tests now pass on GitHub's runners (which have Chrome); one job per Python version, pinned runner, pip cache, cancels superseded runs.
+- **Briefing: form follows the task (October 2026):**
+  - `auto` picks Basic, Standard or Full by how specialised each task is (a spot, capture, reach, close-approach or landing task; only some targets needed; starts after something else; has its own deadline), not by the failure conditions alone; one complex task favours the fuller layout;
+  - a variant the user forces that is smaller than the mission calls for gets `phases.ID.steps` (2-4 sub-tasks sharing the task's time);
+  - failure criteria are named in the briefing and in the docs: back at base in time, a protected unit or area (PROTECT), a deadline on one task (TASK);
+  - a pacing mark later than the limit is refused and every mark counts towards time-bar crowding.
+- **Smaller fixes (October 2026):** `playable` is waived one check at a time (`playable.feasibility|threats|turnaround`); placement errors and `where` give the reason in numbers and the nearest flat land; `install` docs say `--export local` (field tests pass it); `evaluate.py` scores the built file when it is newer than the spec; `turnaround` reports a wait once; `log --help` shows `--why`; Truck2-RSAM no longer documented as a proven StratoLance.
 - **Session logs and export:** per-mission runs, `--why` on every call, run stats, `--logs`; `install`/`export` to the game and `exportedMissions/`.
 - **This repository's own version and pre-push ledger (October 2026):** `VERSION` (`tools/version.py`), `major.minor.incremental`; `incremental` auto-bumps by 1 on every push to `main` (`.github/workflows/version.yml`) and rolls into `minor` at 10 rather than ever reaching `.10`; `major`/`minor` are bumped by judgment. `LEDGER.json` (`tools/ledger.py`) tracks what has been done since the last push (add, list, find by id or keyword, remove, clear), cleared as the last step before each commit+push so it never shows already-pushed work. See ONBOARDING.md.
 

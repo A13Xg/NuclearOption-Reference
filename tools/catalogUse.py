@@ -606,6 +606,10 @@ def cmd_where(a):
     print(f"  ground height: {h if h is None else round(h, 1)} m;  in terrain data: {terrain.in_bounds(mp, a.x, a.z)}")
     if h is not None:
         print(f"  open water (300 m clear): {terrain.is_open_water(mp, a.x, a.z, 300.0)};  flat land: {terrain.is_flat_land(mp, a.x, a.z)};  distance to land: {terrain.distance_to_land(mp, a.x, a.z)}")
+        if not terrain.is_flat_land(mp, a.x, a.z):
+            near = terrain.nearest_flat_land(mp, a.x, a.z)
+            print(f"  not flat land: {terrain.why_not_flat(mp, a.x, a.z) or 'no reason found'}"
+                  + (f"; nearest flat land ({near[0]}, {near[1]}), {near[2]} m away" if near else "; no flat land within 6 km"))
 
 
 def cmd_can(a):

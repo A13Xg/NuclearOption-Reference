@@ -136,7 +136,7 @@ def air_threats(u):
 
 STRATOLANCE = ("Truck2-RSAM", "SAMTrailer1")
 SAM_RADARS = ("HLT-R", "Truck2-R")
-RADAR_NEAR_M = 250.0   # fired with an HLT or MSV radar 40-250 m away; not at 400 m or with none (facts sam.stratolance-radar-distance, sam.stratolance-radar-near)
+RADAR_NEAR_M = 250.0   # the SAMTrailer1 fired with an HLT radar 40-250 m away (no Truck2-RSAM run had one that near: unknown); not at 400 m or with none (facts sam.stratolance-radar-distance, sam.stratolance-radar-near)
 
 
 def overlaps(a, b):
@@ -591,7 +591,7 @@ def turnaround(mission, g, us, map_name):
     objs = {o["UniqueName"]: o for o in mission.get("objectives", []) if isinstance(o, dict)}
     outs = {o["UniqueName"]: o for o in mission.get("outcomes", []) if isinstance(o, dict)}
     by_id = {u["id"]: u for u in us}
-    out = []
+    out, seen = [], set()   # several objectives that start the same wait report it once
     for name, tg, _ in _player_targets(mission, g, us, pf):
         for on in objs[name].get("Outcomes", []):
             x = outs.get(on) or {}
@@ -607,12 +607,14 @@ def turnaround(mission, g, us, map_name):
                 p = min(pts, key=lambda q: math.hypot(q["x"] - cx, q["z"] - cz))
                 leg = math.hypot(p["x"] - cx, p["z"] - cz) / CRUISE_MS
                 lull, need = _num(w.get("seconds")), TURN_GROUND_S + 2 * leg
-                if lull < need:
+                if lull < need and (wn, "lull") not in seen:
+                    seen.add((wn, "lull"))
                     out.append({"check": "turnaround", "text": f"after {name!r} the next enemies come in {lull:g} s ({wn!r}), but flying back to {p['where']} ({leg * CRUISE_MS / 1000:.1f} km), "
                                                                f"rearming and returning takes about {need:.0f} s: make the lull at least {math.ceil(need / 30) * 30} s if the player is meant to rearm in it"})
                 for a in (s for s in hostile if s["list"] == "aircraft"):
                     eta = lull + math.hypot(a["x"] - p["x"], a["z"] - p["z"]) / min(a["info"]["speed_ms"] or 200.0, 250.0)
-                    if eta < leg + TURN_GROUND_S:
+                    if eta < leg + TURN_GROUND_S and (wn, a["id"]) not in seen:
+                        seen.add((wn, a["id"]))
                         out.append({"check": "turnaround", "text": f"{a['id']} ({a['info']['name']}), spawned by {wn!r}, can reach {p['where']} about {eta:.0f} s after {name!r} completes, "
                                                                    f"while a player who went to rearm is still on the ground (until about {leg + TURN_GROUND_S:.0f} s): spawn it later or farther out"})
     return out

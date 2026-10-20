@@ -97,6 +97,37 @@ def is_flat_land(map_name, x, z, radius=60.0, min_height=15.0, max_relief=6.0):
     return r is not None and r <= max_relief and height_at(map_name, x, z) > min_height and max_within(map_name, x, z, radius) > min_height
 
 
+def why_not_flat(map_name, x, z, radius=60.0, min_height=15.0, max_relief=6.0):
+    """'' when (x, z) is flat land, else the reason in numbers: outside the data, the height under the limit, or the relief over it."""
+    if not in_bounds(map_name, x, z):
+        return "outside the terrain data"
+    h, r = height_at(map_name, x, z), relief(map_name, x, z, radius)
+    if h is None or r is None:
+        return "no terrain data there"
+    if h <= min_height:
+        return f"ground at {h:.0f} m, not above the {min_height:g} m a vehicle needs (water or a coast)"
+    if max_within(map_name, x, z, radius) <= min_height:
+        return f"land within {radius:g} m dips to {min_height:g} m or less (a coast)"
+    if r > max_relief:
+        return f"{r:.0f} m of relief within {radius:g} m, over the {max_relief:g} m allowed"
+    return ""
+
+
+def nearest_flat_land(map_name, x, z, max_r=6000.0, step=200.0, **kw):
+    """(x, z, distance_m) of the closest flat-land site found in growing rings around (x, z), or None within max_r."""
+    import math
+    r = 0.0
+    while r <= max_r:
+        n = max(1, int(2 * math.pi * r / step)) if r else 1
+        for k in range(n):
+            a = 2 * math.pi * k / n
+            px, pz = x + r * math.cos(a), z + r * math.sin(a)
+            if is_flat_land(map_name, px, pz, **kw):
+                return round(px), round(pz), round(r)
+        r += step
+    return None
+
+
 def distance_to_land(map_name, x, z, max_r=2000.0, step=20.0):
     """Distance in metres from (x, z) to the nearest heightmap point above 0 m, searched in growing rings up to max_r; None if none within max_r."""
     import math

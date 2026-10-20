@@ -645,6 +645,10 @@ def problems(spec, mission, brief, variant=None):
         pace = p.get("pace", "")
         if pace and not re.fullmatch(r"~?\d{1,3}:[0-5]\d", pace):
             out.append(f"phases.{pid}.pace: {pace!r} is not a time such as ~15:00")
+        elif pace and (f.limit or f.hold):
+            m_, s_ = pace.lstrip("~").split(":")
+            if int(m_) * 60 + int(s_) > (f.limit or f.hold):
+                out.append(f"phases.{pid}.pace: {pace} is later than the {'limit' if f.limit else 'hold'} (T+{mmss(f.limit or f.hold)}): the mark would fall off the time bar")
     allowed = set(f.enemy_ids()) | {r for e in f.phases for r in f.rows_of(e)}
     for tid in brief.get("targets", {}):
         if tid not in allowed:
@@ -893,7 +897,7 @@ def _timebar(f, phases, timed):
     for p in phases:
         if p["pace_s"]:
             marks.append((p["pace_s"], "pace", f"{p['pace']} {p['mark']}", f"pacing mark: {p['title']}"))
-    crowded = len(timed) > 5   # too many to label: the markers stay, the calls list below names them
+    crowded = len(timed) + len(marks) > 5   # every mark counts, pacing marks too: too many to label, so the markers stay and the calls list below names them
     for e in timed:
         marks.append((e["at"], "ev", "" if crowded else f"{mmss(e['at'])} {_short(e['title'], 18)}", f"{e['at_text']} {e['title']}"))
     if f.limit:

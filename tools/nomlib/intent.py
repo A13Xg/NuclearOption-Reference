@@ -125,8 +125,10 @@ def compare(expect, mission, rep, build_report=None):
         n = sum(1 for o in objectives if o.get("Type") != "None" and not o.get("Hidden"))
         row("visible", _show(expect["visible"]), n, _fits(expect["visible"], n))
     if expect.get("playable"):
-        bad = [f["text"] for f in rep.get("playability", []) if f["check"] in ("feasibility", "threats", "turnaround")]
-        row("playable", "no feasibility, threat or turnaround finding", f"{len(bad)} finding(s)" + (f": {bad[0][:120]}" if bad else ""), not bad)
+        # one row per check, so a waiver names the one finding it accepts (`playable.threats`); waiving `playable` still accepts all three
+        for chk in ("feasibility", "threats", "turnaround"):
+            bad = [f["text"] for f in rep.get("playability", []) if f["check"] == chk]
+            row(f"playable.{chk}", f"no {chk} finding", f"{len(bad)} finding(s)" + (f": {bad[0][:120]}" if bad else ""), not bad)
     if "difficulty" in expect:
         want = [expect["difficulty"]] if isinstance(expect["difficulty"], str) else list(expect["difficulty"])
         got = next((f.get("rating") for f in rep.get("playability", []) if f["check"] == "difficulty"), None)
@@ -137,8 +139,9 @@ def compare(expect, mission, rep, build_report=None):
         row("relies_on", "only " + (", ".join(expect["relies_on"]) or "nothing untested"), ", ".join(got) or "nothing", not extra)
     waive = expect.get("waive") or {}
     for r in rows:
-        if not r["ok"] and r["item"] in waive:
-            r["ok"], r["waived"] = True, waive[r["item"]]
+        key = r["item"] if r["item"] in waive else "playable" if r["item"].startswith("playable.") and "playable" in waive else None
+        if not r["ok"] and key:
+            r["ok"], r["waived"] = True, waive[key]
     return rows
 
 
