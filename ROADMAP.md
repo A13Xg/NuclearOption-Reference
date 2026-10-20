@@ -58,18 +58,18 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
 - [ ] **Reject invalid edits (needs owner).** `add` and `set` save an entry that does not compile. A safe version refuses only problems local to the new entry (unknown fields, wrong types, unknown type keys).
 - [ ] `--json` output for `new`, `add` and `set` (`build --json` exists).
 
-### 3b. Player briefing
-- [ ] **needs owner:** does a time limit count as one of the "ways to fail" in the auto variant rule (DESIGN_SPEC section 6)? Today a limit plus one protected unit makes a mission Full; count distinct failure conditions rather than events either way.
-- [ ] A wave started after a phase (`after`/`dormant`) now makes the auto choice Full, but a user-forced Basic or Standard still does not show it: list relative timed calls in every template, or warn when the forced variant hides one.
-- [ ] Time-bar crowding: the "more than five timed events" rule ignores pacing marks, so many paced phases shrink every label (text cut after two lines without a warning). Count every mark, and have `problems()` reject a pacing mark later than the limit or hold.
-- [ ] `evaluate.py` recompiles `spec.json`, so `ops` edits to a built mission are not scored: load the built file when it is newer than the spec.
-- [ ] `turnaround` (`nomlib/analysis.py`) repeats a finding when several objectives start the same wait.
-
 ### 4. Open questions for play (needs owner)
 - `unk.sam-network`: the exact radar distance limit (250-400 m), how many sites engage one target, and whether one radar serves several launchers.
 - `unk.vehicle-route-following` and `unk.hold-false-drive`: when ground vehicles keep to their route or advance on their own.
 - `unk.weapon-vs-armour`: hits needed per weapon and armour tier.
 - Playing the original Midnight Hammer and Night Rescue missions: their files are not on this machine.
+
+### 4b. Player briefing
+- [ ] **needs owner:** does a time limit count as one of the "ways to fail" in the auto variant rule (DESIGN_SPEC section 6)? Today a limit plus one protected unit makes a mission Full; count distinct failure conditions rather than events either way.
+- [ ] A wave started after a phase (`after`/`dormant`) now makes the auto choice Full, but a user-forced Basic or Standard still does not show it: list relative timed calls in every template, or warn when the forced variant hides one.
+- [ ] Time-bar crowding: the "more than five timed events" rule ignores pacing marks, so many paced phases shrink every label (text cut after two lines without a warning). Count every mark, and have `problems()` reject a pacing mark later than the limit or hold.
+- [ ] `evaluate.py` recompiles `spec.json`, so `ops` edits to a built mission are not scored: load the built file when it is newer than the spec.
+- [ ] `turnaround` (`nomlib/analysis.py`) repeats a finding when several objectives start the same wait.
 
 ### 5. Slimming (Phase 1)
 - [ ] Rewrite wording left over from the research setting in `library/unknowns.json`, `library/facts.json` and component pitfalls ("session N", "headless runs"); this text reaches the agent through `catalogUse.py use`.
