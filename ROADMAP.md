@@ -19,16 +19,21 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
 ### 1. Measure the agent (Phase 2)
 - [ ] **needs owner:** replace the two reconstructed field-test requests in `eval/cases/` (`midnight_hammer`, `night_rescue`) with the original texts from the field-test records in the claude.ai project, and add their as-built specs as regression fixtures.
 - [ ] **needs owner:** a runner for the field-test loop in `testPromptGuide.md` (pseudo-user, builder, reviewer, then `evaluate.py`) and a baseline score per model. Decide how it runs (sub-agents in a session or `claude -p`) and the cost per run.
-- [ ] An Ignus carrier-strike pattern *(IS)*; the evaluation set now has `island_sam_strike` (nine cases).
+- [ ] An Ignus carrier-strike pattern *(IS)*; the evaluation set now has `island_sam_strike` (nine cases). The Iraqi Freedom request (Ignus night strike with a second wave of real air defence, *(IF)*) is a candidate case: its `expect` block must require a second wave that can strike ground targets, which the first build did not have.
 - [ ] Grow the evaluation set to 15-30 cases (escort, CAP, capture, island hopping, night and weather), and fold the session-log stats into the score (`--why` coverage, failed calls, request and final message logged, a passing build).
 - [ ] Extend the regression suite: the remaining `ops` edits (remove, clone, move, loadout, refusals), `sweep`, a corrupt `spec.json`.
 
 ### 2. Make PASS mean playable (Phase 3)
 - [ ] **Stale events:** messages that fire after the phase they describe is over ("Now or never" after the pickup) *(NR)*. An optional `about: id` on events would also catch warning zones placed far from the unit they warn about. **needs owner** to agree the field.
 - [ ] `auto` `avoid: [ids]`: keep a site clear of named units or objective positions (needs placement after the events are read).
-- [ ] The armour-aware feasibility estimate. One run showed no simple threshold (`combat.armour-tier-observed`); more pairs are needed (`unk.weapon-vs-armour`, **needs owner** to play).
+- [ ] The armour-aware feasibility estimate. One run showed no simple threshold (`combat.armour-tier-observed`); more pairs are needed (`unk.weapon-vs-armour`, **needs owner** to play). Sharpened *(IF)*: the check cites the tier-8 bunker that survived seven AGM-1 hits, but with a GPO-500 aboard it still assumes one hit (`analysis.py:269`), so every objective after that bunker looks reachable.
 - [ ] Mark the static-analysis limits in the report: a mission that depends on the player is "conditional"; a timer stopped by a conditional stopper is not flagged; `faction`, `settings` and `player.aircraft` contents are checked by the schema only; faction names other than Boscali and Primeva report as "Other".
 - [ ] The compiler refuses vehicles at or below 15 m on the heightmap, but the game's Tutorial 5 places its SAM site at 13-14 m. Revisit the limit, which came from vehicles that vanished near a coast (**needs owner** to play a test).
+
+- [ ] **Difficulty at a fixed 300 m attack height** *(IF)*: `ATTACK_AGL_M` leaves out StratoLance sites (their 500 m floor) and the Boltstrike (no line of sight at 300 m), so the score can be wrong either way. The Iraqi Freedom build's 2500 m start scored about 5.5 (HARD), and the builder removed units until it said NORMAL (`analysis.py:482`).
+- [ ] **Waiving `playable` hides every playability finding** *(IF)*: `intent.waive` drops feasibility, threat and turnaround findings, including ones added later (`intent.py:138-141`). Waive one check at a time instead. The `allies` warning cannot be silenced, though it never fails a build.
+- [ ] **Buildings get no relief or coast check** *(IF)*: a required Command Radar stood on 57 m of relief, and emplacements sat 125 m from the sea at 9 m; neither was reported.
+- [ ] **Truck2-RSAM is documented as a proven StratoLance** *(IF)*: REFERENCE.md, `unk.sam-network`, `analysis.py:137` and `compile.py:589` say it fires with a radar within 250 m. The only recorded near-radar launch is `SAMTrailer1`; of the four Truck2-RSAM runs in `sam.stratolance-no-launch`, one had no radar and the other three had radars 500 m or more away. Move Truck2-RSAM to unknown until a near-radar run shows a launch.
 
 ### 3. Agent understanding (Phase 4)
 - [ ] **Map understanding (needs owner: design questions).** The agent cannot see the map; the only names it can look up are airbases, and `where` answers one point at a time *(MH, NR)*.
@@ -47,22 +52,29 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
   - one vocabulary for settings and the `environment` action (`weatherIntensity`/`timeOfDay` against `weather`/`time_of_day`), with key ranges and what "rain" and "night" mean *(NR)*;
   - how to let the player choose their aircraft (no air start; spawn at a faction airbase), with the rank and funds it needs *(NR)*;
   - helicopter air-start speeds *(NR)*;
-  - offsets relative to a heading (`ahead`, `right`).
+  - offsets relative to a heading (`ahead`, `right`), and that `bearing` is absolute (`compile.py:141`): `bearing 90` is east, not the right wing, unless the player heads north *(IF)*.
 - [ ] **Faction fit** *(IS)*:
   - which ship and aircraft types belong to which side in the game's own missions (the agent gave a Boscali group Primeva types). Read it from the 39 built-in missions, since the catalog has no faction field.
 - [ ] **`use UNIT` shows the weapon envelopes** the catalog already holds (range, minimum and maximum target altitude, speed limit), and unit weapon names (`RAM-45`, `StratoLance R9`) resolve in `use`. Add a threat query ("what can hit a point at altitude A") so "fly low" or "stand off" can be designed rather than guessed *(IS)*.
-- [ ] RELIES ON should list `unk.ignus-airbase-owner` when a mission uses an Ignus airbase *(IS)*. Rearming on a carrier deck follows the game code (stop within 120 m) but was not played.
+- [ ] RELIES ON should list `unk.ignus-airbase-owner` when a mission uses an Ignus airbase *(IS)*. Rearming on a carrier deck follows the game code (stop within 120 m) but was not played. Sharpened *(IF)*: it also drops unknowns on verified components: night lighting, the join allowance a rearm needs, the carrier sortie, rearming on the deck, the owner of an airbase 5.7 km from the target, and an objective started after its targets have died.
 - [ ] Native runway positions: the tools have only airbase centres, so placed units cannot be kept off a native runway or put on its apron automatically (the Maris apron in `last_stand` was read from a replay). Taking runways and aprons from the game's scene files would allow an `auto` "apron" site.
 - [ ] `list airbases`: show coordinates, grid and which aircraft can use each (*(IS)*: Island7 Airstrip lay 21 km from the target with no owner shown).
-- [ ] `find`: fall back to the description search when nothing matches, and index the weapons that units carry, not only mounts.
+- [ ] `find`: fall back to the description search when nothing matches, and index the weapons that units carry, not only mounts. Substitutes for drones and AI strike packages *(IF)*: `find predator` returned nothing, so a 'coordinated push' could only be messages.
 - [ ] **Reject invalid edits (needs owner).** `add` and `set` save an entry that does not compile. A safe version refuses only problems local to the new entry (unknown fields, wrong types, unknown type keys).
 - [ ] `--json` output for `new`, `add` and `set` (`build --json` exists).
+
+- [ ] **Loadout presets are hidden and wrong for strike roles** *(IF)*: `armed` takes the first option on every station (`mission_builder.py:237-252`), and `use` lists the preset names without their contents. For the Ifrit that gave air-to-air missiles only, so a second strike wave could not hit ground targets. Print each preset's mounts, add strike and air presets, and warn when a friendly strike group carries no anti-surface weapon (`allies` skips aircraft, `analysis.py:309`).
+- [ ] **Placement errors name an internal function and give no reason** *(IF)*: the error says "use terrain.is_flat_land" (`mission_builder.py:103`), and `where` says "flat land: False" without the slope or relief. On Ignus this cost four placement failures. Report the relief and the nearest valid site.
+- [ ] **`install` writes the game's Missions folder whenever the game's data folder exists** *(IF)*: `install.py:76-78`. A field test installed its mission there although the test prompt said the game was absent, and the game was in fact installed. SKILL step 6 does not mention `--export local`. Document it, and have field tests pass `--export local`.
+- [ ] `log --help` omits `--why` *(IF)*.
 
 ### 4. Open questions for play (needs owner)
 - `unk.sam-network`: the exact radar distance limit (250-400 m), how many sites engage one target, and whether one radar serves several launchers.
 - `unk.vehicle-route-following` and `unk.hold-false-drive`: when ground vehicles keep to their route or advance on their own.
 - `unk.weapon-vs-armour`: hits needed per weapon and armour tier.
 - Playing the original Midnight Hammer and Night Rescue missions: their files are not on this machine.
+- *(IF)* Does an objective started after its targets have already died complete? If not, a mission that lets the player kill the SAMs first has no route to Victory.
+- *(IF)* Does "Lost over the city" fire when the player leaves the aircraft on purpose, for example to win by ejecting or landing on a carrier?
 
 ### 4b. Player briefing
 - [ ] **needs owner:** does a time limit count as one of the "ways to fail" in the auto variant rule (DESIGN_SPEC section 6)? Today a limit plus one protected unit makes a mission Full; count distinct failure conditions rather than events either way.
@@ -165,6 +177,8 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
    - Island Strike was "very hard, nearly impossible". The carrier spawn worked (an EW-25 Medusa bought on the deck; `spawn.player-carrier`). Two Shard corvettes sat on the approach and fired RAM-45s from up to 14.5 km (`sam.corvette-range`), and RAM-45s and StratoLances locked 11 of the player's 26 ARAD-116s (`combat.point-defence`). No check rated it: the new `difficulty` finding calls it very hard (8). The rebuild (v3) moves the corvettes off the approach, drops one SAM per site and lets the player respawn and rearm on the carrier: hard (4.5).
    - Last Stand was "okay", but the 2-minute lulls were too short to land, rearm and take off, and landing did not rearm. The game code and the replay agree: the player stopped 850 m from Maris Airport's munitions bunkers, outside their 300 m range (`rearm.player-stop-near`), and no native building refuels (`refuel.no-native-building`). The rebuild (v3) has 330 s lulls with a one-minute warning, the fighters 2 minutes after each wave, a munitions truck and a fuel tanker on the apron where the player stopped, and join funds for rearming.
    - New checks from it: `support`, `turnaround`, `difficulty`, point defence in feasibility; the registry now holds each native airbase's munitions bunkers and the Annex carrier as a verified spawn.
+
+9. **Field test: "Iraqi Freedom" (October 2026)** *(IF)*. Same three-agent process: a Haiku pseudo-user who researched the opening night of Operation Iraqi Freedom (March 2003), a Sonnet builder, and an Opus reviewer. The request was a dark night approach, a bunker in a city struck after Tomahawks from ships, and a second wave with real air defence. It built on Ignus with **PASS (intent 17/17, `playable` waived)**, but fidelity is partial: the second wave is four Ifrits with air-to-air missiles only, so it cannot strike the air defences or command sites the story gives it; the city is six industrial buildings on the coast; Tomahawks and the drone are timed removals and messages. The reviewer found the handover misstated the wave's loadout and spawn point, the difficulty rating and the StratoLance coverage. The builder also reported the game as not installed; it is installed, and `install` wrote a test mission into the game's Missions folder, which was removed.
 
 ## Data
 - `catalog/catalog.json` values ending `-UNV` are not supported by the game's files; 7 `UNK` remain (the UFO placeholders).
