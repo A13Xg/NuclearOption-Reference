@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Island Strike Storyline</title>
+<style>
+@page { size: letter portrait; margin: 0; }
+:root{
+  --bg:#1a1b26; --card:#24283b; --line:#2f3450; --head:#7aa2f7; --str:#9ece6a;
+  --mut:#565f89; --acc:#bb9af7; --btn:#3b4261; --txt:#c0caf5;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;background:var(--bg);color:var(--txt);}
+body{font:9.7px/1.45 ui-monospace,"Cascadia Mono",Consolas,"DejaVu Sans Mono",monospace;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;}
+.page{width:8.5in;height:11in;margin:0 auto;padding:.36in .4in .3in;overflow:hidden;
+  display:flex;flex-direction:column;gap:8px;background:var(--bg);}
+@media screen{ body{padding:16px 0;} .page{outline:1px solid var(--line);} }
+@media screen and (max-width:8.6in){ .page{width:100%;height:auto;min-height:11in;} .main{grid-template-columns:1fr !important;} }
+.tokyo{background:#1a1b26;color:#7aa2f7;font-family:monospace;border:1px solid #24283b;}
+.tokyo-string{color:#9ece6a;} .tokyo-comment{color:#565f89;}
+h1,h2,h3{font-family:monospace;color:var(--head);margin:0;}
+.mut{color:var(--mut);} .str{color:var(--str);} .acc{color:var(--acc);}
+p{margin:0 0 4px;} b{color:#c0caf5;}
+ul{margin:0;padding-left:13px;} li{margin:0 0 2px;} li::marker{color:var(--mut);}
+.card{background:var(--card);border:1px solid var(--line);padding:7px 9px;}
+h2{font-size:9.8px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px;}
+
+/* masthead */
+.mast{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:end;border-bottom:2px solid var(--head);padding-bottom:6px;}
+.mast h1{font-size:22px;letter-spacing:.04em;line-height:1;}
+.mast .line{font-size:8.4px;color:var(--mut);letter-spacing:.14em;text-transform:uppercase;text-align:right;}
+.mast .line b{color:var(--str);font-weight:400;}
+.blu{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;}
+.blu .tag{background:var(--btn);color:var(--head);padding:3px 6px;font-size:8.4px;letter-spacing:.14em;}
+.blu p{font-size:10.6px;line-height:1.45;margin:0;}
+
+.main{flex:1;display:grid;grid-template-columns:1.6fr 1fr;gap:9px;min-height:0;}
+
+/* storyline spine */
+.spine{position:relative;padding-left:86px;align-self:start;}
+.spine::before{content:"";position:absolute;left:70px;top:6px;bottom:6px;width:2px;background:var(--btn);}
+.beat{position:relative;margin-bottom:11px;}
+.beat::before{content:"";position:absolute;left:-20px;top:4px;width:10px;height:10px;background:var(--bg);border:2px solid var(--head);}
+.beat.done::before{border-color:var(--str);}
+.beat.end::before{border-color:var(--acc);background:var(--acc);}
+.beat.opt::before{border-color:var(--mut);border-style:dashed;}
+.beat .when{position:absolute;left:-86px;width:58px;text-align:right;top:2px;}
+.beat .when b{display:block;color:var(--head);font-size:10px;}
+.beat .when span{display:block;color:var(--mut);font-size:8px;line-height:1.2;}
+.beat h3{font-size:11.8px;margin-bottom:2px;}
+.beat .story{color:#c0caf5;}
+.beat .plan{margin-top:3px;padding:4px 7px;background:var(--card);border:1px solid var(--line);}
+.beat .plan .k{color:var(--mut);font-size:8px;letter-spacing:.12em;margin-right:4px;}
+.beat .call{color:var(--str);}
+.beat.opt .plan{border-style:dashed;}
+
+/* rail */
+.rail{display:flex;flex-direction:column;gap:8px;min-height:0;}
+svg text{font-family:ui-monospace,Consolas,monospace;}
+.ph{color:var(--acc);font-size:8px;letter-spacing:.1em;border:1px solid var(--acc);padding:0 4px;}
+.hd{display:flex;justify-content:space-between;align-items:baseline;}
+table{border-collapse:collapse;width:100%;}
+td{padding:2px 3px;border-bottom:1px solid var(--line);vertical-align:top;}
+tr:last-child td{border-bottom:0;}
+td.r{text-align:right;color:var(--str);white-space:nowrap;}
+td small{display:block;color:var(--mut);font-size:8px;}
+
+.res{display:grid;grid-template-columns:1fr;gap:4px;}
+.res div{padding:4px 7px;background:var(--bg);border:1px solid var(--line);}
+.res .w{border-left:3px solid var(--str);} .res .l{border-left:3px solid var(--acc);}
+.res b{letter-spacing:.12em;}
+
+.kb label{display:flex;gap:7px;align-items:center;padding:2px 0;border-bottom:1px solid var(--line);cursor:pointer;}
+.kb label:last-of-type{border-bottom:0;}
+.kb input[type=checkbox]{appearance:none;-webkit-appearance:none;width:11px;height:11px;border:1px solid var(--head);background:var(--bg);margin:0;flex:none;cursor:pointer;}
+.kb input[type=checkbox]:checked{background:var(--str);border-color:var(--str);}
+.kb input:checked + span{color:var(--mut);text-decoration:line-through;}
+.kb .s{margin-left:auto;color:var(--mut);font-size:8px;}
+.kb .n{color:var(--acc);width:16px;flex:none;}
+.fill{display:flex;gap:6px;align-items:baseline;margin-top:4px;}
+.fill span{color:var(--mut);white-space:nowrap;}
+.fill input{flex:1;min-width:0;background:var(--bg);border:0;border-bottom:1px solid var(--line);color:var(--str);font:inherit;padding:1px 3px;}
+.fill input:focus{outline:1px solid var(--head);}
+button{background:#3b4261;color:#7aa2f7;border:1px solid var(--line);font:inherit;font-size:8px;padding:0 6px;cursor:pointer;}
+.foot{display:flex;justify-content:space-between;color:var(--mut);font-size:8px;border-top:1px solid var(--line);padding-top:4px;}
+@media print{ button{display:none;} .page{outline:0;} }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="mast">
+    <h1>ISLAND STRIKE</h1>
+    <div class="line">Boscali ready room &middot; <b>DEAD</b> &middot; <b>Annex Class Carrier</b> &middot; <b>45:00</b></div>
+  </header>
+
+  <section class="blu">
+    <span class="tag">BOTTOM LINE</span>
+    <p>Primeva's long-range air defence on the island 40 km east of us keeps our fleet at sea. <b class="str" style="color:#9ece6a">Blind it, then break it:</b> two radar trucks first, then three StratoLance R9 launchers, inside 45 minutes. Everything else on the island is in the way, not on the list.</p>
+  </section>
+
+  <div class="main">
+
+    <!-- STORYLINE: story beats with the plan attached -->
+    <section class="spine">
+      <div class="beat">
+        <div class="when"><b>BEFORE</b><span>the story</span></div>
+        <h3>Why you're going</h3>
+        <div class="story">Three <b>StratoLance R9</b> launchers reach out 50 km from the island, cued by two radar trucks that track air targets to about 100 km. That puts this carrier inside their picture. The two <b>OTB-31 landing craft</b> beside us won't go in until the umbrella is down.</div>
+        <div class="plan"><span class="k">TAKE</span><b>FS-20 Vortex</b> <span class="mut">(rank 3; the Annex takes rotary wing and V/STOL only)</span>. <span class="str">ARAD-116</span> for the radars, <span class="str">AGM-68</span> or <span class="str">PAB-80LR</span> for the launchers.</div>
+      </div>
+
+      <div class="beat">
+        <div class="when"><b>00:00</b><span>launch</span></div>
+        <h3>Off the deck, heading 090</h3>
+        <div class="story">You'll hear: <span class="call">"Island strike: the Primeva island lies 40 km east of the carrier&hellip;"</span> The clock is running.</div>
+        <div class="plan"><span class="k">HOW</span>Stay low: the StratoLance's minimum target altitude is 500 m. Come in from the west, not the north: the corvette picket sits ~23 km NNE of Site A.</div>
+      </div>
+
+      <div class="beat">
+        <div class="when"><b>~15:00</b><span>intel mark</span></div>
+        <h3>Blind them: the radar trucks</h3>
+        <div class="story">The <b>HLT Radar Truck</b> sits at Site A beside two launchers, with a <b>T9K41 Boltstrike</b> and a Linebreaker IFV on guard. The <b>MSV Radar</b> is at Site B, 5.8 km ENE, under a <b>Linebreaker SAM</b>.</div>
+        <div class="plan"><span class="k">HOW</span>ARAD-116 reaches 60 km; the Boltstrike reaches 15. Shoot from well outside it, <b>in pairs</b>: RAM-45s shoot down missiles.<br>
+          <span class="k">CALL</span><span class="call">"Both radar trucks are down: the StratoLance launchers are blind"</span></div>
+      </div>
+
+      <div class="beat">
+        <div class="when"><b>~30:00</b><span>intel mark</span></div>
+        <h3>Break them: the three launchers</h3>
+        <div class="story">Blind launchers are just trailers. Two at Site A, one at Site B. The guards are still alive and still shooting.</div>
+        <div class="plan"><span class="k">HOW</span>AGM-68 (1&ndash;15 km, heavy) or PAB-80LR glide bombs (1&ndash;10 km). Pairs again. Out of weapons: land on the carrier and stop to rearm.<br>
+          <span class="k">CALL</span><span class="call">"Long-range air defence destroyed"</span></div>
+      </div>
+
+      <div class="beat opt">
+        <div class="when"><b>ANY</b><span>if time</span></div>
+        <h3>Optional: the corvette picket</h3>
+        <div class="story">Two <b>Shard Class Corvettes</b>, ~40 km NE of the carrier. RAM-45s to 15 km, 20 mm rotary cannon close in.</div>
+        <div class="plan"><span class="k">HOW</span>AGM-99 from well beyond 15 km. No victory credit. <span class="k">CALL</span><span class="call">"Corvette picket sunk"</span></div>
+      </div>
+
+      <div class="beat done">
+        <div class="when"><b>+5 s</b><span>after last kill</span></div>
+        <h3 style="color:#9ece6a">The island goes quiet</h3>
+        <div class="story"><span class="call">"Island air defence broken"</span>. Victory five seconds later. The landing craft get their door.</div>
+      </div>
+
+      <div class="beat end">
+        <div class="when"><b class="acc" style="color:#bb9af7">45:00</b><span>hard limit</span></div>
+        <h3 style="color:#bb9af7">Or the clock wins</h3>
+        <div class="story"><span class="call">"Time is up"</span>. Defeat. <span class="mut">// 15 and 30 are pacing marks, not triggers. Budget one rearm trip.</span></div>
+      </div>
+    </section>
+
+    <!-- RAIL -->
+    <aside class="rail">
+      <div class="card">
+        <div class="hd"><h2>Map</h2><span class="ph">PLACEHOLDER</span></div>
+        <svg viewBox="0 0 300 260" width="100%" role="img" aria-label="Placeholder map">
+          <defs>
+            <pattern id="g6" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#2f3450"/></pattern>
+            <clipPath id="c6"><rect width="300" height="260"/></clipPath>
+          </defs>
+          <!-- 200 m per unit; x -62000 -> 0, z 19000 -> 0 -->
+          <rect width="300" height="260" fill="#1a1b26"/><rect width="300" height="260" fill="url(#g6)"/>
+          <g clip-path="url(#c6)" fill="none">
+            <circle cx="210" cy="126" r="75" stroke="#bb9af7" stroke-dasharray="3 3"/>
+            <circle cx="235" cy="111.5" r="50" stroke="#bb9af7" stroke-dasharray="2 2"/>
+            <circle cx="180" cy="15" r="75" stroke="#565f89" stroke-dasharray="3 3"/>
+            <path d="M16 120 L204 126" stroke="#9ece6a" stroke-dasharray="5 3" stroke-width="1.2"/>
+          </g>
+          <rect x="4" y="116" width="12" height="7" fill="#9ece6a"/>
+          <text x="6" y="111" fill="#9ece6a" font-size="10">CARRIER</text>
+          <path d="M210 120L216 131H204Z" fill="#bb9af7"/><text x="202" y="145" fill="#bb9af7" font-size="10" text-anchor="end">A</text>
+          <path d="M235 105L241 116H229Z" fill="#bb9af7"/><text x="244" y="104" fill="#bb9af7" font-size="10">B</text>
+          <circle cx="176" cy="15" r="3.5" fill="#565f89"/><circle cx="184" cy="15" r="3.5" fill="#565f89"/>
+          <text x="192" y="18" fill="#7aa2f7" font-size="9">picket</text>
+          <text x="105" y="117" fill="#9ece6a" font-size="9" text-anchor="middle">40 km 092</text>
+          <g transform="translate(18,24)"><path d="M0-12L5 5L0 1L-5 5Z" fill="#7aa2f7"/><text x="0" y="16" fill="#7aa2f7" font-size="9" text-anchor="middle">N</text></g>
+          <g transform="translate(10,246)"><path d="M0 0H50M0-3V3M25-2V2M50-3V3" stroke="#7aa2f7"/><text x="25" y="-5" fill="#7aa2f7" font-size="8.5" text-anchor="middle">10 km</text></g>
+          <text x="296" y="255" fill="#565f89" font-size="8" text-anchor="end">grid 5 km &middot; rings 15/10 km</text>
+        </svg>
+      </div>
+
+      <div class="card">
+        <h2>Who's on the island</h2>
+        <table>
+          <tr><td>HLT Radar Truck &middot; MSV Radar<small>eyes for the launchers, unarmed</small></td><td class="r">~100 km</td></tr>
+          <tr><td>StratoLance R9 x3<small>blind without the trucks</small></td><td class="r">2&ndash;50 km</td></tr>
+          <tr><td>T9K41 Boltstrike <span class="mut">A</span><small>16 RAM-45, own radar</small></td><td class="r">0.7&ndash;15 km</td></tr>
+          <tr><td>Linebreaker SAM <span class="mut">B</span><small>24 IRM-S2, heat-seeking</small></td><td class="r">0.5&ndash;10 km</td></tr>
+          <tr><td>Linebreaker IFV <span class="mut">A</span><small>25 mm cannon</small></td><td class="r">2.2 km</td></tr>
+        </table>
+      </div>
+
+      <div class="card res">
+        <div class="w"><b class="str">SUCCESS</b> &middot; both radar trucks + all three launchers destroyed.</div>
+        <div class="l"><b class="acc">FAILURE</b> &middot; 45:00 with any of those five alive.</div>
+      </div>
+
+      <div class="card kb">
+        <div class="hd"><h2>Kill board</h2><button type="button" id="reset6">reset</button></div>
+        <label><span class="n">1</span><input type="checkbox" data-k="radarA"><span>HLT Radar Truck</span><span class="s">A</span></label>
+        <label><span class="n">1</span><input type="checkbox" data-k="radarB"><span>MSV Radar</span><span class="s">B</span></label>
+        <label><span class="n">2</span><input type="checkbox" data-k="samA1"><span>StratoLance R9 #1</span><span class="s">A</span></label>
+        <label><span class="n">2</span><input type="checkbox" data-k="samA2"><span>StratoLance R9 #2</span><span class="s">A</span></label>
+        <label><span class="n">2</span><input type="checkbox" data-k="samB1"><span>StratoLance R9 #3</span><span class="s">B</span></label>
+        <label><span class="n mut">+</span><input type="checkbox" data-k="corv"><span>Corvettes x2</span><span class="s">opt</span></label>
+        <div class="fill"><span>Radars down at:</span><input data-k="tRadar" placeholder="mm:ss"></div>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="foot">
+    <span>Game coords (km): carrier x-60.0 z-5.0 &middot; A x-20.0 z-6.2 &middot; B x-15.0 z-3.3 &middot; picket x-26.0 z16.0</span>
+    <span>Rearm: land on the carrier and stop.</span>
+  </footer>
+</div>
+<script>
+(function(){
+  var KEY='opus_6_island_strike';
+  var st={}; try{st=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){st={};}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+  var els=document.querySelectorAll('[data-k]');
+  els.forEach(function(el){
+    var k=el.getAttribute('data-k');
+    if(el.type==='checkbox'){el.checked=!!st[k];el.addEventListener('change',function(){st[k]=el.checked;save();});}
+    else{el.value=st[k]||'';el.addEventListener('input',function(){st[k]=el.value;save();});}
+  });
+  var r=document.getElementById('reset6');
+  if(r)r.addEventListener('click',function(){st={};save();els.forEach(function(el){if(el.type==='checkbox')el.checked=false;else el.value='';});});
+})();
+</script>
+</body>
+</html>

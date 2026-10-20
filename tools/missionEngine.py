@@ -15,6 +15,12 @@ Usage: python tools/missionEngine.py <command> NAME ...      (from the repo root
                                           (alias: export) copy a built, passing mission to the game's Missions folder and to
                                           exportedMissions/ in this repo (both by default; --export picks one). When the game's folder
                                           is not found the mission still goes to exportedMissions/, and the output says so
+  brief NAME --draft [--variant V] [--force]
+                                          write work/NAME/brief.json for a built mission: the briefing's words, prefilled where the
+                                          mission says them, TODO where the agent writes (templates/briefings/DESIGN_SPEC.md)
+  brief NAME [--variant auto|basic|standard|full] [--brief FILE] [-o FILE] [--no-check]
+                                          check the brief and render the player's one-page briefing to work/NAME/briefing.html;
+                                          a headless Chrome or Edge checks that it fits one sheet (install copies it into the export)
   sweep NAME --vary PATH=v1;v2 [...]      one mission per combination of the varied spec values, in work/NAME/sweep/
   ops TARGET OP ARGS... [-o FILE]         edit a finished mission file (an editor-saved one too): rename, remove, clone, move, height, heading,
                                           faction, loadout, field, translate; TARGET is a file or a built mission name. Every change is re-checked
@@ -41,6 +47,7 @@ import itertools
 import json
 import os
 import re
+import shutil
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -475,14 +482,23 @@ def cmd_install(a):
               f"Exporting {only}to {paths.OUT}: copy the folder into the game's Missions folder yourself")
         want = (want - {"game"}) | {"local"}
     failed = False
+    done = set()
     for target, dest, label in (("game", missions, "exported to the game's Missions folder"), ("local", paths.OUT, "exported to the local folder")):
         if target not in want:
             continue
         try:
             print(f"{label}: {install.install_mission(game_name, mission, dest, 'missionEngine', a.force)}")
+            done.add(target)
         except (install.RefusedOverwrite, ValueError, OSError) as e:
             print(f"not exported to the {'game' if target == 'game' else 'local folder'}: {e}", file=sys.stderr)
             failed = True
+    brief_page = os.path.join(folder(a.name), "briefing.html")
+    if "local" in done and os.path.isfile(brief_page):   # only into a folder this install just wrote, and only a briefing rendered after the last build
+        if os.path.getmtime(brief_page) >= os.path.getmtime(mp):
+            shutil.copyfile(brief_page, os.path.join(paths.OUT, game_name, "briefing.html"))   # the player's briefing goes with the local copy only
+            print(f"briefing copied to {os.path.join(paths.OUT, game_name, 'briefing.html')}")
+        else:
+            print(f"briefing not copied: work/{a.name}/briefing.html is older than the build; run: missionEngine.py brief {a.name}")
     if "local" in want:
         import sessionlog
         mode = "none" if a.no_logs else a.logs
@@ -492,6 +508,58 @@ def cmd_install(a):
         elif sessionlog.enabled():
             print("session logs left out of the exported folder (--logs none)")
     if failed:
+        sys.exit(1)
+
+
+def cmd_brief(a):
+    import briefing
+    spec = load_spec(a.name)
+    mp = mission_path(a.name)
+    if not os.path.isfile(mp):
+        die(f"{a.name} is not built: python tools/missionEngine.py build {a.name}")
+    if os.path.getmtime(spec_path(a.name)) > os.path.getmtime(mp):
+        die(f"work/{a.name}/spec.json changed after the last build: build {a.name} first, so the briefing matches the mission")
+    with open(mp, encoding="utf-8") as f:
+        mission = json.load(f)
+    bpath = os.path.join(folder(a.name), "brief.json")
+    if a.draft:
+        if os.path.isfile(bpath) and not a.force:
+            die(f"work/{a.name}/brief.json exists: edit it, or pass --force to start it over")
+        d = briefing.draft(spec, mission)
+        if a.variant:
+            d["variant"] = a.variant
+        atomic_write(bpath, json.dumps(d, indent=2, ensure_ascii=False) + "\n")
+        print(f"wrote work/{a.name}/brief.json: replace every TODO (its _help says what each field holds), then: missionEngine.py brief {a.name}")
+        return
+    source = a.brief or bpath
+    if not os.path.isfile(source):
+        die(f"no brief at {source}: start one with  python tools/missionEngine.py brief {a.name} --draft")
+    try:
+        brief = briefing.load_json(source)
+    except ValueError as e:
+        die(f"{source} is not valid JSON ({e})")
+    probs = briefing.problems(spec, mission, brief, a.variant)
+    if probs:
+        print(f"CANNOT RENDER the briefing for {a.name}: {len(probs)} problem(s) in {os.path.relpath(source)}")
+        for p in probs:
+            print("  -", p)
+        sys.exit(1)
+    for w in briefing.warnings(spec, mission, brief, a.variant):
+        print("WARNING:", w)
+    data = briefing.view(spec, mission, brief, a.variant)
+    out = a.o or os.path.join(folder(a.name), "briefing.html")
+    briefing.write_text(out, briefing.render(data))
+    print(f"briefing: {data['variant']} ({data['variant_reason']}) -> {os.path.relpath(out)}")
+    if a.no_check:
+        print("fit: not checked (--no-check)")
+        return
+    status, detail = briefing.check_fit(out)
+    print(f"fit: {status}: {detail}")
+    if status == "overflow":
+        if data["variant"] != "full":
+            print(f"if the mission is busy, the {data['variant']} variant may simply be too small for it: try --variant full, or shorten the brief's longest texts")
+        else:
+            print("shorten the brief's longest texts and render again (full is the roomiest variant)")
         sys.exit(1)
 
 
@@ -639,6 +707,10 @@ def main(argv=None):
     s.add_argument("--logs", choices=["all", "latest", "none"], default="all", help="session logs copied into the local export (default all runs)")
     s.add_argument("--no-logs", action="store_true", help="same as --logs none: leave the conversation out of the exported folder")
     s.set_defaults(f=cmd_install)
+    s = sp.add_parser("brief"); s.add_argument("name"); s.add_argument("--draft", action="store_true"); s.add_argument("--force", action="store_true")
+    s.add_argument("--variant", choices=["auto", "basic", "standard", "full"]); s.add_argument("--brief", metavar="FILE", help="read the brief from this file instead of work/NAME/brief.json")
+    s.add_argument("-o", metavar="FILE", help="write the page here instead of work/NAME/briefing.html"); s.add_argument("--no-check", action="store_true", help="skip the headless-browser fit check")
+    s.set_defaults(f=cmd_brief)
     s = sp.add_parser("sweep"); s.add_argument("name"); s.add_argument("--vary", action="append", required=True, metavar="PATH=v1;v2"); s.set_defaults(f=cmd_sweep)
     s = sp.add_parser("ops"); s.add_argument("target"); s.add_argument("op"); s.add_argument("args", nargs="*"); s.add_argument("-o"); s.add_argument("--inplace", action="store_true")
     s.add_argument("--cascade", action="store_true"); s.add_argument("--ground", action="store_true"); s.add_argument("--dy", type=float, default=0.0); s.add_argument("--force", action="store_true"); s.set_defaults(f=cmd_ops)

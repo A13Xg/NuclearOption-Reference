@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Island Strike Run Sheet</title>
+<style>
+  @page { size: letter portrait; margin: 0.3in; }
+  :root {
+    --bg:#1a1b26; --card:#24283b; --line:#2f3450; --head:#ffffff; --blue:#7aa2f7; --ok:#9ece6a;
+    --mute:#565f89; --acc:#bb9af7; --btn:#3b4261; --txt:#c0caf5; --bad:#f7768e; --warn:#e0af68;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { background:var(--bg); -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  body { background:var(--bg); color:var(--txt); font-family:'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace; font-size:10.5px; line-height:1.35; }
+  .tokyo { background:#1a1b26; color:#7aa2f7; font-family:monospace; border:1px solid #24283b; }
+  .tokyo-string { color:#9ece6a; } .tokyo-comment { color:#565f89; }
+  .sheet { width:7.9in; height:10.35in; margin:12px auto; display:flex; flex-direction:column; gap:7px; overflow:hidden; background:var(--bg); }
+  @media screen { .sheet { box-shadow:0 0 0 12px var(--bg), 0 0 0 13px var(--line); margin:24px auto; } }
+  @media print { .sheet { margin:0; box-shadow:none; } .noprint { display:none !important; } }
+
+  h1,h2,h3 { color:var(--head); font-weight:700; letter-spacing:.05em; }
+  h1 { font-size:20px; line-height:1; }
+  h2 { font-size:10px; text-transform:uppercase; color:var(--blue); margin-bottom:4px; letter-spacing:.12em; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:4px; padding:7px 9px; }
+  .mute { color:var(--mute); } .ok { color:var(--ok); } .acc { color:var(--acc); } .bad { color:var(--bad); } .warn { color:var(--warn); } .blue { color:var(--blue); }
+  b { color:#dfe5ff; }
+
+  .top { display:flex; justify-content:space-between; align-items:flex-end; border-bottom:1px solid var(--line); padding-bottom:6px; }
+  .top p { color:var(--mute); margin-top:4px; }
+  .clock { display:flex; align-items:center; gap:8px; }
+  .clock .t { font-size:26px; font-weight:700; color:var(--ok); letter-spacing:.04em; line-height:1; }
+  .clock .t.low { color:var(--bad); }
+  .clock small { display:block; color:var(--mute); font-size:9px; letter-spacing:.1em; }
+  button { background:#3b4261; color:#7aa2f7; border:0; border-radius:3px; font:inherit; font-size:10px; padding:3px 9px; cursor:pointer; }
+
+  .cols { display:grid; grid-template-columns:1fr 360px; gap:8px; flex:1; min-height:0; }
+  .left { display:flex; flex-direction:column; gap:7px; min-height:0; }
+  .right { display:flex; flex-direction:column; gap:7px; }
+
+  /* spine */
+  .spine { position:relative; padding-left:70px; flex:1; display:flex; flex-direction:column; justify-content:space-between; }
+  .spine::before { content:''; position:absolute; left:58px; top:8px; bottom:8px; width:2px; background:var(--line); }
+  .ph { position:relative; }
+  .ph .tm { position:absolute; left:-70px; top:0; width:50px; text-align:right; color:var(--acc); font-weight:700; font-size:10px; }
+  .ph .tm i { display:block; color:var(--mute); font-style:normal; font-weight:400; font-size:9px; }
+  .ph::before { content:''; position:absolute; left:-17px; top:3px; width:10px; height:10px; border-radius:50%; background:var(--bg); border:2px solid var(--acc); }
+  .ph.go::before { border-color:var(--ok); background:var(--ok); }
+  .ph.end::before { border-color:var(--bad); background:var(--bad); }
+  .ph.opt::before { border-color:var(--mute); }
+  .ph h3 { font-size:12px; margin-bottom:2px; }
+  .ph p { margin-bottom:3px; }
+  .msg { color:var(--ok); border-left:2px solid var(--ok); padding-left:6px; margin-top:3px; font-size:10px; }
+  .msg span { color:var(--mute); }
+
+  .tg { display:flex; flex-direction:column; gap:3px; margin:4px 0; }
+  label.t { display:flex; align-items:center; gap:7px; background:var(--card); border:1px solid var(--line); border-radius:3px; padding:3px 7px; cursor:pointer; }
+  label.t .d { color:var(--mute); margin-left:auto; text-align:right; font-size:9.5px; }
+  label.t:has(input:checked) { border-color:var(--ok); }
+  label.t:has(input:checked) b { color:var(--mute); text-decoration:line-through; text-decoration-color:var(--ok); }
+  input[type=checkbox] { appearance:none; -webkit-appearance:none; width:16px; height:16px; flex:none; border:1.5px solid var(--blue); border-radius:3px; background:var(--bg); display:inline-grid; place-content:center; cursor:pointer; }
+  input[type=checkbox]:checked { background:var(--ok); border-color:var(--ok); }
+  input[type=checkbox]:checked::after { content:'\2713'; color:var(--bg); font-weight:700; font-size:13px; line-height:1; }
+
+  /* right */
+  .map svg { display:block; width:100%; height:auto; }
+  .map .cap { color:var(--mute); font-size:9px; margin-top:3px; }
+  dl { display:grid; grid-template-columns:auto 1fr; gap:3px 8px; }
+  dt { color:var(--mute); } dd { color:var(--txt); }
+  .win { border-left:3px solid var(--ok); } .lose { border-left:3px solid var(--bad); }
+  .win h2 { color:var(--ok); } .lose h2 { color:var(--bad); }
+  ul { list-style:none; } li { padding-left:12px; position:relative; margin-top:2px; } li::before { content:'\203A'; color:var(--acc); position:absolute; left:2px; font-weight:700; }
+  .fill { display:flex; align-items:center; gap:6px; }
+  .fill input[type=text] { width:34px; background:var(--bg); color:var(--ok); border:0; border-bottom:1px solid var(--blue); font:inherit; padding:1px 3px; text-align:center; }
+  .foot { display:flex; justify-content:space-between; color:var(--mute); font-size:9px; }
+</style>
+</head>
+<body>
+<main class="sheet" id="sheet">
+
+  <header class="top">
+    <div>
+      <h1>ISLAND STRIKE // RUN SHEET</h1>
+      <p>Boscali &middot; Annex Class Carrier &middot; spawn x -60000, z -5000, hdg 090</p>
+    </div>
+    <div class="clock noprint">
+      <div><small>OPTIONAL CLOCK</small><span class="t" id="clk">45:00</span></div>
+      <div><button id="go">start</button> <button id="rs">reset</button></div>
+    </div>
+  </header>
+
+  <div class="cols">
+    <div class="left">
+      <div class="card">
+        <h2>Why we are going</h2>
+        <p>The island's air defence is a chain: a <b>radar truck</b> finds you, a <b>StratoLance R9 launcher</b> shoots at 2&ndash;50 km, and short-range <b>guards</b> cover the launchers. Cut the chain at the radar and the launchers are blind. Cut it at the launcher and the island is open to the fleet. You are the first jet over it.</p>
+      </div>
+
+      <div class="spine">
+        <div class="ph go">
+          <div class="tm">T+0:00<i>start</i></div>
+          <h3>Launch</h3>
+          <p>Spawn on the carrier. Fly the <b>FS-20 Vortex</b> (STOVL, rank 3). Briefing plays on start. Target area is 40 km east.</p>
+        </div>
+
+        <div class="ph">
+          <div class="tm">PHASE 1<i>blind them</i></div>
+          <h3>Kill both radar trucks</h3>
+          <p>Stand off. Radars die first so the launchers cannot cue.</p>
+          <div class="tg">
+            <label class="t"><input type="checkbox" data-k="radarA"><b>HLT Radar Truck</b><span class="d">site A &middot; -20000, -6200</span></label>
+            <label class="t"><input type="checkbox" data-k="radarB"><b>MSV Radar</b><span class="d">site B &middot; -15000, -3300</span></label>
+          </div>
+          <div class="msg">"Both radar trucks are down: the StratoLance launchers are blind" <span>(scripted)</span></div>
+        </div>
+
+        <div class="ph">
+          <div class="tm">PHASE 2<i>strike</i></div>
+          <h3>Destroy all three launchers</h3>
+          <p>Site A is guarded by a <b>T9K41 Boltstrike</b> and a Linebreaker IFV. Site B only by a Linebreaker SAM: the softer start.</p>
+          <div class="tg">
+            <label class="t"><input type="checkbox" data-k="slB1"><b>StratoLance R9</b> B1<span class="d">guard: Linebreaker SAM</span></label>
+            <label class="t"><input type="checkbox" data-k="slA1"><b>StratoLance R9</b> A1<span class="d">guard: Boltstrike, IFV</span></label>
+            <label class="t"><input type="checkbox" data-k="slA2"><b>StratoLance R9</b> A2<span class="d">guard: Boltstrike, IFV</span></label>
+          </div>
+          <div class="msg">"Long-range air defence destroyed" <span>(scripted)</span></div>
+        </div>
+
+        <div class="ph go">
+          <div class="tm">+5 s<i>after both</i></div>
+          <h3 class="ok">Victory</h3>
+          <p>"Island air defence broken", then the mission ends 5 s later.</p>
+        </div>
+
+        <div class="ph opt">
+          <div class="tm">ANY TIME<i>optional</i></div>
+          <h3>Corvette picket</h3>
+          <p>2x Shard Class Corvette near -26000, 16000 (NE of the carrier). Not needed to win. RAM-45 reach 15 km; keep it off your track.</p>
+          <div class="tg"><label class="t"><input type="checkbox" data-k="corv"><b>Corvettes sunk</b><span class="d">"Corvette picket sunk"</span></label></div>
+        </div>
+
+        <div class="ph">
+          <div class="tm">REARM<i>as needed</i></div>
+          <h3>Dry? Go home.</h3>
+          <p>Land on the carrier and stop. You are rearmed; fly back out.</p>
+        </div>
+
+        <div class="ph end">
+          <div class="tm bad" style="color:var(--bad)">T+45:00<i>hard stop</i></div>
+          <h3 class="bad">Time is up</h3>
+          <p>"Time is up" and the mission ends in Defeat.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="card map">
+        <h2>Map <span class="mute">(placeholder)</span></h2>
+        <svg viewBox="0 0 580 330" role="img" aria-label="Placeholder map">
+          <rect width="580" height="330" fill="#1a1b26"/>
+          <g stroke="#2f3450"><path d="M60 0V330M160 0V330M260 0V330M360 0V330M460 0V330M560 0V330"/><path d="M0 0H580M0 100H580M0 200H580M0 300H580"/></g>
+          <circle cx="460" cy="262" r="150" fill="#f7768e" fill-opacity=".07" stroke="#f7768e" stroke-width="1.5" stroke-dasharray="6 5"/>
+          <circle cx="510" cy="233" r="100" fill="#e0af68" fill-opacity=".07" stroke="#e0af68" stroke-width="1.5" stroke-dasharray="6 5"/>
+          <path d="M70 250L452 262" stroke="#9ece6a" stroke-width="2" stroke-dasharray="8 6"/>
+          <g font-family="monospace" font-size="17" font-weight="700">
+            <rect x="46" y="243" width="28" height="14" fill="#7aa2f7"/><text x="14" y="234" fill="#7aa2f7">CARRIER</text>
+            <circle cx="460" cy="262" r="8" fill="#f7768e"/><text x="402" y="292" fill="#f7768e">A</text>
+            <circle cx="510" cy="233" r="8" fill="#f7768e"/><text x="522" y="228" fill="#f7768e">B</text>
+            <path d="M400 30l9 16h-18z M382 40l9 16h-18z" fill="#bb9af7"/><text x="416" y="52" fill="#bb9af7">CORVETTES</text>
+          </g>
+          <g stroke="#c0caf5" stroke-width="3"><path d="M120 310H220M120 304v12M220 304v12"/></g>
+          <text x="132" y="298" fill="#c0caf5" font-size="15" font-family="monospace">10 km</text>
+          <g transform="translate(535 60)" fill="#c0caf5" font-family="monospace" font-size="16"><path d="M0 -26L9 0H-9Z"/><text x="-6" y="20">N</text></g>
+          <text x="290" y="150" fill="#565f89" font-size="30" font-family="monospace" text-anchor="middle" opacity=".5">PLACEHOLDER</text>
+        </svg>
+        <div class="cap">10 km grid &middot; <span class="bad">red ring</span> Boltstrike RAM-45 15 km &middot; <span class="warn">amber ring</span> Linebreaker SAM IRM-S2 10 km</div>
+      </div>
+
+      <div class="card">
+        <h2>Loadout &middot; one line each</h2>
+        <ul>
+          <li><b class="ok">ARAD-116</b> x2 &mdash; 60 km, homes on radar emissions: the radar killer.</li>
+          <li><b class="ok">AGM-68</b> &mdash; 15 km, heavy optical warhead: launchers and armour.</li>
+          <li><b class="ok">PAB-80LR</b> glide bomb &mdash; 10 km: from higher up, lighter stand-in.</li>
+          <li class="mute">VT-7 Vagrant is the alternative deck jet.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Hints</h2>
+        <ul>
+          <li><b class="warn">Fire in pairs.</b> RAM-45 and StratoLance shoot missiles down.</li>
+          <li>StratoLance cannot hit targets below 500 m. The Boltstrike and Linebreaker SAM still can, inside 15 and 10 km.</li>
+          <li>Linebreaker IFV autocannon reaches 2.2 km; its AT-145 only engages below 200 m.</li>
+        </ul>
+      </div>
+
+      <div class="card win">
+        <h2>Mission success</h2>
+        Both radar trucks and all three launchers destroyed before 45:00.
+      </div>
+      <div class="card lose">
+        <h2>Mission failure</h2>
+        45:00 passes with any of the five still standing.
+      </div>
+      <div class="card fill">
+        <span class="mute">Rearm landings:</span><input type="text" data-k="rearms" placeholder="0" inputmode="numeric">
+      </div>
+    </div>
+  </div>
+
+  <footer class="foot"><span>Tick boxes as you confirm kills &middot; saved in this browser</span><span class="noprint"><button id="clr">clear ticks</button></span></footer>
+</main>
+<script>
+(function () {
+  var P = 'nuc-islandstrike-sonnet2:';
+  function get(k) { try { return localStorage.getItem(P + k); } catch (e) { return null; } }
+  function set(k, v) { try { localStorage.setItem(P + k, v); } catch (e) {} }
+  document.querySelectorAll('[data-k]').forEach(function (el) {
+    var k = el.getAttribute('data-k'), v = get(k);
+    if (el.type === 'checkbox') { el.checked = v === '1'; el.addEventListener('change', function () { set(k, el.checked ? '1' : '0'); }); }
+    else { if (v !== null) el.value = v; el.addEventListener('input', function () { set(k, el.value); }); }
+  });
+  document.getElementById('clr').addEventListener('click', function () {
+    document.querySelectorAll('input[type=checkbox]').forEach(function (c) { c.checked = false; set(c.getAttribute('data-k'), '0'); });
+  });
+  var clk = document.getElementById('clk'), left = 2700, timer = null;
+  function draw() { var m = Math.floor(left / 60), s = left % 60; clk.textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s; clk.className = 't' + (left <= 300 ? ' low' : ''); }
+  document.getElementById('go').addEventListener('click', function () {
+    var b = this;
+    if (timer) { clearInterval(timer); timer = null; b.textContent = 'start'; return; }
+    b.textContent = 'pause';
+    timer = setInterval(function () { if (left > 0) { left--; draw(); } else { clearInterval(timer); timer = null; b.textContent = 'start'; } }, 1000);
+  });
+  document.getElementById('rs').addEventListener('click', function () { left = 2700; draw(); });
+  function fit() {
+    var s = document.getElementById('sheet'), w = window.innerWidth, need = 7.9 * 96 + 56;
+    s.style.zoom = w < need ? (w - 40) / (7.9 * 96) : '';
+  }
+  window.addEventListener('resize', fit); fit();
+  window.addEventListener('beforeprint', function () { document.getElementById('sheet').style.zoom = ''; });
+  window.addEventListener('afterprint', fit);
+})();
+</script>
+</body>
+</html>

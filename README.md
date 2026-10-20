@@ -29,7 +29,7 @@ python tools/missionEngine.py build my_mission    # compile + verify: PASS or FA
 python tools/missionEngine.py install my_mission  # copy into the game's Missions folder and exportedMissions/ (--export game|local for one)
 ```
 
-`missionEngine.py show NAME` lists what a mission holds and whether it builds yet; after every change the engine tells you what is still missing. `missionEngine.py ops FILE ...` edits a finished mission, including one the Mission Editor saved (rename, remove, clone, move, loadout, ...). `python tools/verification.py FILE` checks any mission file and prints the status and metrics: units per side (BLUFOR = Boscali, OPFOR = Primeva), triggers, outcomes, airbases, how it ends and the timeline. `build` adds what the mission relies on that was never seen working (RELIES ON), where every unit ended up (PLACEMENT), playability estimates and, when the spec has an `intent` block, how the mission compares with what was asked.
+`missionEngine.py brief NAME --draft`, then `brief NAME`, writes the player's one-page briefing (`work/NAME/briefing.html`: SITREP, targets in order, suggested loadout and ROE, the mission clock, mission success and failure; see `templates/briefings/DESIGN_SPEC.md`). `missionEngine.py show NAME` lists what a mission holds and whether it builds yet; after every change the engine tells you what is still missing. `missionEngine.py ops FILE ...` edits a finished mission, including one the Mission Editor saved (rename, remove, clone, move, loadout, ...). `python tools/verification.py FILE` checks any mission file and prints the status and metrics: units per side (BLUFOR = Boscali, OPFOR = Primeva), triggers, outcomes, airbases, how it ends and the timeline. `build` adds what the mission relies on that was never seen working (RELIES ON), where every unit ended up (PLACEMENT), playability estimates and, when the spec has an `intent` block, how the mission compares with what was asked.
 
 **PowerShell and cmd mangle quotes inside JSON.** The commands above are for bash. In PowerShell pipe the JSON in and pass `-`, or save it to a file and pass `@file`:
 
@@ -47,6 +47,7 @@ For an LLM agent, give it `skills/nuclear-option-missions/SKILL.md`; it is the c
 | Path | Contents |
 |---|---|
 | `skills/nuclear-option-missions/SKILL.md` | How an agent builds a mission with this repository (the procedure); `REFERENCE.md` beside it holds the requirements, pitfalls, substitutes and unknowns |
+| `templates/briefings/` | The player's briefing: the design spec, the brief schema, the three templates (Basic, Standard, Full) beside the hand-written sources they follow, and a worked example (`island_strike.spec.json` + `island_strike.brief.json`) |
 | `eval/cases/` | Evaluation requests with what a correct mission must contain; `python tools/evaluate.py CASE MISSION` scores a built mission |
 | `ONBOARDING.md` | How the pieces fit together and how to extend them |
 | `ROADMAP.md` | Known gaps and cleanups that do not block use, and the audit record |

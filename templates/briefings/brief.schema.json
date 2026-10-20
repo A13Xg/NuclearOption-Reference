@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mission briefing (work/NAME/brief.json)",
+  "description": "The words of a mission briefing; the facts come from the mission. DESIGN_SPEC.md section 7. The length limits keep the page to one sheet.",
+  "type": "object",
+  "required": ["brief", "variant", "operation", "callsign", "tags", "sitrep", "aircraft", "loadout", "roe", "phases", "targets", "rearm", "success", "failure", "fills"],
+  "additionalProperties": false,
+  "properties": {
+    "brief": {"const": 1, "description": "format version"},
+    "mission": {"type": "string", "description": "the mission this brief is for (informational)"},
+    "_help": {"type": "object", "description": "what each field holds; ignored"},
+    "variant": {"enum": ["auto", "basic", "standard", "full"]},
+    "operation": {"type": "string", "minLength": 1, "maxLength": 28, "description": "the operation's name without 'Operation'"},
+    "callsign": {"type": "string", "minLength": 1, "maxLength": 16},
+    "tags": {"type": "array", "minItems": 2, "maxItems": 5, "items": {"type": "string", "minLength": 1, "maxLength": 22}},
+    "sitrep": {
+      "type": "object", "required": ["headline", "body", "note"], "additionalProperties": false,
+      "properties": {
+        "headline": {"type": "string", "minLength": 1, "maxLength": 90},
+        "body": {"type": "array", "minItems": 1, "maxItems": 3, "items": {"type": "string", "minLength": 1, "maxLength": 300}},
+        "note": {"type": "string", "minLength": 1, "maxLength": 140, "description": "the closing tip; the page puts // before it"}
+      }
+    },
+    "aircraft": {
+      "type": "object", "required": ["name", "why"], "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string", "minLength": 1, "maxLength": 40, "description": "catalog aircraft name or key"},
+        "why": {"type": "string", "maxLength": 90},
+        "alt": {"type": "string", "maxLength": 40, "description": "an alternative aircraft, or ''"}
+      }
+    },
+    "loadout": {
+      "type": "array", "minItems": 1, "maxItems": 5,
+      "items": {
+        "type": "object", "required": ["weapon", "use"], "additionalProperties": false,
+        "properties": {
+          "weapon": {"type": "string", "minLength": 1, "maxLength": 30, "description": "catalog weapon name, such as ARAD-116"},
+          "use": {"type": "string", "minLength": 1, "maxLength": 70}
+        }
+      }
+    },
+    "roe": {
+      "type": "array", "maxItems": 5,
+      "items": {
+        "type": "object", "required": ["lead", "text"], "additionalProperties": false,
+        "properties": {
+          "lead": {"type": "string", "minLength": 1, "maxLength": 28},
+          "text": {"type": "string", "minLength": 1, "maxLength": 140}
+        }
+      }
+    },
+    "phases": {
+      "type": "object", "description": "keyed by the phase's event id",
+      "additionalProperties": {
+        "type": "object", "required": ["title"], "additionalProperties": false,
+        "properties": {
+          "title": {"type": "string", "minLength": 1, "maxLength": 40},
+          "story": {"type": "string", "maxLength": 230},
+          "how": {"type": "string", "maxLength": 200},
+          "pace": {"type": "string", "maxLength": 8, "description": "a pacing mark such as ~15:00, or ''"}
+        }
+      }
+    },
+    "targets": {
+      "type": "object", "description": "keyed by unit or group id",
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "properties": {
+          "label": {"type": "string", "maxLength": 30},
+          "note": {"type": "string", "maxLength": 30}
+        }
+      }
+    },
+    "sites": {
+      "type": "array", "maxItems": 4, "description": "optional names for places on the map",
+      "items": {
+        "type": "object", "required": ["label", "at"], "additionalProperties": false,
+        "properties": {
+          "label": {"type": "string", "minLength": 1, "maxLength": 10},
+          "at": {"type": "string", "minLength": 1, "description": "a target or enemy unit id; the map dot holding it gets the name"}
+        }
+      }
+    },
+    "rearm": {"type": "string", "maxLength": 120},
+    "success": {"type": "string", "minLength": 1, "maxLength": 140},
+    "failure": {"type": "string", "minLength": 1, "maxLength": 140},
+    "fills": {
+      "type": "array", "maxItems": 2,
+      "items": {
+        "type": "object", "required": ["key", "label"], "additionalProperties": false,
+        "properties": {
+          "key": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{0,23}$"},
+          "label": {"type": "string", "minLength": 1, "maxLength": 30}
+        }
+      }
+    }
+  }
+}
