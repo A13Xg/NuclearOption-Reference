@@ -101,6 +101,8 @@ python tools/ledger.py clear [--json]                              # remove ever
 
 **The rule**: once a commit+push lands, the ledger for it is empty. In practice that means `python tools/ledger.py clear` is the last step before `git commit`, with the now-empty `LEDGER.json` staged and included in that same commit — not a separate step after pushing, and not a git hook (a pre-push hook fires too late to get the clear itself into the pushed commit). So anyone reading `LEDGER.json` on `main` is always looking only at work that has not been pushed yet.
 
+**Always do this when working on this repository itself** (not a mission): before starting anything beyond a one-line fix, write out a task list for it (the IDE's task-list widget, or a plain numbered plan if none is available) so the plan is visible before code changes start. As each piece of real work finishes, add one short entry to `LEDGER.json` with `ledger.py add` describing it. Right before `git commit`, run `ledger.py clear` and stage the emptied `LEDGER.json` into that same commit, then push. This is standing practice, not something to ask about each time.
+
 ## Extending it
 
 - A new unit or weapon: add it to `catalog/catalog.json` with the same fields as its neighbours.
