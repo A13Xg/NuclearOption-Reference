@@ -128,6 +128,21 @@ def nearest_flat_land(map_name, x, z, max_r=6000.0, step=200.0, **kw):
     return None
 
 
+def distance_to_water(map_name, x, z, max_r=300.0, step=25.0):
+    """Distance in metres from (x, z) to the nearest heightmap point at or below 0 m, in growing rings up to max_r; None if none within max_r."""
+    import math
+    r = 0.0
+    while r <= max_r:
+        n = max(1, int(2 * math.pi * r / step)) if r else 1
+        for k in range(n):
+            a = 2 * math.pi * k / n
+            v = height_at(map_name, x + r * math.cos(a), z + r * math.sin(a))
+            if v is not None and v <= 0:
+                return r
+        r += step
+    return None
+
+
 def distance_to_land(map_name, x, z, max_r=2000.0, step=20.0):
     """Distance in metres from (x, z) to the nearest heightmap point above 0 m, searched in growing rings up to max_r; None if none within max_r."""
     import math

@@ -300,6 +300,19 @@ def cmd_find(a):
     print("how to use one: python tools/catalogUse.py use KEY")
 
 
+def airbase_where(e):
+    """'  [x, z, grid; N aircraft types seen]' for a native airbase entry: where it is, and how many AI aircraft types were seen at rest there."""
+    c = (e.get("stats") or {}).get("center")
+    m = re.search(r"on (Terrain\w*)", e.get("description", ""))
+    if not c or not m:
+        return ""
+    try:
+        g = grid.encode(c["x"], c["z"], m.group(1))
+    except ValueError:
+        g = "?"
+    return f"  [{c['x']:.0f}, {c['z']:.0f}, {g}; {len((e['stats'].get('ai_types_seen_at_rest') or []))} aircraft types seen]"
+
+
 def cmd_list(a):
     what = a.what
     cat_things = ("units", "mounts", "airbases", "tags", "kinds", "categories", "types", "specs")
@@ -324,7 +337,10 @@ def cmd_list(a):
         if a.json:
             return out(rows)
         for e in rows:
-            print(f"{e['kind']:10} {e['key']:30} {e['category']:24} {short(e['description'].split(': ', 1)[1], 110)}")
+            tail = ""
+            if e["kind"] == "airbase":
+                tail = airbase_where(e)
+            print(f"{e['kind']:10} {e['key']:30} {e['category']:24} {short(e['description'].split(': ', 1)[1], 110)}{tail}")
         return
     src = {"components": library.components, "patterns": library.patterns, "cards": library.cards, "facts": library.facts, "unknowns": library.unknowns,
            "rules": lambda: {r["id"]: r for r in vm._data_init()["rules"]}}.get(what)

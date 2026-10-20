@@ -378,6 +378,13 @@ class Compiler:
                     self.warnings.append(f"{where}: {uid} is scenery over water (heightmap {h:.0f} m); it is placed on the sea bed")
                 elif h <= 5 and kind in ("building", "container"):
                     self.warnings.append(f"{where}: {uid} is at the water's edge (heightmap {h:.0f} m)")
+                elif kind in ("building", "container"):
+                    # a building cannot be levelled: relief under it and the sea nearby (the heightmap is a guide, not the ground)
+                    rel, sea = terrain.relief(mp, x, z, 30.0), terrain.distance_to_water(mp, x, z, 150.0)
+                    if rel is not None and rel > 12:
+                        self.warnings.append(f"{where}: {uid} stands on {rel:.0f} m of relief within 30 m (a building is not levelled; use at: {{auto: 'land', relief: 8}})")
+                    if sea is not None and h <= 15:
+                        self.warnings.append(f"{where}: {uid} is {sea:.0f} m from the sea at {h:.0f} m (heightmap): the real ground may be lower; check it by eye")
                 if kind == "container":
                     u = mb.container_unit(d["type"], uid, x, h + float(d.get("above_ground", 8.0)), z, fac, rot)
                     self.warnings.append(f"{where}: containers are not recorded in replays and the heightmap is not exact; check {uid} by eye")
