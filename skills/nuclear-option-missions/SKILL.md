@@ -42,7 +42,7 @@ Three tools, run from the repository root (`pip install -r requirements.txt` onc
 | Airbase | One of the player's faction when the mission is longer than one sortie or the loadout cannot cover every target |
 | Enemy strength | Enough to matter, few enough for one player: 3-8 ground units per objective, air defence that does not cover every approach |
 | Time limit | A Defeat timer about twice the expected flight time, 10-20 minutes |
-| Ending | Victory on the main objective; Defeat on the time limit and on losing any unit the story protects |
+| Ending | Victory on the main objective; Defeat on the time limit and on losing any unit or area the story protects. When the aircraft must come home, make the return a required `reached` phase at the base and the limit "back by"; give one task its own deadline (`stop` the timer from the task) only when the story does (REFERENCE.md "Briefing", failure criteria) |
 | Objectives shown | The steps the player acts on. Timers and `events_done` without a message are hidden automatically (they still run); `hidden: false` shows one |
 | Air defence | A Boltstrike (`RadarSAM1`), or a StratoLance launcher with its radar truck 40 m away (pattern `sam_site`) |
 
