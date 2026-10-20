@@ -1,0 +1,126 @@
+{
+  "brief": 1,
+  "mission": "island_strike",
+  "variant": "auto",
+  "operation": "ISLAND STRIKE",
+  "callsign": "TRIDENT 1-1",
+  "tags": [
+    "Air-to-Ground",
+    "Naval",
+    "SEAD/DEAD",
+    "Conventional"
+  ],
+  "sitrep": {
+    "headline": "Primeva's air defence on the island is holding our fleet at sea.",
+    "body": [
+      "Three StratoLance R9 launchers on the island reach out 50 km, and two radar trucks give them their aim. That umbrella covers this carrier and the landing craft beside it.",
+      "The launchers cannot see on their own. Kill both radar trucks and all three go blind; kill the launchers and the island is open to the fleet. You fly first."
+    ],
+    "note": "No radar truck, no StratoLance shot: the trucks go first."
+  },
+  "aircraft": {
+    "name": "FS-20 Vortex",
+    "why": "STOVL, flies from the Annex deck; rank 3 matches your starting rank.",
+    "alt": "VT-7 Vagrant"
+  },
+  "loadout": [
+    {
+      "weapon": "ARAD-116",
+      "use": "radar trucks: homes on their emissions, from standoff"
+    },
+    {
+      "weapon": "AGM-68",
+      "use": "launchers and armour: heavy optical warhead"
+    },
+    {
+      "weapon": "PAB-80LR",
+      "use": "launchers: glide bomb, a lighter second choice"
+    },
+    {
+      "weapon": "AGM-99",
+      "use": "corvettes only, if you take the optional phase"
+    }
+  ],
+  "roe": [
+    {
+      "lead": "Fire in pairs.",
+      "text": "RAM-45s and StratoLances shoot missiles down; two in the air get one through."
+    },
+    {
+      "lead": "Stay low.",
+      "text": "A StratoLance cannot engage below 500 m. The Boltstrike at site A still can, out to 15 km."
+    },
+    {
+      "lead": "Come in from the west.",
+      "text": "The corvette picket sits 23 km north of site A with RAM-45s; keep it off your track."
+    },
+    {
+      "lead": "Rearm and return.",
+      "text": "Out of weapons: land on the carrier, stop, and fly back out. Nothing else is timed."
+    }
+  ],
+  "phases": {
+    "Destroy the radar trucks": {
+      "title": "Blind them: radar trucks",
+      "story": "The HLT Radar Truck sits at site A beside two launchers, guarded by a Boltstrike and a Linebreaker IFV. The MSV Radar is at site B, 6 km ENE, under a Linebreaker SAM.",
+      "how": "Shoot the ARAD-116s from outside the Boltstrike's 15 km, in pairs. Either truck first.",
+      "pace": "~15:00"
+    },
+    "Destroy the StratoLance launchers": {
+      "title": "Break them: launchers",
+      "story": "Blind launchers are just trailers. Two stand at site A, one at site B; the guards are still alive and still shooting.",
+      "how": "AGM-68 from up to 15 km, or PAB-80LR glide bombs from 10 km. Site B has only a Linebreaker SAM: the softer start.",
+      "pace": "~30:00"
+    },
+    "Bonus target corvette picket": {
+      "title": "Corvette picket",
+      "story": "Two Shard Class Corvettes picket the water north of the island: RAM-45s to 15 km and a 57 mm gun to 9 km.",
+      "how": "AGM-99 from well beyond 15 km, or leave them alone: they add nothing to mission success.",
+      "pace": ""
+    }
+  },
+  "targets": {
+    "Radar A": {
+      "label": "HLT Radar Truck",
+      "note": "eyes of the site A launchers"
+    },
+    "Radar B": {
+      "label": "MSV Radar",
+      "note": "eyes of the site B launcher"
+    },
+    "SAM A1": {
+      "label": "StratoLance R9 A1",
+      "note": "7 long-range missiles"
+    },
+    "SAM A2": {
+      "label": "StratoLance R9 A2",
+      "note": "7 long-range missiles"
+    },
+    "SAM B1": {
+      "label": "StratoLance R9 B1",
+      "note": "7 long-range missiles"
+    },
+    "Corvette Picket": {
+      "label": "2x Shard Class Corvette",
+      "note": "optional; RAM-45 to 15 km"
+    }
+  },
+  "sites": [
+    {
+      "label": "SITE A",
+      "at": "SAM A1"
+    },
+    {
+      "label": "SITE B",
+      "at": "SAM B1"
+    },
+    {
+      "label": "PICKET",
+      "at": "Corvette Picket"
+    }
+  ],
+  "rearm": "Land on the Annex Class Carrier and come to a full stop.",
+  "success": "Both radar trucks and all three StratoLance launchers destroyed before the 45:00 limit.",
+  "failure": "The 45:00 limit passes with a radar truck or a launcher still standing.",
+  "fills": []
+}

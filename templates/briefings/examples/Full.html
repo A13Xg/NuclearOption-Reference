@@ -1,0 +1,210 @@
+<!doctype html>
+<!-- ========================================================================================================
+     FULL briefing template: the "card" (source: Full_source.html, was sonnet_1.html).
+     A key-facts strip, SITREP beside the map, a target table in priority order, the time bar with every
+     scripted call, then the suggested loadout and ROE beside the mission success / failure cards. Blue headings.
+     For busy missions: three or more phases, seven or more targets, timed scripted events, several ways to fail.
+
+     How to read this file:
+       {{name}}             a value from the engine, HTML-escaped        {{{name}}}  raw (engine-made SVG and JSON only)
+       {{#list}}..{{/list}} repeated for each item, or shown when true   {{^name}}..{{/name}}  shown when false or empty
+       {{.}}                the current item of a list of plain strings
+     Each placeholder's comment says what goes there and where it comes from:
+       [brief]   written by the agent in work/NAME/brief.json (brief.schema.json; limits keep the page to one sheet)
+       [derived] computed by the engine from the mission (tools/briefing.py), never typed by hand
+     The engine (missionEngine.py brief NAME) fills this file, inlines partials/shared.css and partials/shared.js,
+     and removes these comments. Opened as it is in a browser, it shows the layout with the placeholders.
+     DESIGN_SPEC.md is the contract.
+     ======================================================================================================== -->
+<html lang="en" data-head="blue">  <!-- data-head="blue": blue headings (shared.css) -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>  <!-- [derived] "<Operation> Briefing" -->
+<link rel="stylesheet" href="partials/shared.css">  <!-- the shared tokens, clock, stamps, time bar, map, print mode: inlined by the engine -->
+<style>
+  /* ---- Full layout (from Full_source.html) ---- */
+  body { font-size:9.5px; line-height:1.3; }
+  .sheet { gap:6px; }
+  h2 { font-size:10px; text-transform:uppercase; border-bottom:1px solid var(--line); padding-bottom:2px; margin-bottom:3px; display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
+  h2 small { color:var(--mute); font-weight:400; letter-spacing:0; text-transform:none; }
+  h3 { font-size:11px; text-transform:uppercase; margin-bottom:2px; }
+
+  /* key-facts strip under the header */
+  .strip { display:grid; grid-template-columns:repeat(5,1fr); background:var(--card); border:1px solid var(--line); border-radius:4px; }
+  .strip div { padding:3px 9px; border-left:1px solid var(--line); min-width:0; }
+  .strip div:first-child { border-left:0; }
+  .strip span { display:block; color:var(--mute); font-size:8.5px; letter-spacing:.08em; }
+  .strip strong { color:var(--ok); font-size:11.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; }
+
+  /* SITREP beside the map */
+  .row2 { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:6px; }
+  .sitrep .hl { color:var(--strong); font-size:12px; font-weight:700; line-height:1.25; margin-bottom:4px; }
+  .sitrep p + p { margin-top:4px; }
+  .sitrep .tip { margin-top:5px; padding-top:3px; border-top:1px dashed var(--line); }
+  .map { padding:4px; }
+  .map .map-cap { flex-wrap:wrap; }
+
+  /* the target table: phase group rows, then one row per target */
+  table { width:100%; border-collapse:collapse; table-layout:fixed; }
+  th { text-align:left; color:var(--mute); font-size:8.5px; letter-spacing:.08em; font-weight:400; padding:2px 4px; border-bottom:1px solid var(--line); }
+  td { padding:1px 4px; border-bottom:1px solid var(--line); vertical-align:top; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  tr:last-child td { border-bottom:0; }
+  tr.grp td { background:var(--tint); color:var(--acc); font-size:8.5px; letter-spacing:.1em; }
+  tr.grp td .phase-stamp { margin-left:8px; }
+  td.n { color:var(--head); font-weight:700; }
+  tr.killed td:not(.c) { color:var(--mute); text-decoration:line-through; text-decoration-color:var(--ok); }   /* a ticked target */
+  tr.killed td b { color:var(--mute); }
+
+  /* the time bar and the scripted calls under it */
+  .tl-note { display:grid; gap:1px 10px; margin-top:2px; }
+  .dense td { padding:0 4px; font-size:9px; } .dense .tl-note div { font-size:8.5px; } .dense .timebar { padding-bottom:18px; }
+  .tl-note div { border-left:2px solid var(--line); padding-left:6px; font-size:9px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }   /* one line per call; the whole text on hover */
+  .tl-note b { color:var(--head); }
+  .limfacs { margin-top:4px; color:var(--mute); }
+  .limfacs b { color:var(--bad); margin-right:4px; }
+  .limfacs span + span::before { content:'  \00b7  '; }
+
+  /* loadout beside ROE (takes the remaining height), then success / failure (and any fill-ins) in one row */
+  .row3 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6px; flex:1; min-height:0; }
+  .row4 { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:6px; }
+  ul { list-style:none; }
+  li { padding-left:12px; position:relative; margin-top:1px; }
+  li::before { content:'>'; color:var(--acc); position:absolute; left:0; }
+  .succ { border-left:3px solid var(--ok); } .fail { border-left:3px solid var(--bad); }
+  .succ h3 { color:var(--ok); } .fail h3 { color:var(--bad); }
+  h3 .mute { text-transform:none; font-weight:400; }
+  .fill { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .foot { display:flex; justify-content:space-between; color:var(--mute); font-size:9px; }
+</style>
+</head>
+<body>
+<main class="sheet{{#dense}} dense{{/dense}}" id="sheet">  <!-- dense: more than 12 target rows, so the table and the call list are set tighter -->
+
+  <!-- ==== HEADER: operation, callsign, tags (left); mission clock (right) ==== -->
+  <header class="hdr">
+    <div class="ident">
+      <h1>OPERATION {{operation}}</h1>  <!-- [brief] operation: the name in capitals, without "Operation" -->
+      <div class="callsign">CALLSIGN <b>{{callsign}}</b></div>  <!-- [brief] callsign: such as TRIDENT 1-1 -->
+      <div class="tags"><!--#tags--><span>{{.}}</span><!--/tags--></div>  <!-- [brief] tags: Air-to-Ground, Naval, SEAD/DEAD, Conventional ... -->
+    </div>
+    <!-- BEGIN clock (identical in every template): counts up from T+00:00; the limit and what remains; driven by shared.js -->
+    <div class="clock" id="clock">
+      <span class="lbl">MISSION CLOCK</span>
+      <span class="t" data-clock-t>T+00:00</span>
+      <span class="sub"><!--#limit.has--><span class="lim">{{limit.label}} {{limit.text}}</span><span class="rem" data-clock-rem></span><!--/limit.has--><!--^limit.has--><span class="lim">NO TIME LIMIT</span><!--/limit.has--></span>
+      <span class="ctl"><button type="button" data-clock-go>start</button><button type="button" data-clock-reset>reset</button></span>
+    </div>
+    <!-- END clock -->
+  </header>
+
+  <!-- ==== KEY FACTS [derived, aircraft from brief] ==== -->
+  <div class="strip">
+    <div><span>START</span><strong title="{{start.label}}">{{start.label}}</strong></div>
+    <div><span>AIRCRAFT</span><strong title="{{aircraft.name}}">{{aircraft.name}}</strong></div>
+    <div><span>FIRST TARGET</span><strong><!--#has_to_target-->{{to_target.km}} km {{to_target.dir}}<!--/has_to_target--><!--^has_to_target-->n/a<!--/has_to_target--></strong></div>
+    <div><span>REQUIRED DOWN</span><strong data-tally>0/{{n_required}}</strong></div>
+    <div><span>{{limit.strip}}</span><strong><!--#limit.has-->{{limit.text}}<!--/limit.has--><!--^limit.has-->none<!--/limit.has--></strong></div>
+  </div>
+
+  <section class="row2">
+    <!-- ==== SITREP: why the mission is flown ==== -->
+    <div class="card sitrep">
+      <h2>1 &middot; SITREP <small>situation</small></h2>
+      <div class="hl">{{sitrep.headline}}</div>  <!-- [brief] sitrep.headline: one sentence -->
+      <!--#sitrep.body--><p>{{.}}</p><!--/sitrep.body-->  <!-- [brief] sitrep.body: 1-3 short paragraphs -->
+      <div class="tip">// {{sitrep.note}}</div>  <!-- [brief] sitrep.note: straight into the tip or fact -->
+    </div>
+
+    <!-- ==== OPERATING AREA: placeholder map [derived] ==== -->
+    <div class="card map">
+      {{{map_svg}}}  <!-- [derived] SVG: grid, start, numbered targets (as in the table), air-defence rings -->
+      <div class="map-cap"><span>PLACEHOLDER &middot; {{map_grid}}</span><span><!--#map_legend--><span class="{{cls}}">- -</span> {{weapon}} {{range}} &nbsp;<!--/map_legend--></span></div>
+    </div>
+  </section>
+
+  <!-- ==== TASKING: targets in priority order, grouped by phase. Phase title [brief: phases.ID.title];
+       rows [derived; label and note from brief: targets.ID]; a tick stamps the kill time (shared.js) ==== -->
+  <section class="card">
+    <h2>2 &middot; Tasking <small>targets in priority order &middot; tick when destroyed &middot; <span data-tally>0/{{n_required}}</span> required down</small></h2>
+    <table>
+      <colgroup><col style="width:24px"><col style="width:30px"><col style="width:24%"><col style="width:13%"><col><col style="width:23%"><col style="width:58px"></colgroup>
+      <thead><tr><th></th><th>#</th><th>TARGET</th><th>NEAR (KM)</th><th>WHY IT MATTERS</th><th>DEFENDED BY</th><th>KILL</th></tr></thead>
+      <tbody>
+        <!--#phases-->
+        <tr class="grp" data-phase-box="{{id}}"><td colspan="7">{{label}} &mdash; {{title}}<!--#has_pace--> <span class="mute">(aim {{pace}})</span><!--/has_pace--><!--#need_text--> <span class="mute">({{need_text}})</span><!--/need_text--><span class="phase-stamp" data-phase-stamp="{{id}}"></span></td></tr>
+        <!--#rows--><tr data-row="{{key}}"><td class="c"><input type="checkbox" data-target="{{key}}"{{#req}} data-req{{/req}}></td><td class="n">{{n}}</td><td title="{{unit}}"><b>{{label}}</b></td><td>{{near}}</td><td title="{{note}}">{{note}}</td><td title="{{defended}}">{{defended}}</td><td><span class="stamp" data-stamp="{{key}}"></span></td></tr><!--/rows-->
+        <!--/phases-->
+        <!--#has_extras-->
+        <tr class="grp"><td colspan="7">NOT REQUIRED &mdash; KILL ONLY IF IT BLOCKS YOU</td></tr>
+        <!--#extras--><tr data-row="{{key}}"><td class="c"><input type="checkbox" data-target="{{key}}"></td><td class="n">&middot;</td><td title="{{unit}}">{{label}}</td><td>{{near}}</td><td title="{{note}}">{{note}}</td><td>&mdash;</td><td><span class="stamp" data-stamp="{{key}}"></span></td></tr><!--/extras-->
+        <!--/has_extras-->
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ==== EXECUTION & LIMFACS: the time bar, every scripted call and when it fires [derived], the limiting factors [derived + brief: rearm] ==== -->
+  <section class="card">
+    <h2>3 &middot; Execution &amp; LimFacs <small>mission time &middot; scripted calls &middot; limits</small></h2>
+    <!-- BEGIN timebar (identical in every template): 0 to the time limit, filled to the elapsed time every minute;
+         ticks, scripted timed events and pacing marks [derived]; finished phases are marked by shared.js -->
+    <div class="timebar" data-timebar>
+      <div class="tb-track">
+        <div class="tb-fill"></div>
+        <!--#timebar.ticks--><div class="tb-tick {{cls}}" style="left:{{pct}}%"><span>{{label}}</span></div><!--/timebar.ticks-->
+        <!--#timebar.events--><div class="tb-ev {{cls}}" style="left:{{pct}}%" title="{{title}}"><span>{{label}}</span></div><!--/timebar.events-->
+        <div class="tb-marks"></div>
+      </div>
+    </div>
+    <!-- END timebar -->
+    <div class="tl-note" style="grid-template-columns:repeat({{calls_cols}},minmax(0,1fr))">  <!-- calls_cols: 2, or 3 when there are more than 12 calls -->
+      <!--#calls--><div data-clip title="{{when}}: {{text}}"><b>{{when}}</b> <span class="call">&ldquo;{{text}}&rdquo;</span></div><!--/calls-->  <!-- [derived] each scripted message -->
+      <!--#timed--><!--#has_spawns--><div data-clip title="{{spawns}}"><b>{{at_text}}</b> <span class="mute">Arrives: {{spawns}}</span></div><!--/has_spawns--><!--/timed-->  <!-- [derived] timed arrivals -->
+    </div>
+    <div class="limfacs"><!--#limfacs--><span><b>{{lead}}</b>{{text}}</span><!--/limfacs--></div>  <!-- [derived] time limit, other failures; [brief] rearm -->
+  </section>
+
+  <!-- ==== SUGGESTED LOADOUT [brief: aircraft, loadout + derived range] beside SUGGESTED ROE [brief: roe] ==== -->
+  <section class="row3">
+    <div class="card">
+      <h2>4 &middot; Suggested loadout <small>catalog ranges</small></h2>
+      <ul>
+        <li><b>{{aircraft.name}}</b><!--#aircraft.why--> &mdash; {{aircraft.why}}<!--/aircraft.why--><!--#aircraft.has_alt--> <span class="mute">Alt: {{aircraft.alt}}.</span><!--/aircraft.has_alt--></li>
+        <!--#loadout--><li><b class="ok">{{weapon}}</b> <span class="mute">{{range}}</span> &mdash; {{use}}</li><!--/loadout-->
+      </ul>
+    </div>
+    <div class="card">
+      <h2>5 &middot; Suggested ROE <small>approach</small></h2>
+      <ul><!--#roe--><li><b class="warn">{{lead}}</b> {{text}}</li><!--/roe--></ul>
+    </div>
+  </section>
+
+  <!-- ==== MISSION SUCCESS / MISSION FAILURE [brief: success, failure; derived: the delay]; the success stamp is set by shared.js ==== -->
+  <section class="row4">
+    <div class="card succ">
+      <h3>Mission success <span class="mute">(ends {{success_when}})</span> <span class="success-stamp" data-success-stamp></span></h3>
+      {{success}}
+    </div>
+    <div class="card fail">
+      <h3>Mission failure</h3>
+      {{failure}}
+    </div>
+    <!-- fill-ins: at most two, only for observations the player must note [brief: fills] -->
+    <!--#has_fills-->
+    <div class="card fill">
+      <!--#fills--><label class="mute">{{label}} <input type="text" data-fill="{{key}}"></label><!--/fills-->
+    </div>
+    <!--/has_fills-->
+  </section>
+
+  <footer class="foot"><span>{{faction}} &middot; {{map_name}} &middot; start {{start.where}} &middot; marks are saved in this browser</span><span class="noprint"><button type="button" data-clear>clear marks</button></span></footer>
+</main>
+
+<!-- BEGIN print (identical in every template): the print button, outside the sheet and never printed, and the overflow notice -->
+<button type="button" id="print-btn" class="noprint" title="Print: white page, portrait" aria-label="Print"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1"/><path d="M6 14h12v7H6z"/></svg></button>
+<div id="fit-warn" class="noprint"></div>
+<!-- END print -->
+<script id="brief-data" type="application/json">{{{data_json}}}</script>  <!-- [derived] settings for shared.js: storage key, limit, phases -->
+<script src="partials/shared.js"></script>  <!-- clock, stamps, phases, time bar, print, fit check: inlined by the engine -->
+</body>
+</html>

@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Island Strike Card</title>
+<style>
+  @page { size: letter portrait; margin: 0.3in; }
+  :root {
+    --bg:#1a1b26; --card:#24283b; --line:#2f3450; --head:#7aa2f7; --ok:#9ece6a;
+    --mute:#565f89; --acc:#bb9af7; --btn:#3b4261; --txt:#c0caf5; --bad:#f7768e; --warn:#e0af68;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { background:var(--bg); -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  body { background:var(--bg); color:var(--txt); font-family:'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace; font-size:10px; line-height:1.3; }
+  .tokyo { background:#1a1b26; color:#7aa2f7; font-family:monospace; border:1px solid #24283b; }
+  .tokyo-string { color:#9ece6a; } .tokyo-comment { color:#565f89; }
+  .sheet { width:7.9in; height:10.35in; margin:12px auto; padding:0; background:var(--bg); display:flex; flex-direction:column; gap:6px; overflow:hidden; }
+  @media screen { .sheet { box-shadow:0 0 0 12px var(--bg), 0 0 0 13px var(--line); margin:24px auto; } }
+  @media print { html,body { background:var(--bg); } .sheet { margin:0; box-shadow:none; } .noprint { display:none !important; } }
+
+  h1,h2,h3 { color:var(--head); font-weight:700; letter-spacing:.04em; }
+  h1 { font-size:19px; line-height:1.1; }
+  h2 { font-size:10px; text-transform:uppercase; border-bottom:1px solid var(--line); padding-bottom:2px; margin-bottom:4px; display:flex; justify-content:space-between; }
+  h2 small { color:var(--mute); font-weight:400; letter-spacing:0; text-transform:none; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:4px; padding:6px 8px; }
+  .mute { color:var(--mute); } .ok { color:var(--ok); } .acc { color:var(--acc); } .bad { color:var(--bad); } .warn { color:var(--warn); }
+  b { color:#dfe5ff; }
+
+  /* header strip */
+  .hdr { display:grid; grid-template-columns:1fr auto; gap:8px; align-items:stretch; }
+  .hdr .title { padding:2px 0; }
+  .hdr .title p { color:var(--mute); margin-top:3px; }
+  .strip { display:grid; grid-template-columns:repeat(4,auto); background:var(--card); border:1px solid var(--line); border-radius:4px; }
+  .strip div { padding:4px 9px; border-left:1px solid var(--line); }
+  .strip div:first-child { border-left:0; }
+  .strip span { display:block; color:var(--mute); font-size:9px; letter-spacing:.08em; }
+  .strip strong { color:var(--ok); font-size:14px; }
+  .strip strong.sm { font-size:11px; }
+
+  .row2 { display:grid; grid-template-columns:1fr 340px; gap:6px; }
+  .why p + p { margin-top:4px; }
+
+  /* map */
+  .map { padding:4px; }
+  .map svg { display:block; width:100%; height:auto; }
+  .map .cap { color:var(--mute); font-size:9px; display:flex; justify-content:space-between; margin-top:2px; }
+
+  /* target table */
+  table { width:100%; border-collapse:collapse; }
+  th { text-align:left; color:var(--mute); font-size:9px; letter-spacing:.08em; font-weight:400; padding:2px 4px; border-bottom:1px solid var(--line); }
+  td { padding:2px 4px; white-space:nowrap; border-bottom:1px solid var(--line); vertical-align:top; }
+  tr:last-child td { border-bottom:0; }
+  tr.grp td { background:#1f2335; color:var(--acc); font-size:9px; letter-spacing:.1em; padding:2px 4px; }
+  td.n { color:var(--head); font-weight:700; width:24px; }
+  td.c { width:26px; }
+  tr:has(input:checked) td:not(.c) { color:var(--mute); text-decoration:line-through; text-decoration-color:var(--ok); }
+  .tg { font-size:9px; padding:0 4px; border:1px solid var(--line); border-radius:2px; color:var(--mute); white-space:nowrap; }
+
+  input[type=checkbox] { appearance:none; -webkit-appearance:none; width:15px; height:15px; border:1.5px solid var(--head); border-radius:3px; background:var(--bg); display:inline-grid; place-content:center; cursor:pointer; vertical-align:middle; }
+  input[type=checkbox]:checked { background:var(--ok); border-color:var(--ok); }
+  input[type=checkbox]:checked::after { content:'\2713'; color:var(--bg); font-weight:700; font-size:12px; line-height:1; }
+
+  /* timeline */
+  .tl svg { display:block; width:100%; height:auto; }
+  .tl-note { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:3px; }
+  .tl-note div { border-left:2px solid var(--line); padding-left:6px; }
+  .tl-note b { color:var(--head); }
+
+  .row3 { display:grid; grid-template-columns:1.15fr 1fr; gap:6px; flex:1; min-height:0; }
+  ul { list-style:none; }
+  li { padding-left:12px; position:relative; margin-top:2px; }
+  li::before { content:'>'; color:var(--acc); position:absolute; left:0; }
+  .stack { display:flex; flex-direction:column; gap:6px; }
+  .win { border-left:3px solid var(--ok); } .lose { border-left:3px solid var(--bad); }
+  .win h3 { color:var(--ok); } .lose h3 { color:var(--bad); }
+  h3 { font-size:11px; text-transform:uppercase; margin-bottom:2px; }
+
+  .fill { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .fill label { color:var(--mute); }
+  .fill input[type=text] { width:64px; background:var(--bg); color:var(--ok); border:0; border-bottom:1px solid var(--head); font:inherit; padding:1px 3px; text-align:center; }
+  .fill input[type=text]::placeholder { color:var(--mute); }
+  .foot { display:flex; justify-content:space-between; color:var(--mute); font-size:9px; }
+  button { background:#3b4261; color:#7aa2f7; border:0; border-radius:3px; font:inherit; font-size:10px; padding:2px 8px; cursor:pointer; }
+  #tally { color:var(--ok); font-weight:700; }
+</style>
+</head>
+<body>
+<main class="sheet" id="sheet">
+
+  <header class="hdr">
+    <div class="title">
+      <h1>OPERATION ISLAND STRIKE</h1>
+      <p>Boscali carrier group &rarr; Primeva island &middot; air defence strike &middot; map Terrain_naval</p>
+    </div>
+    <div class="strip">
+      <div><span>LAUNCH</span><strong class="sm">Annex Class<br>Carrier</strong></div>
+      <div><span>RECOMMENDED</span><strong class="sm">FS-20 Vortex<br>(STOVL)</strong></div>
+      <div><span>TO TARGET</span><strong>40 km</strong></div>
+      <div><span>TIME LIMIT</span><strong>45:00</strong></div>
+    </div>
+  </header>
+
+  <section class="row2">
+    <div class="card why">
+      <h2>1 &middot; Why <small>situation</small></h2>
+      <p>Primeva holds the island 40 km east of your carrier. Its air defence is a chain: <b>radar trucks</b> find you, <b>StratoLance R9 launchers</b> reach out to 50 km, and a close guard of short-range SAMs covers the launchers.</p>
+      <p>Kill the radars and the launchers go blind; kill the launchers and the island is open to the fleet. You are the opening move.</p>
+      <h2 style="margin-top:5px">2 &middot; When <small>fit the clock</small></h2>
+      <p>Hard stop at <b class="bad">45:00</b>, then Defeat. Nothing else is timed, so a rearm run is cheap: <b>land on the carrier and stop</b>.</p>
+    </div>
+
+    <div class="card map">
+      <svg viewBox="0 0 580 320" role="img" aria-label="Placeholder map">
+        <rect width="580" height="320" fill="#1a1b26"/>
+        <g stroke="#2f3450" stroke-width="1">
+          <path d="M60 0V320M160 0V320M260 0V320M360 0V320M460 0V320M560 0V320"/>
+          <path d="M0 0H580M0 100H580M0 200H580M0 300H580"/>
+        </g>
+        <g fill="#565f89" font-size="11" font-family="monospace">
+          <text x="62" y="314">-60</text><text x="162" y="314">-50</text><text x="262" y="314">-40</text><text x="362" y="314">-30</text><text x="462" y="314">-20</text><text x="545" y="314">-10 km</text>
+          <text x="3" y="12">z +20</text><text x="3" y="112">+10</text><text x="3" y="212">0</text><text x="3" y="296">-10</text>
+        </g>
+        <!-- threat rings -->
+        <circle cx="460" cy="262" r="150" fill="#f7768e" fill-opacity=".06" stroke="#f7768e" stroke-dasharray="5 4"/>
+        <circle cx="510" cy="233" r="100" fill="#e0af68" fill-opacity=".06" stroke="#e0af68" stroke-dasharray="5 4"/>
+        <circle cx="400" cy="40" r="150" fill="none" stroke="#565f89" stroke-dasharray="2 4"/>
+        <!-- approach line -->
+        <path d="M66 250L454 262" stroke="#9ece6a" stroke-width="1.5" stroke-dasharray="7 5" fill="none"/>
+        <!-- points -->
+        <g font-family="monospace" font-size="12">
+          <rect x="50" y="244" width="20" height="12" fill="#7aa2f7"/>
+          <text x="40" y="236" fill="#7aa2f7">CARRIER</text>
+          <circle cx="460" cy="262" r="6" fill="#f7768e"/><text x="418" y="284" fill="#f7768e">SITE A</text>
+          <circle cx="510" cy="233" r="6" fill="#f7768e"/><text x="500" y="219" fill="#f7768e">SITE B</text>
+          <path d="M400 32l7 12h-14z" fill="#bb9af7"/><path d="M388 40l7 12h-14z" fill="#bb9af7"/>
+          <text x="414" y="50" fill="#bb9af7">CORVETTES</text>
+        </g>
+        <!-- scale + north -->
+        <g stroke="#c0caf5" stroke-width="2"><path d="M130 292H230M130 288v8M230 288v8"/></g>
+        <text x="144" y="284" fill="#c0caf5" font-size="11" font-family="monospace">10 km</text>
+        <g transform="translate(540 36)" fill="#c0caf5" font-family="monospace" font-size="12"><path d="M0 -22L7 0H-7Z" /><text x="-4" y="16">N</text></g>
+        <text x="290" y="170" fill="#565f89" font-size="20" font-family="monospace" text-anchor="middle" opacity=".55">PLACEHOLDER</text>
+      </svg>
+      <div class="cap"><span>PLACEHOLDER &middot; 10 km grid</span><span><span class="bad">- -</span> RAM-45 15 km &nbsp;<span class="warn">- -</span> IRM-S2 10 km</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>3 &middot; Targets in priority order <small>tick when destroyed &middot; <span id="tally">0/5</span> required down</small></h2>
+    <table>
+      <thead><tr><th></th><th>#</th><th>TARGET</th><th>NEAR (x, z)</th><th>WHY IT MATTERS</th><th>DEFENDED BY</th></tr></thead>
+      <tbody>
+        <tr class="grp"><td colspan="6">PHASE 1 &mdash; BLIND THEM</td></tr>
+        <tr><td class="c"><input type="checkbox" class="req" data-k="radarA"></td><td class="n">1</td><td><b>HLT Radar Truck</b> A</td><td>-20000, -6200</td><td>Eyes of the A launchers</td><td>Boltstrike + IFV</td></tr>
+        <tr><td class="c"><input type="checkbox" class="req" data-k="radarB"></td><td class="n">2</td><td><b>MSV Radar</b> B</td><td>-15000, -3300</td><td>Eyes of the B launcher</td><td>Linebreaker SAM</td></tr>
+        <tr class="grp"><td colspan="6">PHASE 2 &mdash; REMOVE THE TEETH <span class="mute">(StratoLance R9: 2&ndash;50 km, targets above 500 m)</span></td></tr>
+        <tr><td class="c"><input type="checkbox" class="req" data-k="slA1"></td><td class="n">3</td><td><b>StratoLance R9</b> A1</td><td>-20000, -6200</td><td>7 long-range missiles</td><td>Boltstrike + IFV</td></tr>
+        <tr><td class="c"><input type="checkbox" class="req" data-k="slA2"></td><td class="n">4</td><td><b>StratoLance R9</b> A2</td><td>60 m E of radar A</td><td>7 long-range missiles</td><td>Boltstrike + IFV</td></tr>
+        <tr><td class="c"><input type="checkbox" class="req" data-k="slB1"></td><td class="n">5</td><td><b>StratoLance R9</b> B1</td><td>-15000, -3300</td><td>7 long-range missiles</td><td>Linebreaker SAM</td></tr>
+        <tr class="grp"><td colspan="6">NOT REQUIRED &mdash; KILL ONLY IF IT BLOCKS YOU</td></tr>
+        <tr><td class="c"><input type="checkbox" data-k="boltstrike"></td><td class="n">&middot;</td><td>T9K41 Boltstrike (A)</td><td>near A</td><td>RAM-45 0.7&ndash;15 km, 16 rds, radar 15 km</td><td>&mdash;</td></tr>
+        <tr><td class="c"><input type="checkbox" data-k="ifv"></td><td class="n">&middot;</td><td>Linebreaker IFV (A)</td><td>near A</td><td>25mm 2.2 km; AT-145 below 200 m</td><td>&mdash;</td></tr>
+        <tr><td class="c"><input type="checkbox" data-k="linebreakerSam"></td><td class="n">&middot;</td><td>Linebreaker SAM (B)</td><td>near B</td><td>IRM-S2 IR missiles 0.5&ndash;10 km</td><td>&mdash;</td></tr>
+        <tr><td class="c"><input type="checkbox" data-k="corvettes"></td><td class="n">&middot;</td><td>2x Shard Corvette</td><td>-26000, 16000</td><td>Bonus only; RAM-45 to 15 km; off route</td><td>&mdash;</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card tl">
+    <h2>4 &middot; Timeline <small>suggested pacing &middot; 0&ndash;45 min</small></h2>
+    <svg viewBox="0 0 740 74" role="img" aria-label="Timeline">
+      <rect x="10" y="30" width="720" height="12" rx="2" fill="#1a1b26" stroke="#2f3450"/>
+      <rect x="10" y="30" width="48" height="12" fill="#7aa2f7"/>
+      <rect x="58" y="30" width="144" height="12" fill="#bb9af7" fill-opacity=".8"/>
+      <rect x="202" y="30" width="200" height="12" fill="#9ece6a" fill-opacity=".75"/>
+      <rect x="402" y="30" width="328" height="12" fill="#565f89" fill-opacity=".45"/>
+      <g stroke="#565f89"><path d="M10 26v20M170 26v20M330 26v20M490 26v20M650 26v20M730 20v26"/></g>
+      <g fill="#565f89" font-size="9" font-family="monospace" text-anchor="middle">
+        <text x="10" y="58">0:00</text><text x="170" y="58">10:00</text><text x="330" y="58">20:00</text><text x="490" y="58">30:00</text><text x="650" y="58">40:00</text>
+      </g>
+      <text x="730" y="14" fill="#f7768e" font-size="10" font-family="monospace" text-anchor="end" font-weight="700">45:00 DEFEAT</text>
+      <g font-family="monospace" font-size="10">
+        <text x="10" y="22" fill="#7aa2f7">LAUNCH</text>
+        <text x="62" y="22" fill="#bb9af7">1 RADARS</text>
+        <text x="206" y="22" fill="#9ece6a">2 LAUNCHERS</text>
+        <text x="406" y="22" fill="#565f89">SLACK: REARM / RETRY</text>
+      </g>
+      <text x="10" y="71" fill="#565f89" font-size="9" font-family="monospace">pacing is advice; only 45:00 is enforced</text>
+    </svg>
+    <div class="tl-note">
+      <div><b>On start</b><br><span class="mute">Briefing message plays.</span></div>
+      <div><b>Both radars down</b><br><span class="ok">"the StratoLance launchers are blind"</span></div>
+      <div><b>All 3 launchers down</b><br><span class="ok">"Long-range air defence destroyed"</span> &rarr; Victory in 5 s</div>
+      <div><b>Corvettes sunk</b><br><span class="mute">"Corvette picket sunk" &middot; bonus only</span></div>
+    </div>
+  </section>
+
+  <section class="row3">
+    <div class="card">
+      <h2>5 &middot; How <small>light guidance</small></h2>
+      <ul>
+        <li><b>Jet:</b> FS-20 Vortex (STOVL, flies from the Annex deck, rank 3). VT-7 Vagrant also works.</li>
+        <li><b class="ok">ARAD-116</b> x2 for the radars: 60 km range, homes on radar emissions. Fire from standoff.</li>
+        <li><b class="ok">AGM-68</b> for launchers and guards: 15 km, optical, heavy warhead. PAB-80LR glide bombs: 10 km.</li>
+        <li><b class="warn">Fire in pairs.</b> RAM-45 and StratoLance shoot missiles down; two in the air beat one.</li>
+        <li><b>Go low.</b> StratoLance cannot engage below 500 m, but the Boltstrike (site A) and the Linebreaker SAM (site B) still can. Take them seriously inside 15 km.</li>
+        <li><b>Out of weapons?</b> Return, land on the carrier, stop. Rearmed, go back.</li>
+      </ul>
+    </div>
+    <div class="stack">
+      <div class="card win">
+        <h3>Mission success</h3>
+        Both radar trucks and all three StratoLance launchers destroyed before 45:00. Victory follows 5 s later. Corvettes are bonus.
+      </div>
+      <div class="card lose">
+        <h3>Mission failure</h3>
+        45:00 reached with any radar truck or launcher still alive: "Time is up", Defeat.
+      </div>
+      <div class="card">
+        <h2>Log <small>for the debrief</small></h2>
+        <div class="fill">
+          <label>radars down at <input type="text" data-k="tRadars" placeholder="mm:ss"></label>
+          <label>launchers down at <input type="text" data-k="tLaunchers" placeholder="mm:ss"></label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot"><span>Boscali &middot; spawn x -60000 z -5000 &middot; heading 090</span><span class="noprint"><button id="reset">reset ticks</button></span></footer>
+</main>
+<script>
+(function () {
+  var P = 'nuc-islandstrike-sonnet1:';
+  function get(k) { try { return localStorage.getItem(P + k); } catch (e) { return null; } }
+  function set(k, v) { try { localStorage.setItem(P + k, v); } catch (e) {} }
+  function tally() {
+    var r = document.querySelectorAll('input.req'), n = 0;
+    r.forEach(function (c) { if (c.checked) n++; });
+    document.getElementById('tally').textContent = n + '/' + r.length;
+  }
+  document.querySelectorAll('[data-k]').forEach(function (el) {
+    var k = el.getAttribute('data-k'), v = get(k);
+    if (el.type === 'checkbox') {
+      el.checked = v === '1';
+      el.addEventListener('change', function () { set(k, el.checked ? '1' : '0'); tally(); });
+    } else {
+      if (v !== null) el.value = v;
+      el.addEventListener('input', function () { set(k, el.value); });
+    }
+  });
+  document.getElementById('reset').addEventListener('click', function () {
+    document.querySelectorAll('[data-k]').forEach(function (el) {
+      if (el.type === 'checkbox') { el.checked = false; set(el.getAttribute('data-k'), '0'); }
+    });
+    tally();
+  });
+  tally();
+  function fit() {
+    var s = document.getElementById('sheet'), w = window.innerWidth, need = 7.9 * 96 + 56;
+    s.style.zoom = w < need ? (w - 40) / (7.9 * 96) : '';
+  }
+  window.addEventListener('resize', fit); fit();
+  window.addEventListener('beforeprint', function () { document.getElementById('sheet').style.zoom = ''; });
+  window.addEventListener('afterprint', fit);
+})();
+</script>
+</body>
+</html>

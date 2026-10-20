@@ -1,0 +1,135 @@
+/* ==========================================================================================================
+   shared.css: linked by Basic.html, Standard.html and Full.html from partials/; the engine inlines it.
+   Holds what every variant has in common: the colour tokens (screen and print mode), the page sheet, the
+   header (operation, callsign, tags), the mission clock, checkboxes and kill stamps, finished-phase styling,
+   the time bar, the placeholder map, the print button and the overflow notice. Layout lives in each template.
+   DESIGN_SPEC.md sections 3, 5 and 8.
+   ========================================================================================================== */
+
+/* ---- colour tokens: Tokyo Night on screen ---- */
+:root {
+  --bg:#1a1b26; --card:#24283b; --line:#2f3450; --head:#7aa2f7; --blue:#7aa2f7; --ok:#9ece6a;
+  --mute:#565f89; --acc:#bb9af7; --btn:#3b4261; --txt:#c0caf5; --strong:#dfe5ff; --bad:#f7768e; --warn:#e0af68;
+  --tint:#1f2335;   /* a row band between --bg and --card (table group rows) */
+}
+html[data-head="white"] { --head:#ffffff; }   /* Standard: white headings, blue section labels */
+
+/* ---- print mode: white page, light grey cards, black text, other colours darkened slightly ----
+   Switched on by the print button (class print-mode on <html>) and by any print (Ctrl+P) through @media print. */
+html.print-mode {
+  --bg:#ffffff; --card:#eef0f5; --line:#c8cdd9; --head:#5f84d2; --blue:#5f84d2; --ok:#5f8f2e;
+  --mute:#4a5275; --acc:#9a78d6; --btn:#dde1ec; --txt:#000000; --strong:#000000; --bad:#d2546c; --warn:#b9893f;
+  --tint:#e4e7ef;
+}
+html.print-mode[data-head="white"] { --head:#000000; }
+@media print {
+  html:root {
+    --bg:#ffffff; --card:#eef0f5; --line:#c8cdd9; --head:#5f84d2; --blue:#5f84d2; --ok:#5f8f2e;
+    --mute:#4a5275; --acc:#9a78d6; --btn:#dde1ec; --txt:#000000; --strong:#000000; --bad:#d2546c; --warn:#b9893f;
+    --tint:#e4e7ef;
+  }
+  html:root[data-head="white"] { --head:#000000; }
+}
+
+/* the style classes named in the brief */
+.tokyo { background:#1a1b26; color:#7aa2f7; font-family:monospace; border:1px solid #24283b; }
+.tokyo-string { color:#9ece6a; } .tokyo-comment { color:#565f89; }
+
+/* ---- page: one US Letter portrait sheet ---- */
+@page { size: letter portrait; margin: 0.3in; }
+* { box-sizing:border-box; margin:0; padding:0; }
+html { background:var(--bg); -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+body { background:var(--bg); color:var(--txt); font-family:'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace; font-size:10px; line-height:1.35; }
+/* 7.9 x 10.35 in = the letter page inside 0.3 in margins; overflow is clipped, so the fit check (below) matters */
+.sheet { width:7.9in; height:10.35in; margin:24px auto; background:var(--bg); display:flex; flex-direction:column; gap:7px; overflow:hidden; position:relative; }
+@media screen { .sheet { box-shadow:0 0 0 12px var(--bg), 0 0 0 13px var(--line); } }
+@media print { .sheet { margin:0; box-shadow:none; } .noprint { display:none !important; } }
+
+/* ---- type and helpers ---- */
+h1, h2, h3 { color:var(--head); font-family:monospace; font-weight:700; letter-spacing:.04em; }
+b { color:var(--strong); }
+.card { background:var(--card); border:1px solid var(--line); border-radius:4px; padding:6px 8px; }
+.mute { color:var(--mute); } .ok { color:var(--ok); } .acc { color:var(--acc); } .bad { color:var(--bad); } .warn { color:var(--warn); } .blue { color:var(--blue); }
+.call { color:var(--ok); }                       /* a scripted in-game message, quoted verbatim */
+.tip { color:var(--mute); }                      /* the // line closing a block: straight into the tip or fact */
+button { background:var(--btn); color:var(--blue); border:0; border-radius:3px; font:inherit; font-size:10px; padding:2px 8px; cursor:pointer; }
+button:hover { filter:brightness(1.2); }
+
+/* ---- header: operation name, callsign, tag line (left) and mission clock (right) ---- */
+.hdr { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+.ident h1 { font-size:20px; line-height:1.05; }
+.ident .callsign { color:var(--mute); font-size:9.5px; letter-spacing:.14em; margin-top:3px; }
+.ident .callsign b { color:var(--ok); font-weight:700; }
+.ident .tags { color:var(--mute); font-size:8.4px; letter-spacing:.14em; text-transform:uppercase; margin-top:2px; }
+.ident .tags span + span::before { content:' \00b7  '; }   /* tags separated by a middle dot */
+
+/* ---- mission clock: counts up from T+00:00, shows the limit and what remains ---- */
+.clock { display:flex; flex-direction:column; align-items:flex-end; gap:2px; min-width:150px; background:var(--card); border:1px solid var(--line); border-radius:4px; padding:4px 8px; }
+.clock .lbl { color:var(--mute); font-size:8.4px; letter-spacing:.14em; }
+.clock .t { font-size:24px; font-weight:700; color:var(--ok); letter-spacing:.04em; line-height:1; }
+.clock .sub { color:var(--mute); font-size:9px; letter-spacing:.06em; }
+.clock .ctl { display:flex; gap:4px; margin-top:2px; }
+.clock.low .t, .clock.over .t { color:var(--bad); }          /* last five minutes of a time limit, and past it */
+@media print { .clock .t, .clock .rem, .clock .ctl, .clock .lbl { display:none; } .clock .lim { font-size:12px; color:var(--bad); font-weight:700; } }
+html.print-mode .clock .t, html.print-mode .clock .rem, html.print-mode .clock .ctl, html.print-mode .clock .lbl { display:none; }
+html.print-mode .clock .lim { font-size:12px; color:var(--bad); font-weight:700; }
+
+/* ---- target checkboxes and kill stamps ---- */
+input[type=checkbox] { appearance:none; -webkit-appearance:none; width:14px; height:14px; flex:none; border:1.5px solid var(--blue); border-radius:3px; background:var(--bg); display:inline-grid; place-content:center; cursor:pointer; vertical-align:middle; }
+input[type=checkbox]:checked { background:var(--ok); border-color:var(--ok); }
+input[type=checkbox]:checked::after { content:'\2713'; color:var(--bg); font-weight:700; font-size:11px; line-height:1; }
+.stamp { color:var(--ok); font-size:9px; white-space:nowrap; }      /* T+mm:ss written when a target is ticked */
+.stamp:empty { display:none; }
+.fill input[type=text] { width:90px; background:var(--bg); color:var(--ok); border:0; border-bottom:1px solid var(--blue); font:inherit; padding:1px 3px; }
+.fill input[type=text]::placeholder { color:var(--mute); }
+
+/* ---- a finished phase: crossed out and muted (class done, set by the script on every data-phase-box) ---- */
+.done, .done b, .done h3, .done .call { color:var(--mute) !important; text-decoration:line-through; text-decoration-color:var(--ok); }
+.done .stamp, .done .phase-stamp { text-decoration:none; color:var(--ok) !important; }
+.phase-stamp { color:var(--ok); font-size:9px; white-space:nowrap; }
+.phase-stamp:empty { display:none; }
+.success-stamp { color:var(--ok); font-weight:700; }
+.success-stamp:empty { display:none; }
+
+/* ---- time bar: 0 to the time limit, filled to the elapsed time (redrawn every minute) ---- */
+.timebar { position:relative; padding:13px 0 22px; }   /* room above for event labels, below for tick and finished-phase labels */
+.tb-track { position:relative; height:9px; background:var(--bg); border:1px solid var(--line); border-radius:2px; }
+.tb-fill { position:absolute; left:0; top:0; bottom:0; width:0; background:var(--blue); opacity:.55; transition:width .4s; }
+.tb-tick { position:absolute; top:-1px; bottom:-1px; width:0; border-left:1px solid var(--line); }
+.tb-tick span { position:absolute; top:11px; transform:translateX(-50%); color:var(--mute); font-size:8px; white-space:nowrap; }
+.tb-tick.first span { transform:none; } .tb-tick.last span { transform:translateX(-100%); }
+.tb-ev { position:absolute; top:-5px; bottom:-5px; width:0; border-left:2px solid var(--acc); }
+.tb-ev span { position:absolute; bottom:13px; transform:translateX(-50%); color:var(--acc); font-size:8px; white-space:nowrap; }
+.tb-ev.end span, .tb-ev.r span { left:auto; right:2px; transform:none; }   /* a label near the right end stays inside the bar */
+.tb-ev.l span { transform:none; left:2px; }                                  /* and near the left end */
+.tb-ev.hold { border-color:var(--ok); } .tb-ev.hold span { color:var(--ok); font-weight:700; }
+.tb-ev.limit { border-color:var(--bad); } .tb-ev.limit span { color:var(--bad); font-weight:700; }
+.tb-ev.pace { border-left:1px dashed var(--mute); } .tb-ev.pace span { color:var(--mute); }
+.tb-mark { position:absolute; top:-3px; width:9px; height:13px; margin-left:-4px; background:var(--ok); border-radius:1px; }   /* a finished phase */
+.tb-mark.l span { left:-4px; transform:none; } .tb-mark.r span { left:auto; right:-4px; transform:none; }
+.tb-mark span { position:absolute; top:23px; left:50%; transform:translateX(-50%); color:var(--ok); font-size:8px; white-space:nowrap; font-weight:700; }
+
+/* ---- placeholder map (SVG drawn by the engine; colours follow the tokens, so print mode works) ---- */
+.map-svg { display:block; width:100%; height:auto; }
+.map-svg text { font-family:monospace; }
+.m-bg { fill:var(--bg); } .m-grid { stroke:var(--line); fill:none; } .m-axis { fill:var(--mute); }
+.m-start { fill:var(--blue); } .m-start-t { fill:var(--blue); }
+.m-tgt { fill:var(--bad); } .m-tgt-t { fill:var(--bad); font-weight:700; }
+.m-opt { fill:var(--acc); } .m-opt-t { fill:var(--acc); }
+.m-other { fill:var(--mute); }
+.m-ring { fill:none; stroke:var(--bad); stroke-dasharray:5 4; } .m-ring.ir { stroke:var(--warn); }
+.m-ring.long { stroke-dasharray:2 5; opacity:.6; }   /* long-range rings (over 25 km) stay faint so they do not hide the rest */
+.m-route { stroke:var(--ok); stroke-width:1.5; stroke-dasharray:7 5; fill:none; }
+.m-ink { fill:var(--txt); stroke:none; } .m-inkline { stroke:var(--txt); stroke-width:1.5; fill:none; }
+.m-ph { fill:var(--mute); opacity:.45; }
+.map-cap { color:var(--mute); font-size:8.5px; margin-top:2px; display:flex; justify-content:space-between; gap:6px; }
+.map-cap > span:first-child { white-space:nowrap; }
+.ph-tag { color:var(--acc); font-size:8px; letter-spacing:.1em; border:1px solid var(--acc); padding:0 4px; }
+
+/* ---- print button: a glyph at the right edge of the window, outside the sheet, never printed ---- */
+#print-btn { position:fixed; right:14px; top:50%; transform:translateY(-50%); width:38px; height:38px; border-radius:50%; padding:0; display:grid; place-content:center; z-index:10; }
+#print-btn svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.6; }
+
+/* ---- overflow notice: shown by the fit check when something is clipped (never printed) ---- */
+#fit-warn { position:fixed; top:0; left:0; right:0; background:var(--bad); color:#000; font-size:11px; padding:4px 10px; z-index:11; display:none; }
+html[data-fit="overflow"] #fit-warn { display:block; }

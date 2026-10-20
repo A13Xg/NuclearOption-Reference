@@ -1,0 +1,1054 @@
+"""briefing: the player's one-page mission briefing, rendered from a built mission and a brief the agent writes.
+
+The facts (targets and where they are, phases, the time limit, scripted messages, timed events, threats, weapon
+ranges, the map) are derived from work/NAME/spec.json and the built work/NAME/NAME.json, so they cannot drift
+from the mission. The words (SITREP, callsign, tags, loadout, rules of engagement, phase notes, success and
+failure) come from work/NAME/brief.json, which the agent writes. The page is one of three templates in
+templates/briefings/examples/ (Basic, Standard, Full). templates/briefings/DESIGN_SPEC.md is the contract.
+
+  draft(spec, mission)                  a brief.json prefilled from the mission, TODO where the agent writes
+  problems(spec, mission, brief, v)     every reason the brief cannot be rendered (empty list: it can)
+  view(spec, mission, brief, v)         the data a template is filled with
+  render(view, variant)                 the finished, self-contained HTML page
+  check_fit(path)                       ("ok" | "overflow" | "not checked", detail) from a headless browser
+
+Run through missionEngine.py brief NAME [--draft] [--variant V].
+"""
+import copy
+import html
+import json
+import math
+import os
+import pathlib
+import re
+import shutil
+import string
+import subprocess
+import tempfile
+
+import paths
+
+BRIEF_DIR = os.path.join(paths.REPO, "templates", "briefings")
+TEMPLATES = os.path.join(BRIEF_DIR, "examples")
+SCHEMA = os.path.join(BRIEF_DIR, "brief.schema.json")
+CATALOG = os.path.join(paths.REPO, "catalog", "catalog.json")
+VARIANTS = ("basic", "standard", "full")
+FILES = {"basic": "Basic.html", "standard": "Standard.html", "full": "Full.html"}
+TODO = "TODO"
+
+# outcome words the briefing never uses: only "Mission Success" and "Mission Failure" (DESIGN_SPEC C6)
+BANNED = re.compile(r"\b(win|wins|winning|won(?!['\u2019]t)|lose|loses|losing|victory|victories|victorious|defeat|defeats|defeated|"
+                    r"winner|winners|loser|losers|succeed|succeeds|succeeded|succeeding)\b", re.I)
+LABELLED = re.compile(r"^\s*(intel|hint|hints|note|tip|fact|info)\s*[:\u2014-]", re.I)   # a sitrep note goes straight into the tip, with no label
+TODO_RE = re.compile(r"^TODO(\W|$)")
+GROUP_KINDS = ("cluster", "convoy", "formation", "fleet")
+UNIT_LISTS = ("aircraft", "vehicles", "ships", "buildings", "containers", "scenery")
+# triggers that make an event a phase the player acts on, and how many of its rows finish it
+PHASE_TRIGGERS = ("destroyed", "spot", "captured", "reached", "near_units", "sortie")
+ROW_TRIGGERS = ("destroyed", "spot", "captured")   # one row per listed unit or airbase; the others are one row for the whole event
+TRIGGERS = ("start", "seconds", "events_done", "dialogue", "crash") + PHASE_TRIGGERS
+# the placeholder map's drawing size and font per variant (each fits the box its template gives the map)
+MAP_SIZE = {"basic": (300, 250, 9), "standard": (580, 330, 15), "full": (580, 255, 13)}
+
+
+class TemplateError(Exception):
+    pass
+
+
+# ---- the template language: a strict Mustache subset ------------------------------------------------------------------------------------
+# {{name}} escaped, {{{name}}} raw, {{#name}}..{{/name}} repeat for a list / show when true, {{^name}}..{{/name}} show when false or
+# empty, {{! comment}}. Dotted names (a.b) and {{.}} (the current item). A name the data does not have is an error, never "".
+TAG = re.compile(r"\{\{\{\s*([\w.]+)\s*\}\}\}|\{\{\s*([#^/!]?)\s*(.*?)\s*\}\}", re.S)
+NAME = re.compile(r"^(\.|[A-Za-z_]\w*(\.[A-Za-z_]\w*)*)$")
+
+
+def parse(text):
+    """The template as a tree of ("text", s) / ("var"|"raw", name, line) / ("sec"|"inv", name, children, line) nodes."""
+    root = []
+    stack = [(None, root, 0)]
+    pos = 0
+    for m in TAG.finditer(text):
+        line = text.count("\n", 0, m.start()) + 1
+        top = stack[-1][1]
+        if m.start() > pos:
+            top.append(("text", text[pos:m.start()]))
+        pos = m.end()
+        if m.group(1):
+            top.append(("raw", m.group(1), line))
+            continue
+        sigil, name = m.group(2), m.group(3)
+        if sigil == "!":
+            continue
+        if not NAME.match(name):
+            raise TemplateError(f"line {line}: {m.group(0)!r} is not a placeholder (names are letters, digits, _ and dots)")
+        if sigil in ("#", "^"):
+            node = ("sec" if sigil == "#" else "inv", name, [], line)
+            top.append(node)
+            stack.append((name, node[2], line))
+        elif sigil == "/":
+            if stack[-1][0] != name:
+                raise TemplateError(f"line {line}: {{{{/{name}}}}} closes {stack[-1][0] or 'nothing'}")
+            stack.pop()
+        else:
+            top.append(("var", name, line))
+    if len(stack) > 1:
+        raise TemplateError(f"line {stack[-1][2]}: {{{{#{stack[-1][0]}}}}} is never closed")
+    if pos < len(text):
+        root.append(("text", text[pos:]))
+    return root
+
+
+def _lookup(stack, name, line):
+    if name == ".":
+        return stack[-1]
+    parts = name.split(".")
+    for ctx in reversed(stack):
+        if isinstance(ctx, dict) and parts[0] in ctx:
+            v = ctx[parts[0]]
+            for p in parts[1:]:
+                if not isinstance(v, dict) or p not in v:
+                    raise TemplateError(f"line {line}: {{{{{name}}}}}: the data has no {p!r} there")
+                v = v[p]
+            return v
+    raise TemplateError(f"line {line}: the data has no {name!r}")
+
+
+def _render(nodes, stack, out):
+    for n in nodes:
+        if n[0] == "text":
+            out.append(n[1])
+        elif n[0] in ("var", "raw"):
+            v = _lookup(stack, n[1], n[2])
+            if v is None or isinstance(v, (dict, list, bool)):
+                raise TemplateError(f"line {n[2]}: {{{{{n[1]}}}}} is {type(v).__name__}, not text")
+            out.append(html.escape(str(v), quote=True) if n[0] == "var" else str(v))
+        else:
+            v = _lookup(stack, n[1], n[3])
+            if n[0] == "inv":
+                if not v:
+                    _render(n[2], stack, out)
+            elif isinstance(v, list):
+                for item in v:
+                    _render(n[2], stack + [item], out)
+            elif isinstance(v, dict):
+                _render(n[2], stack + [v], out)
+            elif v:
+                _render(n[2], stack, out)
+
+
+def fill(template, data):
+    """The template filled with data (no partials, no comment stripping)."""
+    out = []
+    _render(parse(template), [data], out)
+    return "".join(out)
+
+
+# ---- the catalog ----------------------------------------------------------------------------------------------------------------------------
+_CAT = None
+
+
+def catalog():
+    global _CAT
+    if _CAT is None:
+        with open(CATALOG, encoding="utf-8") as f:
+            _CAT = json.load(f)
+    return _CAT
+
+
+def unit_entry(type_key):
+    c = catalog()
+    for section in ("aircraft", "groundVehicles", "ships", "buildings", "containers", "scenery"):
+        if type_key in c.get(section, {}):
+            return c[section][type_key]
+    return None
+
+
+def unit_name(type_key):
+    e = unit_entry(type_key)
+    return e["name"] if e else type_key
+
+
+def short_name(type_key):
+    """A unit's name without its designation or the word Launcher: T9K41 Boltstrike -> Boltstrike, StratoLance R9 Launcher -> StratoLance R9."""
+    words = unit_name(type_key).split()
+    if len(words) > 1 and re.search(r"\d", words[0]) and not re.search(r"[a-z]", words[0]):
+        words = words[1:]
+    if len(words) > 2 and words[-1] == "Launcher":
+        words = words[:-1]
+    return " ".join(words)
+
+
+def find_aircraft(name):
+    """(key, entry) of an aircraft named by its catalog name or key, any case; (None, None) if there is none."""
+    want = (name or "").strip().lower()
+    for k, e in catalog()["aircraft"].items():
+        if want in (k.lower(), e["name"].lower()):
+            return k, e
+    return None, None
+
+
+def mount_base(name):
+    """'ARAD-116 x2' -> 'ARAD-116': the weapon a mount carries."""
+    return re.sub(r"\s+x\d+$", "", name).strip()
+
+
+def aircraft_weapons(key):
+    """{weapon name (lower case): (name, longest range in m)} for every weapon the aircraft's stations can carry."""
+    out = {}
+    weapons = catalog()["weapons"]
+    for st in catalog()["aircraft"][key]["stats"].get("stations", []):
+        for opt in st.get("options", []):
+            w = weapons.get(opt)
+            if not w:
+                continue
+            base = mount_base(w["name"])
+            rng = (w.get("stats") or {}).get("range_m") or [0, 0]
+            prev = out.get(base.lower())
+            if prev is None or rng[1] > prev[2][1]:
+                out[base.lower()] = (base, w.get("category", ""), rng)
+    return out
+
+
+def km(m):
+    v = m / 1000.0
+    return f"{v:.1f}".rstrip("0").rstrip(".") if abs(v) < 10 else f"{v:.0f}"
+
+
+def range_text(rng):
+    return f"{km(rng[0])}\u2013{km(rng[1])} km" if rng[0] > 0 else f"{km(rng[1])} km"
+
+
+def mmss(s):
+    s = int(round(s))
+    return f"{s // 60:02d}:{s % 60:02d}"
+
+
+# ---- the mission: facts derived from the spec and the built file ---------------------------------------------------------------------------
+def trigger_kind(event):
+    w = event.get("when") or {}
+    return next((k for k in TRIGGERS if k in w), None)
+
+
+def _list(v):
+    return v if isinstance(v, list) else [v] if v else []
+
+
+def _ends(event, result):
+    return [a["end"] for a in event.get("do", []) if isinstance(a, dict) and "end" in a and a["end"].get("result", "Victory") == result]
+
+
+def _messages(event):
+    return [a["message"] for a in event.get("do", []) if isinstance(a, dict) and isinstance(a.get("message"), str)]
+
+
+class Facts:
+    """Everything the briefing states that comes from the mission itself."""
+
+    def __init__(self, spec, mission):
+        self.spec, self.mission = spec, mission
+        self.faction = (spec.get("player") or {}).get("faction", "Boscali")
+        self.units = {u["id"]: u for u in spec.get("units", []) if isinstance(u, dict) and "id" in u}
+        self.events = [e for e in spec.get("events", []) if isinstance(e, dict) and "id" in e]
+        self.by_id = {e["id"]: e for e in self.events}
+        self.pos = {}
+        self.placed = []   # (unique name, type, faction, list, unit) of every unit in the built file
+        for k in UNIT_LISTS:
+            for u in mission.get(k, []):
+                p = u.get("globalPosition") or {}
+                if "UniqueName" in u and "x" in p and "z" in p:
+                    self.pos[u["UniqueName"]] = (float(p["x"]), float(p["z"]))
+                    self.placed.append((u["UniqueName"], u.get("type"), u.get("faction"), k, u))
+        self._required = self._required_events()
+        self.phases = [e for e in self.events if trigger_kind(e) in PHASE_TRIGGERS and not e.get("hidden") and e.get("for", self.faction) == self.faction]
+        lim = [e for e in self.events if trigger_kind(e) == "seconds" and not e.get("after") and not e.get("dormant") and _ends(e, "Defeat")]
+        self.limit_event = min(lim, key=lambda e: e["when"]["seconds"]) if lim else None
+        self.limit = float(self.limit_event["when"]["seconds"]) if self.limit_event else None
+        wins = [e for e in self.events if _ends(e, "Victory")]   # an end's result is what the player sees, whichever faction the event is for
+        self.success_event = wins[0] if wins else None
+        self.success_delay = float(_ends(self.success_event, "Victory")[0].get("delay", 0)) if wins else 0.0
+        self.failure_events = [e for e in self.events if _ends(e, "Defeat")]
+        # a success timer: the mission is complete when the clock reaches it (hold out until relief arrives)
+        hold = [e for e in self.events if trigger_kind(e) == "seconds" and not e.get("after") and not e.get("dormant") and _ends(e, "Victory")]
+        self.hold_event = min(hold, key=lambda e: e["when"]["seconds"]) if hold else None
+        self.hold = float(self.hold_event["when"]["seconds"]) if self.hold_event else None
+
+    # which events the mission's success depends on: the success event, what its events_done lists, what it waits for (after),
+    # and for a dormant event whatever starts it; recursively
+    def _required_events(self):
+        starters = {}
+        for e in self.events:
+            for a in e.get("do", []):
+                if isinstance(a, dict) and "start" in a:
+                    for t in _list(a["start"]):
+                        starters.setdefault(t, []).append(e["id"])
+        need, todo = set(), [e["id"] for e in self.events if _ends(e, "Victory")]
+        while todo:
+            eid = todo.pop()
+            if eid in need or eid not in self.by_id:
+                continue
+            need.add(eid)
+            e = self.by_id[eid]
+            todo += _list((e.get("when") or {}).get("events_done"))
+            todo += _list(e.get("after"))
+            if e.get("dormant"):
+                todo += starters.get(eid, [])
+        return need
+
+    def required(self, event):
+        return event["id"] in self._required
+
+    # units -----------------------------------------------------------------------------------------------------------------------------------
+    def members(self, uid):
+        u = self.units.get(uid)
+        if u and u.get("kind") in GROUP_KINDS:
+            return [f"{uid}_{i}" for i in range(1, int(u.get("count", 1)) + 1)]
+        return [uid]
+
+    def position(self, uid):
+        pts = [self.pos[m] for m in self.members(uid) if m in self.pos]
+        if not pts:
+            return None
+        return (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts))
+
+    def unit_type(self, uid):
+        u = self.units.get(uid)
+        return u.get("type") if u else None
+
+    def count(self, uid):
+        return len(self.members(uid))
+
+    def type_label(self, uid):
+        t = self.unit_type(uid)
+        name = unit_name(t) if t else uid
+        n = self.count(uid)
+        return f"{n}x {name}" if n > 1 else name
+
+    def enemy_ids(self):
+        return [uid for uid, u in self.units.items() if u.get("faction") and u.get("faction") != self.faction]
+
+    # phases ----------------------------------------------------------------------------------------------------------------------------------
+    def rows_of(self, event):
+        """The checkable items of a phase: unit or airbase ids, or the event itself for a place-to-reach phase."""
+        k = trigger_kind(event)
+        if k in ROW_TRIGGERS:
+            return [str(x) for x in _list(event["when"][k])]
+        return [event["id"]]
+
+    def need_of(self, event, n_rows):
+        order = (event.get("when") or {}).get("order", "all")
+        return 1 if order == "any" else math.ceil(n_rows / 2) if order == "some" else n_rows
+
+    # the start -------------------------------------------------------------------------------------------------------------------------------
+    def start(self):
+        """{label, x, z, rearm} of where the player starts: the air start, else a carrier of the player's side, else one of its airbases."""
+        pa = (self.spec.get("player") or {}).get("aircraft")
+        if isinstance(pa, dict):
+            for name, typ, fac, kind, u in self.placed:
+                if kind == "aircraft" and u.get("playerControlled"):
+                    x, z = self.pos[name]
+                    return {"label": "Air start", "airstart": True, "short": "START", "x": x, "z": z, "rearm": ""}
+        for name, typ, fac, kind, u in self.placed:
+            e = unit_entry(typ)
+            if kind == "ships" and fac == self.faction and e and e.get("airbase"):
+                x, z = self.pos[name]
+                rearm = f"Land on the {e['name']} and come to a full stop." if "Rearms units nearby" in e.get("description", "") else ""
+                return {"label": e["name"], "airstart": False, "short": "CARRIER" if "Carrier" in e.get("category", "") else "BASE", "x": x, "z": z, "rearm": rearm}
+        airbases = catalog().get("airbases", {})
+        for ab in self.spec.get("airbases", []):
+            if isinstance(ab, dict) and ab.get("owner") == self.faction and ab.get("name") in airbases:
+                c = airbases[ab["name"]]["stats"]["center"]
+                return {"label": ab["name"], "airstart": False, "short": "BASE", "x": c["x"], "z": c["z"], "rearm": ""}
+        return None
+
+    def player_aircraft(self):
+        pa = (self.spec.get("player") or {}).get("aircraft")
+        return pa.get("type") if isinstance(pa, dict) else None
+
+    # threats ---------------------------------------------------------------------------------------------------------------------------------
+    def weapons_of(self, type_key):
+        e = unit_entry(type_key)
+        return ((e or {}).get("stats") or {}).get("weapons") or []
+
+    def aa_weapons(self, type_key):
+        return [w for w in self.weapons_of(type_key) if (w.get("roles") or {}).get("antiAir", 0) >= 0.3]
+
+    def is_ir(self, type_key):
+        return (unit_entry(type_key) or {}).get("game_type") == "IR_SAM"
+
+
+def bearing(a, b):
+    """Compass bearing in degrees from a to b (x east, z north)."""
+    return (math.degrees(math.atan2(b[0] - a[0], b[1] - a[1])) + 360) % 360
+
+
+def compass(deg):
+    return ("N", "NE", "E", "SE", "S", "SW", "W", "NW")[int((deg + 22.5) // 45) % 8]
+
+
+def where(p):
+    return f"x {p[0] / 1000:.1f}, z {p[1] / 1000:.1f}" if p else "unknown"
+
+
+# ---- the draft --------------------------------------------------------------------------------------------------------------------------------
+HELP = {
+    "variant": "auto (the engine picks), basic, standard or full; a user's request for one wins",
+    "operation": "the operation's name without 'Operation', in capitals",
+    "callsign": "a fitting pseudo callsign for the player, such as TRIDENT 1-1",
+    "tags": "2-5 short tags for the line under the callsign: role (Air-to-Ground, Air-to-Air, Naval Strike, Surveillance only, Escort, CSAR), "
+            "class (Conventional, Nuclear), focus (SEAD/DEAD, HVT, Interdiction, Defence)",
+    "sitrep": "headline: one sentence. body: 1-3 short paragraphs of story (who, where, why it matters, what the strike opens up). "
+              "note: the closing tip or fact, written straight in (no 'Intel:' or 'Hint:'); the page puts // before it",
+    "aircraft": "name: a catalog aircraft name or key (fixed when the player starts in the air). why: one line. alt: an alternative or ''",
+    "loadout": "1-5 weapons the aircraft can carry, by catalog name (ARAD-116, AGM-68 ...), each with what it is for; the engine adds the range",
+    "roe": "1-5 suggested rules of engagement: lead (a few bold words) and text (one line)",
+    "phases": "per phase (the objective's event id): title (short), story (the situation at that point), how (the suggested approach), "
+              "pace (optional pacing mark such as ~15:00, or '')",
+    "targets": "per target unit or group id: label (what the player calls it) and note (why it matters, 30 characters at most; '' to leave it out)",
+    "sites": "optional names for places on the map: [{label: SITE A, at: a target or enemy unit id}]; the dot holding that unit gets the name",
+    "rearm": "where and how to rearm, or '' when the player cannot",
+    "success": "one sentence: what Mission Success takes",
+    "failure": "one sentence: what Mission Failure is",
+    "fills": "0-2 fill-ins for observations the player must note: [{key, label}]",
+    "words": "never win, lose, victory, defeat or succeed: only Mission Success and Mission Failure",
+}
+
+
+def draft(spec, mission):
+    f = Facts(spec, mission)
+    st = f.start()
+    pa = f.player_aircraft()
+    targets = {}
+    for e in f.phases:
+        if trigger_kind(e) in ("destroyed", "spot"):
+            for uid in f.rows_of(e):
+                targets[uid] = {"label": f.type_label(uid)[:30], "note": ""}
+    return {
+        "brief": 1,
+        "mission": spec.get("name", ""),
+        "_help": HELP,
+        "variant": "auto",
+        "operation": re.sub(r"[_\-]+", " ", spec.get("name", "")).strip().upper()[:28] or TODO,
+        "callsign": TODO,
+        "tags": [TODO, TODO],
+        "sitrep": {"headline": TODO, "body": [TODO], "note": TODO},
+        "aircraft": {"name": unit_name(pa) if pa else TODO, "why": TODO, "alt": ""},
+        "loadout": [{"weapon": TODO, "use": TODO}],
+        "roe": [{"lead": TODO, "text": TODO}],
+        "phases": {e["id"]: {"title": e["id"][:40], "story": TODO, "how": TODO, "pace": ""} for e in f.phases},
+        "targets": targets,
+        "sites": [],
+        "rearm": (st or {}).get("rearm", ""),
+        "success": TODO,
+        "failure": TODO,
+        "fills": [],
+    }
+
+
+# ---- checks -----------------------------------------------------------------------------------------------------------------------------------
+NOT_TEXT = ("_help", "mission", "variant", "key", "brief")   # fields that are identifiers, not words the player reads
+
+
+def _strings(obj, path=""):
+    """(path, text) of every string the player reads in a brief."""
+    if isinstance(obj, str):
+        yield path, obj
+    elif isinstance(obj, dict):
+        for k, v in obj.items():
+            if k not in NOT_TEXT or path.startswith(("phases", "targets")):
+                yield from _strings(v, f"{path}.{k}" if path else k)
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            yield from _strings(v, f"{path}[{i}]")
+
+
+def schema_problems(brief):
+    try:
+        import jsonschema
+    except ImportError:
+        return ["jsonschema is not installed (pip install -r requirements.txt)"]
+    with open(SCHEMA, encoding="utf-8") as f:
+        schema = json.load(f)
+    out = []
+    for err in sorted(jsonschema.Draft202012Validator(schema).iter_errors(brief), key=lambda e: list(e.absolute_path)):
+        where_ = ".".join(str(p) for p in err.absolute_path) or "(top level)"
+        out.append(f"{where_}: {err.message}")
+    return out
+
+
+def pick_variant(f):
+    """auto: Full for a busy mission, Basic for a small one, else Standard (DESIGN_SPEC section 6). Returns (variant, reason)."""
+    req = [e for e in f.phases if f.required(e)]
+    rows = sum(len(f.rows_of(e)) for e in f.phases)
+    req_rows = sum(len(f.rows_of(e)) for e in req)
+    timed = [e for e in f.events if trigger_kind(e) == "seconds" and e is not f.limit_event and not e.get("after") and not e.get("dormant")
+             and (_messages(e) or any("spawn" in a for a in e.get("do", []) if isinstance(a, dict)))]
+    fails = len(f.failure_events)
+    if len(req) >= 3 or rows >= 7 or timed or fails > 1:
+        why = [s for s, c in ((f"{len(req)} required phases", len(req) >= 3), (f"{rows} target rows", rows >= 7),
+                              (f"{len(timed)} timed scripted event(s)", timed), (f"{fails} ways to fail", fails > 1)) if c]
+        return "full", ", ".join(why)
+    if len(f.phases) <= 2 and req_rows <= 5:
+        return "basic", f"{len(f.phases)} phase(s), {req_rows} required target(s), nothing timed"
+    return "standard", f"{len(f.phases)} phases, {req_rows} required targets"
+
+
+def problems(spec, mission, brief, variant=None):
+    """Every reason this brief cannot be rendered for this mission, all at once. variant: basic|standard|full|auto|None (the brief's)."""
+    out = schema_problems(brief)
+    if out:
+        return out
+    f = Facts(spec, mission)
+    v = variant or brief.get("variant", "auto")
+    if v == "auto":
+        v = pick_variant(f)[0]
+    for path, s in _strings(brief):
+        if TODO_RE.match(s.strip()):
+            out.append(f"{path}: still {s!r}: write it")
+        elif BANNED.search(s):
+            out.append(f"{path}: uses {BANNED.search(s).group(0)!r}: say Mission Success / Mission Failure (or success / failure) instead")
+    if LABELLED.match(brief["sitrep"]["note"]):
+        out.append("sitrep.note: starts with a label (Intel:, Hint:, Note: ...): go straight into the tip or fact")
+    body = sum(len(x) for x in brief["sitrep"]["body"])
+    if body > 650:
+        out.append(f"sitrep.body: {body} characters in all; keep the paragraphs to 650 together")
+    phase_ids = [e["id"] for e in f.phases]
+    for pid in brief.get("phases", {}):
+        if pid not in phase_ids:
+            out.append(f"phases.{pid}: the mission has no phase with that id (phases: {', '.join(phase_ids) or 'none'})")
+    for pid in phase_ids:
+        p = brief.get("phases", {}).get(pid)
+        if p is None:
+            out.append(f"phases: {pid!r} is missing (every phase needs at least a title)")
+            continue
+        wanted = {"basic": ("story", "how"), "standard": ("how",), "full": ()}[v]
+        for k in wanted:
+            if not p.get(k, "").strip():
+                out.append(f"phases.{pid}.{k}: the {v} variant shows it: write it")
+        pace = p.get("pace", "")
+        if pace and not re.fullmatch(r"~?\d{1,3}:[0-5]\d", pace):
+            out.append(f"phases.{pid}.pace: {pace!r} is not a time such as ~15:00")
+    allowed = set(f.enemy_ids()) | {r for e in f.phases for r in f.rows_of(e)}
+    for tid in brief.get("targets", {}):
+        if tid not in allowed:
+            out.append(f"targets.{tid}: not a target or enemy unit of this mission")
+    for i, site in enumerate(brief.get("sites", [])):
+        if site["at"] not in allowed:
+            out.append(f"sites[{i}].at: {site['at']!r} is not a target or enemy unit of this mission")
+    if v in ("standard", "full") and not brief.get("roe"):
+        out.append(f"roe: the {v} variant shows the suggested rules of engagement: write 1-5")
+    # the aircraft and what it can carry
+    key, entry = find_aircraft(brief["aircraft"]["name"])
+    fixed = f.player_aircraft()
+    if not key:
+        out.append(f"aircraft.name: {brief['aircraft']['name']!r} is not an aircraft in the catalog "
+                   f"({', '.join(e['name'] for e in catalog()['aircraft'].values() if e['name'] != '???')})")
+    else:
+        if fixed and key != fixed:
+            out.append(f"aircraft.name: the player flies the {unit_name(fixed)} in this mission (an air start), not the {entry['name']}")
+        carried = aircraft_weapons(key)
+        for i, item in enumerate(brief["loadout"]):
+            if item["weapon"].strip().lower() not in carried and not TODO_RE.match(item["weapon"].strip()):
+                out.append(f"loadout[{i}].weapon: the {entry['name']} cannot carry {item['weapon']!r} "
+                           f"(it carries: {', '.join(sorted(n for n, _, _ in carried.values()))})")
+    alt = brief["aircraft"].get("alt", "")
+    if alt and not find_aircraft(alt)[0]:
+        out.append(f"aircraft.alt: {alt!r} is not an aircraft in the catalog")
+    return out
+
+
+def warnings(spec, mission, brief, variant=None):
+    """Things worth saying that do not stop the render."""
+    out = []
+    f = Facts(spec, mission)
+    v = variant or brief.get("variant", "auto")
+    if v in ("basic", "standard") and pick_variant(f)[0] == "full":
+        out.append(f"the {v} variant was asked for, but this mission is busy ({pick_variant(f)[1]}): it may not fit one sheet; full is the roomiest")
+    key, entry = find_aircraft(brief.get("aircraft", {}).get("name", ""))
+    rank = ((mission.get("missionSettings") or {}).get("playerStartingRank"))
+    if entry and rank is not None and not f.player_aircraft() and entry.get("rank", 0) > rank:
+        out.append(f"the {entry['name']} needs rank {entry['rank']}; the player starts at rank {rank}")
+    # a carrier that only operates rotary-wing and V/STOL aircraft (the Annex class) cannot launch a conventional jet
+    st = f.start()
+    if entry and st and not st.get("airstart") and not f.player_aircraft():
+        ship = next((unit_entry(t) for n, t, fc, k, u in f.placed if k == "ships" and fc == f.faction and (unit_entry(t) or {}).get("name") == st["label"]), None)
+        if ship and "rotary wing and V/STOL" in (ship.get("summary") or "") and not re.search(r"STOVL|VTOL|Helicopter", entry.get("category", "")):
+            out.append(f"the {st['label']} operates rotary-wing and V/STOL aircraft only; the {entry['name']} ({entry.get('category', '')}) may not be able to launch from it")
+    if not f.phases:
+        out.append("the mission has no visible phase (destroy, reach, spot, capture ...): the briefing lists no targets")
+    if f.limit is None and f.hold is None:
+        out.append("the mission has no time limit that ends it in failure, and no success timer: the clock shows no limit")
+    return out
+
+
+# ---- the view: what a template is filled with --------------------------------------------------------------------------------------------
+def _short(s, n):
+    """s cut to at most n characters at a word boundary, with an ellipsis."""
+    if len(s) <= n:
+        return s
+    cut = s[:n - 1]
+    if " " in cut[n // 2:]:
+        cut = cut[:cut.rindex(" ")]
+    return cut.rstrip(" ,;:.\u2014-") + "\u2026"
+
+
+def _when_text(f, e, titles):
+    k = trigger_kind(e)
+    w = e.get("when") or {}
+    if k == "start":
+        return "On start"
+    if k == "seconds":
+        if e.get("after"):
+            return f"+{mmss(w['seconds'])} after {titles.get(_list(e['after'])[0], _list(e['after'])[0])}"
+        return f"T+{mmss(w['seconds'])}"
+    if k in PHASE_TRIGGERS:
+        return f"{titles.get(e['id'], e['id'])} done"
+    if f.success_event is e:
+        return "Mission success"
+    if k == "events_done":
+        return "After " + " + ".join(titles.get(x, x) for x in _list(w["events_done"]))
+    if k == "captured":
+        return " + ".join(str(x) for x in _list(w["captured"])) + " captured"
+    return e["id"]
+
+
+def _call(text, n=150):
+    """A scripted message: the whole text, and short forms for the page (the whole text shows on hover)."""
+    first = re.match(r"^(.{25,}?[.!?])\s", text)   # a long message shows its first sentence
+    shown = (first.group(1) + "…") if len(text) > 100 and first and len(first.group(1)) <= n else _short(text, n)
+    return {"text": text, "short": shown, "tiny": _short(text, 70)}
+
+
+def _spawn_text(f, e):
+    ids = [x for a in e.get("do", []) if isinstance(a, dict) and "spawn" in a for x in _list(a["spawn"])]
+    return ", ".join(f.type_label(x) for x in ids)
+
+
+def _map(f, rows, extras, start, size, names):
+    """The placeholder map: an SVG grid with the start, the targets (numbered as in the target list) and air-defence rings."""
+    W, H, fs = size
+    pts = [(r["x"], r["z"]) for r in rows + extras if r["x"] is not None]
+    if start:
+        pts.append((start["x"], start["z"]))
+    if not pts:
+        pts = [(0.0, 0.0)]
+    x0, x1 = min(p[0] for p in pts), max(p[0] for p in pts)
+    z0, z1 = min(p[1] for p in pts), max(p[1] for p in pts)
+    span = max(x1 - x0, z1 - z0, 10000.0)
+    cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+    margin = fs * 2.2
+    k = min((W - 2 * margin) / max(x1 - x0, span * 0.3), (H - 2 * margin) / max(z1 - z0, span * 0.3)) / 1.08
+    sx = lambda x: W / 2 + (x - cx) * k
+    sy = lambda z: H / 2 - (z - cz) * k
+    step = next((s for s in (1, 2, 5, 10, 20, 25, 50, 100) if W / (s * 1000 * k) <= 8), 100) * 1000
+    el = [f'<svg class="map-svg" viewBox="0 0 {W} {H}" role="img" aria-label="Placeholder map">',
+          f'<defs><clipPath id="mclip"><rect width="{W}" height="{H}"/></clipPath></defs>',
+          f'<rect class="m-bg" width="{W}" height="{H}"/>', '<g clip-path="url(#mclip)">']
+    gx = math.floor((cx - W / 2 / k) / step) * step
+    while sx(gx) <= W:
+        el.append(f'<path class="m-grid" d="M{sx(gx):.1f} 0V{H}"/><text class="m-axis" x="{sx(gx) + 2:.1f}" y="{H - 3}" font-size="{fs * .75:.1f}">{km(gx)}</text>')
+        gx += step
+    gz = math.floor((cz - H / 2 / k) / step) * step
+    while sy(gz) >= 0:
+        if sy(gz) <= H:
+            el.append(f'<path class="m-grid" d="M0 {sy(gz):.1f}H{W}"/><text class="m-axis" x="2" y="{sy(gz) - 2:.1f}" font-size="{fs * .75:.1f}">{km(gz)}</text>')
+        gz += step
+    # air-defence rings, one per type and site
+    rings, seen = [], []
+    for name, typ, fac, kind, u in f.placed:
+        if fac == f.faction or not f.aa_weapons(typ):
+            continue
+        launchers = [w for w in f.aa_weapons(typ) if w.get("kind") == "launcher"]
+        if not launchers:
+            continue
+        w = max(launchers, key=lambda w: w["range_m"][1])
+        p = f.pos[name]
+        if any(t == typ and math.dist(p, q) < 1500 for t, q in seen):
+            continue
+        seen.append((typ, p))
+        rings.append((p, w, f.is_ir(typ)))
+        el.append(f'<circle class="m-ring{" ir" if f.is_ir(typ) else ""}{" long" if w["range_m"][1] > 25000 else ""}" cx="{sx(p[0]):.1f}" cy="{sy(p[1]):.1f}" r="{w["range_m"][1] * k:.1f}"/>')
+    first = next((r for r in rows if r["req"] and r["x"] is not None), None)
+    if start and first:
+        el.append(f'<path class="m-route" d="M{sx(start["x"]):.1f} {sy(start["z"]):.1f}L{sx(first["x"]):.1f} {sy(first["z"]):.1f}"/>')
+    el.append("</g>")
+    # targets that stand together share one dot and list their numbers
+    sites = []
+    for r in rows + extras:
+        if r["x"] is None:
+            continue
+        cls = "m-tgt" if r["req"] else "m-opt" if r in rows else "m-other"
+        for s in sites:
+            if s["cls"] == cls and math.dist((s["x"], s["z"]), (r["x"], r["z"])) < 1500:
+                s["n"].append(r["n"])
+                s["names"] += [names[r["unit"]]] if r["unit"] in names and names[r["unit"]] not in s["names"] else []
+                break
+        else:
+            sites.append({"x": r["x"], "z": r["z"], "cls": cls, "n": [r["n"]], "names": [names[r["unit"]]] if r["unit"] in names else []})
+    for s in sites:
+        x, y = sx(s["x"]), sy(s["z"])
+        el.append(f'<circle class="{s["cls"]}" cx="{x:.1f}" cy="{y:.1f}" r="{fs * .38:.1f}"/>')
+        if s["cls"] != "m-other" or s["names"]:
+            nums = "\u00b7".join(str(n) for n in s["n"] if n)
+            label = html.escape(" ".join(s["names"] + ([nums] if nums else [])))
+            if x + fs * .55 + len(label) * fs * .62 > W - 3:   # a label that would run off the right edge ends at its dot instead
+                el.append(f'<text class="{s["cls"]}-t" x="{x - fs * .55:.1f}" y="{y - fs * .45:.1f}" font-size="{fs}" text-anchor="end">{label}</text>')
+            else:
+                el.append(f'<text class="{s["cls"]}-t" x="{x + fs * .55:.1f}" y="{y - fs * .45:.1f}" font-size="{fs}">{label}</text>')
+    if start:
+        x, y = sx(start["x"]), sy(start["z"])
+        el.append(f'<rect class="m-start" x="{x - fs * .6:.1f}" y="{y - fs * .35:.1f}" width="{fs * 1.2:.1f}" height="{fs * .7:.1f}"/>')
+        el.append(f'<text class="m-start-t" x="{x:.1f}" y="{y - fs * .7:.1f}" font-size="{fs * .85:.1f}" text-anchor="middle">{html.escape(start["short"])}</text>')
+    # scale bar, north arrow, the placeholder mark
+    bar = step * k
+    el.append(f'<g><path class="m-inkline" d="M{fs:.1f} {H - fs * 1.6:.1f}h{bar:.1f}M{fs:.1f} {H - fs * 1.9:.1f}v{fs * .6:.1f}M{fs + bar:.1f} {H - fs * 1.9:.1f}v{fs * .6:.1f}"/>'
+              f'<text class="m-ink" x="{fs + bar / 2:.1f}" y="{H - fs * 2.1:.1f}" font-size="{fs * .8:.1f}" text-anchor="middle">{km(step)} km</text></g>')
+    el.append(f'<g transform="translate({W - fs * 1.6:.1f} {fs * 2:.1f})"><path class="m-ink" d="M0 {-fs * 1.4:.1f}L{fs * .45:.1f} 0H{-fs * .45:.1f}Z"/>'
+              f'<text class="m-ink" x="0" y="{fs:.1f}" font-size="{fs * .85:.1f}" text-anchor="middle">N</text></g>')
+    el.append(f'<text class="m-ph" x="{W / 2:.1f}" y="{H / 2:.1f}" font-size="{fs * 1.6:.1f}" text-anchor="middle">PLACEHOLDER</text>')
+    el.append("</svg>")
+    legend = []
+    for p, w, ir in sorted(rings, key=lambda r: r[1]["range_m"][1]):   # the short, close-in rings first
+        item = (w["name"], f"{km(w['range_m'][1])} km", ir)
+        if item not in legend:
+            legend.append(item)
+    return "".join(el), f"grid {km(step)} km", [{"weapon": a, "range": b, "cls": "warn" if ir else "bad"} for a, b, ir in legend]
+
+
+def _edge(pct):
+    return " l" if pct < 9 else " r" if pct > 91 else ""
+
+
+def _timebar(f, phases, timed):
+    scale = f.limit or f.hold or max([t["at"] for t in timed] + [p["pace_s"] or 0 for p in phases] + [0]) * 1.1 or 3600.0
+    scale = max(scale, 600.0)
+    step = 300 if scale <= 1800 else 600 if scale <= 5400 else 900 if scale <= 10800 else 1800
+    ticks = []
+    t = 0
+    while t < scale - 1:
+        ticks.append({"pct": f"{100 * t / scale:.2f}", "label": mmss(t), "cls": "first" if t == 0 else ""})
+        t += step
+    if not f.limit and not f.hold:
+        ticks.append({"pct": "100", "label": mmss(scale), "cls": "last"})
+    events = []
+    for p in phases:
+        if p["pace_s"]:
+            pc = 100 * p["pace_s"] / scale
+            events.append({"pct": f"{pc:.2f}", "label": f"{p['pace']} {p['mark']}", "title": f"pacing mark: {p['title']}", "cls": "pace" + _edge(pc)})
+    crowded = len(timed) > 5   # too many to label: the markers stay, the calls list below names them
+    for e in timed:
+        pc = 100 * e["at"] / scale
+        events.append({"pct": f"{pc:.2f}", "label": "" if crowded else _short(e["title"], 18), "title": f"{e['at_text']} {e['title']}", "cls": _edge(pc).strip()})
+    if f.limit:
+        events.append({"pct": "100", "label": f"{mmss(f.limit)} LIMIT", "title": "time limit: mission failure", "cls": "limit end"})
+    elif f.hold:
+        events.append({"pct": "100", "label": f"{mmss(f.hold)} HOLD", "title": "hold until here: mission success", "cls": "hold end"})
+    return {"ticks": ticks, "events": events}, scale
+
+
+def view(spec, mission, brief, variant=None):
+    """The data the templates are filled with. Call problems() first: this assumes a brief that passed."""
+    f = Facts(spec, mission)
+    b = copy.deepcopy(brief)
+    v = variant or b.get("variant", "auto")
+    reason = "chosen in the brief" if not variant and v != "auto" else "chosen on the command line" if variant and variant != "auto" else ""
+    if v == "auto":
+        v, reason = pick_variant(f)
+        reason = "auto: " + reason
+    start = f.start()
+    titles = {e["id"]: b["phases"].get(e["id"], {}).get("title", e["id"]) for e in f.phases}
+
+    # targets in phase order; required phases are numbered 1, 2 ...
+    phase_ids = {r for e in f.phases for r in f.rows_of(e)}
+    guards = [uid for uid in f.enemy_ids() if uid not in phase_ids and f.weapons_of(f.unit_type(uid))]
+    phases, rows, n, pn = [], [], 0, 0
+    for i, e in enumerate(f.phases, 1):
+        req = f.required(e)
+        pn += 1 if req else 0
+        bp = b["phases"][e["id"]]
+        prow = []
+        for j, rid in enumerate(f.rows_of(e), 1):
+            k = trigger_kind(e)
+            unit_row = k in ("destroyed", "spot") and rid in f.units
+            p = f.position(rid) if unit_row else None
+            bt = b["targets"].get(rid, {})
+            if req:
+                n += 1
+            defended = []
+            if p:
+                for g in guards:
+                    q = f.position(g)
+                    if q and math.dist(p, q) < 3000:
+                        name = short_name(f.unit_type(g))
+                        if name not in defended:
+                            defended.append(name)
+            prow.append({
+                "key": f"t{i}_{j}", "n": n if req else "", "req": req,
+                "label": bt.get("label") or (f.type_label(rid) if unit_row else titles[e["id"]] if k not in ROW_TRIGGERS else rid),
+                "unit": rid if unit_row else "", "near": where(p) if p else "", "x": p[0] if p else None, "z": p[1] if p else None,
+                "note": bt.get("note", ""), "has_note": bool(bt.get("note")),
+                "defended": " + ".join(defended) or "\u2014", "has_defended": bool(defended),
+                "detail": "guard: " + " + ".join(defended) if defended else where(p) if p else ""})
+        rows += prow
+        pace = bp.get("pace", "")
+        pace_s = None
+        if pace:
+            m_, s_ = pace.lstrip("~").split(":")
+            pace_s = int(m_) * 60 + int(s_)
+        calls = [_call(m) for m in _messages(e)]
+        phases.append({"id": f"p{i}", "event": e["id"], "num": pn if req else "", "required": req, "optional": not req,
+                       "label": f"PHASE {pn}" if req else "OPTIONAL", "title": bp["title"], "mark": f"PHASE {pn}" if req else "OPT",
+                       "story": bp.get("story", ""), "how": bp.get("how", ""), "has_story": bool(bp.get("story")), "has_how": bool(bp.get("how")),
+                       "pace": pace, "pace_s": pace_s, "has_pace": bool(pace),
+                       "rows": prow, "need": f.need_of(e, len(prow)), "calls": calls, "has_calls": bool(calls),
+                       "need_text": "" if f.need_of(e, len(prow)) == len(prow) else f"any {f.need_of(e, len(prow))} of {len(prow)}"})
+    extras = []
+    for uid in guards[:6]:
+        p = f.position(uid)
+        aa = f.aa_weapons(f.unit_type(uid)) or f.weapons_of(f.unit_type(uid))
+        w = max(aa, key=lambda w: w["range_m"][1]) if aa else None
+        bt = b["targets"].get(uid, {})
+        extras.append({"key": f"x{len(extras) + 1}", "n": "", "req": False, "label": bt.get("label") or (f"{f.count(uid)}x {short_name(f.unit_type(uid))}" if f.count(uid) > 1 else short_name(f.unit_type(uid))), "unit": uid,
+                       "near": where(p), "x": p[0] if p else None, "z": p[1] if p else None,
+                       "note": bt.get("note") or (f"{w['name']} {range_text(w['range_m'])}" if w else ""), "has_note": True,
+                       "defended": "\u2014", "has_defended": False, "detail": where(p)})
+
+    # threats: enemy units with weapons, by type
+    threats = {}
+    for name, typ, fac, kind, u in f.placed:
+        if fac == f.faction or fac is None:
+            continue
+        ws = f.aa_weapons(typ) or f.weapons_of(typ)
+        if not ws:
+            continue
+        t = threats.setdefault(typ, {"name": short_name(typ), "count": 0, "ws": ws})
+        t["count"] += 1
+    threat_rows = []
+    for typ, t in sorted(threats.items(), key=lambda kv: -max(w["range_m"][1] for w in kv[1]["ws"])):
+        w = max(t["ws"], key=lambda w: w["range_m"][1])
+        threat_rows.append({"name": t["name"], "count": t["count"], "multi": t["count"] > 1, "weapon": w["name"], "show_weapon": w["name"].lower() not in t["name"].lower(),
+                            "range": range_text(w["range_m"]), "air": (w.get("roles") or {}).get("antiAir", 0) >= 0.3})
+    threat_rows = threat_rows[:8]
+
+    # scripted messages and timed events
+    calls_all, timed = [], []
+    for e in f.events:
+        msgs = _messages(e)
+        k = trigger_kind(e)
+        if k == "seconds" and not e.get("after") and not e.get("dormant") and e is not f.limit_event and e is not f.hold_event:
+            spawns = _spawn_text(f, e)
+            if msgs or spawns:
+                timed.append({"at": float(e["when"]["seconds"]), "at_text": f"T+{mmss(e['when']['seconds'])}", "title": e["id"],
+                              "messages": [_call(m) for m in msgs], "spawns": spawns, "has_spawns": bool(spawns)})
+        for m in msgs:
+            rank = 0 if k == "start" else 1 if k == "seconds" and not e.get("after") else 3 if e is f.success_event or e is f.limit_event or e is f.hold_event else 2
+            calls_all.append(dict(_call(m), when=_when_text(f, e, titles), start=k == "start", order=(rank, float((e.get("when") or {}).get("seconds", 0))),
+                                  limit=e is f.limit_event, success=e is f.success_event or e is f.hold_event))
+    calls_all.sort(key=lambda c: c["order"])
+    start_calls = [c for c in calls_all if c["start"]]
+    success_calls = [c for c in calls_all if c["success"]]
+    limit_calls = [c for c in calls_all if c["limit"]]
+
+    # loadout with catalog ranges
+    key, entry = find_aircraft(b["aircraft"]["name"])
+    carried = aircraft_weapons(key)
+    loadout = []
+    for item in b["loadout"]:
+        name, cat, rng = carried[item["weapon"].strip().lower()]
+        loadout.append({"weapon": name, "range": range_text(rng), "use": item["use"], "sep": "; "})
+    if loadout:
+        loadout[-1]["sep"] = ""   # for a template that runs the weapons together on one line
+    alt_key, alt_entry = find_aircraft(b["aircraft"].get("alt", ""))
+
+    # distance from the start to the first required target
+    first = next((r for r in rows if r["req"] and r["x"] is not None), None)
+    to = None
+    if start and first:
+        d = math.dist((start["x"], start["z"]), (first["x"], first["z"]))
+        brg = bearing((start["x"], start["z"]), (first["x"], first["z"]))
+        to = {"km": km(d), "brg": f"{brg:03.0f}", "dir": compass(brg)}
+
+    # limiting factors
+    limfacs = []
+    if f.limit:
+        limfacs.append({"lead": f"T+{mmss(f.limit)}", "text": "time limit: Mission Failure if Mission Success has not been reached"})
+    elif f.hold:
+        limfacs.append({"lead": f"T+{mmss(f.hold)}", "text": "hold: Mission Success if no failure condition has occurred by then"})
+    for e in f.failure_events:
+        if e is f.limit_event:
+            continue
+        k = trigger_kind(e)
+        w = e.get("when") or {}
+        if k == "destroyed":
+            text = " + ".join(f.type_label(x) for x in _list(w["destroyed"])) + " destroyed: Mission Failure"
+        elif k == "captured":
+            text = " + ".join(str(x) for x in _list(w["captured"])) + " captured: Mission Failure"
+        elif k == "seconds":
+            text = f"{_when_text(f, e, titles)}: Mission Failure"
+        else:
+            text = f"{titles.get(e['id'], e['id'])}: Mission Failure"
+        limfacs.append({"lead": "FAIL", "text": text})
+    if b.get("rearm"):
+        limfacs.append({"lead": "REARM", "text": b["rearm"]})
+    success_when = f"+{f.success_delay:g} s" if f.success_delay else "on the kill"
+    success_ends = f"The mission ends {f.success_delay:g} s later." if f.success_delay else "The mission ends at once."
+    names = {x["at"]: x["label"] for x in b.get("sites", [])}
+    dense = len(rows) + len(extras) > 12
+    n_calls = len(calls_all) + sum(1 for t in timed if t["has_spawns"])
+    map_svg, grid_text, legend = _map(f, rows, extras, start, MAP_SIZE[v], names)
+    timebar, scale = _timebar(f, phases, timed)
+    mission_name = spec.get("name", "mission")
+    data = {"key": f"nobrief:{mission_name}:{v}", "limit": f.limit or f.hold, "kind": "limit" if f.limit else "hold" if f.hold else "", "scale": scale,
+            "phases": [{"id": p["id"], "need": p["need"], "rows": [r["key"] for r in p["rows"]], "required": p["required"], "mark": p["mark"]} for p in phases]}
+    data_json = json.dumps(data).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    tags = b["tags"]
+    return {
+        "variant": v, "variant_reason": reason, "head_white": v == "standard",
+        "title": f"{string.capwords(b['operation'])} Briefing",
+        "operation": b["operation"], "callsign": b["callsign"], "tags": tags,
+        "sitrep": {"headline": b["sitrep"]["headline"], "body": b["sitrep"]["body"], "note": b["sitrep"]["note"]},
+        "start": {"label": start["label"] if start else "\u2014", "where": where((start["x"], start["z"])) if start else "", "has": bool(start),
+                  "airstart": bool(start and start.get("airstart"))},
+        "to_target": to or {"km": "\u2014", "brg": "\u2014", "dir": ""}, "has_to_target": bool(to),
+        "limit": _limit_view(f),
+        "success_when": success_when, "success_ends": success_ends,
+        "dense": dense, "calls_cols": 2 if n_calls <= 12 else 3,
+        "aircraft": {"name": entry["name"], "why": b["aircraft"].get("why", ""), "alt": alt_entry["name"] if alt_entry else "", "has_alt": bool(alt_entry),
+                     "rank": entry.get("rank", "")},
+        "loadout": loadout, "roe": b.get("roe", []),
+        "phases": phases, "required_phases": [p for p in phases if p["required"]], "optional_phases": [p for p in phases if p["optional"]],
+        "rows": rows, "required_rows": [r for r in rows if r["req"]], "n_required": sum(1 for r in rows if r["req"]),
+        "extras": extras, "has_extras": bool(extras),
+        "threats": threat_rows, "has_threats": bool(threat_rows),
+        "start_calls": start_calls, "has_start_calls": bool(start_calls),
+        "success_calls": success_calls, "limit_calls": limit_calls,
+        "calls": calls_all, "has_calls": bool(calls_all),
+        "timed": timed, "has_timed": bool(timed),
+        "limfacs": limfacs,
+        "rearm": b.get("rearm", ""), "has_rearm": bool(b.get("rearm")),
+        "success": b["success"], "failure": b["failure"],
+        "fills": b.get("fills", []), "has_fills": bool(b.get("fills")),
+        "map_svg": map_svg, "map_grid": grid_text, "map_legend": legend,
+        "timebar": timebar, "data_json": data_json,
+        "map_name": _map_name(spec.get("map", "")), "faction": f.faction,
+    }
+
+
+def _limit_view(f):
+    """The clock's deadline: a time limit (mission failure at it) or a hold (mission success at it), and the words the templates use for it."""
+    if f.limit:
+        return {"has": True, "kind": "limit", "text": mmss(f.limit), "label": "LIMIT", "title": "Time limit", "btitle": "Mission failure at the limit", "tone": "bad", "btone": "acc", "beat": "end", "cls": "end", "strip": "TIME LIMIT",
+                "line": "Mission failure if mission success has not been reached.", "note": "hard stop"}
+    if f.hold:
+        return {"has": True, "kind": "hold", "text": mmss(f.hold), "label": "HOLD", "title": "Hold until relief", "btitle": "Hold until relief", "tone": "ok", "btone": "ok", "beat": "go", "cls": "go", "strip": "HOLD UNTIL",
+                "line": "Mission success if no failure condition has occurred by then.", "note": "relief"}
+    return {"has": False, "kind": "", "text": "", "label": "", "title": "", "btitle": "", "tone": "", "btone": "", "beat": "", "cls": "", "line": "", "note": "", "strip": "TIME LIMIT"}
+
+
+def _map_name(key):
+    try:
+        import maps
+        return maps.display_name(key) or key
+    except Exception:
+        return key
+
+
+# ---- render -----------------------------------------------------------------------------------------------------------------------------------
+LINK_CSS = '<link rel="stylesheet" href="partials/shared.css">'
+LINK_JS = '<script src="partials/shared.js"></script>'
+
+
+SECTION_COMMENT = re.compile(r"<!--([#^/])([\w.]+)-->")
+
+
+def prepare(text):
+    """A template ready to parse: section tags written as comments (<!--#name--> ... <!--/name-->, so that a skeleton opened in a browser shows
+    each loop body once, readable) become {{#name}} ... {{/name}}, then the explanation comments are removed."""
+    return strip_comments(SECTION_COMMENT.sub(lambda m: "{{" + m.group(1) + m.group(2) + "}}", text))
+
+
+def strip_comments(text):
+    """The template without its <!-- --> comments (and the spaces before them; a comment alone on its line takes the line)."""
+    comment = r"<!--(?:(?!-->).)*-->"   # one comment, never running past its own end
+    text = re.sub(r"^[ \t]*" + comment + r"[ \t]*\n", "", text, flags=re.S | re.M)
+    return re.sub(r"[ \t]*" + comment, "", text, flags=re.S)
+
+
+def template_text(variant, folder=None):
+    with open(os.path.join(folder or TEMPLATES, FILES[variant]), encoding="utf-8") as fh:
+        return fh.read()
+
+
+def render(data, variant=None, folder=None):
+    """The finished page: the template filled, the shared CSS and JS inlined, the template's explanation comments removed."""
+    folder = folder or TEMPLATES
+    variant = variant or data["variant"]
+    text = template_text(variant, folder)
+    for link in (LINK_CSS, LINK_JS):
+        if text.count(link) != 1:
+            raise TemplateError(f"{FILES[variant]} must hold {link} exactly once")
+    text = prepare(text)   # the explanation comments are for whoever edits the template (they may quote placeholders)
+    page = fill(text, data)
+    with open(os.path.join(folder, "partials", "shared.css"), encoding="utf-8") as fh:
+        css = fh.read()
+    with open(os.path.join(folder, "partials", "shared.js"), encoding="utf-8") as fh:
+        js = fh.read()
+    page = page.replace(LINK_CSS, "<style>\n" + css + "</style>").replace(LINK_JS, "<script>\n" + js + "</script>")
+    return page
+
+
+# ---- the fit check: one sheet, nothing clipped ------------------------------------------------------------------------------------------------
+def find_browser():
+    env = os.environ.get("NO_BROWSER")
+    if env:
+        return env if os.path.isfile(env) or shutil.which(env) else None
+    for p in (r"C:\Program Files\Google\Chrome\Application\chrome.exe", r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+              r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe", r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+              "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"):
+        if os.path.isfile(p):
+            return p
+    for name in ("google-chrome", "chromium", "chromium-browser", "chrome", "msedge"):
+        if shutil.which(name):
+            return shutil.which(name)
+    return None
+
+
+def check_fit(path, browser=None):
+    """("ok" | "overflow" | "not checked", detail): load the page in a headless browser, read the page's own fit check, print it to PDF
+    and count the pages."""
+    browser = browser or find_browser()
+    if not browser:
+        return "not checked", "no Chrome or Edge found (set NO_BROWSER to one to check that the page fits one sheet)"
+    url = pathlib.Path(path).resolve().as_uri()   # the long, encoded path (a short 8.3 name such as SNOWBL~1 does not load)
+    with tempfile.TemporaryDirectory(prefix="nobrief-") as tmp:
+        base = [browser, "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check", f"--user-data-dir={os.path.join(tmp, 'p')}",
+                "--window-size=1200,1700", "--virtual-time-budget=5000"]
+        try:
+            dom = subprocess.run(base + ["--dump-dom", url], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90).stdout
+            pdf = os.path.join(tmp, "page.pdf")
+            subprocess.run(base + ["--no-pdf-header-footer", f"--print-to-pdf={pdf}", url], capture_output=True, timeout=90)
+            with open(pdf, "rb") as fh:
+                pages = len(re.findall(rb"/Type\s*/Page[^s]", fh.read()))
+        except (OSError, subprocess.SubprocessError) as e:
+            return "not checked", f"the browser could not be run ({e})"
+    m = re.search(r'<html[^>]*\bdata-fit="(\w+)"', dom)
+    if not m:
+        return "not checked", "the page's script did not run in the browser"
+    if m.group(1) != "ok":
+        w = re.search(r'<div id="fit-warn"[^>]*>(.*?)</div>', dom, re.S)
+        return "overflow", html.unescape(w.group(1)) if w else "something does not fit"
+    if pages != 1:
+        return "overflow", f"it prints on {pages} pages, not 1"
+    return "ok", "one sheet, nothing clipped"
+
+
+def load_json(path):
+    with open(path, encoding="utf-8-sig") as fh:
+        return json.load(fh)
+
+
+def write_text(path, text):
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(text)
+    os.replace(tmp, path)

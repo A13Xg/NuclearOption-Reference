@@ -1,0 +1,323 @@
+{
+  "spec": 1,
+  "name": "island_strike",
+  "map": "Terrain_naval",
+  "description": "Operation Island Strike (v3): Boscali carrier group west of the Primeva island. Spawn on the carrier, kill the two radar trucks, then the three StratoLance launchers. Land back on the carrier to rearm.",
+  "settings": {
+    "missionSettings": {
+      "playerStartingRank": 3
+    },
+    "factions": {
+      "Boscali": {
+        "playerJoinAllowance": 300,
+        "AIAircraftLimit": 0
+      },
+      "Primeva": {
+        "preventJoin": true
+      }
+    }
+  },
+  "player": {
+    "faction": "Boscali"
+  },
+  "units": [
+    {
+      "kind": "ship",
+      "id": "Carrier",
+      "type": "AssaultCarrier1",
+      "faction": "Boscali",
+      "at": {
+        "x": -60000,
+        "z": -5000
+      },
+      "heading": 90
+    },
+    {
+      "kind": "fleet",
+      "id": "Landing Craft",
+      "type": "LandingCraft1",
+      "faction": "Boscali",
+      "at": {
+        "auto": "water",
+        "near": {
+          "x": -58500,
+          "z": -8000
+        }
+      },
+      "heading": 90,
+      "count": 2,
+      "spacing": 900
+    },
+    {
+      "kind": "vehicle",
+      "id": "SAM A1",
+      "type": "SAMTrailer1",
+      "faction": "Primeva",
+      "at": {
+        "auto": "land",
+        "near": {
+          "x": -20000,
+          "z": -6200
+        },
+        "relief": 14,
+        "max_move": 3000
+      },
+      "heading": 270,
+      "hold": true
+    },
+    {
+      "kind": "vehicle",
+      "id": "Radar A",
+      "type": "HLT-R",
+      "faction": "Primeva",
+      "at": {
+        "unit": "SAM A1",
+        "range": 40,
+        "bearing": 90
+      },
+      "heading": 270,
+      "hold": true
+    },
+    {
+      "kind": "vehicle",
+      "id": "SAM A2",
+      "type": "SAMTrailer1",
+      "faction": "Primeva",
+      "at": {
+        "unit": "Radar A",
+        "range": 60,
+        "bearing": 90
+      },
+      "heading": 270,
+      "hold": true
+    },
+    {
+      "kind": "vehicle",
+      "id": "Guard A Boltstrike",
+      "type": "RadarSAM1",
+      "faction": "Primeva",
+      "at": {
+        "auto": "land",
+        "near": {
+          "unit": "SAM A1"
+        },
+        "relief": 14,
+        "max_move": 2500
+      },
+      "hold": true
+    },
+    {
+      "kind": "vehicle",
+      "id": "Guard A IFV",
+      "type": "Linebreaker_IFV",
+      "faction": "Primeva",
+      "at": {
+        "auto": "land",
+        "near": {
+          "unit": "SAM A2"
+        },
+        "relief": 14,
+        "max_move": 2500
+      },
+      "hold": true
+    },
+    {
+      "kind": "vehicle",
+      "id": "SAM B1",
+      "type": "SAMTrailer1",
+      "faction": "Primeva",
+      "at": {
+        "auto": "land",
+        "near": {
+          "x": -15000,
+          "z": -3300
+        },
+        "relief": 14,
+        "max_move": 3000
+      },
+      "heading": 270,
+      "hold": true
+    },
+    {
+      "kind": "vehicle",
+      "id": "Radar B",
+      "type": "Truck2-R",
+      "faction": "Primeva",
+      "at": {
+        "unit": "SAM B1",
+        "range": 40,
+        "bearing": 90
+      },
+      "heading": 270,
+      "hold": true
+    },
+    {
+      "kind": "vehicle",
+      "id": "Guard B Linebreaker",
+      "type": "Linebreaker_SAM",
+      "faction": "Primeva",
+      "at": {
+        "auto": "land",
+        "near": {
+          "unit": "Radar B"
+        },
+        "relief": 14,
+        "max_move": 2500
+      },
+      "hold": true
+    },
+    {
+      "kind": "fleet",
+      "id": "Corvette Picket",
+      "type": "Corvette1",
+      "faction": "Primeva",
+      "at": {
+        "auto": "water",
+        "near": {
+          "x": -26000,
+          "z": 16000
+        }
+      },
+      "heading": 0,
+      "count": 2,
+      "spacing": 1500
+    }
+  ],
+  "events": [
+    {
+      "id": "Briefing",
+      "when": {
+        "start": true
+      },
+      "do": [
+        {
+          "message": "Trident flight, strike tasking: Primeva's air defence network lies 40 km east of the carrier. Priority one, the two radar trucks. Priority two, the three StratoLance launchers. A Boltstrike covers site A; RAM-45 and StratoLance engage inbound missiles, so shoot in pairs. To rearm, land on the carrier and come to a full stop. The corvette picket to the north-east is secondary."
+        }
+      ]
+    },
+    {
+      "id": "Destroy the radar trucks",
+      "when": {
+        "destroyed": [
+          "Radar A",
+          "Radar B"
+        ]
+      },
+      "do": [
+        {
+          "message": "Both radar trucks destroyed. Launchers have lost targeting."
+        }
+      ]
+    },
+    {
+      "id": "Destroy the StratoLance launchers",
+      "when": {
+        "destroyed": [
+          "SAM A1",
+          "SAM A2",
+          "SAM B1"
+        ]
+      },
+      "do": [
+        {
+          "message": "All three launchers destroyed. Long-range air defence neutralized."
+        }
+      ]
+    },
+    {
+      "id": "Bonus target corvette picket",
+      "when": {
+        "destroyed": [
+          "Corvette Picket"
+        ]
+      },
+      "do": [
+        {
+          "message": "Corvette picket destroyed."
+        }
+      ]
+    },
+    {
+      "id": "Island secured",
+      "when": {
+        "events_done": [
+          "Destroy the radar trucks",
+          "Destroy the StratoLance launchers"
+        ]
+      },
+      "do": [
+        {
+          "message": "Island air defence neutralized. Mission complete."
+        },
+        {
+          "end": {
+            "result": "Victory",
+            "delay": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "Out of time",
+      "when": {
+        "seconds": 2700
+      },
+      "do": [
+        {
+          "message": "Mission window closed. Mission failed."
+        },
+        {
+          "end": {
+            "result": "Defeat"
+          }
+        }
+      ]
+    }
+  ],
+  "intent": {
+    "map": "Terrain_naval",
+    "player": {
+      "faction": "Boscali",
+      "air_start": false
+    },
+    "units": {
+      "Boscali": {
+        "ships": {
+          "min": 2
+        }
+      },
+      "Primeva": {
+        "types": {
+          "SAMTrailer1": 3,
+          "RadarSAM1": 1,
+          "Linebreaker_SAM": 1
+        },
+        "ships": {
+          "min": 1,
+          "max": 4
+        }
+      }
+    },
+    "triggers": {
+      "DestroyUnits": {
+        "min": 1
+      }
+    },
+    "ends": [
+      "Victory",
+      "Defeat"
+    ],
+    "time_s": {
+      "max": 2800
+    },
+    "playable": true,
+    "waive": {
+      "player.faction": "no aircraft is placed, so the file records no player faction; Primeva is closed to the player (preventJoin), so the player joins Boscali at the carrier",
+      "playable": "a strike on air defence: the last 7-8 km to the sites are inside the Boltstrike and Linebreaker by design (the threats findings); difficulty is held to hard by removing the corvettes from the approach and one SAM per site"
+    },
+    "difficulty": [
+      "normal",
+      "hard"
+    ]
+  }
+}
