@@ -56,14 +56,14 @@
   },
   {
    "id": "unk.spawn-points",
-   "text": "Player spawn at a ship, at an airbase with no runway, or at any native airbase except Maris",
+   "text": "Player spawn at a ship other than the Annex carrier (spawn.player-carrier), at an airbase with no runway, or at any native airbase except Maris",
    "entities": [
     "airbase.native",
     "ship"
    ],
    "test": "player",
    "value": "medium",
-   "how": "Join Boscali with a carrier, a native airbase other than Maris, and an air-spawn custom airbase as the only places; try to buy and spawn."
+   "how": "Join Boscali with a Hyperion carrier or Cursor LFD, a native airbase other than Maris, and an air-spawn custom airbase as the only places; try to buy and spawn."
   },
   {
    "id": "unk.ground-start",

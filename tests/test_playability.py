@@ -138,6 +138,71 @@ def test_no_player_aircraft_uses_the_spawn_carrier_as_the_start():   # field tes
     s = spec_with(units=[deck, picket], events=[{"id": "Sink it", "when": {"destroyed": ["Picket"]}, "do": [{"end": {"result": "Victory"}}]}])
     s["player"] = {"faction": "Boscali"}
     out = compile_spec(copy.deepcopy(s))
-    assert "unk.spawn-points" in {r["id"] for r in out["report"]["relies_on"]}
+    assert "unk.spawn-points" not in {r["id"] for r in out["report"]["relies_on"]}   # spawning on an Annex carrier was seen in play (island_strike v2)
     assert not any("needs a player aircraft" in w for w in out["report"]["warnings"])
     assert any("spawning at Deck" in t for t in findings(s, "threats"))
+    deck["type"] = "FleetCarrier1"   # never tested as a spawn
+    assert "unk.spawn-points" in {r["id"] for r in compile_spec(copy.deepcopy(s))["report"]["relies_on"]}
+
+
+MARIS = [{"name": "Maris Airport", "owner": "Boscali"}]
+EAST = {"x": 21000, "z": 16500}   # about 9 km east of Maris Airport
+
+
+def test_point_defence_adds_rounds():   # island_strike v2: RAM-45 from Boltstrikes and corvettes shot down ARAD-116s
+    sam = {"kind": "vehicle", "id": "Guard", "type": "RadarSAM1", "faction": "Primeva", "hold": True, "at": {"auto": "land", "near": EAST}}
+    tgt = {"kind": "vehicle", "id": "Radar", "type": "HLT-R", "faction": "Primeva", "hold": True, "at": {"unit": "Guard", "range": 200, "bearing": 90}}
+    s = spec_with(units=[sam, tgt], events=kill_all(["Guard", "Radar"]), airbases=MARIS)
+    s["player"]["aircraft"].update(type="CAS1", alt=2000, speed=150, loadout=["", "", "", "AGM1_single", "", "", "", ""])
+    out = findings(s, "feasibility")
+    assert out and "point defence" in out[0]
+
+
+def test_difficulty_rating_and_intent():
+    sam = {"kind": "vehicle", "id": "Guard", "type": "RadarSAM1", "faction": "Primeva", "hold": True, "at": {"auto": "land", "near": EAST}}
+    s = spec_with(units=[sam], events=kill_all(["Guard"]), airbases=MARIS)
+    rep = verify(compile_spec(copy.deepcopy(s))["mission"])
+    rated = [f for f in rep["playability"] if f["check"] == "difficulty"]
+    assert rated and rated[0]["rating"] in ("easy", "normal")
+    from nomlib import intent
+    rows = intent.compare({"difficulty": ["easy", "normal"]}, compile_spec(copy.deepcopy(s))["mission"], rep)
+    assert rows[0]["ok"]
+    assert intent.check_shape({"difficulty": "brutal"})
+
+
+def test_support_names_the_rearm_point_and_missing_fuel():   # last_stand v2: stopped 850 m from the bunkers, no rearm
+    tank = {"kind": "vehicle", "id": "Tank", "type": "MBT1", "faction": "Primeva", "hold": True, "at": {"auto": "land", "near": EAST}}
+    s = spec_with(units=[tank], events=kill_all(["Tank"]), airbases=MARIS)
+    out = findings(s, "support")
+    assert out and "Munitions Bunker of Maris Airport" in out[0] and "nothing refuels" in out[0]
+    fuel = {"kind": "vehicle", "id": "Fuel", "type": "Truck2-FT", "faction": "Boscali", "hold": True, "at": {"auto": "land", "near": {"airbase": "Maris Airport", "range": 400, "bearing": 0}}}
+    s = spec_with(units=[tank, fuel], events=kill_all(["Tank"]), airbases=MARIS)
+    assert "to refuel, within 300 m of Fuel" in findings(s, "support")[0]
+
+
+def test_turnaround_flags_a_short_lull():   # last_stand v2: 120 s between waves was not enough to land, rearm and return
+    w1 = {"kind": "vehicle", "id": "W1", "type": "MBT1", "faction": "Primeva", "hold": True, "at": {"auto": "land", "near": EAST}}
+    w2 = {"kind": "vehicle", "id": "W2", "type": "MBT1", "faction": "Primeva", "hold": True, "at": {"auto": "land", "near": EAST, "index": 1}}
+    jet = {"kind": "aircraft", "id": "Jet", "type": "Fighter1", "faction": "Primeva", "at": {"x": 26000, "z": 19000}, "alt": 3000, "heading": 270, "speed": 200}
+    ev = [{"id": "Wave 1", "when": {"destroyed": ["W1"]}, "do": [{"message": "next"}]},
+          {"id": "Wave 2", "after": "Wave 1", "when": {"seconds": 120}, "do": [{"spawn": ["W2", "Jet"]}]},
+          {"id": "Win", "after": "Wave 2", "when": {"destroyed": ["W2"]}, "do": [{"end": {"result": "Victory"}}]}]
+    s = spec_with(units=[w1, w2, jet], events=ev, airbases=MARIS)
+    out = findings(s, "turnaround")
+    assert any("make the lull at least" in t for t in out) and any("Jet" in t for t in out)
+    ev[1]["when"]["seconds"] = 600
+    jet["at"] = {"x": 60000, "z": 19000}
+    assert not findings(s, "turnaround")
+
+
+def test_difficulty_takes_waves_in_turn():   # last_stand: a later wave's SAM is not over the first wave's targets
+    w1 = {"kind": "vehicle", "id": "W1", "type": "MBT1", "faction": "Primeva", "hold": True, "at": {"auto": "land", "near": EAST}}
+    sam = {"kind": "vehicle", "id": "W2 SAM", "type": "RadarSAM1", "faction": "Primeva", "hold": True, "at": {"unit": "W1", "range": 300, "bearing": 0}}
+    ev = [{"id": "Wave 1", "when": {"destroyed": ["W1"]}, "do": [{"message": "next"}]},
+          {"id": "Wave 2", "after": "Wave 1", "when": {"seconds": 400}, "do": [{"spawn": ["W2 SAM"]}]},
+          {"id": "Win", "after": "Wave 2", "when": {"destroyed": ["W2 SAM"]}, "do": [{"end": {"result": "Victory"}}]}]
+    s = spec_with(units=[w1, sam], events=ev, airbases=MARIS)
+    rep = verify(compile_spec(copy.deepcopy(s))["mission"])
+    rated = next(f for f in rep["playability"] if f["check"] == "difficulty")
+    assert "'Win'" in rated["text"] and "W2 SAM" in rated["text"]   # the hardest is wave 2, with its own SAM
+    assert rated["score"] < 3

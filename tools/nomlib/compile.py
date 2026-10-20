@@ -598,13 +598,13 @@ class Compiler:
                 self.err(w, f"unknown kind {k!r}.{_near(k, UNIT_KINDS + GROUP_KINDS)}")
         if has_player and player_after:
             add_player()
-        if pl is not None and not has_player:
-            self.rely(None, "player (no aircraft placed: the player spawns at an airbase or carrier of their faction)", "unk.spawn-points")
         if self.problems:
             raise SpecError(self.problems)
         for k, lst in self.lists.items():
             m[k] = lst
         self.compile_events(m)
+        if pl is not None and not has_player and vm.player_spawn_status(m) == "potential":
+            self.rely(None, "player (no aircraft placed: the player spawns at an airbase or ship of their faction that was never tested as a spawn)", "unk.spawn-points")
         if self.problems:
             raise SpecError(self.problems)
         return m

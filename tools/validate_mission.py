@@ -58,6 +58,7 @@ def _data_init():
     _data["ship_landings"] = _load("registries", "ai-ship-landings.json")["seen_on_ship"]
     _data["entries_supported"] = set(_load("registries", "airbases.json")["ownership_entries_supported"])
     _data["spawn_seen"] = {m: set(names) for m, names in _load("registries", "airbases.json")["player_spawn_seen"]["airbases"].items()}
+    _data["spawn_seen_ships"] = set(_load("registries", "airbases.json")["player_spawn_seen"].get("ship_types", []))
     _data["airbase_landings"] = _load("registries", "ai-airbase-landings.json")["seen_at_rest"]
     _data["airbase_refusals"] = _load("registries", "ai-airbase-landings.json")["seen_destroyed_when_only_airbase"]["types_by_airbase"]
     _data["author_runway_types"] = set(_load("registries", "ai-airbase-landings.json")["seen_at_author_runway"]["types"])
@@ -307,7 +308,8 @@ def ai_at_refusing_airbase(mission):
 def player_spawn_status(mission):
     """Where the player can start and how well that is known:
     "initial"   a player aircraft exists at the start (not one that only a SpawnUnit outcome spawns);
-    "verified"  a joinable faction owns (airbases entry) a native airbase at which a player was seen to buy an airframe and spawn (registries/airbases.json player_spawn_seen: Maris Airport);
+    "verified"  a joinable faction owns (airbases entry) a native airbase, or has a ship of a type, at which a player was seen to buy an airframe and spawn
+                (registries/airbases.json player_spawn_seen: Maris Airport, the Annex carrier AssaultCarrier1);
     "potential" a joinable faction owns another airbase entry or an airbase ship, or an outcome modifies an airbase: a place the player might spawn, never tested;
     "none"      nothing of these (the player has nowhere to start)."""
     held_back = {n for o in mission.get("outcomes", []) if isinstance(o, dict) for n in o.get("UnitsToSpawn") or []}  # absent until a SpawnUnit outcome fires
@@ -317,6 +319,9 @@ def player_spawn_status(mission):
     owned = [b for b in mission.get("airbases", []) if isinstance(b, dict) and b.get("faction") in joinable]
     seen = _data_init()["spawn_seen"].get(map_name_of(mission), set())
     if any(b.get("UniqueName") in seen and b.get("IsOverride") is True for b in owned):
+        return "verified"
+    if any(isinstance(s, dict) and s.get("type") in _data_init()["spawn_seen_ships"] and s.get("faction") in joinable and s.get("UniqueName") not in held_back
+           for s in mission.get("ships", [])):
         return "verified"
     if owned or joinable & ship_factions(mission) or any(isinstance(o, dict) and o.get("Type") == "ModifyAirbase" for o in mission.get("outcomes", [])):
         return "potential"
