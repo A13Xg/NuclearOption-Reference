@@ -244,6 +244,7 @@ SUBSTITUTES = {
     ("rescue", "pickup", "extraction", "evac", "evacuation"): "a small, low 'reached' point (its range counts height) followed by a 'sortie' event if the player must land",
     ("escort", "decoy", "decoys", "cap", "sead", "wingman", "wingmen"): "not scriptable: AI aircraft cannot be given orders; placed beside the player they flew along for about 90 s and then home",
     ("rain", "night", "storm", "weather", "fog"): "settings.environment (catalogUse.py use settings)",
+    ("drone", "drones", "uav", "ucav", "predator", "reaper", "coordinated", "strike-package"): "no drone or scripted strike package: AI aircraft cannot be given orders. Stand in with a small aircraft group placed on its own (find trainer, find fighter; it flies its own way), or tell the story with timed 'message' events and a timed 'remove' of the target",
     ("lake", "river", "mountain", "mountains", "valley", "city", "town"): "not in the catalog: catalogUse.py where X Z says what is at a point (land or water, height)",
 }
 
@@ -285,6 +286,16 @@ def cmd_find(a):
         if a.category and a.category.lower() not in {c.lower() for c in cat.categories()}:
             die(f"no category {a.category!r}. Categories: " + "; ".join(f"{c} ({n})" for c, n in cat.categories().items()))
         print(f"no match for {query!r}." + (" Closest: " + "; ".join(f"{e['key']} ({e['kind']})" for e in near) + "." if near else "") + "  Browse: catalogUse.py list tags | list units --kind aircraft")
+        # fall back to what the description text of the library says about the words (facts, unknowns, cards, components, patterns)
+        words = [w for w in re.findall(r"[a-z0-9\-]{4,}", query.lower())]
+        said = []
+        for w in words:
+            for kind, items in (("fact", library.facts()), ("unknown", library.unknowns()), ("card", library.cards()), ("component", library.components()), ("pattern", library.patterns())):
+                for k, v in items.items():
+                    if w in json.dumps(v).lower() and (kind, k) not in said:
+                        said.append((kind, k))
+        if said:
+            print("  the library mentions it in: " + "; ".join(f"{k} {i}" for k, i in said[:6]) + "  (catalogUse.py use ID)")
         return
     print(f"{total} result(s) for {query or 'the filters'!r}" + (f" [{mode}]" if mode != "every word matched" else "") + ":")
     last = None
