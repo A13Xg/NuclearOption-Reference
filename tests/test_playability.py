@@ -206,3 +206,32 @@ def test_difficulty_takes_waves_in_turn():   # last_stand: a later wave's SAM is
     rated = next(f for f in rep["playability"] if f["check"] == "difficulty")
     assert "'Win'" in rated["text"] and "W2 SAM" in rated["text"]   # the hardest is wave 2, with its own SAM
     assert rated["score"] < 3
+
+
+def test_a_unit_that_never_appears_adds_no_difficulty():   # review: a never-spawning SAM read as present from the start (earliest 0.0)
+    from nomlib import analysis, graph
+    w1 = {"kind": "vehicle", "id": "W1", "type": "MBT1", "faction": "Primeva", "hold": True, "at": {"auto": "land", "near": EAST}}
+    sam = {"kind": "vehicle", "id": "W2 SAM", "type": "RadarSAM1", "faction": "Primeva", "hold": True, "at": {"unit": "W1", "range": 300, "bearing": 0}}
+    ev = [{"id": "Wave 1", "when": {"destroyed": ["W1"]}, "do": [{"message": "next"}]},
+          {"id": "Wave 2", "after": "Wave 1", "when": {"seconds": 400}, "do": [{"spawn": ["W2 SAM"]}]},
+          {"id": "Win", "after": "Wave 2", "when": {"destroyed": ["W2 SAM"]}, "do": [{"end": {"result": "Victory"}}]}]
+    m = compile_spec(copy.deepcopy(spec_with(units=[w1, sam], events=ev, airbases=MARIS)))["mission"]
+    g = graph.analyze(m)
+    for row in g["units"]:
+        if row["unit"] == "W2 SAM":
+            row.update(present="never", at=None, removed_at=None)   # as if nothing that can fire reaches its SpawnUnit
+    rated = [f for f in analysis.playability(m, g, ()) if f["check"] == "difficulty"]
+    assert rated and "W2 SAM" not in rated[0]["text"]
+
+
+def test_a_radar_at_zero_metres_is_near():   # review: `radar_near(...) or 1e9` read 0.0 m as no radar
+    from nomlib import analysis
+    launcher = {"type": "Truck2-RSAM", "faction": "Primeva", "x": 0.0, "y": 0.0, "z": 0.0}
+    radar = {"type": "HLT-R", "faction": "Primeva", "x": 0.0, "y": 0.0, "z": 0.0}
+    assert analysis.radar_too_far(launcher, [launcher, radar]) is False
+    assert analysis.radar_too_far(launcher, [launcher]) is True
+
+
+def test_a_weapon_missing_from_the_catalog_has_no_seeker_crash():   # review: .get on None for a unit weapon with no range data and no catalog entry
+    from nomlib import analysis
+    assert analysis.weapon_profile({"name": "Not A Real Missile"})["seeker"] is None

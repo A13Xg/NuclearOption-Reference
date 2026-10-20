@@ -45,13 +45,19 @@ def _load(*parts):
 _data = {}
 
 
+def airbase_registry():
+    """The native airbases of every map (registries/airbases.json "maps"): {map: [airbase entries]}. The one cached reader of that list."""
+    return _data_init()["airbase_maps"]
+
+
 def _data_init():
     if _data:
         return _data
     _data["rules"] = _load("rules.json")["rules"]
     doc = _load("catalog", "catalog.json")
     _data["types"] = {cat: {k: {"key": k, "display_name": o["name"], "requires_event_content": o["flags"]["event_content"]} for k, o in doc[CATALOG_SECTION[cat]].items()} for cat in UNIT_CATEGORIES}
-    _data["airbases"] = {m: {a["key"] for a in lst} for m, lst in _load("registries", "airbases.json")["maps"].items()}
+    _data["airbase_maps"] = _load("registries", "airbases.json")["maps"]
+    _data["airbases"] = {m: {a["key"] for a in lst} for m, lst in _data["airbase_maps"].items()}
     _data["airbase_centers"] = {m: {a["key"]: a["center"] for a in lst} for m, lst in _load("registries", "airbases.json")["maps"].items()}
     _data["supply"] = set(doc["aircraft"]) | set(doc["groundVehicles"])  # a faction supply may name an aircraft or a ground vehicle
     _data["airbase_ships"] = {k for k, o in doc["ships"].items() if o["airbase"]}
