@@ -58,7 +58,7 @@
 
   /* the time bar and the scripted calls under it */
   .tl-note { display:grid; gap:1px 10px; margin-top:2px; }
-  .dense td { padding:0 4px; font-size:9px; } .dense .tl-note div { font-size:8.5px; } .dense .timebar { padding-bottom:18px; }
+  .dense td { padding:0 4px; font-size:9px; } .dense .tl-note div { font-size:8.5px; }
   .tl-note div { border-left:2px solid var(--line); padding-left:6px; font-size:9px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }   /* one line per call; the whole text on hover */
   .tl-note b { color:var(--head); }
   .limfacs { margin-top:4px; color:var(--mute); }
@@ -146,14 +146,23 @@
   <!-- ==== EXECUTION & LIMFACS: the time bar, every scripted call and when it fires [derived], the limiting factors [derived + brief: rearm] ==== -->
   <section class="card">
     <h2>3 &middot; Execution &amp; LimFacs <small>mission time &middot; scripted calls &middot; limits</small></h2>
-    <!-- BEGIN timebar (identical in every template): 0 to the time limit, filled to the elapsed time every minute;
-         ticks, scripted timed events and pacing marks [derived]; finished phases are marked by shared.js -->
-    <div class="timebar" data-timebar>
-      <div class="tb-track">
-        <div class="tb-fill"></div>
-        <!--#timebar.ticks--><div class="tb-tick {{cls}}" style="left:{{pct}}%"><span>{{label}}</span></div><!--/timebar.ticks-->
-        <!--#timebar.events--><div class="tb-ev {{cls}}" style="left:{{pct}}%" title="{{title}}"><span>{{label}}</span></div><!--/timebar.events-->
-        <div class="tb-marks"></div>
+    <!-- BEGIN timebar (identical in every template): 0 to the time limit [derived]. Scale ticks above the bar; a mark on
+         the bar for each pacing mark, scripted timed event and the limit, each with its own colour; labels under the bar, spaced
+         out, joined to their marks by leaders [derived]. On screen the bar slides left as the clock runs, with "now" pinned at
+         the edge of the green strip on the left; printed, it shows the whole span. Finished phases are marked by shared.js -->
+    <div class="timebar" data-timebar style="--band:{{timebar.band}}px">
+      <div class="tb-view">
+        <div class="tb-slide">
+          <!--#timebar.ticks--><div class="tb-tick {{cls}}" style="left:{{pct}}%"><span>{{label}}</span></div><!--/timebar.ticks-->
+          <div class="tb-track">
+            <div class="tb-fill"></div>
+            <!--#timebar.events--><div class="tb-ev {{cls}}" style="left:{{pct}}%" title="{{title}}"></div><!--/timebar.events-->
+            <div class="tb-marks"></div>
+          </div>
+          <svg class="tb-legs" aria-hidden="true"><!--#timebar.legs--><line class="{{cls}}" x1="{{x1}}%" y1="{{y1}}" x2="{{x2}}%" y2="{{y2}}"/><!--/timebar.legs--></svg>
+          <!--#timebar.labels--><div class="tb-lbl {{cls}}" style="left:{{slot}}%;width:{{w}}%" title="{{title}}">{{label}}</div><!--/timebar.labels-->
+        </div>
+        <div class="tb-now noprint" title="now: the bar slides left as the mission clock runs"><span>NOW</span></div>
       </div>
     </div>
     <!-- END timebar -->

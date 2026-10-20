@@ -480,8 +480,12 @@ def pick_variant(f):
     req = [e for e in f.phases if f.required(e)]
     rows = sum(len(f.rows_of(e)) for e in f.phases)
     req_rows = sum(len(f.rows_of(e)) for e in req)
-    timed = [e for e in f.events if trigger_kind(e) == "seconds" and e is not f.limit_event and not e.get("after") and not e.get("dormant")
-             and (_messages(e) or any("spawn" in a for a in e.get("do", []) if isinstance(a, dict)))]
+    # timed scripted events (waves): a timer that spawns units, including one started after a phase (after/dormant), or two or
+    # more timed messages; a single timed message (a warning) does not make a mission busy. The limit or hold is the clock.
+    timers = [e for e in f.events if trigger_kind(e) == "seconds" and e is not f.limit_event and e is not f.hold_event]
+    waves = [e for e in timers if any("spawn" in a for a in e.get("do", []) if isinstance(a, dict))]
+    said = [e for e in timers if _messages(e) and e not in waves]
+    timed = waves + (said if len(said) >= 2 else [])
     fails = len(f.failure_events)
     if len(req) >= 3 or rows >= 7 or timed or fails > 1:
         why = [s for s, c in ((f"{len(req)} required phases", len(req) >= 3), (f"{rows} target rows", rows >= 7),
@@ -714,13 +718,53 @@ def _map(f, rows, extras, start, size, names):
     return "".join(el), f"grid {km(step)} km", [{"weapon": a, "range": b, "cls": "warn" if ir else "bad"} for a, b, ir in legend]
 
 
-def _edge(pct):
-    return " l" if pct < 9 else " r" if pct > 91 else ""
+# the time bar's label layout: labels sit under the bar, as near their marks as the room allows and roughly evenly spaced when
+# crowded; a leader drops from each mark, runs across and down to its label (DESIGN_SPEC C10)
+TB_WIDTH_PX = 700          # the narrowest bar a template draws (the labels' room is worked out against it)
+TB_CHAR_PX = 4.9           # one character of the 8 px label font
+TB_STEP_PX = 3             # vertical gap between two leaders' horizontal runs
+TB_PALETTE = ("tbc1", "tbc2", "tbc3", "tbc4", "tbc5")   # colours for scripted events and pacing marks, in time order (shared.css)
+
+
+def _place(want, need):
+    """Label centres (percent) as near `want` as possible without overlapping: each label is `need` percent wide, inside 0-100."""
+    n = len(want)
+    if not n:
+        return [], []
+    total = sum(need)
+    if total > 100:   # more than fits: shrink every label in proportion and space them evenly
+        need = [w * 100 / total for w in need]
+    pos = list(want)
+    for _ in range(50):
+        pos[0] = max(pos[0], need[0] / 2)
+        for i in range(1, n):
+            pos[i] = max(pos[i], pos[i - 1] + (need[i - 1] + need[i]) / 2)
+        pos[-1] = min(pos[-1], 100 - need[-1] / 2)
+        for i in range(n - 2, -1, -1):
+            pos[i] = min(pos[i], pos[i + 1] - (need[i] + need[i + 1]) / 2)
+        if pos[0] >= need[0] / 2 - 1e-6:
+            break
+    return [round(p, 2) for p in pos], need
+
+
+def _leaders(marks, slots):
+    """Elbow leaders that never cross: (mark x, slot x) pairs in time order -> per label its run depth and the band height (px).
+    Labels to the right of their mark: the earliest runs deepest; labels to the left: the latest runs deepest."""
+    right = [i for i, (m, s) in enumerate(zip(marks, slots)) if s >= m]
+    left = [i for i, (m, s) in enumerate(zip(marks, slots)) if s < m]
+    depth = {}
+    for rank, i in enumerate(right):
+        depth[i] = len(right) - 1 - rank
+    for rank, i in enumerate(left):
+        depth[i] = rank
+    levels = max(len(right), len(left), 1)
+    ys = {i: 3 + TB_STEP_PX * d for i, d in depth.items()}
+    return ys, 3 + TB_STEP_PX * levels + 3
 
 
 def _timebar(f, phases, timed):
-    scale = f.limit or f.hold or max([t["at"] for t in timed] + [p["pace_s"] or 0 for p in phases] + [0]) * 1.1 or 3600.0
-    scale = max(scale, 600.0)
+    # the limit or the hold; with neither, 60 minutes or the latest mark plus 10 % (DESIGN_SPEC section 8)
+    scale = f.limit or f.hold or max(3600.0, max([t["at"] for t in timed] + [p["pace_s"] or 0 for p in phases] + [0]) * 1.1)
     step = 300 if scale <= 1800 else 600 if scale <= 5400 else 900 if scale <= 10800 else 1800
     ticks = []
     t = 0
@@ -729,20 +773,41 @@ def _timebar(f, phases, timed):
         t += step
     if not f.limit and not f.hold:
         ticks.append({"pct": "100", "label": mmss(scale), "cls": "last"})
-    events = []
+    marks = []   # (seconds, kind, label, title)
     for p in phases:
         if p["pace_s"]:
-            pc = 100 * p["pace_s"] / scale
-            events.append({"pct": f"{pc:.2f}", "label": f"{p['pace']} {p['mark']}", "title": f"pacing mark: {p['title']}", "cls": "pace" + _edge(pc)})
+            marks.append((p["pace_s"], "pace", f"{p['pace']} {p['mark']}", f"pacing mark: {p['title']}"))
     crowded = len(timed) > 5   # too many to label: the markers stay, the calls list below names them
     for e in timed:
-        pc = 100 * e["at"] / scale
-        events.append({"pct": f"{pc:.2f}", "label": "" if crowded else _short(e["title"], 18), "title": f"{e['at_text']} {e['title']}", "cls": _edge(pc).strip()})
+        marks.append((e["at"], "ev", "" if crowded else f"{mmss(e['at'])} {_short(e['title'], 18)}", f"{e['at_text']} {e['title']}"))
     if f.limit:
-        events.append({"pct": "100", "label": f"{mmss(f.limit)} LIMIT", "title": "time limit: mission failure", "cls": "limit end"})
+        marks.append((f.limit, "limit", f"{mmss(f.limit)} LIMIT", "time limit: mission failure"))
     elif f.hold:
-        events.append({"pct": "100", "label": f"{mmss(f.hold)} HOLD", "title": "hold until here: mission success", "cls": "hold end"})
-    return {"ticks": ticks, "events": events}, scale
+        marks.append((f.hold, "hold", f"{mmss(f.hold)} HOLD", "hold until here: mission success"))
+    marks.sort(key=lambda m: (m[0], m[1] in ("limit", "hold")))
+    events, colour = [], 0
+    for at, kind, label, title in marks:
+        if kind in ("pace", "ev"):
+            cls = f"{kind} {TB_PALETTE[colour % len(TB_PALETTE)]}"
+            colour += 1
+        else:
+            cls = kind
+        events.append({"pct": f"{min(100.0, 100 * at / scale):.2f}", "at": at, "label": label, "title": title, "cls": cls})
+    named = [e for e in events if e["label"]]
+    want = [float(e["pct"]) for e in named]
+    need = [100 * (len(e["label"]) * TB_CHAR_PX + 10) / TB_WIDTH_PX for e in named]
+    slots, room = _place(want, need) if named else ([], [])
+    ys, band = _leaders(want, slots)
+    labels, legs = [], []
+    for i, (e, x, w) in enumerate(zip(named, slots, room)):
+        m, y = float(e["pct"]), ys[i]
+        labels.append({"slot": f"{x:.2f}", "w": f"{w:.2f}", "label": e["label"], "title": e["title"], "cls": e["cls"]})
+        for x1, y1, x2, y2 in ((m, 0, m, y), (m, y, x, y), (x, y, x, band)):
+            if (x1, y1) != (x2, y2):
+                legs.append({"x1": f"{x1:.2f}", "y1": y1, "x2": f"{x2:.2f}", "y2": y2, "cls": e["cls"]})
+    for e in events:
+        del e["at"]
+    return {"ticks": ticks, "events": events, "labels": labels, "legs": legs, "band": band}, scale
 
 
 def view(spec, mission, brief, variant=None):

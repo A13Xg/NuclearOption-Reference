@@ -245,7 +245,8 @@ def test_timed_arrivals_make_it_full_and_show_on_the_time_bar():
     mission = compile_spec(copy.deepcopy(spec))["mission"]
     data = briefing.view(spec, mission, small_brief(spec, mission))
     assert data["variant"] == "full"
-    assert any(e["label"].startswith("Armour") for e in data["timebar"]["events"])
+    assert any(e["label"] == "04:00 Armour arrives" for e in data["timebar"]["events"])
+    assert any(lb["label"] == "04:00 Armour arrives" for lb in data["timebar"]["labels"])
     assert data["timed"][0]["at_text"] == "T+04:00"
     assert data["timed"][0]["spawns"] == briefing.unit_name("MBT1")
     briefing.render(data)
@@ -295,6 +296,34 @@ def test_example_fits_one_sheet_in_a_browser(island, tmp_path):
 HOLD = copy.deepcopy(SMALL)
 HOLD["events"] = [{"id": "Destroy the SAM truck", "when": {"destroyed": ["SAM Truck"]}, "do": [{"message": "SAM destroyed"}]},
                   {"id": "Relief arrives", "when": {"seconds": 300}, "do": [{"message": "Relief has arrived."}, {"end": {"result": "Victory"}}]}]
+
+
+def _variant(spec):
+    mission = compile_spec(copy.deepcopy(spec))["mission"]
+    return briefing.pick_variant(briefing.Facts(spec, mission))[0]
+
+
+def test_one_timed_warning_does_not_make_it_full_but_a_wave_does():
+    spec = copy.deepcopy(SMALL)
+    spec["events"].insert(1, {"id": "Two minutes", "when": {"seconds": 240}, "do": [{"message": "Two minutes left"}]})
+    assert _variant(spec) == "basic"                           # one warning message
+    spec["events"].insert(1, {"id": "One minute", "when": {"seconds": 300}, "do": [{"message": "One minute left"}]})
+    assert _variant(spec) == "full"                            # two timed calls: a scripted timeline
+
+
+def test_a_wave_started_after_a_phase_makes_it_full():
+    spec = copy.deepcopy(SMALL)
+    spec["units"].append({"kind": "vehicle", "id": "Tank", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land", "near": {"x": -28000, "z": 22000}}})
+    first = spec["events"][0]["id"]
+    spec["events"].append({"id": "Counterattack", "after": first, "when": {"seconds": 90}, "do": [{"spawn": ["Tank"]}, {"message": "Armour inbound"}]})
+    assert _variant(spec) == "full"
+
+
+def test_a_hold_timer_alone_does_not_make_the_briefing_full():
+    mission = compile_spec(copy.deepcopy(HOLD))["mission"]
+    f = briefing.Facts(HOLD, mission)
+    assert f.hold == 300
+    assert briefing.pick_variant(f)[0] == "basic"   # one target and a hold: the hold is the clock, not a timed scripted event
 
 
 def test_success_timer_is_a_hold_not_a_limit():
@@ -473,6 +502,19 @@ def test_install_copies_the_briefing_only_into_its_own_folder(cli, tmp_path):
     r = cli("missionEngine", "install", name, "--export", "local", "--logs", "none")
     assert r.returncode == 0 and "older than the build" in r.stdout
     assert not os.path.exists(os.path.join(os.environ["NO_OUT"], name, "briefing.html"))
+    assert cli("missionEngine", "brief", name, "--no-check").returncode == 0   # rendered again: copied
+    with open(os.path.join(work, "briefing.fit.json"), "w", encoding="utf-8") as f:   # a page that failed its fit check is not shipped
+        json.dump({"status": "overflow", "detail": "2 px over"}, f)
+    r = cli("missionEngine", "install", name, "--export", "local", "--logs", "none")
+    assert r.returncode == 0 and "does not fit one sheet" in r.stdout and not os.path.exists(os.path.join(os.environ["NO_OUT"], name, "briefing.html"))
+    os.remove(os.path.join(work, "briefing.fit.json"))
+    new = os.path.getmtime(page) + 100                         # the brief edited after the page was rendered: not shipped
+    os.utime(os.path.join(work, "brief.json"), (new, new))
+    r = cli("missionEngine", "install", name, "--export", "local", "--logs", "none")
+    assert r.returncode == 0 and "brief.json changed" in r.stdout
+    os.utime(os.path.join(work, "brief.json"), (new - 200, new - 200))
+    r = cli("missionEngine", "install", name, "--export", "local", "--logs", "none")
+    assert r.returncode == 0 and "briefing copied" in r.stdout
 
 
 def test_a_jet_is_warned_off_an_annex_carrier(island):

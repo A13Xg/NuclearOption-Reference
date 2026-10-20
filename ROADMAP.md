@@ -64,6 +64,13 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
 - `unk.weapon-vs-armour`: hits needed per weapon and armour tier.
 - Playing the original Midnight Hammer and Night Rescue missions: their files are not on this machine.
 
+### 4b. Player briefing
+- [ ] **needs owner:** does a time limit count as one of the "ways to fail" in the auto variant rule (DESIGN_SPEC section 6)? Today a limit plus one protected unit makes a mission Full; count distinct failure conditions rather than events either way.
+- [ ] A wave started after a phase (`after`/`dormant`) now makes the auto choice Full, but a user-forced Basic or Standard still does not show it: list relative timed calls in every template, or warn when the forced variant hides one.
+- [ ] Time-bar crowding: the "more than five timed events" rule ignores pacing marks, so many paced phases shrink every label (text cut after two lines without a warning). Count every mark, and have `problems()` reject a pacing mark later than the limit or hold.
+- [ ] `evaluate.py` recompiles `spec.json`, so `ops` edits to a built mission are not scored: load the built file when it is newer than the spec.
+- [ ] `turnaround` (`nomlib/analysis.py`) repeats a finding when several objectives start the same wait.
+
 ### 5. Slimming (Phase 1)
 - [ ] Rewrite wording left over from the research setting in `library/unknowns.json`, `library/facts.json` and component pitfalls ("session N", "headless runs"); this text reaches the agent through `catalogUse.py use`.
 - [ ] Fold `tools/mission_builder.py` into `nomlib/` and drop its unused helpers.
@@ -96,6 +103,12 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
   - `find` names substitutes for things the game lacks;
   - a `sam_site` pattern;
   - hidden bookkeeping events by default.
+- **Player briefing (October 2026):**
+  - the time bar's labels sit under the bar, never overlapping, joined to their marks by leaders that never cross, one colour per mark (limit red, hold green); on screen the bar slides left as the clock runs, with now pinned at a green strip; printed, the whole span;
+  - the page tightens itself (letter spacing, then line height) before reporting an overflow, so fallback fonts no longer fail the fit check;
+  - the auto variant: a hold timer or a single timed warning no longer makes a mission Full; a wave started after a phase does;
+  - `install` copies a briefing only if it passed its fit check and is newer than both the build and `brief.json`;
+  - CI: the browser tests now pass on GitHub's runners (which have Chrome); one job per Python version, pinned runner, pip cache, cancels superseded runs.
 - **Session logs and export:** per-mission runs, `--why` on every call, run stats, `--logs`; `install`/`export` to the game and `exportedMissions/`.
 
 ## Audit record
