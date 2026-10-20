@@ -149,7 +149,7 @@ fill-ins for an observation that must be noted for later.
 | C7 | Professional section titles (section 4), not Why / When / How | fixed vocabulary in every template |
 | C8 | Kill timestamps | ticking a target stamps `T+mm:ss` (the clock's elapsed time) beside it; unticking clears it; stamps persist |
 | C9 | Phase completion | when every target a phase needs is ticked, the whole phase is crossed out, stamped with the time of its last kill and marked on the time bar; when every required phase is done the success card is stamped `MISSION SUCCESS T+mm:ss` |
-| C10 | Time bar | a horizontal bar from 0 to the time limit, filled to the elapsed time and redrawn every minute (and on start, pause, reset and reload); ticks for scripted timed events and pacing marks; markers for completed phases |
+| C10 | Time bar | a horizontal bar from 0 to the time limit with scale ticks above it; a mark on the bar for each pacing mark, scripted timed event and the limit or hold, each in its own colour (limit red, hold green); labels under the bar, never overlapping, as near their marks as the room allows and evenly spaced when crowded, each joined to its mark by a leader that drops, runs across and drops to the label (leaders never cross); on screen the whole bar slides left as the clock runs, with now pinned at the edge of a green strip on the left; printed, the whole span with no strip; markers for completed phases |
 | C11 | Print button | a round glyph fixed at the right edge of the window, outside the sheet, never printed. A click switches the page to print mode (section 5.2) and opens the print dialog; portrait is forced by `@page`. Print mode stays on screen until the dialog closes. `Ctrl+P` gets the same print mode (`@media print`) |
 | C12 | Player input only for critical things | target checkboxes; at most two fill-ins (`fills`), only for observations that must be noted; a `clear marks` button (hidden in print) |
 | C13 | Self-contained file | inline CSS and JS, no external requests, system monospace fonts |
@@ -283,10 +283,13 @@ Every id in `phases` and `targets` must exist in the mission. Every text field i
   class `done` on every element with `data-phase-box="ID"` (crossed out, muted), `data-phase-stamp="ID"` shows
   the latest kill time of the phase, and the time bar gets a marker at that time.
 - **Success**: when every required phase is done, `[data-success-stamp]` shows `MISSION SUCCESS T+mm:ss`.
-- **Time bar**: `[data-timebar]` fill width = elapsed / scale, redrawn every 60 s and on every clock change;
-  the scale is the time limit or the hold time, or (neither) 60 minutes or the latest timed event plus 10 %.
-  Labels near either end stay inside the bar; with more than five timed events only the markers are labelled
-  (the call list names them).
+- **Time bar**: `[data-timebar]`; the scale is the time limit or the hold time, or (neither) 60 minutes or the latest
+  timed event plus 10 %. The engine places the labels (`timebar.labels`, `timebar.legs`, `timebar.band`): each label
+  as near its mark as the room allows, pushed apart so none overlap (evenly spaced when crowded), and a three-segment
+  leader from each mark; runs to the right are stacked earliest-deepest and runs to the left latest-deepest, so no two
+  leaders cross. With more than five timed events only the markers are drawn (the call list names them). Every second
+  `.tb-slide` is translated left by elapsed / scale of its width, so the present stays at the edge of the green
+  `.tb-now` strip; print mode and `@media print` show the whole span without the strip.
 - **Print**: `#print-btn` adds `print-mode` to `<html>`, calls `window.print()`, and removes it on
   `afterprint`.
 - **Fit**: the sheet is zoomed down on narrow windows (zoom cleared while printing).
@@ -295,7 +298,8 @@ Every id in `phases` and `targets` must exist in the mission. Every text field i
   (one-line cells cut with an ellipsis are allowed), or a child running past the bottom of its parent (a block
   squeezed shorter than its content), or text cut off with an ellipsis (a one-line cell too narrow for it).
   The scripted-call lists are shortened on purpose and marked `data-clip` (the whole call is its hover text).
-  Absolutely placed labels (the time bar's) do not count. On overflow a red
+  Absolutely placed labels (the time bar's) do not count. Fonts differ between machines, so before reporting an
+  overflow the page tightens itself a step or two (`fit-1`: letter spacing, `fit-2`: also line height). On overflow a red
   notice (hidden in print) names the element and the pixels over. A skeleton template opened as it is sets
   `data-fit="skeleton"` and skips the check.
 

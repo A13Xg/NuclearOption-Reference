@@ -92,11 +92,13 @@
     // time bar markers for finished phases
     $('[data-timebar] .tb-marks').forEach(function (box) {
       box.textContent = '';
-      marks.forEach(function (m) {
-        var d = document.createElement('div'), s = document.createElement('span');
-        d.style.left = Math.min(100, 100 * m.t / cfg.scale) + '%';
-        var pc = 100 * m.t / cfg.scale; d.className = 'tb-mark' + (pc < 9 ? ' l' : pc > 91 ? ' r' : '');
-        s.textContent = m.label; d.appendChild(s); box.appendChild(d);
+      var lastShown = -100;   // a name closer than 12 % to the previous one is left off (it stays in the block's tooltip)
+      marks.slice().sort(function (a, b) { return a.t - b.t; }).forEach(function (m) {
+        var d = document.createElement('div'), pc = Math.min(100, 100 * m.t / cfg.scale);
+        d.style.left = pc + '%'; d.title = m.label + ' done T+' + mmss(m.t);
+        d.className = 'tb-mark' + (pc < 9 ? ' l' : pc > 91 ? ' r' : '');
+        if (pc - lastShown >= 12) { var s = document.createElement('span'); s.textContent = m.label; d.appendChild(s); lastShown = pc; }
+        box.appendChild(d);
       });
     });
   }
@@ -124,14 +126,18 @@
     });
   });
 
-  // ---- time bar: filled to the elapsed time ----
+  // ---- time bar: filled to the elapsed time, and slid left so "now" sits at the edge of the green strip ----
   function drawBar() {
-    $('[data-timebar] .tb-fill').forEach(function (el) { el.style.width = Math.min(100, 100 * elapsed() / cfg.scale) + '%'; });
+    var f = Math.min(1, elapsed() / cfg.scale), printed = document.documentElement.classList.contains('print-mode');
+    $('[data-timebar] .tb-fill').forEach(function (el) { el.style.width = 100 * f + '%'; });
+    $('[data-timebar] .tb-slide').forEach(function (el) {
+      el.style.transform = printed || !f ? '' : 'translateX(' + (-f * el.clientWidth).toFixed(1) + 'px)';
+    });
   }
 
   // ---- print: print mode on, print dialog, print mode off when the dialog closes ----
   var printing = false;
-  function printMode(on) { document.documentElement.classList.toggle('print-mode', on); }
+  function printMode(on) { document.documentElement.classList.toggle('print-mode', on); drawBar(); }
   var pb = document.getElementById('print-btn');
   if (pb) pb.addEventListener('click', function () { printing = true; printMode(true); fitZoom(false); window.print(); });
   window.addEventListener('beforeprint', function () { printMode(true); fitZoom(false); });
@@ -146,9 +152,26 @@
   window.addEventListener('resize', function () { if (!printing) fitZoom(true); });
 
   // ---- fit check: does anything stick out of the sheet or get clipped inside it? ----
+  // fonts differ between machines (Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono): when the text does not fit, the sheet
+  // first tightens itself a step or two (class fit-1, fit-2 on <html>: letter spacing, then line height) before reporting it
   function fitCheck() {
     if (cfg.skeleton) { document.documentElement.setAttribute('data-fit', 'skeleton'); return; }   // placeholders, not content
-    var z = sheet.style.zoom; sheet.style.zoom = '';
+    var z = sheet.style.zoom, html = document.documentElement, r;
+    sheet.style.zoom = '';
+    html.classList.remove('fit-1', 'fit-2');
+    r = measure();
+    for (var level = 1; r.bad && level <= 2; level++) {
+      html.classList.remove('fit-1', 'fit-2'); html.classList.add('fit-' + level);
+      r = measure();
+    }
+    sheet.style.zoom = z;
+    html.setAttribute('data-fit', r.bad ? 'overflow' : 'ok');
+    var w = document.getElementById('fit-warn');
+    if (r.bad && w) w.textContent = (r.cut ? 'Text is cut off (' + Math.ceil(r.over) + ' px too wide): shorten it, in <' : 'This page does not fit on one sheet (' + Math.ceil(r.over) + ' px over): shorten the text in or before <') + r.bad.tagName.toLowerCase() +
+      (r.bad.className ? ' class="' + r.bad.className + '"' : '') + '> "' + (r.bad.textContent || '').trim().slice(0, 60) + '"';
+  }
+
+  function measure() {
     var box = sheet.getBoundingClientRect(), bad = sheet.scrollHeight > sheet.clientHeight + 2 ? sheet : null, over = bad ? sheet.scrollHeight - sheet.clientHeight : 0, cut = false;
     var all = sheet.querySelectorAll('*');
     function clipped(el) {   // inside a box that hides its overflow (that box's own check covers it)
@@ -184,14 +207,9 @@
         if (inFlow(c) && c.getBoundingClientRect().height && c.getBoundingClientRect().bottom > r.bottom + 2) { bad = c; over = c.getBoundingClientRect().bottom - r.bottom; break; }
       }
     }
-    sheet.style.zoom = z;
-    document.documentElement.setAttribute('data-fit', bad ? 'overflow' : 'ok');
-    var w = document.getElementById('fit-warn');
-    if (bad && w) w.textContent = (cut ? 'Text is cut off (' + Math.ceil(over) + ' px too wide): shorten it, in <' : 'This page does not fit on one sheet (' + Math.ceil(over) + ' px over): shorten the text in or before <') + bad.tagName.toLowerCase() +
-      (bad.className ? ' class="' + bad.className + '"' : '') + '> "' + (bad.textContent || '').trim().slice(0, 60) + '"';
+    return { bad: bad, over: over, cut: cut };
   }
 
   drawClock(); drawMarks(); drawBar(); fitCheck(); fitZoom(true);
-  setInterval(drawClock, 1000);    // the clock face every second
-  setInterval(drawBar, 60000);     // the time bar every minute
+  setInterval(function () { drawClock(); drawBar(); }, 1000);    // the clock face and the sliding time bar every second
 })();

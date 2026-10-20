@@ -11,6 +11,7 @@
   --bg:#1a1b26; --card:#24283b; --line:#2f3450; --head:#7aa2f7; --blue:#7aa2f7; --ok:#9ece6a;
   --mute:#565f89; --acc:#bb9af7; --btn:#3b4261; --txt:#c0caf5; --strong:#dfe5ff; --bad:#f7768e; --warn:#e0af68;
   --tint:#1f2335;   /* a row band between --bg and --card (table group rows) */
+  --cyan:#7dcfff; --orange:#ff9e64;   /* extra time-bar colours */
 }
 html[data-head="white"] { --head:#ffffff; }   /* Standard: white headings, blue section labels */
 
@@ -19,14 +20,14 @@ html[data-head="white"] { --head:#ffffff; }   /* Standard: white headings, blue 
 html.print-mode {
   --bg:#ffffff; --card:#eef0f5; --line:#c8cdd9; --head:#5f84d2; --blue:#5f84d2; --ok:#5f8f2e;
   --mute:#4a5275; --acc:#9a78d6; --btn:#dde1ec; --txt:#000000; --strong:#000000; --bad:#d2546c; --warn:#b9893f;
-  --tint:#e4e7ef;
+  --tint:#e4e7ef; --cyan:#2a86b0; --orange:#c9672a;
 }
 html.print-mode[data-head="white"] { --head:#000000; }
 @media print {
   html:root {
     --bg:#ffffff; --card:#eef0f5; --line:#c8cdd9; --head:#5f84d2; --blue:#5f84d2; --ok:#5f8f2e;
     --mute:#4a5275; --acc:#9a78d6; --btn:#dde1ec; --txt:#000000; --strong:#000000; --bad:#d2546c; --warn:#b9893f;
-    --tint:#e4e7ef;
+    --tint:#e4e7ef; --cyan:#2a86b0; --orange:#c9672a;
   }
   html:root[data-head="white"] { --head:#000000; }
 }
@@ -44,6 +45,11 @@ body { background:var(--bg); color:var(--txt); font-family:'Cascadia Mono',Conso
 .sheet { width:7.9in; height:10.35in; margin:24px auto; background:var(--bg); display:flex; flex-direction:column; gap:7px; overflow:hidden; position:relative; }
 @media screen { .sheet { box-shadow:0 0 0 12px var(--bg), 0 0 0 13px var(--line); } }
 @media print { .sheet { margin:0; box-shadow:none; } .noprint { display:none !important; } }
+
+/* the sheet tightens itself when a wider fallback font makes text overflow (shared.js fit check): fit-1 narrows the letters,
+   fit-2 also the lines. Same words, a little denser; the check reports an overflow only if both are not enough. */
+html.fit-1 .sheet, html.fit-2 .sheet { letter-spacing:-.035em; }
+html.fit-2 .sheet { line-height:1.25; }
 
 /* ---- type and helpers ---- */
 h1, h2, h3 { color:var(--head); font-family:monospace; font-weight:700; letter-spacing:.04em; }
@@ -91,23 +97,41 @@ input[type=checkbox]:checked::after { content:'\2713'; color:var(--bg); font-wei
 .success-stamp { color:var(--ok); font-weight:700; }
 .success-stamp:empty { display:none; }
 
-/* ---- time bar: 0 to the time limit, filled to the elapsed time (redrawn every minute) ---- */
-.timebar { position:relative; padding:13px 0 22px; }   /* room above for event labels, below for tick and finished-phase labels */
-.tb-track { position:relative; height:9px; background:var(--bg); border:1px solid var(--line); border-radius:2px; }
-.tb-fill { position:absolute; left:0; top:0; bottom:0; width:0; background:var(--blue); opacity:.55; transition:width .4s; }
-.tb-tick { position:absolute; top:-1px; bottom:-1px; width:0; border-left:1px solid var(--line); }
-.tb-tick span { position:absolute; top:11px; transform:translateX(-50%); color:var(--mute); font-size:8px; white-space:nowrap; }
-.tb-tick.first span { transform:none; } .tb-tick.last span { transform:translateX(-100%); }
-.tb-ev { position:absolute; top:-5px; bottom:-5px; width:0; border-left:2px solid var(--acc); }
-.tb-ev span { position:absolute; bottom:13px; transform:translateX(-50%); color:var(--acc); font-size:8px; white-space:nowrap; }
-.tb-ev.end span, .tb-ev.r span { left:auto; right:2px; transform:none; }   /* a label near the right end stays inside the bar */
-.tb-ev.l span { transform:none; left:2px; }                                  /* and near the left end */
-.tb-ev.hold { border-color:var(--ok); } .tb-ev.hold span { color:var(--ok); font-weight:700; }
-.tb-ev.limit { border-color:var(--bad); } .tb-ev.limit span { color:var(--bad); font-weight:700; }
-.tb-ev.pace { border-left:1px dashed var(--mute); } .tb-ev.pace span { color:var(--mute); }
-.tb-mark { position:absolute; top:-3px; width:9px; height:13px; margin-left:-4px; background:var(--ok); border-radius:1px; }   /* a finished phase */
-.tb-mark.l span { left:-4px; transform:none; } .tb-mark.r span { left:auto; right:-4px; transform:none; }
-.tb-mark span { position:absolute; top:23px; left:50%; transform:translateX(-50%); color:var(--ok); font-size:8px; white-space:nowrap; font-weight:700; }
+/* ---- time bar: 0 to the time limit. Scale labels above, marks on the bar, labels under it joined by leaders (the engine
+   places them, never overlapping). On screen the whole bar slides left as the clock runs: "now" stays pinned at the edge
+   of the green strip on the left, so what is coming moves towards it. Printed, it shows the whole span. ---- */
+.timebar { --buf:30px; --lblh:18px; position:relative; }
+.tb-view { position:relative; overflow:hidden; height:calc(20px + var(--band) + var(--lblh)); }
+.tb-slide { position:absolute; top:0; bottom:0; left:var(--buf); right:2px; transition:transform .9s linear; will-change:transform; }
+.tb-track { position:absolute; top:11px; left:0; right:0; height:9px; background:var(--bg); border:1px solid var(--line); border-radius:2px; }
+.tb-fill { position:absolute; left:0; top:0; bottom:0; width:0; background:var(--ok); opacity:.25; }
+.tb-tick { position:absolute; top:11px; height:9px; width:0; border-left:1px solid var(--line); }
+.tb-tick span { position:absolute; top:-11px; left:3px; color:var(--mute); font-size:8px; line-height:10px; white-space:nowrap; }
+.tb-tick.last span { left:auto; right:3px; }
+.tb-ev { position:absolute; top:-3px; bottom:-3px; width:0; border-left:2px solid currentColor; }
+.tb-ev.pace { border-left-style:dashed; }
+.tb-legs { position:absolute; left:0; top:20px; width:100%; height:var(--band); overflow:visible; }
+.tb-legs line { stroke:currentColor; stroke-width:1; shape-rendering:crispEdges; }
+.tb-legs line.pace { stroke-dasharray:2 2; }
+.tb-lbl { position:absolute; top:calc(20px + var(--band)); transform:translateX(-50%); text-align:center; font-size:8px; line-height:9px;
+          max-height:18px; overflow:hidden; padding:1px 2px 0; overflow-wrap:anywhere; }
+.tb-lbl.limit, .tb-lbl.hold { font-weight:700; }
+/* one colour per mark, label and leader; red for the limit, green for a hold */
+.tbc1 { color:var(--acc); } .tbc2 { color:var(--warn); } .tbc3 { color:var(--cyan); } .tbc4 { color:var(--orange); } .tbc5 { color:var(--blue); }
+.tb-ev.limit, .tb-lbl.limit, .tb-legs .limit { color:var(--bad); } .tb-ev.hold, .tb-lbl.hold, .tb-legs .hold { color:var(--ok); }
+/* now: a green strip on the left; the bar slides under it as the mission clock runs */
+.tb-now { position:absolute; left:0; top:0; bottom:0; width:var(--buf); z-index:2; border-right:2px solid var(--ok);
+          background:linear-gradient(90deg, var(--bg) 0%, rgba(158,206,106,.18) 55%, rgba(158,206,106,.32) 100%); }
+.tb-now span { position:absolute; top:0; right:3px; color:var(--ok); font-size:7.5px; font-weight:700; letter-spacing:.06em; }
+/* a finished phase: a green block on the bar, its name above it */
+.tb-mark { position:absolute; top:-2px; width:7px; height:11px; margin-left:-3px; background:var(--ok); border-radius:1px; }
+.tb-mark span { position:absolute; top:-12px; left:50%; transform:translateX(-50%); color:var(--ok); background:var(--card); padding:0 2px;
+                font-size:8px; line-height:10px; white-space:nowrap; font-weight:700; }
+.tb-mark.l span { left:0; transform:none; } .tb-mark.r span { left:auto; right:0; transform:none; }
+/* printed: the whole span, no strip */
+@media print { .tb-slide { left:0; transform:none !important; transition:none; } .tb-fill { display:none; } }
+html.print-mode .tb-slide { left:0; transform:none !important; transition:none; }
+html.print-mode .tb-fill, html.print-mode .tb-now { display:none; }
 
 /* ---- placeholder map (SVG drawn by the engine; colours follow the tokens, so print mode works) ---- */
 .map-svg { display:block; width:100%; height:auto; }

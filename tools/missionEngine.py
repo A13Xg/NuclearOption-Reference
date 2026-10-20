@@ -494,11 +494,22 @@ def cmd_install(a):
             failed = True
     brief_page = os.path.join(folder(a.name), "briefing.html")
     if "local" in done and os.path.isfile(brief_page):   # only into a folder this install just wrote, and only a briefing rendered after the last build
-        if os.path.getmtime(brief_page) >= os.path.getmtime(mp):
+        fit = {}
+        try:
+            with open(os.path.join(folder(a.name), "briefing.fit.json"), encoding="utf-8") as fh:
+                fit = json.load(fh)
+        except (OSError, ValueError):
+            pass
+        brief_json = os.path.join(folder(a.name), "brief.json")
+        if os.path.getmtime(brief_page) < os.path.getmtime(mp):
+            print(f"briefing not copied: work/{a.name}/briefing.html is older than the build; run: missionEngine.py brief {a.name}")
+        elif os.path.isfile(brief_json) and os.path.getmtime(brief_json) > os.path.getmtime(brief_page):
+            print(f"briefing not copied: work/{a.name}/brief.json changed after the briefing was rendered; run: missionEngine.py brief {a.name}")
+        elif fit.get("status") == "overflow":
+            print(f"briefing not copied: it does not fit one sheet ({fit.get('detail')}); fix the brief and run: missionEngine.py brief {a.name}")
+        else:
             shutil.copyfile(brief_page, os.path.join(paths.OUT, game_name, "briefing.html"))   # the player's briefing goes with the local copy only
             print(f"briefing copied to {os.path.join(paths.OUT, game_name, 'briefing.html')}")
-        else:
-            print(f"briefing not copied: work/{a.name}/briefing.html is older than the build; run: missionEngine.py brief {a.name}")
     if "local" in want:
         import sessionlog
         mode = "none" if a.no_logs else a.logs
@@ -550,11 +561,16 @@ def cmd_brief(a):
     out = a.o or os.path.join(folder(a.name), "briefing.html")
     briefing.write_text(out, briefing.render(data))
     print(f"briefing: {data['variant']} ({data['variant_reason']}) -> {os.path.relpath(out)}")
+    fit_file = os.path.join(folder(a.name), "briefing.fit.json")
     if a.no_check:
         print("fit: not checked (--no-check)")
+        if os.path.abspath(out) == os.path.abspath(os.path.join(folder(a.name), "briefing.html")):
+            briefing.write_text(fit_file, json.dumps({"status": "not checked", "detail": "--no-check"}))
         return
     status, detail = briefing.check_fit(out)
     print(f"fit: {status}: {detail}")
+    if os.path.abspath(out) == os.path.abspath(os.path.join(folder(a.name), "briefing.html")):   # install reads it: an overflowing page is not shipped
+        briefing.write_text(fit_file, json.dumps({"status": status, "detail": detail}))
     if status == "overflow":
         if data["variant"] != "full":
             print(f"if the mission is busy, the {data['variant']} variant may simply be too small for it: try --variant full, or shorten the brief's longest texts")
