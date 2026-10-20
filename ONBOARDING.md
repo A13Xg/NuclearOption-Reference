@@ -80,6 +80,27 @@ Keeping, exporting and listing:
 
 `pip install -r requirements-dev.txt`, then `python -m pytest` from the repository root. The suite builds every pattern, compiles the `use` fragment of every catalog unit and weapon mount, runs the documented commands, a full build-and-install cycle and bad input. It redirects `work/`, `out/` and the game folder into a temporary directory. `python -m pyflakes tools tests` is the lint step. Both run in CI (`.github/workflows/tests.yml`). Add a test with every new component, rule or fix.
 
+## This repository's own version, and the pre-push ledger
+
+This is about the state of the repository itself (this tooling), not a mission's version.
+
+**Version** (`VERSION` at the repo root, `tools/version.py`): `major.minor.incremental`.
+- `incremental` is bumped automatically by 1 on every push to `main` by `.github/workflows/version.yml` (it runs `python tools/version.py bump incremental` and pushes the result back with a `[skip ci]` commit, which both this workflow and `tests.yml` skip so the bump-back commit doesn't loop or re-trigger a test run).
+- `incremental` is capped at 9: the push that would make it 10 instead bumps `minor` by 1 and resets `incremental` to 0 (`1.4.9` -> `1.5.0`, never `1.4.10`).
+- `major` (a large, breaking-shaped change) and `minor` (a new feature or sizeable change not worth calling major) are uncapped and are bumped by judgment, with `python tools/version.py bump major` or `bump minor`, as part of the commit that earns the bump. `python tools/version.py show` prints the current version.
+
+**Ledger** (`LEDGER.json` at the repo root, `tools/ledger.py`): a short-lived list of what has been done since the last push to this repository (not a mission's own content). Each entry keeps the id it was given even after older entries are removed, so "entry #7" stays #7.
+
+```
+python tools/ledger.py add "fixed the timebar label overlap"      # add an entry, prints its id
+python tools/ledger.py list [--json]                              # everything in the ledger, oldest first
+python tools/ledger.py find QUERY [--json]                        # entries whose id equals QUERY, or whose text contains it (case-insensitive)
+python tools/ledger.py remove ID [--json]                         # remove one entry by id
+python tools/ledger.py clear [--json]                              # remove every entry
+```
+
+**The rule**: once a commit+push lands, the ledger for it is empty. In practice that means `python tools/ledger.py clear` is the last step before `git commit`, with the now-empty `LEDGER.json` staged and included in that same commit — not a separate step after pushing, and not a git hook (a pre-push hook fires too late to get the clear itself into the pushed commit). So anyone reading `LEDGER.json` on `main` is always looking only at work that has not been pushed yet.
+
 ## Extending it
 
 - A new unit or weapon: add it to `catalog/catalog.json` with the same fields as its neighbours.
