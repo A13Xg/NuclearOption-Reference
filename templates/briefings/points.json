@@ -1,0 +1,254 @@
+[
+ {
+  "name": "Leadership Bunker",
+  "type": "ammunitionBunker",
+  "faction": "Primeva",
+  "x": -3000.0,
+  "z": 1750.0,
+  "list": "buildings",
+  "grid": "Hi117"
+ },
+ {
+  "name": "City Blocks_1",
+  "type": "factory_large",
+  "faction": "Primeva",
+  "x": -2800.0,
+  "z": 2500.0,
+  "list": "buildings",
+  "grid": "Hh117"
+ },
+ {
+  "name": "City Blocks_2",
+  "type": "factory_tall",
+  "faction": "Primeva",
+  "x": -3025.0,
+  "z": 2889.7114317029973,
+  "list": "buildings",
+  "grid": "Hh116"
+ },
+ {
+  "name": "City Blocks_3",
+  "type": "hangar_med",
+  "faction": "Primeva",
+  "x": -3475.0,
+  "z": 2889.7114317029973,
+  "list": "buildings",
+  "grid": "Hh116"
+ },
+ {
+  "name": "City Blocks_4",
+  "type": "storageTank",
+  "faction": "Primeva",
+  "x": -3700.0,
+  "z": 2500.0,
+  "list": "buildings",
+  "grid": "Hh116"
+ },
+ {
+  "name": "City Blocks_5",
+  "type": "factory_large",
+  "faction": "Primeva",
+  "x": -3475.0,
+  "z": 2110.2885682970027,
+  "list": "buildings",
+  "grid": "Hh116"
+ },
+ {
+  "name": "City Blocks_6",
+  "type": "factory_tall",
+  "faction": "Primeva",
+  "x": -3025.0,
+  "z": 2110.2885682970027,
+  "list": "buildings",
+  "grid": "Hh116"
+ },
+ {
+  "name": "Bunker AAA_1",
+  "type": "Emplacement1_23mm",
+  "faction": "Primeva",
+  "x": -2150.0,
+  "z": 2250.0,
+  "list": "buildings",
+  "grid": "Hh117"
+ },
+ {
+  "name": "Bunker AAA_2",
+  "type": "Emplacement1_MANPADS",
+  "faction": "Primeva",
+  "x": -2500.0,
+  "z": 2600.0,
+  "list": "buildings",
+  "grid": "Hh117"
+ },
+ {
+  "name": "Bunker AAA_3",
+  "type": "Emplacement1_23mm",
+  "faction": "Primeva",
+  "x": -2850.0,
+  "z": 2250.0,
+  "list": "buildings",
+  "grid": "Hh117"
+ },
+ {
+  "name": "Bunker AAA_4",
+  "type": "Emplacement1_MANPADS",
+  "faction": "Primeva",
+  "x": -2500.0,
+  "z": 1900.0,
+  "list": "buildings",
+  "grid": "Hi117"
+ },
+ {
+  "name": "Early Warning Radar",
+  "type": "radarStation1",
+  "faction": "Primeva",
+  "x": -6250.0,
+  "z": 2750.0,
+  "list": "buildings",
+  "grid": "Hh113"
+ },
+ {
+  "name": "Coastal AAA_1",
+  "type": "Emplacement1_23mm",
+  "faction": "Primeva",
+  "x": -6100.0,
+  "z": 2950.0,
+  "list": "buildings",
+  "grid": "Hh113"
+ },
+ {
+  "name": "Coastal AAA_2",
+  "type": "Emplacement1_23mm",
+  "faction": "Primeva",
+  "x": -6325.0,
+  "z": 3079.903810567666,
+  "list": "buildings",
+  "grid": "Hg113"
+ },
+ {
+  "name": "Coastal AAA_3",
+  "type": "Emplacement1_23mm",
+  "faction": "Primeva",
+  "x": -6325.0,
+  "z": 2820.096189432334,
+  "list": "buildings",
+  "grid": "Hh113"
+ },
+ {
+  "name": "Command Radar",
+  "type": "radarStation1",
+  "faction": "Primeva",
+  "x": 4500.0,
+  "z": 1000.0,
+  "list": "buildings",
+  "grid": "Hj124"
+ },
+ {
+  "name": "Bravo Launcher",
+  "type": "Truck2-RSAM",
+  "faction": "Primeva",
+  "x": -8000.0,
+  "z": 1500.0,
+  "list": "vehicles",
+  "grid": "Hi112"
+ },
+ {
+  "name": "Bravo Radar",
+  "type": "Truck2-R",
+  "faction": "Primeva",
+  "x": -7960.0,
+  "z": 1500.0,
+  "list": "vehicles",
+  "grid": "Hi112"
+ },
+ {
+  "name": "Charlie Boltstrike 1",
+  "type": "RadarSAM1",
+  "faction": "Primeva",
+  "x": -1250.0,
+  "z": -2750.0,
+  "list": "vehicles",
+  "grid": "Ic118"
+ },
+ {
+  "name": "Command Post",
+  "type": "Truck2-FC",
+  "faction": "Primeva",
+  "x": 4400.0,
+  "z": 1000.0,
+  "list": "vehicles",
+  "grid": "Hj124"
+ },
+ {
+  "name": "Carrier",
+  "type": "FleetCarrier1",
+  "faction": "Boscali",
+  "x": -3000.0,
+  "z": 62000.0,
+  "list": "ships",
+  "grid": "Bi117"
+ },
+ {
+  "name": "Tomahawk Destroyers_1",
+  "type": "Destroyer1",
+  "faction": "Boscali",
+  "x": -7000.0,
+  "z": 63500.0,
+  "list": "ships",
+  "grid": "Bg113"
+ },
+ {
+  "name": "Tomahawk Destroyers_2",
+  "type": "Destroyer1",
+  "faction": "Boscali",
+  "x": -3000.0,
+  "z": 63500.0,
+  "list": "ships",
+  "grid": "Bg117"
+ },
+ {
+  "name": "Player",
+  "type": "Multirole1",
+  "faction": "Boscali",
+  "x": -3000.0,
+  "z": 57000.0,
+  "list": "aircraft",
+  "grid": "Cd117"
+ },
+ {
+  "name": "Second Wave_1",
+  "type": "Multirole1",
+  "faction": "Boscali",
+  "x": -3000.0,
+  "z": 52000.0,
+  "list": "aircraft",
+  "grid": "Ci117"
+ },
+ {
+  "name": "Second Wave_2",
+  "type": "Multirole1",
+  "faction": "Boscali",
+  "x": -3400.0,
+  "z": 52000.0,
+  "list": "aircraft",
+  "grid": "Ci116"
+ },
+ {
+  "name": "Second Wave_3",
+  "type": "Multirole1",
+  "faction": "Boscali",
+  "x": -3800.0,
+  "z": 52000.0,
+  "list": "aircraft",
+  "grid": "Ci116"
+ },
+ {
+  "name": "Second Wave_4",
+  "type": "Multirole1",
+  "faction": "Boscali",
+  "x": -4200.0,
+  "z": 52000.0,
+  "list": "aircraft",
+  "grid": "Ci115"
+ }
+]
