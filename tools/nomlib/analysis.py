@@ -62,7 +62,7 @@ def weapon_profile(w):
             "max_target_speed": _num(st.get("target_max_speed_ms"), 100000.0), "armour": _num(st.get("armor_tier_effectiveness"), None),
             "los": bool(st.get("line_of_sight", True)),
             "anti_surface": _num(roles.get("antiSurface")), "anti_radar": _num(roles.get("antiRadar")), "anti_air": _num(roles.get("antiAir")),
-            "anti_missile": _num(roles.get("antiMissile")), "seeker": (ref if not own else _weapons_by_name().get(w.get("name")) or {}).get("seeker"),
+            "anti_missile": _num(roles.get("antiMissile")), "seeker": ((ref if not own else _weapons_by_name().get(w.get("name"))) or {}).get("seeker"),
             "guided": cat not in ("Gun", "gun", "laser", "Cargo/Utility", "")}
 
 
@@ -153,6 +153,12 @@ def radar_near(u, us):
     return min(ds) if ds else None
 
 
+def radar_too_far(u, us):
+    """True when a StratoLance launcher has no radar truck of its faction within RADAR_NEAR_M (a radar at 0 m is near)."""
+    d = radar_near(u, us)
+    return d is None or d > RADAR_NEAR_M
+
+
 def sam_sites(us):
     """StratoLance launchers that, by the test runs, will not fire: no radar truck of their faction within RADAR_NEAR_M (250 m)."""
     out = []
@@ -169,7 +175,18 @@ def sam_sites(us):
 POINT_DEFENCE = 0.4   # antiMissile role at or above which a weapon may shoot down the player's guided rounds (fact combat.point-defence)
 
 
+_PD_MEMO = {}
+
+
 def point_defence(t, us, map_name):
+    """Memoised for one playability() run (cleared there): feasibility and difficulty ask the same targets."""
+    key = (id(us), t["id"], map_name)
+    if key not in _PD_MEMO:
+        _PD_MEMO[key] = _point_defence(t, us, map_name)
+    return _PD_MEMO[key]
+
+
+def _point_defence(t, us, map_name):
     """Ids of the units of t's faction (t included) that may shoot down guided rounds aimed at t: a weapon with an antiMissile role of 0.4 or more
     that reaches t, with a line of sight, and is not an infrared missile. RAM-45 (Boltstrike, Shard corvette) and StratoLance did so against ARAD-116s
     in play; the Linebreaker SAM's IRM-S2 did not, against ARAD-116s nearby or an AGM-68 aimed at it."""
@@ -177,7 +194,7 @@ def point_defence(t, us, map_name):
     for e in us:
         if e["faction"] != t["faction"] or e["list"] == "aircraft" or not overlaps(e, t):
             continue
-        if e["type"] in STRATOLANCE and (radar_near(e, us) or 1e9) > RADAR_NEAR_M:
+        if e["type"] in STRATOLANCE and radar_too_far(e, us):
             continue
         d = math.hypot(e["x"] - t["x"], e["z"] - t["z"])
         for w in e["info"]["weapons"]:
@@ -188,18 +205,12 @@ def point_defence(t, us, map_name):
     return out
 
 
-@functools.lru_cache(maxsize=1)
-def _airbase_registry():
-    with open(os.path.join(ROOT, "registries", "airbases.json"), encoding="utf-8") as f:
-        return json.load(f)["maps"]
-
-
 def support_points(mission, us, faction, map_name):
     """Where the faction's aircraft can rearm or refuel: [{kind: rearm|refuel, where, x, z, range_m}]. An owned airbase's native Munitions Bunkers
     (registries/airbases.json) rearm; no native building refuels. Placed units with a rearmer or refueler (catalog services) do both jobs they have."""
     out = []
     owned = {a.get("UniqueName") for a in mission.get("airbases", []) if isinstance(a, dict) and a.get("faction") == faction}
-    for a in _airbase_registry().get(map_name, []):
+    for a in vm.airbase_registry().get(map_name, []):
         if a["key"] in owned:
             out += [{"kind": "rearm", "where": f"a Munitions Bunker of {a['key']}", "x": p["x"], "z": p["z"], "range_m": 300.0} for p in a.get("rearm_points", [])]
     for u in us:
@@ -241,14 +252,8 @@ def feasibility(mission, g, us, map_name=None):
     gun = any(p["category"] == "Gun" for p in profs)
     air = sum(p["rounds"] for p in profs if p["guided"] and p["anti_air"] >= 0.3)
     by_id = {u["id"]: u for u in us}
-    active = {o["name"] for o in g.get("objectives", []) if o["activated"]}
     need_s, need_a, names, radars, extra = 0, 0, [], 0, 0
-    for o in mission.get("objectives", []):
-        if o.get("Type") != "DestroyUnits" or o.get("Faction") != pf or o.get("UniqueName") not in active:
-            continue
-        tg = [by_id[t] for t in o.get("targetUnits", []) if t in by_id and by_id[t]["faction"] not in (pf, "")]   # the player's own units (a "carrier lost" Defeat) are not targets
-        if not tg:
-            continue
+    for name, tg, o in _player_targets(mission, g, us, pf, surface_only=False):   # the player's own units (a "carrier lost" Defeat) are not targets
         n_air = sum(1 for t in tg if t["list"] == "aircraft")
         n_surf = len(tg) - n_air
         k = _need(o, len(tg))
@@ -257,10 +262,10 @@ def feasibility(mission, g, us, map_name=None):
         need_s += k_s
         if map_name and k_s:   # the cheapest k_s surface targets, each with up to two extra rounds for point defence
             extra += sum(sorted(min(len(point_defence(t, us, map_name)), 2) for t in tg if t["list"] != "aircraft")[:k_s])
-        names.append(o["UniqueName"])
+        names.append(name)
         radars += min(sum(1 for t in tg if t["type"] in SAM_RADARS or t["info"]["air_defence"]), k)
         if n_air and not air:
-            out.append({"check": "feasibility", "text": f"{o['UniqueName']!r} needs {n_air} aircraft destroyed, but the player's {pl['type']} carries no air-to-air missiles (guns only at best)"})
+            out.append({"check": "feasibility", "text": f"{name!r} needs {n_air} aircraft destroyed, but the player's {pl['type']} carries no air-to-air missiles (guns only at best)"})
     best = max((p["armour"] for p in profs if p["anti_surface"] >= 0.3 and p["armour"] is not None), default=None)
     targets = {t for o in mission.get("objectives", []) if o.get("UniqueName") in names for t in o.get("targetUnits", []) if t in by_id and by_id[t]["list"] != "aircraft"}
     over = sorted(t for t in targets if best is not None and by_id[t]["info"]["armor"] > best)
@@ -297,12 +302,9 @@ def allies(mission, g, us, map_name):
         return []
     pf = pl["faction"]
     by_id = {u["id"]: u for u in us}
-    active = {o["name"] for o in g.get("objectives", []) if o["activated"]}
     reach = {}   # friendly id -> {target id: (weapon, km)}
-    for o in mission.get("objectives", []):
-        if o.get("Type") != "DestroyUnits" or o.get("Faction") != pf or o.get("UniqueName") not in active:
-            continue
-        for t in (by_id[x] for x in o.get("targetUnits", []) if x in by_id and by_id[x]["faction"] not in (pf, "")):
+    for _, tg, _o in _player_targets(mission, g, us, pf, surface_only=False):
+        for t in tg:
             for a in us:
                 if a["faction"] != pf or a["player"] or a["list"] == "aircraft":
                     continue
@@ -329,7 +331,7 @@ def start_exposure(mission, g, us, map_name):
         return out
     pf = pl["faction"]
     ad = [(e, w) for e in us if e["faction"] not in ("", pf) and e["list"] != "aircraft"
-          and not (e["type"] in STRATOLANCE and (radar_near(e, us) or 1e9) > RADAR_NEAR_M) for w in air_threats(e)]
+          and not (e["type"] in STRATOLANCE and radar_too_far(e, us)) for w in air_threats(e)]
 
     def covering(pt):
         agl = pt[1] - (terrain.height_at(map_name, pt[0], pt[2]) or 0.0)
@@ -412,7 +414,7 @@ def threats(mission, g, us, ends, map_name):
     # player waypoints inside enemy air defence with line of sight
     pf = next((u["faction"] for u in us if u["player"]), None)
     ad = [(e, w) for e in us if e["faction"] not in ("", pf) and e["list"] != "aircraft"
-          and not (e["type"] in STRATOLANCE and (radar_near(e, us) or 1e9) > RADAR_NEAR_M) for w in air_threats(e)]   # a launcher without a near radar did not fire
+          and not (e["type"] in STRATOLANCE and radar_too_far(e, us)) for w in air_threats(e)]   # a launcher without a near radar did not fire
     active = {o["name"] for o in g.get("objectives", []) if o["activated"]}
     player = next((u for u in us if u["player"]), None)
     first_leg_done = False
@@ -480,16 +482,16 @@ DIFFICULTY = ((2.0, "easy"), (4.0, "normal"), (7.0, "hard"), (float("inf"), "ver
 ATTACK_AGL_M = 300.0   # the height of an attack run over the targets, for the difficulty rating
 
 
-def _player_targets(mission, g, us, pf):
-    """[(objective name, [surface target units])] for the player's active DestroyUnits objectives."""
+def _player_targets(mission, g, us, pf, surface_only=True):
+    """[(objective name, [target units], objective)] for the player's active DestroyUnits objectives: surface targets only unless surface_only is False."""
     by_id = {u["id"]: u for u in us}
     active = {o["name"] for o in g.get("objectives", []) if o["activated"]}
     out = []
     for o in mission.get("objectives", []):
         if o.get("Type") == "DestroyUnits" and o.get("Faction") == pf and o.get("UniqueName") in active:
-            tg = [by_id[t] for t in o.get("targetUnits", []) if t in by_id and by_id[t]["faction"] not in (pf, "") and by_id[t]["list"] != "aircraft"]
+            tg = [by_id[t] for t in o.get("targetUnits", []) if t in by_id and by_id[t]["faction"] not in (pf, "") and (by_id[t]["list"] != "aircraft" or not surface_only)]
             if tg:
-                out.append((o["UniqueName"], tg))
+                out.append((o["UniqueName"], tg, o))
     return out
 
 
@@ -503,17 +505,20 @@ def difficulty(mission, g, us, map_name):
         return []
     pf = pl["faction"]
     ad = [(e, w) for e in us if e["faction"] not in ("", pf) and e["list"] != "aircraft"
-          and not (e["type"] in STRATOLANCE and (radar_near(e, us) or 1e9) > RADAR_NEAR_M) for w in air_threats(e)]
+          and not (e["type"] in STRATOLANCE and radar_too_far(e, us)) for w in air_threats(e)]
     groups = _player_targets(mission, g, us, pf)
 
     def t_spawn(u):
         return u.get("earliest") or 0.0
     worst = None
-    for name, tg in groups:
+    for name, tg, _ in groups:
         t0 = min(t_spawn(t) for t in tg)
-        gone = {t["id"] for n2, tg2 in groups if n2 != name and max(t_spawn(t) for t in tg2) < t0 for t in tg2}   # earlier waves
-        later = min((t_spawn(t) for n2, tg2 in groups for t in tg2 if t_spawn(t) > t0), default=None)   # the next wave and what comes with it
+        if t0 == math.inf:   # every target is held back forever (the graph check reports it): nothing to fight
+            continue
+        gone = {t["id"] for n2, tg2, _ in groups if n2 != name and max(t_spawn(t) for t in tg2) < t0 for t in tg2}   # earlier waves
+        later = min((t_spawn(t) for n2, tg2, _ in groups for t in tg2 if t0 < t_spawn(t) < math.inf), default=None)   # the next wave and what comes with it
         gone |= {u["id"] for u in us if later is not None and t_spawn(u) >= later}
+        gone |= {u["id"] for u in us if t_spawn(u) == math.inf}   # units that never appear
         sams, pds = {}, set()
         for t in tg:
             ground = terrain.height_at(map_name, t["x"], t["z"])
@@ -521,7 +526,8 @@ def difficulty(mission, g, us, map_name):
             for e, (wname, rng, alt) in ad:
                 if e["id"] not in gone and e["id"] not in sams and overlaps(e, t) and math.dist((e["x"], e["y"], e["z"]), pt) <= rng and alt[0] <= ATTACK_AGL_M <= alt[1] \
                         and line_of_sight(map_name, (e["x"], e["y"] + 3.0, e["z"]), pt):
-                    sams[e["id"]] = 0.5 if all(w["category"] in ("Gun", "gun") for w in e["info"]["weapons"] if w["name"] == wname) else 1.0   # guns count half
+                    ws = [w for w in e["info"]["weapons"] if w["name"] == wname]
+                    sams[e["id"]] = 0.5 if ws and all(w["category"] in ("Gun", "gun") for w in ws) else 1.0   # guns count half; an unknown range counts whole
             pds.update(x for x in point_defence(t, us, map_name) if x not in gone)
         air = {e["id"] for e in us if e["list"] == "aircraft" and e["faction"] not in ("", pf) and e["id"] not in gone and overlaps(e, tg[0])
                and (t_spawn(e) == 0.0 or t_spawn(e) >= t0)}   # from the start or with this wave (an earlier wave's are taken as dealt with)
@@ -586,7 +592,7 @@ def turnaround(mission, g, us, map_name):
     outs = {o["UniqueName"]: o for o in mission.get("outcomes", []) if isinstance(o, dict)}
     by_id = {u["id"]: u for u in us}
     out = []
-    for name, tg in _player_targets(mission, g, us, pf):
+    for name, tg, _ in _player_targets(mission, g, us, pf):
         for on in objs[name].get("Outcomes", []):
             x = outs.get(on) or {}
             for wn in (x.get("objectivesToStart", []) if x.get("Type") == "StartObjective" else []):
@@ -641,6 +647,7 @@ def playability(mission, g, ends=()):
     mp = vm.map_name_of(mission)
     if not g or mp is None:
         return []
+    _PD_MEMO.clear()
     us = units(mission)
     if not any(u["player"] for u in us):
         stand_in = spawn_stand_in(mission, us)
@@ -650,6 +657,9 @@ def playability(mission, g, ends=()):
     for u in us:   # when each unit exists: from its spawn time (None: unknown) to its removal (None: never or unknown)
         r = rows.get(u["id"], {})
         u["window"] = (r.get("at", 0.0), r.get("removed_at"))
-        u["earliest"] = r.get("at") if r.get("at") is not None else r.get("earliest", 0.0)
+        if r.get("present") == "never":
+            u["earliest"] = math.inf
+        else:
+            u["earliest"] = r.get("at") if r.get("at") is not None else r.get("earliest", 0.0)
     return (feasibility(mission, g, us, mp) + threats(mission, g, us, list(ends), mp) + start_exposure(mission, g, us, mp) + allies(mission, g, us, mp)
             + events(mission, g, list(ends)) + sam_sites(us) + turnaround(mission, g, us, mp) + support(mission, g, us, mp) + difficulty(mission, g, us, mp))
