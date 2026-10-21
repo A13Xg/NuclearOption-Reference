@@ -8,7 +8,7 @@
       "name": "reached",
       "type": "array",
       "required": true,
-      "doc": "Points [{x, z, alt, range}] (range default 1000 m)."
+      "doc": "Points [{x, z, alt or agl, range}] (range default 1000 m). alt is metres above sea level; agl is metres above the ground there (looked up by the tool). One of them is required: the range counts height."
     },
     {
       "name": "order",

@@ -112,7 +112,7 @@ CURATED = {
     "settings": {"environment": {"timeOfDay": 6.5}, "missionSettings": {}},
     "trigger.crash": {"crash": True},
     "trigger.near_units": {"near_units": {"units": ["Unit id"], "range": 3000}},
-    "trigger.reached": {"reached": [{"x": -20000, "z": 5000, "alt": 3000, "range": 1000}]},
+    "trigger.reached": {"reached": [{"x": -20000, "z": 5000, "agl": 500, "range": 1000}]},
     "trigger.spot": {"spot": ["Unit id"]},
     "unit.building": {"kind": "building", "id": "Bunker", "type": "ammunitionBunker", "faction": "Primeva", "at": LAND},
     "unit.container": {"kind": "container", "id": "Fuel", "type": "FuelContainer1", "faction": "Primeva", "at": LAND},
