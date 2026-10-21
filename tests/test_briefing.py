@@ -522,3 +522,106 @@ def test_a_jet_is_warned_off_an_annex_carrier(island):
     assert not any("rotary-wing" in w for w in briefing.warnings(spec, mission, brief))
     jet = changed(brief, ("aircraft", "name"), "A-19 Brawler")
     assert any("rotary-wing and V/STOL" in w for w in briefing.warnings(spec, mission, jet))
+
+
+# ---- the variant follows how specialised the tasks are, not the failure conditions alone ----------------------------------------------------------
+def _with(spec, **over):
+    out = copy.deepcopy(spec)
+    for k, v in over.items():
+        out[k] = v
+    return out
+
+
+def _protect(spec):
+    out = copy.deepcopy(spec)
+    out["units"].append({"kind": "vehicle", "id": "Convoy Truck", "type": "Truck2-T", "faction": "Boscali", "at": {"auto": "land", "near": {"x": -20000, "z": 5000}}})
+    out["events"].append({"id": "Convoy lost", "when": {"destroyed": ["Convoy Truck"]}, "do": [{"message": "Convoy lost"}, {"end": {"result": "Defeat"}}]})
+    return out
+
+
+def test_a_clock_and_one_protected_asset_is_standard_not_full():
+    spec = _protect(SMALL)
+    mission = compile_spec(copy.deepcopy(spec))["mission"]
+    f = briefing.Facts(spec, mission)
+    assert [k["kind"] for k in f.failure_kinds()] == ["asset", "clock"] or {k["kind"] for k in f.failure_kinds()} == {"asset", "clock"}
+    v, why = briefing.pick_variant(f)
+    assert v == "standard" and "way to fail" in why
+
+
+def _deadline(spec):
+    """The SAM truck must fall within 300 s of the start, on top of the 600 s clock: a deadline on one task."""
+    out = copy.deepcopy(spec)
+    out["events"][0]["do"].insert(0, {"stop": ["Truck deadline"]})
+    out["events"].insert(1, {"id": "Truck deadline", "when": {"seconds": 300}, "do": [{"end": {"result": "Defeat"}}]})
+    return out
+
+
+def test_a_deadline_on_one_task_is_its_own_way_to_fail():
+    spec = _deadline(SMALL)
+    mission = compile_spec(copy.deepcopy(spec))["mission"]
+    f = briefing.Facts(spec, mission)
+    assert f.task_deadline(f.phases[0]) is not None
+    assert "task" in {k["kind"] for k in f.failure_kinds()}
+    assert "it has its own deadline" in f.specialised(f.phases[0])
+    assert briefing.pick_variant(f)[0] == "standard"
+
+
+def test_one_task_with_two_unusual_instructions_makes_it_full():
+    spec = _deadline(SMALL)
+    spec["events"][0]["dormant"] = True
+    spec["events"].append({"id": "Begin", "when": {"seconds": 5}, "do": [{"start": ["Destroy the SAM truck"]}]})
+    mission = compile_spec(copy.deepcopy(spec))["mission"]
+    f = briefing.Facts(spec, mission)
+    assert len(f.specialised(f.phases[0])) >= 2
+    assert briefing.pick_variant(f)[0] == "full"
+
+
+def test_getting_home_in_time_is_a_way_to_fail():
+    ab = briefing.catalog()["airbases"]["Maris Airport"]["stats"]["center"]
+    spec = copy.deepcopy(SMALL)
+    spec["airbases"] = [{"name": "Maris Airport", "owner": "Boscali"}]
+    spec["events"][0] = {"id": "Destroy the SAM truck", "when": {"destroyed": ["SAM Truck"]}, "do": [{"message": "SAM destroyed"}]}
+    spec["events"].insert(1, {"id": "Back at base", "when": {"reached": [{"x": ab["x"], "z": ab["z"], "alt": 500, "range": 1500}]},
+                              "do": [{"message": "Welcome home"}, {"end": {"result": "Victory"}}]})
+    mission = compile_spec(copy.deepcopy(spec))["mission"]
+    f = briefing.Facts(spec, mission)
+    assert f.returns_to_base()
+    assert any(k["kind"] == "return" for k in f.failure_kinds())
+    assert briefing.pick_variant(f)[0] in ("standard", "full")
+    b = small_brief(spec, mission)
+    b["phases"]["Back at base"] = {"title": "Return", "story": "Fly home.", "how": "Low and fast."}
+    data = briefing.view(spec, mission, b)
+    assert any("back at base" in x["text"] for x in data["limfacs"])
+
+
+def test_a_forced_smaller_variant_breaks_a_specialised_task_into_steps():
+    spec = _deadline(SMALL)
+    mission = compile_spec(copy.deepcopy(spec))["mission"]
+    b = small_brief(spec, mission)
+    b["variant"] = "basic"
+    need = briefing.problems(spec, mission, b)
+    assert any("steps" in p and "sub-tasks" in p for p in need)
+    assert any("calls for standard" in w for w in briefing.warnings(spec, mission, b))
+    b["phases"]["Destroy the SAM truck"]["steps"] = ["Find the truck", "Strike it"]
+    assert briefing.problems(spec, mission, b) == []
+    data = briefing.view(spec, mission, b)
+    assert data["variant"] == "basic"
+    assert [r["label"] for r in data["rows"]] == ["Find the truck", "Strike it"]
+    assert data["phases"][0]["need"] == 2                        # the task is done when every sub-task is, inside the same time
+    briefing.render(data)
+
+
+def test_auto_never_asks_for_steps():
+    spec = _deadline(SMALL)
+    mission = compile_spec(copy.deepcopy(spec))["mission"]
+    b = small_brief(spec, mission)
+    assert briefing.problems(spec, mission, b) == []
+
+
+def test_a_pacing_mark_later_than_the_limit_is_refused():
+    mission = compile_spec(copy.deepcopy(SMALL))["mission"]
+    b = small_brief(SMALL, mission)
+    b["phases"]["Destroy the SAM truck"]["pace"] = "~15:00"      # the limit is 10:00
+    assert any("later than the limit" in p for p in briefing.problems(SMALL, mission, b))
+    b["phases"]["Destroy the SAM truck"]["pace"] = "~05:00"
+    assert briefing.problems(SMALL, mission, b) == []

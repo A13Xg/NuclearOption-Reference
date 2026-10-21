@@ -37,3 +37,55 @@ def test_ship_on_land_is_refused():
     ship = {"kind": "ship", "id": "Boat", "type": "Destroyer1", "faction": "Primeva", "at": {"x": -20000, "z": -30000}}
     ok, detail = build(spec_with(units=[ship], map_name="Terrain1"))
     assert not ok
+
+
+# ---- aircraft altitude: agl is looked up from the heightmap; the default is 5000 m above the ground ---------------------------------------------
+def _air(extra):
+    import copy
+    spec = {"spec": 1, "name": "air", "map": "Terrain1", "description": "", "player": {"faction": "Boscali"}, "airbases": [{"name": "Maris Airport", "owner": "Boscali"}],
+            "units": [dict({"kind": "aircraft", "id": "A", "type": "Fighter1", "faction": "Boscali", "at": {"x": -20000, "z": 0}}, **extra)],
+            "events": [{"id": "End", "when": {"seconds": 600}, "do": [{"end": {"result": "Victory"}}]}]}
+    return copy.deepcopy(spec)
+
+
+def test_agl_adds_the_ground_height_and_alt_stays_absolute():
+    import terrain
+    from nomlib.compile import compile_spec
+    h = max(terrain.height_at("Terrain1", -20000, 0), 0.0)
+    y = lambda extra: next(u for u in compile_spec(_air(extra))["mission"]["aircraft"] if u["UniqueName"] == "A")["globalPosition"]["y"]
+    assert abs(y({"agl": 800}) - (h + 800)) < 1
+    assert abs(y({"alt": 3000}) - 3000) < 1
+    assert abs(y({}) - (h + 5000)) < 1                      # neither: 5000 m above the ground
+
+
+def test_the_default_altitude_is_reported_and_both_is_refused():
+    import pytest
+    from nomlib.compile import SpecError, compile_spec
+    out = compile_spec(_air({}))
+    assert any("no alt or agl" in w for w in out["report"].get("warnings", []))
+    row = next(r for r in out["report"]["placement"] if r["id"] == "A")
+    assert row["air"]["source"].startswith("default") and row["air"]["agl_m"] == 5000
+    with pytest.raises(SpecError, match="not both"):
+        compile_spec(_air({"alt": 3000, "agl": 500}))
+
+
+def test_reached_points_take_agl():
+    import terrain
+    from nomlib.compile import compile_spec
+    spec = _air({"alt": 3000})
+    spec["events"].insert(0, {"id": "Fly by", "when": {"reached": [{"x": -20000, "z": 5000, "agl": 500}]}, "do": [{"end": {"result": "Victory"}}]})
+    wp = compile_spec(spec)["mission"]["objectives"]
+    pos = next(o for o in wp if o.get("Type") == "ReachWaypoints")["waypoints"][0]["Position"]
+    assert abs(pos["y"] - (max(terrain.height_at("Terrain1", -20000, 5000), 0.0) + 500)) < 1
+
+
+def test_an_aircraft_at_an_airbase_is_not_given_the_air_default():
+    from nomlib.compile import compile_spec
+    spec = _air({"at": {"airbase": "Maris Airport", "range": 300, "bearing": 90}})
+    out = compile_spec(spec)
+    row = next(r for r in out["report"]["placement"] if r["id"] == "A")
+    assert row["air"]["source"] == "on the ground at the base" and row["air"]["agl_m"] <= 3
+    assert any("untested" in w for w in out["report"].get("warnings", []))
+    spec = _air({"at": {"airbase": "Maris Airport", "range": 300, "bearing": 90}, "agl": 400})
+    row = next(r for r in compile_spec(spec)["report"]["placement"] if r["id"] == "A")
+    assert row["air"]["source"] == "agl" and row["air"]["agl_m"] == 400          # given altitude is used as is

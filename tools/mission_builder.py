@@ -100,7 +100,10 @@ def place_vehicle(key, name, x, z, map_name="Terrain1", faction="Boscali", clear
     if h is None:
         raise ValueError(f"({x}, {z}) is outside the {map_name} terrain data")
     if h <= min_height:
-        raise ValueError(f"heightmap {h:.1f} m at ({x}, {z}) is not inland enough (min_height {min_height}); use terrain.is_flat_land to find a site")
+        near = terrain.nearest_flat_land(map_name, x, z, min_height=min_height)
+        raise ValueError(f"heightmap {h:.1f} m at ({x}, {z}) is not inland enough (min_height {min_height})"
+                         + (f"; the nearest flat land is at ({near[0]}, {near[1]}), {near[2]} m away" if near else "; no flat land within 6 km")
+                         + ", or place it with {\"auto\": \"land\", \"near\": {...}}")
     return vehicle_unit(key, name, x, h + clearance, z, faction, **kw)
 
 

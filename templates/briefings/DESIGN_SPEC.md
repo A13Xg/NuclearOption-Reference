@@ -230,9 +230,18 @@ behaviour in section 8. They differ in layout and density, each following its so
 | Targets | kill board in the rail | checkboxes inside each phase | table: #, target, near (km), why it matters, defended by, kill time |
 | Best for | up to 2 phases and 5 required targets, nothing timed | the default | 3+ required phases, 7+ target rows, timed scripted events (waves) or more than one way to fail |
 
-`variant: "auto"` (the default) applies the "Best for" row: Full when any Full condition holds, else Basic when
-every Basic condition holds, else Standard. A user's request for a variant ("a full brief", "basic briefing")
-always wins; when it is smaller than the auto choice the engine warns that the page may not fit. Crowded missions (more than 12 target rows) are set tighter in Full (`dense`: smaller rows, three columns of calls).
+`variant: "auto"` (the default) follows how unique or specialised the instructions of each task are, not the failure conditions alone.
+A task is *specialised* when it is a spotting, capture, reach, close-approach or landing task, when only some of its targets are needed,
+when it starts only after something else, or when it has its own deadline (a Defeat timer the task stops or starts). The ways to fail are
+the clock, the return to base (a required landing or place at the player's start or a friendly airbase), a deadline on one task, and the
+loss of a protected asset (a unit or an area); the clock alone does not count. The choice:
+- **Full** when any Full condition holds: 3+ required phases, 7+ target rows, a timed scripted event, two or more specialised tasks, one task with two reasons to be specialised, or two or more ways to fail that are not just the clock;
+- **Standard** at least when one task is specialised or one protected asset, task deadline or return to base is a way to fail (a single complex task favours the fuller layout);
+- **Basic** when none of that holds and the mission has at most 2 phases and 5 required targets.
+
+A user's request for a variant ("a full brief", "basic briefing") always wins. When it is smaller than the auto choice the engine warns,
+and every specialised task must be broken into 2-4 sub-tasks (`phases.ID.steps`) that share the task's own time: a one-row task shows the
+steps as its rows (done when all are ticked), and a task with several rows lists them in its "how" line. Crowded missions (more than 12 target rows) are set tighter in Full (`dense`: smaller rows, three columns of calls).
 
 ## 7. Data
 

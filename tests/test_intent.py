@@ -74,3 +74,14 @@ def test_build_json_holds_every_section(cli, tmp_path):
 def test_intent_sections_of_the_wrong_shape_are_refused_not_a_crash():   # field test last_stand: actions given as a list crashed build
     ok, detail = build(dict(SAM_STRIKE, intent={"actions": ["SpawnUnit"]}))
     assert not ok and "intent.actions must be an object" in detail
+
+
+def test_playable_findings_are_waived_one_check_at_a_time():
+    from nomlib import intent
+    rep = {"playability": [{"check": "threats", "text": "a threat"}, {"check": "feasibility", "text": "too few rounds"}]}
+    rows = intent.compare({"playable": True, "waive": {"playable.threats": "by design"}}, {}, rep)
+    by = {r["item"]: r for r in rows}
+    assert by["playable.threats"]["ok"] and "waived" in by["playable.threats"]
+    assert not by["playable.feasibility"]["ok"] and by["playable.turnaround"]["ok"]
+    rows = intent.compare({"playable": True, "waive": {"playable": "all accepted"}}, {}, rep)
+    assert all(r["ok"] for r in rows)

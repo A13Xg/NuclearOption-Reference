@@ -112,7 +112,7 @@ CURATED = {
     "settings": {"environment": {"timeOfDay": 6.5}, "missionSettings": {}},
     "trigger.crash": {"crash": True},
     "trigger.near_units": {"near_units": {"units": ["Unit id"], "range": 3000}},
-    "trigger.reached": {"reached": [{"x": -20000, "z": 5000, "alt": 3000, "range": 1000}]},
+    "trigger.reached": {"reached": [{"x": -20000, "z": 5000, "agl": 500, "range": 1000}]},
     "trigger.spot": {"spot": ["Unit id"]},
     "unit.building": {"kind": "building", "id": "Bunker", "type": "ammunitionBunker", "faction": "Primeva", "at": LAND},
     "unit.container": {"kind": "container", "id": "Fuel", "type": "FuelContainer1", "faction": "Primeva", "at": LAND},
@@ -244,6 +244,7 @@ SUBSTITUTES = {
     ("rescue", "pickup", "extraction", "evac", "evacuation"): "a small, low 'reached' point (its range counts height) followed by a 'sortie' event if the player must land",
     ("escort", "decoy", "decoys", "cap", "sead", "wingman", "wingmen"): "not scriptable: AI aircraft cannot be given orders; placed beside the player they flew along for about 90 s and then home",
     ("rain", "night", "storm", "weather", "fog"): "settings.environment (catalogUse.py use settings)",
+    ("drone", "drones", "uav", "ucav", "predator", "reaper", "coordinated", "strike-package"): "no drone or scripted strike package: AI aircraft cannot be given orders. Stand in with a small aircraft group placed on its own (find trainer, find fighter; it flies its own way), or tell the story with timed 'message' events and a timed 'remove' of the target",
     ("lake", "river", "mountain", "mountains", "valley", "city", "town"): "not in the catalog: catalogUse.py where X Z says what is at a point (land or water, height)",
 }
 
@@ -285,6 +286,16 @@ def cmd_find(a):
         if a.category and a.category.lower() not in {c.lower() for c in cat.categories()}:
             die(f"no category {a.category!r}. Categories: " + "; ".join(f"{c} ({n})" for c, n in cat.categories().items()))
         print(f"no match for {query!r}." + (" Closest: " + "; ".join(f"{e['key']} ({e['kind']})" for e in near) + "." if near else "") + "  Browse: catalogUse.py list tags | list units --kind aircraft")
+        # fall back to what the description text of the library says about the words (facts, unknowns, cards, components, patterns)
+        words = [w for w in re.findall(r"[a-z0-9\-]{4,}", query.lower())]
+        said = []
+        for w in words:
+            for kind, items in (("fact", library.facts()), ("unknown", library.unknowns()), ("card", library.cards()), ("component", library.components()), ("pattern", library.patterns())):
+                for k, v in items.items():
+                    if w in json.dumps(v).lower() and (kind, k) not in said:
+                        said.append((kind, k))
+        if said:
+            print("  the library mentions it in: " + "; ".join(f"{k} {i}" for k, i in said[:6]) + "  (catalogUse.py use ID)")
         return
     print(f"{total} result(s) for {query or 'the filters'!r}" + (f" [{mode}]" if mode != "every word matched" else "") + ":")
     last = None
@@ -298,6 +309,19 @@ def cmd_find(a):
     if related:
         print("related keywords: " + ", ".join(related))
     print("how to use one: python tools/catalogUse.py use KEY")
+
+
+def airbase_where(e):
+    """'  [x, z, grid; N aircraft types seen]' for a native airbase entry: where it is, and how many AI aircraft types were seen at rest there."""
+    c = (e.get("stats") or {}).get("center")
+    m = re.search(r"on (Terrain\w*)", e.get("description", ""))
+    if not c or not m:
+        return ""
+    try:
+        g = grid.encode(c["x"], c["z"], m.group(1))
+    except ValueError:
+        g = "?"
+    return f"  [{c['x']:.0f}, {c['z']:.0f}, {g}; {len((e['stats'].get('ai_types_seen_at_rest') or []))} aircraft types seen]"
 
 
 def cmd_list(a):
@@ -324,7 +348,10 @@ def cmd_list(a):
         if a.json:
             return out(rows)
         for e in rows:
-            print(f"{e['kind']:10} {e['key']:30} {e['category']:24} {short(e['description'].split(': ', 1)[1], 110)}")
+            tail = ""
+            if e["kind"] == "airbase":
+                tail = airbase_where(e)
+            print(f"{e['kind']:10} {e['key']:30} {e['category']:24} {short(e['description'].split(': ', 1)[1], 110)}{tail}")
         return
     src = {"components": library.components, "patterns": library.patterns, "cards": library.cards, "facts": library.facts, "unknowns": library.unknowns,
            "rules": lambda: {r["id"]: r for r in vm._data_init()["rules"]}}.get(what)
@@ -606,6 +633,10 @@ def cmd_where(a):
     print(f"  ground height: {h if h is None else round(h, 1)} m;  in terrain data: {terrain.in_bounds(mp, a.x, a.z)}")
     if h is not None:
         print(f"  open water (300 m clear): {terrain.is_open_water(mp, a.x, a.z, 300.0)};  flat land: {terrain.is_flat_land(mp, a.x, a.z)};  distance to land: {terrain.distance_to_land(mp, a.x, a.z)}")
+        if not terrain.is_flat_land(mp, a.x, a.z):
+            near = terrain.nearest_flat_land(mp, a.x, a.z)
+            print(f"  not flat land: {terrain.why_not_flat(mp, a.x, a.z) or 'no reason found'}"
+                  + (f"; nearest flat land ({near[0]}, {near[1]}), {near[2]} m away" if near else "; no flat land within 6 km"))
 
 
 def cmd_can(a):

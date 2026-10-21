@@ -260,13 +260,15 @@ class Facts:
                     self.placed.append((u["UniqueName"], u.get("type"), u.get("faction"), k, u))
         self._required = self._required_events()
         self.phases = [e for e in self.events if trigger_kind(e) in PHASE_TRIGGERS and not e.get("hidden") and e.get("for", self.faction) == self.faction]
-        lim = [e for e in self.events if trigger_kind(e) == "seconds" and not e.get("after") and not e.get("dormant") and _ends(e, "Defeat")]
+        self.failure_events = [e for e in self.events if _ends(e, "Defeat")]
+        # the mission's clock: the earliest Defeat timer that is not a deadline on one task (a phase starts or stops that one)
+        lim = [e for e in self.events if trigger_kind(e) == "seconds" and not e.get("after") and not e.get("dormant") and _ends(e, "Defeat")
+               and not any(self.task_deadline(p) is e for p in self.phases)]
         self.limit_event = min(lim, key=lambda e: e["when"]["seconds"]) if lim else None
         self.limit = float(self.limit_event["when"]["seconds"]) if self.limit_event else None
         wins = [e for e in self.events if _ends(e, "Victory")]   # an end's result is what the player sees, whichever faction the event is for
         self.success_event = wins[0] if wins else None
         self.success_delay = float(_ends(self.success_event, "Victory")[0].get("delay", 0)) if wins else 0.0
-        self.failure_events = [e for e in self.events if _ends(e, "Defeat")]
         # a success timer: the mission is complete when the clock reaches it (hold out until relief arrives)
         hold = [e for e in self.events if trigger_kind(e) == "seconds" and not e.get("after") and not e.get("dormant") and _ends(e, "Victory")]
         self.hold_event = min(hold, key=lambda e: e["when"]["seconds"]) if hold else None
@@ -296,6 +298,83 @@ class Facts:
 
     def required(self, event):
         return event["id"] in self._required
+
+    # how specialised a task is ----------------------------------------------------------------------------------------------------------------
+    def _acting(self, key, event):
+        """Events whose actions list `event` under `key` (start or stop)."""
+        return [e for e in self.events if any(isinstance(a, dict) and event["id"] in _list(a.get(key)) for a in e.get("do", []))]
+
+    def task_deadline(self, event):
+        """The Defeat timer tied to this phase (started by it, or stopped when it is done), or None: a deadline for this task alone."""
+        for t in self.failure_events:
+            if trigger_kind(t) != "seconds":
+                continue
+            if t["id"] in {x for a in event.get("do", []) if isinstance(a, dict) for x in _list(a.get("stop")) + _list(a.get("start"))}:
+                return t
+        return None
+
+    def specialised(self, event):
+        """Why this phase's instructions are unusual (a list of reasons; empty when it is the plain 'destroy these')."""
+        why = []
+        k = trigger_kind(event)
+        if k in ("spot", "captured", "reached", "near_units", "sortie"):
+            why.append({"spot": "a spotting task", "captured": "a capture", "reached": "a place to reach", "near_units": "a close approach",
+                        "sortie": "a landing"}[k])
+        n = len(self.rows_of(event))
+        if n > 1 and (event.get("when") or {}).get("order", "all") in ("any", "some"):
+            why.append("only some of its targets are needed")
+        if event.get("after") or event.get("dormant"):
+            why.append("it starts only after something else")
+        if self.task_deadline(event):
+            why.append("it has its own deadline")
+        return why
+
+    def returns_to_base(self):
+        """True when a required phase is a landing or a place at the player's start or a friendly airbase: getting home is part of success."""
+        st = self.start()
+        homes = [(st["x"], st["z"])] if st else []
+        airbases = catalog().get("airbases", {})
+        for ab in self.spec.get("airbases", []):
+            if isinstance(ab, dict) and ab.get("owner") == self.faction and ab.get("name") in airbases:
+                c = airbases[ab["name"]]["stats"]["center"]
+                homes.append((c["x"], c["z"]))
+        for e in self.phases:
+            if not self.required(e):
+                continue
+            k = trigger_kind(e)
+            if k == "sortie":
+                return True
+            if k == "reached":
+                pts = [(float(q["x"]), float(q["z"])) for q in _list((e.get("when") or {}).get("reached")) if isinstance(q, dict) and "x" in q and "z" in q]
+                if any(math.dist(q, h) < 3000 for q in pts for h in homes):
+                    return True
+        return False
+
+    def failure_kinds(self):
+        """The ways this mission can fail, each {kind, text}: clock, return (get home before it), task (a deadline on one task),
+        asset (a protected unit or area is lost)."""
+        out = []
+        titles = {e["id"]: e["id"] for e in self.events}
+        for e in self.failure_events:
+            k = trigger_kind(e)
+            w = e.get("when") or {}
+            owner = next((p for p in self.phases if self.task_deadline(p) is e), None)
+            if k == "seconds" and owner is not None:
+                out.append({"kind": "task", "text": f"{owner['id']} not done by {mmss(w['seconds'])} after it starts" if e.get("after") or e.get("dormant") else f"{owner['id']} not done by T+{mmss(w['seconds'])}"})
+            elif k == "seconds" and e is self.limit_event:
+                out.append({"kind": "return" if self.returns_to_base() else "clock",
+                            "text": f"not back at base by T+{mmss(w['seconds'])}" if self.returns_to_base() else f"time limit T+{mmss(w['seconds'])}"})
+            elif k == "seconds" and not (e.get("after") or e.get("dormant")):
+                out.append({"kind": "clock", "text": f"time limit T+{mmss(w['seconds'])}"})
+            elif k == "seconds":
+                out.append({"kind": "task", "text": f"{titles.get(e['id'])} at {_when_text(self, e, {})}"})
+            elif k in ("destroyed", "captured"):
+                ids = [str(x) for x in _list(w[k])]
+                area = k == "captured" or any(self.units.get(x, {}).get("kind") in GROUP_KINDS + ("building",) for x in ids)
+                out.append({"kind": "asset", "area": area, "text": " + ".join(ids) + (" lost" if area else " destroyed")})
+            else:
+                out.append({"kind": "other", "text": e["id"]})
+        return out
 
     # units -----------------------------------------------------------------------------------------------------------------------------------
     def members(self, uid):
@@ -402,7 +481,8 @@ HELP = {
     "loadout": "1-5 weapons the aircraft can carry, by catalog name (ARAD-116, AGM-68 ...), each with what it is for; the engine adds the range",
     "roe": "1-5 suggested rules of engagement: lead (a few bold words) and text (one line)",
     "phases": "per phase (the objective's event id): title (short), story (the situation at that point), how (the suggested approach), "
-              "pace (optional pacing mark such as ~15:00, or '')",
+              "pace (optional pacing mark such as ~15:00, or ''), steps (2-4 sub-tasks of a specialised task, needed only when a smaller "
+              "variant than the mission calls for is forced: they share the task's time)",
     "targets": "per target unit or group id: label (what the player calls it) and note (why it matters, 30 characters at most; '' to leave it out)",
     "sites": "optional names for places on the map: [{label: SITE A, at: a target or enemy unit id}]; the dot holding that unit gets the name",
     "rearm": "where and how to rearm, or '' when the player cannot",
@@ -476,7 +556,11 @@ def schema_problems(brief):
 
 
 def pick_variant(f):
-    """auto: Full for a busy mission, Basic for a small one, else Standard (DESIGN_SPEC section 6). Returns (variant, reason)."""
+    """auto: how specialised the tasks are decides, not the failure conditions alone (DESIGN_SPEC section 6). Returns (variant, reason).
+
+    Full for a busy mission or for tasks with unusual instructions (two or more specialised tasks, or one with two reasons);
+    Standard at least when any task is specialised or a protected asset, a deadline on one task or the return to base is a way to fail;
+    Basic for a small plain mission."""
     req = [e for e in f.phases if f.required(e)]
     rows = sum(len(f.rows_of(e)) for e in f.phases)
     req_rows = sum(len(f.rows_of(e)) for e in req)
@@ -486,14 +570,38 @@ def pick_variant(f):
     waves = [e for e in timers if any("spawn" in a for a in e.get("do", []) if isinstance(a, dict))]
     said = [e for e in timers if _messages(e) and e not in waves]
     timed = waves + (said if len(said) >= 2 else [])
-    fails = len(f.failure_events)
-    if len(req) >= 3 or rows >= 7 or timed or fails > 1:
+    kinds = f.failure_kinds()
+    # the clock alone is what the clock shows; a protected asset, a deadline on one task or a return to base is an instruction
+    fails = [k for k in kinds if k["kind"] in ("asset", "task", "return")]
+    odd = [(e, f.specialised(e)) for e in f.phases]
+    odd = [(e, w) for e, w in odd if w]
+    deep = [e for e, w in odd if len(w) >= 2]
+    if len(req) >= 3 or rows >= 7 or timed or len(fails) > 1 or len(odd) >= 2 or deep:
         why = [s for s, c in ((f"{len(req)} required phases", len(req) >= 3), (f"{rows} target rows", rows >= 7),
-                              (f"{len(timed)} timed scripted event(s)", timed), (f"{fails} ways to fail", fails > 1)) if c]
+                              (f"{len(timed)} timed scripted event(s)", timed), (f"{len(fails)} ways to fail", len(fails) > 1),
+                              (f"{len(odd)} specialised tasks ({'; '.join(w[0] for e, w in odd)})", len(odd) >= 2),
+                              (f"a task with unusual instructions ({'; '.join(odd[0][1])})" if deep else "", deep)) if c and s]
         return "full", ", ".join(why)
+    if odd or fails:
+        why = [f"a specialised task ({'; '.join(odd[0][1])})"] if odd else []
+        why += [f"a way to fail: {fails[0]['text']}"] if fails else []
+        return "standard", ", ".join(why)
     if len(f.phases) <= 2 and req_rows <= 5:
         return "basic", f"{len(f.phases)} phase(s), {req_rows} required target(s), nothing timed"
     return "standard", f"{len(f.phases)} phases, {req_rows} required targets"
+
+
+def _smaller(chosen, wanted):
+    """True when the chosen variant is smaller than the one the mission calls for."""
+    return VARIANTS.index(chosen) < VARIANTS.index(wanted)
+
+
+def needs_steps(f, v, brief_v):
+    """The specialised phases that must be broken into sub-tasks: the variant was forced (by the user or the brief) and is smaller than the
+    one the mission calls for. Returns phase events."""
+    if brief_v == "auto" or v == "full":
+        return []
+    return [e for e in f.phases if f.specialised(e) and _smaller(v, pick_variant(f)[0])]
 
 
 def problems(spec, mission, brief, variant=None):
@@ -503,8 +611,14 @@ def problems(spec, mission, brief, variant=None):
         return out
     f = Facts(spec, mission)
     v = variant or brief.get("variant", "auto")
+    brief_v = v
     if v == "auto":
         v = pick_variant(f)[0]
+    for e in needs_steps(f, v, brief_v):
+        steps = (brief.get("phases", {}).get(e["id"]) or {}).get("steps", [])
+        if len(steps) < 2:
+            out.append(f"phases.{e['id']}.steps: the {v} variant was asked for, but this task is specialised ({'; '.join(f.specialised(e))}): "
+                       f"break it into 2-4 sub-tasks (steps) that fit the same time")
     for path, s in _strings(brief):
         if TODO_RE.match(s.strip()):
             out.append(f"{path}: still {s!r}: write it")
@@ -531,6 +645,10 @@ def problems(spec, mission, brief, variant=None):
         pace = p.get("pace", "")
         if pace and not re.fullmatch(r"~?\d{1,3}:[0-5]\d", pace):
             out.append(f"phases.{pid}.pace: {pace!r} is not a time such as ~15:00")
+        elif pace and (f.limit or f.hold):
+            m_, s_ = pace.lstrip("~").split(":")
+            if int(m_) * 60 + int(s_) > (f.limit or f.hold):
+                out.append(f"phases.{pid}.pace: {pace} is later than the {'limit' if f.limit else 'hold'} (T+{mmss(f.limit or f.hold)}): the mark would fall off the time bar")
     allowed = set(f.enemy_ids()) | {r for e in f.phases for r in f.rows_of(e)}
     for tid in brief.get("targets", {}):
         if tid not in allowed:
@@ -567,6 +685,8 @@ def warnings(spec, mission, brief, variant=None):
     v = variant or brief.get("variant", "auto")
     if v in ("basic", "standard") and pick_variant(f)[0] == "full":
         out.append(f"the {v} variant was asked for, but this mission is busy ({pick_variant(f)[1]}): it may not fit one sheet; full is the roomiest")
+    elif v != "auto" and _smaller(v, pick_variant(f)[0]):
+        out.append(f"the {v} variant was asked for, but this mission calls for {pick_variant(f)[0]} ({pick_variant(f)[1]}): its specialised tasks are shown as sub-tasks")
     key, entry = find_aircraft(brief.get("aircraft", {}).get("name", ""))
     rank = ((mission.get("missionSettings") or {}).get("playerStartingRank"))
     if entry and rank is not None and not f.player_aircraft() and entry.get("rank", 0) > rank:
@@ -777,7 +897,7 @@ def _timebar(f, phases, timed):
     for p in phases:
         if p["pace_s"]:
             marks.append((p["pace_s"], "pace", f"{p['pace']} {p['mark']}", f"pacing mark: {p['title']}"))
-    crowded = len(timed) > 5   # too many to label: the markers stay, the calls list below names them
+    crowded = len(timed) + len(marks) > 5   # every mark counts, pacing marks too: too many to label, so the markers stay and the calls list below names them
     for e in timed:
         marks.append((e["at"], "ev", "" if crowded else f"{mmss(e['at'])} {_short(e['title'], 18)}", f"{e['at_text']} {e['title']}"))
     if f.limit:
@@ -821,6 +941,7 @@ def view(spec, mission, brief, variant=None):
         reason = "auto: " + reason
     start = f.start()
     titles = {e["id"]: b["phases"].get(e["id"], {}).get("title", e["id"]) for e in f.phases}
+    split = {e["id"] for e in needs_steps(f, v, variant or brief.get("variant", "auto"))}   # tasks shown as sub-tasks in a smaller layout
 
     # targets in phase order; required phases are numbered 1, 2 ...
     phase_ids = {r for e in f.phases for r in f.rows_of(e)}
@@ -853,6 +974,18 @@ def view(spec, mission, brief, variant=None):
                 "note": bt.get("note", ""), "has_note": bool(bt.get("note")),
                 "defended": " + ".join(defended) or "\u2014", "has_defended": bool(defended),
                 "detail": "guard: " + " + ".join(defended) if defended else where(p) if p else ""})
+        steps = bp.get("steps", []) if e["id"] in split else []
+        if steps and len(prow) == 1:
+            # one task, several sub-tasks in the same time envelope: each step is a row, and the task is done when all are
+            first = prow[0]
+            n -= 1 if req else 0
+            prow = []
+            for j, step in enumerate(steps, 1):
+                n += 1 if req else 0
+                prow.append(dict(first, key=f"t{i}_{j}", n=n if req else "", label=step, note="", has_note=False, detail="",
+                                 x=first["x"] if j == 1 else None, z=first["z"] if j == 1 else None, near=first["near"] if j == 1 else ""))
+        elif steps:
+            bp = dict(bp, how=_short((bp.get("how", "") + " Sub-tasks: " + "; ".join(steps) + ".").strip(), 200))
         rows += prow
         pace = bp.get("pace", "")
         pace_s = None
@@ -934,12 +1067,19 @@ def view(spec, mission, brief, variant=None):
 
     # limiting factors
     limfacs = []
+    kinds = f.failure_kinds()
     if f.limit:
-        limfacs.append({"lead": f"T+{mmss(f.limit)}", "text": "time limit: Mission Failure if Mission Success has not been reached"})
+        if f.returns_to_base():
+            limfacs.append({"lead": f"T+{mmss(f.limit)}", "text": "time limit: Mission Failure if the aircraft is not back at base by then"})
+        else:
+            limfacs.append({"lead": f"T+{mmss(f.limit)}", "text": "time limit: Mission Failure if Mission Success has not been reached"})
     elif f.hold:
         limfacs.append({"lead": f"T+{mmss(f.hold)}", "text": "hold: Mission Success if no failure condition has occurred by then"})
-    for e in f.failure_events:
+    for e, kind in zip(f.failure_events, kinds):
         if e is f.limit_event:
+            continue
+        if kind["kind"] == "task":
+            limfacs.append({"lead": "TASK", "text": kind["text"] + ": Mission Failure"})
             continue
         k = trigger_kind(e)
         w = e.get("when") or {}
@@ -947,11 +1087,9 @@ def view(spec, mission, brief, variant=None):
             text = " + ".join(f.type_label(x) for x in _list(w["destroyed"])) + " destroyed: Mission Failure"
         elif k == "captured":
             text = " + ".join(str(x) for x in _list(w["captured"])) + " captured: Mission Failure"
-        elif k == "seconds":
-            text = f"{_when_text(f, e, titles)}: Mission Failure"
         else:
             text = f"{titles.get(e['id'], e['id'])}: Mission Failure"
-        limfacs.append({"lead": "FAIL", "text": text})
+        limfacs.append({"lead": "PROTECT" if kind["kind"] == "asset" else "FAIL", "text": text})
     if b.get("rearm"):
         limfacs.append({"lead": "REARM", "text": b["rearm"]})
     success_when = f"+{f.success_delay:g} s" if f.success_delay else "on the kill"

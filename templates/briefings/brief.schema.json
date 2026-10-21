@@ -57,7 +57,9 @@
           "title": {"type": "string", "minLength": 1, "maxLength": 40},
           "story": {"type": "string", "maxLength": 230},
           "how": {"type": "string", "maxLength": 200},
-          "pace": {"type": "string", "maxLength": 8, "description": "a pacing mark such as ~15:00, or ''"}
+          "pace": {"type": "string", "maxLength": 8, "description": "a pacing mark such as ~15:00, or ''"},
+          "steps": {"type": "array", "maxItems": 4, "items": {"type": "string", "minLength": 1, "maxLength": 40},
+                    "description": "2-4 sub-tasks of a specialised task, shown (inside the task's own time) when a smaller variant than the mission calls for is forced"}
         }
       }
     },

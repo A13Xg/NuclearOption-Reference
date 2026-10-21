@@ -53,6 +53,7 @@ class Compiler:
         self.comps = library.components()
         self.map = maps.canonical(spec.get("map", "Terrain1")) or spec.get("map", "Terrain1")  # build() reports an unknown name
         self.positions = {}      # unit id -> (x, z)
+        self.alt_info = {}       # aircraft id -> {alt_m, agl_m, source}
         self.members = {}        # group id -> [member ids]
         self.unit_kind = {}      # unit id -> list name
         self.airbase_pos = {}    # airbase name -> (x, z)
@@ -229,6 +230,29 @@ class Compiler:
         if c.get("status", "verified") != "verified":
             self.relies.setdefault(comp_id, {"what": f"{comp_id} is {c['status']}" + (f" ({', '.join(c.get('unknowns', []))})" if c.get("unknowns") else ""), "where": []})["where"].append(where)
 
+    DEFAULT_AGL_M = 5000.0   # an aircraft with neither alt nor agl starts this high above the ground (the owner's choice; not tuned in play)
+
+    @staticmethod
+    def at_base(d):
+        """True when the aircraft is placed relative to an airbase: it spawns there, not in the air."""
+        return isinstance(d.get("at"), dict) and "airbase" in d["at"]
+
+    def air_alt(self, d, x, z, where, step=0.0):
+        """Altitude above sea level for an aircraft or waypoint at (x, z): `alt` (absolute) or `agl` (metres above the ground there; the heightmap
+        is looked up here). Neither: an aircraft spawned in the air gets DEFAULT_AGL_M AGL; one placed at an airbase stays on the ground there
+        (whatever alt or agl it is given is used as is). Both is an error. Returns (alt_m, how) where how says which was used."""
+        if "alt" in d and "agl" in d:
+            raise ValueError("give alt (above sea level) or agl (above the ground), not both")
+        if "alt" in d:
+            return float(d["alt"]) + step, "alt"
+        h = terrain.height_at(self.map, x, z)
+        if h is None:
+            raise ValueError(f"({x:.0f}, {z:.0f}) is outside the {self.map} terrain data, so agl cannot be looked up: give alt")
+        if "agl" not in d and self.at_base(d):
+            return max(h, 0.0) + 2.0, "on the ground at the base"
+        agl = float(d.get("agl", self.DEFAULT_AGL_M)) + step
+        return max(h, 0.0) + agl, ("agl" if "agl" in d else f"default {self.DEFAULT_AGL_M:g} m agl")
+
     def _speed(self, kind, typ):
         return analysis.unit_info("vehicles" if kind == "vehicle" else "ships", typ)["speed_ms"]
 
@@ -350,7 +374,13 @@ class Compiler:
                 keys = self.loadout(d["type"], d.get("loadout", "armed"), where)
                 if keys is None:
                     return
-                u = mb.aircraft_unit(d["type"], uid, x, float(d["alt"]), z, keys, speed=float(d.get("speed", 200.0)), player=bool(d.get("player", False)), faction=fac, rotation=rot,
+                alt, how = self.air_alt(d, x, z, where)
+                self.alt_info[uid] = {"alt_m": round(alt), "agl_m": round(alt - max(terrain.height_at(mp, x, z) or 0.0, 0.0)), "source": how}
+                if how.startswith("on the ground"):
+                    self.warnings.append(f"{where}: {uid} is placed at an airbase with no alt or agl: it stands on the ground there (untested for AI aircraft; give alt or agl to put it in the air)")
+                if how.startswith("default"):
+                    self.warnings.append(f"{where}: {uid} has no alt or agl: started {self.DEFAULT_AGL_M:g} m above the ground ({alt:.0f} m); say agl or alt if that is not what you want")
+                u = mb.aircraft_unit(d["type"], uid, x, alt, z, keys, speed=float(d.get("speed", 0.0 if self.at_base(d) else 200.0)), player=bool(d.get("player", False)), faction=fac, rotation=rot,
                                      fuel=float(d.get("fuel", 1.0)), skill=float(d.get("skill", 1.0)))
             elif kind == "vehicle":
                 u = mb.place_vehicle(d["type"], uid, x, z, mp, faction=fac, rotation=rot)
@@ -378,6 +408,13 @@ class Compiler:
                     self.warnings.append(f"{where}: {uid} is scenery over water (heightmap {h:.0f} m); it is placed on the sea bed")
                 elif h <= 5 and kind in ("building", "container"):
                     self.warnings.append(f"{where}: {uid} is at the water's edge (heightmap {h:.0f} m)")
+                elif kind in ("building", "container"):
+                    # a building cannot be levelled: relief under it and the sea nearby (the heightmap is a guide, not the ground)
+                    rel, sea = terrain.relief(mp, x, z, 30.0), terrain.distance_to_water(mp, x, z, 150.0)
+                    if rel is not None and rel > 12:
+                        self.warnings.append(f"{where}: {uid} stands on {rel:.0f} m of relief within 30 m (a building is not levelled; use at: {{auto: 'land', relief: 8}})")
+                    if sea is not None and h <= 15:
+                        self.warnings.append(f"{where}: {uid} is {sea:.0f} m from the sea at {h:.0f} m (heightmap): the real ground may be lower; check it by eye")
                 if kind == "container":
                     u = mb.container_unit(d["type"], uid, x, h + float(d.get("above_ground", 8.0)), z, fac, rot)
                     self.warnings.append(f"{where}: containers are not recorded in replays and the heightmap is not exact; check {uid} by eye")
@@ -413,10 +450,13 @@ class Compiler:
             if pos is None:
                 return
             hd = self.heading_of(d, pos[0], pos[1], where)
+            if "alt" in d and "agl" in d:
+                self.err(where, "give alt (above sea level) or agl (above the ground), not both")
+                return
             across = (math.cos(math.radians(hd)), -math.sin(math.radians(hd)))
             for i, uid in enumerate(ids):
                 x, z = pos[0] + across[0] * d.get("spacing", 400.0) * i, pos[1] + across[1] * d.get("spacing", 400.0) * i
-                self.add_unit("aircraft", {"type": d["type"], "faction": fac, "alt": d["alt"] + d.get("alt_step", 60.0) * i, "heading": hd, "speed": d.get("speed", 150.0), "loadout": d.get("loadout", "armed")}, where, uid, (x, z))
+                self.add_unit("aircraft", {"type": d["type"], "faction": fac, "at": d["at"], **({"alt": d["alt"] + d.get("alt_step", 60.0) * i} if "alt" in d else {"agl": float(d["agl"]) + d.get("alt_step", 60.0) * i} if "agl" in d else {} if self.at_base(d) else {"agl": self.DEFAULT_AGL_M + d.get("alt_step", 60.0) * i}), "heading": hd, "speed": d.get("speed", 0.0 if self.at_base(d) else 150.0), "loadout": d.get("loadout", "armed")}, where, uid, (x, z))
         elif kind == "fleet":
             pos = self.resolve(d["at"], where + ".at")
             if pos is None:
@@ -621,7 +661,7 @@ class Compiler:
             near = min(((math.hypot(x - px, z - pz), on) for px, pz, on in pts), default=None)
             h = terrain.height_at(self.map, x, z)
             rel = terrain.relief(self.map, x, z, 60.0)
-            rows.append({"id": uid, "list": self.unit_kind.get(uid), "x": round(x), "z": round(z), "grid": self._grid(x, z),
+            rows.append({"id": uid, "list": self.unit_kind.get(uid), "x": round(x), "z": round(z), "grid": self._grid(x, z), **({"air": self.alt_info[uid]} if uid in self.alt_info else {}),
                          "ground_m": None if h is None else round(h), "relief_m": None if rel is None else round(rel), "objectives": named.get(uid, []),
                          "nearest_point": None if near is None else {"objective": near[1], "distance_m": round(near[0])}})
         return rows
@@ -827,10 +867,14 @@ class Compiler:
             elif trig == "reached":
                 pts = []
                 for j, p in enumerate(wh["reached"]):
-                    if not isinstance(p, dict) or "alt" not in p or "x" not in p or "z" not in p:
-                        self.err(w, f"reached[{j}] needs x, z, alt (metres) and optionally range")
+                    if not isinstance(p, dict) or ("alt" not in p and "agl" not in p) or "x" not in p or "z" not in p:
+                        self.err(w, f"reached[{j}] needs x, z, alt (metres above sea level) or agl (metres above the ground there), and optionally range")
                         break
-                    pts.append((p["x"], p["alt"], p["z"], p.get("range", 1000.0)))
+                    try:
+                        pts.append((p["x"], self.air_alt(p, p["x"], p["z"], w)[0], p["z"], p.get("range", 1000.0)))
+                    except ValueError as e:
+                        self.err(w, f"reached[{j}]: {e}")
+                        break
                 if len(pts) != len(wh["reached"]):
                     continue
                 ob = mb.reach_waypoints(eid, fac, [(x, y, z) for x, y, z, _ in pts], range_m=pts[0][3], outcomes=outs, order=order)

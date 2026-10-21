@@ -29,7 +29,7 @@ Three tools, run from the repository root (`pip install -r requirements.txt` onc
    - **PLACEMENT**: where every unit ended up (grid, ground height, relief, the objectives naming it, its distance to the nearest waypoint) and each route's legs. Check it against the places the user described ("in the mountains" means high ground; "near the lake" means a short distance from water).
    - **WARNING** lines, the **timeline** and the **ends**: is each phase when it should be, and can the player both win and lose as asked?
 6. **Write the briefing (by default).** The player's one-page briefing, built from the passing mission: `missionEngine.py brief NAME --draft` (prefills `work/NAME/brief.json` from the mission), replace every TODO, then `missionEngine.py brief NAME` (checks the brief, renders `work/NAME/briefing.html`, checks that it fits one sheet). Skip it only when the request asks for something simple or quick ("simple", "quick", "fast", "bare", "no briefing" and the like), and say so in the handover. Variant: the one the user names (basic, standard, full), else `auto`. How to write it: REFERENCE.md "Briefing".
-7. **Install** only when the user wants to play: `missionEngine.py install NAME` (alias `export`) writes the game's Missions folder and `exportedMissions/NAME/` (with `briefing.html`); without the game it says so and writes `exportedMissions/NAME/` only.
+7. **Install** only when the user wants to play: `missionEngine.py install NAME` (alias `export`) writes the game's Missions folder and `exportedMissions/NAME/` (with `briefing.html`); without the game it says so and writes `exportedMissions/NAME/` only. `--export local` writes `exportedMissions/NAME/` and never touches the game's folder, even when the game is installed (use it for tests and whenever the user did not ask to play); `--export game` writes the game's folder only.
 8. **Hand over** (`log final @handover.md`): what the mission does phase by phase, unit counts per side, every substitute and why, every RELIES ON entry and playability finding left in, the briefing's path (or that it was skipped), and what to watch for. Do not claim it works in the game until it has been played.
 
 ## Defaults for what the request leaves out
@@ -42,7 +42,7 @@ Three tools, run from the repository root (`pip install -r requirements.txt` onc
 | Airbase | One of the player's faction when the mission is longer than one sortie or the loadout cannot cover every target |
 | Enemy strength | Enough to matter, few enough for one player: 3-8 ground units per objective, air defence that does not cover every approach |
 | Time limit | A Defeat timer about twice the expected flight time, 10-20 minutes |
-| Ending | Victory on the main objective; Defeat on the time limit and on losing any unit the story protects |
+| Ending | Victory on the main objective; Defeat on the time limit and on losing any unit or area the story protects. When the aircraft must come home, make the return a required `reached` phase at the base and the limit "back by"; give one task its own deadline (`stop` the timer from the task) only when the story does (REFERENCE.md "Briefing", failure criteria) |
 | Objectives shown | The steps the player acts on. Timers and `events_done` without a message are hidden automatically (they still run); `hidden: false` shows one |
 | Air defence | A Boltstrike (`RadarSAM1`), or a StratoLance launcher with its radar truck 40 m away (pattern `sam_site`) |
 

@@ -45,8 +45,14 @@
     {
       "name": "alt",
       "type": "number",
-      "required": true,
-      "doc": "Altitude of the first aircraft."
+      "required": false,
+      "doc": "Altitude above sea level in metres. Give this or agl, not both. With neither: an aircraft spawned in the air starts 5000 m above the ground; one placed at an airbase ({airbase: ...}) stands on the ground there."
+    },
+    {
+      "name": "agl",
+      "type": "number",
+      "required": false,
+      "doc": "Altitude in metres above the ground at its x, z (the tool looks the ground height up). Prefer it to alt. Default 5000 for an aircraft spawned in the air (no alt either); not applied at an airbase."
     },
     {
       "name": "heading",

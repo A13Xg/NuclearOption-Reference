@@ -1,6 +1,7 @@
 """The three command-line tools: the documented commands run, a full build-and-install cycle works, and bad input fails cleanly."""
 import json
 import os
+import re
 
 import pytest
 
@@ -185,3 +186,10 @@ def test_skill_md_spec_example_builds_and_meets_its_intent(cli, tmp_path):
     p.write_text(json.dumps(spec), encoding="utf-8")
     r = cli("missionEngine", "build", "skill_example", "--spec", str(p))
     assert r.returncode == 0 and "VERIFICATION: PASS" in r.stdout and "INTENT (" in r.stdout and "MISS" not in r.stdout, r.stdout[-1500:]
+
+
+def test_list_airbases_shows_where_and_where_names_the_reason(cli):
+    r = cli("catalogUse", "list", "airbases")
+    assert r.returncode == 0 and "Maris Airport" in r.stdout and re.search(r"\[-?\d+, -?\d+, [A-Z][a-z]\d+; \d+ aircraft types seen\]", r.stdout)
+    r = cli("catalogUse", "where", "-20000", "0")
+    assert "not flat land:" in r.stdout and "nearest flat land" in r.stdout
