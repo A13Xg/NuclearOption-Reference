@@ -1,0 +1,104 @@
+{
+ "brief": 1,
+ "mission": "iron_dawn",
+ "_help": {
+  "variant": "auto (the engine picks), basic, standard or full; a user's request for one wins",
+  "operation": "the operation's name without 'Operation', in capitals",
+  "callsign": "a fitting pseudo callsign for the player, such as TRIDENT 1-1",
+  "tags": "2-5 short tags for the line under the callsign: role (Air-to-Ground, Air-to-Air, Naval Strike, Surveillance only, Escort, CSAR), class (Conventional, Nuclear), focus (SEAD/DEAD, HVT, Interdiction, Defence)",
+  "sitrep": "headline: one sentence. body: 1-3 short paragraphs of story (who, where, why it matters, what the strike opens up). note: the closing tip or fact, written straight in (no 'Intel:' or 'Hint:'); the page puts // before it",
+  "aircraft": "name: a catalog aircraft name or key (fixed when the player starts in the air). why: one line. alt: an alternative or ''",
+  "loadout": "1-5 weapons the aircraft can carry, by catalog name (ARAD-116, AGM-68 ...), each with what it is for; the engine adds the range",
+  "roe": "1-5 suggested rules of engagement: lead (a few bold words) and text (one line)",
+  "phases": "per phase (the objective's event id): title (short), story (the situation at that point), how (the suggested approach), pace (optional pacing mark such as ~15:00, or ''), steps (2-4 sub-tasks of a specialised task, needed only when a smaller variant than the mission calls for is forced: they share the task's time)",
+  "targets": "per target unit or group id: label (what the player calls it) and note (why it matters, 30 characters at most; '' to leave it out)",
+  "sites": "optional names for places on the map: [{label: SITE A, at: a target or enemy unit id}]; the dot holding that unit gets the name",
+  "rearm": "where and how to rearm, or '' when the player cannot",
+  "success": "one sentence: what Mission Success takes",
+  "failure": "one sentence: what Mission Failure is",
+  "fills": "0-2 fill-ins for observations the player must note: [{key, label}]",
+  "words": "never win, lose, victory, defeat or succeed: only Mission Success and Mission Failure"
+ },
+ "variant": "auto",
+ "operation": "IRON DAWN",
+ "callsign": "TRIDENT 1-1",
+ "tags": [
+  "Air-to-Ground",
+  "Conventional",
+  "SEAD/DEAD",
+  "HVT",
+  "Interdiction"
+ ],
+ "sitrep": {
+  "headline": "Four hardened shelters south of Maris shelter Primeva's reserve.",
+  "body": [
+   "Boscali and Primeva have fought along the Maris corridor for weeks. Primeva's air defence is layered: an outer radar-SAM screen, a mid belt of long-range launchers, and a tight ring around four shelters 25 km from Sandrift Airbase.",
+   "The shelters sit in two pairs within a kilometre. Ordinary bombs will not do. Raids and armour will keep coming; Boscali forces are already moving to meet them."
+  ],
+  "note": "Kills pay funds and rank: clear the screen first and the heavier aircraft come to you."
+ },
+ "aircraft": {
+  "name": "KR-67 Ifrit",
+  "why": "Carries the GPO-2P Auger; can fight in.",
+  "alt": ""
+ },
+ "loadout": [
+  {
+   "weapon": "GPO-2P Auger",
+   "use": "Penetrator bomb for the hardened shelters"
+  },
+  {
+   "weapon": "ARAD-116",
+   "use": "Homes on radar SAMs in the screen"
+  }
+ ],
+ "roe": [
+  {
+   "lead": "Defend Maris.",
+   "text": "Mission Failure if the command tower is lost: meet raids early."
+  },
+  {
+   "lead": "Break the screen.",
+   "text": "Radars first, then launchers, then point defence."
+  }
+ ],
+ "phases": {
+  "Cluster A down": {
+   "title": "Western shelter pair",
+   "story": "Two hardened shelters inside the SAM ring.",
+   "how": "Strip the ring's radars, then drop penetrators from a steep dive.",
+   "pace": ""
+  },
+  "Cluster B down": {
+   "title": "Eastern shelter pair",
+   "story": "The second pair, 700 m from the first.",
+   "how": "Same approach; a patrol scrambles once the first pair falls.",
+   "pace": ""
+  },
+  "Command lost": {
+   "title": "Hold Maris",
+   "story": "Primeva raids launch on a schedule.",
+   "how": "Meet raids early, or rely on the base's SAMs and CAP.",
+   "pace": ""
+  }
+ },
+ "targets": {
+  "Bunker Cluster A": {
+   "label": "Shelters, west pair",
+   "note": "Hardened, penetrators"
+  },
+  "Bunker Cluster B": {
+   "label": "Shelters, east pair",
+   "note": "Hardened, penetrators"
+  },
+  "Maris Command": {
+   "label": "Maris control tower",
+   "note": "Protect"
+  }
+ },
+ "sites": [],
+ "rearm": "Land and stop at Maris, or beside a Boscali munitions truck; rearming costs funds.",
+ "success": "Mission Success: all four hardened shelters are destroyed.",
+ "failure": "Mission Failure: the Maris control tower is destroyed, or the clock reaches sixty minutes.",
+ "fills": []
+}
