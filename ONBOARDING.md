@@ -6,11 +6,11 @@ How the pieces fit together. To build a mission, read `skills/nuclear-option-mis
 
 | Tool | Role | Built on |
 |---|---|---|
-| `tools/catalogUse.py` | The one place to look a value up and learn how to use it. `find` searches the catalog (and says what stands in for things the game does not have, such as a submarine or a tanker); `use` resolves a unit, weapon, airbase, component, card, pattern, fact, unknown or rule and prints the facts plus the exact `missionEngine.py` command that adds it (the examples are mined from the verified patterns); `guide` prints the whole vocabulary; `where` and `can` answer position and airbase questions | `nomlib/catalog.py`, `nomlib/library.py`, `nomlib/capability.py`, `terrain.py`, `grid.py` |
+| `tools/catalogUse.py` | The one place to look a value up and learn how to use it. `find` searches the catalog (and says what stands in for things the game does not have, such as a submarine or a tanker); `use` resolves a unit, weapon mount, weapon a unit carries, missile or pilot type, airbase, component, card, pattern, fact, unknown or rule and prints the facts (for a unit: each weapon's envelope and the sides and platoons the game gives its type) plus the exact `missionEngine.py` command that adds it (the examples are mined from the verified patterns); `guide` prints the whole vocabulary; `where`, `can` and `threats` answer position, airbase and "what reaches this point" questions | `nomlib/catalog.py`, `nomlib/factions.py`, `nomlib/library.py`, `nomlib/capability.py`, `nomlib/analysis.py`, `terrain.py`, `grid.py` |
 | `tools/missionEngine.py` | Builds a named mission. A mission is a folder `work/NAME/` holding `spec.json` (written whole with `build NAME --spec FILE`, or edited with `new`, `add`, `set`, `remove`) and `NAME.json` (what `build` writes). After each edit the engine trial-compiles the spec and says what is still missing. `build` compiles and verifies; `install` copies a passing mission to the game; `ops` edits finished mission files; `sweep` builds variants | `nomlib/compile.py`, `nomlib/ops.py`, `mission_builder.py`, `install.py` |
 | `tools/verification.py` | Checks a mission and reports PASS or FAIL with metrics. Runs the schema, the rules, the reference check, the graph analysis and the playable check (units, someone to fly, an ending), then counts units per kind, type and side (BLUFOR = Boscali, OPFOR = Primeva), triggers, outcomes, airbases, how the mission ends and its timeline. Adds heuristic PLAYABILITY findings that never fail a mission | `validate_mission.py`, `nomlib/graph.py`, `nomlib/analysis.py`, `nomlib/ops.py` |
 | `tools/route.py` | Plans a ground route over the ground grid: land above 15 m, no step steeper than `--max-slope` on a 200 m grid, thinned to spec waypoints | `terrain.py` |
-| `tools/compose.py` | Writes the tedious parts of a spec: `site` (air defence in depth), `column` (a routed convoy), `front` (faction settings for the game's own AI); `phases` (chained objectives) is called from Python only (`tests/test_compose.py`; no example uses it yet) | `route.py` |
+| `tools/compose.py` | Writes the tedious parts of a spec: `site` (air defence in depth), `column` (a routed convoy), `front` (faction settings for the game's own AI); `site` and `front` take their types from the faction's own platoons (`registries/faction-use.json`); `phases` (chained objectives) is called from Python only (`tests/test_compose.py`; no example uses it yet) | `route.py`, `nomlib/factions.py`, `nomlib/defaults.py` |
 | `tools/evaluate.py` | Scores a built mission against an evaluation case (`eval/cases/`): the share of expectations met | `nomlib/intent.py` |
 
 ## The pipeline
@@ -56,7 +56,11 @@ A Steam library on another drive changes the install and workshop rows; set `NUC
 | What is not known | `library/unknowns.json` |
 | The player's briefing: templates, schema, design | `templates/briefings/` (`DESIGN_SPEC.md`, `brief.schema.json`, `examples/`) |
 
-`catalog.json` is a finished product holding only what the game's own files give; nothing in the repository regenerates it. A thing's class (`category`) and its search keywords are derived at load by `nomlib/catalog.py` from those fields and `catalog/catalog-rules.json`.
+`catalog.json` is a finished product holding only what the game's own files give; nothing in the repository regenerates it. Its sections: the unit lists a spec places, the `missiles` and `pilots` types of a mission file's lists of those names, the weapon mounts and the native airbases. A thing's class (`category`) and its search keywords are derived at load by `nomlib/catalog.py` from those fields and `catalog/catalog-rules.json`, and so are the weapons units carry (kind `armament`, one per weapon name, with each carrier's envelope).
+
+For maintainers only (the agent never runs it): `python tools/extract/catalog_check.py` compares the catalog field by field with a local game install (the Encyclopedia, the WeaponInfo and WeaponMount assets, the unit prefabs, and the faction platoons in `registries/faction-use.json`; about 7,500 values). It reads the game read-only with UnityPy (`requirements-extract.txt`), writes nothing, never runs in CI or the tests, and exits 1 when something differs beyond the expected differences it names: descriptions composed for mounts the game gives none (the ECM pod, the tail hooks), scenery's value kept only as `stats.cost`, and the game's disabled content, which the catalog leaves out. Run it after a game update.
+
+The numbers the tools assume where the game gives none (the 300 m attack height, the 150 m/s cruise speed, the 300 s rearm turnaround, the 5,000 m AGL air-start default, the aircraft mix of `compose front`) are in `tools/nomlib/defaults.py`, each marked as a design default or a measurement with its source.
 
 ## Conventions
 
@@ -125,7 +129,7 @@ python tools/ledger.py clear [--json]                              # remove ever
 
 ## Extending it
 
-- A new unit or weapon: add it to `catalog/catalog.json` with the same fields as its neighbours.
+- A new unit or weapon: add it to `catalog/catalog.json` with the same fields as its neighbours, from the game's files, and run `tools/extract/catalog_check.py` against a game install.
 - A new spec block: add a component under `library/components/` and handle it in `tools/nomlib/compile.py`.
 - A new check: add a rule to `rules.json`; see the existing entries for the expression form.
 - A newly observed behaviour: add a fact to `library/facts.json`, and update or remove the matching entry in `library/unknowns.json`.

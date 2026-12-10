@@ -13,6 +13,7 @@ import os
 
 import grid
 from nomlib.catalog import weapon_label
+from nomlib.defaults import ATTACK_AGL_M, CRUISE_MS, TURN_GROUND_S
 import terrain
 import validate_mission as vm
 
@@ -482,7 +483,6 @@ def events(mission, g, ends):
 
 
 DIFFICULTY = ((2.0, "easy"), (4.0, "normal"), (7.0, "hard"), (float("inf"), "very hard"))
-ATTACK_AGL_M = 300.0   # the height of an attack run over the targets, for the difficulty rating
 
 
 def _player_targets(mission, g, us, pf, surface_only=True):
@@ -574,10 +574,6 @@ def support(mission, g, us, map_name):
         text += ("nothing refuels the player (no native airbase building does): if sorties are long, place an MSV Fuel Tanker (Truck2-FT, 300 m) beside the rearm point, "
                  "for example at {unit: '<a munitions truck>', range: 30, bearing: 90}, or a Truck2-M with it where the player parks")
     return [{"check": "support", "text": text}]
-
-
-TURN_GROUND_S = 180.0   # approach, landing, taxi to the rearm point, rearm, taxi and take-off (estimate; about 105 s on the ground at Maris in play)
-CRUISE_MS = 150.0
 
 
 def turnaround(mission, g, us, map_name):

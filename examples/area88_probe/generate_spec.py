@@ -49,7 +49,7 @@ spec = {
     "map": "Terrain1",
     "description": "Test sortie: take Maris Airport from a small Boscali garrison while the AI fights its own war",
     # Boscali: 2 aircraft at most, a small purse and no income, so it cannot keep refilling the sky; Primeva starts at 3 and is raised by the probe events
-    "settings": {"factions": {"Boscali": dict(compose.front(aircraft=2, balance=40, income=0), addAIPerEnemyPlayer=0.0, reduceAIPerFriendlyPlayer=0.0), "Primeva": dict(compose.front(aircraft=3), addAIPerEnemyPlayer=0.0, reduceAIPerFriendlyPlayer=0.0)}},
+    "settings": {"factions": {"Boscali": dict(compose.front("Boscali", aircraft=2, balance=40, income=0), addAIPerEnemyPlayer=0.0, reduceAIPerFriendlyPlayer=0.0), "Primeva": dict(compose.front("Primeva", aircraft=3), addAIPerEnemyPlayer=0.0, reduceAIPerFriendlyPlayer=0.0)}},
     "player": {"faction": "Primeva", "aircraft": {"type": "CAS1", "at": {"x": 5000, "z": 19600}, "agl": 2000, "heading": 90, "speed": 150,
                                 "loadout": ["gun_ammo_35mm_720", "", "Rocket2_4Pod", "AGM1_triple", "AGM1_triple", "AGM1_triple", "AGM1_double", "AGM1_double"]}},
     "airbases": [{"name": "Agrapol Airbase", "owner": "Primeva"}, {"name": "Maris Airport", "owner": "Boscali", "capturable": False},

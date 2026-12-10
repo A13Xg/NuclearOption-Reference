@@ -3,15 +3,22 @@
 Usage: python tools/catalogUse.py <command> ...      (from the repo root; most commands take --json)
 
   guide                         the whole vocabulary on one page: unit kinds, triggers, actions, with a working example of each
-  find WORDS... [filters]       search units, weapon mounts and airbases by name, keyword or description ('fighter', 'truck', 'anti-radiation')
+  find WORDS... [filters]       search units, weapon mounts, the weapons units carry, missile and pilot types and airbases by name, keyword or
+                                description ('fighter', 'truck', 'anti-radiation', 'RAM-45')
                                 filters: --kind K  --tag T  --category C  --type T  --spec S  --where P=V (armor_tier>=6, 'cost_musd<10')  --limit N
   use WHAT                      everything about one thing and how to put it in a mission. WHAT is a unit, weapon or airbase key or name
-                                (Fighter1, MBT1, AAM1_single, "Maris Airport"), a component (trigger.destroyed, unit.vehicle, action.spawn),
+                                (Fighter1, MBT1, AAM1_single, "Maris Airport"), a weapon a unit carries ("RAM-45", "StratoLance R9"), a missile or
+                                pilot type (AAM1, pilotDismounted), a component (trigger.destroyed, unit.vehicle, action.spawn),
                                 an entity card (objective.DestroyUnits), a pattern, a fact, an unknown or a rule id. Prints the facts, then
                                 the exact missionEngine.py command that adds it. (show, unit, mount and airbase are other names for use)
-  list WHAT                     units | mounts | airbases | components | patterns | cards | facts | unknowns | rules | tags | kinds | categories | types | specs
+                                A unit shows each weapon's envelope and the sides and platoons the game gives its type (registries/faction-use.json).
+  list WHAT                     units | mounts | armament | missiles | pilots | airbases | components | patterns | cards | facts | unknowns | rules | tags
+                                | kinds | categories | types | specs
   search TEXT                   look in everything (catalog, components, cards, patterns, facts, unknowns, rules)
   where X Z [--map M]           grid reference, ground height, land or water at a position
+  threats X Z ALT --spec FILE [--asl] [--radius R] [--faction F]
+                                the units of a spec whose weapons can reach a point (or any point within R metres) ALT metres above the ground
+                                (above sea level with --asl): range, target altitude band and line of sight over the ground grid
   can AIRBASE TYPE [--map M]    what is known about an aircraft type at a native airbase (landing, spawn, launch, servicing)
 
 Every command takes --why "one line" (the reason, recorded in the session log) and --run NAME (log to that run).
@@ -21,6 +28,7 @@ import argparse
 import copy
 import difflib
 import json
+import math
 import os
 import re
 import sys
@@ -31,12 +39,13 @@ import grid  # noqa: E402
 import maps  # noqa: E402
 import terrain  # noqa: E402
 import validate_mission as vm  # noqa: E402
-from nomlib import capability, catalog as catalog_mod, library  # noqa: E402
+from nomlib import analysis, capability, catalog as catalog_mod, factions, library  # noqa: E402
 
 ENGINE = "python tools/missionEngine.py"
 CARD_SECTION = {"aircraft": "units", "vehicle": "units", "ship": "units", "container": "units", "building": "units", "scenery": "units"}
 LIST_OF = {"aircraft": "aircraft", "vehicle": "vehicles", "ship": "ships", "container": "containers", "building": "buildings", "scenery": "scenery"}
-KIND_WORDS = {"unit": catalog_mod.UNIT_KINDS, "units": catalog_mod.UNIT_KINDS, "weapon": ["mount"], "weapons": ["mount"], "mounts": ["mount"], "loadout": ["mount"],
+KIND_WORDS = {"unit": catalog_mod.UNIT_KINDS, "units": catalog_mod.UNIT_KINDS, "weapon": ["mount", "armament"], "weapons": ["mount", "armament"], "mounts": ["mount"], "loadout": ["mount"],
+              "missiles": ["missile"], "pilots": ["pilot"], "unit-weapon": ["armament"], "unit-weapons": ["armament"],
               "ground": ["vehicle"], "vehicles": ["vehicle"], "ships": ["ship"], "containers": ["container"], "buildings": ["building"], "airbases": ["airbase"],
               "airplane": ["aircraft"], "airplanes": ["aircraft"], "plane": ["aircraft"], "planes": ["aircraft"]}
 KIND_PREFIX = {"card": "card", "entity": "card", "component": "component", "pattern": "pattern", "fact": "fact", "unknown": "unknown", "rule": "rule"}
@@ -196,8 +205,16 @@ DEFAULT_AT = {"aircraft": {"x": -35000, "z": -5750}, "ship": {"auto": "water", "
 LAND_AT = {"auto": "land", "near": {"x": -30000, "z": 25000}}
 
 
-def unit_fragment(kind, key, faction="Boscali"):
-    """A ready-to-add unit of this kind and type: the component's required fields, a position that works on Heartland, an id built from the key."""
+def side_for(kind, key, default="Boscali"):
+    """The faction the game's own missions give the type (Boscali when both or neither do; registries/faction-use.json)."""
+    sides = factions.given_to(LIST_OF.get(kind, ""), key)
+    return default if not sides or default in sides else sides[0]
+
+
+def unit_fragment(kind, key, faction=None):
+    """A ready-to-add unit of this kind and type: the component's required fields, a position that works on Heartland, an id built from the key,
+    and a faction the game's own missions give the type."""
+    faction = faction or side_for(kind, key)
     comp = library.components().get(f"unit.{kind}", {"params": []})
     ex = examples().get(f"unit.{kind}", {})
     frag = {"kind": kind, "id": "".join(c for c in key if c.isalnum() or c in " _") + "_1", "type": key}
@@ -232,6 +249,10 @@ def use_line(e):
         return "a key on a station of an aircraft's loadout (use KEY lists the aircraft and stations)"
     if k == "airbase":
         return 'airbases[] {"name": NAME, "owner": faction}'
+    if k in ("missile", "pilot"):
+        return f"the type of a mission file's {catalog_mod.REGISTRY[k]} list (a spec does not place them)"
+    if k == "armament":
+        return "a weapon a unit carries: use NAME lists the units and each one's envelope"
     return f'units[] {{"kind": "{k}", "type": KEY, ...}}'
 
 
@@ -239,7 +260,9 @@ def use_line(e):
 SUBSTITUTES = {
     ("submarine", "sub", "cruise-missile", "tomahawk"): "a ship that carries cruise missiles (Destroyer1; firing them was not tested), or a timed 'remove' of the target with a 'message'",
     ("tanker", "refuel", "refueling", "refuelling", "awacs"): "no scriptable support aircraft: set aircraft 'fuel' below 1 and give the player an airbase or carrier of their faction to land at",
-    ("pilot", "infantry", "soldier", "soldiers", "troops", "beacon", "survivor"): "a vehicle stand-in, such as a light truck (find lcv); keep it out of sight of enemy routes",
+    ("infantry", "soldier", "soldiers", "troops", "beacon", "survivor"): "a vehicle stand-in, such as a light truck (find lcv); keep it out of sight of enemy routes",
+    ("pilot", "pilots"): "! the game's pilot type is pilotDismounted (catalog pilots), but a spec does not place it and a saved pilot was not observable in a test; "
+                         "for someone to rescue, use a vehicle stand-in, such as a light truck (find lcv), out of sight of enemy routes",
     ("jeep", "humvee", "car"): "the LCV trucks, such as the LCV45 recon truck (find lcv)",
     ("rescue", "pickup", "extraction", "evac", "evacuation"): "a small, low 'reached' point (its range counts height) followed by a 'sortie' event if the player must land",
     ("escort", "decoy", "decoys", "cap", "sead", "wingman", "wingmen"): "not scriptable: AI aircraft cannot be given orders; placed beside the player they flew along for about 90 s and then home",
@@ -273,11 +296,11 @@ def cmd_find(a):
         counts[e["kind"]] = counts.get(e["kind"], 0) + 1
     related = cat.related_tags(res, exclude=set(cat._terms(query)) | set(a.tag))
     if a.json:
-        out({"query": query, "mode": mode, "substitutes": [{"word": w, "instead": t} for w, t in substitutes_for(query)] if query else [], "count": total, "by_kind": counts, "related_keywords": related, "results": [{"score": s, **e} for s, e in shown]})
+        out({"query": query, "mode": mode, "substitutes": [{"word": w, "instead": t.removeprefix("! ")} for w, t in substitutes_for(query)] if query else [], "count": total, "by_kind": counts, "related_keywords": related, "results": [{"score": s, **e} for s, e in shown]})
         return
     subs = substitutes_for(query) if query else []
     for w, text in subs:
-        print(f"{w!r} is not a unit in the game; instead: {text}")
+        print(f"{w!r}: {text[2:]}" if text.startswith("! ") else f"{w!r} is not a unit in the game; instead: {text}")
     if not res:
         near = [e for _, e in cat.find(query, kinds, match_all=False)[:5]] if query else []
         for f, lst in (("game_type", "types"), ("seeker", "specs")):
@@ -326,10 +349,11 @@ def airbase_where(e):
 
 def cmd_list(a):
     what = a.what
-    cat_things = ("units", "mounts", "airbases", "tags", "kinds", "categories", "types", "specs")
+    cat_things = ("units", "mounts", "armament", "missiles", "pilots", "airbases", "tags", "kinds", "categories", "types", "specs")
     if what in cat_things:
         cat = catalog()
-        kinds = kinds_of(a.kind) or {"units": catalog_mod.UNIT_KINDS, "mounts": ["mount"], "airbases": ["airbase"]}.get(what)
+        kinds = kinds_of(a.kind) or {"units": catalog_mod.UNIT_KINDS, "mounts": ["mount"], "armament": ["armament"], "missiles": ["missile"], "pilots": ["pilot"],
+                                     "airbases": ["airbase"]}.get(what)
         if what == "kinds":
             return out(cat.kinds()) if a.json else [print(f"{k:11} {n:4}  {cat.kind_labels.get(k, k)}") for k, n in cat.kinds().items()]
         if what in ("categories", "types", "specs"):
@@ -410,7 +434,9 @@ def print_catalog_entry(e):
     print("  summary: " + e["summary"])
     st = e.get("stats", {})
     if st.get("weapons"):
-        print("  shoots: " + "; ".join(f"{(str(w['count']) + 'x ') if w['count'] > 1 else ''}{w['name']}" + (f" ({w['rounds']:g} rounds)" if w["rounds"] else "") for w in st["weapons"]))
+        print("  weapons (the game's WeaponInfo target requirements; use \"NAME\" shows every unit that carries one):")
+        for w in st["weapons"]:
+            print(f"    {(str(w['count']) + 'x ') if w['count'] > 1 else ''}{w['name']} ({w['kind']}" + (f", {w['rounds']:g} rounds" if w["rounds"] else "") + f"): {catalog_mod.envelope_text(w)}")
     if st.get("services"):
         print("  services: " + "; ".join(k.replace("_", " ") for k in st["services"]))
 
@@ -426,6 +452,7 @@ def use_unit(e):
     d, kind, key = vm._data_init(), e["kind"], e["key"]
     print(f"# {kind} {key}: {e['name']}")
     print_catalog_entry(e)
+    print_sides(kind, key)
     if kind == "aircraft":
         for st in d["stations"].get(key, []):
             print(f"  station {st['index']} {st['name']}: {', '.join(o or '(empty)' for o in st['options'])}" + (f"  [excludes stations {st['excludes']}]" if st["excludes"] else ""))
@@ -445,6 +472,68 @@ def use_unit(e):
     cid = f"unit.{kind}"
     if cid in library.components():
         print_pitfalls(cid)
+
+
+def sides_of(kind, key):
+    """{"missions": {faction: count} or None, "given_to": [factions], "platoons": [(faction, platoon, count)]} from registries/faction-use.json, or None
+    for a kind it does not cover (buildings, containers, scenery)."""
+    lst = LIST_OF.get(kind)
+    if lst not in factions.LISTS:
+        return None
+    return {"missions": factions.sides(lst, key), "given_to": factions.given_to(lst, key), "platoons": factions.platoons_with(key)}
+
+
+def print_sides(kind, key):
+    s = sides_of(kind, key)
+    if s is None:
+        return
+    m = s["missions"]
+    if m is None:
+        print("  sides: the game's own missions never place it (registries/faction-use.json)")
+    else:
+        who = " and ".join(s["given_to"]) if s["given_to"] else "neither side"
+        print(f"  sides: the game's own missions give it to {who} (missions placing it: " + ", ".join(f"{f} {n}" for f, n in m.items()) + ")"
+              + ("; a unit of the other side builds with a warning" if len(s["given_to"]) == 1 else ""))
+    if s["platoons"]:
+        print("  in the game's platoons: " + "; ".join(f"{p} ({f}, {n})" for f, p, n in s["platoons"]))
+
+
+def use_missile(e):
+    """A missile, bomb or shell unit type, or the pilot type: what fires it, and where a mission names it."""
+    kind, key = e["kind"], e["key"]
+    print(f"# {kind} {key}: {e['name']}")
+    print_catalog_entry(e)
+    fired = (e.get("use") or {}).get("fired_by") or {}
+    if fired.get("mounts"):
+        print("  fired from mounts: " + ", ".join(fired["mounts"]))
+    if fired.get("units"):
+        print("  fired by units: " + ", ".join(fired["units"]))
+        cat = catalog()
+        for a in (x for x in cat.entries if x["kind"] == "armament" and x.get("use", {}).get("missile") == key):
+            for c in a["stats"]["carriers"]:
+                print(f"    {c['unit']}: {a['name']} {catalog_mod.envelope_text(c)}")
+    print("\nUSE")
+    print_event_content(e)
+    lst = catalog_mod.REGISTRY[kind]
+    print(f"  a spec does not place it. In a mission file it is the type of an entry of the {lst} list: {lst}[].type = \"{key}\" (checked by rule {kind}-type-known)")
+    print_pitfalls(f"unit.{kind}")
+
+
+def use_armament(e):
+    """A weapon units carry: every carrier with its envelope, and the missile unit type it fires."""
+    print(f"# weapon carried by units: {e['name']} ({e['stats']['form']})")
+    print(f"  {e['description']}")
+    print(f"  keywords: {', '.join(e['keywords'])}")
+    for c in e["stats"]["carriers"]:
+        roles = ", ".join(f"{r} {v:g}" for r, v in (c.get("roles") or {}).items() if v)
+        print(f"  {c['unit']} ({c['unit_kind']}, {c['unit_name']}): {(str(c['count']) + 'x, ') if c.get('count', 1) > 1 else ''}" + (f"{c['rounds']:g} rounds, " if c.get("rounds") else "")
+              + catalog_mod.envelope_text(c) + (f"; roles {roles}" if roles else "") + f"; pierce {c.get('pierce_damage', 0):g}, blast {c.get('blast_damage', 0):g}")
+    mk = e["use"].get("missile")
+    if mk:
+        print(f"  fires the missile unit type {mk} (catalogUse.py use {mk})")
+    print("\nUSE")
+    print(f"  place a unit that carries it: python tools/catalogUse.py use {e['stats']['carriers'][0]['unit']}")
+    print("  what can reach a point: python tools/catalogUse.py threats X Z ALT --spec FILE")
 
 
 def use_mount(e):
@@ -585,9 +674,10 @@ def cmd_use(a):
             close = [f"{c['key']} ({c['kind']})" for c in (cands or [])[:6]] + difflib.get_close_matches(text, names, 4)
             die(f"nothing named {a.what!r}." + (" Closest: " + "; ".join(close) + "." if close else "") + " Search by word: catalogUse.py find WORD | search WORD")
     if a.json:
-        return out({"kind": entry["kind"], "item": entry} if entry else {"kind": kind, "item": item})
+        return out({"kind": entry["kind"], "item": entry, **({"sides": sides_of(entry["kind"], entry["key"])} if entry["kind"] in catalog_mod.UNIT_KINDS else {})} if entry
+                   else {"kind": kind, "item": item})
     if entry:
-        {"mount": use_mount, "airbase": use_airbase}.get(entry["kind"], use_unit)(entry)
+        {"mount": use_mount, "airbase": use_airbase, "missile": use_missile, "pilot": use_missile, "armament": use_armament}.get(entry["kind"], use_unit)(entry)
     elif kind == "component":
         use_component(item)
     elif kind == "card":
@@ -634,6 +724,58 @@ def cmd_where(a):
                   + (f"; nearest flat land ({near[0]}, {near[1]}), {near[2]} m away" if near else "; no flat land within 6 km"))
 
 
+def cmd_threats(a):
+    """The units of a spec whose weapons reach a point at an altitude: 3-D distance within the weapon's range, the altitude above the ground within its target altitude
+    band, and a line of sight over the ground grid for weapons that need one. With --radius, any point of that circle at that altitude counts."""
+    from nomlib.compile import SpecError, compile_spec
+    try:
+        spec = json.load(sys.stdin if a.spec == "-" else open(a.spec, encoding="utf-8"))
+    except (OSError, ValueError) as ex:
+        die(f"threats: cannot read the spec {a.spec}: {ex}")
+    try:
+        mission = compile_spec(spec)["mission"]
+    except SpecError as ex:
+        die("threats: the spec does not build:\n  " + "\n  ".join(ex.problems[:8]))
+    mp = vm.map_name_of(mission)
+    ground = terrain.height_at(mp, a.x, a.z)
+    if ground is None:
+        die(f"threats: ({a.x:g}, {a.z:g}) is outside the {mp} terrain data")
+    ground = max(ground, 0.0)
+    y = a.alt if a.asl else ground + a.alt
+    agl = y - ground
+    rows, skipped = [], 0
+    for u in analysis.units(mission):
+        if u["list"] == "aircraft":
+            skipped += 1
+            continue
+        if a.faction and u["faction"] != a.faction:
+            continue
+        flat = math.hypot(u["x"] - a.x, u["z"] - a.z)
+        near = max(0.0, flat - a.radius)
+        pt = (u["x"] + (a.x - u["x"]) * (1 - near / flat) if flat else a.x, y, u["z"] + (a.z - u["z"]) * (1 - near / flat) if flat else a.z)   # the circle's point nearest the unit
+        d = math.hypot(near, y - u["y"])
+        for w in u["info"]["weapons"]:
+            if w["range_m"] <= 0 or not (w["min_range_m"] <= d <= w["range_m"]) or not (w["alt_m"][0] <= agl <= w["alt_m"][1]):
+                continue
+            los = analysis.line_of_sight(mp, (u["x"], u["y"] + 3.0, u["z"]), pt) if w["los"] else None
+            rows.append({"unit": u["id"], "type": u["type"], "faction": u["faction"] or "Neutral", "weapon": w["name"], "category": w["category"], "distance_m": round(d),
+                         "range_m": [w["min_range_m"], w["range_m"]], "target_altitude_m": list(w["alt_m"]), "target_max_speed_ms": w["max_target_speed"],
+                         "anti_air": w["anti_air"], "line_of_sight": los})
+    rows.sort(key=lambda r: (r["line_of_sight"] is False, -r["anti_air"], r["distance_m"]))
+    if a.json:
+        return out({"map": mp, "x": a.x, "z": a.z, "ground_m": round(ground, 1), "alt_m": round(y, 1), "agl_m": round(agl, 1), "radius_m": a.radius, "reach": rows, "aircraft_not_counted": skipped})
+    where = f"({a.x:g}, {a.z:g})" + (f" and {a.radius:g} m around" if a.radius else "")
+    print(f"{mp} {where}: ground {ground:.0f} m, the point {y:.0f} m above sea level ({agl:.0f} m above the ground)")
+    if not rows:
+        print("  no unit of the spec has a weapon that reaches it")
+    for r in rows:
+        sight = "" if r["line_of_sight"] is None else (" line of sight" if r["line_of_sight"] else " NO line of sight over the ground grid")
+        speed = f", targets up to {r['target_max_speed_ms']:,.0f} m/s" if r["target_max_speed_ms"] < 100000 else ""
+        print(f"  {r['unit']:28} {r['faction']:8} {r['weapon']:22} {r['distance_m'] / 1000:5.1f} km of {r['range_m'][0] / 1000:g}-{r['range_m'][1] / 1000:g} km, "
+              f"altitude band {r['target_altitude_m'][0]:,.0f}-{r['target_altitude_m'][1]:,.0f} m{speed};{sight}")
+    print(f"  every unit of the spec counts from the start, also one an event spawns later; aircraft ({skipped}) are not counted: they move")
+
+
 def cmd_can(a):
     try:
         res = capability.airbase_capabilities(a.map, a.airbase, a.type)
@@ -654,7 +796,7 @@ def main(argv=None):
     sp = ap.add_subparsers(dest="cmd", required=True)
 
     def filters(s):
-        s.add_argument("--kind", action="append", help="aircraft, vehicle, ship, container, building, scenery, mount, airbase (also units, weapons)")
+        s.add_argument("--kind", action="append", help="aircraft, vehicle, ship, container, building, scenery, missile, pilot, mount, armament, airbase (also units, weapons)")
         s.add_argument("--tag", action="append", default=[], help="require this keyword (repeat for several)")
         s.add_argument("--category", help="the class shown for a thing: a unit's game class ('MBT', 'R_SAM') or a weapon's form ('Glide bomb') (list categories)")
         s.add_argument("--type", dest="prop_type", help="a unit's game class enum: 'MBT', 'IR_SAM', 'DDG' (list types)")
@@ -668,6 +810,9 @@ def main(argv=None):
     s = sp.add_parser("search", help="search everything"); s.add_argument("text"); s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_search)
     s = sp.add_parser("guide", help="the whole vocabulary with examples"); s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_guide)
     s = sp.add_parser("where", help="a position"); s.add_argument("x", type=float); s.add_argument("z", type=float); s.add_argument("--map", default="Terrain1", type=maps.resolve); s.set_defaults(f=cmd_where)
+    s = sp.add_parser("threats", help="what in a spec can reach a point at an altitude"); s.add_argument("x", type=float); s.add_argument("z", type=float); s.add_argument("alt", type=float, help="metres above the ground (above sea level with --asl)")
+    s.add_argument("--spec", required=True, help="a spec file (or - for stdin); its map is used"); s.add_argument("--asl", action="store_true"); s.add_argument("--radius", type=float, default=0.0, help="an area: any point within this many metres")
+    s.add_argument("--faction", help="only units of this faction (Boscali, Primeva)"); s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_threats)
     s = sp.add_parser("can", help="what an aircraft type can do at an airbase"); s.add_argument("airbase"); s.add_argument("type"); s.add_argument("--map", default="Terrain1", type=maps.resolve); s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_can)
     a = ap.parse_args(argv)
     a.f(a)

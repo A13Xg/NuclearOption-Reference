@@ -1,6 +1,6 @@
 """Run from the repository root: python examples/deep_strike/generate_spec.py OUT.json, then missionEngine.py build deep_strike_b<BUILD> --spec OUT.json (BUILD is set below; its number goes in the mission name).
 'Deep Strike' (Heartland): one Ifrit against a Primeva headquarters defended in depth. Built with tools/compose.py: an outer radar picket, a StratoLance belt with an open
-eastern flank, point defence at the headquarters, and a relief column that is planned over drivable ground. Nothing around the headquarters shoots down missiles: the belt is Linebreaker infrared SAMs with AFV6 AT, the core is Linebreakers (a StratoLance, Boltstrike or Anvil would intercept every round). The headquarters can be struck at any time and is the only required objective: suppress the air defence with ARMs, drop, get out. Picket and belt are optional. A timer dispatches two fighters and the relief column; the headquarters must fall before the column arrives."""
+eastern flank, point defence at the headquarters, and a relief column that is planned over drivable ground. Nothing around the headquarters shoots down missiles: the belt is Linebreaker infrared SAMs with Linebreaker IFVs (the Primeva platoon types compose.site uses), the core is Linebreakers (a StratoLance, Boltstrike or Anvil would intercept every round). The headquarters can be struck at any time and is the only required objective: suppress the air defence with ARMs, drop, get out. Picket and belt are optional. A timer dispatches two fighters and the relief column; the headquarters must fall before the column arrives."""
 import json
 import math
 import os
@@ -55,7 +55,7 @@ spec = {
     "airbases": [{"name": "Maris Airport", "owner": "Boscali"}, {"name": "Dustbowl Highway Strip", "owner": "Primeva"}, {"name": "Sandrift Airbase", "owner": "Primeva"}],
     "units": units, "events": events,
     "intent": {"map": "Terrain1", "player": {"faction": "Boscali", "aircraft": ["Multirole1"], "air_start": True},
-               "units": {"Primeva": {"types": {"Linebreaker_SAM": 6, "6x6_1_AT": 2, "Fighter1": 2, "MBT1": 3}}},
+               "units": {"Primeva": {"types": {"Linebreaker_SAM": 6, "Linebreaker_IFV": 2, "Fighter1": 2, "MBT1": 3}}},
                "triggers": {"DestroyUnits": 3}, "ends": ["Victory", "Defeat"], "time_s": {"max": 2400},
                "waive": {"playable.feasibility": "one required target (the headquarters), the air defence is suppressed with the ARMs and need not be destroyed", "playable.threats": "the layered defence is the point; the belt is met on the way in"}},
 }

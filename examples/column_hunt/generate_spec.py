@@ -48,7 +48,7 @@ spec = {
     "airbases": [{"name": "Maris Airport", "owner": "Boscali"}, {"name": "Dustbowl Highway Strip", "owner": "Primeva"}, {"name": "Sandrift Airbase", "owner": "Primeva"}],
     "units": units, "events": events,
     "intent": {"map": "Terrain1", "player": {"faction": "Boscali", "aircraft": ["Multirole1"], "air_start": True},
-               "units": {"Primeva": {"types": {"Linebreaker_IFV": 4, "Linebreaker_SAM": 5, "Fighter1": 2}}},
+               "units": {"Primeva": {"types": {"Linebreaker_IFV": 6, "Linebreaker_SAM": 5, "Fighter1": 2}}},
                "triggers": {"DestroyUnits": 2}, "ends": ["Victory", "Defeat"], "time_s": {"max": ETA + 60},
                "waive": {"playable.threats": "the umbrella is at the end of the road and is met only if the player waits for the column to reach it"}},
 }

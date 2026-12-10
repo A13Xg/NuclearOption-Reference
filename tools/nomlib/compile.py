@@ -18,7 +18,8 @@ import maps
 import mission_builder as mb
 import terrain
 import validate_mission as vm
-from nomlib import analysis, graph, intent, library, ops
+from nomlib import analysis, factions, graph, intent, library, ops
+from nomlib.defaults import AIR_START_AGL_M
 
 NAME_RE = ops.NAME_RE
 FACTIONS = {"Boscali": "Boscali", "Primeva": "Primeva", "Neutral": ""}
@@ -64,6 +65,7 @@ class Compiler:
         self.relies = {}         # untested mechanic or unknown id -> one line (shown once per build)
         self.player_faction = "Boscali"
         self.lists = {k: [] for k in ("aircraft", "vehicles", "ships", "containers", "buildings", "scenery")}
+        self.misfits = {}        # (type, faction) -> [unit ids] the game's own missions never give that side (registries/faction-use.json)
 
     # ---- parameter checking against library/components ----------------------------------------------------------------------------
     def err(self, where, msg):
@@ -230,7 +232,7 @@ class Compiler:
         if c.get("status", "verified") != "verified":
             self.relies.setdefault(comp_id, {"what": f"{comp_id} is {c['status']}" + (f" ({', '.join(c.get('unknowns', []))})" if c.get("unknowns") else ""), "where": []})["where"].append(where)
 
-    DEFAULT_AGL_M = 5000.0   # an aircraft with neither alt nor agl starts this high above the ground (the owner's choice; not tuned in play)
+    DEFAULT_AGL_M = AIR_START_AGL_M   # an aircraft with neither alt nor agl starts this high above the ground (nomlib/defaults.py)
 
     @staticmethod
     def at_base(d):
@@ -437,6 +439,14 @@ class Compiler:
         self.positions[uid] = (x, z)
         self.unit_kind[uid] = LIST_OF[kind]
         self.lists[LIST_OF[kind]].append(u)
+        if fac and factions.misfit(LIST_OF[kind], d["type"], fac):
+            self.misfits.setdefault((LIST_OF[kind], d["type"], fac), []).append(uid)
+
+    def faction_fit(self):
+        """One warning per type and side that the game's own missions never pair (registries/faction-use.json): a design choice to confirm, never an error."""
+        for (lst, typ, fac), ids in self.misfits.items():
+            self.warnings.append(f"faction fit: {', '.join(ids[:4])}" + (f" and {len(ids) - 4} more" if len(ids) > 4 else "") + f" ({fac} {typ}): {factions.misfit(lst, typ, fac)}. "
+                                 f"Fine if intended; otherwise give it to the other side or pick a {fac} type (catalogUse.py use {typ} shows the sides and platoons)")
 
     def add_group(self, kind, d, where):
         gid = d["id"]
@@ -652,6 +662,7 @@ class Compiler:
             add_player()
         if self.problems:
             raise SpecError(self.problems)
+        self.faction_fit()
         for k, lst in self.lists.items():
             m[k] = lst
         self.compile_events(m)

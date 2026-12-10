@@ -3,7 +3,7 @@
     "error": "Seen in the game: it fails to load or start the mission, or drops, destroys, empties, replaces or ignores what the mission specifies.",
     "warning": "A constraint the Mission Editor enforces, a value the editor does not offer, or a precaution about behaviour that has not been seen in the game. The mission may still run."
   },
-  "helpers": "Expressions use `mission` (the parsed file), `map_name` (Terrain1 or Terrain_naval) and the helpers terrain_known, terrain_height, max_terrain_height_within, in_grid, station_count, station_options, mount_flag, aircraft_requires_event_content, known_type, known_supply, all_units, unknown_types, selected, waypoints_without_label, duplicate_names, duplicate_names_across_lists, unknown_fields, exclusive_station_conflicts, known_airbase, factions_with_airbase, airbase_entry_factions, known_mount, missing_outcomes, supply_in_other_category, ai_landing_unobserved, ai_without_place, ai_at_refusing_airbase, player_spawn_possible, dangling_references, empty_unit_names, which tools/validate_mission.py provides.",
+  "helpers": "Expressions use `mission` (the parsed file), `map_name` (Terrain1 or Terrain_naval) and the helpers terrain_known, terrain_height, max_terrain_height_within, in_grid, station_count, station_options, mount_flag, aircraft_requires_event_content, known_type, known_supply, all_units, unknown_types, selected, waypoints_without_label, duplicate_names, duplicate_names_across_lists, unknown_fields, exclusive_station_conflicts, known_airbase, factions_with_airbase, airbase_entry_factions, known_mount, missing_outcomes, supply_in_other_category, ai_landing_unobserved, ai_without_place, ai_at_refusing_airbase, player_spawn_possible, dangling_references, empty_unit_names, unknown_other_types, which tools/validate_mission.py provides.",
   "rules": [
     {
       "id": "loadout-key-known",
@@ -44,8 +44,20 @@
     {
       "id": "unit-type-in-registry",
       "level": "error",
-      "description": "A unit's type is a key in the registry for its category (registries/aircraft, vehicles, ships, buildings, scenery, containers). A vehicle given its display name instead of its key (Spearhead for MBT1) did not spawn, and a game key that was not a container, placed as a container, aborted the whole mission start. Vehicles flagged disabled in the game data (RadarContainer1, SAMTurret1) never spawn. A ship key placed in vehicles threw a NullReferenceException at the start: the vehicle listed after it and the player's aircraft did not spawn.",
+      "description": "A unit's type is a key in the registry for its category (registries/aircraft, vehicles, ships, buildings, scenery, containers). A vehicle given its display name instead of its key (Spearhead for MBT1) did not spawn, and a game key that was not a container, placed as a container, aborted the whole mission start. A ship key placed in vehicles threw a NullReferenceException at the start: the vehicle listed after it and the player's aircraft did not spawn.",
       "expr": "not unknown_types(mission)"
+    },
+    {
+      "id": "missile-type-known",
+      "level": "error",
+      "description": "Each entry of the missiles list has a type that is a key of catalog/catalog.json (missiles: the game's missile, bomb and shell unit types, such as AAM1 or bomb500; case sensitive). The game has no unit of any other key. What it does with a missiles entry of an unknown type was not tested; a unit of an unknown type in the other lists did not spawn or aborted the mission start. The offender names the closest keys.",
+      "expr": "not unknown_other_types(mission, 'missiles')"
+    },
+    {
+      "id": "pilot-type-known",
+      "level": "error",
+      "description": "Each entry of the pilots list has a type that is a key of catalog/catalog.json (pilots: pilotDismounted; case sensitive). The game has no pilot unit of any other key. What it does with a pilots entry of an unknown type was not tested; a unit of an unknown type in the other lists did not spawn or aborted the mission start. The offender names the closest key.",
+      "expr": "not unknown_other_types(mission, 'pilots')"
     },
     {
       "id": "waypoints-have-a-label",

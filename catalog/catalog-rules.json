@@ -1,5 +1,5 @@
 {
- "description": "The repository's search vocabulary (read at load by tools/nomlib/catalog.py), not game facts: kind_tags, name_rules (matched on a key or display name) and mount_key_rules give each unit and weapon mount search keywords; seeker_tags and flag_tags give words for the game's seeker classes and WeaponInfo and mount flags; aliases map a plain word to a keyword. The facts themselves are in catalog/catalog.json, from the game's files.",
+ "description": "The repository's search vocabulary (read at load by tools/nomlib/catalog.py), not game facts: kind_tags (also for the missile and pilot types and the weapons units carry), name_rules (matched on a key or display name) and mount_key_rules give each unit and weapon mount search keywords; seeker_tags and flag_tags give words for the game's seeker classes and WeaponInfo and mount flags; aliases map a plain word to a keyword. The facts themselves are in catalog/catalog.json, from the game's files.",
  "kind_tags": {
   "aircraft": [
    "aircraft",
@@ -34,11 +34,26 @@
    "static",
    "prop"
   ],
+  "missile": [
+   "missile",
+   "munition",
+   "ordnance"
+  ],
+  "pilot": [
+   "pilot",
+   "crew",
+   "person"
+  ],
   "mount": [
    "weapon",
    "mount",
    "loadout",
    "ordnance"
+  ],
+  "armament": [
+   "weapon",
+   "armament",
+   "unit-weapon"
   ],
   "airbase": [
    "airbase",
@@ -54,7 +69,10 @@
   "container": "containers",
   "building": "buildings",
   "scenery": "scenery",
+  "missile": "missile, bomb and shell unit types (a mission's missiles list)",
+  "pilot": "pilots (a mission's pilots list)",
   "mount": "weapon mounts",
+  "armament": "weapons units carry",
   "airbase": "airbases"
  },
  "aliases": {

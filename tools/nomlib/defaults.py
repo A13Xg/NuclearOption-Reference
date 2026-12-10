@@ -1,0 +1,32 @@
+"""Design numbers: the values the tools assume where the game's files give none. Each says what it is and where it comes from.
+
+    game fact     a value read from the game's own files (none here: those live in catalog/catalog.json and registries/)
+    measurement   a value measured in play or in replays, with where it was measured
+    design default   a choice made for this repository; change it here and the tools follow
+
+Every module that uses one of these imports it from here, so there is one place to read and change them.
+"""
+
+# ---- playability estimates (nomlib/analysis.py) ------------------------------------------------------------------------------------------------
+ATTACK_AGL_M = 300.0
+# design default: the height above the targets of the player's attack run, used by the difficulty rating to ask which air defence reaches the attacker.
+# Not measured; a run flown lower or higher meets other weapons (each weapon's target altitude band is a game fact in the catalog).
+
+CRUISE_MS = 150.0
+# design default: the player's speed (m/s) on the way back to rearm and out again, used by the turnaround estimate. Not measured.
+
+TURN_GROUND_S = 300.0
+# design default (owner, 2026-12-09): five minutes for the approach, landing, taxi to the rearm point, rearming, taxi and take-off at a rearm point.
+# Measurement for comparison: about 105 s on the ground at Maris Airport in play; the default leaves room for the approach and the taxi.
+# Was 180 s until December 2026.
+
+# ---- the compiler (nomlib/compile.py) ---------------------------------------------------------------------------------------------------------
+AIR_START_AGL_M = 5000.0
+# design default (owner decision, 2026-12-09): an aircraft spawned in the air with neither alt nor agl starts this many metres above the ground,
+# and the build says so. Not tuned in play; revisit if play shows aircraft crashing or ignoring their objectives.
+
+# ---- compose front (tools/compose.py) ---------------------------------------------------------------------------------------------------------
+FRONT_AIR = (("Fighter1", 4), ("Multirole1", 3), ("CAS1", 3), ("AttackHelo1", 2))
+# design default: the aircraft and counts `compose front` puts in a faction's supplies (the AI chooses which to fly). The game's faction definitions
+# give no aircraft mix; front() drops a type the game's own missions never give that faction (registries/faction-use.json). The ground mix is not a
+# default: it is the faction's own platoons from the game's files.

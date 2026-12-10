@@ -17,6 +17,7 @@ offenders names the units (UniqueName) that break a rule, or is None when the ru
 """
 import ast
 import collections
+import difflib
 import json
 import math
 import os
@@ -33,6 +34,7 @@ FLOAT32_MAX = 3.4028235e38  # the game reads numbers into 32-bit floats
 OUTSIDE = -1e9  # terrain_height outside the terrain data; rules guard with terrain_known so this never decides a result
 UNIT_CATEGORIES = ("aircraft", "vehicles", "ships", "containers", "buildings", "scenery")
 CATALOG_SECTION = {"aircraft": "aircraft", "vehicles": "groundVehicles", "ships": "ships", "containers": "containers", "buildings": "buildings", "scenery": "scenery"}  # the sections of catalog/catalog.json
+OTHER_UNIT_LISTS = ("missiles", "pilots")   # unit lists a spec never fills (an editor-saved mission may); their types are the catalog sections of the same name
 
 
 def _load(*parts):
@@ -56,6 +58,7 @@ def _data_init():
     _data["rules"] = _load("rules.json")["rules"]
     doc = _load("catalog", "catalog.json")
     _data["types"] = {cat: {k: {"key": k, "display_name": o["name"], "requires_event_content": o["flags"]["event_content"]} for k, o in doc[CATALOG_SECTION[cat]].items()} for cat in UNIT_CATEGORIES}
+    _data["other_types"] = {lst: set(doc[lst]) for lst in OTHER_UNIT_LISTS}   # the missile and pilot unit types (catalog sections missiles, pilots)
     _data["airbase_maps"] = _load("registries", "airbases.json")["maps"]
     _data["airbases"] = {m: {a["key"] for a in lst} for m, lst in _data["airbase_maps"].items()}
     _data["airbase_centers"] = {m: {a["key"]: a["center"] for a in lst} for m, lst in _load("registries", "airbases.json")["maps"].items()}
@@ -412,6 +415,18 @@ def unknown_types(mission):
     return out
 
 
+def unknown_other_types(mission, list_name):
+    """Entries of the missiles or pilots list whose type is not a key of the catalog section of that name: 'NAME (missiles: TYPE; did you mean AAM1?)'."""
+    keys = _data_init()["other_types"][list_name]
+    out = []
+    for u in mission.get(list_name, []) or []:
+        if isinstance(u, dict) and not (isinstance(u.get("type"), str) and u["type"] in keys):
+            t = u.get("type")
+            near = [k for k in sorted(keys) if k.lower() == str(t).lower()] or difflib.get_close_matches(str(t), sorted(keys), 3, 0.5)   # a wrong case first
+            out.append(f"{u.get('UniqueName')} ({list_name}: {t}" + (f"; did you mean {', '.join(near)}?" if near else "") + ")")
+    return out
+
+
 def _names(items):
     return [u.get("UniqueName") for u in items if isinstance(u, dict) and isinstance(u.get("UniqueName"), str) and u.get("UniqueName") != ""]
 
@@ -495,7 +510,8 @@ _HELPERS = {f.__name__: f for f in (
     terrain_known, terrain_height, max_terrain_height_within, in_grid, station_count, station_options, mount_flag,
     aircraft_requires_event_content, known_type, known_supply, all_units, unknown_types, selected, waypoints_without_label, duplicate_names, duplicate_names_across_lists, unknown_fields,
     exclusive_station_conflicts, known_airbase, factions_with_airbase, airbase_entry_factions, known_mount, missing_outcomes,
-    supply_in_other_category, ai_landing_unobserved, ai_without_place, ai_at_refusing_airbase, player_spawn_possible, dangling_references, empty_unit_names)}
+    supply_in_other_category, ai_landing_unobserved, ai_without_place, ai_at_refusing_airbase, player_spawn_possible, dangling_references, empty_unit_names,
+    unknown_other_types)}
 
 
 # ---- rule evaluation ---------------------------------------------------------------------------------------------

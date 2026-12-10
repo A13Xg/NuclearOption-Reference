@@ -110,36 +110,48 @@ This phase replaces the old data entirely and re-derives everything built on it.
 ## Phase B: game-data integrity (catalog and registries)
 
 ### B1. A catalog check tool (pin 2)
-- [ ] `tools/extract/catalog_check.py`: reads the Encyclopedia, the WeaponInfo assets and the unit prefabs, and compares them with `catalog/catalog.json` field by field, the same checks as the December audit (about 7,400 values). It reports differences and never writes.
-- [ ] It knows the expected differences: composed descriptions (ECM pod, tail hooks), scenery `cost_musd`, and the mounts outside the Encyclopedia.
-- [ ] Document it for maintainers only; the agent never uses it.
+- [x] `tools/extract/catalog_check.py`: reads the Encyclopedia, the WeaponInfo assets and the unit prefabs, and compares them with `catalog/catalog.json` field by field, the same checks as the December audit (about 7,400 values). It reports differences and never writes.
+  - 7,494 values (units, stations, unit weapons, mounts, the missile links, the faction platoons): 0 unexpected differences. Exit 1 when anything else differs.
+- [x] It knows the expected differences: composed descriptions (ECM pod, tail hooks), scenery `cost_musd`, and the mounts outside the Encyclopedia.
+  - Owner decision: the third is the game's disabled content, left out on purpose (read from the game's flag, not named in the tool).
+- [x] Document it for maintainers only; the agent never uses it.
+  - `ONBOARDING.md`, `README.md`, the catalog's own description; `ROADMAP.md` pin closed.
 
 ### B2. Missile and pilot keys (pin 13)
-- [ ] Add a `missiles` section to the catalog (the game's 43 missile unit types) and `pilots` (`pilotDismounted`), from the game's files.
-- [ ] Make the validator and compiler check the keys in the mission's `missiles` and `pilots` lists, with a "did you mean" suggestion.
-- [ ] Add tests: a misspelt missile key fails.
+- [x] Add a `missiles` section to the catalog (the game's 43 missile unit types) and `pilots` (`pilotDismounted`), from the game's files.
+  - 40 missiles: the 3 the game disables are left out. Each lists the mounts and units whose WeaponInfo fires it (`use.fired_by`). The loader has kinds `missile` and `pilot`.
+- [x] Make the validator and compiler check the keys in the mission's `missiles` and `pilots` lists, with a "did you mean" suggestion.
+  - Rules `missile-type-known`, `pilot-type-known` (error); the compiler and `ops` report them through the validator.
+- [x] Add tests: a misspelt missile key fails.
+  - `tests/test_game_data.py`.
 
 ### B3. Disabled content handled one way (pin 1)
 - [x] Owner decision (2026-12-09): everything the game disables is left out entirely. The 13 disabled mounts and their 33 station options are removed from the catalog, along with the rule, the `disabled` flag, the code paths and the facts that named them. The catalog now has 208 mounts.
 
 ### B4. Faction fit in the tools
-- [ ] `catalogUse.py use UNIT` shows which side the game gives the type (from `registries/faction-use.json`).
-- [ ] `build` warns when a unit's side never uses its type in the game's missions.
-- [ ] `compose front` and `compose site` draw their unit mixes from the game's platoons.
+- [x] `catalogUse.py use UNIT` shows which side the game gives the type (from `registries/faction-use.json`).
+  - Also the platoons it is in; its `add` fragment takes a side the game gives the type.
+- [x] `build` warns when a unit's side never uses its type in the game's missions.
+  - `faction fit:` warning, one per type and side. The examples get it for Boscali MBT1 (area88_probe, iron_dawn), the area88 Primeva CAS1 player, Boscali Truck2-M and Primeva 6x6_1_IFV (iron_dawn).
+- [x] `compose front` and `compose site` draw their unit mixes from the game's platoons.
+  - `site`: infrared SAM, radar SAM, gun and IFV from the faction's platoons; the belt radar is the side's most-placed radar truck and the launcher stays SAMTrailer1 (the one seen firing). Primeva belts without interceptors now carry the Linebreaker IFV instead of the Boscali-only AFV6 AT; Primeva's core gun is the SPAAG1. `front`: the ground supplies are the platoons.
 
 ### B5. Design defaults that are not game facts (pin 14)
-- [ ] Move each design number into one constants module, with a comment saying whether it is a design default or a measurement and where it comes from. The numbers:
+- [x] Move each design number into one constants module, with a comment saying whether it is a design default or a measurement and where it comes from. The numbers:
   - the 300 m attack height;
   - the 150 m/s cruise speed;
   - the 180 s turnaround;
   - the 5,000 m AGL air-start default (kept: see the decisions);
   - the `compose front` mixes (replaced by B4).
-- [ ] **owner:** turnaround. Default: change 180 s to the measured figure (about 105 s on the ground at Maris, plus the taxi time) and cite the fact.
+- [x] **owner:** turnaround. Default: change 180 s to the measured figure (about 105 s on the ground at Maris, plus the taxi time) and cite the fact.
+  - Owner decision: 300 s (5 minutes) as a design default, in `tools/nomlib/defaults.py` with the 105 s measurement beside it.
 
 ### B6. Unit weapon envelopes and lookups
-- [ ] `use UNIT` shows each weapon's envelope: range, minimum and maximum target altitude, and speed limit.
-- [ ] Unit weapon names (`RAM-45`, `StratoLance R9`) resolve in `use`, and `find` indexes the weapons units carry.
-- [ ] A threat query: "what can hit a point at altitude A", over a position or an area.
+- [x] `use UNIT` shows each weapon's envelope: range, minimum and maximum target altitude, and speed limit.
+- [x] Unit weapon names (`RAM-45`, `StratoLance R9`) resolve in `use`, and `find` indexes the weapons units carry.
+  - Derived kind `armament` (34 weapon names), one entry per name with each carrier's envelope (the 57mm Cannon reaches 5.5 km on the SPAAG2 and 9 km on the corvette).
+- [x] A threat query: "what can hit a point at altitude A", over a position or an area.
+  - `catalogUse.py threats X Z ALT --spec FILE [--asl] [--radius R] [--faction F]`.
 
 ---
 

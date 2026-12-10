@@ -1,5 +1,5 @@
 {
- "description": "Built from the game's own files only: keys, names, descriptions (a mount the game gives no description, such as the ECM pod and the tail hooks, has one composed from its prefab components), class enums (game_type) and codes (game_code), speed, rank, stats, stations, fuel, radar range and flares, each weapon mount's WeaponInfo and mount flags (game_flags) and seeker class, what each vehicle, ship and building shoots, with each weapon's range, target altitude and speed limits, roles, damage and armour-tier effectiveness; registries/airbases.json gives the native airbases. It is a finished file: nothing in this repository regenerates it. This is the one source of unit, weapon and airbase keys for the validator, the compiler and catalogUse.py. The file is grouped by section (aircraft, groundVehicles, ships, buildings, containers, scenery, weapons, airbases); each thing is an object named by its key, with its fields as properties. A class (category) and search keywords are derived at load by tools/nomlib/catalog.py from these fields and catalog/catalog-rules.json; they are not stored. None of it was seen in play. Search it with python tools/catalogUse.py find TEXT.",
+ "description": "Built from the game's own files only: keys, names, descriptions (a mount the game gives no description, such as the ECM pod and the tail hooks, has one composed from its prefab components), class enums (game_type) and codes (game_code), speed, rank, stats, stations, fuel, radar range and flares, each weapon mount's WeaponInfo and mount flags (game_flags) and seeker class, what each vehicle, ship and building shoots, with each weapon's range, target altitude and speed limits, roles, damage and armour-tier effectiveness; the missile, bomb and shell unit types a mission's missiles list names (missiles; use.fired_by lists the mounts and units whose WeaponInfo fires each) and the pilot type of its pilots list (pilots); registries/airbases.json gives the native airbases. It is a finished file: nothing in this repository regenerates it; tools/extract/catalog_check.py (maintainers only) compares it with a local game install. This is the one source of unit, weapon and airbase keys for the validator, the compiler and catalogUse.py. The file is grouped by section (aircraft, groundVehicles, ships, buildings, containers, scenery, missiles, pilots, weapons, airbases); each thing is an object named by its key, with its fields as properties. A class (category) and search keywords are derived at load by tools/nomlib/catalog.py from these fields and catalog/catalog-rules.json; they are not stored. None of it was seen in play. Search it with python tools/catalogUse.py find TEXT.",
  "counts": {
   "aircraft": 14,
   "vehicle": 44,
@@ -7,6 +7,8 @@
   "container": 8,
   "building": 22,
   "scenery": 38,
+  "missile": 40,
+  "pilot": 1,
   "mount": 208,
   "airbase": 17
  },
@@ -9090,6 +9092,1840 @@
     "spec_kind": "scenery",
     "section": "scenery",
     "lookup": "python tools/catalogUse.py use pipeline1"
+   }
+  }
+ },
+ "missiles": {
+  "bomb500": {
+   "name": "GPO-500",
+   "game_code": "BOMB",
+   "cost_musd": 0.02,
+   "armor_tier": 1.0,
+   "summary": "Optically guided 500kg bomb, ideal for attacking convoys and large buildings.",
+   "description": "GPO-500: BOMB. $0.02m. Mass 500 kg. Fired from mounts: bomb_500_double, bomb_500_internal, bomb_500_internalx2, bomb_500_internalx4_flat, bomb_500_internalx4_stack, bomb_500_internalx6, bomb_500_internalx8, bomb_500_internalx12, bomb_500_single, bomb_500_rotaryx6.",
+   "stats": {
+    "armor_tier": 1.0,
+    "damage_tolerance": 1.0,
+    "sight_range_m": 3000.0,
+    "radar_signature": 0.15,
+    "cost": 0.02,
+    "mass": 500.0,
+    "size_m": [
+     2.7,
+     0.4,
+     0.4
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use bomb500",
+    "fired_by": {
+     "mounts": [
+      "bomb_500_double",
+      "bomb_500_internal",
+      "bomb_500_internalx2",
+      "bomb_500_internalx4_flat",
+      "bomb_500_internalx4_stack",
+      "bomb_500_internalx6",
+      "bomb_500_internalx8",
+      "bomb_500_internalx12",
+      "bomb_500_single",
+      "bomb_500_rotaryx6"
+     ],
+     "units": []
+    }
+   }
+  },
+  "bomb_125_1": {
+   "name": "PAB-125",
+   "game_code": "BOMB",
+   "cost_musd": 0.01,
+   "armor_tier": 1.0,
+   "summary": "A small optically guided 125kg bomb, ideal for destroying vehicles and small buildings in low level attacks.",
+   "description": "PAB-125: BOMB. $0.01m. Mass 125 kg. Fired from mounts: bomb_125_double, bomb_125_internalx2, bomb_125_internalx2_line, bomb_125_internalx4, bomb_125_internalx6, bomb_125_quad, bomb_125_single, bomb_125_triple, bomb_125_double_line.",
+   "stats": {
+    "armor_tier": 1.0,
+    "damage_tolerance": 1.0,
+    "sight_range_m": 2000.0,
+    "radar_signature": 0.05,
+    "cost": 0.01,
+    "mass": 125.0,
+    "size_m": [
+     1.8,
+     0.2,
+     0.2
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use bomb_125_1",
+    "fired_by": {
+     "mounts": [
+      "bomb_125_double",
+      "bomb_125_internalx2",
+      "bomb_125_internalx2_line",
+      "bomb_125_internalx4",
+      "bomb_125_internalx6",
+      "bomb_125_quad",
+      "bomb_125_single",
+      "bomb_125_triple",
+      "bomb_125_double_line"
+     ],
+     "units": []
+    }
+   }
+  },
+  "bomb_250_1": {
+   "name": "PAB-250",
+   "game_code": "BOMB",
+   "cost_musd": 0.015,
+   "armor_tier": 1.0,
+   "summary": "Optically guided 250kg bomb capable of destroying heavily armored vehicles and small buildings.",
+   "description": "PAB-250: BOMB. $0.015m. Mass 250 kg. Fired from mounts: bomb_250_internal, bomb_250_internalx2, bomb_250_internalx3, bomb_250_internalx8, bomb_250_rotaryx30, bomb_250_single, bomb_250_triple, bomb_250_rotaryx10, bomb_250_internalx18.",
+   "stats": {
+    "armor_tier": 1.0,
+    "damage_tolerance": 1.0,
+    "sight_range_m": 2500.0,
+    "radar_signature": 0.1,
+    "cost": 0.015,
+    "mass": 250.0,
+    "size_m": [
+     2.2,
+     0.3,
+     0.3
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use bomb_250_1",
+    "fired_by": {
+     "mounts": [
+      "bomb_250_internal",
+      "bomb_250_internalx2",
+      "bomb_250_internalx3",
+      "bomb_250_internalx8",
+      "bomb_250_rotaryx30",
+      "bomb_250_single",
+      "bomb_250_triple",
+      "bomb_250_rotaryx10",
+      "bomb_250_internalx18"
+     ],
+     "units": []
+    }
+   }
+  },
+  "bomb_demolition": {
+   "name": "Demolition Bomb",
+   "game_code": "BOMB",
+   "cost_musd": 0.15,
+   "armor_tier": 1.0,
+   "summary": "Heavy thermobaric guided bomb capable of devastating soft targets over a wide area. Best used against buildings or lightly defended groups of vehicles.",
+   "description": "Demolition Bomb: BOMB. $0.15m. Mass 10000 kg. Fired from mounts: bomb_demolition_internal, bomb_demolition_internalx1, bomb_demolition_internalx2.",
+   "stats": {
+    "armor_tier": 1.0,
+    "damage_tolerance": 1.0,
+    "sight_range_m": 5000.0,
+    "radar_signature": 1.0,
+    "cost": 0.15,
+    "mass": 10000.0,
+    "size_m": [
+     8.2,
+     1.0,
+     1.0
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use bomb_demolition",
+    "fired_by": {
+     "mounts": [
+      "bomb_demolition_internal",
+      "bomb_demolition_internalx1",
+      "bomb_demolition_internalx2"
+     ],
+     "units": []
+    }
+   }
+  },
+  "bomb_glide1": {
+   "name": "PAB-80LR",
+   "game_code": "BOMB",
+   "cost_musd": 0.06,
+   "armor_tier": 1.0,
+   "summary": "This glide bomb deploys folding wings, giving it an extended range from altitude. Guided by an optical seeker during the terminal phase, the PAB-80LR features a small radar cross-section and no IR signature.",
+   "description": "PAB-80LR: BOMB. $0.06m. Mass 125 kg. Fired from mounts: bomb_glide1_double, bomb_glide1_single, bomb_glide1_triple, bomb_glide1_quad, bomb_glide1_quad_inernal, bomb_glide1_double_inernal, bomb_glide1_six_inernal, bomb_glide1_double_line.",
+   "stats": {
+    "armor_tier": 1.0,
+    "damage_tolerance": 1.0,
+    "sight_range_m": 1500.0,
+    "radar_signature": 0.001,
+    "cost": 0.06,
+    "mass": 125.0,
+    "size_m": [
+     2.0,
+     0.3,
+     0.3
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use bomb_glide1",
+    "fired_by": {
+     "mounts": [
+      "bomb_glide1_double",
+      "bomb_glide1_single",
+      "bomb_glide1_triple",
+      "bomb_glide1_quad",
+      "bomb_glide1_quad_inernal",
+      "bomb_glide1_double_inernal",
+      "bomb_glide1_six_inernal",
+      "bomb_glide1_double_line"
+     ],
+     "units": []
+    }
+   }
+  },
+  "bomb_penetrator1": {
+   "name": "GPO-2P Auger",
+   "game_code": "BOMB",
+   "cost_musd": 0.15,
+   "armor_tier": 1.0,
+   "summary": "The Auger is a bunker busting gravity bomb with a precision guidance kit. It is capable of penetrating hardened structures before its large warhead detonates.",
+   "description": "GPO-2P Auger: BOMB. $0.15m. Mass 1000 kg. Fired from mounts: bomb_penetrator1_mount, bomb_penetrator1_internalx2, bomb_penetrator1_internalx3, bomb_penetrator1_internalx4.",
+   "stats": {
+    "armor_tier": 1.0,
+    "damage_tolerance": 1.0,
+    "sight_range_m": 3500.0,
+    "radar_signature": 0.2,
+    "cost": 0.15,
+    "mass": 1000.0,
+    "size_m": [
+     4.6,
+     0.5,
+     0.5
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use bomb_penetrator1",
+    "fired_by": {
+     "mounts": [
+      "bomb_penetrator1_mount",
+      "bomb_penetrator1_internalx2",
+      "bomb_penetrator1_internalx3",
+      "bomb_penetrator1_internalx4"
+     ],
+     "units": []
+    }
+   }
+  },
+  "nuclearBomb1": {
+   "name": "GPO-N (1.5kt)",
+   "game_code": "BOMB",
+   "cost_musd": 28.0,
+   "armor_tier": 1.0,
+   "summary": "Guided thermonuclear bomb, set to tactical yield. Detonates after a minimum time delay of 8 seconds, and when below 150m (500ft) altitude. For laydown delivery, it will deploy a parachute to allow the bomb to survive impact with the ground when dropped below 300m(1000ft).",
+   "description": "GPO-N (1.5kt): BOMB. $28m. Mass 400 kg. Fired from mounts: nuclearBomb1_internal, nuclearBomb1_internalx2, nuclearBomb1_internalx4, nuclearBomb1_internalx4_stack, nuclearBomb1_external.",
+   "stats": {
+    "armor_tier": 1.0,
+    "damage_tolerance": 0.0,
+    "sight_range_m": 4000.0,
+    "radar_signature": 0.2,
+    "cost": 28.0,
+    "mass": 400.0,
+    "size_m": [
+     2.7,
+     0.5,
+     0.5
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use nuclearBomb1",
+    "fired_by": {
+     "mounts": [
+      "nuclearBomb1_internal",
+      "nuclearBomb1_internalx2",
+      "nuclearBomb1_internalx4",
+      "nuclearBomb1_internalx4_stack",
+      "nuclearBomb1_external"
+     ],
+     "units": []
+    }
+   }
+  },
+  "nuclearBomb1_strategic": {
+   "name": "GPO-N (250kt)",
+   "game_code": "BOMB",
+   "cost_musd": 28.0,
+   "armor_tier": 1.0,
+   "summary": "Guided thermonuclear bomb, set to strategic yield. Detonates after a minimum time delay of 16 seconds, when below 500m (1650ft) altitude. Unless being lofted, level bombing should be carried out at a minimum of 1300m(4300ft).",
+   "description": "GPO-N (250kt): BOMB. $28m. Mass 400 kg. Fired from mounts: nuclearBomb1_strategic_internal, nuclearBomb1_strategic_internalx2, nuclearBomb1_strategic_internalx4, nuclearBomb1_strategic_internalx4_stack, nuclearBomb1_strategic_external.",
+   "stats": {
+    "armor_tier": 1.0,
+    "damage_tolerance": 0.0,
+    "sight_range_m": 4000.0,
+    "radar_signature": 0.2,
+    "cost": 28.0,
+    "mass": 400.0,
+    "size_m": [
+     2.7,
+     0.5,
+     0.5
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use nuclearBomb1_strategic",
+    "fired_by": {
+     "mounts": [
+      "nuclearBomb1_strategic_internal",
+      "nuclearBomb1_strategic_internalx2",
+      "nuclearBomb1_strategic_internalx4",
+      "nuclearBomb1_strategic_internalx4_stack",
+      "nuclearBomb1_strategic_external"
+     ],
+     "units": []
+    }
+   }
+  },
+  "AAM1": {
+   "name": "MMR-S3",
+   "game_code": "MSL",
+   "cost_musd": 0.36,
+   "armor_tier": 1.0,
+   "summary": "Medium-range heat seeking missile ideal for attacking fast and maneuverable aircraft",
+   "description": "MMR-S3: MSL. $0.36m. Mass 100 kg. Fired from mounts: AAM1_double, AAM1_double_internal, AAM1_internalx3, AAM1_single, AAM1_single_internal, AAM1_triple. Fired by units: Destroyer1, FleetCarrier1.",
+   "stats": {
+    "armor_tier": 1.0,
+    "damage_tolerance": 0.0,
+    "sight_range_m": 2000.0,
+    "radar_signature": 0.01,
+    "cost": 0.36,
+    "mass": 100.0,
+    "size_m": [
+     3.0,
+     0.3,
+     0.3
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use AAM1",
+    "fired_by": {
+     "mounts": [
+      "AAM1_double",
+      "AAM1_double_internal",
+      "AAM1_internalx3",
+      "AAM1_single",
+      "AAM1_single_internal",
+      "AAM1_triple"
+     ],
+     "units": [
+      "Destroyer1",
+      "FleetCarrier1"
+     ]
+    }
+   }
+  },
+  "AAM2": {
+   "name": "AAM-29 Scythe",
+   "game_code": "MSL",
+   "cost_musd": 0.89,
+   "armor_tier": 1.0,
+   "summary": "Using a combination of inertial guidance and terminal radar homing, the Scythe can engage aerial targets at beyond visual range",
+   "description": "AAM-29 Scythe: MSL. $0.89m. Mass 160 kg. Fired from mounts: AAM2_double, AAM2_double_internal, AAM2_single, AAM2_single_internal, AAM2_triple, AAM2_triple_internal, AAM2x8.",
+   "stats": {
+    "armor_tier": 1.0,
+    "damage_tolerance": 0.0,
+    "sight_range_m": 2000.0,
+    "radar_signature": 0.01,
+    "cost": 0.89,
+    "mass": 160.0,
+    "size_m": [
+     3.5,
+     0.4,
+     0.4
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use AAM2",
+    "fired_by": {
+     "mounts": [
+      "AAM2_double",
+      "AAM2_double_internal",
+      "AAM2_single",
+      "AAM2_single_internal",
+      "AAM2_triple",
+      "AAM2_triple_internal",
+      "AAM2x8"
+     ],
+     "units": []
+    }
+   }
+  },
+  "AAM3": {
+   "name": "IRM-S2",
+   "game_code": "MSL",
+   "cost_musd": 0.18,
+   "armor_tier": 1.0,
+   "summary": "Short-range heat seeking missile ideal for attacking fast and maneuverable aircraft",
+   "description": "IRM-S2: MSL. $0.18m. Mass 60 kg. Fired from mounts: AAM3_double, AAM3_double_internal, AAM3_quad_internal, AAM3_single, AAM3_single_internal, AAM3_triple_internal_compact, AAM3_triple_internal_flat. Fired by units: AFV8_SAM, Linebreaker_SAM, AssaultCarrier1, Frigate1.",
+   "stats": {
+    "armor_tier": 1.0,
+    "damage_tolerance": 0.0,
+    "sight_range_m": 2000.0,
+    "radar_signature": 0.01,
+    "cost": 0.18,
+    "mass": 60.0,
+    "size_m": [
+     2.5,
+     0.2,
+     0.2
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use AAM3",
+    "fired_by": {
+     "mounts": [
+      "AAM3_double",
+      "AAM3_double_internal",
+      "AAM3_quad_internal",
+      "AAM3_single",
+      "AAM3_single_internal",
+      "AAM3_triple_internal_compact",
+      "AAM3_triple_internal_flat"
+     ],
+     "units": [
+      "AFV8_SAM",
+      "Linebreaker_SAM",
+      "AssaultCarrier1",
+      "Frigate1"
+     ]
+    }
+   }
+  },
+  "AAM4": {
+   "name": "AAM-36 Scimitar",
+   "game_code": "MSL",
+   "cost_musd": 2.1,
+   "armor_tier": 1.0,
+   "summary": "An active radar guided, beyond-visual-range air-to-air missile. The Scimitar maintains constant thrust and mid-course acceleration thanks to its ramjet engine, which can burn for up to a minute and gives the scimitar excellent speed and range.",
+   "description": "AAM-36 Scimitar: MSL. $2.1m. Mass 200 kg. Fired from mounts: AAM4_double, AAM4_double_internal, AAM4_double_internal_compact, AAM4_single, AAM4_single_internal, AAM4_triple_internal, AAM4x8.",
+   "stats": {
+    "armor_tier": 1.0,
+    "damage_tolerance": 0.0,
+    "sight_range_m": 2000.0,
+    "radar_signature": 0.01,
+    "cost": 2.1,
+    "mass": 200.0,
+    "size_m": [
+     3.7,
+     0.5,
+     0.5
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use AAM4",
+    "fired_by": {
+     "mounts": [
+      "AAM4_double",
+      "AAM4_double_internal",
+      "AAM4_double_internal_compact",
+      "AAM4_single",
+      "AAM4_single_internal",
+      "AAM4_triple_internal",
+      "AAM4x8"
+     ],
+     "units": []
+    }
+   }
+  },
+  "AGM1": {
+   "name": "AGM-48 ",
+   "game_code": "MSL",
+   "cost_musd": 0.09,
+   "armor_tier": 0.1,
+   "summary": "Effective against ground targets or slow-flying aircraft at ranges of up to 8km, the AGM-48 can maneuver erratically to make interception difficult.",
+   "description": "AGM-48: MSL. $0.09m. Mass 50 kg. Fired from mounts: AGM1_double, AGM1_double_compact, AGM1_floorLauncher_QuadVTOL1, AGM1_quad, AGM1_quad_internal, AGM1_single, AGM1_triple, AGM1_rotaryLauncher_UtilityHelo1, AGM1_double_line. Fired by units: 6x6_1_AT, Corvette1, PatrolBoat1.",
+   "stats": {
+    "armor_tier": 0.1,
+    "damage_tolerance": 0.0,
+    "sight_range_m": 2000.0,
+    "radar_signature": 0.02,
+    "cost": 0.09,
+    "mass": 50.0,
+    "size_m": [
+     1.6,
+     0.2,
+     0.2
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use AGM1",
+    "fired_by": {
+     "mounts": [
+      "AGM1_double",
+      "AGM1_double_compact",
+      "AGM1_floorLauncher_QuadVTOL1",
+      "AGM1_quad",
+      "AGM1_quad_internal",
+      "AGM1_single",
+      "AGM1_triple",
+      "AGM1_rotaryLauncher_UtilityHelo1",
+      "AGM1_double_line"
+     ],
+     "units": [
+      "6x6_1_AT",
+      "Corvette1",
+      "PatrolBoat1"
+     ]
+    }
+   }
+  },
+  "AGM2": {
+   "name": "ATP-1",
+   "game_code": "MSL",
+   "cost_musd": 0.1,
+   "armor_tier": 0.1,
+   "summary": "Designed specifically for anti-armor applications, this short range fire-and-forget missile is ideal for penetrating well protected tanks from any angle.",
+   "description": "ATP-1: MSL. $0.1m. Fired from mounts: AGM2_6Pod, AGM2_internalx4.",
+   "stats": {
+    "armor_tier": 0.1,
+    "damage_tolerance": 0.0,
+    "sight_range_m": 2000.0,
+    "radar_signature": 0.02,
+    "cost": 0.1,
+    "mass": 0.0,
+    "size_m": [
+     1.6,
+     0.2,
+     0.2
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use AGM2",
+    "fired_by": {
+     "mounts": [
+      "AGM2_6Pod",
+      "AGM2_internalx4"
+     ],
+     "units": []
+    }
+   }
+  },
+  "AGM_heavy": {
+   "name": "AGM-68",
+   "game_code": "MSL",
+   "cost_musd": 0.12,
+   "armor_tier": 0.1,
+   "summary": "The AGM-68 is a large, optically guided missile capable of destroying structures and heavily armored vehicles. It follows an unpredictable trajectory to avoid interception.",
+   "description": "AGM-68: MSL. $0.12m. Mass 250 kg. Fired from mounts: AGM_heavyx2, AGM_heavy_internal, AGM_heavy_internalx2, AGM_heavy_internalx4, AGM_heavy_internalx6, AGM_heavy_internalx8, AGM_heavy_single, AGM_heavy_triple.",
+   "stats": {
+    "armor_tier": 0.1,
+    "damage_tolerance": 0.0,
+    "sight_range_m": 2500.0,
+    "radar_signature": 0.05,
+    "cost": 0.12,
+    "mass": 250.0,
+    "size_m": [
+     2.5,
+     0.5,
+     0.5
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use AGM_heavy",
+    "fired_by": {
+     "mounts": [
+      "AGM_heavyx2",
+      "AGM_heavy_internal",
+      "AGM_heavy_internalx2",
+      "AGM_heavy_internalx4",
+      "AGM_heavy_internalx6",
+      "AGM_heavy_internalx8",
+      "AGM_heavy_single",
+      "AGM_heavy_triple"
+     ],
+     "units": []
+    }
+   }
+  },
+  "AIR-2_Genie": {
+   "name": "AIR-2 Genie",
+   "game_code": "MSL",
+   "cost_musd": 15.0,
+   "armor_tier": 0.1,
+   "summary": "Unguided air-to-air rocket with a 1.5kt nuclear warhead and a 12-second time delay fuse. Why is this still in the inventory?",
+   "description": "AIR-2 Genie: MSL. $15m. Mass 373 kg. Fired from mounts: AIR-2_Genie_single. Needs event content.",
+   "stats": {
+    "armor_tier": 0.1,
+    "damage_tolerance": 0.0,
+    "sight_range_m": 6000.0,
+    "radar_signature": 0.25,
+    "cost": 15.0,
+    "mass": 373.0,
+    "size_m": [
+     2.5,
+     0.5,
+     0.5
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": true
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use AIR-2_Genie",
+    "fired_by": {
+     "mounts": [
+      "AIR-2_Genie_single"
+     ],
+     "units": []
+    }
+   }
+  },
+  "ARM1": {
+   "name": "ARAD-116",
+   "game_code": "MSL",
+   "cost_musd": 0.68,
+   "armor_tier": 0.1,
+   "summary": "Ideal for attacking SAM sites at beyond visual range, this anti-radiation missile is capable of high range and speed and specifically targets radar emission sources. If not provided a target, it will identify its own from incoming radar signals.",
+   "description": "ARAD-116: MSL. $0.68m. Mass 400 kg. Fired from mounts: ARM1_double, ARM1_internalx2, ARM1_single, ARM1_internalx4.",
+   "stats": {
+    "armor_tier": 0.1,
+    "damage_tolerance": 0.0,
+    "sight_range_m": 2500.0,
+    "radar_signature": 0.02,
+    "cost": 0.68,
+    "mass": 400.0,
+    "size_m": [
+     4.4,
+     0.3,
+     0.3
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use ARM1",
+    "fired_by": {
+     "mounts": [
+      "ARM1_double",
+      "ARM1_internalx2",
+      "ARM1_single",
+      "ARM1_internalx4"
+     ],
+     "units": []
+    }
+   }
+  },
+  "AShM1": {
+   "name": "AShM-300",
+   "game_code": "MSL",
+   "cost_musd": 2.0,
+   "armor_tier": 0.1,
+   "summary": "This anti-ship cruise missile can be launched from aircraft or vertically by the Dynamo class Destroyer. It uses a low altitude sea-skimming flight profile and supersonic speeds to penetrate enemy air defense systems.",
+   "description": "AShM-300: MSL. $2m. Mass 600 kg. Fired from mounts: AShM1_internal, AShM1_internalx2, AShM1_internalx4_flat, AShM1_internalx4_stack, AShM1_internalx6, AShM1_single, AShM1x2. Fired by units: Destroyer1.",
+   "stats": {
+    "armor_tier": 0.1,
+    "damage_tolerance": 0.0,
+    "sight_range_m": 1200.0,
+    "radar_signature": 0.005,
+    "cost": 2.0,
+    "mass": 600.0,
+    "size_m": [
+     4.4,
+     3.2,
+     0.6
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use AShM1",
+    "fired_by": {
+     "mounts": [
+      "AShM1_internal",
+      "AShM1_internalx2",
+      "AShM1_internalx4_flat",
+      "AShM1_internalx4_stack",
+      "AShM1_internalx6",
+      "AShM1_single",
+      "AShM1x2"
+     ],
+     "units": [
+      "Destroyer1"
+     ]
+    }
+   }
+  },
+  "AShM2": {
+   "name": "AGM-99",
+   "game_code": "MSL",
+   "cost_musd": 1.25,
+   "armor_tier": 0.1,
+   "summary": "A subsonic anti-ship missile with a very low altitude cruise profile and pop-up terminal attack mode designed to penetrate ship defenses. Can be deployed from aircraft or launched from an Argus Class Frigate.",
+   "description": "AGM-99: MSL. $1.25m. Mass 450 kg. Fired from mounts: AShM2_double, AShM2_single, AShM2_internalx4, AShM2_internalx8, AShM2_internalx2_stack, AShM2_internal_single. Fired by units: Frigate1.",
+   "stats": {
+    "armor_tier": 0.1,
+    "damage_tolerance": 0.0,
+    "sight_range_m": 1000.0,
+    "radar_signature": 0.008,
+    "cost": 1.25,
+    "mass": 450.0,
+    "size_m": [
+     3.9,
+     0.4,
+     0.4
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use AShM2",
+    "fired_by": {
+     "mounts": [
+      "AShM2_double",
+      "AShM2_single",
+      "AShM2_internalx4",
+      "AShM2_internalx8",
+      "AShM2_internalx2_stack",
+      "AShM2_internal_single"
+     ],
+     "units": [
+      "Frigate1"
+     ]
+    }
+   }
+  },
+  "AShM3": {
+   "name": "Tusko-B (HE)",
+   "game_code": "MSL",
+   "cost_musd": 1.65,
+   "armor_tier": 0.1,
+   "summary": "Long-range anti-surface missile employing a quasi-ballistic trajectory, allowing it to reach distant targets at supersonic speeds.",
+   "description": "Tusko-B (HE): MSL. $1.65m. Mass 650 kg. Fired from mounts: AShM3_internalx2, AShM3_internalx4_flat, AShM3_internalx4_stack, AShM3_single.",
+   "stats": {
+    "armor_tier": 0.1,
+    "damage_tolerance": 0.0,
+    "sight_range_m": 2500.0,
+    "radar_signature": 0.07,
+    "cost": 1.65,
+    "mass": 650.0,
+    "size_m": [
+     3.9,
+     0.6,
+     0.6
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use AShM3",
+    "fired_by": {
+     "mounts": [
+      "AShM3_internalx2",
+      "AShM3_internalx4_flat",
+      "AShM3_internalx4_stack",
+      "AShM3_single"
+     ],
+     "units": []
+    }
+   }
+  },
+  "ballisticMissile1": {
+   "name": "Piledriver TBM (HE)",
+   "game_code": "MSL",
+   "cost_musd": 8.35,
+   "armor_tier": 0.1,
+   "summary": "Designed for long-range precision strikes against high value targets, this tactical ballistic missile leaves the atmosphere before reentering on a steep trajectory, exceeding Mach 4 on impact. The Piledriver is virtually impossible to intercept without long range missile defenses in the vicinity of the target.",
+   "description": "Piledriver TBM (HE): MSL. $8.35m. Mass 2500 kg. Fired from mounts: BallisticMissile1_internalx2, BallisticMissile1_single. Fired by units: Truck2-TBM.",
+   "stats": {
+    "armor_tier": 0.1,
+    "damage_tolerance": 0.0,
+    "sight_range_m": 5000.0,
+    "radar_signature": 0.1,
+    "cost": 8.35,
+    "mass": 2500.0,
+    "size_m": [
+     6.9,
+     1.0,
+     1.0
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use ballisticMissile1",
+    "fired_by": {
+     "mounts": [
+      "BallisticMissile1_internalx2",
+      "BallisticMissile1_single"
+     ],
+     "units": [
+      "Truck2-TBM"
+     ]
+    }
+   }
+  },
+  "ballisticMissile1_tacNuke": {
+   "name": "Piledriver TBM (20kt)",
+   "game_code": "MSL",
+   "cost_musd": 36.35,
+   "armor_tier": 0.1,
+   "summary": "Designed for long-range precision strikes against high value targets, this tactical ballistic missile leaves the atmosphere before reentering on a steep trajectory, exceeding Mach 4 on impact. The Piledriver is virtually impossible to intercept without long range missile defenses in the vicinity of the target.",
+   "description": "Piledriver TBM (20kt): MSL. $36.35m. Mass 2500 kg. Fired from mounts: BallisticMissile1_tacNuke_internalx2, BallisticMissile1_tacNuke_single. Fired by units: Truck2-TBM-N.",
+   "stats": {
+    "armor_tier": 0.1,
+    "damage_tolerance": 0.0,
+    "sight_range_m": 5000.0,
+    "radar_signature": 0.1,
+    "cost": 36.35,
+    "mass": 2500.0,
+    "size_m": [
+     6.9,
+     1.0,
+     1.0
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use ballisticMissile1_tacNuke",
+    "fired_by": {
+     "mounts": [
+      "BallisticMissile1_tacNuke_internalx2",
+      "BallisticMissile1_tacNuke_single"
+     ],
+     "units": [
+      "Truck2-TBM-N"
+     ]
+    }
+   }
+  },
+  "CruiseMissile1": {
+   "name": "ALM-C450",
+   "game_code": "MSL",
+   "cost_musd": 1.5,
+   "armor_tier": 0.1,
+   "summary": "Flying at subsonic speeds along a terrain-hugging flight path, this cruise missile is difficult to detect and can overwhelm defenses in large numbers.",
+   "description": "ALM-C450: MSL. $1.5m. Mass 900 kg. Fired from mounts: CruiseMissile1_internal, CruiseMissile1_internalx2, CruiseMissile1_internalx3, CruiseMissile1_internalx4, CruiseMissile1_internalx6.",
+   "stats": {
+    "armor_tier": 0.1,
+    "damage_tolerance": 0.0,
+    "sight_range_m": 1500.0,
+    "radar_signature": 0.005,
+    "cost": 1.5,
+    "mass": 900.0,
+    "size_m": [
+     4.4,
+     3.2,
+     0.6
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use CruiseMissile1",
+    "fired_by": {
+     "mounts": [
+      "CruiseMissile1_internal",
+      "CruiseMissile1_internalx2",
+      "CruiseMissile1_internalx3",
+      "CruiseMissile1_internalx4",
+      "CruiseMissile1_internalx6"
+     ],
+     "units": []
+    }
+   }
+  },
+  "CruiseMissile20kt": {
+   "name": "ALND-4 (20kt)",
+   "game_code": "MSL",
+   "cost_musd": 32.0,
+   "armor_tier": 0.1,
+   "summary": "The ALND-4 (Air Launched Nuclear Deterrent) is a long range subsonic cruise missile carrying a tactical nuclear warhead.",
+   "description": "ALND-4 (20kt): MSL. $32m. Mass 1280 kg. Fired from mounts: CruiseMissile20kt_internalx2.",
+   "stats": {
+    "armor_tier": 0.1,
+    "damage_tolerance": 0.0,
+    "sight_range_m": 1500.0,
+    "radar_signature": 0.005,
+    "cost": 32.0,
+    "mass": 1280.0,
+    "size_m": [
+     6.3,
+     2.7,
+     1.0
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use CruiseMissile20kt",
+    "fired_by": {
+     "mounts": [
+      "CruiseMissile20kt_internalx2"
+     ],
+     "units": []
+    }
+   }
+  },
+  "Missile_G2G": {
+   "name": "AT-145",
+   "game_code": "MSL",
+   "cost_musd": 0.08,
+   "armor_tier": 0.1,
+   "summary": "Short-range anti-tank guided missile designed for knocking out vehicles, emplacements,  and small buildings",
+   "description": "AT-145: MSL. $0.08m. Mass 20 kg. Fired from mounts: ATGM1_quad. Fired by units: LightTruck1_AT, AFV8_IFV, Linebreaker_IFV, MBT1, Emplacement1_ATGM.",
+   "stats": {
+    "armor_tier": 0.1,
+    "damage_tolerance": 0.0,
+    "sight_range_m": 2000.0,
+    "radar_signature": 0.02,
+    "cost": 0.08,
+    "mass": 20.0,
+    "size_m": [
+     1.3,
+     0.1,
+     0.1
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use Missile_G2G",
+    "fired_by": {
+     "mounts": [
+      "ATGM1_quad"
+     ],
+     "units": [
+      "LightTruck1_AT",
+      "AFV8_IFV",
+      "Linebreaker_IFV",
+      "MBT1",
+      "Emplacement1_ATGM"
+     ]
+    }
+   }
+  },
+  "Rocket1": {
+   "name": "AGR-18 Lynchpin",
+   "game_code": "MSL",
+   "cost_musd": 0.04,
+   "armor_tier": 0.1,
+   "summary": "Short range 70mm rocket with a laser guidance package providing limited maneuverability. Launching aircraft must aim at the target and keep it selected to provide guidance.",
+   "description": "AGR-18 Lynchpin: MSL. $0.04m. Mass 11 kg. Fired from mounts: RocketPod1_single, RocketPod1_triple.",
+   "stats": {
+    "armor_tier": 0.1,
+    "damage_tolerance": 0.0,
+    "sight_range_m": 1500.0,
+    "radar_signature": 0.01,
+    "cost": 0.04,
+    "mass": 11.0,
+    "size_m": [
+     1.6,
+     0.2,
+     0.2
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use Rocket1",
+    "fired_by": {
+     "mounts": [
+      "RocketPod1_single",
+      "RocketPod1_triple"
+     ],
+     "units": []
+    }
+   }
+  },
+  "Rocket2": {
+   "name": "AGR-24 Kingpin",
+   "game_code": "MSL",
+   "cost_musd": 0.09,
+   "armor_tier": 0.1,
+   "summary": "Medium range 127mm rocket with a laser guidance package providing limited maneuverability. Launching aircraft must aim at the target and keep it selected to provide guidance.",
+   "description": "AGR-24 Kingpin: MSL. $0.09m. Mass 58 kg. Fired from mounts: Rocket2_4Pod, Rocket2_4Podx3.",
+   "stats": {
+    "armor_tier": 0.1,
+    "damage_tolerance": 0.0,
+    "sight_range_m": 2000.0,
+    "radar_signature": 0.01,
+    "cost": 0.09,
+    "mass": 58.0,
+    "size_m": [
+     1.6,
+     0.2,
+     0.2
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use Rocket2",
+    "fired_by": {
+     "mounts": [
+      "Rocket2_4Pod",
+      "Rocket2_4Podx3"
+     ],
+     "units": []
+    }
+   }
+  },
+  "SAM_IR1": {
+   "name": "IRM-S1",
+   "game_code": "MSL",
+   "cost_musd": 0.04,
+   "armor_tier": 0.1,
+   "summary": "Carried by air defense vehicles and light aircraft, this heat-seeking missile is effective against air targets at a range up to 5km",
+   "description": "IRM-S1: MSL. $0.04m. Mass 10 kg. Fired from mounts: IRMS1_double, IRMS1_internalx2, IRMS1_single, IRMS1_triple. Fired by units: LightTruck1_AA, UGV1_SAM, 6x6_1_AA, LandingCraft1, PatrolBoat1, Emplacement1_MANPADS.",
+   "stats": {
+    "armor_tier": 0.1,
+    "damage_tolerance": 0.0,
+    "sight_range_m": 1500.0,
+    "radar_signature": 0.01,
+    "cost": 0.04,
+    "mass": 10.0,
+    "size_m": [
+     1.5,
+     0.1,
+     0.1
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use SAM_IR1",
+    "fired_by": {
+     "mounts": [
+      "IRMS1_double",
+      "IRMS1_internalx2",
+      "IRMS1_single",
+      "IRMS1_triple"
+     ],
+     "units": [
+      "LightTruck1_AA",
+      "UGV1_SAM",
+      "6x6_1_AA",
+      "LandingCraft1",
+      "PatrolBoat1",
+      "Emplacement1_MANPADS"
+     ]
+    }
+   }
+  },
+  "SAM_Radar1": {
+   "name": "RAM-45",
+   "game_code": "MSL",
+   "cost_musd": 0.2,
+   "armor_tier": 0.1,
+   "summary": "Vertically launched missile effective against aerial radar returns at a range up to 15km",
+   "description": "RAM-45: MSL. $0.2m. Mass 170 kg. Fired by units: RadarSAM1, AssaultCarrier1, Corvette1, FleetCarrier1, SmallCarrier1.",
+   "stats": {
+    "armor_tier": 0.1,
+    "damage_tolerance": 0.0,
+    "sight_range_m": 2500.0,
+    "radar_signature": 0.05,
+    "cost": 0.2,
+    "mass": 170.0,
+    "size_m": [
+     2.9,
+     0.3,
+     0.3
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use SAM_Radar1",
+    "fired_by": {
+     "mounts": [],
+     "units": [
+      "RadarSAM1",
+      "AssaultCarrier1",
+      "Corvette1",
+      "FleetCarrier1",
+      "SmallCarrier1"
+     ]
+    }
+   }
+  },
+  "SAM_Radar2": {
+   "name": "StratoLance R9",
+   "game_code": "MSL",
+   "cost_musd": 4.0,
+   "armor_tier": 0.1,
+   "summary": "Long range ground launched semi-active radar homing missile",
+   "description": "StratoLance R9: MSL. $4m. Fired by units: SAMTrailer1, Truck2-RSAM, Destroyer1.",
+   "stats": {
+    "armor_tier": 0.1,
+    "damage_tolerance": 0.0,
+    "sight_range_m": 4000.0,
+    "radar_signature": 0.1,
+    "cost": 4.0,
+    "mass": 0.0,
+    "size_m": [
+     5.0,
+     0.3,
+     0.3
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use SAM_Radar2",
+    "fired_by": {
+     "mounts": [],
+     "units": [
+      "SAMTrailer1",
+      "Truck2-RSAM",
+      "Destroyer1"
+     ]
+    }
+   }
+  },
+  "Shell_76mm_guided": {
+   "name": "76mm Guided Shell",
+   "game_code": "SHL",
+   "cost_musd": 0.015,
+   "armor_tier": 0.1,
+   "summary": "A 3kg HE warhead housed in a fin-stabilised airframe. Uses canard control for terminal guidance that is provided by an electro-optical seeker head.",
+   "description": "76mm Guided Shell: SHL. $0.015m. Mass 6.5 kg.",
+   "stats": {
+    "armor_tier": 0.1,
+    "damage_tolerance": 0.0,
+    "sight_range_m": 1000.0,
+    "radar_signature": 0.01,
+    "cost": 0.015,
+    "mass": 6.5,
+    "size_m": [
+     0.4,
+     0.1,
+     0.1
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use Shell_76mm_guided",
+    "fired_by": {
+     "mounts": [],
+     "units": []
+    }
+   }
+  },
+  "bomb_250_glide": {
+   "name": "PAB-250LR",
+   "game_code": "BOMB",
+   "cost_musd": 0.105,
+   "armor_tier": 1.0,
+   "summary": "Optically guided 250kg bomb, fitted with range extension kit to allow it to glide over long distances.",
+   "description": "PAB-250LR: BOMB. $0.105m. Mass 270 kg. Fired from mounts: bomb_250_glide_single, bomb_250_glide_double, bomb_250_glide_internal, bomb_250_glide_internalx2, bomb_250_glide_internalx3, bomb_250_glide_internalx8, bomb_250_glide_rotaryx30, bomb_250_glide_rotaryx10, bomb_250_glide_internalx18.",
+   "stats": {
+    "armor_tier": 1.0,
+    "damage_tolerance": 1.0,
+    "sight_range_m": 2500.0,
+    "radar_signature": 0.1,
+    "cost": 0.105,
+    "mass": 270.0,
+    "size_m": [
+     2.2,
+     0.3,
+     0.3
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use bomb_250_glide",
+    "fired_by": {
+     "mounts": [
+      "bomb_250_glide_single",
+      "bomb_250_glide_double",
+      "bomb_250_glide_internal",
+      "bomb_250_glide_internalx2",
+      "bomb_250_glide_internalx3",
+      "bomb_250_glide_internalx8",
+      "bomb_250_glide_rotaryx30",
+      "bomb_250_glide_rotaryx10",
+      "bomb_250_glide_internalx18"
+     ],
+     "units": []
+    }
+   }
+  },
+  "bomb_500_glide": {
+   "name": "GBM-500LR",
+   "game_code": "BOMB",
+   "cost_musd": 2.5,
+   "armor_tier": 1.0,
+   "summary": "Upon arrival within 2.5km (1.6mi) of the designated target, this 500kg glide bomb dispenses 12 GS25 submunitions capable of independently finding and targeting hostile units in the vicinity.",
+   "description": "GBM-500LR: BOMB. $2.5m. Mass 500 kg. Fired from mounts: bomb_500_glide_single, bomb_500_glide_internalx1, bomb_500_glide_internalx4_flat, bomb_500_glide_internalx6.",
+   "stats": {
+    "armor_tier": 1.0,
+    "damage_tolerance": 1.0,
+    "sight_range_m": 2500.0,
+    "radar_signature": 0.001,
+    "cost": 2.5,
+    "mass": 500.0,
+    "size_m": [
+     4.1,
+     0.4,
+     0.4
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use bomb_500_glide",
+    "fired_by": {
+     "mounts": [
+      "bomb_500_glide_single",
+      "bomb_500_glide_internalx1",
+      "bomb_500_glide_internalx4_flat",
+      "bomb_500_glide_internalx6"
+     ],
+     "units": []
+    }
+   }
+  },
+  "AGM_scanner1": {
+   "name": "Eyeball Mk.II",
+   "game_code": "MSL",
+   "cost_musd": 0.09,
+   "armor_tier": 0.1,
+   "summary": "This modified AGM-48 replaces the missile's usual warhead with a panoramic optical sensor suite capable of detecting enemy targets and registering them as contacts on faction datalink",
+   "description": "Eyeball Mk.II: MSL. $0.09m. Mass 50 kg. Fired from mounts: AGM_scanner1_double_compact, AGM_scanner1_double_line.",
+   "stats": {
+    "armor_tier": 0.1,
+    "damage_tolerance": 0.0,
+    "sight_range_m": 2000.0,
+    "radar_signature": 0.02,
+    "cost": 0.09,
+    "mass": 50.0,
+    "size_m": [
+     1.6,
+     0.2,
+     0.2
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use AGM_scanner1",
+    "fired_by": {
+     "mounts": [
+      "AGM_scanner1_double_compact",
+      "AGM_scanner1_double_line"
+     ],
+     "units": []
+    }
+   }
+  },
+  "ARH1": {
+   "name": "NL-98",
+   "game_code": "MSL",
+   "cost_musd": 0.89,
+   "armor_tier": 1.0,
+   "summary": "A surface-launched active radar homing missile. Uses a combination of inertial guidance and terminal radar homing, and can be fired at aerial targets on datalink from beyond visual range.",
+   "description": "NL-98: MSL. $0.89m. Mass 210 kg. Fired by units: Frigate1.",
+   "stats": {
+    "armor_tier": 1.0,
+    "damage_tolerance": 0.0,
+    "sight_range_m": 1500.0,
+    "radar_signature": 0.01,
+    "cost": 0.89,
+    "mass": 210.0,
+    "size_m": [
+     3.5,
+     0.4,
+     0.4
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use ARH1",
+    "fired_by": {
+     "mounts": [],
+     "units": [
+      "Frigate1"
+     ]
+    }
+   }
+  },
+  "submunition1": {
+   "name": "GS25",
+   "game_code": "MSL",
+   "cost_musd": 0.04,
+   "armor_tier": 1.0,
+   "summary": "25kg optically guided submunition packing a shaped charge warhead",
+   "description": "GS25: MSL. $0.04m. Mass 25 kg.",
+   "stats": {
+    "armor_tier": 1.0,
+    "damage_tolerance": 1.0,
+    "sight_range_m": 700.0,
+    "radar_signature": 0.005,
+    "cost": 0.04,
+    "mass": 25.0,
+    "size_m": [
+     0.6,
+     0.2,
+     0.2
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use submunition1",
+    "fired_by": {
+     "mounts": [],
+     "units": []
+    }
+   }
+  },
+  "Shell_127mm_guided": {
+   "name": "127mm Guided Shell",
+   "game_code": "SHL",
+   "cost_musd": 0.04,
+   "armor_tier": 0.1,
+   "summary": "A 10kg HE warhead housed in a fin-stabilised airframe. Uses canard control for terminal guidance that is provided by an electro-optical seeker head.",
+   "description": "127mm Guided Shell: SHL. $0.04m. Mass 30 kg.",
+   "stats": {
+    "armor_tier": 0.1,
+    "damage_tolerance": 0.0,
+    "sight_range_m": 1500.0,
+    "radar_signature": 0.01,
+    "cost": 0.04,
+    "mass": 30.0,
+    "size_m": [
+     0.7,
+     0.2,
+     0.2
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use Shell_127mm_guided",
+    "fired_by": {
+     "mounts": [],
+     "units": []
+    }
+   }
+  },
+  "bomb_ufo": {
+   "name": "???",
+   "game_code": "???",
+   "cost_musd": 0.0,
+   "armor_tier": 1.0,
+   "summary": "?????",
+   "description": "???: ???. $0m. Mass 10 kg. Fired from mounts: bomb_ufo_internal. Needs event content.",
+   "stats": {
+    "armor_tier": 1.0,
+    "damage_tolerance": 1.0,
+    "sight_range_m": 0.0,
+    "radar_signature": 1.0,
+    "cost": 0.0,
+    "mass": 10.0,
+    "size_m": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": true
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use bomb_ufo",
+    "fired_by": {
+     "mounts": [
+      "bomb_ufo_internal"
+     ],
+     "units": []
+    }
+   }
+  },
+  "Shell_155mm_guided": {
+   "name": "155mm Guided Shell",
+   "game_code": "SHL",
+   "cost_musd": 0.05,
+   "armor_tier": 0.1,
+   "summary": "An extended range guided artillery shell, using a combination of inertial navigation and terminal laser guidance to improve its accuracy.",
+   "description": "155mm Guided Shell: SHL. $0.05m. Mass 45 kg.",
+   "stats": {
+    "armor_tier": 0.1,
+    "damage_tolerance": 0.0,
+    "sight_range_m": 1250.0,
+    "radar_signature": 0.01,
+    "cost": 0.05,
+    "mass": 45.0,
+    "size_m": [
+     0.9,
+     0.2,
+     0.2
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use Shell_155mm_guided",
+    "fired_by": {
+     "mounts": [],
+     "units": []
+    }
+   }
+  },
+  "Rocket_MLRS1": {
+   "name": "MLRS rocket",
+   "game_code": "MSL",
+   "cost_musd": 0.2,
+   "armor_tier": 0.1,
+   "summary": "Long range artillery rocket with inertial navigation and terminal laser guidance to improve accuracy. A thermobaric warhead provides enhanced blast effects, ideal for demolishing buildings and defensive structures.",
+   "description": "MLRS rocket: MSL. $0.2m. Mass 300 kg. Fired by units: Truck2-MLRS.",
+   "stats": {
+    "armor_tier": 0.1,
+    "damage_tolerance": 0.0,
+    "sight_range_m": 2000.0,
+    "radar_signature": 0.01,
+    "cost": 0.2,
+    "mass": 300.0,
+    "size_m": [
+     3.9,
+     0.2,
+     0.2
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "missiles",
+    "type_field": "type",
+    "section": "missiles",
+    "lookup": "python tools/catalogUse.py use Rocket_MLRS1",
+    "fired_by": {
+     "mounts": [],
+     "units": [
+      "Truck2-MLRS"
+     ]
+    }
+   }
+  }
+ },
+ "pilots": {
+  "pilotDismounted": {
+   "name": "Pilot",
+   "game_code": "PILOT",
+   "cost_musd": 10.0,
+   "armor_tier": 0.0,
+   "summary": "",
+   "description": "Pilot: PILOT. $10m.",
+   "stats": {
+    "armor_tier": 0.0,
+    "damage_tolerance": 0.0,
+    "sight_range_m": 0.0,
+    "radar_signature": 0.0,
+    "cost": 10.0,
+    "mass": 0.0,
+    "size_m": [
+     1.0,
+     1.0,
+     1.8
+    ],
+    "editor_height_m": [
+     0.0,
+     10000.0
+    ]
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "mission_list": "pilots",
+    "type_field": "type",
+    "section": "pilots",
+    "lookup": "python tools/catalogUse.py use pilotDismounted"
    }
   }
  },

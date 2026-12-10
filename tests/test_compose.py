@@ -19,11 +19,25 @@ def unit(list_name, key):
             "info": analysis.unit_info(list_name, key)}
 
 
-def test_each_layer_has_the_range_its_role_promises():
-    assert layer(unit("vehicles", compose.LONG)) == "long"
-    assert layer(unit("vehicles", compose.MEDIUM)) == "medium"
-    assert layer(unit("vehicles", compose.GUN)) == "gun"
-    assert layer(unit("vehicles", compose.SHORT)) == "short"
+@pytest.mark.parametrize("faction", ["Boscali", "Primeva"])
+def test_each_layer_has_the_range_its_role_promises(faction):
+    r = compose.roles(faction)
+    assert layer(unit("vehicles", r["LONG"])) == "long"
+    assert layer(unit("vehicles", r["MEDIUM"])) == "medium"
+    assert layer(unit("vehicles", r["GUN"])) == "gun"
+    assert layer(unit("vehicles", r["SHORT"])) == "short"
+
+
+@pytest.mark.parametrize("faction", ["Boscali", "Primeva"])
+def test_site_types_are_the_factions_own(faction):   # B4: the platoon types of the game's FactionDefinition, and types the game's missions give that side
+    from nomlib import factions
+    r = compose.roles(faction)
+    platoon = {k for p in factions.platoons(faction) for k in p["units"]}
+    assert {r["SHORT"], r["MEDIUM"], r["GUN"], r["AT"]} <= platoon
+    s = compose.site("S", faction, TARGET, 180, belt_intercepts=False)
+    for u in s["units"]:
+        assert faction in factions.given_to("vehicles", u["type"]), u
+    assert compose.roles("Primeva")["GUN"] == "SPAAG1" and compose.roles("Boscali")["GUN"] == "SPAAG2"
 
 
 def test_site_has_three_layers_and_leaves_the_open_flank_clear():
@@ -54,11 +68,24 @@ def test_column_plans_a_route_or_refuses():
 
 
 def test_front_supplies_are_known_catalog_keys_and_warheads_are_optional():
-    f = compose.front(aircraft=4, warheads=0)
+    f = compose.front("Primeva", aircraft=4, warheads=0)
     assert f["AIAircraftLimit"] == 4 and f["startingWarheads"] == 0
-    assert "startingWarheads" not in compose.front()
+    assert "startingWarheads" not in compose.front("Primeva")
     spec = spec_with(settings={"factions": {"Primeva": f}})
     assert verify(compile_spec(copy.deepcopy(spec))["mission"])["ok"]
+
+
+def test_front_ground_is_the_factions_platoons_and_air_fits_the_side():   # B4: the game's platoons, not a hand-picked mix
+    from nomlib import factions
+    for faction in ("Boscali", "Primeva"):
+        sup = {s["UnitType"]: s["Count"] for s in compose.front(faction)["supplies"]}
+        want = {}
+        for p in factions.platoons(faction):
+            for k, n in p["units"].items():
+                want[k] = want.get(k, 0) + n
+        assert all(sup[k] == n for k, n in want.items())
+        assert all(faction in factions.given_to("aircraft", k) for k in sup if k not in want)
+    assert "CAS1" not in {s["UnitType"] for s in compose.front("Primeva")["supplies"]}   # the game's missions give CAS1 to Boscali only
 
 
 def test_phases_chain_and_end_in_victory():

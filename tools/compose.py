@@ -3,10 +3,12 @@
   site    --id ID --faction F --at X Z --from BEARING [--open-flank B] [--pairs N]
               Air defence in depth around a point, as spec units: an outer radar picket 10 km out on the approach, a StratoLance belt 5.5 km out, point defence at the
               centre. Bearings are compass degrees (0 north, 90 east); --from is where the attacker comes from. --open-flank leaves that side without a belt.
+              The unit types are the faction's own: roles() takes them from the game's platoons (registries/faction-use.json).
   column  --id ID --faction F --type T --count N X0 Z0 X1 Z1 [--map M]
               A convoy whose route is planned over drivable ground (tools/route.py), so it arrives instead of stopping at a coast.
   front   --faction F [--aircraft N] [--warheads N]
-              The faction settings that make the game's own AI keep a war going: supplies, an aircraft limit, a warhead count.
+              The faction settings that make the game's own AI keep a war going: supplies, an aircraft limit, a warhead count. The ground supplies are the
+              faction's own platoons from the game's files; the aircraft are nomlib/defaults.py FRONT_AIR, less any type the game's missions never give the faction.
 
 What the layers rest on: tests/test_compose.py checks that each layer's weapons have the range the layer name promises. The faction-AI facts behind `front` come from
 analysis/area88 (five hands-off recordings, up to 101 minutes) and are candidates, not verified facts: `build` does not list them under RELIES ON, so say so in the handover.
@@ -17,10 +19,36 @@ import math
 import sys
 
 import route as _route
+from nomlib import analysis, factions
+from nomlib.defaults import FRONT_AIR
 
-# role -> catalog key
-EARLY, LONG, MEDIUM, SHORT, GUN = "Truck2-R", "SAMTrailer1", "RadarSAM1", "Linebreaker_SAM", "SPAAG2"
-AT = "6x6_1_AT"   # AFV6 AT: AGM-48 optical missile, 10 km, antiAir 0.5, antiMissile 0
+# The belt launcher is not in any platoon. SAMTrailer1 is the StratoLance launcher seen firing (with an HLT-R or a Truck2-R 40-250 m away, facts
+# sam.stratolance-radar-near and sam.stratolance-radar-distance; a Truck2-RSAM never fired in play), and the game's own missions give it to both sides.
+LONG = "SAMTrailer1"
+PLATOON_ROLES = {"SHORT": "IR_SAM", "MEDIUM": "R_SAM", "GUN": "AAA"}   # role -> the game's VehicleType of the platoon unit that fills it
+
+
+def _anti_surface_range(key):
+    return max((w["range_m"] for w in analysis.unit_info("vehicles", key)["weapons"] if w["category"] not in ("Gun", "gun") and w["anti_surface"] >= 0.5), default=0.0)
+
+
+def roles(faction):
+    """{role: vehicle key} for a faction. SHORT (infrared SAM), MEDIUM (radar SAM) and GUN (anti-air gun) are the units of those classes in the faction's own
+    platoons, AT the platoon's armoured vehicle with the longest anti-surface launcher (the IFV), all from the game's FactionDefinition (registries/faction-use.json).
+    EARLY, the radar truck beside each belt launcher, is the radar truck the game's own missions give the faction most often; LONG is SAMTrailer1 for both sides."""
+    units = [k for p in factions.platoons(faction) for k in p["units"]]
+    if not units:
+        raise ValueError(f"no platoons for faction {faction!r} in registries/faction-use.json (Boscali, Primeva)")
+    cat = analysis.catalog()["groundVehicles"]
+    out = {}
+    for role, cls in PLATOON_ROLES.items():
+        out[role] = next(k for k in units if cat.get(k, {}).get("game_type") == cls)
+    afv = [k for k in units if cat.get(k, {}).get("game_type") == "AFV" and _anti_surface_range(k) > 0]
+    out["AT"] = max(afv, key=_anti_surface_range)
+    radars = [(n, k) for k, o in cat.items() if o.get("game_type") == "RDR" for n in [(factions.sides("vehicles", k) or {}).get(faction, 0)] if n > 0]
+    out["EARLY"] = max(radars)[1]
+    out["LONG"] = LONG
+    return out
 
 
 def polar(centre, bearing, metres):
@@ -38,14 +66,17 @@ def _angle(a, b):
 
 
 def site(id, faction, centre, from_bearing, open_flank=None, pairs=2, picket_m=10000, belt_m=5500, core_m=700, core_intercepts=True, belt_intercepts=True):
-    """Air defence in depth around `centre`. Returns {"units": [spec units], "layers": {"picket": [ids], "belt": [ids], "core": [ids]}}.
+    """Air defence in depth around `centre`, of the faction's own types (roles()). Returns {"units": [spec units], "layers": {"picket": [ids], "belt": [ids], "core": [ids]}}.
     The picket is a radar truck and an infrared SAM, far out and weak. The belt is `pairs` StratoLance launchers each with a radar truck 40 m away, spread across the
-    approach (never within 30 degrees of `open_flank`, so that side is a way round). The core is a Boltstrike and two Anvil guns beside the centre; those three shoot down the
-    player's guided rounds (antiMissile 0.4 or more). `core_intercepts=False` makes the core three Linebreaker infrared SAMs instead, which do not, so missiles and bombs reach the centre.
-    A StratoLance (50 km) shoots down the player's guided rounds anywhere in its range, so a belt of them covers the centre too (flown: deep_strike b3, every round fired ended in the air next to a
-    StratoLance missile). `belt_intercepts=False` makes the belt a Linebreaker SAM and an AFV6 AT at each position, which reach 10 km and do not intercept."""
+    approach (never within 30 degrees of `open_flank`, so that side is a way round). The core is the faction's platoon radar SAM (Boltstrike) and two of its platoon
+    anti-air guns beside the centre; those three shoot down the player's guided rounds (antiMissile 0.4 or more). `core_intercepts=False` makes the core three of the
+    faction's infrared SAMs instead, which do not, so missiles and bombs reach the centre. A StratoLance (50 km) shoots down the player's guided rounds anywhere in its
+    range, so a belt of them covers the centre too (flown: deep_strike b3, every round fired ended in the air next to a StratoLance missile). `belt_intercepts=False`
+    makes the belt an infrared SAM and the faction's platoon IFV at each position, which do not intercept."""
     c = {"x": centre[0], "z": centre[1]} if not isinstance(centre, dict) else centre
     units, layers = [], {"picket": [], "belt": [], "core": []}
+    r = roles(faction)
+    EARLY, MEDIUM, SHORT, GUN, AT = r["EARLY"], r["MEDIUM"], r["SHORT"], r["GUN"], r["AT"]
 
     def add(layer, u):
         units.append(dict(u, faction=faction, hold=True))
@@ -88,14 +119,29 @@ def column(id, faction, type, count, start, goal, map_name="Terrain1", spacing=7
             "route": [{"x": int(x), "z": int(z)} for x, z in path]}
 
 
-AIR = (("Fighter1", 4), ("Multirole1", 3), ("CAS1", 3), ("AttackHelo1", 2))
-GROUND = (("MBT1", 5), ("6x6_1_AA", 2), ("6x6_1_APC", 4), ("LCV45", 4))
+def platoon_ground(faction):
+    """[(vehicle key, count)]: every unit of the faction's own platoons (the game's FactionDefinition), counts summed, in the game's order."""
+    out = {}
+    for p in factions.platoons(faction):
+        for k, n in p["units"].items():
+            out[k] = out.get(k, 0) + int(n)
+    if not out:
+        raise ValueError(f"no platoons for faction {faction!r} in registries/faction-use.json (Boscali, Primeva)")
+    return list(out.items())
 
 
-def front(aircraft=6, warheads=None, air=AIR, ground=GROUND, balance=None, income=None):
+def front_air(faction, air=FRONT_AIR):
+    """The aircraft mix (nomlib/defaults.py FRONT_AIR) less the types the game's own missions never give the faction."""
+    return [(t, n) for t, n in air if faction in factions.given_to("aircraft", t)]
+
+
+def front(faction, aircraft=6, warheads=None, air=None, ground=None, balance=None, income=None):
     """Faction settings (spec `settings.factions[F]`) that keep the game's AI sending aircraft and ground units: a supplies list (the opening ground fill is exactly this list,
     in order, and the aircraft are chosen by the AI), an aircraft limit (never exceeded in five recordings) and, when given, a warhead count (the AI fired 33 nuclear weapons
-    in 101 minutes from a faction with 50; `warheads=0` is the test of whether that number is what allows them)."""
+    in 101 minutes from a faction with 50; `warheads=0` is the test of whether that number is what allows them). The ground supplies default to the faction's own platoons
+    (platoon_ground), the aircraft to front_air."""
+    air = front_air(faction) if air is None else air
+    ground = platoon_ground(faction) if ground is None else ground
     f = {"supplies": [{"UnitType": t, "Count": n} for t, n in list(air) + list(ground)], "AIAircraftLimit": int(aircraft)}
     if warheads is not None:
         f["startingWarheads"] = int(warheads)
@@ -157,7 +203,7 @@ def main(argv=None):
             print(e, file=sys.stderr)
             return 1
     else:
-        out = {a.faction: front(a.aircraft, a.warheads)}
+        out = {a.faction: front(a.faction, a.aircraft, a.warheads)}
     print(json.dumps(out, indent=1))
     return 0
 
