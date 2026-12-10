@@ -6,7 +6,7 @@ from the mission. The words (SITREP, callsign, tags, loadout, rules of engagemen
 failure) come from work/NAME/brief.json, which the agent writes. The page is one of three templates in
 templates/briefings/examples/ (Basic, Standard, Full). templates/briefings/DESIGN_SPEC.md is the contract.
 
-  draft(spec, mission)                  a brief.json prefilled from the mission, TODO where the agent writes
+  draft(spec, mission)                  a brief.json prefilled from the mission, <WRITE ...> placeholders where the agent writes
   problems(spec, mission, brief, v)     every reason the brief cannot be rendered (empty list: it can)
   view(spec, mission, brief, v)         the data a template is filled with
   render(view, variant)                 the finished, self-contained HTML page
@@ -27,6 +27,7 @@ import subprocess
 import tempfile
 
 import paths
+from nomlib.catalog import weapon_label
 
 BRIEF_DIR = os.path.join(paths.REPO, "templates", "briefings")
 TEMPLATES = os.path.join(BRIEF_DIR, "examples")
@@ -34,13 +35,18 @@ SCHEMA = os.path.join(BRIEF_DIR, "brief.schema.json")
 CATALOG = os.path.join(paths.REPO, "catalog", "catalog.json")
 VARIANTS = ("basic", "standard", "full")
 FILES = {"basic": "Basic.html", "standard": "Standard.html", "full": "Full.html"}
-TODO = "TODO"
+TODO = "TODO"   # the old bare marker, still refused when found
+
+
+def W(hint):
+    """A placeholder the agent must replace; it says what goes there and stays within the field's schema length."""
+    return f"<WRITE{hint}>"
 
 # outcome words the briefing never uses: only "Mission Success" and "Mission Failure" (DESIGN_SPEC C6)
 BANNED = re.compile(r"\b(win|wins|winning|won(?!['\u2019]t)|lose|loses|losing|victory|victories|victorious|defeat|defeats|defeated|"
                     r"winner|winners|loser|losers|succeed|succeeds|succeeded|succeeding)\b", re.I)
 LABELLED = re.compile(r"^\s*(intel|hint|hints|note|tip|fact|info)\s*[:\u2014-]", re.I)   # a sitrep note goes straight into the tip, with no label
-TODO_RE = re.compile(r"^TODO(\W|$)")
+TODO_RE = re.compile(r"^(TODO(\W|$)|<WRITE)")
 GROUP_KINDS = ("cluster", "convoy", "formation", "fleet")
 UNIT_LISTS = ("aircraft", "vehicles", "ships", "buildings", "containers", "scenery")
 # triggers that make an event a phase the player acts on, and how many of its rows finish it
@@ -205,7 +211,7 @@ def aircraft_weapons(key):
             rng = (w.get("stats") or {}).get("range_m") or [0, 0]
             prev = out.get(base.lower())
             if prev is None or rng[1] > prev[2][1]:
-                out[base.lower()] = (base, w.get("category", ""), rng)
+                out[base.lower()] = (base, weapon_label(w), rng)
     return out
 
 
@@ -431,7 +437,7 @@ class Facts:
             if kind == "ships" and fac == self.faction and e and e.get("airbase"):
                 x, z = self.pos[name]
                 rearm = f"Land on the {e['name']} and come to a full stop." if "Rearms units nearby" in e.get("description", "") else ""
-                return {"label": e["name"], "airstart": False, "short": "CARRIER" if "Carrier" in e.get("category", "") else "BASE", "x": x, "z": z, "rearm": rearm}
+                return {"label": e["name"], "airstart": False, "short": "CARRIER" if e.get("game_type") in ("CV", "LHA", "LFD") else "BASE", "x": x, "z": z, "rearm": rearm}
         airbases = catalog().get("airbases", {})
         for ab in self.spec.get("airbases", []):
             if isinstance(ab, dict) and ab.get("owner") == self.faction and ab.get("name") in airbases:
@@ -507,19 +513,19 @@ def draft(spec, mission):
         "mission": spec.get("name", ""),
         "_help": HELP,
         "variant": "auto",
-        "operation": re.sub(r"[_\-]+", " ", spec.get("name", "")).strip().upper()[:28] or TODO,
-        "callsign": TODO,
-        "tags": [TODO, TODO],
-        "sitrep": {"headline": TODO, "body": [TODO], "note": TODO},
-        "aircraft": {"name": unit_name(pa) if pa else TODO, "why": TODO, "alt": ""},
-        "loadout": [{"weapon": TODO, "use": TODO}],
-        "roe": [{"lead": TODO, "text": TODO}],
-        "phases": {e["id"]: {"title": e["id"][:40], "story": TODO, "how": TODO, "pace": ""} for e in f.phases},
+        "operation": re.sub(r"[_\-]+", " ", spec.get("name", "")).strip().upper()[:28] or W(" operation name"),
+        "callsign": W(" callsign"),
+        "tags": [W(" tag"), W(" tag")],
+        "sitrep": {"headline": W(": one-line situation headline"), "body": [W(": the situation in 2-3 sentences")], "note": W(": one tip or fact for the pilot")},
+        "aircraft": {"name": unit_name(pa) if pa else W(" aircraft name"), "why": W(": why this aircraft"), "alt": ""},
+        "loadout": [{"weapon": W(" weapon"), "use": W(": when to use it")}],
+        "roe": [{"lead": W(" ROE lead-in"), "text": W(": the rule of engagement")}],
+        "phases": {e["id"]: {"title": e["id"][:40], "story": W(": what this phase is for"), "how": W(": how the pilot does it"), "pace": ""} for e in f.phases},
         "targets": targets,
         "sites": [],
         "rearm": (st or {}).get("rearm", ""),
-        "success": TODO,
-        "failure": TODO,
+        "success": W(": what Mission Success is"),
+        "failure": W(": what Mission Failure is"),
         "fills": [],
     }
 
@@ -695,8 +701,8 @@ def warnings(spec, mission, brief, variant=None):
     st = f.start()
     if entry and st and not st.get("airstart") and not f.player_aircraft():
         ship = next((unit_entry(t) for n, t, fc, k, u in f.placed if k == "ships" and fc == f.faction and (unit_entry(t) or {}).get("name") == st["label"]), None)
-        if ship and "rotary wing and V/STOL" in (ship.get("summary") or "") and not re.search(r"STOVL|VTOL|Helicopter", entry.get("category", "")):
-            out.append(f"the {st['label']} operates rotary-wing and V/STOL aircraft only; the {entry['name']} ({entry.get('category', '')}) may not be able to launch from it")
+        if ship and "rotary wing and V/STOL" in (ship.get("summary") or "") and not (entry.get("stats") or {}).get("vertical_landing"):
+            out.append(f"the {st['label']} operates rotary-wing and V/STOL aircraft only; the {entry['name']} (no vertical landing) may not be able to launch from it")
     if not f.phases:
         out.append("the mission has no visible phase (destroy, reach, spot, capture ...): the briefing lists no targets")
     if f.limit is None and f.hold is None:
@@ -967,6 +973,8 @@ def view(spec, mission, brief, variant=None):
                         name = short_name(f.unit_type(g))
                         if name not in defended:
                             defended.append(name)
+            if len(" + ".join(defended)) > 26:  # the Defended cell is narrow: first words only (StratoLance + Linebreaker)
+                defended = [d.split()[0] for d in defended]
             prow.append({
                 "key": f"t{i}_{j}", "n": n if req else "", "req": req,
                 "label": bt.get("label") or (f.type_label(rid) if unit_row else titles[e["id"]] if k not in ROW_TRIGGERS else rid),

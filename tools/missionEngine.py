@@ -9,7 +9,7 @@ Usage: python tools/missionEngine.py <command> NAME ...      (from the repo root
   set NAME PATH JSON                      set a field anywhere in the spec: player, map, description, settings, events.0.when ...
   remove NAME SECTION ID                  remove a unit, event or airbase by id (airbase: by name)
   show NAME [--spec]                      what the mission holds so far and whether it builds; --spec prints the whole spec
-  build NAME [--spec FILE|-] [--timeline] [--waive CODE]
+  build NAME [--spec FILE|-] [--timeline] [--waive CODE] [--json]
                                           --spec first replaces work/NAME/spec.json with the file (or stdin). Then compile the spec to work/NAME/NAME.json and verify it (verification.py): PASS or FAIL with metrics
   install NAME [--export game|local] [--as GAMENAME] [--force]
                                           (alias: export) copy a built, passing mission to the game's Missions folder and to
@@ -17,7 +17,7 @@ Usage: python tools/missionEngine.py <command> NAME ...      (from the repo root
                                           is not found the mission still goes to exportedMissions/, and the output says so
   brief NAME --draft [--variant V] [--force]
                                           write work/NAME/brief.json for a built mission: the briefing's words, prefilled where the
-                                          mission says them, TODO where the agent writes (templates/briefings/DESIGN_SPEC.md)
+                                          mission says them, <WRITE ...> placeholders where the agent writes (templates/briefings/DESIGN_SPEC.md)
   brief NAME [--variant auto|basic|standard|full] [--brief FILE] [-o FILE] [--no-check]
                                           check the brief and render the player's one-page briefing to work/NAME/briefing.html;
                                           a headless Chrome or Edge checks that it fits one sheet (install copies it into the export)
@@ -407,7 +407,7 @@ def print_relies_and_placement(report):
         print(f"  {x['id']}: {x['what'][:220]}  [{', '.join(ws[:4])}{f' +{len(ws) - 4} more' if len(ws) > 4 else ''}]")
     rows = report.get("placement", [])
     if rows:
-        print("PLACEMENT (final position, ground height and relief within 60 m from the heightmap)")
+        print("PLACEMENT (final position, ground height and relief within 60 m from the ground grid)")
         print(f"  {'id':<24} {'list':<10} {'x':>7} {'z':>7} {'grid':<5} {'ground':>6} {'relief':>6}  objectives; nearest waypoint of a reached event")
         for p in rows:
             np_ = p.get("nearest_point")
@@ -421,6 +421,16 @@ def print_relies_and_placement(report):
     for mv in report.get("auto_moves", []):
         if mv["moved_m"] > 0:
             print(f"  auto: {mv['where']} placed {mv['moved_m']} m from its 'near' point")
+
+
+def briefing_reminder(name):
+    """A reminder for the agent when the mission has no player briefing yet (or one older than the build); None when it is current."""
+    page, mp = os.path.join(folder(name), "briefing.html"), mission_path(name)
+    if os.path.isfile(page) and os.path.isfile(mp) and os.path.getmtime(page) >= os.path.getmtime(mp):
+        return None
+    state = "is out of date" if os.path.isfile(page) else "has not been written"
+    return (f"REMINDER: the player's briefing {state}. Unless the request was quick or simple, run: missionEngine.py brief {name} --draft, replace every <WRITE ...> placeholder "
+            f"in work/{name}/brief.json, then: missionEngine.py brief {name} (SKILL step 6). If you skip it, say so in the handover.")
 
 
 def cmd_build(a):
@@ -461,6 +471,9 @@ def cmd_build(a):
             sys.exit(1)
     if rep["ok"]:
         print(f"\nPlay it: python tools/missionEngine.py install {a.name}")
+        note = briefing_reminder(a.name)
+        if note:
+            print(note)
     sys.exit(0 if rep["ok"] else 1)
 
 
@@ -510,6 +523,8 @@ def cmd_install(a):
         else:
             shutil.copyfile(brief_page, os.path.join(paths.OUT, game_name, "briefing.html"))   # the player's briefing goes with the local copy only
             print(f"briefing copied to {os.path.join(paths.OUT, game_name, 'briefing.html')}")
+    if "local" in done and not os.path.isfile(brief_page):
+        print(briefing_reminder(a.name))
     if "local" in want:
         import sessionlog
         mode = "none" if a.no_logs else a.logs
@@ -540,7 +555,7 @@ def cmd_brief(a):
         if a.variant:
             d["variant"] = a.variant
         atomic_write(bpath, json.dumps(d, indent=2, ensure_ascii=False) + "\n")
-        print(f"wrote work/{a.name}/brief.json: replace every TODO (its _help says what each field holds), then: missionEngine.py brief {a.name}")
+        print(f"wrote work/{a.name}/brief.json: replace every <WRITE ...> placeholder (its _help says what each field holds), then: missionEngine.py brief {a.name}")
         return
     source = a.brief or bpath
     if not os.path.isfile(source):

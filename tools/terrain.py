@@ -1,4 +1,5 @@
-"""Terrain height lookup from world/terrain (bilinear). Run directly for a self-test."""
+"""Ground height lookup from world/terrain: grids sampled from the game's own terrain meshes (tools/extract/terrain.py), read by
+bilinear interpolation. Run directly for a self-test."""
 import array
 import gzip
 import json
@@ -12,6 +13,7 @@ _cache = {}
 
 
 def _load(map_name):
+    """(data, entry, scale) for a map; entry holds x_min, x_max, z_min, z_max, step_m, columns and rows from terrain.json."""
     map_name = maps.canonical(map_name) or map_name  # a display name or alias also works
     if map_name not in _cache:
         with open(os.path.join(TERRAIN_DIR, "terrain.json"), encoding="utf-8") as f:
@@ -20,41 +22,51 @@ def _load(map_name):
         data = array.array("h")
         with gzip.open(os.path.join(TERRAIN_DIR, entry["file"]), "rb") as f:
             data.frombytes(f.read())
-        _cache[map_name] = (data, entry["half_extent_m"], meta["format"]["width"])
+        if len(data) != entry["columns"] * entry["rows"]:
+            raise ValueError(f"{entry['file']}: {len(data)} values, expected {entry['columns']} x {entry['rows']}")
+        _cache[map_name] = (data, entry, meta["format"]["scale_m"])
     return _cache[map_name]
+
+
+def extent(map_name):
+    """(x_min, x_max, z_min, z_max) of the terrain data in metres."""
+    _, e, _ = _load(map_name)
+    return e["x_min"], e["x_max"], e["z_min"], e["z_max"]
 
 
 def in_bounds(map_name, x, z):
     """True when (x, z) lies inside the terrain data, edges included."""
-    _, half, _ = _load(map_name)
-    return -half <= x <= half and -half <= z <= half
+    _, e, _ = _load(map_name)
+    return e["x_min"] <= x <= e["x_max"] and e["z_min"] <= z <= e["z_max"]
 
 
 def height_at(map_name, x, z):
-    """Terrain height in meters (negative below sea level); None outside the terrain data (edges included)."""
-    data, half, n = _load(map_name)
-    if not (-half <= x <= half and -half <= z <= half):
+    """Ground height in metres above sea level (negative below it); None outside the terrain data (edges are inside)."""
+    data, e, scale = _load(map_name)
+    if not (e["x_min"] <= x <= e["x_max"] and e["z_min"] <= z <= e["z_max"]):
         return None
-    u = (x + half) / (2 * half) * (n - 1)
-    r = (n - 1) - (z + half) / (2 * half) * (n - 1)
-    c, rr = min(int(u), n - 2), min(int(r), n - 2)  # on the last row/column, interpolate from the final cell
+    n, rows, step = e["columns"], e["rows"], e["step_m"]
+    u = (x - e["x_min"]) / step
+    r = (e["z_max"] - z) / step
+    c, rr = min(int(u), n - 2), min(int(r), rows - 2)  # on the last row/column, interpolate from the final cell
     fu, fr = u - c, r - rr
-    top = data[rr * n + c] * (1 - fu) + data[rr * n + c + 1] * fu
-    bottom = data[(rr + 1) * n + c] * (1 - fu) + data[(rr + 1) * n + c + 1] * fu
-    return top * (1 - fr) + bottom * fr
+    i = rr * n + c
+    top = data[i] * (1 - fu) + data[i + 1] * fu
+    bottom = data[i + n] * (1 - fu) + data[i + n + 1] * fu
+    return (top * (1 - fr) + bottom * fr) * scale
 
 
 if __name__ == "__main__":
     for name in maps.keys():
-        _, half, _ = _load(name)
-        print(f"{name}: half extent {half} m | height at (0, 0): {height_at(name, 0, 0):.1f} m | outside: {height_at(name, half + 1, 0)}")
+        x0, x1, z0, z1 = extent(name)
+        print(f"{name}: x {x0:g} to {x1:g} m, z {z0:g} to {z1:g} m | height at (0, 0): {height_at(name, 0, 0):.1f} m | outside: {height_at(name, x1 + 1, 0)}")
     print("Maris Airport area (13045, 19568):", round(height_at("Terrain1", 13045, 19568), 1), "m")
 
 
 # ---- derived helpers (one definition for the validator, the builder and any generator) ---------------------------------------------
 
 def max_within(map_name, x, z, radius, step=20.0):
-    """Highest heightmap value on a lattice inside the disc of `radius` metres (spacing at most `step`; the lattice always reaches the radius).
+    """Highest ground height on a lattice inside the disc of `radius` metres (spacing at most `step`; the lattice always reaches the radius).
     Points outside the terrain data count as very low (-1e9)."""
     import math
 
@@ -73,7 +85,7 @@ def max_within(map_name, x, z, radius, step=20.0):
 
 
 def relief(map_name, x, z, radius, step=20.0):
-    """Highest minus lowest heightmap value over a square grid of side 2 x radius (a flatness measure)."""
+    """Highest minus lowest ground height over a square grid of side 2 x radius (a flatness measure)."""
     lo, hi = 1e9, -1e9
     n = max(1, int(radius // step))
     for i in range(-n, n + 1):
@@ -85,12 +97,14 @@ def relief(map_name, x, z, radius, step=20.0):
 
 
 def is_open_water(map_name, x, z, clear=100.0):
-    """True if the heightmap is at most 0 m everywhere within `clear` metres (the validator's ships-clear-of-land test)."""
+    """True if the ground is at most 0 m (sea) everywhere within `clear` metres (the validator's ships-clear-of-land test)."""
     return in_bounds(map_name, x, z) and max_within(map_name, x, z, clear) <= 0
 
 
 def is_flat_land(map_name, x, z, radius=60.0, min_height=15.0, max_relief=6.0):
-    """True if the ground is above min_height (well inland of a coast) and flat within radius (relief at most max_relief)."""
+    """True if the ground is above min_height and flat within radius (relief at most max_relief). The defaults are design margins, kept in December 2026
+    when the ground grid was replaced: 15 m keeps auto sites off the low coastal ground the compiler warns about (not a measured limit; the game's own
+    missions use lower ground), and 6 m is the relief of the runway strip that tested fine (tanks on 37-43 m of relief fell or never moved)."""
     if not in_bounds(map_name, x, z):
         return False
     r = relief(map_name, x, z, radius)
@@ -129,7 +143,7 @@ def nearest_flat_land(map_name, x, z, max_r=6000.0, step=200.0, **kw):
 
 
 def distance_to_water(map_name, x, z, max_r=300.0, step=25.0):
-    """Distance in metres from (x, z) to the nearest heightmap point at or below 0 m, in growing rings up to max_r; None if none within max_r."""
+    """Distance in metres from (x, z) to the nearest grid point at or below 0 m (sea), in growing rings up to max_r; None if none within max_r."""
     import math
     r = 0.0
     while r <= max_r:
@@ -144,7 +158,7 @@ def distance_to_water(map_name, x, z, max_r=300.0, step=25.0):
 
 
 def distance_to_land(map_name, x, z, max_r=2000.0, step=20.0):
-    """Distance in metres from (x, z) to the nearest heightmap point above 0 m, searched in growing rings up to max_r; None if none within max_r."""
+    """Distance in metres from (x, z) to the nearest grid point above 0 m (land), searched in growing rings up to max_r; None if none within max_r."""
     import math
     r = 0.0
     while r <= max_r:

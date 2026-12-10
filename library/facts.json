@@ -355,7 +355,7 @@
   },
   {
    "id": "place.vehicle-below",
-   "text": "A vehicle placed 3, 10 or 30 m below the heightmap fell through the ground; one placed where the heightmap reads 6.4 m or less (over water or just inland of one coast) was removed within 2 s; one placed above the heightmap fell and settled (28-163 m above survived); one 3 m above flat ground rested about 2 m above the heightmap.",
+   "text": "A vehicle placed 3, 10 or 30 m below the heightmap used then (no recorded source; replaced in December 2026 by world/terrain, sampled from the game's meshes) fell through the ground; one placed where that heightmap read 6.4 m or less (over water or just inland of one coast) was removed within 2 s; one placed above it fell and settled (28-163 m above survived); one 3 m above flat ground rested about 2 m above it. The game's own missions stand their vehicles a median 1.5 m above the ground in world/terrain (5th-95th percentile 0.9-2.9 m, 8,402 Heartland vehicles in built-in and workshop missions).",
    "entities": [
     "vehicle"
    ],
@@ -380,7 +380,7 @@
   },
   {
    "id": "place.container",
-   "text": "Containers placed 51-312 m below the terrain were buried; placed 8 m above the terrain measured in a replay they sat on the ground. The heightmap read from 27 m low to 10 m high along the tested row. Containers are not recorded in replays.",
+   "text": "Containers placed 51-312 m below the terrain were buried; placed 8 m above the terrain measured in a replay they sat on the ground. The heightmap used then read from 27 m low to 10 m high along the tested row. Containers are not recorded in replays.",
    "entities": [
     "container"
    ],
@@ -388,7 +388,7 @@
   },
   {
    "id": "place.building-y",
-   "text": "Buildings and scenery appear at exactly the y given (180 of 180); they are not moved onto the terrain. The heightmap reads a median 2 m below the altitudes of the map's own buildings.",
+   "text": "Buildings and scenery appear at exactly the y given (180 of 180); they are not moved onto the terrain. The map's own buildings stand a median 0.9 m (Heartland, 121) and 0.3 m (Ignus, 106) above the ground in world/terrain; the rest is each model's pivot height, the same for every building of a type (up to about 35 m for control towers): with it removed they are within 1.4 m (Heartland) and 0.7 m (Ignus) for 95 %.",
    "entities": [
     "building",
     "scenery"
@@ -413,12 +413,12 @@
   },
   {
    "id": "map.terrain",
-   "text": "The heightmaps read a median 3 m low on Terrain1 (93% of samples within 25 m, errors to 50 m both ways) and 0.7 m on Terrain_naval; negative values are a constant water fill.",
+   "text": "world/terrain is sampled every 20 m from the game's terrain collision meshes (December 2026). Against them, the grid is within 1.2 m on 99 % of Heartland land (median 0.12 m, up to 5 m at crests). Replay radar altitude puts it a median 2.1 m below aircraft wheels-to-ground (within 5 m for 86.5 % of Heartland samples; on Ignus 63 %, where the radar also sees buildings). Ignus open sea, which has no mesh, reads -160 m.",
    "entities": [
     "map",
     "terrain"
    ],
-   "status": "observed"
+   "status": "data"
   },
   {
    "id": "ai.eject",
@@ -1125,7 +1125,7 @@
   },
   {
    "id": "place.heightmap-local-error",
-   "text": "The heightmap can be wrong by about 20 m in places that look flat on it: a truck placed 3 m above a heightmap value of 34.5 m (relief 8 m within 60 m) was recorded at 17 m at 2 s and destroyed at 3 s. The other nine ground units in the same mission were recorded within 1-9 m of their placed height.",
+   "text": "The heightmap used then could be wrong by about 20 m in places that looked flat on it: a truck placed 3 m above a heightmap value of 34.5 m (relief 8 m within 60 m) was recorded at 17 m at 2 s and destroyed at 3 s. The other nine ground units in the same mission were recorded within 1-9 m of their placed height. That heightmap was replaced in December 2026 by world/terrain, from the game's meshes; the mission is gone, so the spot could not be re-read.",
    "entities": [
     "vehicle",
     "world.terrain"
@@ -1146,7 +1146,7 @@
   },
   {
    "id": "ai.vehicle-route-and-sight",
-   "text": "Two MBT1 with hold false and a two-point route left the route after about 200 s, about 2 km short of its first point, and drove about 10 km east, where they destroyed an enemy truck with two AT-145 missiles from about 3 km with a clear line of sight. A second enemy truck 2.1 km from their closest approach, with no line of sight on the heightmap, was not attacked.",
+   "text": "Two MBT1 with hold false and a two-point route left the route after about 200 s, about 2 km short of its first point, and drove about 10 km east, where they destroyed an enemy truck with two AT-145 missiles from about 3 km with a clear line of sight. A second enemy truck 2.1 km from their closest approach, with no line of sight on the heightmap used then, was not attacked.",
    "entities": [
     "vehicle",
     "vehicle.route"
@@ -1156,7 +1156,7 @@
   },
   {
    "id": "sam.stratolance-no-launch",
-   "text": "Four MSV R9 StratoLance launchers (Truck2-RSAM) did not launch in 100 s at a Fighter1 flying straight at about 4,000 m: one alone, one with an MSV Radar (Truck2-R) 500 m away, one with the radar 3 km away, and one with the radar 500 m away and an MSV Fire Control truck 300 m away. The aircraft was 4-46 km from them, within the StratoLance's 50 km range, with a line of sight on the heightmap for most of that time. The recording ended at 105 s when the player was shot down. In a second run of about 8 minutes, five StratoLance sites (the four above and a SAMTrailer1 with an HLT Radar Truck and an HLT Fire Control truck) did not launch either, with the player 3-13 km away, above 500 m, in line of sight for 350-485 s each.",
+   "text": "Four MSV R9 StratoLance launchers (Truck2-RSAM) did not launch in 100 s at a Fighter1 flying straight at about 4,000 m: one alone, one with an MSV Radar (Truck2-R) 500 m away, one with the radar 3 km away, and one with the radar 500 m away and an MSV Fire Control truck 300 m away. The aircraft was 4-46 km from them, within the StratoLance's 50 km range, with a line of sight on the heightmap used then for most of that time. The recording ended at 105 s when the player was shot down. In a second run of about 8 minutes, five StratoLance sites (the four above and a SAMTrailer1 with an HLT Radar Truck and an HLT Fire Control truck) did not launch either, with the player 3-13 km away, above 500 m, in line of sight for 350-485 s each.",
    "entities": [
     "vehicle"
    ],
@@ -1212,7 +1212,7 @@
   },
   {
    "id": "place.below-heightmap-ok",
-   "text": "In Altercation, five vehicles placed 4-7 m below the heightmap stood and drove normally (they were placed by the Mission Editor on the real ground), so the heightmap reads several metres high in places.",
+   "text": "In Altercation, five vehicles placed 4-7 m below the heightmap used then stood and drove normally. They were placed by the Mission Editor on the real ground: on world/terrain, from the game's meshes (December 2026), four stand 1.2-1.7 m above the ground and one 0.3 m below it (0.7 m above on a 10 m grid), so the old heightmap read high there.",
    "entities": [
     "vehicle",
     "world.terrain"

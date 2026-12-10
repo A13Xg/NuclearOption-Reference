@@ -34,7 +34,7 @@
   },
   {
    "id": "unk.neutral-units",
-   "text": "How neutral units and aircraft behave beyond appearing as coalition Neutral (a neutral AI Fighter1 lasted 46.8 s) Session 25: a Boscali tank was removed at 13.4 s with no shooter recorded, the neutral tank remained, and the neutral fighter was destroyed near the ground at 37.8 s.",
+   "text": "How neutral units and aircraft behave beyond appearing as coalition Neutral (a neutral AI Fighter1 lasted 46.8 s). Session 25: a Boscali tank was removed at 13.4 s with no shooter recorded, the neutral tank remained, and the neutral fighter was destroyed near the ground at 37.8 s.",
    "entities": [
     "vehicle",
     "ship",
@@ -138,7 +138,7 @@
   },
   {
    "id": "unk.misc-lists",
-   "text": "missiles, pilots, unitInventories, factoryOptions, indestructible, tags, camera, liveries, respawn, multiplayer Session 27: a saved missile appeared as a moving MMR-S3, a saved pilot was not observable, and playerMode Multiplayer was accepted by the headless host. The mission holding the other fields did not load, because Tags held a string that is not a MissionTag value, so those fields are untested.",
+   "text": "missiles, pilots, unitInventories, factoryOptions, indestructible, tags, camera, liveries, respawn, multiplayer. Session 27: a saved missile appeared as a moving MMR-S3, a saved pilot was not observable, and playerMode Multiplayer was accepted by the headless host. The mission holding the other fields did not load, because Tags held a string that is not a MissionTag value, so those fields are untested.",
    "entities": [
     "mission"
    ],
@@ -169,7 +169,7 @@
   },
   {
    "id": "unk.omitted-defaults",
-   "text": "What the game assumes for a field that is omitted from a unit (holdPosition, skill, waypoints, capture fields, savedLoadout): it loads, but the value used is not known Session 23: an omitted holdPosition moved or stayed like an explicit false, omitted waypoints behaved like an empty list, and an APC with omitted capture fields captured K92 (defense 1.0); skill and savedLoadout were not compared.",
+   "text": "What the game assumes for a field that is omitted from a unit (holdPosition, skill, waypoints, capture fields, savedLoadout): it loads, but the value used is not known. Session 23: an omitted holdPosition moved or stayed like an explicit false, omitted waypoints behaved like an empty list, and an APC with omitted capture fields captured K92 (defense 1.0); skill and savedLoadout were not compared.",
    "entities": [
     "unit.vehicle",
     "unit.aircraft"
@@ -243,7 +243,7 @@
   },
   {
    "id": "unk.short-loadout-default",
-   "text": "Whether the aircraft's default loadout replaces the whole list or only the stations a short list does not reach Session 27: a short list flew and fired Scythe and MMR, but the replay does not show which stations were filled.",
+   "text": "Whether the aircraft's default loadout replaces the whole list or only the stations a short list does not reach. Session 27: a short list flew and fired Scythe and MMR, but the replay does not show which stations were filled.",
    "entities": [
     "aircraft.loadout"
    ],
@@ -253,7 +253,7 @@
   },
   {
    "id": "unk.container-height",
-   "text": "A container placed well above the ground (it sat on the ground when 8 m above the measured terrain; placements below buried it) Session 27 could not observe it: replays do not record supply containers.",
+   "text": "A container placed well above the ground (it sat on the ground when 8 m above the measured terrain; placements below buried it). Session 27 could not observe it: replays do not record supply containers.",
    "entities": [
     "unit.container"
    ],
@@ -384,7 +384,7 @@
   },
   {
    "id": "unk.hidden-objectives",
-   "text": "Whether a hidden DestroyUnits objective that nothing starts changes what the AI does. Hidden objectives that are started run and fire their outcomes (fact obj.hidden-started); the never-started kind has no effect on other objectives. The AI question is open: 18 of the 19 never-started objectives in the game's own JsonVersion 6 missions are of this kind.",
+   "text": "Whether a hidden DestroyUnits objective that nothing starts changes what the AI does. Hidden objectives that are started run and fire their outcomes (fact obj.hidden-started); the never-started kind has no effect on other objectives. The AI question is open: 18 of the 19 never-started objectives in the game's own missions are of this kind.",
    "entities": [
     "objective.DestroyUnits"
    ],

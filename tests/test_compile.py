@@ -39,7 +39,7 @@ def test_ship_on_land_is_refused():
     assert not ok
 
 
-# ---- aircraft altitude: agl is looked up from the heightmap; the default is 5000 m above the ground ---------------------------------------------
+# ---- aircraft altitude: agl is looked up from the ground grid; the default is 5000 m above the ground ---------------------------------------------
 def _air(extra):
     import copy
     spec = {"spec": 1, "name": "air", "map": "Terrain1", "description": "", "player": {"faction": "Boscali"}, "airbases": [{"name": "Maris Airport", "owner": "Boscali"}],
@@ -89,3 +89,10 @@ def test_an_aircraft_at_an_airbase_is_not_given_the_air_default():
     spec = _air({"at": {"airbase": "Maris Airport", "range": 300, "bearing": 90}, "agl": 400})
     row = next(r for r in compile_spec(spec)["report"]["placement"] if r["id"] == "A")
     assert row["air"]["source"] == "agl" and row["air"]["agl_m"] == 400          # given altitude is used as is
+
+
+def test_a_native_airbase_can_be_made_not_capturable():
+    from nomlib.compile import compile_spec
+    spec = spec_with(airbases=[{"name": "Maris Airport", "owner": "Boscali", "capturable": False}, {"name": "Sandrift Airbase", "owner": "Boscali"}])
+    entries = {a["UniqueName"]: a for a in compile_spec(spec)["mission"]["airbases"]}
+    assert entries["Maris Airport"]["Capturable"] is False and "Capturable" not in entries["Sandrift Airbase"]

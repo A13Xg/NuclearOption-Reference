@@ -5,13 +5,15 @@ description: Build, edit and check Nuclear Option custom missions (game 0.34.1 o
 
 # Building Nuclear Option missions
 
-Three tools, run from the repository root (`pip install -r requirements.txt` once). The game need not be installed to build and check a mission; it is needed to play one. `REFERENCE.md` beside this file holds the hard requirements, pitfalls, substitutes, unknowns and every spec detail: read the sections your mission touches.
+Five tools, run from the repository root (`pip install -r requirements.txt` once). The game need not be installed to build and check a mission; it is needed to play one. `REFERENCE.md` beside this file holds the hard requirements, pitfalls, substitutes, unknowns and every spec detail: read the sections your mission touches.
 
 | Tool | Job |
 |---|---|
 | `python tools/catalogUse.py` | Look anything up: units, weapons, airbases, triggers, actions, rules, facts, unknowns, patterns |
 | `python tools/missionEngine.py` | Build a mission from a spec file, verify it, write its briefing, install it, edit finished missions, keep the session log |
 | `python tools/verification.py` | Check any mission file: PASS or FAIL, findings, playability estimates and metrics |
+| `python tools/route.py` | Plan a ground route over drivable land (a spec `route`), so a convoy arrives instead of stopping at a coast or a cliff |
+| `python tools/compose.py` | Build the tedious parts of a spec: `site` (air defence in depth: picket, StratoLance belt, point defence, an open flank), `column` (a routed convoy), `front` (faction settings for the game's own AI) on the command line, and `phases` (chained objectives) from Python; `examples/deep_strike/generate_spec.py` uses `site` and `column`, `examples/area88_probe/generate_spec.py` uses `front` |
 
 ## The rule that matters most
 **Only use mechanics that have a fact behind them.** `catalogUse.py use <component>` prints each component's status: `verified` (seen in the game) or `not tested`. `build` lists everything untested the mission touches under RELIES ON. **Never invent a field, key or behaviour:** the game silently ignores fields it does not know, so "it loaded" proves nothing. Look every key up.
@@ -28,7 +30,7 @@ Three tools, run from the repository root (`pip install -r requirements.txt` onc
    - **RELIES ON**: every untested mechanic and unknown. Each one goes in the handover; for anything the mission's core depends on, offer a short test mission first.
    - **PLACEMENT**: where every unit ended up (grid, ground height, relief, the objectives naming it, its distance to the nearest waypoint) and each route's legs. Check it against the places the user described ("in the mountains" means high ground; "near the lake" means a short distance from water).
    - **WARNING** lines, the **timeline** and the **ends**: is each phase when it should be, and can the player both win and lose as asked?
-6. **Write the briefing (by default).** The player's one-page briefing, built from the passing mission: `missionEngine.py brief NAME --draft` (prefills `work/NAME/brief.json` from the mission), replace every TODO, then `missionEngine.py brief NAME` (checks the brief, renders `work/NAME/briefing.html`, checks that it fits one sheet). Skip it only when the request asks for something simple or quick ("simple", "quick", "fast", "bare", "no briefing" and the like), and say so in the handover. Variant: the one the user names (basic, standard, full), else `auto`. How to write it: REFERENCE.md "Briefing".
+6. **Write the briefing (by default).** The player's one-page briefing, built from the passing mission: `missionEngine.py brief NAME --draft` (prefills `work/NAME/brief.json` from the mission), replace every <WRITE ...> placeholder, then `missionEngine.py brief NAME` (checks the brief, renders `work/NAME/briefing.html`, checks that it fits one sheet). `build` and `install` print a REMINDER until a current `briefing.html` exists. Skip it only when the request asks for something simple or quick ("simple", "quick", "fast", "bare", "no briefing" and the like), and say so in the handover. Variant: the one the user names (basic, standard, full), else `auto`. How to write it: REFERENCE.md "Briefing".
 7. **Install** only when the user wants to play: `missionEngine.py install NAME` (alias `export`) writes the game's Missions folder and `exportedMissions/NAME/` (with `briefing.html`); without the game it says so and writes `exportedMissions/NAME/` only. `--export local` writes `exportedMissions/NAME/` and never touches the game's folder, even when the game is installed (use it for tests and whenever the user did not ask to play); `--export game` writes the game's folder only.
 8. **Hand over** (`log final @handover.md`): what the mission does phase by phase, unit counts per side, every substitute and why, every RELIES ON entry and playability finding left in, the briefing's path (or that it was skipped), and what to watch for. Do not claim it works in the game until it has been played.
 
@@ -63,7 +65,7 @@ Request: *"Destroy a SAM truck north-west of Maris Airport in a Revoker before t
 {
   "map": "Terrain1",
   "description": "Destroy the SAM truck before the clock runs out",
-  "player": {"faction": "Boscali", "aircraft": {"type": "Fighter1", "at": {"x": -20000, "z": 0}, "alt": 9000, "heading": 90, "speed": 150}},
+  "player": {"faction": "Boscali", "aircraft": {"type": "Fighter1", "at": {"x": -20000, "z": 0}, "alt": 9000, "heading": 340, "speed": 150}},
   "airbases": [{"name": "Maris Airport", "owner": "Boscali"}],
   "units": [{"kind": "vehicle", "id": "SAM Truck", "type": "Truck2-RSAM", "faction": "Primeva", "at": {"auto": "land", "near": {"x": -30000, "z": 25000}}, "heading": 90}],
   "events": [

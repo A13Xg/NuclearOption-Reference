@@ -49,7 +49,8 @@ def test_order_some_lowers_the_need():
 
 def test_protected_unit_within_enemy_reach():   # Night Rescue: the pilot stand-in sat on armed enemy routes
     pilot = {"kind": "vehicle", "id": "Pilot", "type": "Truck2-T", "faction": "Boscali", "at": {"auto": "land", "near": NEAR}}
-    tank = {"kind": "vehicle", "id": "Hunter", "type": "MBT1", "faction": "Primeva", "at": {"unit": "Pilot", "range": 300, "bearing": 270}}
+    # bearing 90: open ground to the pilot (at 270 a crest 2 m above the sight line hides them from each other)
+    tank = {"kind": "vehicle", "id": "Hunter", "type": "MBT1", "faction": "Primeva", "at": {"unit": "Pilot", "range": 300, "bearing": 90}}
     out = findings(spec_with(units=[pilot, tank], events=kill_all(["Pilot"], result="Defeat")), "threats")
     assert any("Pilot" in t and "Hunter" in t for t in out)
 

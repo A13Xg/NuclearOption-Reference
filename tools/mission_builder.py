@@ -90,18 +90,19 @@ def install(name, mission, out_dir=None, game=False, force=False):
     return folder
 
 
-# ---- placement helpers (use the heightmap the validator uses) ---------------------------------------------------------------------------
+# ---- placement helpers (use the ground grid the validator uses) ---------------------------------------------------------------------------
 
-def place_vehicle(key, name, x, z, map_name="Terrain1", faction="Boscali", clearance=3.0, min_height=15.0, **kw):
-    """A ground vehicle `clearance` m above the heightmap at (x, z). Refuses a spot the heightmap reads as water or as less than min_height
-    (a coast: the real ground there can be lower than the heightmap) and a spot outside the terrain data."""
+def place_vehicle(key, name, x, z, map_name="Terrain1", faction="Boscali", clearance=3.0, min_height=0.0, **kw):
+    """A ground vehicle `clearance` m above the ground at (x, z) (world/terrain). Refuses a spot where the ground is at or below min_height
+    (default 0 m: the sea) and a spot outside the terrain data. Low ground near the sea is allowed: the game's own missions stand vehicles
+    down to 1 m above sea level; the compiler warns there (LOW_GROUND_M)."""
     import terrain
     h = terrain.height_at(map_name, x, z)
     if h is None:
         raise ValueError(f"({x}, {z}) is outside the {map_name} terrain data")
     if h <= min_height:
-        near = terrain.nearest_flat_land(map_name, x, z, min_height=min_height)
-        raise ValueError(f"heightmap {h:.1f} m at ({x}, {z}) is not inland enough (min_height {min_height})"
+        near = terrain.nearest_flat_land(map_name, x, z)   # its defaults: above 15 m, relief 6 m
+        raise ValueError(f"the ground at ({x}, {z}) is {h:.1f} m, not above {min_height:g} m (water)"
                          + (f"; the nearest flat land is at ({near[0]}, {near[1]}), {near[2]} m away" if near else "; no flat land within 6 km")
                          + ", or place it with {\"auto\": \"land\", \"near\": {...}}")
     return vehicle_unit(key, name, x, h + clearance, z, faction, **kw)

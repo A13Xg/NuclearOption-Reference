@@ -48,7 +48,7 @@
       "default": true
     }
   ],
-  "compiles_to": "an 'airbases' entry with IsOverride false and one runway at the heightmap height",
+  "compiles_to": "an 'airbases' entry with IsOverride false and one runway at the ground height (world/terrain)",
   "requires": [],
   "pitfalls": [
     "Aircraft that landed on a runway with no service point were not launched again.",

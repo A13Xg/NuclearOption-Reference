@@ -1704,7 +1704,7 @@
       "description": "Boscali or Primeva, or a neutral unit: the Mission Editor writes Neutral, None or an empty string for neutral."
     },
     "savedBuilding": {
-      "description": "A building as the game's SavedBuilding class has it (fields read from the game's code, checked against 77 editor-written JsonVersion 6 missions); a field not listed here is ignored by the game and reported as an unknown field.",
+      "description": "A building as the game's SavedBuilding class has it (fields read from the game's code, checked against 77 editor-written missions); a field not listed here is ignored by the game and reported as an unknown field.",
       "type": "object",
       "required": [
         "type",
@@ -1854,7 +1854,7 @@
       "additionalProperties": false
     },
     "savedPilot": {
-      "description": "A pilot as the game's SavedPilot class has it (the unit fields and nothing else); no JsonVersion 6 mission seen has one. A field not listed here is ignored by the game and reported as an unknown field.",
+      "description": "A pilot as the game's SavedPilot class has it (the unit fields and nothing else); no mission seen has one. A field not listed here is ignored by the game and reported as an unknown field.",
       "type": "object",
       "required": [
         "type",

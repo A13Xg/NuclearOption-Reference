@@ -217,7 +217,7 @@ def to_text(rep, source=None, timeline=False, metrics_only=False):
         else:
             lines += [f"  verifier: {p}" for p in c["verifier"]["problems"]]
     if rep.get("playability"):
-        lines.append("PLAYABILITY (estimates from the catalog and the heightmap; they never fail a mission, but each is a way it may not play as intended)")
+        lines.append("PLAYABILITY (estimates from the catalog and the ground grid; they never fail a mission, but each is a way it may not play as intended)")
         lines += [f"  {f['check']}: {f['text']}" for f in rep["playability"]]
     for adv in rep.get("advisories", []):
         lines.append(f"ADVISORY: {adv}")

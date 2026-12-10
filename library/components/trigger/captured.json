@@ -31,7 +31,7 @@
     "Capture took about 3 s with one APC at K92, Dustbowl and South Boscali whether the capture defense was 1, 10 or 50, and about a minute for a Primeva APC at Maris Airport; larger defenses and weaker capturers were not run.",
     "While active it kept an armed AI Fighter1 flying for 60 s without a friendly airbase (one run each; fact ai.objective-keepalive).",
     "The capturing faction needs ground vehicles within range from the moment the event is activated: a vehicle that is already in range captures the airbase at once, even before this event starts, if the airbase is capturable.",
-    "With two airbases and one APC, completeOrder any completed when that airbase was captured and all did not complete (session 20); some and in-order were not run for capture."
+    "With two airbases and one APC, completeOrder any completed when that airbase was captured and all did not complete; some and in-order were not run for capture."
   ],
   "facts": [
     "obj.capture",

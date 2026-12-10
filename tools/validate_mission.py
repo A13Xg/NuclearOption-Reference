@@ -101,7 +101,7 @@ def terrain_height(map_name, x, z):
 
 
 def max_terrain_height_within(map_name, x, z, radius, step=20.0):
-    """Highest heightmap value within radius metres (see terrain.max_within); outside the terrain data counts as OUTSIDE."""
+    """Highest ground height within radius metres (see terrain.max_within); outside the terrain data counts as OUTSIDE."""
     best = terrain.max_within(map_name, x, z, radius, step)
     return OUTSIDE if best <= -1e9 else best
 

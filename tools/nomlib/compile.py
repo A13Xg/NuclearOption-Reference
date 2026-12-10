@@ -238,7 +238,7 @@ class Compiler:
         return isinstance(d.get("at"), dict) and "airbase" in d["at"]
 
     def air_alt(self, d, x, z, where, step=0.0):
-        """Altitude above sea level for an aircraft or waypoint at (x, z): `alt` (absolute) or `agl` (metres above the ground there; the heightmap
+        """Altitude above sea level for an aircraft or waypoint at (x, z): `alt` (absolute) or `agl` (metres above the ground there; the ground height
         is looked up here). Neither: an aircraft spawned in the air gets DEFAULT_AGL_M AGL; one placed at an airbase stays on the ground there
         (whatever alt or agl it is given is used as is). Both is an error. Returns (alt_m, how) where how says which was used."""
         if "alt" in d and "agl" in d:
@@ -304,6 +304,8 @@ class Compiler:
         return out
 
     STEEP = 0.4   # a grade over 40 % across 100 m is reported
+    LOW_GROUND_M = 15.0   # vehicles on ground at or below this height are warned about, not refused (decFixUpdate A7: the game's own missions
+                          # stand vehicles down to 1 m above sea level, 20 m from the water; no play test of such spots yet)
 
     def route_legs(self, start, pts, kind, speed_ms, uid, where):
         """Length, steepest grade and travel time of each leg; a steep leg is a warning. Recorded in self.routes for the report."""
@@ -334,8 +336,10 @@ class Compiler:
             h = terrain.height_at(self.map, x, z)
             if kind == "ship" and not terrain.is_open_water(self.map, x, z, 100.0):
                 self.err(where, f"route point ({x:.0f}, {z:.0f}) is not open water (land within 100 m or outside the terrain data)")
-            if kind != "ship" and (h is None or h <= 15.0):
-                self.err(where, f"route point ({x:.0f}, {z:.0f}) is not inland enough for a vehicle (heightmap {h}); vehicles over water or near a coast vanished")
+            if kind != "ship" and (h is None or h <= 0.0):
+                self.err(where, f"route point ({x:.0f}, {z:.0f}) is not on land (ground {h if h is None else round(h, 1)} m); a vehicle cannot drive over water")
+            elif kind != "ship" and h <= self.LOW_GROUND_M:
+                self.warnings.append(f"{where}: route point ({x:.0f}, {z:.0f}) is on low ground ({h:.0f} m, near the sea); the game's own missions use ground this low, but it is not tested here")
             if kind == "ship":
                 y = 0.0
             else:
@@ -384,6 +388,10 @@ class Compiler:
                                      fuel=float(d.get("fuel", 1.0)), skill=float(d.get("skill", 1.0)))
             elif kind == "vehicle":
                 u = mb.place_vehicle(d["type"], uid, x, z, mp, faction=fac, rotation=rot)
+                gh = terrain.height_at(mp, x, z)
+                if gh is not None and gh <= self.LOW_GROUND_M:
+                    self.warnings.append(f"{where}: {uid} stands on low ground ({gh:.0f} m above sea level, {terrain.distance_to_water(mp, x, z, 300.0) or 'over 300'} m from the water). "
+                                         f"The game's own missions place vehicles this low, but a spot like it has not been play-tested; use at: {{auto: 'land', near: {{x, z}}}} for ground above {self.LOW_GROUND_M:g} m")
                 u["holdPosition"] = bool(d.get("hold", True))
                 u["skill"] = float(d.get("skill", 0.7))
                 rough = terrain.relief(mp, x, z, 60.0)
@@ -403,21 +411,21 @@ class Compiler:
                 if h is None:
                     raise ValueError(f"({x:.0f}, {z:.0f}) is outside the {mp} terrain data")
                 if h <= 0 and kind in ("building", "container"):
-                    raise ValueError(f"{uid} at ({x:.0f}, {z:.0f}) is over water (heightmap {h:.0f} m): it would be placed on the sea bed")
+                    raise ValueError(f"{uid} at ({x:.0f}, {z:.0f}) is over water (ground {h:.0f} m): it would be placed on the sea bed")
                 if h <= 0:
-                    self.warnings.append(f"{where}: {uid} is scenery over water (heightmap {h:.0f} m); it is placed on the sea bed")
+                    self.warnings.append(f"{where}: {uid} is scenery over water (ground {h:.0f} m); it is placed on the sea bed")
                 elif h <= 5 and kind in ("building", "container"):
-                    self.warnings.append(f"{where}: {uid} is at the water's edge (heightmap {h:.0f} m)")
+                    self.warnings.append(f"{where}: {uid} is at the water's edge (ground {h:.0f} m)")
                 elif kind in ("building", "container"):
-                    # a building cannot be levelled: relief under it and the sea nearby (the heightmap is a guide, not the ground)
+                    # a building cannot be levelled: relief under it and the sea nearby
                     rel, sea = terrain.relief(mp, x, z, 30.0), terrain.distance_to_water(mp, x, z, 150.0)
                     if rel is not None and rel > 12:
                         self.warnings.append(f"{where}: {uid} stands on {rel:.0f} m of relief within 30 m (a building is not levelled; use at: {{auto: 'land', relief: 8}})")
                     if sea is not None and h <= 15:
-                        self.warnings.append(f"{where}: {uid} is {sea:.0f} m from the sea at {h:.0f} m (heightmap): the real ground may be lower; check it by eye")
+                        self.warnings.append(f"{where}: {uid} is {sea:.0f} m from the sea at {h:.0f} m; a building is placed at exactly this height, so check the shore by eye")
                 if kind == "container":
                     u = mb.container_unit(d["type"], uid, x, h + float(d.get("above_ground", 8.0)), z, fac, rot)
-                    self.warnings.append(f"{where}: containers are not recorded in replays and the heightmap is not exact; check {uid} by eye")
+                    self.warnings.append(f"{where}: containers are not recorded in replays; check {uid} by eye")
                 elif kind == "building":
                     u = mb.base_unit(d["type"], uid, fac, x, h + 2.0, z, rot)
                     u["capturable"] = bool(d.get("capturable", False))
@@ -588,9 +596,9 @@ class Compiler:
                     self.err(w, "part of the runway is outside the terrain data")
                     continue
                 if max(hs) - min(hs) > 6.0:
-                    self.warnings.append(f"{w}: the heightmap varies by {max(hs) - min(hs):.0f} m along and beside this runway; the tested strip varied by under 6 m (the heightmap is only a guide)")
-                if min(hs) <= 15.0:
-                    self.warnings.append(f"{w}: part of the runway is at or below 15 m on the heightmap (near water?)")
+                    self.warnings.append(f"{w}: the ground varies by {max(hs) - min(hs):.0f} m along and beside this runway; the tested strip varied by under 6 m")
+                if min(hs) <= 0.0:
+                    self.warnings.append(f"{w}: part of the runway or the 40 m beside it is over water (ground at or below 0 m)")
                 if length < 1600:
                     self.warnings.append(f"{w}: the runway is under 1,600 m long; Fighter1 and Multirole1 were destroyed on 600-1,200 m runways and came to rest on 1,600 m and 2,400 m ones (CAS1 came to rest from 600 m)")
                 m["airbases"].append(mb.custom_airbase(a["name"], FACTIONS[a["owner"]], s, e, y, a.get("width", 40.0), capturable=a.get("capturable", True)))
@@ -599,7 +607,10 @@ class Compiler:
             else:
                 if not self.check(a, "airbase.native", w):
                     continue
-                m["airbases"].append(mb.airbase_entry(a["name"], FACTIONS[a["owner"]]))
+                entry = mb.airbase_entry(a["name"], FACTIONS[a["owner"]])
+                if "capturable" in a:
+                    entry["Capturable"] = bool(a["capturable"])
+                m["airbases"].append(entry)
         # player aircraft: placed first so units can be placed relative to "Player", or after the units when its own position names a unit (a start beside the carrier)
         def add_player():
             d = dict(pl["aircraft"])

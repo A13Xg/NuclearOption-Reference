@@ -44,7 +44,7 @@ body { background:var(--bg); color:var(--txt); font-family:'Cascadia Mono',Conso
 /* 7.9 x 10.35 in = the letter page inside 0.3 in margins; overflow is clipped, so the fit check (below) matters */
 .sheet { width:7.9in; height:10.35in; margin:24px auto; background:var(--bg); display:flex; flex-direction:column; gap:7px; overflow:hidden; position:relative; }
 @media screen { .sheet { box-shadow:0 0 0 12px var(--bg), 0 0 0 13px var(--line); } }
-@media print { .sheet { margin:0; box-shadow:none; } .noprint { display:none !important; } }
+@media print { .sheet { margin:0; box-shadow:none; zoom:1 !important; } .noprint { display:none !important; } }
 
 /* the sheet tightens itself when a wider fallback font makes text overflow (shared.js fit check): fit-1 narrows the letters,
    fit-2 also the lines. Same words, a little denser; the check reports an overflow only if both are not enough. */

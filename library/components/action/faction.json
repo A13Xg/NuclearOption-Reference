@@ -14,7 +14,7 @@
   "compiles_to": "a ModifyFaction outcome",
   "requires": [],
   "pitfalls": [
-    "No change in the player's funds was seen after killReward 2000 and regularIncome 500 (session 11)."
+    "No change in the player's funds was seen after killReward 2000 and regularIncome 500."
   ],
   "facts": [
     "out.faction-no-visible"

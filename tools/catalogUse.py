@@ -91,7 +91,7 @@ def where_of(a):
 
 
 def prop_filters(a):
-    return {f: v for f, v in (("type", getattr(a, "prop_type", None)), ("spec", getattr(a, "prop_spec", None))) if v}
+    return {f: v for f, v in (("game_type", getattr(a, "prop_type", None)), ("seeker", getattr(a, "prop_spec", None))) if v}
 
 
 # ---- examples: every component's fragment is taken from the verified patterns ----------------------------------------------------------------
@@ -280,9 +280,9 @@ def cmd_find(a):
         print(f"{w!r} is not a unit in the game; instead: {text}")
     if not res:
         near = [e for _, e in cat.find(query, kinds, match_all=False)[:5]] if query else []
-        for f in ("type", "spec"):
+        for f, lst in (("game_type", "types"), ("seeker", "specs")):
             if props.get(f) and props[f].lower() not in {x.lower() for x in cat.values(f)}:
-                die(f"no {f} {props[f]!r}. catalogUse.py list {f}s shows them: " + "; ".join(f"{c} ({n})" for c, n in cat.values(f).items()))
+                die(f"no {f} {props[f]!r}. catalogUse.py list {lst} shows them: " + "; ".join(f"{c} ({n})" for c, n in cat.values(f).items()))
         if a.category and a.category.lower() not in {c.lower() for c in cat.categories()}:
             die(f"no category {a.category!r}. Categories: " + "; ".join(f"{c} ({n})" for c, n in cat.categories().items()))
         print(f"no match for {query!r}." + (" Closest: " + "; ".join(f"{e['key']} ({e['kind']})" for e in near) + "." if near else "") + "  Browse: catalogUse.py list tags | list units --kind aircraft")
@@ -333,7 +333,7 @@ def cmd_list(a):
         if what == "kinds":
             return out(cat.kinds()) if a.json else [print(f"{k:11} {n:4}  {cat.kind_labels.get(k, k)}") for k, n in cat.kinds().items()]
         if what in ("categories", "types", "specs"):
-            fn = (lambda k: cat.categories(k)) if what == "categories" else (lambda k, f={"types": "type", "specs": "spec"}.get(what): cat.values(f, k))
+            fn = (lambda k: cat.categories(k)) if what == "categories" else (lambda k, f={"types": "game_type", "specs": "seeker"}.get(what): cat.values(f, k))
             data = {k: fn(k) for k in (kinds or catalog_mod.KINDS) if fn(k)}
             if a.json:
                 return out(data)
@@ -402,15 +402,12 @@ def cmd_search(a):
 # ---- use ------------------------------------------------------------------------------------------------------------------------------------
 def print_catalog_entry(e):
     print(f"  {e['description']}")
-    extra = [f"category: {e['category']}"] + ([f"guidance: {e['guidance']}"] if e.get("guidance") else []) + ([f"subtype: {e['subtype']}"] if e.get("subtype") else [])
+    extra = [f"category: {e['category']}"] + ([f"flags: {', '.join(e['game_flags'])}"] if e.get("game_flags") else [])
     print("  " + "; ".join(extra))
     print(f"  keywords: {', '.join(e['keywords'])}")
-    fields = [f"{k}={json.dumps(e[k], ensure_ascii=False) if not isinstance(e[k], str) else e[k]}" for k in ("type", "spec", "seeker", "game_type", "game_code", "rank", "cost_musd", "range_km", "airbase", "armor_tier", "speed_kmh", "sight_range_km", "status") if e.get(k) is not None]
+    fields = [f"{k}={json.dumps(e[k], ensure_ascii=False) if not isinstance(e[k], str) else e[k]}" for k in ("seeker", "game_type", "game_code", "rank", "cost_musd", "range_km", "airbase", "armor_tier", "speed_kmh", "sight_range_km", "status") if e.get(k) is not None]
     print("  " + "; ".join(fields))
     print("  summary: " + e["summary"])
-    ref = {k: v for k, v in e.get("reference", {}).items() if k not in ("family", "derived_category", "cargo", "wiki_role")}
-    if ref:
-        print("  community wiki (not the game's files): " + json.dumps(ref, ensure_ascii=False))
     st = e.get("stats", {})
     if st.get("weapons"):
         print("  shoots: " + "; ".join(f"{(str(w['count']) + 'x ') if w['count'] > 1 else ''}{w['name']}" + (f" ({w['rounds']:g} rounds)" if w["rounds"] else "") for w in st["weapons"]))
@@ -661,9 +658,9 @@ def main(argv=None):
     def filters(s):
         s.add_argument("--kind", action="append", help="aircraft, vehicle, ship, container, building, scenery, mount, airbase (also units, weapons)")
         s.add_argument("--tag", action="append", default=[], help="require this keyword (repeat for several)")
-        s.add_argument("--category", help="a unit's class or a weapon's type: 'A2G Missile', 'Main Battle Tank' (list categories)")
-        s.add_argument("--type", dest="prop_type", help="'Tank', 'Air Defense', 'A2A Missile' (list types)")
-        s.add_argument("--spec", dest="prop_spec", help="a weapon's seeker or calibre: 'IR', 'ARH', '30 mm' (list specs)")
+        s.add_argument("--category", help="the class shown for a thing: a unit's game class ('MBT', 'R_SAM') or a weapon's form ('Glide bomb') (list categories)")
+        s.add_argument("--type", dest="prop_type", help="a unit's game class enum: 'MBT', 'IR_SAM', 'DDG' (list types)")
+        s.add_argument("--spec", dest="prop_spec", help="a weapon's game seeker class: 'IRSeeker', 'ARHSeeker' (list specs)")
         s.add_argument("--where", action="append", default=[], metavar="P=V", help="a property test: armor_tier>=6, 'cost_musd<10', 'rank>=4', status!=Disabled (repeat to combine)")
         s.add_argument("--json", action="store_true")
 

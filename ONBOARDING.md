@@ -2,23 +2,43 @@
 
 How the pieces fit together. To build a mission, read `skills/nuclear-option-missions/SKILL.md`; this file is for understanding and extending the repository.
 
-## The three tools
+## The tools
 
 | Tool | Role | Built on |
 |---|---|---|
 | `tools/catalogUse.py` | The one place to look a value up and learn how to use it. `find` searches the catalog (and says what stands in for things the game does not have, such as a submarine or a tanker); `use` resolves a unit, weapon, airbase, component, card, pattern, fact, unknown or rule and prints the facts plus the exact `missionEngine.py` command that adds it (the examples are mined from the verified patterns); `guide` prints the whole vocabulary; `where` and `can` answer position and airbase questions | `nomlib/catalog.py`, `nomlib/library.py`, `nomlib/capability.py`, `terrain.py`, `grid.py` |
 | `tools/missionEngine.py` | Builds a named mission. A mission is a folder `work/NAME/` holding `spec.json` (written whole with `build NAME --spec FILE`, or edited with `new`, `add`, `set`, `remove`) and `NAME.json` (what `build` writes). After each edit the engine trial-compiles the spec and says what is still missing. `build` compiles and verifies; `install` copies a passing mission to the game; `ops` edits finished mission files; `sweep` builds variants | `nomlib/compile.py`, `nomlib/ops.py`, `mission_builder.py`, `install.py` |
 | `tools/verification.py` | Checks a mission and reports PASS or FAIL with metrics. Runs the schema, the rules, the reference check, the graph analysis and the playable check (units, someone to fly, an ending), then counts units per kind, type and side (BLUFOR = Boscali, OPFOR = Primeva), triggers, outcomes, airbases, how the mission ends and its timeline. Adds heuristic PLAYABILITY findings that never fail a mission | `validate_mission.py`, `nomlib/graph.py`, `nomlib/analysis.py`, `nomlib/ops.py` |
+| `tools/route.py` | Plans a ground route over the ground grid: land above 15 m, no step steeper than `--max-slope` on a 200 m grid, thinned to spec waypoints | `terrain.py` |
+| `tools/compose.py` | Writes the tedious parts of a spec: `site` (air defence in depth), `column` (a routed convoy), `front` (faction settings for the game's own AI); `phases` (chained objectives) is called from Python only (`tests/test_compose.py`; no example uses it yet) | `route.py` |
 | `tools/evaluate.py` | Scores a built mission against an evaluation case (`eval/cases/`): the share of expectations met | `nomlib/intent.py` |
 
 ## The pipeline
 
 1. **Spec.** A short JSON description: `map`, `player`, `airbases`, `units`, `events`. A pattern (`library/patterns/`) is a complete example.
 2. **Compile** (`tools/nomlib/compile.py`). Each spec block is a *component* (`library/components/`) that knows which mission fields it writes. The compiler starts from the editor's blank mission (`examples/empty-mission-both-factions.json`, loaded by `tools/mission_builder.py`), adds units, objectives and outcomes, resolves positions (coordinates, grid references, "near this airbase", "any safe land or water near here"), and checks the result.
-3. **Verify.** `build` also prints what the compiler recorded (RELIES ON: untested components and unknowns; PLACEMENT: each unit's final position, auto moves and route legs) and compares the mission with the spec's `intent` block (`nomlib/intent.py`, the same format as an evaluation case's `expect`). `tools/nomlib/analysis.py` estimates playability from the catalog and the heightmap: rounds against required targets, threats to units whose loss means Defeat, player waypoints inside enemy air defence, events that can never fire. `tools/validate_mission.py` applies the schemas (`schema/`), the cross-field rules (`rules.json`), the editor's value ranges and the terrain (`world/`). `tools/nomlib/graph.py` follows the objectives and reports what starts when and what can never happen. `verification.py` combines them and adds the metrics.
+3. **Verify.** `build` also prints what the compiler recorded (RELIES ON: untested components and unknowns; PLACEMENT: each unit's final position, auto moves and route legs) and compares the mission with the spec's `intent` block (`nomlib/intent.py`, the same format as an evaluation case's `expect`). `tools/nomlib/analysis.py` estimates playability from the catalog and the ground grid: rounds against required targets, threats to units whose loss means Defeat, player waypoints inside enemy air defence, events that can never fire. `tools/validate_mission.py` applies the schemas (`schema/`), the cross-field rules (`rules.json`), the editor's value ranges and the terrain (`world/`). `tools/nomlib/graph.py` follows the objectives and reports what starts when and what can never happen. `verification.py` combines them and adds the metrics.
 4. **Edit** a finished mission with `missionEngine.py ops` (`tools/nomlib/ops.py`). Each operation re-validates and refuses to write a change that makes the mission invalid.
 5. **Brief** (`missionEngine.py brief NAME`, `tools/briefing.py`): the player's one-page briefing. The engine derives the facts (targets, phases, time limit, scripted messages, threats, weapon ranges, a placeholder map) from the spec and the built mission; the agent writes the words in `work/NAME/brief.json` (`--draft` prefills it); the page is one of three templates in `templates/briefings/examples/` (Basic, Standard, Full) and a headless Chrome or Edge checks that it fits one sheet. `templates/briefings/DESIGN_SPEC.md` is the contract.
 6. **Install / export** (`missionEngine.py install NAME`, alias `export`, through `tools/install.py`) writes the game's Missions folder (when the game's data folder exists) and `exportedMissions/<name>/` in the repository, both by default; `--export game` or `--export local` writes one. When the game is not found it says so and writes `exportedMissions/` only. It refuses to overwrite a folder it did not generate. `python tools/paths.py` prints where the game's folders were found; override with `NUCLEAR_OPTION_DIR` or `NO_GAME_DATA`. `NO_WORK` and `NO_OUT` move `work/` and `exportedMissions/`, and `NO_BACKUP` the folder `install --force` moves a replaced mission to.
+
+## Where the game's files live
+
+`python tools/paths.py` prints the folders it found on this machine and whether each exists; the defaults below come from `tools/paths.py`. Documents and examples write them relative to your profile (`%USERPROFILE%` in cmd, `$env:USERPROFILE` in PowerShell, `~` in bash), never a specific user.
+
+| What | Default (Windows) | Override |
+|---|---|---|
+| Game data folder | `%USERPROFILE%\AppData\LocalLow\Shockfront\NuclearOption` | `NO_GAME_DATA` |
+| Installed missions (`install` writes here) | `<game data>\Missions\<name>\` | follows `NO_GAME_DATA` |
+| Mission Editor saves | `<game data>\MissionEditor\<name>\` | follows `NO_GAME_DATA` |
+| Temporary missions | `<game data>\TempMissions\` | follows `NO_GAME_DATA` |
+| Tacview replays (ACMI) | `<game data>\Replays\` | follows `NO_GAME_DATA` |
+| Game log | `<game data>\Player.log` (previous run: `Player-prev.log`) | follows `NO_GAME_DATA` |
+| Game install (`Assembly-CSharp.dll`, `.assets`) | read from the `Mono path[0]` line of `Player.log`, else `C:\Program Files (x86)\Steam\steamapps\common\Nuclear Option` | `NUCLEAR_OPTION_DIR` |
+| Steam Workshop missions | `<Steam library>\steamapps\workshop\content\2168680\<item id>\` (`2168680` is the game's Steam app id; each item holds the mission `.json`, `meta.json`, `workshop.json`) | none; copy the folder before analysing it |
+| Backup of a mission `install --force` replaces | `%USERPROFILE%\Documents\NuclearOption-Reference-backup` | `NO_BACKUP` |
+
+A Steam library on another drive changes the install and workshop rows; set `NUCLEAR_OPTION_DIR` for the install. Never modify files under `steamapps`; copy what you analyse (see `analysis/area88/`).
 
 ## Where the knowledge lives
 
@@ -28,15 +48,15 @@ How the pieces fit together. To build a mission, read `skills/nuclear-option-mis
 | What breaks a mission | `rules.json` (35 rules; `python tools/verification.py --list-rules`, `--explain ID`) |
 | Unit, weapon and airbase keys, names, classes, numbers | `catalog/catalog.json` (search with `catalogUse.py find`, `use`); `catalog/catalog-rules.json` holds the search aliases |
 | Loadout stations | `catalog/catalog.json`, aircraft entries (`stats.stations`) |
-| Native airbases, AI landing observations | `registries/` |
-| Map keys, grid, heightmaps | `world/` (`tools/grid.py`, `tools/terrain.py`, `tools/maps.py`) |
+| Native airbases, AI landing observations, which side uses each unit type in the game's own files | `registries/` |
+| Map keys, grid, ground heights, roads and runways | `world/` (`tools/grid.py`, `tools/terrain.py`, `tools/maps.py`) |
 | The spec vocabulary (triggers, actions, units) | `library/components/` |
 | What each mission field means | `library/entities/` |
 | Behaviour seen in the game | `library/facts.json` |
 | What is not known | `library/unknowns.json` |
 | The player's briefing: templates, schema, design | `templates/briefings/` (`DESIGN_SPEC.md`, `brief.schema.json`, `examples/`) |
 
-`catalog.json` is a finished product: a value ending `-UNV` is not supported by the game's own files, and `UNK` means no data. Nothing in the repository regenerates it.
+`catalog.json` is a finished product holding only what the game's own files give; nothing in the repository regenerates it. A thing's class (`category`) and its search keywords are derived at load by `nomlib/catalog.py` from those fields and `catalog/catalog-rules.json`.
 
 ## Conventions
 
@@ -78,7 +98,7 @@ Keeping, exporting and listing:
 
 ## Tests
 
-`pip install -r requirements-dev.txt`, then `python -m pytest` from the repository root. The suite builds every pattern, compiles the `use` fragment of every catalog unit and weapon mount, runs the documented commands, a full build-and-install cycle and bad input. It redirects `work/`, `out/` and the game folder into a temporary directory. `python -m pyflakes tools tests` is the lint step. Both run in CI (`.github/workflows/tests.yml`). Add a test with every new component, rule or fix.
+`pip install -r requirements-dev.txt`, then `python -m pytest` from the repository root. The suite builds every pattern, compiles the `use` fragment of every catalog unit and weapon mount, runs the documented commands, a full build-and-install cycle and bad input. It redirects `work/`, `exportedMissions/`, `logs/`, the backup folder and the game folder into a temporary directory. `python -m pyflakes tools tests` is the lint step. Both run in CI (`.github/workflows/tests.yml`). Add a test with every new component, rule or fix.
 
 ## This repository's own version, and the pre-push ledger
 

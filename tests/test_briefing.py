@@ -175,7 +175,7 @@ def test_draft_is_valid_apart_from_its_todos(island):
     spec, mission, _ = island
     d = briefing.draft(spec, mission)
     probs = briefing.problems(spec, mission, d)
-    assert probs and all("TODO" in p for p in probs), probs
+    assert probs and all("<WRITE" in p for p in probs), probs
     assert set(d["phases"]) == {e["id"] for e in briefing.Facts(spec, mission).phases}
 
 
@@ -263,7 +263,7 @@ def test_cli_draft_render_and_install(cli, tmp_path):
     assert r.returncode == 0, r.stdout + r.stderr
     assert cli("missionEngine", "brief", name, "--draft").returncode != 0          # never overwritten without --force
     r = cli("missionEngine", "brief", name, "--no-check")
-    assert r.returncode == 1 and "CANNOT RENDER" in r.stdout and "TODO" in r.stdout
+    assert r.returncode == 1 and "CANNOT RENDER" in r.stdout and "<WRITE" in r.stdout
     work = os.path.join(os.environ["NO_WORK"], name)
     with open(os.path.join(work, name + ".json"), encoding="utf-8") as f:
         mission = json.load(f)
@@ -625,3 +625,20 @@ def test_a_pacing_mark_later_than_the_limit_is_refused():
     assert any("later than the limit" in p for p in briefing.problems(SMALL, mission, b))
     b["phases"]["Destroy the SAM truck"]["pace"] = "~05:00"
     assert briefing.problems(SMALL, mission, b) == []
+
+
+def test_build_and_install_remind_the_agent_to_write_the_briefing(cli, tmp_path):
+    name = "brief_nudge"
+    sp = tmp_path / "spec.json"
+    sp.write_text(json.dumps(dict(copy.deepcopy(SMALL), name=name)), encoding="utf-8")
+    r = cli("missionEngine", "build", name, "--spec", str(sp))
+    assert r.returncode == 0 and "REMINDER: the player's briefing has not been written" in r.stdout and "quick or simple" in r.stdout
+    r = cli("missionEngine", "install", name, "--export", "local", "--logs", "none")
+    assert r.returncode == 0 and "REMINDER" in r.stdout
+
+
+def test_the_page_zooms_to_fill_the_window_but_never_in_print():
+    js = open(os.path.join(briefing.TEMPLATES, "partials", "shared.js"), encoding="utf-8").read()
+    css = open(os.path.join(briefing.TEMPLATES, "partials", "shared.css"), encoding="utf-8").read()
+    assert "window.innerHeight" in js and "Math.min(" in js          # both the width and the height limit the zoom, up as well as down
+    assert "zoom:1 !important" in css                                 # a printed page is never zoomed, whatever the script left on the sheet

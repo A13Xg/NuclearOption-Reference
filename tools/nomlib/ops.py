@@ -270,7 +270,7 @@ class Mission:
         return out
 
     def move(self, selector, dx=0.0, dy=0.0, dz=0.0, reground=True):
-        """Translate the selected units by (dx, dy, dz) metres. Vehicles (3 m), buildings and scenery (2 m) are put back on the heightmap at the new place when dy is 0
+        """Translate the selected units by (dx, dy, dz) metres. Vehicles (3 m), buildings and scenery (2 m) are put back on the ground at the new place when dy is 0
         and reground is true; ships keep their y; aircraft and containers keep theirs (plus dy). Returns the number of units moved."""
         import terrain
         sel = self._require(selector)
@@ -291,7 +291,7 @@ class Mission:
         return len(sel)
 
     def set_height(self, selector, y=None, above_ground=None):
-        """Set the altitude `y` of the selected units, or `above_ground` metres over the heightmap."""
+        """Set the altitude `y` of the selected units, or `above_ground` metres over the ground."""
         import terrain
         sel = self._require(selector)
         mp = vm.map_name_of(self.data)

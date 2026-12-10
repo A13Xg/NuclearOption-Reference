@@ -70,7 +70,7 @@
       "default": 0.7
     }
   ],
-  "compiles_to": "an entry in 'vehicles', y = ground height + 3 (refused over water and where the heightmap reads under 15 m)",
+  "compiles_to": "an entry in 'vehicles', y = ground height + 3 (refused over water, ground at or below 0 m; a warning on ground at or below 15 m)",
   "requires": [],
   "pitfalls": [
     "Never put a ship key here.",

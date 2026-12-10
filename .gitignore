@@ -6,3 +6,7 @@ exportedMissions/
 work/
 .pytest_cache/
 logs/
+
+# Local only: replay analysis files (large) and the shortcut to the game missions folder
+analysis/
+Local Missions Folder.lnk

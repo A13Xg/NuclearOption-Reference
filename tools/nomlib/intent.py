@@ -18,6 +18,7 @@ The format (every key optional):
 A RANGE is a number (exactly), or {"min": a, "max": b}.
 """
 import maps
+import terrain
 
 TRIGGER_OF = {"destroyed": "DestroyUnits", "reached": "ReachWaypoints", "seconds": "WaitSeconds", "captured": "CaptureAirbase", "events_done": "CompleteOtherObjective",
               "dialogue": "DialogueBox", "near_units": "ReachUnits", "crash": "CrashAircraft", "spot": "SpotUnit", "sortie": "SuccessfulSortie"}
@@ -72,6 +73,15 @@ def check_shape(expect):
     return out
 
 
+def _airborne(aircraft, map_name):
+    """True when the aircraft starts more than 50 m above the ground (a spawn at an airbase stands on it)."""
+    pos = aircraft.get("globalPosition") or {}
+    ground = terrain.height_at(map_name, pos.get("x", 0), pos.get("z", 0)) if map_name else None
+    if ground is None:
+        return (aircraft.get("startingSpeed") or 0) > 0
+    return pos.get("y", 0) - ground > 50
+
+
 def compare(expect, mission, rep, build_report=None):
     """One row per expectation: {"item", "expected", "got", "ok"}."""
     rows = []
@@ -91,7 +101,8 @@ def compare(expect, mission, rep, build_report=None):
         got = [a.get("type") for a in players]
         row("player.aircraft", "any of " + ", ".join(pl["aircraft"]), ", ".join(got) or "none (spawns at an airbase)", any(t in pl["aircraft"] for t in got))
     if "air_start" in pl:
-        row("player.air_start", pl["air_start"], bool(players), bool(players) == pl["air_start"])
+        airborne = _airborne(players[0], met.get("map")) if players else False
+        row("player.air_start", pl["air_start"], airborne, airborne == pl["air_start"])
     units = [(ln, u) for ln in LISTS for u in mission.get(ln, []) or [] if isinstance(u, dict) and not u.get("playerControlled")]
     for who, want in (expect.get("units") or {}).items():
         fac = SIDE_FACTION.get(who, "" if who == "Neutral" else who)

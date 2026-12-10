@@ -1,4 +1,5 @@
 {
+  "source": "The grid is the game's: each map's MapSettings component (tools/extract/terrain.py reads it) gives OffsetX and OffsetY (x_min = -OffsetX, z_max = OffsetY) and GridSizeX by GridSizeY 10 km squares, each split into 10 x 10 one-km cells: Heartland OffsetX 80000, OffsetY 80000, 16 x 16; Ignus OffsetX 120000, OffsetY 80000, 24 x 16. The cell naming (Aa00) is how this repository writes a cell.",
   "axes": {
     "x": "east (+) / west (-), meters",
     "z": "north (+) / south (-), meters",
@@ -25,6 +26,7 @@
         "second_letter": "a-j (row % 10)",
         "format": "<first_letter><second_letter><column>"
       },
+      "covers": "The grid spans 160 x 160 km; the terrain data (world/terrain) and the game's MapSize cover x and z within +/-40960 m, so the outer cells have no ground.",
       "examples": [
         { "x": -79500, "z": 79500, "grid": "Aa00" },
         { "x": 500, "z": 79500, "grid": "Aa80" },
@@ -52,6 +54,7 @@
         "second_letter": "a-j (row % 10)",
         "format": "<first_letter><second_letter><column>"
       },
+      "covers": "The grid spans 240 x 160 km; the terrain data (world/terrain) and the game's MapSize cover x within +/-81920 m and z within +/-40960 m.",
       "examples": [
         { "x": 500, "z": 500, "grid": "Hj120" },
         { "x": -74500, "z": 34500, "grid": "Ef45" },

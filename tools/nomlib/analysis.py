@@ -3,7 +3,7 @@
     from nomlib.analysis import playability
     findings = playability(mission, graph.analyze(mission))   # [{"check", "text"}]
 
-Everything here is an estimate from the catalog (weapons, ranges, speeds) and the heightmap. A finding never fails a mission; it says where the
+Everything here is an estimate from the catalog (weapons, ranges, speeds) and the ground grid (world/terrain). A finding never fails a mission; it says where the
 mission may not play as intended. Moving units are assumed to drive at top speed from the moment they exist (the earliest they can arrive).
 """
 import functools
@@ -12,6 +12,7 @@ import math
 import os
 
 import grid
+from nomlib.catalog import weapon_label
 import terrain
 import validate_mission as vm
 
@@ -55,7 +56,7 @@ def weapon_profile(w):
     roles = st.get("roles") or {}
     rng = st.get("range_m") or [0.0, 0.0]
     alt = st.get("target_altitude_m") or [0.0, 100000.0]
-    cat = "Gun" if own and w.get("kind") == "gun" else (ref or {}).get("category", w.get("kind", ""))
+    cat = "Gun" if own and w.get("kind") == "gun" else (weapon_label(ref) if ref else w.get("kind", ""))
     rounds = w.get("rounds") if "rounds" in w else st.get("ammo")   # a unit's rounds already total its components
     return {"name": w.get("name") or (ref or {}).get("name"), "category": cat, "rounds": _num(rounds, 0.0),
             "range_m": _num(rng[1]), "min_range_m": _num(rng[0]), "alt_m": (_num(alt[0]), _num(alt[1], 100000.0)), "known": ref is not None,
@@ -73,7 +74,9 @@ def unit_info(list_name, type_key):
     return {"armor": _num(st.get("armor_tier")), "sight_m": _num(st.get("sight_range_m")), "speed_ms": _num(st.get("top_speed_kmh")) / 3.6,
             "weapons": [weapon_profile(w) for w in st.get("weapons", []) or []], "name": e.get("name", type_key),
             "rearm_m": max((_num(r.get("Range")) for r in sv.get("rearmer", [])), default=0.0), "refuel_m": max((_num(r.get("range")) for r in sv.get("refueler", [])), default=0.0),
-            "air_defence": e.get("type") == "Air Defense" or "SAM" in str(e.get("game_type", "")) or "AA" in str(e.get("game_code", ""))}
+            # the game's anti-air classes (VehicleType AAA, IR_SAM, R_SAM), or a ground vehicle with a launcher the game scores mainly anti-air (the Hexhound SAM is class UGV)
+            "air_defence": e.get("game_type") in ("AAA", "IR_SAM", "R_SAM") or "AA" in str(e.get("game_code", "")) or (list_name == "vehicles" and any(
+                w.get("kind") == "launcher" and _num((w.get("roles") or {}).get("antiAir")) >= 0.75 for w in st.get("weapons", []) or []))}
 
 
 # ---- units and motion ------------------------------------------------------------------------------------------------------------------
@@ -113,7 +116,7 @@ def track(u, t0=0.0, horizon=HORIZON_S, step=10.0):
 
 
 def line_of_sight(map_name, a, b, step=100.0):
-    """True when the straight line between a=(x, y, z) and b=(x, y, z) stays above the heightmap (2 m margin)."""
+    """True when the straight line between a=(x, y, z) and b=(x, y, z) stays above the ground (2 m margin)."""
     d = math.hypot(b[0] - a[0], b[2] - a[2])
     n = max(1, int(d / step))
     for i in range(1, n):
@@ -199,7 +202,7 @@ def _point_defence(t, us, map_name):
         d = math.hypot(e["x"] - t["x"], e["z"] - t["z"])
         for w in e["info"]["weapons"]:
             if w["anti_missile"] >= POINT_DEFENCE and w["seeker"] != "IR" and d <= w["range_m"] and (
-                    e is t or not w["los"] or line_of_sight(map_name, (e["x"], e["y"] + 4.0, e["z"]), (t["x"], t["y"] + 30.0, t["z"]))):
+                    e is t or not w["los"] or w["category"] == "launcher" or line_of_sight(map_name, (e["x"], e["y"] + 4.0, e["z"]), (t["x"], t["y"] + 30.0, t["z"]))):   # a missile launcher shoots a round down in the air, wherever the target stands (deep_strike b3)
                 out.append(e["id"])
                 break
     return out
@@ -664,4 +667,10 @@ def playability(mission, g, ends=()):
         else:
             u["earliest"] = r.get("at") if r.get("at") is not None else r.get("earliest", 0.0)
     return (feasibility(mission, g, us, mp) + threats(mission, g, us, list(ends), mp) + start_exposure(mission, g, us, mp) + allies(mission, g, us, mp)
-            + events(mission, g, list(ends)) + sam_sites(us) + turnaround(mission, g, us, mp) + support(mission, g, us, mp) + difficulty(mission, g, us, mp))
+            + events(mission, g, list(ends)) + sam_sites(us) + turnaround(mission, g, us, mp) + support(mission, g, us, mp) + difficulty(mission, g, us, mp)
+            + _depth(mission, g, us, mp))
+
+
+def _depth(mission, g, us, mp):
+    from nomlib.depth import depth   # depth.py imports this module
+    return depth(mission, g, us, mp)

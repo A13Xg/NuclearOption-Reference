@@ -1,6 +1,8 @@
 """The catalog: every unit, weapon mount and native airbase of the game with the facts the game's own files give, searchable by word and by property.
 
-catalog/catalog.json is a finished file; nothing here regenerates it. A property that applies but has no value is UNK; a value the game's files do not support ends with -UNV (the wiki says it).
+catalog/catalog.json is a finished file holding only what the game's own files give; nothing here regenerates it. A property that applies but has no value is UNK.
+Two things are derived here at load, never stored: an entry's `category` (a unit's class enum or code; a weapon's form from its WeaponInfo flags, seeker class and
+role scores: weapon_label) and its `keywords` (catalog/catalog-rules.json's vocabulary applied to the key and name, plus words of the game's own fields: keywords_of).
 
 Catalog(path)    -> load catalog/catalog.json: find(), get(), resolve(), tags(), kinds(), values().
 
@@ -21,9 +23,8 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FILE = os.path.join("catalog", "catalog.json")
 RULES = os.path.join("catalog", "catalog-rules.json")
-SEARCHED = ("type", "spec", "game_type", "game_code", "seeker")  # properties whose words count like keywords
+SEARCHED = ("category", "game_type", "game_code", "seeker")  # properties whose words count like keywords
 UNK = "UNK"          # a property that applies to the thing but the data has no value for it
-UNV = "-UNV"         # appended to a value the game's files do not support (the wiki says it)
 SECTIONS = {"aircraft": "aircraft", "vehicle": "groundVehicles", "ship": "ships", "building": "buildings", "container": "containers", "scenery": "scenery", "mount": "weapons", "airbase": "airbases"}
 KIND_OF_SECTION = {v: k for k, v in SECTIONS.items()}
 KINDS = ["aircraft", "vehicle", "ship", "container", "building", "scenery", "mount", "airbase"]
@@ -57,13 +58,77 @@ def slug(text):
 
 
 def clean(v):
-    """A property without its marker: 'Tank-UNV' is 'Tank', 'UNK' is None."""
-    if isinstance(v, str):
-        if v == UNK:
-            return None
-        if v.endswith(UNV):
-            return v[: -len(UNV)]
-    return v
+    """A property without its marker: 'UNK' is None."""
+    return None if v == UNK else v
+
+
+ROLE_TAGS = {"antiAir": "anti-air", "antiSurface": "anti-surface", "antiMissile": "anti-missile", "antiRadar": "radar-role"}
+
+
+def weapon_label(e):
+    """A weapon mount's form, from the game's own data only: its WeaponInfo and mount flags (game_flags), its seeker class and its role scores."""
+    f, s = set(e.get("game_flags") or ()), e.get("seeker")
+    for flag, label in (("tailHook", "Tail hook"), ("slingloadHook", "Sling hook"), ("sling", "Sling hook"), ("troops", "Troops"), ("cargo", "Cargo"),
+                        ("radar", "Radar"), ("countermeasure", "Countermeasure"), ("jammer", "Jammer"), ("energy", "Laser"), ("gun", "Gun")):
+        if flag in f:
+            return label
+    if "bomb" in f or "glideBomb" in f:
+        return "Nuclear bomb" if "nuclear" in f else "Glide bomb" if "glideBomb" in f else "Bomb"
+    if "missile" in f or s:
+        special = {"BallisticMissileGuidance": "Ballistic missile", "OpticalSeekerCruiseMissile": "Cruise missile", "ARMSeeker": "Anti-radiation missile"}
+        if s in special:
+            return special[s]
+        if "nuclear" in f:
+            return "Nuclear missile"
+        r = (e.get("stats") or {}).get("roles") or {}
+        return "Anti-air missile" if r.get("antiAir", 0) >= r.get("antiSurface", 0) else "Anti-surface missile"
+    return "Other"
+
+
+def label_of(e):
+    """The class shown for an entry: a weapon's form, a unit's class enum (game_type) or, without one, its game code; an airbase is a native airbase."""
+    if e["kind"] == "mount":
+        return weapon_label(e)
+    if e["kind"] == "airbase":
+        return "Native airbase"
+    return clean(e.get("game_type")) or clean(e.get("game_code")) or e["kind"]
+
+
+def keywords_of(e, rules, mounts=None):
+    """The search words of an entry: the rules' kind tags and name and key rules, then words of the game's own fields (class, seeker, flags, roles, services, status)."""
+    kind, key, name = e["kind"], e["key"], e["name"]
+    out = set(rules.get("kind_tags", {}).get(kind, []))
+    for r in rules.get("name_rules", []):
+        if kind in r["kinds"] and (re.search(r["match"], key) or re.search(r["match"], name)):
+            out |= set(r["tags"])
+    if kind == "mount":
+        for r in rules.get("mount_key_rules", []):
+            if re.search(r["match"], key):
+                out |= set(r["tags"])
+    out.add(slug(e["category"]))
+    st = e.get("stats") or {}
+    for f in e.get("game_flags") or ():
+        out |= set(rules.get("flag_tags", {}).get(f, [slug(re.sub(r"(?<=[a-z])(?=[A-Z])", "-", f))]))
+    out |= set(rules.get("seeker_tags", {}).get(e.get("seeker"), []))
+    out |= {tag for role, tag in ROLE_TAGS.items() if (st.get("roles") or {}).get(role, 0) >= 0.3}
+    if st.get("services"):
+        out |= set(st["services"]) | {"resupply"}
+    out |= {t for f, t in (("disabled", "disabled"), ("event_content", "event-content")) if (e.get("flags") or {}).get(f)}
+    if e.get("airbase"):
+        out.add("airbase")
+    if st.get("vertical_landing"):
+        out.add("vtol")
+    if st.get("rotorcraft"):
+        out |= {"helicopter", "rotary"}
+    if kind == "aircraft" and mounts:
+        for station in st.get("stations", []):
+            for k in station.get("options", []):
+                m = mounts.get(k)
+                if m and not (m.get("flags") or {}).get("disabled"):
+                    out.add(slug(weapon_label(m)))
+    if kind == "airbase":
+        out |= {"native"} | ({"player-spawn"} if "Player spawn" in e.get("summary", "") else set()) | words(e["use"].get("map", "")) | words(e.get("summary", "").split("(")[-1].split(")")[0])
+    return sorted(w for w in out if w)
 
 
 OPERATORS = ("<=", ">=", "!=", "=", "<", ">")
@@ -158,6 +223,11 @@ class Catalog:
             pass
         self.aliases = (rules or {}).get("aliases", {})
         self.kind_labels = (rules or {}).get("kind_labels", {})
+        mounts = doc.get("weapons", {})
+        for e in self.entries:
+            e["category"] = label_of(e)
+        for e in self.entries:
+            e["keywords"] = keywords_of(e, rules or {}, mounts)
         self._index = [(e, set(e["keywords"]) | prop_tags(e), words(e["key"]) | words(e["name"]), words(e["description"]) | words(clean(e.get("summary")) or "")) for e in self.entries]
         self._by_id = {e["id"]: e for e in self.entries}
 

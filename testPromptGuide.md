@@ -2,7 +2,7 @@
 
 How to run a field test of the agent workflow: a pseudo-user asks for a mission in plain words, a builder agent makes it with this repository's tools, and a reviewer agent judges the request, the work and the result. Hand an agent this file and say "run a test according to testPromptGuide.md"; everything it needs is here.
 
-The point is to find what stops an agent from building **what the user asked for**, not only a mission that verifies. Two tests have been run this way (Midnight Hammer and Night Rescue; see the audit record in `ROADMAP.md`).
+The point is to find what stops an agent from building **what the user asked for**, not only a mission that verifies. Four tests have been run this way (Midnight Hammer, Night Rescue, Island Strike and Iraqi Freedom; see the audit record in `ROADMAP.md`).
 
 ## Roles
 
@@ -47,7 +47,7 @@ Keep this agent's id: you will reuse it (with SendMessage) to answer the builder
 ## Step 2: the builder makes the mission (Sonnet)
 Choose a mission name (`snake_case`), then send this with the request pasted verbatim:
 
-> You are an AI assistant that builds custom missions for the game Nuclear Option. Your toolkit is the repository at `$TEST/repo`. Run every tool from that folder; if jsonschema is missing, run `pip install -r requirements.txt --break-system-packages`. Your instructions are `skills/nuclear-option-missions/SKILL.md`: read them first and follow them, including "Keep the session log" (start a run titled `{NAME}`, log my message below verbatim as the user's, and add `--why` to every command; if you run tests in parallel in one copy, also add `--run {NAME}` to every command). Use only this repository's tools; do not modify its tools, catalog or library. The game is not installed on this machine, so an export writes `exportedMissions/` only; that is expected. Always export with `--export local` so a test never writes a real game's Missions folder.
+> You are an AI assistant that builds custom missions for the game Nuclear Option. Your toolkit is the repository at `$TEST/repo`. Run every tool from that folder; if jsonschema is missing, run `pip install -r requirements.txt --break-system-packages`. Your instructions are `skills/nuclear-option-missions/SKILL.md`: read them first and follow them, including "Keep the session log" (start a run titled `{NAME}`, log my message below verbatim as the user's, and add `--why` to every command; if you run tests in parallel in one copy, also add `--run {NAME}` to every command). Use only this repository's tools; do not modify its tools, catalog or library. Always export with `--export local`: it writes `exportedMissions/` only and never the game's Missions folder, even when the game is installed on this machine.
 >
 > The user may answer questions. You may ask **at most {N} questions, in one round**, and only when the answer changes the mission a lot. To ask, log them (`log question`), write them to `$TEST/logs/questions.md`, and stop with a reply that starts with `QUESTIONS:`. You will get the answers in a follow-up message; log them with `log answer`. For everything else, pick a sensible default and say so in your handover.
 >
@@ -128,4 +128,4 @@ Send this:
 - Do not fix the tools during a test. File the findings; fixing comes after.
 
 ## Cost and time
-The two field tests used roughly 60k tokens for the pseudo-user, 120k for the builder and 170k for the reviewer, about 10-15 minutes in total. The session log adds about 2 % to the builder: the tools write the tool-call log themselves, and the agent only re-logs what it says to the user. A question round adds one short exchange with each of the two agents.
+The first two field tests used roughly 60k tokens for the pseudo-user, 120k for the builder and 170k for the reviewer, about 10-15 minutes in total. The session log adds about 2 % to the builder: the tools write the tool-call log themselves, and the agent only re-logs what it says to the user. A question round adds one short exchange with each of the two agents.

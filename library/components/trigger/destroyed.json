@@ -27,8 +27,8 @@
   "requires": [],
   "pitfalls": [
     "Counts a RemoveUnit as destroyed.",
-    "A target that is not spawned yet does not count as destroyed: the objective waits until the unit has existed and stops existing (session 9).",
-    "With several targets: all fired with the last, any with the first, some with half (two of three); the list order is not enforced (session 12).",
+    "A target that is not spawned yet does not count as destroyed: the objective waits until the unit has existed and stops existing.",
+    "With several targets: all fired with the last, any with the first, some with half (two of three); the list order is not enforced.",
     "While active it kept an armed AI Fighter1 flying for 60 s without a friendly airbase (one run each; fact ai.objective-keepalive)."
   ],
   "facts": [

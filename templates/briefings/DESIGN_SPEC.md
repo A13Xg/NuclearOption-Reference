@@ -65,7 +65,7 @@ identical.
 > Apply a Tokyo Night visual style. Background: #1a1b26 dark blue-gray. Cards: background #24283b, border 1px solid #2f3450. Headings: color #7aa2f7, font-family monospace. Strings: color #9ece6a green. Comments: color #565f89. Accent: #bb9af7 purple. Buttons: background #3b4261, color #7aa2f7. Code editor Tokyo Night color scheme.
 > .tokyo{background:#1a1b26;color:#7aa2f7;font-family:monospace;border:1px solid #24283b;}.tokyo-string{color:#9ece6a;}.tokyo-comment{color:#565f89;}
 >
-> Output destination should be: C:\Users\SnowBlind\Documents\GitHub\NuclearOption-Reference\templates\briefings\*model*_<briefNumber>
+> Output destination should be: <repo>\templates\briefings\*model*_<briefNumber>
 >
 > Do you have any questions? If not, tell me you are starting and then proceed right away
 
@@ -301,7 +301,7 @@ Every id in `phases` and `targets` must exist in the mission. Every text field i
   `.tb-now` strip; print mode and `@media print` show the whole span without the strip.
 - **Print**: `#print-btn` adds `print-mode` to `<html>`, calls `window.print()`, and removes it on
   `afterprint`.
-- **Fit**: the sheet is zoomed down on narrow windows (zoom cleared while printing).
+- **Fit**: on screen the sheet is zoomed, up or down, to the largest size that shows the whole page in the window without scrolling (the smaller of the width and height ratios; recomputed on every resize). The zoom is cleared while printing (`@media print { zoom:1 !important }` and the print events), and the fit check measures at zoom 1.
 - **Overflow self-check**: after layout the script sets `data-fit="ok"` or `data-fit="overflow"` on `<html>`.
   Overflow is an in-flow element extending past the sheet, a box that hides its overflow with content clipped
   (one-line cells cut with an ellipsis are allowed), or a child running past the bottom of its parent (a block
@@ -317,7 +317,7 @@ Every id in `phases` and `targets` must exist in the mission. Every text field i
 `tools/briefing.py`, used through `missionEngine.py brief`:
 
 ```
-missionEngine.py brief NAME --draft [--variant V] [--force]   write work/NAME/brief.json: the written fields prefilled from the mission, TODO where the agent writes
+missionEngine.py brief NAME --draft [--variant V] [--force]   write work/NAME/brief.json: the written fields prefilled from the mission, `<WRITE ...>` placeholders where the agent writes (each says what goes there; a bare `TODO` is still refused)
 missionEngine.py brief NAME [--variant V] [--brief FILE] [-o FILE] [--no-check]
                                                               check the brief, derive the facts, render work/NAME/briefing.html, check the fit
 ```
@@ -336,7 +336,7 @@ matches the mission).
   templates' `<!-- -->` comments before filling (they may quote placeholders), then replaces the
   `<link rel="stylesheet" href="partials/shared.css">` and `<script src="partials/shared.js"></script>` lines
   with the files' contents, so the page is self-contained.
-- **Checks before rendering** (all listed at once; nothing is written on an error): the JSON schema; no `TODO`
+- **Checks before rendering** (all listed at once; nothing is written on an error): the JSON schema; no `<WRITE ...>` placeholder (or bare `TODO`)
   left; ids in `phases` and `targets` exist; aircraft and weapon names exist in the catalog and the aircraft
   can carry every weapon; banned words; length limits; fields the chosen variant shows are filled.
 - **Fit check** after rendering: when Chrome or Edge is found (or `NO_BROWSER` names one), the page is loaded
