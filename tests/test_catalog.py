@@ -29,9 +29,6 @@ def entries(kinds):
 def test_use_prints_a_fragment_that_passes(entry):
     out = use_output(entry["key"])
     m = ADD.search(out)
-    if (entry.get("flags") or {}).get("disabled"):
-        assert not m and "do not use" in out, out
-        return
     if entry["kind"] == "mount" and not m:
         assert "no station lists it" in out, out
         return

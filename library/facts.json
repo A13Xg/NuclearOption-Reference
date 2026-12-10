@@ -116,7 +116,7 @@
   },
   {
    "id": "load.event-content",
-   "text": "The UFO and event-content mounts need missionSettings.allowEventContent true or they do not spawn / are refused. The vehicles RadarContainer1 and SAMTurret1 are disabled in the game data and never spawn.",
+   "text": "The UFO and event-content mounts need missionSettings.allowEventContent true or they do not spawn / are refused.",
    "entities": [
     "aircraft",
     "mount",
@@ -571,13 +571,13 @@
   },
   {
    "id": "loadout.refused",
-   "text": "Mounts flagged disabled (13) and event-content mounts without allowEventContent (5) are refused; a key that is not a game mount is logged 'not found' and skipped. 221 mounts exist, 196 sit on some station.",
+   "text": "Event-content mounts without allowEventContent (5) are refused; a key that is not a game mount is logged 'not found' and skipped.",
    "entities": [
     "mount",
     "loadout"
    ],
    "status": "observed",
-   "rule": "loadout-no-disabled-mounts"
+   "rule": "loadout-event-mounts-need-event-content"
   },
   {
    "id": "loadout.editor-normalizes",

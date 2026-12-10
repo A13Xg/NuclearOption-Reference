@@ -7,7 +7,7 @@ samples the collision meshes.
 
     python tools/extract/terrain.py [--game "C:/.../Nuclear Option"] [--no-measure]
 
-Needs UnityPy, numpy and scipy (not in requirements.txt; the product does not need them).
+Needs UnityPy, numpy and scipy: pip install -r requirements-extract.txt (the product does not need them).
 
 What it does
 1. Finds the two GameWorldPrefab roots (Terrain1, Terrain_naval) by their MapSettings component and

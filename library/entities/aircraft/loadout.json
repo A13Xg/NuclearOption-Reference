@@ -33,8 +33,7 @@
   "rules": [
     "loadout-exclusive-stations",
     "loadout-key-in-station-options",
-    "loadout-length-matches-stations",
-    "loadout-no-disabled-mounts"
+    "loadout-length-matches-stations"
   ],
   "facts": [
     "loadout.wrong-station",

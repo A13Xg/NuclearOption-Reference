@@ -113,7 +113,8 @@ def keywords_of(e, rules, mounts=None):
     out |= {tag for role, tag in ROLE_TAGS.items() if (st.get("roles") or {}).get(role, 0) >= 0.3}
     if st.get("services"):
         out |= set(st["services"]) | {"resupply"}
-    out |= {t for f, t in (("disabled", "disabled"), ("event_content", "event-content")) if (e.get("flags") or {}).get(f)}
+    if (e.get("flags") or {}).get("event_content"):
+        out.add("event-content")
     if e.get("airbase"):
         out.add("airbase")
     if st.get("vertical_landing"):
@@ -124,7 +125,7 @@ def keywords_of(e, rules, mounts=None):
         for station in st.get("stations", []):
             for k in station.get("options", []):
                 m = mounts.get(k)
-                if m and not (m.get("flags") or {}).get("disabled"):
+                if m:
                     out.add(slug(weapon_label(m)))
     if kind == "airbase":
         out |= {"native"} | ({"player-spawn"} if "Player spawn" in e.get("summary", "") else set()) | words(e["use"].get("map", "")) | words(e.get("summary", "").split("(")[-1].split(")")[0])
@@ -135,7 +136,7 @@ OPERATORS = ("<=", ">=", "!=", "=", "<", ">")
 
 
 def parse_where(text):
-    """(property, operator, value) from 'armor_tier>=6', 'cost_musd<10', 'status!=Disabled'. Raises ValueError on text that has no operator."""
+    """(property, operator, value) from 'armor_tier>=6', 'cost_musd<10', 'status=Event'. Raises ValueError on text that has no operator."""
     for op in OPERATORS:
         if op in text:
             k, _, v = text.partition(op)

@@ -120,7 +120,7 @@ This phase replaces the old data entirely and re-derives everything built on it.
 - [ ] Add tests: a misspelt missile key fails.
 
 ### B3. Disabled content handled one way (pin 1)
-- [ ] **owner:** default is to keep everything the game ships, marked `disabled`. Add the two disabled vehicles (`RadarContainer1` and `SAMTurret1`, the Boltstrike launcher) with `disabled: true`, beside the 13 disabled mounts. `find` hides disabled entries unless asked; `use` and `build` refuse or warn on them.
+- [x] Owner decision (2026-12-09): everything the game disables is left out entirely. The 13 disabled mounts and their 33 station options are removed from the catalog, along with the rule, the `disabled` flag, the code paths and the facts that named them. The catalog now has 208 mounts.
 
 ### B4. Faction fit in the tools
 - [ ] `catalogUse.py use UNIT` shows which side the game gives the type (from `registries/faction-use.json`).

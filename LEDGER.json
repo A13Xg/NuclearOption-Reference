@@ -1,5 +1,5 @@
 {
- "next_id": 32,
+ "next_id": 33,
  "entries": [
   {
    "id": 4,
@@ -140,6 +140,11 @@
    "id": 31,
    "text": "Phase A: world/terrain rebuilt from the game's collision meshes (20 m, int16 dm), tools/extract/terrain.py, world/features.json (roads, bridges, towns, airbase runways); 15 m vehicle floor now a warning, refusal only over water",
    "added": "2026-12-10T03:33:44Z"
+  },
+  {
+   "id": 32,
+   "text": "Airbase names: registry and catalog carry the game's display names (Feldspar International Airport = City Airport, ...); spec, use, can and the briefing accept either. requirements-extract.txt for tools/extract. Disabled game content omitted entirely (13 mounts, 33 station options, rule, flag, facts)",
+   "added": "2026-12-10T03:56:25Z"
   }
  ]
 }

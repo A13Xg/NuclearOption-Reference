@@ -131,7 +131,7 @@
     "an AI aircraft needs a place to land owned by its faction or it ejects at about 20 s"
   ],
   "pitfalls": [
-    "Mounts: disabled and event-content mounts are refused.",
+    "Mounts: event-content mounts are refused without allowEventContent.",
     "Neutral (faction '') AI aircraft lasted 46.8 s with no airbase."
   ],
   "refers_to": [],

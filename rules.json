@@ -18,12 +18,6 @@
       "expr": "all(len(selected(a)) == station_count(a['type']) for a in mission['aircraft'] if known_type('aircraft', a['type']) and 'savedLoadout' in a)"
     },
     {
-      "id": "loadout-no-disabled-mounts",
-      "level": "error",
-      "description": "A weapon mount flagged disabled in catalog/catalog.json (weapons) is always refused when the aircraft loads (the log says it is disabled or blocked).",
-      "expr": "not any(mount_flag(k['Key'], 'disabled') for a in mission['aircraft'] if known_type('aircraft', a['type']) for i, k in enumerate(selected(a)) if i < station_count(a['type']))"
-    },
-    {
       "id": "loadout-event-mounts-need-event-content",
       "level": "error",
       "description": "A weapon mount flagged requires_event_content is refused when the aircraft loads unless missionSettings.allowEventContent is true.",

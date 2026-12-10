@@ -7,7 +7,7 @@
   "container": 8,
   "building": 22,
   "scenery": 38,
-  "mount": 221,
+  "mount": 208,
   "airbase": 17
  },
  "aircraft": {
@@ -141,7 +141,6 @@
     "flares": 72
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -253,7 +252,6 @@
        "bomb_250_single",
        "bomb_250_glide_single",
        "bomb_125_double",
-       "bomb_cluster1_single",
        "bomb_penetrator1_mount"
       ],
       "excludes": [
@@ -274,8 +272,7 @@
        "bomb_glide1_triple",
        "bomb_250_single",
        "bomb_250_glide_single",
-       "bomb_125_triple",
-       "bomb_cluster1_single"
+       "bomb_125_triple"
       ],
       "excludes": []
      },
@@ -295,8 +292,7 @@
        "Rocket2_4Podx3",
        "bomb_glide1_triple",
        "bomb_250_glide_double",
-       "bomb_125_triple",
-       "bomb_cluster1_single"
+       "bomb_125_triple"
       ],
       "excludes": []
      },
@@ -357,7 +353,6 @@
     "flares": 120
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -503,7 +498,6 @@
     "flares": 48
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -634,7 +628,6 @@
        "nuclearBomb1_strategic_internalx4",
        "AShM1_internalx2",
        "bomb_500_internalx8",
-       "SpecialFlarePod",
        "AShM3_internalx4_flat",
        "BallisticMissile1_internalx2",
        "BallisticMissile1_tacNuke_internalx2",
@@ -653,7 +646,6 @@
     "flares": 86
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -777,7 +769,6 @@
     "flares": 86
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -923,7 +914,6 @@
     "flares": 90
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -1000,9 +990,7 @@
        "AAM3_triple_internal_flat",
        "AAM4_double_internal_compact",
        "bomb_glide1_quad_inernal",
-       "bomb_250_glide_internalx2",
-       "bomb_cluster1_single_internal",
-       "ARM2_single_internal"
+       "bomb_250_glide_internalx2"
       ],
       "excludes": []
      },
@@ -1032,11 +1020,8 @@
        "AShM3_single",
        "AAM4_double",
        "Rocket2_4Pod",
-       "SpecialSmokePod",
        "bomb_250_glide_double",
-       "bomb_500_glide_single",
-       "bomb_cluster1_single",
-       "ARM2_single"
+       "bomb_500_glide_single"
       ],
       "excludes": []
      },
@@ -1047,10 +1032,7 @@
        "",
        "AAM2_single",
        "AAM1_single",
-       "AAM4_single",
-       "SpecialFlarePod",
-       "SpecialSmokePod",
-       "ARM2_single"
+       "AAM4_single"
       ],
       "excludes": []
      }
@@ -1062,7 +1044,6 @@
     "flares": 64
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -1141,8 +1122,7 @@
        "AAM3_quad_internal",
        "AAM4_triple_internal",
        "bomb_glide1_six_inernal",
-       "bomb_250_glide_internalx3",
-       "bomb_cluster1_dual_internal"
+       "bomb_250_glide_internalx3"
       ],
       "excludes": []
      },
@@ -1164,8 +1144,7 @@
        "AAM3_quad_internal",
        "AAM4_triple_internal",
        "bomb_glide1_six_inernal",
-       "bomb_250_glide_internalx3",
-       "bomb_cluster1_dual_internal"
+       "bomb_250_glide_internalx3"
       ],
       "excludes": []
      },
@@ -1201,8 +1180,7 @@
        "AAM4_double",
        "Rocket2_4Pod",
        "bomb_250_glide_double",
-       "bomb_500_glide_single",
-       "bomb_cluster1_single"
+       "bomb_500_glide_single"
       ],
       "excludes": []
      },
@@ -1227,8 +1205,7 @@
        "Rocket2_4Pod",
        "ARM1_single",
        "bomb_250_glide_double",
-       "bomb_500_glide_single",
-       "bomb_cluster1_single"
+       "bomb_500_glide_single"
       ],
       "excludes": []
      },
@@ -1249,7 +1226,6 @@
     "flares": 72
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -1324,15 +1300,12 @@
       "options": [
        "",
        "76mmSideMount",
-       "57mmSideMount",
        "FuelContainer1x4",
        "FuelContainer3x1",
        "MunitionsContainerx1",
        "NavalSupplyContainerx1",
        "LightTruck1_ATx1",
        "LightTruck1_SAMx1",
-       "RadarContainerx1",
-       "SAMTurret1x1",
        "UGVDozer1x1",
        "MunitionsSmallPallet2x4"
       ],
@@ -1352,8 +1325,6 @@
        "NavalSupplyContainerx1",
        "LightTruck1_ATx1",
        "LightTruck1_SAMx1",
-       "RadarContainerx1",
-       "SAMTurret1x1",
        "UGVDozer1x1",
        "MunitionsSmallPallet2x4"
       ],
@@ -1414,7 +1385,6 @@
     "flares": 144
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -1492,7 +1462,6 @@
        "AAM4_single_internal",
        "bomb_glide1_quad_inernal",
        "bomb_250_glide_internalx2",
-       "bomb_cluster1_single_internal",
        "AShM2_internal_single"
       ],
       "excludes": []
@@ -1536,8 +1505,7 @@
        "AAM4_double",
        "Rocket2_4Pod",
        "bomb_250_glide_double",
-       "bomb_500_glide_single",
-       "bomb_cluster1_single"
+       "bomb_500_glide_single"
       ],
       "excludes": []
      },
@@ -1558,8 +1526,7 @@
        "Rocket2_4Pod",
        "ARM1_single",
        "bomb_250_glide_single",
-       "bomb_500_glide_single",
-       "bomb_cluster1_single"
+       "bomb_500_glide_single"
       ],
       "excludes": []
      }
@@ -1571,7 +1538,6 @@
     "flares": 72
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -1661,7 +1627,6 @@
     "fuel_kg": 1500.0
    },
    "flags": {
-    "disabled": false,
     "event_content": true
    },
    "reference": {},
@@ -1762,9 +1727,7 @@
        "MunitionsPallet1x1",
        "NavalPallet1x1",
        "FuelContainer2x1",
-       "UGVDozer1x1",
-       "RadarContainerx1",
-       "SAMTurret1x1"
+       "UGVDozer1x1"
       ],
       "excludes": [
        4,
@@ -1818,7 +1781,6 @@
     "flares": 64
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -1937,7 +1899,6 @@
        "bomb_250_single",
        "bomb_250_glide_single",
        "bomb_500_single",
-       "bomb_cluster1_single",
        "RocketPod1_single",
        "Rocket2_4Pod"
       ],
@@ -1980,7 +1941,6 @@
     "flares": 64
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -2046,7 +2006,6 @@
        "bomb_125_internalx4",
        "AAM3_triple_internal_flat",
        "bomb_250_glide_internalx2",
-       "bomb_cluster1_dual_internal",
        "bomb_glide1_quad_inernal"
       ],
       "excludes": []
@@ -2073,9 +2032,7 @@
        "bomb_125_triple",
        "AIR-2_Genie_single",
        "Rocket2_4Pod",
-       "bomb_250_glide_double",
-       "bomb_cluster1_single",
-       "bomb_125HD_triple"
+       "bomb_250_glide_double"
       ],
       "excludes": []
      },
@@ -2097,8 +2054,6 @@
        "bomb_125_double",
        "Rocket2_4Pod",
        "bomb_250_glide_single",
-       "bomb_cluster1_single",
-       "bomb_125HD_triple",
        "AAM2_single",
        "gunpod_20mm"
       ],
@@ -2115,7 +2070,6 @@
        "bomb_glide1_single",
        "bomb_glide1_double",
        "bomb_125_double",
-       "SpecialFlarePod",
        "bomb_250_glide_single"
       ],
       "excludes": []
@@ -2136,7 +2090,6 @@
     "flares": 64
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -2238,7 +2191,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -2306,7 +2258,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -2399,7 +2350,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -2467,7 +2417,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -2535,7 +2484,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -2628,7 +2576,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -2696,7 +2643,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -2764,7 +2710,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -2805,7 +2750,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -2854,7 +2798,6 @@
     }
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -2895,7 +2838,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -2945,7 +2887,6 @@
     }
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -3013,7 +2954,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -3054,7 +2994,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -3095,7 +3034,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -3163,7 +3101,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -3231,7 +3168,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -3324,7 +3260,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -3417,7 +3352,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -3485,7 +3419,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -3578,7 +3511,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -3646,7 +3578,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -3739,7 +3670,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -3882,7 +3812,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -3950,7 +3879,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -4018,7 +3946,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -4086,7 +4013,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -4154,7 +4080,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -4222,7 +4147,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -4263,7 +4187,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -4312,7 +4235,6 @@
     }
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -4353,7 +4275,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -4421,7 +4342,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -4471,7 +4391,6 @@
     }
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -4539,7 +4458,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -4607,7 +4525,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -4648,7 +4565,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -4716,7 +4632,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -4757,7 +4672,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -4825,7 +4739,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -4893,7 +4806,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -4961,7 +4873,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -5029,7 +4940,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -5070,7 +4980,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -5246,7 +5155,6 @@
     }
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -5405,7 +5313,6 @@
     }
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -5589,7 +5496,6 @@
     }
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -5738,7 +5644,6 @@
     }
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -5922,7 +5827,6 @@
     }
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -6028,7 +5932,6 @@
     }
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -6172,7 +6075,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -6306,7 +6208,6 @@
     }
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -6353,7 +6254,6 @@
     }
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -6398,7 +6298,6 @@
     }
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -6443,7 +6342,6 @@
     }
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -6489,7 +6387,6 @@
     }
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -6535,7 +6432,6 @@
     }
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -6581,7 +6477,6 @@
     }
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -6627,7 +6522,6 @@
     }
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -6673,7 +6567,6 @@
     }
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -6740,7 +6633,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -6805,7 +6697,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -6870,7 +6761,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -6935,7 +6825,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -6973,7 +6862,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -7088,7 +6976,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -7135,7 +7022,6 @@
     }
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -7187,7 +7073,6 @@
     }
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -7225,7 +7110,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -7263,7 +7147,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -7301,7 +7184,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -7339,7 +7221,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -7385,7 +7266,6 @@
     }
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -7500,7 +7380,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -7615,7 +7494,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -7653,7 +7531,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -7718,7 +7595,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -7756,7 +7632,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -7794,7 +7669,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -7832,7 +7706,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -7877,7 +7750,6 @@
     }
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -7915,7 +7787,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -7952,7 +7823,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -7987,7 +7857,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -8022,7 +7891,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -8057,7 +7925,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -8092,7 +7959,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -8127,7 +7993,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -8162,7 +8027,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -8197,7 +8061,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -8232,7 +8095,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -8267,7 +8129,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -8302,7 +8163,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -8337,7 +8197,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -8372,7 +8231,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -8407,7 +8265,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -8442,7 +8299,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -8477,7 +8333,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -8512,7 +8367,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -8547,7 +8401,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -8582,7 +8435,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -8617,7 +8469,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -8652,7 +8503,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -8687,7 +8537,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -8722,7 +8571,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -8757,7 +8605,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -8792,7 +8639,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -8827,7 +8673,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -8862,7 +8707,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -8897,7 +8741,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -8932,7 +8775,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -8967,7 +8809,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -9002,7 +8843,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -9037,7 +8877,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -9072,7 +8911,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -9107,7 +8945,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -9142,7 +8979,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -9177,7 +9013,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -9212,7 +9047,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -9247,7 +9081,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -9301,7 +9134,6 @@
     "target_max_speed_ms": 100000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -9359,7 +9191,6 @@
     "target_max_speed_ms": 100000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -9374,66 +9205,6 @@
      {
       "aircraft": "COIN",
       "station": 0
-     }
-    ]
-   }
-  },
-  "57mmSideMount": {
-   "name": "57mm Cannon (10 rounds)",
-   "game_flags": [
-    "gun",
-    "turret"
-   ],
-   "range_km": [
-    0.0,
-    9.0
-   ],
-   "status": "Disabled",
-   "summary": "An fast firing, autoloaded 57mm gun, firing high velocity unguided shells. When fired against air targets, the shells use a proximity fuse to deal fragmentation damage.",
-   "description": "57mm Cannon (10 rounds): Gun. Range 0-9 km. Best against air targets, surface targets, incoming missiles. Pierce 600, blast 0.5. Rounds: 10. Disabled in the game: the compiler refuses it.",
-   "stats": {
-    "ammo": 10,
-    "mass": 5000.0,
-    "empty_cost": 1.25,
-    "range_m": [
-     0.0,
-     9000.0
-    ],
-    "target_altitude_m": [
-     0.0,
-     100000.0
-    ],
-    "roles": {
-     "antiSurface": 0.75,
-     "antiAir": 0.76,
-     "antiMissile": 0.74,
-     "antiRadar": 0.0
-    },
-    "pierce_damage": 600.0,
-    "blast_damage": 0.5,
-    "pk": 0.01,
-    "cost_per_round": 0.001,
-    "needs_ir_signature": false,
-    "needs_radar_signature": false,
-    "armor_tier_effectiveness": 6.0,
-    "target_max_speed_ms": 100000.0
-   },
-   "flags": {
-    "disabled": true,
-    "event_content": false
-   },
-   "reference": {},
-   "use": {
-    "mission_field": "aircraft[].savedLoadout.Selected[].Key",
-    "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
-    "lookup": "python tools/catalogUse.py use 57mmSideMount",
-    "carried_by": [
-     "QuadVTOL1"
-    ],
-    "stations": [
-     {
-      "aircraft": "QuadVTOL1",
-      "station": 1
      }
     ]
    }
@@ -9465,7 +9236,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -9511,7 +9281,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -9557,7 +9326,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -9603,7 +9371,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -9662,7 +9429,6 @@
     "target_max_speed_ms": 50.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -9721,7 +9487,6 @@
     "target_max_speed_ms": 1200.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -9804,7 +9569,6 @@
     "target_max_speed_ms": 1200.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -9878,7 +9642,6 @@
     "target_max_speed_ms": 1200.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -9941,7 +9704,6 @@
     "target_max_speed_ms": 1200.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -10070,7 +9832,6 @@
     "target_max_speed_ms": 1200.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -10129,7 +9890,6 @@
     "target_max_speed_ms": 1200.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -10188,7 +9948,6 @@
     "target_max_speed_ms": 100000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -10261,7 +10020,6 @@
     "target_max_speed_ms": 100000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -10320,7 +10078,6 @@
     "target_max_speed_ms": 100000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -10423,7 +10180,6 @@
     "target_max_speed_ms": 100000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -10486,7 +10242,6 @@
     "target_max_speed_ms": 100000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -10545,7 +10300,6 @@
     "target_max_speed_ms": 100000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -10608,7 +10362,6 @@
     "target_max_speed_ms": 100000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -10671,7 +10424,6 @@
     "target_max_speed_ms": 935.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -10743,7 +10495,6 @@
     "target_max_speed_ms": 935.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -10795,7 +10546,6 @@
     "target_max_speed_ms": 935.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -10858,7 +10608,6 @@
     "target_max_speed_ms": 935.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -10929,7 +10678,6 @@
     "target_max_speed_ms": 935.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -10998,7 +10746,6 @@
     "target_max_speed_ms": 935.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -11057,7 +10804,6 @@
     "target_max_speed_ms": 935.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -11126,7 +10872,6 @@
     "target_max_speed_ms": 100000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -11199,7 +10944,6 @@
     "target_max_speed_ms": 100000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -11251,7 +10995,6 @@
     "target_max_speed_ms": 100000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -11310,7 +11053,6 @@
     "target_max_speed_ms": 100000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -11391,7 +11133,6 @@
     "target_max_speed_ms": 100000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -11454,7 +11195,6 @@
     "target_max_speed_ms": 100000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -11517,7 +11257,6 @@
     "target_max_speed_ms": 100000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -11580,7 +11319,6 @@
     "target_max_speed_ms": 50.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -11670,7 +11408,6 @@
     "target_max_speed_ms": 50.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -11751,7 +11488,6 @@
     "target_max_speed_ms": 50.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -11814,7 +11550,6 @@
     "target_max_speed_ms": 50.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -11873,7 +11608,6 @@
     "target_max_speed_ms": 50.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -11932,7 +11666,6 @@
     "target_max_speed_ms": 50.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -11991,7 +11724,6 @@
     "target_max_speed_ms": 50.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -12050,7 +11782,6 @@
     "target_max_speed_ms": 50.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -12143,7 +11874,6 @@
     "target_max_speed_ms": 50.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -12228,7 +11958,6 @@
     "target_max_speed_ms": 50.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -12287,7 +12016,6 @@
     "target_max_speed_ms": 50.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -12346,7 +12074,6 @@
     "target_max_speed_ms": 50.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -12410,7 +12137,6 @@
     "target_max_speed_ms": 50.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -12478,7 +12204,6 @@
     "target_max_speed_ms": 50.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -12530,7 +12255,6 @@
     "target_max_speed_ms": 50.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -12582,7 +12306,6 @@
     "target_max_speed_ms": 50.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -12634,7 +12357,6 @@
     "target_max_speed_ms": 50.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -12738,7 +12460,6 @@
     "target_max_speed_ms": 50.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -12797,7 +12518,6 @@
     "target_max_speed_ms": 50.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -12888,7 +12608,6 @@
     "target_max_speed_ms": 50.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -12987,7 +12706,6 @@
     "target_max_speed_ms": 50.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -13041,7 +12759,6 @@
     "target_max_speed_ms": 1000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": true
    },
    "reference": {},
@@ -13139,7 +12856,6 @@
     "target_max_speed_ms": 100.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -13203,7 +12919,6 @@
     "target_max_speed_ms": 100.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -13262,7 +12977,6 @@
     "target_max_speed_ms": 100.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -13325,7 +13039,6 @@
     "target_max_speed_ms": 100.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -13371,130 +13084,6 @@
     ]
    }
   },
-  "ARM2_single": {
-   "name": "ARAD-45",
-   "game_flags": [
-    "missile"
-   ],
-   "seeker": "ARMSeeker",
-   "range_km": [
-    1.0,
-    25.0
-   ],
-   "status": "Disabled",
-   "summary": "The ARAD-45 uses the same body as the RAM-45 missile, but with an anti-radiation seeker, which will lock on to radar emissions after launch, making it ideal for attacking SAM sites at medium range.",
-   "description": "ARAD-45: Anti-radiation missile. Seeker: ARMSeeker. Range 1-25 km. Best against radar emitters. Disabled in the game: the compiler refuses it.",
-   "stats": {
-    "ammo": 1,
-    "mass": 205.0,
-    "empty_cost": 0.0,
-    "range_m": [
-     1000.0,
-     25000.0
-    ],
-    "target_altitude_m": [
-     0.0,
-     100000.0
-    ],
-    "roles": {
-     "antiSurface": 0.0,
-     "antiAir": 0.0,
-     "antiMissile": 0.0,
-     "antiRadar": 1.0
-    },
-    "pierce_damage": 0.0,
-    "blast_damage": 0.0,
-    "pk": 0.8,
-    "cost_per_round": 0.39,
-    "needs_ir_signature": false,
-    "needs_radar_signature": true,
-    "armor_tier_effectiveness": 4.0,
-    "target_max_speed_ms": 100.0
-   },
-   "flags": {
-    "disabled": true,
-    "event_content": false
-   },
-   "reference": {},
-   "use": {
-    "mission_field": "aircraft[].savedLoadout.Selected[].Key",
-    "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
-    "lookup": "python tools/catalogUse.py use ARM2_single",
-    "carried_by": [
-     "Fighter1"
-    ],
-    "stations": [
-     {
-      "aircraft": "Fighter1",
-      "station": 2
-     },
-     {
-      "aircraft": "Fighter1",
-      "station": 3
-     }
-    ]
-   }
-  },
-  "ARM2_single_internal": {
-   "name": "ARAD-45",
-   "game_flags": [
-    "missile"
-   ],
-   "seeker": "ARMSeeker",
-   "range_km": [
-    1.0,
-    25.0
-   ],
-   "status": "Disabled",
-   "summary": "The ARAD-45 uses the same body as the RAM-45 missile, but with an anti-radiation seeker, which will lock on to radar emissions after launch, making it ideal for attacking SAM sites at medium range.",
-   "description": "ARAD-45: Anti-radiation missile. Seeker: ARMSeeker. Range 1-25 km. Best against radar emitters. Disabled in the game: the compiler refuses it.",
-   "stats": {
-    "ammo": 1,
-    "mass": 180.0,
-    "empty_cost": 0.0,
-    "range_m": [
-     1000.0,
-     25000.0
-    ],
-    "target_altitude_m": [
-     0.0,
-     100000.0
-    ],
-    "roles": {
-     "antiSurface": 0.0,
-     "antiAir": 0.0,
-     "antiMissile": 0.0,
-     "antiRadar": 1.0
-    },
-    "pierce_damage": 0.0,
-    "blast_damage": 0.0,
-    "pk": 0.8,
-    "cost_per_round": 0.39,
-    "needs_ir_signature": false,
-    "needs_radar_signature": true,
-    "armor_tier_effectiveness": 4.0,
-    "target_max_speed_ms": 100.0
-   },
-   "flags": {
-    "disabled": true,
-    "event_content": false
-   },
-   "reference": {},
-   "use": {
-    "mission_field": "aircraft[].savedLoadout.Selected[].Key",
-    "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
-    "lookup": "python tools/catalogUse.py use ARM2_single_internal",
-    "carried_by": [
-     "Fighter1"
-    ],
-    "stations": [
-     {
-      "aircraft": "Fighter1",
-      "station": 1
-     }
-    ]
-   }
-  },
   "AShM1_internal": {
    "name": "AShM-300",
    "game_flags": [
@@ -13536,7 +13125,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -13589,7 +13177,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -13657,7 +13244,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -13710,7 +13296,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -13783,7 +13368,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -13836,7 +13420,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -13900,7 +13483,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -13960,7 +13542,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -14034,7 +13615,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -14094,7 +13674,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -14154,7 +13733,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -14214,7 +13792,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -14278,7 +13855,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -14355,7 +13931,6 @@
     "target_max_speed_ms": 50.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -14407,7 +13982,6 @@
     "target_max_speed_ms": 50.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -14466,7 +14040,6 @@
     "target_max_speed_ms": 50.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -14538,7 +14111,6 @@
     "target_max_speed_ms": 50.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -14615,7 +14187,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -14679,7 +14250,6 @@
     "target_max_speed_ms": 50.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -14748,7 +14318,6 @@
     "target_max_speed_ms": 50.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -14809,7 +14378,6 @@
     "target_max_speed_ms": 50.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -14879,7 +14447,6 @@
     "target_max_speed_ms": 50.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -14926,7 +14493,6 @@
     "target_max_speed_ms": 0.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -14991,7 +14557,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -15044,7 +14609,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -15112,7 +14676,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -15165,7 +14728,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -15229,7 +14791,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -15283,7 +14844,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -15319,7 +14879,6 @@
     "empty_cost": 1.4
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -15387,7 +14946,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -15437,7 +14995,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -15476,7 +15033,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -15526,7 +15082,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -15572,7 +15127,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -15634,7 +15188,6 @@
     "target_max_speed_ms": 100000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -15705,7 +15258,6 @@
     "target_max_speed_ms": 100000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -15769,7 +15321,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -15828,7 +15379,6 @@
     "target_max_speed_ms": 700.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -15909,7 +15459,6 @@
     "target_max_speed_ms": 700.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -15968,7 +15517,6 @@
     "target_max_speed_ms": 700.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -16020,7 +15568,6 @@
     "target_max_speed_ms": 700.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -16079,7 +15626,6 @@
     "target_max_speed_ms": 300000000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -16134,7 +15680,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -16184,7 +15729,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -16234,7 +15778,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -16284,7 +15827,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -16330,7 +15872,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -16380,7 +15921,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -16419,7 +15959,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -16469,7 +16008,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -16515,7 +16053,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -16534,62 +16071,6 @@
      {
       "aircraft": "QuadVTOL1",
       "station": 2
-     }
-    ]
-   }
-  },
-  "RadarContainerx1": {
-   "name": "Radar Container",
-   "game_flags": [
-    "cargo"
-   ],
-   "status": "Disabled",
-   "summary": "An air transportable radar container, that can provide guidance to with nearby SARH SAM launchers with a range of 17km.",
-   "description": "Radar Container: Cargo. Disabled in the game: the compiler refuses it.",
-   "stats": {
-    "ammo": 1,
-    "mass": 20000.0,
-    "empty_cost": 0.0,
-    "roles": {
-     "antiSurface": 0.0,
-     "antiAir": 0.0,
-     "antiMissile": 0.0,
-     "antiRadar": 0.0
-    },
-    "pierce_damage": 0.0,
-    "blast_damage": 0.0,
-    "pk": 0.01,
-    "cost_per_round": 12.5,
-    "needs_ir_signature": false,
-    "needs_radar_signature": false,
-    "armor_tier_effectiveness": 0.0,
-    "target_max_speed_ms": 30.0
-   },
-   "flags": {
-    "disabled": true,
-    "event_content": false
-   },
-   "reference": {},
-   "use": {
-    "mission_field": "aircraft[].savedLoadout.Selected[].Key",
-    "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
-    "lookup": "python tools/catalogUse.py use RadarContainerx1",
-    "carried_by": [
-     "QuadVTOL1",
-     "UtilityHelo1"
-    ],
-    "stations": [
-     {
-      "aircraft": "QuadVTOL1",
-      "station": 1
-     },
-     {
-      "aircraft": "QuadVTOL1",
-      "station": 2
-     },
-     {
-      "aircraft": "UtilityHelo1",
-      "station": 3
      }
     ]
    }
@@ -16630,7 +16111,6 @@
     "target_max_speed_ms": 0.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -16689,7 +16169,6 @@
     "target_max_speed_ms": 40.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -16836,7 +16315,6 @@
     "target_max_speed_ms": 40.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -16900,7 +16378,6 @@
     "target_max_speed_ms": 40.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -17007,7 +16484,6 @@
     "target_max_speed_ms": 40.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -17026,194 +16502,6 @@
     ]
    }
   },
-  "SAMTurret1x1": {
-   "name": "RAM45 Launcher",
-   "game_flags": [
-    "cargo"
-   ],
-   "status": "Disabled",
-   "summary": "A single RAM45 launcher turret.",
-   "description": "RAM45 Launcher: Cargo. Disabled in the game: the compiler refuses it.",
-   "stats": {
-    "ammo": 1,
-    "mass": 20000.0,
-    "empty_cost": 0.0,
-    "roles": {
-     "antiSurface": 0.0,
-     "antiAir": 0.0,
-     "antiMissile": 0.0,
-     "antiRadar": 0.0
-    },
-    "pierce_damage": 0.0,
-    "blast_damage": 0.0,
-    "pk": 0.01,
-    "cost_per_round": 7.0,
-    "needs_ir_signature": false,
-    "needs_radar_signature": false,
-    "armor_tier_effectiveness": 0.0,
-    "target_max_speed_ms": 30.0
-   },
-   "flags": {
-    "disabled": true,
-    "event_content": false
-   },
-   "reference": {},
-   "use": {
-    "mission_field": "aircraft[].savedLoadout.Selected[].Key",
-    "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
-    "lookup": "python tools/catalogUse.py use SAMTurret1x1",
-    "carried_by": [
-     "QuadVTOL1",
-     "UtilityHelo1"
-    ],
-    "stations": [
-     {
-      "aircraft": "QuadVTOL1",
-      "station": 1
-     },
-     {
-      "aircraft": "QuadVTOL1",
-      "station": 2
-     },
-     {
-      "aircraft": "UtilityHelo1",
-      "station": 3
-     }
-    ]
-   }
-  },
-  "SpecialFlarePod": {
-   "name": "Special Flare Pod",
-   "game_flags": [
-    "energy"
-   ],
-   "range_km": [
-    0.0,
-    2.0
-   ],
-   "status": "Disabled",
-   "summary": "Flares",
-   "description": "Special Flare Pod: Laser. Range 0-2 km. Rounds: 1000. Disabled in the game: the compiler refuses it.",
-   "stats": {
-    "ammo": 1000,
-    "mass": 200.0,
-    "empty_cost": 0.0,
-    "range_m": [
-     0.0,
-     2000.0
-    ],
-    "target_altitude_m": [
-     0.0,
-     100000.0
-    ],
-    "roles": {
-     "antiSurface": 0.0,
-     "antiAir": 0.0,
-     "antiMissile": 0.0,
-     "antiRadar": 0.0
-    },
-    "pierce_damage": 1.0,
-    "blast_damage": 1.0,
-    "pk": 0.01,
-    "cost_per_round": 0.0,
-    "needs_ir_signature": false,
-    "needs_radar_signature": false,
-    "armor_tier_effectiveness": 1.0,
-    "target_max_speed_ms": 100000.0
-   },
-   "flags": {
-    "disabled": true,
-    "event_content": false
-   },
-   "reference": {},
-   "use": {
-    "mission_field": "aircraft[].savedLoadout.Selected[].Key",
-    "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
-    "lookup": "python tools/catalogUse.py use SpecialFlarePod",
-    "carried_by": [
-     "Darkreach",
-     "Fighter1",
-     "trainer"
-    ],
-    "stations": [
-     {
-      "aircraft": "Darkreach",
-      "station": 3
-     },
-     {
-      "aircraft": "Fighter1",
-      "station": 3
-     },
-     {
-      "aircraft": "trainer",
-      "station": 3
-     }
-    ]
-   }
-  },
-  "SpecialSmokePod": {
-   "name": "Special Smoke Pod",
-   "game_flags": [
-    "energy"
-   ],
-   "range_km": [
-    0.0,
-    2.0
-   ],
-   "status": "Disabled",
-   "summary": "Smoke",
-   "description": "Special Smoke Pod: Laser. Range 0-2 km. Rounds: 1000. Disabled in the game: the compiler refuses it.",
-   "stats": {
-    "ammo": 1000,
-    "mass": 200.0,
-    "empty_cost": 0.0,
-    "range_m": [
-     0.0,
-     2000.0
-    ],
-    "target_altitude_m": [
-     0.0,
-     100000.0
-    ],
-    "roles": {
-     "antiSurface": 0.0,
-     "antiAir": 0.0,
-     "antiMissile": 0.0,
-     "antiRadar": 0.0
-    },
-    "pierce_damage": 1.0,
-    "blast_damage": 1.0,
-    "pk": 0.01,
-    "cost_per_round": 0.0,
-    "needs_ir_signature": false,
-    "needs_radar_signature": false,
-    "armor_tier_effectiveness": 1.0,
-    "target_max_speed_ms": 100000.0
-   },
-   "flags": {
-    "disabled": true,
-    "event_content": false
-   },
-   "reference": {},
-   "use": {
-    "mission_field": "aircraft[].savedLoadout.Selected[].Key",
-    "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
-    "lookup": "python tools/catalogUse.py use SpecialSmokePod",
-    "carried_by": [
-     "Fighter1"
-    ],
-    "stations": [
-     {
-      "aircraft": "Fighter1",
-      "station": 2
-     },
-     {
-      "aircraft": "Fighter1",
-      "station": 3
-     }
-    ]
-   }
-  },
   "TailHook_Multirole1": {
    "name": "Tail Hook",
    "game_flags": [
@@ -17227,7 +16515,6 @@
     "empty_cost": 0.002
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -17259,7 +16546,6 @@
     "empty_cost": 0.002
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -17305,7 +16591,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -17351,7 +16636,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -17410,7 +16694,6 @@
     "target_max_speed_ms": 100000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -17469,7 +16752,6 @@
     "target_max_speed_ms": 40.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -17515,7 +16797,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -17565,7 +16846,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -17615,7 +16895,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -17682,7 +16961,6 @@
     "target_max_speed_ms": 100000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -17697,70 +16975,6 @@
      {
       "aircraft": "Multirole1",
       "station": 0
-     }
-    ]
-   }
-  },
-  "bomb_125HD_triple": {
-   "name": "PAB-125HD x3",
-   "game_flags": [
-    "bomb"
-   ],
-   "seeker": "OpticalSeekerBomb",
-   "range_km": [
-    0.0,
-    4.0
-   ],
-   "status": "Disabled",
-   "summary": "A high drag 125kg bomb, ideal for destroying vehicles in extremely low attacks.",
-   "description": "PAB-125HD x3: Bomb. Seeker: OpticalSeekerBomb. Range 0-4 km. Targets below 100 m. Pierce 250, blast 150. Rounds: 3. Disabled in the game: the compiler refuses it.",
-   "stats": {
-    "ammo": 3,
-    "mass": 375.0,
-    "empty_cost": 0.0,
-    "range_m": [
-     0.0,
-     4000.0
-    ],
-    "target_altitude_m": [
-     0.0,
-     100.0
-    ],
-    "roles": {
-     "antiSurface": 0.4,
-     "antiAir": 0.0,
-     "antiMissile": 0.0,
-     "antiRadar": 0.0
-    },
-    "pierce_damage": 250.0,
-    "blast_damage": 150.0,
-    "pk": 1.0,
-    "cost_per_round": 0.01,
-    "needs_ir_signature": false,
-    "needs_radar_signature": false,
-    "armor_tier_effectiveness": 7.0,
-    "target_max_speed_ms": 30.0
-   },
-   "flags": {
-    "disabled": true,
-    "event_content": false
-   },
-   "reference": {},
-   "use": {
-    "mission_field": "aircraft[].savedLoadout.Selected[].Key",
-    "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
-    "lookup": "python tools/catalogUse.py use bomb_125HD_triple",
-    "carried_by": [
-     "trainer"
-    ],
-    "stations": [
-     {
-      "aircraft": "trainer",
-      "station": 1
-     },
-     {
-      "aircraft": "trainer",
-      "station": 2
      }
     ]
    }
@@ -17805,7 +17019,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -17899,7 +17112,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -17962,7 +17174,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -18014,7 +17225,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -18073,7 +17283,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -18142,7 +17351,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -18205,7 +17413,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -18257,7 +17464,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -18320,7 +17526,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -18392,7 +17597,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -18484,7 +17688,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -18536,7 +17739,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -18595,7 +17797,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -18669,7 +17870,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -18732,7 +17932,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -18795,7 +17994,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -18858,7 +18056,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -18917,7 +18114,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -19019,7 +18215,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -19071,7 +18266,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -19130,7 +18324,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -19199,7 +18392,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -19262,7 +18454,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -19325,7 +18516,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -19388,7 +18578,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -19447,7 +18636,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -19562,7 +18750,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -19649,7 +18836,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -19731,7 +18917,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -19790,7 +18975,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -19849,7 +19033,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -19921,7 +19104,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -20007,7 +19189,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -20076,7 +19257,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -20128,7 +19308,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -20191,7 +19370,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -20250,7 +19428,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -20302,7 +19479,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -20365,7 +19541,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -20424,7 +19599,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -20487,7 +19661,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -20567,245 +19740,6 @@
     ]
    }
   },
-  "bomb_cluster1_dual_internal": {
-   "name": "CBO-400",
-   "game_flags": [
-    "bomb"
-   ],
-   "seeker": "OpticalSeekerBomb",
-   "range_km": [
-    0.0,
-    5.0
-   ],
-   "status": "Disabled",
-   "summary": "This 400kg cluster bomb dispenses 8 GS25 submunitions capable of independently finding and targeting hostile units in the vicinity.",
-   "description": "CBO-400: Bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Best against surface targets. Rounds: 2. Disabled in the game: the compiler refuses it.",
-   "stats": {
-    "ammo": 2,
-    "mass": 400.0,
-    "empty_cost": 0.0,
-    "range_m": [
-     0.0,
-     5000.0
-    ],
-    "target_altitude_m": [
-     0.0,
-     100.0
-    ],
-    "roles": {
-     "antiSurface": 0.51,
-     "antiAir": 0.1,
-     "antiMissile": 0.0,
-     "antiRadar": 0.0
-    },
-    "pierce_damage": 0.0,
-    "blast_damage": 0.0,
-    "pk": 1.0,
-    "cost_per_round": 0.36,
-    "needs_ir_signature": false,
-    "needs_radar_signature": false,
-    "armor_tier_effectiveness": 4.0,
-    "target_max_speed_ms": 30.0
-   },
-   "flags": {
-    "disabled": true,
-    "event_content": false
-   },
-   "reference": {},
-   "use": {
-    "mission_field": "aircraft[].savedLoadout.Selected[].Key",
-    "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
-    "lookup": "python tools/catalogUse.py use bomb_cluster1_dual_internal",
-    "carried_by": [
-     "Multirole1",
-     "trainer"
-    ],
-    "stations": [
-     {
-      "aircraft": "Multirole1",
-      "station": 1
-     },
-     {
-      "aircraft": "Multirole1",
-      "station": 2
-     },
-     {
-      "aircraft": "trainer",
-      "station": 0
-     }
-    ]
-   }
-  },
-  "bomb_cluster1_single": {
-   "name": "CBO-400",
-   "game_flags": [
-    "bomb"
-   ],
-   "seeker": "OpticalSeekerBomb",
-   "range_km": [
-    0.0,
-    5.0
-   ],
-   "status": "Disabled",
-   "summary": "This 400kg cluster bomb dispenses 8 GS25 submunitions capable of independently finding and targeting hostile units in the vicinity.",
-   "description": "CBO-400: Bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Best against surface targets. Disabled in the game: the compiler refuses it.",
-   "stats": {
-    "ammo": 1,
-    "mass": 400.0,
-    "empty_cost": 0.0,
-    "range_m": [
-     0.0,
-     5000.0
-    ],
-    "target_altitude_m": [
-     0.0,
-     100.0
-    ],
-    "roles": {
-     "antiSurface": 0.51,
-     "antiAir": 0.1,
-     "antiMissile": 0.0,
-     "antiRadar": 0.0
-    },
-    "pierce_damage": 0.0,
-    "blast_damage": 0.0,
-    "pk": 1.0,
-    "cost_per_round": 0.36,
-    "needs_ir_signature": false,
-    "needs_radar_signature": false,
-    "armor_tier_effectiveness": 4.0,
-    "target_max_speed_ms": 30.0
-   },
-   "flags": {
-    "disabled": true,
-    "event_content": false
-   },
-   "reference": {},
-   "use": {
-    "mission_field": "aircraft[].savedLoadout.Selected[].Key",
-    "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
-    "lookup": "python tools/catalogUse.py use bomb_cluster1_single",
-    "carried_by": [
-     "CAS1",
-     "Fighter1",
-     "Multirole1",
-     "SmallFighter1",
-     "VTOLTrainer1",
-     "trainer"
-    ],
-    "stations": [
-     {
-      "aircraft": "CAS1",
-      "station": 2
-     },
-     {
-      "aircraft": "CAS1",
-      "station": 3
-     },
-     {
-      "aircraft": "CAS1",
-      "station": 4
-     },
-     {
-      "aircraft": "Fighter1",
-      "station": 2
-     },
-     {
-      "aircraft": "Multirole1",
-      "station": 4
-     },
-     {
-      "aircraft": "Multirole1",
-      "station": 5
-     },
-     {
-      "aircraft": "SmallFighter1",
-      "station": 3
-     },
-     {
-      "aircraft": "SmallFighter1",
-      "station": 4
-     },
-     {
-      "aircraft": "VTOLTrainer1",
-      "station": 3
-     },
-     {
-      "aircraft": "trainer",
-      "station": 1
-     },
-     {
-      "aircraft": "trainer",
-      "station": 2
-     }
-    ]
-   }
-  },
-  "bomb_cluster1_single_internal": {
-   "name": "CBO-400",
-   "game_flags": [
-    "bomb"
-   ],
-   "seeker": "OpticalSeekerBomb",
-   "range_km": [
-    0.0,
-    5.0
-   ],
-   "status": "Disabled",
-   "summary": "This 400kg cluster bomb dispenses 8 GS25 submunitions capable of independently finding and targeting hostile units in the vicinity.",
-   "description": "CBO-400: Bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Best against surface targets. Disabled in the game: the compiler refuses it.",
-   "stats": {
-    "ammo": 1,
-    "mass": 400.0,
-    "empty_cost": 0.0,
-    "range_m": [
-     0.0,
-     5000.0
-    ],
-    "target_altitude_m": [
-     0.0,
-     100.0
-    ],
-    "roles": {
-     "antiSurface": 0.51,
-     "antiAir": 0.1,
-     "antiMissile": 0.0,
-     "antiRadar": 0.0
-    },
-    "pierce_damage": 0.0,
-    "blast_damage": 0.0,
-    "pk": 1.0,
-    "cost_per_round": 0.36,
-    "needs_ir_signature": false,
-    "needs_radar_signature": false,
-    "armor_tier_effectiveness": 4.0,
-    "target_max_speed_ms": 30.0
-   },
-   "flags": {
-    "disabled": true,
-    "event_content": false
-   },
-   "reference": {},
-   "use": {
-    "mission_field": "aircraft[].savedLoadout.Selected[].Key",
-    "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
-    "lookup": "python tools/catalogUse.py use bomb_cluster1_single_internal",
-    "carried_by": [
-     "Fighter1",
-     "SmallFighter1"
-    ],
-    "stations": [
-     {
-      "aircraft": "Fighter1",
-      "station": 1
-     },
-     {
-      "aircraft": "SmallFighter1",
-      "station": 1
-     }
-    ]
-   }
-  },
   "bomb_demolition_internal": {
    "name": "Demolition Bomb",
    "game_flags": [
@@ -20846,7 +19780,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -20910,7 +19843,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -20969,7 +19901,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -21028,7 +19959,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -21105,7 +20035,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -21164,7 +20093,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -21227,7 +20155,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -21279,7 +20206,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -21353,7 +20279,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -21425,7 +20350,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -21488,7 +20412,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -21584,7 +20507,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -21643,7 +20565,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -21702,7 +20623,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -21765,7 +20685,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -21852,7 +20771,6 @@
     "target_max_speed_ms": 10000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": true
    },
    "reference": {},
@@ -21910,7 +20828,6 @@
     "target_max_speed_ms": 100000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -21968,7 +20885,6 @@
     "target_max_speed_ms": 100000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -22026,7 +20942,6 @@
     "target_max_speed_ms": 100000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -22084,7 +20999,6 @@
     "target_max_speed_ms": 100000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -22142,7 +21056,6 @@
     "target_max_speed_ms": 100000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -22200,7 +21113,6 @@
     "target_max_speed_ms": 100000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -22258,7 +21170,6 @@
     "target_max_speed_ms": 100000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -22351,7 +21262,6 @@
     "target_max_speed_ms": 100000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -22409,7 +21319,6 @@
     "target_max_speed_ms": 100000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -22467,7 +21376,6 @@
     "target_max_speed_ms": 10000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": true
    },
    "reference": {},
@@ -22527,7 +21435,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -22587,7 +21494,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -22679,7 +21585,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -22765,7 +21670,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -22825,7 +21729,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -22890,7 +21793,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -22951,7 +21853,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -23044,7 +21945,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -23131,7 +22031,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -23192,7 +22091,6 @@
     "target_max_speed_ms": 30.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -23255,7 +22153,6 @@
     "target_max_speed_ms": 250.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -23313,7 +22210,6 @@
     "target_max_speed_ms": 200.0
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -23330,112 +22226,6 @@
       "station": 0
      }
     ]
-   }
-  },
-  "turret_30mm_chaingun": {
-   "name": "30mm Chaingun Turret",
-   "game_flags": [
-    "gun",
-    "turret"
-   ],
-   "range_km": [
-    0.0,
-    2.0
-   ],
-   "status": "Disabled",
-   "summary": "This gun shoots 30mm explosive shells effective against armored ground vehicles and buildings at ranges of over 2km (1.3m).",
-   "description": "30mm Chaingun Turret: Gun. Range 0-2 km. Pierce 650, blast 0.1. Rounds: 575. Disabled in the game: the compiler refuses it.",
-   "stats": {
-    "ammo": 575,
-    "mass": 275.0,
-    "empty_cost": 0.7,
-    "range_m": [
-     0.0,
-     2000.0
-    ],
-    "target_altitude_m": [
-     0.0,
-     100000.0
-    ],
-    "roles": {
-     "antiSurface": 0.45,
-     "antiAir": 0.2,
-     "antiMissile": 0.0,
-     "antiRadar": 0.0
-    },
-    "pierce_damage": 650.0,
-    "blast_damage": 0.1,
-    "pk": 0.01,
-    "cost_per_round": 0.0001,
-    "needs_ir_signature": false,
-    "needs_radar_signature": false,
-    "armor_tier_effectiveness": 5.0,
-    "target_max_speed_ms": 100.0
-   },
-   "flags": {
-    "disabled": true,
-    "event_content": false
-   },
-   "reference": {},
-   "use": {
-    "mission_field": "aircraft[].savedLoadout.Selected[].Key",
-    "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
-    "lookup": "python tools/catalogUse.py use turret_30mm_chaingun",
-    "carried_by": [],
-    "stations": []
-   }
-  },
-  "turret_30mm_rotary": {
-   "name": "30mm Rotary Turret",
-   "game_flags": [
-    "gun",
-    "turret"
-   ],
-   "range_km": [
-    0.0,
-    2.0
-   ],
-   "status": "Disabled",
-   "summary": "The 30mm rotary cannon fires large, dual purpose explosive shells, effective against armored surface targets.",
-   "description": "30mm Rotary Turret: Gun. Range 0-2 km. Pierce 500, blast 0.1. Rounds: 750. Disabled in the game: the compiler refuses it.",
-   "stats": {
-    "ammo": 750,
-    "mass": 350.0,
-    "empty_cost": 0.75,
-    "range_m": [
-     0.0,
-     2000.0
-    ],
-    "target_altitude_m": [
-     0.0,
-     100000.0
-    ],
-    "roles": {
-     "antiSurface": 0.4,
-     "antiAir": 0.3,
-     "antiMissile": 0.0,
-     "antiRadar": 0.0
-    },
-    "pierce_damage": 500.0,
-    "blast_damage": 0.1,
-    "pk": 0.01,
-    "cost_per_round": 0.0001,
-    "needs_ir_signature": false,
-    "needs_radar_signature": false,
-    "armor_tier_effectiveness": 4.0,
-    "target_max_speed_ms": 200.0
-   },
-   "flags": {
-    "disabled": true,
-    "event_content": false
-   },
-   "reference": {},
-   "use": {
-    "mission_field": "aircraft[].savedLoadout.Selected[].Key",
-    "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
-    "lookup": "python tools/catalogUse.py use turret_30mm_rotary",
-    "carried_by": [],
-    "stations": []
    }
   },
   "turret_ufo": {
@@ -23479,7 +22269,6 @@
     "target_max_speed_ms": 100000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": true
    },
    "reference": {},
@@ -23539,7 +22328,6 @@
     "target_max_speed_ms": 100000.0
    },
    "flags": {
-    "disabled": false,
     "event_content": true
    },
    "reference": {},
@@ -23580,7 +22368,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -23592,9 +22379,9 @@
    }
   },
   "City Airport": {
-   "name": "City Airport",
-   "summary": "Native airbase on Terrain_naval (Ignus Archipelago). AI aircraft seen at rest here: 1 types.",
-   "description": "City Airport: Native airbase on Terrain_naval (Ignus Archipelago). AI aircraft seen at rest here: 1 types.",
+   "name": "Feldspar International Airport",
+   "summary": "Shown in the game as Feldspar International Airport. Native airbase on Terrain_naval (Ignus Archipelago). AI aircraft seen at rest here: 1 types.",
+   "description": "Feldspar International Airport (City Airport): Native airbase on Terrain_naval (Ignus Archipelago). AI aircraft seen at rest here: 1 types.",
    "stats": {
     "center": {
      "x": 2206.0,
@@ -23606,7 +22393,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -23638,7 +22424,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -23650,9 +22435,9 @@
    }
   },
   "Island14 Airstrip": {
-   "name": "Island14 Airstrip",
-   "summary": "Native airbase on Terrain_naval (Ignus Archipelago).",
-   "description": "Island14 Airstrip: Native airbase on Terrain_naval (Ignus Archipelago).",
+   "name": "Ashwood Auxiliary Airstrip",
+   "summary": "Shown in the game as Ashwood Auxiliary Airstrip. Native airbase on Terrain_naval (Ignus Archipelago).",
+   "description": "Ashwood Auxiliary Airstrip (Island14 Airstrip): Native airbase on Terrain_naval (Ignus Archipelago).",
    "stats": {
     "center": {
      "x": 55365.0,
@@ -23662,7 +22447,6 @@
     "ai_types_seen_at_rest": []
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -23674,9 +22458,9 @@
    }
   },
   "Island5 Airstrip": {
-   "name": "Island5 Airstrip",
-   "summary": "Native airbase on Terrain_naval (Ignus Archipelago).",
-   "description": "Island5 Airstrip: Native airbase on Terrain_naval (Ignus Archipelago).",
+   "name": "Opal Airport",
+   "summary": "Shown in the game as Opal Airport. Native airbase on Terrain_naval (Ignus Archipelago).",
+   "description": "Opal Airport (Island5 Airstrip): Native airbase on Terrain_naval (Ignus Archipelago).",
    "stats": {
     "center": {
      "x": 42140.1,
@@ -23686,7 +22470,6 @@
     "ai_types_seen_at_rest": []
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -23698,9 +22481,9 @@
    }
   },
   "Island7 Airstrip": {
-   "name": "Island7 Airstrip",
-   "summary": "Native airbase on Terrain_naval (Ignus Archipelago).",
-   "description": "Island7 Airstrip: Native airbase on Terrain_naval (Ignus Archipelago).",
+   "name": "Bifurca Airport",
+   "summary": "Shown in the game as Bifurca Airport. Native airbase on Terrain_naval (Ignus Archipelago).",
+   "description": "Bifurca Airport (Island7 Airstrip): Native airbase on Terrain_naval (Ignus Archipelago).",
    "stats": {
     "center": {
      "x": -37929.875,
@@ -23710,7 +22493,6 @@
     "ai_types_seen_at_rest": []
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -23722,9 +22504,9 @@
    }
   },
   "Island9 Airstrip": {
-   "name": "Island9 Airstrip",
-   "summary": "Native airbase on Terrain_naval (Ignus Archipelago).",
-   "description": "Island9 Airstrip: Native airbase on Terrain_naval (Ignus Archipelago).",
+   "name": "Hogshead Airbase",
+   "summary": "Shown in the game as Hogshead Airbase. Native airbase on Terrain_naval (Ignus Archipelago).",
+   "description": "Hogshead Airbase (Island9 Airstrip): Native airbase on Terrain_naval (Ignus Archipelago).",
    "stats": {
     "center": {
      "x": -13454.6,
@@ -23734,7 +22516,6 @@
     "ai_types_seen_at_rest": []
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -23764,7 +22545,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -23801,7 +22581,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -23813,9 +22592,9 @@
    }
   },
   "NE Airbase": {
-   "name": "NE Airbase",
-   "summary": "Native airbase on Terrain_naval (Ignus Archipelago).",
-   "description": "NE Airbase: Native airbase on Terrain_naval (Ignus Archipelago).",
+   "name": "Cliffline Airbase",
+   "summary": "Shown in the game as Cliffline Airbase. Native airbase on Terrain_naval (Ignus Archipelago).",
+   "description": "Cliffline Airbase (NE Airbase): Native airbase on Terrain_naval (Ignus Archipelago).",
    "stats": {
     "center": {
      "x": 69687.6,
@@ -23825,7 +22604,6 @@
     "ai_types_seen_at_rest": []
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -23837,9 +22615,9 @@
    }
   },
   "NW Airbase": {
-   "name": "NW Airbase",
-   "summary": "Native airbase on Terrain_naval (Ignus Archipelago).",
-   "description": "NW Airbase: Native airbase on Terrain_naval (Ignus Archipelago).",
+   "name": "Harmony Sands Airstrip",
+   "summary": "Shown in the game as Harmony Sands Airstrip. Native airbase on Terrain_naval (Ignus Archipelago).",
+   "description": "Harmony Sands Airstrip (NW Airbase): Native airbase on Terrain_naval (Ignus Archipelago).",
    "stats": {
     "center": {
      "x": -75861.8359,
@@ -23849,7 +22627,6 @@
     "ai_types_seen_at_rest": []
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -23878,7 +22655,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -23890,9 +22666,9 @@
    }
   },
   "SE Airbase": {
-   "name": "SE Airbase",
-   "summary": "Native airbase on Terrain_naval (Ignus Archipelago).",
-   "description": "SE Airbase: Native airbase on Terrain_naval (Ignus Archipelago).",
+   "name": "Ashwood Airbase",
+   "summary": "Shown in the game as Ashwood Airbase. Native airbase on Terrain_naval (Ignus Archipelago).",
+   "description": "Ashwood Airbase (SE Airbase): Native airbase on Terrain_naval (Ignus Archipelago).",
    "stats": {
     "center": {
      "x": 74648.0,
@@ -23902,7 +22678,6 @@
     "ai_types_seen_at_rest": []
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -23914,9 +22689,9 @@
    }
   },
   "SW Airbase": {
-   "name": "SW Airbase",
-   "summary": "Native airbase on Terrain_naval (Ignus Archipelago).",
-   "description": "SW Airbase: Native airbase on Terrain_naval (Ignus Archipelago).",
+   "name": "Broken Atoll Airbase",
+   "summary": "Shown in the game as Broken Atoll Airbase. Native airbase on Terrain_naval (Ignus Archipelago).",
+   "description": "Broken Atoll Airbase (SW Airbase): Native airbase on Terrain_naval (Ignus Archipelago).",
    "stats": {
     "center": {
      "x": -74591.8,
@@ -23926,7 +22701,6 @@
     "ai_types_seen_at_rest": []
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -23961,7 +22735,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -23992,7 +22765,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},
@@ -24026,7 +22798,6 @@
     ]
    },
    "flags": {
-    "disabled": false,
     "event_content": false
    },
    "reference": {},

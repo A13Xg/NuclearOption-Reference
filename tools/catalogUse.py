@@ -350,7 +350,7 @@ def cmd_list(a):
         for e in rows:
             tail = ""
             if e["kind"] == "airbase":
-                tail = airbase_where(e)
+                tail = airbase_where(e) + (f"  shown in the game as {e['name']!r}" if e.get("name") and e["name"] != e["key"] else "")
             print(f"{e['kind']:10} {e['key']:30} {e['category']:24} {short(e['description'].split(': ', 1)[1], 110)}{tail}")
         return
     src = {"components": library.components, "patterns": library.patterns, "cards": library.cards, "facts": library.facts, "unknowns": library.unknowns,
@@ -455,9 +455,6 @@ def use_mount(e):
     on = [(ac, st["index"]) for ac, sts in d["stations"].items() for st in sts if key in st["options"]]
     print("  on stations (aircraft, index):", on or "none (no station lists it; the game mounts it anyway)")
     print("\nUSE")
-    if (e.get("flags") or {}).get("disabled"):
-        print("  do not use: this mount is disabled in the game, which refuses it when the aircraft loads (rule loadout-no-disabled-mounts)")
-        return
     print_event_content(e)
     print("  put the key at a station index of an aircraft's loadout list:")
     if on:
@@ -471,7 +468,8 @@ def use_mount(e):
 
 def use_airbase(e, map_hint=None):
     d, name = vm._data_init(), e["key"]
-    print(f"# airbase {name}")
+    shown = e.get("name") or name
+    print(f"# airbase {name}" + (f" (the game shows it as {shown!r}; either name works in a spec)" if shown != name else ""))
     print_catalog_entry(e)
     for mp, names in d["airbases"].items():
         if name in names:
@@ -661,7 +659,7 @@ def main(argv=None):
         s.add_argument("--category", help="the class shown for a thing: a unit's game class ('MBT', 'R_SAM') or a weapon's form ('Glide bomb') (list categories)")
         s.add_argument("--type", dest="prop_type", help="a unit's game class enum: 'MBT', 'IR_SAM', 'DDG' (list types)")
         s.add_argument("--spec", dest="prop_spec", help="a weapon's game seeker class: 'IRSeeker', 'ARHSeeker' (list specs)")
-        s.add_argument("--where", action="append", default=[], metavar="P=V", help="a property test: armor_tier>=6, 'cost_musd<10', 'rank>=4', status!=Disabled (repeat to combine)")
+        s.add_argument("--where", action="append", default=[], metavar="P=V", help="a property test: armor_tier>=6, 'cost_musd<10', 'rank>=4', 'status=Event' (repeat to combine)")
         s.add_argument("--json", action="store_true")
 
     s = sp.add_parser("find", help="search units, mounts and airbases"); s.add_argument("terms", nargs="*"); filters(s); s.add_argument("--limit", type=int, help="results to print (default 30; 0 = all)"); s.set_defaults(f=cmd_find)

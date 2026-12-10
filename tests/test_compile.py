@@ -96,3 +96,15 @@ def test_a_native_airbase_can_be_made_not_capturable():
     spec = spec_with(airbases=[{"name": "Maris Airport", "owner": "Boscali", "capturable": False}, {"name": "Sandrift Airbase", "owner": "Boscali"}])
     entries = {a["UniqueName"]: a for a in compile_spec(spec)["mission"]["airbases"]}
     assert entries["Maris Airport"]["Capturable"] is False and "Capturable" not in entries["Sandrift Airbase"]
+
+
+def test_an_airbase_named_as_the_game_shows_it_resolves_to_its_key():
+    # the game shows City Airport as "Feldspar International Airport" and Island5 Airstrip as "Opal Airport"
+    from nomlib.compile import compile_spec
+    spec = spec_with(map_name="Terrain_naval", airbases=[{"name": "Feldspar International Airport", "owner": "Boscali"}])
+    spec["player"]["aircraft"]["at"] = {"airbase": "opal airport", "range": 0}
+    spec["player"]["aircraft"]["alt"] = 3000
+    m = compile_spec(spec)["mission"]
+    assert [a["UniqueName"] for a in m["airbases"]] == ["City Airport"]
+    p = next(a for a in m["aircraft"] if a.get("UniqueName") == "Player")["globalPosition"]
+    assert (round(p["x"]), round(p["z"])) == (42140, -213)  # Island5 Airstrip's centre

@@ -161,6 +161,16 @@ def catalog():
     return _CAT
 
 
+def native_airbase(name):
+    """The catalog entry of a native airbase named by its key or by the name the game shows (City Airport or "Feldspar International Airport"), or None."""
+    if not isinstance(name, str):
+        return None
+    airbases = catalog().get("airbases", {})
+    if name in airbases:
+        return airbases[name]
+    return next((e for e in airbases.values() if e["name"].lower() == name.strip().lower()), None)
+
+
 def unit_entry(type_key):
     c = catalog()
     for section in ("aircraft", "groundVehicles", "ships", "buildings", "containers", "scenery"):
@@ -339,10 +349,10 @@ class Facts:
         """True when a required phase is a landing or a place at the player's start or a friendly airbase: getting home is part of success."""
         st = self.start()
         homes = [(st["x"], st["z"])] if st else []
-        airbases = catalog().get("airbases", {})
         for ab in self.spec.get("airbases", []):
-            if isinstance(ab, dict) and ab.get("owner") == self.faction and ab.get("name") in airbases:
-                c = airbases[ab["name"]]["stats"]["center"]
+            e = native_airbase(ab.get("name")) if isinstance(ab, dict) and ab.get("owner") == self.faction else None
+            if e:
+                c = e["stats"]["center"]
                 homes.append((c["x"], c["z"]))
         for e in self.phases:
             if not self.required(e):
@@ -438,11 +448,11 @@ class Facts:
                 x, z = self.pos[name]
                 rearm = f"Land on the {e['name']} and come to a full stop." if "Rearms units nearby" in e.get("description", "") else ""
                 return {"label": e["name"], "airstart": False, "short": "CARRIER" if e.get("game_type") in ("CV", "LHA", "LFD") else "BASE", "x": x, "z": z, "rearm": rearm}
-        airbases = catalog().get("airbases", {})
         for ab in self.spec.get("airbases", []):
-            if isinstance(ab, dict) and ab.get("owner") == self.faction and ab.get("name") in airbases:
-                c = airbases[ab["name"]]["stats"]["center"]
-                return {"label": ab["name"], "airstart": False, "short": "BASE", "x": c["x"], "z": c["z"], "rearm": ""}
+            e = native_airbase(ab.get("name")) if isinstance(ab, dict) and ab.get("owner") == self.faction else None
+            if e:
+                c = e["stats"]["center"]
+                return {"label": e["name"], "airstart": False, "short": "BASE", "x": c["x"], "z": c["z"], "rearm": ""}
         return None
 
     def player_aircraft(self):

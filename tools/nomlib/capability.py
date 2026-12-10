@@ -30,6 +30,8 @@ def airbase_capabilities(map_name, airbase, aircraft_type):
     Raises ValueError for a map or an airbase the repository does not know."""
     key = maps.resolve(map_name)
     registry = _load(AIRBASES)
+    by_name = {(a.get("display_name") or a["key"]).lower(): a["key"] for a in registry["maps"][key]}
+    airbase = by_name.get(airbase.strip().lower(), airbase) if isinstance(airbase, str) else airbase  # the name the game shows also works
     if airbase not in {a["key"] for a in registry["maps"][key]}:
         raise ValueError(f"{airbase!r} is not a native airbase of {key}; use one of: " + ", ".join(a["key"] for a in registry["maps"][key]))
     land = _load(LANDINGS)

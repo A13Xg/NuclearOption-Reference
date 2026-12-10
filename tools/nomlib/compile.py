@@ -551,6 +551,7 @@ class Compiler:
             self.err("map", "must be " + " or ".join(f"{k} ({maps.display_name(k)})" for k in maps.keys()))
             raise SpecError(self.problems)
         self.spec = spec = dict(spec, map=map_key)  # a display name or alias in the spec is the canonical key from here on
+        self.spec = spec = _canon_airbases(spec, map_key)  # an airbase named as the game shows it ("Feldspar International Airport") is its key from here on
         for k in spec:
             if k not in ("spec", "name", "description", "map", "settings", "player", "airbases", "units", "events", "notes", "intent"):
                 self.err("spec", f"unknown top-level key {k!r}.{_near(k, ['name', 'description', 'map', 'settings', 'player', 'airbases', 'units', 'events', 'intent'])}")
@@ -954,6 +955,38 @@ class Compiler:
         unreachable = [eid for eid in by if eid not in oc]
         if unreachable:
             self.err("events", f"not compiled: {unreachable}")
+
+
+def _canon_airbases(spec, map_key):
+    """A copy of the spec with every native airbase name (airbases[].name, at/near "airbase", the airbase action's name, captured lists)
+    turned into the key the mission file uses; vm.airbase_key leaves other names (custom airbases, typos) unchanged for the checks to report."""
+    import copy
+    spec = copy.deepcopy(spec)
+
+    def key(n):
+        return vm.airbase_key(map_key, n)
+
+    def walk(o):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k == "airbase" and isinstance(v, str):
+                    o[k] = key(v)
+                elif k == "airbase" and isinstance(v, dict) and isinstance(v.get("name"), str):
+                    v["name"] = key(v["name"])
+                    walk(v)
+                elif k == "captured" and isinstance(v, list):
+                    o[k] = [key(n) for n in v]
+                else:
+                    walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    for a in spec.get("airbases") or []:
+        if isinstance(a, dict) and isinstance(a.get("name"), str) and "start" not in a:
+            a["name"] = key(a["name"])
+    for sect in ("player", "units", "events"):
+        walk(spec.get(sect))
+    return spec
 
 
 def compile_spec(spec):

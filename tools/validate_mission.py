@@ -59,6 +59,8 @@ def _data_init():
     _data["airbase_maps"] = _load("registries", "airbases.json")["maps"]
     _data["airbases"] = {m: {a["key"] for a in lst} for m, lst in _data["airbase_maps"].items()}
     _data["airbase_centers"] = {m: {a["key"]: a["center"] for a in lst} for m, lst in _load("registries", "airbases.json")["maps"].items()}
+    # the game shows some airbases under another name than the key the mission file uses (City Airport is "Feldspar International Airport"): either resolves to the key
+    _data["airbase_alias"] = {m: {n.lower(): a["key"] for a in lst for n in (a["key"], a.get("display_name") or a["key"])} for m, lst in _data["airbase_maps"].items()}
     _data["supply"] = set(doc["aircraft"]) | set(doc["groundVehicles"])  # a faction supply may name an aircraft or a ground vehicle
     _data["airbase_ships"] = {k for k, o in doc["ships"].items() if o["airbase"]}
     _data["ship_landings"] = _load("registries", "ai-ship-landings.json")["seen_on_ship"]
@@ -70,7 +72,7 @@ def _data_init():
     _data["author_runway_types"] = set(_load("registries", "ai-airbase-landings.json")["seen_at_author_runway"]["types"])
     _data["author_runway_min"] = _load("registries", "ai-airbase-landings.json")["seen_at_author_runway"].get("min_length_m", {})
     _data["stations"] = {k: o["stats"]["stations"] for k, o in doc["aircraft"].items()}
-    _data["mounts"] = {k: {"key": k, "display_name": o["name"], "disabled": o["flags"]["disabled"], "requires_event_content": o["flags"]["event_content"], "on_station": bool(o["use"]["stations"])} for k, o in doc["weapons"].items()}
+    _data["mounts"] = {k: {"key": k, "display_name": o["name"], "requires_event_content": o["flags"]["event_content"], "on_station": bool(o["use"]["stations"])} for k, o in doc["weapons"].items()}
     _data["grids"] = {name: m["grid"] for name, m in _load("world", "coordinates.json")["maps"].items()}
     _data["ranges"] = _load("schema", "editor-ranges.json")
     resources = {}
@@ -150,15 +152,30 @@ def exclusive_station_conflicts(mission):
         keys = [k.get("Key") if isinstance(k, dict) else None for k in a.get("savedLoadout", {}).get("Selected", [])][:len(stations)]
         def loaded(i):
             k = keys[i] if i < len(keys) else None
-            return bool(k) and k in stations[i]["options"] and not mount_flag(k, "disabled") and (allow or not mount_flag(k, "requires_event_content"))
+            return bool(k) and k in stations[i]["options"] and (allow or not mount_flag(k, "requires_event_content"))
         if any(loaded(i) and loaded(j) for i in range(len(keys)) for j in stations[i]["excludes"] if j < len(keys)):
             out.append(str(a.get("UniqueName")))
     return out
 
 
+def airbase_key(map_name, name):
+    """The key (UniqueName) of a native airbase of the map given its key or the name the game shows (case ignored); the name unchanged if it is neither."""
+    if not isinstance(name, str):
+        return name
+    return _data_init()["airbase_alias"].get(map_name, {}).get(name.strip().lower(), name)
+
+
+def airbase_display_name(map_name, key):
+    """The name the game shows for a native airbase key (the key itself when the game shows the same name)."""
+    for a in _data_init()["airbase_maps"].get(map_name, []):
+        if a["key"] == key:
+            return a.get("display_name") or key
+    return key
+
+
 def airbase_center(map_name, name):
     """The centre {x, y, z} of a native airbase of the map (registries/airbases.json), or None. The one reader of the centres (compile, nom and the session generators use it)."""
-    c = _data_init()["airbase_centers"].get(map_name, {}).get(name)
+    c = _data_init()["airbase_centers"].get(map_name, {}).get(airbase_key(map_name, name))
     return dict(c) if c else None
 
 
