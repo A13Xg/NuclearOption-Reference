@@ -1,7 +1,7 @@
-"""Run from the repository root: python examples/column_hunt/generate_spec.py OUT.json, then missionEngine.py build column_hunt_b<BUILD> --spec OUT.json.
+"""Run from the repository root: python examples/column_hunt/generate_spec.py OUT.json, then missionEngine.py build column_hunt --spec OUT.json.
 'Column Hunt' (Heartland): a Primeva armoured column drives 21 km from Dustbowl to its headquarters, behind a Linebreaker SAM escort (same speed; infrared missiles, which did not shoot down the player's rounds), on a planned road. One Ifrit with plenty of rounds
 has to stop it before it arrives. Where to hit it is the player's choice: far from the headquarters there is only the column's own escort, near it there is an air-defence umbrella
-(compose.site along the road: a picket, a belt and a core), and a timer sends two fighters. Built after deep_strike b1-b5 (examples/deep_strike/BUILDS.md): a gauntlet that the player must
+(compose.site along the road: a picket, a belt and a core), and a timer sends two fighters. Built after the deep_strike flights: a gauntlet that the player must
 cross to reach a fixed target was hard to fly however it was tuned, so here the target comes to the player and the air defence is something to stay out of, not to get through."""
 import json
 import math
@@ -12,7 +12,6 @@ sys.path.insert(0, os.path.join(os.getcwd(), "tools"))
 import compose  # noqa: E402
 
 OUT = sys.argv[1]
-BUILD = 1
 HQ = {"x": 3000, "z": -18000}
 COLUMN_FROM, SPEED = (13300, -6800), 17.0   # Dustbowl Highway Strip; the AI's columns drove 15-19 m/s in the Area 88 recordings
 START = {"x": 13500, "z": 12000}            # over open ground between Maris and the road, about 19 km from the column's start
@@ -41,7 +40,7 @@ events = [
 ]
 spec = {
     "map": "Terrain1",
-    "description": f"Column Hunt build {BUILD}: stop a Primeva armoured column, with an SAM escort, before it reaches its headquarters",
+    "description": "Column Hunt: stop a Primeva armoured column, with an SAM escort, before it reaches its headquarters",
     "settings": {"environment": {"timeOfDay": 9.5}, "missionSettings": {"playerStartingRank": 4}, "factions": {"Primeva": {"preventJoin": True}}},
     "player": {"faction": "Boscali", "aircraft": {"type": "Multirole1", "at": START, "agl": 3000, "heading": 170, "speed": 230,
                                                   "loadout": ["", "AGM_heavy_internalx2", "AGM_heavy_internalx2", "AAM3_single_internal", "AGM_heavyx2", "AAM2_double", ""]}},

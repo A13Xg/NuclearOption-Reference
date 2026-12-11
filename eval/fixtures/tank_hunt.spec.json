@@ -1,0 +1,18 @@
+{
+ "name": "tank_hunt",
+ "map": "Terrain1",
+ "description": "A quick tank hunt: destroy the Primeva tank platoon south of Maris in a Brawler",
+ "player": {"faction": "Boscali", "aircraft": {"type": "CAS1", "at": {"x": 13000, "z": 22000}, "agl": 1500, "heading": 180, "speed": 150,
+   "loadout": ["gun_ammo_35mm_720", "", "AGM_heavy_single", "AGM1_triple", "AGM1_triple", "AGM1_triple", "AGM1_double", "AGM1_double"]}},
+ "airbases": [{"name": "Maris Airport", "owner": "Boscali"}],
+ "units": [
+  {"kind": "vehicle", "id": "Tank 1", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land", "near": {"x": 13000, "z": 4000}}, "heading": 0, "hold": true},
+  {"kind": "vehicle", "id": "Tank 2", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land", "near": {"unit": "Tank 1"}, "spacing": 60}, "heading": 0, "hold": true},
+  {"kind": "vehicle", "id": "Tank 3", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land", "near": {"unit": "Tank 2"}, "spacing": 60}, "heading": 0, "hold": true}
+ ],
+ "events": [
+  {"id": "Destroy the tanks", "when": {"destroyed": ["Tank 1", "Tank 2", "Tank 3"]}, "do": [{"message": "Hammer 1, all three tanks destroyed. Good hunting."}, {"end": {"result": "Victory"}}]}
+ ],
+ "intent": {"map": "Terrain1", "player": {"aircraft": ["CAS1"]}, "units": {"Primeva": {"vehicles": {"min": 3, "max": 8}}},
+   "triggers": {"DestroyUnits": {"min": 1}}, "ends": ["Victory"], "playable": true}
+}

@@ -1,5 +1,6 @@
 {
  "id": "naval_strike",
+ "rung": "mixed",
  "source": "evaluation seed",
  "request": "On the Ignus Archipelago, sink a Primeva frigate and two patrol boats with an Ifrit carrying anti-ship missiles. Start in the air near our carrier.",
  "expect": {

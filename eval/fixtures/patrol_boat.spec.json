@@ -1,0 +1,15 @@
+{
+ "name": "patrol_boat",
+ "map": "Terrain_naval",
+ "description": "Sink two Primeva patrol boats off the island with the attack helicopter",
+ "player": {"faction": "Boscali", "aircraft": {"type": "AttackHelo1", "at": {"x": 36000, "z": 2000}, "agl": 200, "heading": 315, "speed": 60, "loadout": "armed"}},
+ "airbases": [{"name": "Island5 Airstrip", "owner": "Boscali"}],
+ "units": [
+  {"kind": "fleet", "id": "Patrol", "type": "PatrolBoat1", "faction": "Primeva", "at": {"auto": "water", "near": {"x": 30000, "z": 8000}}, "heading": 90, "count": 2, "spacing": 400}
+ ],
+ "events": [
+  {"id": "Sink the patrol boats", "when": {"destroyed": ["Patrol"]}, "do": [{"message": "Viper 1, both patrol boats are down. Nice shooting."}, {"end": {"result": "Victory"}}]}
+ ],
+ "intent": {"map": "Terrain_naval", "player": {"aircraft": ["AttackHelo1"]}, "units": {"Primeva": {"types": {"PatrolBoat1": {"min": 2}}}},
+   "triggers": {"DestroyUnits": {"min": 1}}, "ends": ["Victory"], "difficulty": ["easy", "normal"]}
+}

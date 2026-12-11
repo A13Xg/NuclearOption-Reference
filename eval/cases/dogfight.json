@@ -1,0 +1,30 @@
+{
+ "id": "dogfight",
+ "rung": "trivial",
+ "status": "draft",
+ "source": "drafted for the evaluation ladder (December 2026)",
+ "request": "i just want a dogfight. me in a revoker vs 2 enemy fighters, already in the air so i dont have to take off. kill them both to win",
+ "expect": {
+  "player": {
+   "aircraft": [
+    "Fighter1"
+   ],
+   "air_start": true
+  },
+  "units": {
+   "Primeva": {
+    "aircraft": {
+     "min": 2
+    }
+   }
+  },
+  "triggers": {
+   "DestroyUnits": {
+    "min": 1
+   }
+  },
+  "ends": [
+   "Victory"
+  ]
+ }
+}

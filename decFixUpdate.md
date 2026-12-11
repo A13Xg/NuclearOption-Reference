@@ -166,7 +166,7 @@ This phase replaces the old data entirely and re-derives everything built on it.
 - [x] C4. `LEDGER.json`: correct #23 (it names a `HANDOFF.md` that does not exist) and #6–10 (the examples they describe exist only as specs in `work/`).
   - #6, #7, #8 and #10 say the missions are specs in the git-ignored `work/`; #23 says the HANDOFF.md was never committed. #22's "v2" went with C5.
 - [x] C5. **owner (decided):** revision labels removed, names are plain.
-  - `island_strike.spec.json` description, the five test comments in `test_playability.py`, ROADMAP's "rebuild (v3)", the area88_probe docstring and LEDGER #22/#23. Kept: `deep_strike/BUILDS.md` (b3-b6 is a build log; the labels are its content).
+  - `island_strike.spec.json` description, the five test comments in `test_playability.py`, ROADMAP's "rebuild (v3)", the area88_probe docstring and LEDGER #22/#23. `deep_strike/BUILDS.md` was later deleted, and the examples' build numbers (`BUILD`, `_b<BUILD>`) went with it (phase D follow-up).
 - [x] C6. **owner (decided):** `examples/three_phase_sead/` held only field-test records (handovers, friction reports, the request and the plan; no spec or brief), so the folder is deleted.
   - README no longer lists it; `testPromptGuide.md` already says the records stay outside the repository.
 - [x] C7. **owner (decided):** `templates/briefings/DESIGN_SPEC.md` keeps the current specification only.
@@ -183,15 +183,27 @@ This phase replaces the old data entirely and re-derives everything built on it.
 ## Phase D: measure first (evaluation ladder)
 
 This phase is done before phase E, so each architecture change can be scored before and after.
-- [ ] D1. Failure buckets in `evaluate.py`. Every failure is sorted into one bucket:
+- [x] D1. Failure buckets in `evaluate.py`. Every failure is sorted into one bucket:
   - schema: the spec does not compile;
   - spatial: placement, terrain or water;
   - referential: a name or event points at nothing;
   - intent: the build differs from the request.
   Report the pass rate per bucket.
-- [ ] D2. The difficulty ladder: 5 trivial cases, 10 mixed, and 10 hard (naval, SEAD, chained phases), with a pass rate per rung. Include the Ignus carrier strike and Iraqi Freedom cases (the latter must expect a second wave that can strike ground targets).
-- [ ] D3. **owner:** a runner for the field-test loop and a baseline score per model. Default: `claude -p` scripts, one model at a time, with the cost logged.
-- [ ] D4. **owner:** replace the reconstructed `midnight_hammer` and `night_rescue` requests with the original texts, and add their as-built specs as regression fixtures.
+  - Done: a spec that does not compile, or no mission, is scored too (score 0) and bucketed from its problems; a failed verification from its failed checks and rule ids; a passing build that misses `expect` is intent. Precedence schema > spatial > referential, because a unit that cannot be placed also breaks every later reference to it.
+  - `evaluate.py --batch RESULTS_DIR` reads every `result.json` and prints the pass rate per rung and the failures per bucket, per provider and model, with drafts apart (`--no-drafts` leaves them out). Tests in `tests/test_eval.py`.
+- [x] D2. The difficulty ladder: 5 trivial cases, 10 mixed, and 10 hard (naval, SEAD, chained phases), with a pass rate per rung. Include the Ignus carrier strike and Iraqi Freedom cases (the latter must expect a second wave that can strike ground targets).
+  - Every case has a `rung`; the 16 new ones are `"status": "draft"` until the owner reviews them. The 9 existing cases: `sam_strike` trivial; `defend_airbase`, `convoy_intercept`, `timed_waves`, `branch_recover`, `naval_strike` mixed; `island_sam_strike` (the Ignus carrier strike), `midnight_hammer`, `night_rescue` hard.
+  - `iraqi_freedom` expects two or more Boscali Brawlers (`CAS1`) spawned as a second wave: `expect` cannot check a loadout yet (E4).
+  - Eight drafts across the three rungs have a hand-written spec in `eval/fixtures/` that scores PASS against its case (`tank_hunt`, `bomb_factory`, `patrol_boat`, `strike_rtb`, `cap_waves`, `iraqi_freedom`, `three_phase`, `capture_airbase`); the tests build each one.
+- [x] D3. **owner:** a runner for the field-test loop and a baseline score per model. Default: `claude -p` scripts, one model at a time, with the cost logged.
+  - **owner (decided):** model-agnostic. `eval/run.py` drives any model through four tools defined once (`catalogUse`, `missionEngine`, `read_file`, `write_file`), each a subprocess of the repository's own command line with a timeout, clipped output, writes confined to the case folder and `eval/` unreadable. Adapters: the Anthropic Messages API, any OpenAI-compatible endpoint, and `claude -p` (no tool loop of its own; see `testPromptGuide.md` for what it lacks). Plain `urllib`, no new dependency.
+  - Limits on turns, tool calls and wall-clock time; a JSONL transcript per case and a `result.json` in the git-ignored `eval/runs/`; the run ends with the batch score. Tested offline with a scripted fake provider that builds `tank_hunt` to PASS.
+  - Open: the baseline itself (no provider has been run; the owner decides when to spend).
+- [x] D4. **owner (dropped, December 2026):** the original texts are not restored; `midnight_hammer` and `night_rescue` stay as ordinary hard cases with their reconstructed requests.
+- [x] Follow-ups to phase D (owner, December 2026):
+  - `CLAUDE.md` and `AGENTS.md` at the root send an agent asked for a mission straight to SKILL.md, with the house rules; README and ONBOARDING point to them.
+  - ROADMAP ends with "Future considerations" (a guided OODA-style mode, packaging for other agent hosts, campaigns and a few more), each tagged *(future)*.
+  - `deep_strike`, `column_hunt` and `joint_probe` lost their build numbers (`BUILD`, the `_b<BUILD>` names, "build N" and the b1-b6 wording, also in `compose.py`); all five examples rebuild with PASS.
 
 ---
 

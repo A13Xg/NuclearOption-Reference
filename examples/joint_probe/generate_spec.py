@@ -1,4 +1,4 @@
-"""Run from the repository root: python examples/joint_probe/generate_spec.py OUT.json, then missionEngine.py build joint_probe_b<BUILD> --spec OUT.json.
+"""Run from the repository root: python examples/joint_probe/generate_spec.py OUT.json, then missionEngine.py build joint_probe --spec OUT.json.
 'Joint Probe' (Heartland): a test mission, not a scenario. It asks what the AI does when it flies the roles a player would otherwise fly, one variable per time window:
   phase 1 (0 s):    two AI A-19 Brawlers (CAS1) with bombs and missiles, spawned 23 km north of a Primeva depot behind a layered SAM site. Do they attack, which target, how many are lost?
   phase 2 (700 s):  the same site and strikers are replaced by identical ones, plus an AI EW-25 Medusa with two jamming pods 2 km behind them. Same questions, plus: do SAM shots drop?
@@ -15,7 +15,6 @@ sys.path.insert(0, os.path.join(os.getcwd(), "tools"))
 import compose  # noqa: E402
 
 OUT = sys.argv[1]
-BUILD = 1   # raise on every change that is flown; install as joint_probe_b<BUILD> so a replay's file name says which build it recorded
 SITE = {"x": -14000, "z": -18000}   # flat land, 103 m
 FROM_BEARING = 5                     # the site faces north, towards South Boscali General Aviation (-10055, -6506)
 PHASE2, PHASE3, END = 700, 1400, 2000
@@ -84,7 +83,7 @@ events = [
 
 spec = {
     "map": "Terrain1",
-    "description": f"Joint Probe build {BUILD}: what the AI does in the roles a player would fly (striker, jammer, fighter, transport), one variable per time window",
+    "description": "Joint Probe: what the AI does in the roles a player would fly (striker, jammer, fighter, transport), one variable per time window",
     "settings": {"environment": {"timeOfDay": 9.5}, "missionSettings": {"playerStartingRank": 4}, "factions": {"Primeva": {"preventJoin": True}}},
     "player": {"faction": "Boscali", "aircraft": {"type": "QuadVTOL1", "at": PLAYER_START, "agl": 300, "heading": round(BEARING_TO_DROP), "speed": 100, "loadout": CARGO}},
     "airbases": [{"name": "Maris Airport", "owner": "Boscali"}, {"name": "South Boscali General Aviation", "owner": "Boscali"},

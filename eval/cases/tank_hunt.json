@@ -1,0 +1,32 @@
+{
+ "id": "tank_hunt",
+ "rung": "trivial",
+ "status": "draft",
+ "source": "drafted for the evaluation ladder (December 2026)",
+ "request": "can you make me a quick one where I just blow up a few tanks in the brawler? nothing fancy, heartland is fine",
+ "expect": {
+  "map": "Terrain1",
+  "player": {
+   "aircraft": [
+    "CAS1"
+   ]
+  },
+  "units": {
+   "Primeva": {
+    "vehicles": {
+     "min": 3,
+     "max": 8
+    }
+   }
+  },
+  "triggers": {
+   "DestroyUnits": {
+    "min": 1
+   }
+  },
+  "ends": [
+   "Victory"
+  ],
+  "playable": true
+ }
+}

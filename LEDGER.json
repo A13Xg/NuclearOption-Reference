@@ -1,5 +1,5 @@
 {
- "next_id": 35,
+ "next_id": 36,
  "entries": [
   {
    "id": 4,
@@ -155,6 +155,11 @@
    "id": 34,
    "text": "Phase C: dead code removed, session wording rewritten, unk.headless-primeva retired, ledger #6-10/#23 corrected, revision labels removed, three_phase_sead transcripts deleted, DESIGN_SPEC trimmed, mission_builder folded into nomlib/builder.py; examples use each side's own types",
    "added": "2026-12-11T01:59:45Z"
+  },
+  {
+   "id": 35,
+   "text": "Phase D: failure buckets and batch mode in evaluate.py; 25-case ladder (16 drafts for owner review) with 8 proven fixtures; model-agnostic eval/run.py (Anthropic, OpenAI-compatible, claude CLI, offline script); CLAUDE.md/AGENTS.md entry points; ROADMAP future considerations; example build numbers dropped",
+   "added": "2026-12-11T04:58:26Z"
   }
  ]
 }

@@ -1,0 +1,20 @@
+{
+ "name": "cap_waves",
+ "map": "Terrain1",
+ "description": "Combat air patrol over Maris Airport against three waves of Primeva fighters",
+ "player": {"faction": "Boscali", "aircraft": {"type": "Fighter1", "at": {"airbase": "Maris Airport", "range": 3000, "bearing": 180}, "agl": 3000, "heading": 180, "speed": 200, "loadout": "armed"}},
+ "airbases": [{"name": "Maris Airport", "owner": "Boscali"}, {"name": "Sandrift Airbase", "owner": "Primeva"}],
+ "units": [
+  {"kind": "formation", "id": "Wave 1", "type": "Fighter1", "faction": "Primeva", "count": 2, "at": {"airbase": "Sandrift Airbase", "range": 2000, "bearing": 0}, "agl": 3000, "heading": 330, "speed": 220, "loadout": "armed"},
+  {"kind": "formation", "id": "Wave 2", "type": "Fighter1", "faction": "Primeva", "count": 2, "at": {"airbase": "Sandrift Airbase", "range": 2000, "bearing": 0}, "agl": 3000, "heading": 330, "speed": 220, "loadout": "armed"},
+  {"kind": "formation", "id": "Wave 3", "type": "Fighter1", "faction": "Primeva", "count": 2, "at": {"airbase": "Sandrift Airbase", "range": 2000, "bearing": 0}, "agl": 3000, "heading": 330, "speed": 220, "loadout": "armed"}
+ ],
+ "events": [
+  {"id": "Wave 2 inbound", "hidden": true, "when": {"seconds": 240}, "do": [{"message": "Sentry 1, second wave airborne out of Sandrift."}, {"spawn": ["Wave 2"]}]},
+  {"id": "Wave 3 inbound", "hidden": true, "when": {"seconds": 480}, "do": [{"message": "Sentry 1, third wave airborne out of Sandrift."}, {"spawn": ["Wave 3"]}]},
+  {"id": "Destroy every wave", "when": {"destroyed": ["Wave 1", "Wave 2", "Wave 3"]}, "do": [{"message": "Sentry 1, all three waves are down. Maris is clear."}, {"end": {"result": "Victory"}}]},
+  {"id": "Out of time", "when": {"seconds": 1200}, "do": [{"message": "Sentry 1, Primeva aircraft reached Maris. Patrol failed."}, {"end": {"result": "Defeat"}}]}
+ ],
+ "intent": {"map": "Terrain1", "player": {"aircraft": ["Fighter1"]}, "units": {"Primeva": {"aircraft": {"min": 3}}},
+   "actions": {"SpawnUnit": {"min": 2}}, "triggers": {"DestroyUnits": {"min": 1}}, "ends": ["Victory", "Defeat"]}
+}

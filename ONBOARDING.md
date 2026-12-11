@@ -1,6 +1,6 @@
 # Onboarding
 
-How the pieces fit together. To build a mission, read `skills/nuclear-option-missions/SKILL.md`; this file is for understanding and extending the repository.
+How the pieces fit together. To build a mission, read `skills/nuclear-option-missions/SKILL.md`; this file is for understanding and extending the repository. `CLAUDE.md` and `AGENTS.md` (the same text) are what a terminal agent opened in the repository root reads first: they send it to SKILL.md and list the house rules.
 
 ## The tools
 
@@ -11,7 +11,8 @@ How the pieces fit together. To build a mission, read `skills/nuclear-option-mis
 | `tools/verification.py` | Checks a mission and reports PASS or FAIL with metrics. Runs the schema, the rules, the reference check, the graph analysis and the playable check (units, someone to fly, an ending), then counts units per kind, type and side (BLUFOR = Boscali, OPFOR = Primeva), triggers, outcomes, airbases, how the mission ends and its timeline. Adds heuristic PLAYABILITY findings that never fail a mission | `validate_mission.py`, `nomlib/graph.py`, `nomlib/analysis.py`, `nomlib/ops.py` |
 | `tools/route.py` | Plans a ground route over the ground grid: land above 15 m, no step steeper than `--max-slope` on a 200 m grid, thinned to spec waypoints | `terrain.py` |
 | `tools/compose.py` | Writes the tedious parts of a spec: `site` (air defence in depth), `column` (a routed convoy), `front` (faction settings for the game's own AI); `site` and `front` take their types from the faction's own platoons (`registries/faction-use.json`); `phases` (chained objectives) is called from Python only (`tests/test_compose.py`; no example uses it yet) | `route.py`, `nomlib/factions.py`, `nomlib/defaults.py` |
-| `tools/evaluate.py` | Scores a built mission against an evaluation case (`eval/cases/`): the share of expectations met | `nomlib/intent.py` |
+| `tools/evaluate.py` | Scores a built mission against an evaluation case (`eval/cases/`): the share of expectations met, and for a failure its bucket (schema, spatial, referential or intent). `--batch DIR` scores a whole run: the pass rate per rung and the failures per bucket | `nomlib/intent.py`, `verification.py` |
+| `eval/run.py` | The evaluation runner: drives an LLM (Anthropic, any OpenAI-compatible endpoint, or `claude -p`) through the repository's own tools on the cases, logs every turn and scores each case with `evaluate.py` | `evaluate.py` |
 
 ## The pipeline
 
@@ -102,7 +103,7 @@ Keeping, exporting and listing:
 
 ## Tests
 
-`pip install -r requirements-dev.txt`, then `python -m pytest` from the repository root. The suite builds every pattern, compiles the `use` fragment of every catalog unit and weapon mount, runs the documented commands, a full build-and-install cycle and bad input. It redirects `work/`, `exportedMissions/`, `logs/`, the backup folder and the game folder into a temporary directory. `python -m pyflakes tools tests` is the lint step. Both run in CI (`.github/workflows/tests.yml`). Add a test with every new component, rule or fix.
+`pip install -r requirements-dev.txt`, then `python -m pytest` from the repository root. The suite builds every pattern, compiles the `use` fragment of every catalog unit and weapon mount, runs the documented commands, a full build-and-install cycle and bad input. It redirects `work/`, `exportedMissions/`, `logs/`, the backup folder and the game folder into a temporary directory. `python -m pyflakes tools tests eval` is the lint step. Both run in CI (`.github/workflows/tests.yml`). Add a test with every new component, rule or fix.
 
 ## This repository's own version, and the pre-push ledger
 
@@ -126,6 +127,12 @@ python tools/ledger.py clear [--json]                              # remove ever
 **The rule**: once a commit+push lands, the ledger for it is empty. In practice that means `python tools/ledger.py clear` is the last step before `git commit`, with the now-empty `LEDGER.json` staged and included in that same commit — not a separate step after pushing, and not a git hook (a pre-push hook fires too late to get the clear itself into the pushed commit). So anyone reading `LEDGER.json` on `main` is always looking only at work that has not been pushed yet.
 
 **Always do this when working on this repository itself** (not a mission): before starting anything beyond a one-line fix, write out a task list for it (the IDE's task-list widget, or a plain numbered plan if none is available) so the plan is visible before code changes start. As each piece of real work finishes, add one short entry to `LEDGER.json` with `ledger.py add` describing it. Right before `git commit`, run `ledger.py clear` and stage the emptied `LEDGER.json` into that same commit, then push. This is standing practice, not something to ask about each time.
+
+## Evaluation
+
+`eval/cases/` holds the requests a correct agent must turn into missions, each with an `expect` block (the `intent` format) and a `rung` (5 trivial, 10 mixed, 10 hard). A case with `"status": "draft"` has not been reviewed by the owner yet: it is reported apart and `--no-drafts` leaves it out. `eval/fixtures/<case>.spec.json` are hand-written specs that prove a case can be met with today's tools; `tests/test_eval.py` builds each one and checks that it passes.
+
+`tools/evaluate.py CASE MISSION` scores one mission; a failure falls in one bucket (schema, spatial, referential or intent; the docstring gives the rules). `eval/run.py` runs a model on cases through four tools that wrap the command line (`catalogUse`, `missionEngine`, `read_file`, `write_file`), writes `eval/runs/<run>/<case>/` (git-ignored: `transcript.jsonl`, `files/`, `work/`, `result.json`) and ends with `evaluate.py --batch` on the run. Providers, limits and what the `claude -p` adapter lacks are in `testPromptGuide.md`. The tests run it offline with a scripted fake provider.
 
 ## Extending it
 

@@ -1,0 +1,22 @@
+{
+ "name": "three_phase",
+ "map": "Terrain1",
+ "description": "Three chained phases in a Brawler: the radar truck, then the StratoLance launchers, then the command bunker",
+ "player": {"faction": "Boscali", "aircraft": {"type": "CAS1", "at": {"x": -10000, "z": 10000}, "agl": 300, "heading": 0, "speed": 150,
+   "loadout": ["gun_ammo_35mm_720", "", "AGM_heavy_single", "AGM1_triple", "AGM_heavy_triple", "AGM1_triple", "AGM1_double", "AGM1_double"]}},
+ "airbases": [{"name": "Maris Airport", "owner": "Boscali"}],
+ "units": [
+  {"kind": "vehicle", "id": "Launcher 1", "type": "SAMTrailer1", "faction": "Primeva", "at": {"auto": "land", "near": {"x": -15000, "z": 32000}, "relief": 14, "max_move": 3000}, "heading": 180, "hold": true},
+  {"kind": "vehicle", "id": "Radar Truck", "type": "HLT-R", "faction": "Primeva", "at": {"unit": "Launcher 1", "range": 40, "bearing": 90}, "heading": 180, "hold": true},
+  {"kind": "vehicle", "id": "Launcher 2", "type": "SAMTrailer1", "faction": "Primeva", "at": {"unit": "Radar Truck", "range": 60, "bearing": 90}, "heading": 180, "hold": true},
+  {"kind": "building", "id": "Command Bunker", "type": "gabionBunker1", "faction": "Primeva", "at": {"auto": "land", "near": {"unit": "Launcher 1"}, "relief": 8, "spacing": 400}, "heading": 180}
+ ],
+ "events": [
+  {"id": "Phase 1 radar truck", "when": {"destroyed": ["Radar Truck"]}, "do": [{"message": "Hammer 1, radar truck destroyed. The launchers are blind; take them out."}]},
+  {"id": "Phase 2 launchers", "after": "Phase 1 radar truck", "when": {"destroyed": ["Launcher 1", "Launcher 2"]}, "do": [{"message": "Hammer 1, launchers destroyed. Cleared in on the command bunker."}]},
+  {"id": "Phase 3 command bunker", "after": "Phase 2 launchers", "when": {"destroyed": ["Command Bunker"]}, "do": [{"message": "Hammer 1, command bunker destroyed. Return to base."}, {"end": {"result": "Victory"}}]},
+  {"id": "Out of time", "when": {"seconds": 1200}, "do": [{"message": "Hammer 1, strike window closed."}, {"end": {"result": "Defeat"}}]}
+ ],
+ "intent": {"map": "Terrain1", "player": {"aircraft": ["CAS1"]}, "triggers": {"DestroyUnits": {"min": 3}}, "visible": {"min": 3},
+   "ends": ["Victory", "Defeat"], "time_s": {"max": 1500}}
+}

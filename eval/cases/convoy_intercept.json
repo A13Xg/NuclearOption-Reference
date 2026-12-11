@@ -1,5 +1,6 @@
 {
  "id": "convoy_intercept",
+ "rung": "mixed",
  "source": "evaluation seed",
  "request": "A supply convoy of trucks with two anti-air escorts is moving across Heartland. Catch it with an attack helicopter and destroy the trucks before they reach their base in fifteen minutes.",
  "expect": {

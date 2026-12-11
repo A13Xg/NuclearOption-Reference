@@ -40,15 +40,16 @@ python tools/missionEngine.py install my_mission  # copy into the game's Mission
 python tools/missionEngine.py add my_mission units @tank.json     # tank.json: the same JSON saved to a file
 ```
 
-For an LLM agent, give it `skills/nuclear-option-missions/SKILL.md`; it is the complete instruction set.
+For an LLM agent, give it `skills/nuclear-option-missions/SKILL.md`; it is the complete instruction set. A terminal agent opened in the repository root (Claude Code, Codex and the like) is sent there by `CLAUDE.md` / `AGENTS.md`.
 
 ## What is here
 
 | Path | Contents |
 |---|---|
+| `CLAUDE.md`, `AGENTS.md` | The entry point for a terminal agent opened in the repository root: where to start and the house rules |
 | `skills/nuclear-option-missions/SKILL.md` | How an agent builds a mission with this repository (the procedure); `REFERENCE.md` beside it holds the requirements, pitfalls, substitutes and unknowns |
 | `templates/briefings/` | The player's briefing: the design spec, the brief schema, the three templates (Basic, Standard, Full) beside the hand-written sources they follow, and a worked example (`island_strike.spec.json` + `island_strike.brief.json`) |
-| `eval/cases/` | Evaluation requests with what a correct mission must contain; `python tools/evaluate.py CASE MISSION` scores a built mission |
+| `eval/` | Evaluation: `cases/` (25 requests on a trivial / mixed / hard ladder, with what a correct mission must contain), `fixtures/` (hand-written specs that pass some of them) and `run.py` (drives any LLM through the tools and scores each case). `python tools/evaluate.py CASE MISSION` scores a built mission; `--batch` scores a run (see `testPromptGuide.md`) |
 | `ONBOARDING.md` | How the pieces fit together and how to extend them |
 | `ROADMAP.md` | Known gaps and cleanups that do not block use, and the audit record |
 | `testPromptGuide.md` | How to run a field test of the agent workflow with sub-agents (pseudo-user, builder, reviewer) |
@@ -59,7 +60,7 @@ For an LLM agent, give it `skills/nuclear-option-missions/SKILL.md`; it is the c
 | `library/` | The vocabulary of the spec: `components/` (triggers, actions, units), `patterns/` (starting specs), `entities/` (what each mission field means), `facts.json`, `unknowns.json` |
 | `registries/` | Native airbases with their centres, which aircraft were seen to land where, and which side the game's own missions and faction definitions give each unit type (`faction-use.json`) |
 | `world/` | Map keys, the grid reference system, the ground heights sampled from the game's terrain meshes (`world/terrain`, made by `tools/extract/terrain.py`) and the game's roads, bridges, built-up areas and runways (`world/features.json`) |
-| `examples/` | The blank mission the compiler starts from (`empty-mission-both-factions.json`), and worked missions, each a folder with the `generate_spec.py` that writes its spec (`iron_dawn` also keeps the spec and brief, `deep_strike` its build notes) |
+| `examples/` | The blank mission the compiler starts from (`empty-mission-both-factions.json`), and worked missions, each a folder with the `generate_spec.py` that writes its spec (`iron_dawn` also keeps the spec and brief) |
 | `tests/` | The regression suite: `pip install -r requirements-dev.txt`, then `python -m pytest` (it runs in CI on every pull request) |
 | `work/` | Created when you build: one folder per mission with its `spec.json` and the built `NAME.json` (not tracked) |
 | `exportedMissions/` | Created by `install`/`export`: a copy of each exported mission, ready to drop into the game's Missions folder, with its `logs/` (not tracked) |

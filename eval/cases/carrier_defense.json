@@ -1,0 +1,36 @@
+{
+ "id": "carrier_defense",
+ "rung": "hard",
+ "status": "draft",
+ "source": "drafted for the evaluation ladder (December 2026)",
+ "request": "primeva keeps attacking our carrier group out on ignus, waves of ships and jets with anti-ship missiles. defend the carrier. if the carrier sinks we lose. hard but doable",
+ "expect": {
+  "map": "Terrain_naval",
+  "units": {
+   "Boscali": {
+    "ships": {
+     "min": 1
+    }
+   },
+   "Primeva": {
+    "ships": {
+     "min": 2
+    }
+   }
+  },
+  "actions": {
+   "SpawnUnit": {
+    "min": 2
+   }
+  },
+  "triggers": {
+   "DestroyUnits": {
+    "min": 1
+   }
+  },
+  "ends": [
+   "Victory",
+   "Defeat"
+  ]
+ }
+}

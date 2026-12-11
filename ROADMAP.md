@@ -12,7 +12,7 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
   - PLAYABILITY estimates: ordnance against targets (with point defence), threats to protected units, air defence along the player's path, SAM sites that will not fire, events that can never happen, where the player rearms and refuels, lulls too short to rearm in, and a difficulty rating;
   - INTENT: a comparison with what was asked.
 - In-game test sessions (October 2026) settled hidden objectives, the 3D range of `reached`, how StratoLance sites must be built, what escorts and AI vehicles do, and how far the heightmap can be trusted. The game's own mission Altercation was compared with its replay.
-- Not yet measured: no end-to-end score exists for the agent. The evaluation runner is open (Phase 2).
+- Measuring: 25 evaluation cases on a difficulty ladder (16 of them drafts awaiting review), failure buckets and a batch score in `evaluate.py`, and a model-agnostic runner (`eval/run.py`). No baseline score has been run yet (Phase 2).
 
 ## Open work, in priority order
 
@@ -33,11 +33,13 @@ Found in the December 2026 audits and not changed, because each needs the owner'
 - [x] **decided (December 2026):** the design numbers that are not game facts are in `tools/nomlib/defaults.py`, each marked as a design default or measurement with its source: the 300 m attack height, the 150 m/s cruise speed, the rearm turnaround (now 300 s, the owner's design default; about 105 s on the ground was measured at Maris), the 5,000 m AGL air-start default and the `compose front` aircraft mix; the ground mixes now come from the game's platoons (decFixUpdate B5).
 
 ### 1. Measure the agent (Phase 2)
-- [ ] **needs owner:** replace the two reconstructed field-test requests in `eval/cases/` (`midnight_hammer`, `night_rescue`) with the original texts from the field-test records in the claude.ai project, and add their as-built specs as regression fixtures.
-- [ ] **needs owner:** a runner for the field-test loop in `testPromptGuide.md` (pseudo-user, builder, reviewer, then `evaluate.py`) and a baseline score per model. Decide how it runs (sub-agents in a session or `claude -p`) and the cost per run.
-- [ ] An Ignus carrier-strike pattern *(IS)*; the evaluation set now has `island_sam_strike` (nine cases). The Iraqi Freedom request (Ignus night strike with a second wave of real air defence, *(IF)*) is a candidate case: its `expect` block must require a second wave that can strike ground targets, which the first build did not have.
-- [ ] Grow the evaluation set to 15-30 cases (escort, CAP, capture, island hopping, night and weather), and fold the session-log stats into the score (`--why` coverage, failed calls, request and final message logged, a passing build).
-- [ ] *(new)* **A difficulty ladder and failure buckets.** Arrange the cases as 5 trivial, 10 mixed and 10 hard (naval, SEAD, chained phases), report the pass rate per rung, and sort every failure into one bucket: schema (the spec does not compile), spatial (placement, terrain, water), referential (a name or event that points at nothing) or intent (the build differs from the request). Intent failures point at SKILL.md and the plan step; the other three point at the tools. Measure before and after each change in phase 1b.
+- [x] **dropped (December 2026):** restoring the original Midnight Hammer and Night Rescue request texts. The two reconstructed cases stay as ordinary hard cases (decFixUpdate D4).
+- [x] **The runner** (decFixUpdate D3): `eval/run.py` drives any model through the repository's own tools (the Anthropic Messages API, any OpenAI-compatible endpoint, or `claude -p`), with turn, tool-call and wall-clock limits, a JSONL transcript per case in the git-ignored `eval/runs/`, and a `result.json` scored by `evaluate.py`. See `testPromptGuide.md`.
+- [ ] **needs owner:** a baseline score per model with `eval/run.py` (the owner decides when to spend), then a score before and after each change in phase 1b.
+- [ ] **needs owner:** review the 16 draft cases (`"status": "draft"` in `eval/cases/`); a reviewed case drops the field and counts. `iraqi_freedom` checks its second wave as two or more Brawlers (`CAS1`), because `expect` cannot check a loadout yet (see the loadout item in phase 1b).
+- [ ] An Ignus carrier-strike pattern *(IS)*.
+- [ ] Fold the session-log stats into the score (`--why` coverage, failed calls, request and final message logged, a passing build).
+- [x] **A difficulty ladder and failure buckets** (decFixUpdate D1, D2): 5 trivial, 10 mixed and 10 hard cases (naval, SEAD, chained phases, Ignus, capture, the Iraqi Freedom night strike with a second wave that can strike ground targets); `evaluate.py --batch` reports the pass rate per rung and sorts every failure into schema, spatial, referential or intent. Eight draft cases have a hand-written spec in `eval/fixtures/` that scores PASS (tested).
 
 ### 1b. Plan before placing (architecture review, December 2026)
 The review asked whether the repository keeps the model out of the raw mission file, discloses the catalog progressively, resolves positions in code, and repairs one failing piece at a time. It mostly does: the agent writes a spec and never the mission JSON; `catalogUse.py` discloses on demand (`guide`, `find`, `use`); `auto`, `near`, `agl`, routes and `compose` resolve geometry; the compiler lists every problem at once, and the verifier and INTENT check the result. The gaps are below, in order. MCP is not needed: the agent already calls narrow command-line tools and gets strict errors back.
@@ -126,7 +128,7 @@ The review asked whether the repository keeps the model out of the raw mission f
   - events after a certain end, and fly-by pickups.
   - point defence (radar-guided interceptors) counted into the rounds needed; where the player rearms and refuels (`support`, from the native munitions bunkers in `registries/airbases.json` and placed trucks and ships); lulls too short to land, rearm and return (`turnaround`); a `difficulty` rating, also an intent key.
 - **Catalog:** every unit-carried weapon's range, altitude and speed limits, roles, damage and armour-tier effectiveness, from the game's files.
-- **Intent and evaluation:** one format for a spec's `intent` and a case's `expect`; `evaluate.py`; nine cases.
+- **Intent and evaluation:** one format for a spec's `intent` and a case's `expect`; `evaluate.py` with failure buckets and `--batch`; 25 cases on a difficulty ladder with fixtures; the runner `eval/run.py`.
 - **Agent docs:**
   - SKILL.md is a mandatory procedure, with defaults, a checklist and a tested worked example;
   - REFERENCE.md holds the requirements, substitutes and unknowns;
@@ -213,3 +215,12 @@ The review asked whether the repository keeps the model out of the raw mission f
 - `registries/airbases.json` `rearm_points`: each native airbase's Munitions Bunkers, read from replays of both maps. All 17 airbase centres match the game's built-in missions.
 - `registries/faction-use.json`: the game's faction platoons and which side each type is given in the game's own missions.
 - `world/terrain`: 20 m ground grids sampled from the game's own terrain collision meshes (`sharedassets1.assets`: 256 Heartland tiles, 18 Ignus islands and the pads, fields, city bases and roads that fill their holes) by `tools/extract/terrain.py`. Against vehicles in the game's and the workshop missions they read a median 1.4-1.5 m below the saved y (5th-95th percentile 0.9-2.9 m); against the maps' 227 buildings within 1.4 m (95 %) once each model's pivot height is removed. `world/features.json` holds the game's road network, sea lanes, built-up areas, bridges and native airbase runways, service points and taxi lines.
+
+## Future considerations
+Ideas that are not planned work yet.
+- *(future)* **A guided mode:** a Python script or a skill that walks the owner and the agent through a mission in an OODA-style loop (observe the request, orient with questions, decide the plan, act and build, then review), so every detail is captured before the build.
+- *(future)* **Packaging for other agent hosts:** the toolset as a plugin or skill (an MCP server or a host's skill format) beside `CLAUDE.md` and `AGENTS.md`.
+- *(future)* **Campaigns:** several linked missions (shared state, unlocks, a campaign briefing); today each mission is built on its own.
+- *(future)* **A runner that plays the whole field test:** the pseudo-user, the builder's questions and the reviewer in `eval/run.py`, not only the builder.
+- *(future)* **More tools in the runner:** `route.py`, `compose.py` and `verification.py` beside `catalogUse` and `missionEngine`, if the baselines show the agent needs them.
+- *(future)* **Loadout checks in `expect`:** an expectation that a group carries anti-surface or anti-ship weapons, so cases like `iraqi_freedom` need not name an aircraft type.

@@ -1,0 +1,48 @@
+{
+ "id": "sead_package",
+ "rung": "hard",
+ "status": "draft",
+ "source": "drafted for the evaluation ladder (December 2026)",
+ "request": "Need a SEAD mission. Primeva has stratolances with their radar around Sandrift and our bombers can't get in until they're down. I fly the Ifrit with anti-radiation missiles, kill the radars and launchers, and then the bombers go in. Make it tough but fair.",
+ "expect": {
+  "map": "Terrain1",
+  "player": {
+   "faction": "Boscali",
+   "aircraft": [
+    "Multirole1"
+   ]
+  },
+  "units": {
+   "Primeva": {
+    "types": {
+     "SAMTrailer1": {
+      "min": 2
+     }
+    }
+   },
+   "Boscali": {
+    "aircraft": {
+     "min": 2
+    }
+   }
+  },
+  "triggers": {
+   "DestroyUnits": {
+    "min": 1
+   }
+  },
+  "actions": {
+   "SpawnUnit": {
+    "min": 1
+   }
+  },
+  "ends": [
+   "Victory",
+   "Defeat"
+  ],
+  "difficulty": [
+   "normal",
+   "hard"
+  ]
+ }
+}

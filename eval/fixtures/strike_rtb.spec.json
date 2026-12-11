@@ -1,0 +1,17 @@
+{
+ "name": "strike_rtb",
+ "map": "Terrain1",
+ "description": "Destroy the radar station near Dustbowl, then land back at Maris Airport",
+ "player": {"faction": "Boscali", "aircraft": {"type": "CAS1", "at": {"x": 13000, "z": 8000}, "agl": 1500, "heading": 180, "speed": 150,
+   "loadout": ["gun_ammo_35mm_720", "", "AGM_heavy_single", "AGM_heavyx2", "AGM_heavyx2", "AGM_heavyx2", "", ""]}},
+ "airbases": [{"name": "Maris Airport", "owner": "Boscali"}, {"name": "Dustbowl Highway Strip", "owner": "Primeva"}],
+ "units": [
+  {"kind": "building", "id": "Radar Station", "type": "radarStation1", "faction": "Primeva", "at": {"auto": "land", "near": {"x": 11000, "z": -10000}, "relief": 8}, "heading": 0}
+ ],
+ "events": [
+  {"id": "Destroy the radar station", "when": {"destroyed": ["Radar Station"]}, "do": [{"message": "Spear 1, radar station destroyed. Return to Maris."}]},
+  {"id": "Land at Maris", "after": "Destroy the radar station", "when": {"sortie": {"minimum_score": 1}}, "do": [{"message": "Spear 1, welcome home."}, {"end": {"result": "Victory"}}]}
+ ],
+ "intent": {"map": "Terrain1", "units": {"Primeva": {"types": {"radarStation1": {"min": 1}}}},
+   "triggers": {"DestroyUnits": {"min": 1}, "SuccessfulSortie": {"min": 1}}, "ends": ["Victory"]}
+}

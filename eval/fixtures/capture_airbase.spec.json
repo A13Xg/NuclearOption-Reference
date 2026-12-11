@@ -1,0 +1,20 @@
+{
+ "name": "capture_airbase",
+ "map": "Terrain1",
+ "description": "Clear K92 Highway Strip of its defenders, then the Boscali APC drives in and captures it before time runs out",
+ "player": {"faction": "Boscali", "aircraft": {"type": "CAS1", "at": {"x": 14000, "z": 26000}, "agl": 1500, "heading": 150, "speed": 150,
+   "loadout": ["gun_ammo_35mm_720", "", "AGM_heavy_single", "AGM1_triple", "AGM1_triple", "AGM1_triple", "AGM1_double", "AGM1_double"]}},
+ "airbases": [{"name": "Maris Airport", "owner": "Boscali"}, {"name": "K92 Highway Strip", "owner": "Primeva"}, {"name": "Sandrift Airbase", "owner": "Primeva"}],
+ "units": [
+  {"kind": "vehicle", "id": "Defender 1", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land", "near": {"x": 18983, "z": 12573}, "radius": 4000}, "hold": true},
+  {"kind": "vehicle", "id": "Defender 2", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land", "near": {"x": 18983, "z": 12573}, "radius": 4000, "index": 1}, "hold": true},
+  {"kind": "vehicle", "id": "Capturer", "type": "6x6_1_APC", "faction": "Boscali", "at": {"airbase": "K92 Highway Strip", "range": 300, "bearing": 90}, "hold": true}
+ ],
+ "events": [
+  {"id": "Clear the defenders", "when": {"destroyed": ["Defender 1", "Defender 2"]}, "do": [{"message": "Hammer 1, defenders down. Ranger APC is moving onto the strip."}, {"spawn": ["Capturer"]}, {"airbase": {"name": "K92 Highway Strip", "capturable": true}}]},
+  {"id": "Capture K92", "after": "Clear the defenders", "when": {"captured": ["K92 Highway Strip"]}, "do": [{"message": "Hammer 1, K92 is ours."}, {"end": {"result": "Victory"}}]},
+  {"id": "Out of time", "when": {"seconds": 1200}, "do": [{"message": "Hammer 1, the assault has stalled. Pull back."}, {"end": {"result": "Defeat"}}]}
+ ],
+ "intent": {"map": "Terrain1", "units": {"Boscali": {"vehicles": {"min": 1}}, "Primeva": {"vehicles": {"min": 2}}},
+   "triggers": {"DestroyUnits": {"min": 1}, "CaptureAirbase": {"min": 1}}, "actions": {"ModifyAirbase": {"min": 1}}, "ends": ["Victory", "Defeat"]}
+}
