@@ -271,7 +271,7 @@
   },
   {
    "id": "obj.spot",
-   "text": "SpotUnit completed at the moment it was started (the player had been near the target); why is not explained. Explained in session 10: it completes when the player gets close enough to see the unit (obj.spot-range).",
+   "text": "SpotUnit completed at the moment it was started (the player had been near the target); why is not explained. Explained by a later run: it completes when the player gets close enough to see the unit (obj.spot-range).",
    "entities": [
     "objective.SpotUnit"
    ],
@@ -640,7 +640,7 @@
   },
   {
    "id": "out.endgame-side",
-   "text": "An EndGame outcome listed by an objective for the other faction is read from that faction's side: Defeat in a Primeva objective ended as FinishGame Victory for the Boscali player (session 8), Victory in a Primeva objective as FinishGame Defeat (session 9).",
+   "text": "An EndGame outcome listed by an objective for the other faction is read from that faction's side: Defeat in a Primeva objective ended as FinishGame Victory for the Boscali player in one run, and Victory in a Primeva objective as FinishGame Defeat in another.",
    "entities": [
     "outcome.EndGame"
    ],
@@ -683,7 +683,7 @@
   },
   {
    "id": "obj.complete-inorder",
-   "text": "CompleteOtherObjective with InOrder over timers listed 10 then 20 s fired with the second (21.4 s); listed 30 then 10 s (the wrong order) it fired with the later timer (31.6 s). With timers that finish by themselves, InOrder behaved like CompleteAll: the order was not enforced. Session 12: DestroyUnits InOrder did not enforce the order either; ReachWaypoints InOrder did.",
+   "text": "CompleteOtherObjective with InOrder over timers listed 10 then 20 s fired with the second (21.4 s); listed 30 then 10 s (the wrong order) it fired with the later timer (31.6 s). With timers that finish by themselves, InOrder behaved like CompleteAll: the order was not enforced. In another run, DestroyUnits InOrder did not enforce the order either; ReachWaypoints InOrder did.",
    "entities": [
     "objective.CompleteOtherObjective"
    ],
@@ -753,7 +753,7 @@
   },
   {
    "id": "ai.carrier-relaunch-enemy",
-   "text": "In session 9 a hooked Multirole1 landed at 150.7 s; no replacement appeared for 104 s. An enemy tank appeared at 255 s, a second hooked Multirole1 landed at 256.4 s, and a new aircraft appeared at 265.2 s. The new aircraft followed both the enemy spawn and second landing, so the trigger was not isolated. Session 8 had no launch within 65 s and 87 s after carrier landings without enemies.",
+   "text": "In one run a hooked Multirole1 landed at 150.7 s; no replacement appeared for 104 s. An enemy tank appeared at 255 s, a second hooked Multirole1 landed at 256.4 s, and a new aircraft appeared at 265.2 s. The new aircraft followed both the enemy spawn and second landing, so the trigger was not isolated. Another run had no launch within 65 s and 87 s after carrier landings without enemies.",
    "entities": [
     "ship",
     "aircraft"
@@ -771,7 +771,7 @@
   },
   {
    "id": "ai.carrier-enemy-vehicle-air-no-launch",
-   "text": "In three headless runs (session 16) a hooked Multirole1 landed on a FleetCarrier1 (156.2, 170.1 and 169.0 s). Run A: a stationary armed Primeva MBT1 appeared 7 s after the landing and stayed; nothing launched in the following 187 s. Run B: a Primeva Fighter1 appeared at 163.2 s, 7 s BEFORE the landing at 170.1 s, and lived about 99 s; nothing launched in the 173 s after the landing. Control: no enemy; nothing in 173 s. A single landing launched nothing in any of the three (see ai.carrier-relaunch-second-landing for the runs that did launch).",
+   "text": "In three headless runs a hooked Multirole1 landed on a FleetCarrier1 (156.2, 170.1 and 169.0 s). Run A: a stationary armed Primeva MBT1 appeared 7 s after the landing and stayed; nothing launched in the following 187 s. Run B: a Primeva Fighter1 appeared at 163.2 s, 7 s BEFORE the landing at 170.1 s, and lived about 99 s; nothing launched in the 173 s after the landing. Control: no enemy; nothing in 173 s. A single landing launched nothing in any of the three (see ai.carrier-relaunch-second-landing for the runs that did launch).",
    "entities": [
     "ship",
     "aircraft"
@@ -780,7 +780,7 @@
   },
   {
    "id": "ai.keepalive-primeva",
-   "text": "A Primeva armed Fighter1 (no Primeva airbase) with an active Primeva ReachWaypoints objective, started at the moment it spawned, was not ejected at 18-21 s: it flew about 99 s and 31 km until it was destroyed (an opposing carrier was present and missiles left its position 48 s earlier; targets are not recorded). The objective keepalive therefore holds for the Primeva faction and for longer than the 60 s seen in session 14.",
+   "text": "A Primeva armed Fighter1 (no Primeva airbase) with an active Primeva ReachWaypoints objective, started at the moment it spawned, was not ejected at 18-21 s: it flew about 99 s and 31 km until it was destroyed (an opposing carrier was present and missiles left its position 48 s earlier; targets are not recorded). The objective keepalive therefore holds for the Primeva faction and for longer than the 60 s seen in an earlier run.",
    "entities": [
     "aircraft"
    ],
@@ -788,7 +788,7 @@
   },
   {
    "id": "ai.carrier-relaunch-second-landing",
-   "text": "Carrier launches seen, all with an enemy tank present: session 3, three landings (110.9, 139.7, 167.0 s) and launches at 145.9, 170.3 and 207.1 s (31-40 s after each landing; 6.2 s and 3.3 s after the second and third landing); session 7, landings at 138.5 and 179.9 s and one launch at 188.7 s (8.8 s after the second, 50 s after the first); session 9, landings at 150.7 and 256.4 s, the tank appearing at 255 s, a launch at 265.2 s (8.7 s after the second); session 17, tank from 61 s, landings at 156.6 and 302.3 s, a launch at 311.1 s (8.8 s after the second). No launch: one landing with the tank present (session 17 B, 192 s after; session 16 A, 187 s), one landing with an enemy Fighter1 (sessions 15 and 16 B), two landings 22 s apart with no enemy (session 8, 65 s of recording after the last). Launches therefore followed a second landing by 8.7-8.8 s in three runs, and followed each of three landings by 31-40 s in session 3; the trigger is not settled (unk.relaunch-enemy).",
+   "text": "Carrier launches seen in four runs, all with an enemy tank present: in the first, three landings (110.9, 139.7, 167.0 s) and launches at 145.9, 170.3 and 207.1 s (31-40 s after each landing; 6.2 s and 3.3 s after the second and third landing); in the second, landings at 138.5 and 179.9 s and one launch at 188.7 s (8.8 s after the second, 50 s after the first); in the third, landings at 150.7 and 256.4 s, the tank appearing at 255 s, a launch at 265.2 s (8.7 s after the second); in the fourth, tank from 61 s, landings at 156.6 and 302.3 s, a launch at 311.1 s (8.8 s after the second). No launch: one landing with the tank present (two runs: 192 s and 187 s after), one landing with an enemy Fighter1 (two runs), two landings 22 s apart with no enemy (one run, 65 s of recording after the last). Launches therefore followed a second landing by 8.7-8.8 s in three runs, and followed each of three landings by 31-40 s in the first; the trigger is not settled (unk.relaunch-enemy).",
    "entities": [
     "ship",
     "aircraft"
@@ -825,7 +825,7 @@
   },
   {
    "id": "ai.circles-enemy-airbase",
-   "text": "A Boscali armed AI Fighter1 5 km from Sandrift Airbase, which was the only airbase in the mission and belonged to Primeva, did not eject at 18-21 s: it stayed within about 2 km of the airbase until the run ended at 210 s (one run). With no airbase at all it ejects (ai.eject); with an opposing carrier as the only airbase a Primeva Fighter1 was destroyed 18.6 s after spawning (session 15), so this is not shown for ships.",
+   "text": "A Boscali armed AI Fighter1 5 km from Sandrift Airbase, which was the only airbase in the mission and belonged to Primeva, did not eject at 18-21 s: it stayed within about 2 km of the airbase until the run ended at 210 s (one run). With no airbase at all it ejects (ai.eject); with an opposing carrier as the only airbase a Primeva Fighter1 was destroyed 18.6 s after spawning (another run), so this is not shown for ships.",
    "entities": [
     "aircraft",
     "airbase.native"
@@ -862,7 +862,7 @@
   },
   {
    "id": "ai.runway-length",
-   "text": "On an author-made runway that was the only airbase, unarmed Fighter1 and Multirole1 were destroyed at about 19 s at 600, 900 and 1,200 m and reached the 2,400 m runway (Fighter1 came to rest at 210.7 s, Multirole1 was on the runway still rolling at the end of the replay); in session 3 armed ones came to rest on a 1,600 m runway. CAS1 came to rest on 600, 1,200 and 2,400 m and was still flying at 240 s on 900 m. One run per length.",
+   "text": "On an author-made runway that was the only airbase, unarmed Fighter1 and Multirole1 were destroyed at about 19 s at 600, 900 and 1,200 m and reached the 2,400 m runway (Fighter1 came to rest at 210.7 s, Multirole1 was on the runway still rolling at the end of the replay); in an earlier run armed ones came to rest on a 1,600 m runway. CAS1 came to rest on 600, 1,200 and 2,400 m and was still flying at 240 s on 900 m. One run per length.",
    "entities": [
     "airbase.custom",
     "airbase.runway",
@@ -889,7 +889,7 @@
   },
   {
    "id": "obj.spot-range",
-   "text": "SpotUnit on an enemy tank completed at 193.8 s when the player's aircraft, flying toward it at about 240 m above the ground, was 3.3 km away (marker 193.8 s in the replay); in session 9 it did not complete for an aircraft passing 9,000 m overhead. It completes when the player sees the unit, not at a fixed time. Session 11 again: complete at 81.6 s with the aircraft 3.4 km away at about 215 m above the ground, approaching.",
+   "text": "SpotUnit on an enemy tank completed at 193.8 s when the player's aircraft, flying toward it at about 240 m above the ground, was 3.3 km away (marker 193.8 s in the replay); in another run it did not complete for an aircraft passing 9,000 m overhead. It completes when the player sees the unit, not at a fixed time. A third run agreed: complete at 81.6 s with the aircraft 3.4 km away at about 215 m above the ground, approaching.",
    "entities": [
     "objective.SpotUnit"
    ],
@@ -929,7 +929,7 @@
   },
   {
    "id": "obj.sortie-exit",
-   "text": "SuccessfulSortie completes when the player leaves the aircraft after landing at an airbase and stopping (the 'graceful pilot exit'): the aircraft left the replay at 222.6 s, the markers of three objectives (minimum 1 additive false, minimum 1 additive true, minimum 0.1 additive true) appeared 1 s later, and the player's rank went from 0 to 6 in the same moment. Landing and stopping without leaving the aircraft did not complete it (sessions 7 and 10).",
+   "text": "SuccessfulSortie completes when the player leaves the aircraft after landing at an airbase and stopping (the 'graceful pilot exit'): the aircraft left the replay at 222.6 s, the markers of three objectives (minimum 1 additive false, minimum 1 additive true, minimum 0.1 additive true) appeared 1 s later, and the player's rank went from 0 to 6 in the same moment. Landing and stopping without leaving the aircraft did not complete it (two runs).",
    "entities": [
     "objective.SuccessfulSortie",
     "aircraft"
@@ -979,7 +979,7 @@
   },
   {
    "id": "out.shared-outcome",
-   "text": "One GiveScore outcome (30) listed by three timers at 10, 20 and 30 s raised the rank to 3 at 10 s and to 4 at 20 s, ending at rank 4, the same as a single GiveScore of 90 (rank 4 at 10 s): an outcome fires each time an objective lists it (the second firing was seen; the third did not change the rank). A unit removed by RemoveUnit does not come back when a SpawnUnit outcome fires again (session 9).",
+   "text": "One GiveScore outcome (30) listed by three timers at 10, 20 and 30 s raised the rank to 3 at 10 s and to 4 at 20 s, ending at rank 4, the same as a single GiveScore of 90 (rank 4 at 10 s): an outcome fires each time an objective lists it (the second firing was seen; the third did not change the rank). A unit removed by RemoveUnit does not come back when a SpawnUnit outcome fires again (one run).",
    "entities": [
     "outcome.GiveScore",
     "objective.WaitSeconds"
@@ -1064,7 +1064,7 @@
     "unit.building"
    ],
    "status": "observed",
-   "runs": "three runs (sessions 24r, 24s, 24t), replay markers and log lookup lines"
+   "runs": "three runs, replay markers and log lookup lines"
   },
   {
    "id": "obj.destroy-friendly-completes",
@@ -1087,7 +1087,7 @@
   },
   {
    "id": "player.unattended-flies-into-ground",
-   "text": "In session 24r, the player aircraft reached AGL 0 at about 138.753 s and the log recorded Defeat about 150 s after Running. ACMI control fields were nonzero and varied, so the run does not establish absence of input or that ground contact caused Defeat. Use no-touch as a run procedure and treat this as one observed trajectory, not a general time limit.",
+   "text": "In one run, the player aircraft reached AGL 0 at about 138.753 s and the log recorded Defeat about 150 s after Running. ACMI control fields were nonzero and varied, so the run does not establish absence of input or that ground contact caused Defeat. Use no-touch as a run procedure and treat this as one observed trajectory, not a general time limit.",
    "entities": [
     "unit.aircraft"
    ],

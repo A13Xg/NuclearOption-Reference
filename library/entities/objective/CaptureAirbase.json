@@ -121,7 +121,7 @@
   "unknowns": [
     "unk.capture-orders"
   ],
-  "builder": "mission_builder.capture_airbase",
+  "builder": "nomlib.builder.capture_airbase",
   "components": [
     "trigger.captured"
   ]

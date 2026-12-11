@@ -98,7 +98,7 @@
   "unknowns": [
     "unk.givescore-faction"
   ],
-  "builder": "mission_builder.give_score",
+  "builder": "nomlib.builder.give_score",
   "components": [
     "action.score"
   ]

@@ -18,8 +18,8 @@ import json
 import os
 import re
 
-import mission_builder as mb
 import validate_mission as vm
+from nomlib import builder as mb
 
 ROOT = vm.ROOT
 UNIT_LISTS = ("aircraft", "vehicles", "ships", "containers", "buildings", "scenery", "missiles", "pilots")

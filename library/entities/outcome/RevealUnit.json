@@ -52,7 +52,7 @@
     "out.reveal-effect"
   ],
   "unknowns": [],
-  "builder": "mission_builder.reveal_unit",
+  "builder": "nomlib.builder.reveal_unit",
   "components": [
     "action.reveal"
   ]

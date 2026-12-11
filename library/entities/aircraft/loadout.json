@@ -45,7 +45,7 @@
   "unknowns": [
     "unk.short-loadout-default"
   ],
-  "builder": "mission_builder.loadout_for",
+  "builder": "nomlib.builder.loadout_for",
   "components": [
     "unit.aircraft"
   ]

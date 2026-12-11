@@ -182,8 +182,7 @@
   ],
   "unknowns": [
     "unk.restrictions-purchase",
-    "unk.economy",
-    "unk.headless-primeva"
+    "unk.economy"
   ],
   "builder": null,
   "components": [

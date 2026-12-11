@@ -133,13 +133,13 @@ def test_air_defence_that_spawns_later_is_not_on_the_way_in():   # field test la
     assert not any("LaterSAM" in t for t in findings(spec_with(units=[target, sam], events=events), "threats"))
 
 
-def test_no_player_aircraft_uses_the_spawn_carrier_as_the_start():   # field test island_strike v2: checks went silent
+def test_no_player_aircraft_uses_the_spawn_carrier_as_the_start():   # island_strike field test: checks went silent
     deck = {"kind": "ship", "id": "Deck", "type": "AssaultCarrier1", "faction": "Boscali", "at": {"auto": "water", "near": {"x": 0, "z": 0}}}
     picket = {"kind": "ship", "id": "Picket", "type": "Corvette1", "faction": "Primeva", "at": {"unit": "Deck", "range": 6000, "bearing": 90}}
     s = spec_with(units=[deck, picket], events=[{"id": "Sink it", "when": {"destroyed": ["Picket"]}, "do": [{"end": {"result": "Victory"}}]}])
     s["player"] = {"faction": "Boscali"}
     out = compile_spec(copy.deepcopy(s))
-    assert "unk.spawn-points" not in {r["id"] for r in out["report"]["relies_on"]}   # spawning on an Annex carrier was seen in play (island_strike v2)
+    assert "unk.spawn-points" not in {r["id"] for r in out["report"]["relies_on"]}   # spawning on an Annex carrier was seen in play (island_strike field test)
     assert not any("needs a player aircraft" in w for w in out["report"]["warnings"])
     assert any("spawning at Deck" in t for t in findings(s, "threats"))
     deck["type"] = "FleetCarrier1"   # never tested as a spawn
@@ -150,7 +150,7 @@ MARIS = [{"name": "Maris Airport", "owner": "Boscali"}]
 EAST = {"x": 21000, "z": 16500}   # about 9 km east of Maris Airport
 
 
-def test_point_defence_adds_rounds():   # island_strike v2: RAM-45 from Boltstrikes and corvettes shot down ARAD-116s
+def test_point_defence_adds_rounds():   # island_strike field test: RAM-45 from Boltstrikes and corvettes shot down ARAD-116s
     sam = {"kind": "vehicle", "id": "Guard", "type": "RadarSAM1", "faction": "Primeva", "hold": True, "at": {"auto": "land", "near": EAST}}
     tgt = {"kind": "vehicle", "id": "Radar", "type": "HLT-R", "faction": "Primeva", "hold": True, "at": {"unit": "Guard", "range": 200, "bearing": 90}}
     s = spec_with(units=[sam, tgt], events=kill_all(["Guard", "Radar"]), airbases=MARIS)
@@ -171,7 +171,7 @@ def test_difficulty_rating_and_intent():
     assert intent.check_shape({"difficulty": "brutal"})
 
 
-def test_support_names_the_rearm_point_and_missing_fuel():   # last_stand v2: stopped 850 m from the bunkers, no rearm
+def test_support_names_the_rearm_point_and_missing_fuel():   # last_stand field test: stopped 850 m from the bunkers, no rearm
     tank = {"kind": "vehicle", "id": "Tank", "type": "MBT1", "faction": "Primeva", "hold": True, "at": {"auto": "land", "near": EAST}}
     s = spec_with(units=[tank], events=kill_all(["Tank"]), airbases=MARIS)
     out = findings(s, "support")
@@ -181,7 +181,7 @@ def test_support_names_the_rearm_point_and_missing_fuel():   # last_stand v2: st
     assert "to refuel, within 300 m of Fuel" in findings(s, "support")[0]
 
 
-def test_turnaround_flags_a_short_lull():   # last_stand v2: 120 s between waves was not enough to land, rearm and return
+def test_turnaround_flags_a_short_lull():   # last_stand field test: 120 s between waves was not enough to land, rearm and return
     w1 = {"kind": "vehicle", "id": "W1", "type": "MBT1", "faction": "Primeva", "hold": True, "at": {"auto": "land", "near": EAST}}
     w2 = {"kind": "vehicle", "id": "W2", "type": "MBT1", "faction": "Primeva", "hold": True, "at": {"auto": "land", "near": EAST, "index": 1}}
     jet = {"kind": "aircraft", "id": "Jet", "type": "Fighter1", "faction": "Primeva", "at": {"x": 26000, "z": 19000}, "alt": 3000, "heading": 270, "speed": 200}

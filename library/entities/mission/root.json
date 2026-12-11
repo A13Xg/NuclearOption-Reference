@@ -142,7 +142,7 @@
   "unknowns": [
     "unk.misc-lists"
   ],
-  "builder": "mission_builder.new_mission",
+  "builder": "nomlib.builder.new_mission",
   "components": [
     "settings"
   ]

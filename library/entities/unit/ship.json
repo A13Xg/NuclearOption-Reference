@@ -160,7 +160,7 @@
     "unk.carrier-air-defence",
     "unk.destroy-target-kinds"
   ],
-  "builder": "mission_builder.place_ship",
+  "builder": "nomlib.builder.place_ship",
   "components": [
     "unit.ship",
     "group.fleet"

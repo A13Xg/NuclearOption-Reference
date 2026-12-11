@@ -157,17 +157,26 @@ This phase replaces the old data entirely and re-derives everything built on it.
 
 ## Phase C: clean-up pins
 
-- [ ] C1. Remove the dead code: `route.py` `_ok` and `nomlib/library.py` `reset`.
-- [ ] C2. Rewrite the "session N" wording in `library/facts.json` and `library/unknowns.json` as plain statements of what was observed. The ids stay.
-- [ ] C3. Retire `unk.headless-primeva` (it describes the old test harness).
-- [ ] C4. `LEDGER.json`: correct #23 (it names a `HANDOFF.md` that does not exist) and #6–10 (the examples they describe exist only as specs in `work/`).
-- [ ] C5. **owner:** revision labels ("Island Strike (v3)", "v2" in the tests). Default: rename them to "rebuild 3" and so on, so they cannot be read as format versions.
-- [ ] C6. **owner:** move the field-test transcripts out of `examples/three_phase_sead/`, as `testPromptGuide.md` already says. Keep the spec and the brief.
-- [ ] C7. **owner:** `templates/briefings/DESIGN_SPEC.md`. Default: drop the styling prompt and the log of renamed files, and keep the current specification.
-- [ ] C8. Add `Local Missions Folder.lnk` and `analysis/` to `.gitignore`.
-- [ ] C9. Slimming (`ROADMAP.md` phase 5):
-  - fold `tools/mission_builder.py` into `nomlib/`;
-  - remove the unused `library/entities/` cards and unused registry fields.
+- [x] C1. Remove the dead code: `route.py` `_ok` and `nomlib/library.py` `reset`.
+  - Neither had a caller in tools, tests or examples.
+- [x] C2. Rewrite the "session N" wording in `library/facts.json` and `library/unknowns.json` as plain statements of what was observed. The ids stay.
+  - 14 facts and 13 unknowns, plus `trigger.sortie` and the `airbase_defense` pattern ("one run", "another run", "in four runs: the first ..."). No such wording left in `library/`, `registries/`, `rules.json`, SKILL.md or REFERENCE.md.
+- [x] C3. Retire `unk.headless-primeva` (it describes the old test harness).
+  - Removed from `unknowns.json` and from the `mission.faction` card; no other reference.
+- [x] C4. `LEDGER.json`: correct #23 (it names a `HANDOFF.md` that does not exist) and #6–10 (the examples they describe exist only as specs in `work/`).
+  - #6, #7, #8 and #10 say the missions are specs in the git-ignored `work/`; #23 says the HANDOFF.md was never committed. #22's "v2" went with C5.
+- [x] C5. **owner (decided):** revision labels removed, names are plain.
+  - `island_strike.spec.json` description, the five test comments in `test_playability.py`, ROADMAP's "rebuild (v3)", the area88_probe docstring and LEDGER #22/#23. Kept: `deep_strike/BUILDS.md` (b3-b6 is a build log; the labels are its content).
+- [x] C6. **owner (decided):** `examples/three_phase_sead/` held only field-test records (handovers, friction reports, the request and the plan; no spec or brief), so the folder is deleted.
+  - README no longer lists it; `testPromptGuide.md` already says the records stay outside the repository.
+- [x] C7. **owner (decided):** `templates/briefings/DESIGN_SPEC.md` keeps the current specification only.
+  - The verbatim prompts and the rename and deletion log are gone; section 1 is now the fixed choices (portrait Letter, clock, heading colours, sources, in-game text). Source names (opus_6, sonnet_1/2) replaced by Basic/Standard/Full.
+- [x] C8. Add `Local Missions Folder.lnk` and `analysis/` to `.gitignore`.
+- [x] C9. Slimming (`ROADMAP.md` phase 5):
+  - [x] fold `tools/mission_builder.py` into `nomlib/`: now `tools/nomlib/builder.py`; `add_player`, `install` and `PLAYER_LOADOUT` (no callers) dropped; the entity cards' `builder` fields, `rules.json`, README and ONBOARDING updated;
+  - [x] remove the unused `library/entities/` cards and unused registry fields: checked, none removed. Every card is reachable through `use` and `search` (the logs show the agent reading `mission.faction`); the registry fields no code reads are notes, descriptions, evidence or game facts (`faction-use.json` `factions`).
+- [x] Phase B follow-up: the examples use each side's own types, so no build gives a `faction fit:` warning.
+  - iron_dawn: Boscali MBT1 -> MBT (13), Truck2-M -> HLT-M (3), Primeva 6x6_1_IFV -> Linebreaker_IFV (2); `iron_dawn.spec.json` regenerated (its routes also follow the new terrain). area88_probe: the Primeva player flies a COIN (CI-22 Cricket, light attack; 10 Primeva missions) at 120 m/s (its top speed is 141 m/s) with guns, a rocket pod and 7 AGM-48; Boscali MBT1 -> MBT.
 
 ---
 
@@ -203,7 +212,7 @@ This phase is done before phase E, so each architecture change can be scored bef
   - `use` prints every preset's contents.
   - Role presets (air, strike, SEAD, anti-ship) are built from game keys.
   - The build warns when a friendly strike group carries no anti-surface weapon.
-  - Fix `armed`, which takes the first option on every station (`mission_builder.py:240-255`).
+  - Fix `armed`, which takes the first option on every station (`nomlib/builder.py:215-230`).
 - [ ] E5. **Errors a harness can feed back.** Every problem carries a path (`units[3]` or the unit id), a rule id and a one-line fix. Add `--json` to `new`, `add` and `set`. Keep the prose for people.
 - [ ] E6. **Reject invalid edits (owner agreed the scope).** `add` and `set` refuse only problems local to the new entry: unknown fields, wrong types, unknown keys.
 - [ ] E7. The brief is drafted from the plan's reasons, so it says why each threat is there.

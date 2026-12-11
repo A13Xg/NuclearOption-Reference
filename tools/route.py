@@ -16,11 +16,6 @@ STEP = 200.0
 MIN_HEIGHT = 15.0   # the same as compile.LOW_GROUND_M: a design margin away from the sea, not a measured limit
 
 
-def _ok(map_name, x, z):
-    h = terrain.height_at(map_name, x, z)
-    return h is not None and h > MIN_HEIGHT
-
-
 def plan(map_name, start, goal, max_slope=0.25, step=STEP):
     """List of (x, z) waypoints from start to goal over land, or None when no path stays under max_slope."""
     def snap(p):

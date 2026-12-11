@@ -2,7 +2,7 @@
   "spec": 1,
   "name": "island_strike",
   "map": "Terrain_naval",
-  "description": "Operation Island Strike (v3): Boscali carrier group west of the Primeva island. Spawn on the carrier, kill the two radar trucks, then the three StratoLance launchers. Land back on the carrier to rearm.",
+  "description": "Operation Island Strike: Boscali carrier group west of the Primeva island. Spawn on the carrier, kill the two radar trucks, then the three StratoLance launchers. Land back on the carrier to rearm.",
   "settings": {
     "missionSettings": {
       "playerStartingRank": 3

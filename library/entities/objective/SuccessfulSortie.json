@@ -100,7 +100,7 @@
     "unk.sortie-bonus",
     "unk.player-triggers-headless"
   ],
-  "builder": "mission_builder.successful_sortie",
+  "builder": "nomlib.builder.successful_sortie",
   "components": [
     "trigger.sortie"
   ]

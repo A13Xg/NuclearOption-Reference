@@ -50,7 +50,7 @@
     "out.showmessage"
   ],
   "unknowns": [],
-  "builder": "mission_builder.show_message",
+  "builder": "nomlib.builder.show_message",
   "components": [
     "action.message"
   ]

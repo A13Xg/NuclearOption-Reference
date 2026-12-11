@@ -13,7 +13,7 @@
   },
   {
    "id": "unk.relaunch-enemy",
-   "text": "What triggers a carrier launch? Launches followed a second landing by 8.7-8.8 s in sessions 7, 9 and 17 (an enemy tank present; in session 9 it appeared between the landings) and followed each of three landings by 31-40 s in session 3. One landing with a tank or an enemy Fighter1, and two landings with no enemy (one run), gave none. Whether the enemy, a second landing, the landing interval or something else decides it is not settled. Session 25r: the second hooked Multirole1 settled on deck at 274.0 s and was removed at 284.9 s, and a new Multirole1 appeared on the carrier at 292.7 s and was airborne by 315.0 s; whether the second landing or the enemy tank causes it, and whether it is the same aircraft, is not shown.",
+   "text": "What triggers a carrier launch? Launches followed a second landing by 8.7-8.8 s in three runs (an enemy tank present; in one it appeared between the landings) and followed each of three landings by 31-40 s in a fourth. One landing with a tank or an enemy Fighter1, and two landings with no enemy (one run), gave none. Whether the enemy, a second landing, the landing interval or something else decides it is not settled. In a later run the second hooked Multirole1 settled on deck at 274.0 s and was removed at 284.9 s, and a new Multirole1 appeared on the carrier at 292.7 s and was airborne by 315.0 s; whether the second landing or the enemy tank causes it, and whether it is the same aircraft, is not shown.",
    "entities": [
     "ship",
     "aircraft"
@@ -34,7 +34,7 @@
   },
   {
    "id": "unk.neutral-units",
-   "text": "How neutral units and aircraft behave beyond appearing as coalition Neutral (a neutral AI Fighter1 lasted 46.8 s). Session 25: a Boscali tank was removed at 13.4 s with no shooter recorded, the neutral tank remained, and the neutral fighter was destroyed near the ground at 37.8 s.",
+   "text": "How neutral units and aircraft behave beyond appearing as coalition Neutral (a neutral AI Fighter1 lasted 46.8 s). In one run a Boscali tank was removed at 13.4 s with no shooter recorded, the neutral tank remained, and the neutral fighter was destroyed near the ground at 37.8 s.",
    "entities": [
     "vehicle",
     "ship",
@@ -138,7 +138,7 @@
   },
   {
    "id": "unk.misc-lists",
-   "text": "missiles, pilots, unitInventories, factoryOptions, indestructible, tags, camera, liveries, respawn, multiplayer. Session 27: a saved missile appeared as a moving MMR-S3, a saved pilot was not observable, and playerMode Multiplayer was accepted by the headless host. The mission holding the other fields did not load, because Tags held a string that is not a MissionTag value, so those fields are untested.",
+   "text": "missiles, pilots, unitInventories, factoryOptions, indestructible, tags, camera, liveries, respawn, multiplayer. In one run a saved missile appeared as a moving MMR-S3, a saved pilot was not observable, and playerMode Multiplayer was accepted by the headless host. The mission holding the other fields did not load, because Tags held a string that is not a MissionTag value, so those fields are untested.",
    "entities": [
     "mission"
    ],
@@ -148,7 +148,7 @@
   },
   {
    "id": "unk.timefactor-10x",
-   "text": "Which serialized timeFactor value gives 10x: the value 1.0 ran a 60 s timer in about 60 s (session 27), so it is not the 10x stop.",
+   "text": "Which serialized timeFactor value gives 10x: the value 1.0 ran a 60 s timer in about 60 s (one run), so it is not the 10x stop.",
    "entities": [
     "environment"
    ],
@@ -169,7 +169,7 @@
   },
   {
    "id": "unk.omitted-defaults",
-   "text": "What the game assumes for a field that is omitted from a unit (holdPosition, skill, waypoints, capture fields, savedLoadout): it loads, but the value used is not known. Session 23: an omitted holdPosition moved or stayed like an explicit false, omitted waypoints behaved like an empty list, and an APC with omitted capture fields captured K92 (defense 1.0); skill and savedLoadout were not compared.",
+   "text": "What the game assumes for a field that is omitted from a unit (holdPosition, skill, waypoints, capture fields, savedLoadout): it loads, but the value used is not known. In one run an omitted holdPosition moved or stayed like an explicit false, omitted waypoints behaved like an empty list, and an APC with omitted capture fields captured K92 (defense 1.0); skill and savedLoadout were not compared.",
    "entities": [
     "unit.vehicle",
     "unit.aircraft"
@@ -213,7 +213,7 @@
   },
   {
    "id": "unk.ignus-airbase-owner",
-   "text": "The starting faction of a native airbase on the Ignus Archipelago (Heartland's start neutral); it was not checked Sessions 26 and 26r: the AI fighters beside City Airport were destroyed at 18-22 s about 1 km above the ground before landing, so the owner was not read.",
+   "text": "The starting faction of a native airbase on the Ignus Archipelago (Heartland's start neutral); it was not read: in two runs the AI fighters beside City Airport were destroyed at 18-22 s about 1 km above the ground before landing, so the owner was not read.",
    "entities": [
     "airbase.native"
    ],
@@ -243,7 +243,7 @@
   },
   {
    "id": "unk.short-loadout-default",
-   "text": "Whether the aircraft's default loadout replaces the whole list or only the stations a short list does not reach. Session 27: a short list flew and fired Scythe and MMR, but the replay does not show which stations were filled.",
+   "text": "Whether the aircraft's default loadout replaces the whole list or only the stations a short list does not reach. In one run a short list flew and fired Scythe and MMR, but the replay does not show which stations were filled.",
    "entities": [
     "aircraft.loadout"
    ],
@@ -253,7 +253,7 @@
   },
   {
    "id": "unk.container-height",
-   "text": "A container placed well above the ground (it sat on the ground when 8 m above the measured terrain; placements below buried it). Session 27 could not observe it: replays do not record supply containers.",
+   "text": "A container placed well above the ground (it sat on the ground when 8 m above the measured terrain; placements below buried it). A test run could not observe it: replays do not record supply containers.",
    "entities": [
     "unit.container"
    ],
@@ -273,23 +273,13 @@
   },
   {
    "id": "unk.double-spawn",
-   "text": "A unit named in two SpawnUnit outcomes: in session 27 the replay showed one object after outcomes at 10 s and 30 s (one mission); whether that holds for other unit kinds is not known (the compiler warns; the format allows it).",
+   "text": "A unit named in two SpawnUnit outcomes: in one run the replay showed one object after outcomes at 10 s and 30 s (one mission); whether that holds for other unit kinds is not known (the compiler warns; the format allows it).",
    "entities": [
     "outcome.SpawnUnit"
    ],
    "test": "headless",
    "value": "low",
    "how": "One held-back unit named in SpawnUnit outcomes fired at 10 s and 30 s; count the objects in the replay."
-  },
-  {
-   "id": "unk.headless-primeva",
-   "text": "Headless runs with a Primeva player: -autoHost joins Boscali, so Primeva-faction player objectives (ReachWaypoints, SpotUnit) could not be completed in a headless run",
-   "entities": [
-    "mission.faction"
-   ],
-   "test": "mixed",
-   "value": "low",
-   "how": "A mission where Boscali cannot be joined (preventJoin) and a ReachWaypoints objective for Primeva; read who the player becomes."
   },
   {
    "id": "unk.player-triggers-headless",
@@ -306,7 +296,7 @@
   },
   {
    "id": "unk.capture-orders",
-   "text": "Capture beyond what was run: CompleteSome and InOrder over several airbases, a capture defense above 50, a weaker capturer, other APC types and ranges (only CompleteAny and CompleteAll and one default APC 200-300 m away were run). Session 26: capture strength 0.2 against defense 500 captured nothing in 300 s. Session 26r: default APCs against defense 500 captured all three airbases in the same tick (3.1 s), so CompleteSome and InOrder were not told apart.",
+   "text": "Capture beyond what was run: CompleteSome and InOrder over several airbases, a capture defense above 50, a weaker capturer, other APC types and ranges (only CompleteAny and CompleteAll and one default APC 200-300 m away were run). In one run capture strength 0.2 against defense 500 captured nothing in 300 s. In another, default APCs against defense 500 captured all three airbases in the same tick (3.1 s), so CompleteSome and InOrder were not told apart.",
    "entities": [
     "objective.CaptureAirbase",
     "airbase.native"
@@ -328,7 +318,7 @@
   },
   {
    "id": "unk.carrier-air-defence",
-   "text": "Whether a carrier shoots down enemy aircraft: three missiles left a carrier's position 48 s before an enemy Fighter1 that an objective kept alive was destroyed (the replay does not record targets or the weapon that destroyed it). Session 25: nine MMR-S3 and two RAM-45 Boscali missiles appeared near the carrier and tracked an enemy Fighter1, which was destroyed at 33.9 s as a RAM disappeared; the replay has no launcher or killer field.",
+   "text": "Whether a carrier shoots down enemy aircraft: three missiles left a carrier's position 48 s before an enemy Fighter1 that an objective kept alive was destroyed (the replay does not record targets or the weapon that destroyed it). In another run nine MMR-S3 and two RAM-45 Boscali missiles appeared near the carrier and tracked an enemy Fighter1, which was destroyed at 33.9 s as a RAM disappeared; the replay has no launcher or killer field.",
    "entities": [
     "ship",
     "aircraft"
@@ -350,7 +340,7 @@
   },
   {
    "id": "unk.destroy-target-kinds",
-   "text": "Whether an AI aircraft that lands at an airbase and is then removed counts for a DestroyUnits objective. Narrowed in sessions 24r and 24u: DestroyUnits completes for an aircraft in the air, a ship, an own-faction vehicle, and a building the mission places (sessions 24r, 24u). Built-in names did not resolve in the session 24t log, so that case is tracked separately as unk.builtin-references.",
+   "text": "Whether an AI aircraft that lands at an airbase and is then removed counts for a DestroyUnits objective. Narrowed by two runs: DestroyUnits completes for an aircraft in the air, a ship, an own-faction vehicle, and a building the mission places. Built-in names did not resolve in a third run's log, so that case is tracked separately as unk.builtin-references.",
    "entities": [
     "objective.DestroyUnits",
     "aircraft",
@@ -363,7 +353,7 @@
   },
   {
    "id": "unk.ai-skill",
-   "text": "What an aircraft's or vehicle's skill and bravery, and a faction's airSkillMultiplier and surfaceSkillMultiplier, change in play. Session 26, one pair at skill 0.1 and 1.0: both fighters were destroyed at 30-32 s; the 1.0 run dropped six flares, the 0.1 run none.",
+   "text": "What an aircraft's or vehicle's skill and bravery, and a faction's airSkillMultiplier and surfaceSkillMultiplier, change in play. One pair of runs at skill 0.1 and 1.0: both fighters were destroyed at 30-32 s; the 1.0 run dropped six flares, the 0.1 run none.",
    "entities": [
     "aircraft",
     "vehicle"

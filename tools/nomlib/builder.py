@@ -1,16 +1,13 @@
-"""Helpers for generating missions from the editor's blank Heartland mission (examples/empty-mission-both-factions.json).
+"""Builders for the pieces of a mission file, starting from the editor's blank mission (examples/empty-mission-both-factions.json).
 
-new_mission, base_unit, aircraft_unit, vehicle_unit, ship_unit, container_unit, airbase_entry and add_player only need the repo.
-install() saves a mission under exportedMissions/<name>/ (git-ignored) and, with game=True and if the game's data folder exists on this machine, also copies it
-into the game's Missions folder: use it to make your own missions. It goes through install.py, which never replaces a mission folder it did not generate
-or one edited since. Played test sessions are staged by session.py."""
+The compiler (nomlib/compile.py) and the edit operations (nomlib/ops.py) use them: units, airbases, objectives, outcomes, loadouts and waypoints,
+in the form the Mission Editor writes them. The entity cards in library/entities name the builder for each field set."""
 import json
 import os
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BASE = os.path.join(ROOT, "examples", "empty-mission-both-factions.json")
 IDENT = {"x": 0.0, "y": 0.0, "z": 0.0, "w": 1.0}
-PLAYER_LOADOUT = ("gun_20mm_internal", "AAM2_double_internal", "AAM1_double", "AAM2_single")
 
 
 def new_mission(description, ai_limit=16, map_name="Terrain1"):
@@ -66,28 +63,6 @@ def container_unit(key, name, x, y, z, faction="Boscali", rotation=None):
 def airbase_entry(name, faction):
     """An entry for the mission's `airbases` list that gives a native airbase of the map (registries/airbases.json) to a faction."""
     return {"UniqueName": name, "faction": faction, "IsOverride": True}
-
-
-def add_player(m):
-    m["aircraft"].append(aircraft_unit("Fighter1", "Player", 500, 7000, 500, PLAYER_LOADOUT, speed=200.0, player=True))
-
-
-def install(name, mission, out_dir=None, game=False, force=False):
-    """Save mission as <out_dir>/<name>/<name>.json with its meta.json (default out_dir: exportedMissions/ in this repo, git-ignored).
-    With game=True also install it into the game's Missions folder. Both go through install.install_mission: a folder that was not generated
-    here (or was edited since, for example re-saved in the Mission Editor) is never overwritten unless force=True, and then it is moved to the backup folder (paths.BACKUP)."""
-    import install as guard
-    import paths
-    folder = guard.install_mission(name, mission, out_dir or paths.OUT, "mission_builder.install", force)
-    target = "(not installed in the game)"
-    if game:
-        missions = guard.game_missions_dir()
-        if missions is None:
-            target = "(game folder not found; copy the two files to <game data>/Missions/" + name + "/ yourself)"
-        else:
-            target = guard.install_mission(name, mission, missions, "mission_builder.install", force)
-    print(f"wrote {folder} -> {target}")
-    return folder
 
 
 # ---- placement helpers (use the ground grid the validator uses) ---------------------------------------------------------------------------

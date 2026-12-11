@@ -227,7 +227,7 @@
     "unk.ai-skill",
     "unk.player-aircraft-types"
   ],
-  "builder": "mission_builder.aircraft_unit",
+  "builder": "nomlib.builder.aircraft_unit",
   "components": [
     "unit.aircraft",
     "group.formation",

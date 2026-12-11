@@ -164,7 +164,7 @@
     "unk.capture-orders",
     "unk.opposing-airbase"
   ],
-  "builder": "mission_builder.airbase_entry",
+  "builder": "nomlib.builder.airbase_entry",
   "components": [
     "airbase.native"
   ]

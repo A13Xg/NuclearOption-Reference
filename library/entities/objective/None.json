@@ -86,7 +86,7 @@
     "load.no-mission-start"
   ],
   "unknowns": [],
-  "builder": "mission_builder.objective",
+  "builder": "nomlib.builder.objective",
   "components": [
     "trigger.start"
   ]

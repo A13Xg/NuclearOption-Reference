@@ -104,7 +104,7 @@
     {
       "id": "vehicles-not-buried",
       "level": "warning",
-      "description": "A ground vehicle is placed 3 m or more below the ground (world/terrain) at its x, z. Vehicles placed 3, 10 and 30 m below the old heightmap fell through the ground in the test runs. The game's own missions stand vehicles 0.9-2.2 m above the ground (5th-95th percentile); vehicles below it are mostly on bridges, piers and ship decks, which the ground grid does not include. A generator should put vehicles at least 1 m above the ground (mission_builder.place_vehicle uses 3 m).",
+      "description": "A ground vehicle is placed 3 m or more below the ground (world/terrain) at its x, z. Vehicles placed 3, 10 and 30 m below the old heightmap fell through the ground in the test runs. The game's own missions stand vehicles 0.9-2.2 m above the ground (5th-95th percentile); vehicles below it are mostly on bridges, piers and ship decks, which the ground grid does not include. A generator should put vehicles at least 1 m above the ground (nomlib/builder.place_vehicle uses 3 m).",
       "expr": "all(u['globalPosition']['y'] > terrain_height(map_name, u['globalPosition']['x'], u['globalPosition']['z']) - 3 for u in mission['vehicles'] if terrain_known(map_name, u['globalPosition']['x'], u['globalPosition']['z']))"
     },
     {

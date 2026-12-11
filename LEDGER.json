@@ -1,5 +1,5 @@
 {
- "next_id": 34,
+ "next_id": 35,
  "entries": [
   {
    "id": 4,
@@ -13,17 +13,17 @@
   },
   {
    "id": 6,
-   "text": "ew_medusa example mission: air start over Maris (ground start took damage)",
+   "text": "ew_medusa mission (a spec in the git-ignored work/, not an example): air start over Maris (ground start took damage)",
    "added": "2026-10-23T04:04:57Z"
   },
   {
    "id": 7,
-   "text": "ew_medusa: loadout fixed to 2 jammers (one station mounts two pods) and 4 ARAD-116",
+   "text": "ew_medusa (work/ only): loadout fixed to 2 jammers (one station mounts two pods) and 4 ARAD-116",
    "added": "2026-10-23T04:20:32Z"
   },
   {
    "id": 8,
-   "text": "ew_cover example mission: Medusa covers six A2G-only Multirole1 strikers against two defenders",
+   "text": "ew_cover mission (a spec in the git-ignored work/, not an example): Medusa covers six A2G-only Multirole1 strikers against two defenders",
    "added": "2026-10-23T04:32:30Z"
   },
   {
@@ -33,7 +33,7 @@
   },
   {
    "id": 10,
-   "text": "sandbox_scripted and sandbox_native example missions: Maris vs Agrapol air war over Dustbowl, a carrier group and two convoys each",
+   "text": "sandbox_scripted and sandbox_native missions (specs in the git-ignored work/, not examples): Maris vs Agrapol air war over Dustbowl, a carrier group and two convoys each",
    "added": "2026-10-23T04:40:52Z"
   },
   {
@@ -93,12 +93,12 @@
   },
   {
    "id": 22,
-   "text": "area88_probe v2: Maris not natively capturable (new airbase 'capturable' spec key), AA marker instead of APC, repair pulses at +10/+160/+310 s after capture, garrison on open ground, AI scaling fields zeroed; installed locally and in the game",
+   "text": "area88_probe: Maris not natively capturable (new airbase 'capturable' spec key), AA marker instead of APC, repair pulses at +10/+160/+310 s after capture, garrison on open ground, AI scaling fields zeroed; installed locally and in the game",
    "added": "2026-11-01T19:56:08Z"
   },
   {
    "id": 23,
-   "text": "HANDOFF.md: state of the Area 88 easy derivative work, probe v2 checks and next steps",
+   "text": "Area 88 easy derivative work, area88_probe checks and next steps written up in a local HANDOFF.md that was never committed (the repository has no HANDOFF.md)",
    "added": "2026-11-01T22:49:52Z"
   },
   {
@@ -150,6 +150,11 @@
    "id": 33,
    "text": "Phase B: tools/extract/catalog_check.py (7,494 values, 0 unexpected); catalog missiles (40) and pilots sections with key checks; faction fit in use/build/compose; nomlib/defaults.py (turnaround 300 s by owner decision); weapon envelopes, unit weapon lookup and a threats query",
    "added": "2026-12-10T04:34:29Z"
+  },
+  {
+   "id": 34,
+   "text": "Phase C: dead code removed, session wording rewritten, unk.headless-primeva retired, ledger #6-10/#23 corrected, revision labels removed, three_phase_sead transcripts deleted, DESIGN_SPEC trimmed, mission_builder folded into nomlib/builder.py; examples use each side's own types",
+   "added": "2026-12-11T01:59:45Z"
   }
  ]
 }

@@ -15,10 +15,10 @@ import math
 
 import grid
 import maps
-import mission_builder as mb
 import terrain
 import validate_mission as vm
 from nomlib import analysis, factions, graph, intent, library, ops
+from nomlib import builder as mb
 from nomlib.defaults import AIR_START_AGL_M
 
 NAME_RE = ops.NAME_RE

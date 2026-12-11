@@ -116,7 +116,7 @@
     "unk.spot",
     "unk.player-triggers-headless"
   ],
-  "builder": "mission_builder.spot_unit",
+  "builder": "nomlib.builder.spot_unit",
   "components": [
     "trigger.spot"
   ]

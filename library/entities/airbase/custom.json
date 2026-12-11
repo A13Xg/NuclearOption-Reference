@@ -140,7 +140,7 @@
     "unk.vtol-service",
     "unk.runway-length"
   ],
-  "builder": "mission_builder.custom_airbase",
+  "builder": "nomlib.builder.custom_airbase",
   "components": [
     "airbase.custom"
   ]

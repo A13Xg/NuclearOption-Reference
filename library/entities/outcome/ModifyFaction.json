@@ -115,7 +115,7 @@
   "unknowns": [
     "unk.effects"
   ],
-  "builder": "mission_builder.modify_faction",
+  "builder": "nomlib.builder.modify_faction",
   "components": [
     "action.faction"
   ]

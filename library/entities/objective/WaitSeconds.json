@@ -92,7 +92,7 @@
     "out.shared-outcome"
   ],
   "unknowns": [],
-  "builder": "mission_builder.wait_seconds",
+  "builder": "nomlib.builder.wait_seconds",
   "components": [
     "trigger.seconds"
   ]

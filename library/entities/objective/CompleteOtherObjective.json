@@ -114,7 +114,7 @@
     "obj.complete-inorder"
   ],
   "unknowns": [],
-  "builder": "mission_builder.complete_other",
+  "builder": "nomlib.builder.complete_other",
   "components": [
     "trigger.events_done"
   ]

@@ -1,7 +1,7 @@
 {
   "spec": 1,
   "name": "airbase_defense",
-  "description": "Primeva sends an APC to take Maris Airport from Boscali at 60 s (it is spawned with its own tank escort). Destroy the attackers before they capture it. Played in sessions 8 and 9: Primeva's APC took Maris Airport about a minute after it appeared and the player saw a Defeat at about 123 s (the end of an event for Primeva is read from Primeva's side; the compiler handles it).",
+  "description": "Primeva sends an APC to take Maris Airport from Boscali at 60 s (it is spawned with its own tank escort). Destroy the attackers before they capture it. Played twice: Primeva's APC took Maris Airport about a minute after it appeared and the player saw a Defeat at about 123 s (the end of an event for Primeva is read from Primeva's side; the compiler handles it).",
   "map": "Terrain1",
   "player": {
     "faction": "Boscali",

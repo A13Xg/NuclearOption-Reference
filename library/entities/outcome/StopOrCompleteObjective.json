@@ -60,7 +60,7 @@
     "obj.stop-complete"
   ],
   "unknowns": [],
-  "builder": "mission_builder.stop_or_complete",
+  "builder": "nomlib.builder.stop_or_complete",
   "components": [
     "action.stop",
     "action.complete"

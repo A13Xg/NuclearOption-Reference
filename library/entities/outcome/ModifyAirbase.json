@@ -77,7 +77,7 @@
     "out.capturable-false"
   ],
   "unknowns": [],
-  "builder": "mission_builder.modify_airbase",
+  "builder": "nomlib.builder.modify_airbase",
   "components": [
     "action.airbase"
   ]

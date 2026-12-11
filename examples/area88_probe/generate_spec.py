@@ -2,7 +2,7 @@
 One combined test for the Area 88 'one base at a time' variant (Heartland). Three independent probes in one run; read the replay afterwards.
  P1 faction action: Primeva AIAircraftLimit 3 at the start, 6 at 300 s (ModifyFaction), 9 when Maris is captured. Count Primeva AI aircraft over time.
  P2 airbase disabled: Sandrift Airbase (Boscali) is disabled at 300 s. Do Boscali aircraft still launch from or land at it afterwards?
- P3 staged capture, flown by a player (v2: Maris is not natively capturable, the marker is not an APC, repair pulses follow the capture): clear the Boscali vehicles at Maris Airport -> a marker truck and a second wave spawn -> land, stop and leave the aircraft
+ P3 staged capture, flown by a player (Maris is not natively capturable, the marker is not an APC, repair pulses follow the capture): clear the Boscali vehicles at Maris Airport -> a marker truck and a second wave spawn -> land, stop and leave the aircraft
     (sortie) with the marker within 1 km -> Maris becomes Primeva's (ModifyAirbase owner) and a garrison spawns."""
 import json
 import os
@@ -15,14 +15,14 @@ OUT = sys.argv[1]
 AT = lambda rng, brg: {"airbase": "Maris Airport", "range": rng, "bearing": brg}  # noqa: E731
 
 alpha = [
-    {"kind": "vehicle", "id": "Alpha tank 1", "type": "MBT1", "faction": "Boscali", "at": AT(700, 20), "hold": True},
-    {"kind": "vehicle", "id": "Alpha tank 2", "type": "MBT1", "faction": "Boscali", "at": AT(800, 140), "hold": True},
+    {"kind": "vehicle", "id": "Alpha tank 1", "type": "MBT", "faction": "Boscali", "at": AT(700, 20), "hold": True},
+    {"kind": "vehicle", "id": "Alpha tank 2", "type": "MBT", "faction": "Boscali", "at": AT(800, 140), "hold": True},
     {"kind": "vehicle", "id": "Alpha AA", "type": "6x6_1_AA", "faction": "Boscali", "at": AT(600, 260), "hold": True},
 ]
 held = [
     {"kind": "vehicle", "id": "Marker", "type": "6x6_1_AA", "faction": "Primeva", "at": {"auto": "land", "near": {"x": 13100, "z": 19350}, "radius": 900}, "hold": True},
-    {"kind": "vehicle", "id": "Beta tank 1", "type": "MBT1", "faction": "Boscali", "at": {"auto": "land", "near": {"x": 10300, "z": 21400}, "radius": 1000}, "hold": True},
-    {"kind": "vehicle", "id": "Beta tank 2", "type": "MBT1", "faction": "Boscali", "at": {"auto": "land", "near": {"x": 10300, "z": 21400}, "radius": 1500}, "hold": True},
+    {"kind": "vehicle", "id": "Beta tank 1", "type": "MBT", "faction": "Boscali", "at": {"auto": "land", "near": {"x": 10300, "z": 21400}, "radius": 1000}, "hold": True},
+    {"kind": "vehicle", "id": "Beta tank 2", "type": "MBT", "faction": "Boscali", "at": {"auto": "land", "near": {"x": 10300, "z": 21400}, "radius": 1500}, "hold": True},
     {"kind": "vehicle", "id": "Garrison 1", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land", "near": {"x": 13200, "z": 18300}, "radius": 800}, "hold": True},
     {"kind": "vehicle", "id": "Garrison 2", "type": "6x6_1_AA", "faction": "Primeva", "at": {"auto": "land", "near": {"x": 12500, "z": 19500}, "radius": 800}, "hold": True},
 ]
@@ -50,8 +50,8 @@ spec = {
     "description": "Test sortie: take Maris Airport from a small Boscali garrison while the AI fights its own war",
     # Boscali: 2 aircraft at most, a small purse and no income, so it cannot keep refilling the sky; Primeva starts at 3 and is raised by the probe events
     "settings": {"factions": {"Boscali": dict(compose.front("Boscali", aircraft=2, balance=40, income=0), addAIPerEnemyPlayer=0.0, reduceAIPerFriendlyPlayer=0.0), "Primeva": dict(compose.front("Primeva", aircraft=3), addAIPerEnemyPlayer=0.0, reduceAIPerFriendlyPlayer=0.0)}},
-    "player": {"faction": "Primeva", "aircraft": {"type": "CAS1", "at": {"x": 5000, "z": 19600}, "agl": 2000, "heading": 90, "speed": 150,
-                                "loadout": ["gun_ammo_35mm_720", "", "Rocket2_4Pod", "AGM1_triple", "AGM1_triple", "AGM1_triple", "AGM1_double", "AGM1_double"]}},
+    "player": {"faction": "Primeva", "aircraft": {"type": "COIN", "at": {"x": 5000, "z": 19600}, "agl": 2000, "heading": 90, "speed": 120,
+                                "loadout": ["12.7mm_internal", "turret_20mm_rotary", "Rocket2_4Pod", "AGM1_triple", "AGM1_double", "AGM1_double"]}},
     "airbases": [{"name": "Agrapol Airbase", "owner": "Primeva"}, {"name": "Maris Airport", "owner": "Boscali", "capturable": False},
                  {"name": "Sandrift Airbase", "owner": "Boscali"}, {"name": "Vigil Cay Naval Airbase", "owner": "Boscali"}],
     "units": alpha + held,

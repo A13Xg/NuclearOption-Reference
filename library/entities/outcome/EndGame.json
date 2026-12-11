@@ -53,7 +53,7 @@
     "out.endgame-both-ways"
   ],
   "unknowns": [],
-  "builder": "mission_builder.end_game",
+  "builder": "nomlib.builder.end_game",
   "components": [
     "action.end"
   ]
