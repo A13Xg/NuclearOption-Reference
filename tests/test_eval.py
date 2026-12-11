@@ -45,7 +45,8 @@ def test_every_case_names_itself_and_drafts_are_marked():
 
 def test_iraqi_freedom_expects_a_second_wave_that_strikes_the_ground():
     exp = evaluate.load_case("iraqi_freedom")["expect"]
-    assert exp["units"]["Boscali"]["types"]["CAS1"]["min"] >= 2 and exp["actions"]["SpawnUnit"]["min"] >= 1
+    assert exp["loadouts"]["Boscali"]["strike"]["min"] >= 2 and exp["actions"]["SpawnUnit"]["min"] >= 1
+    assert "Boscali" not in exp["units"]   # no aircraft type stands in for the strike role any more (decFixUpdate E4)
 
 
 @pytest.mark.parametrize("name", sorted(f[:-10] for f in os.listdir(FIXTURES) if f.endswith(".spec.json")))
@@ -239,3 +240,20 @@ def test_run_help_and_show_prompt(cli):
     r = cli("../eval/run", "--show-prompt", "--cases", "sam_strike")
     assert r.returncode == 0 and "Name the mission `sam_strike`" in r.stdout and "=== TOOLS ===" in r.stdout
     assert '"expect"' not in r.stdout   # the answers never reach the model
+
+
+def test_buckets_come_from_rule_ids_with_text_as_the_fallback():
+    from nomlib.problems import RULES, Problem
+    assert evaluate.bucket_of_problem(Problem("units[0]", "is outside the terrain", "off-map")) == "spatial"
+    assert evaluate.bucket_of_problem({"rule": "unknown-key", "message": "anything"}) == "referential"
+    assert evaluate.bucket_of_problem({"rule": "unknown-field", "message": "is not a vehicle key"}) == "schema"   # the rule wins over the words
+    assert evaluate.bucket_of_problem("units[0]: 'MBT9' is not a vehicle key") == "referential"                   # plain text of an older result
+    assert all(evaluate.bucket_of_problem({"rule": r}) in ("schema", "spatial", "referential") for r in RULES)
+
+
+def test_runner_feeds_structured_problems_back_first():
+    rep = {"problems": [{"path": "units[2]", "id": "SAM 1", "rule": "not-on-land", "message": "stands in water", "fix": "use at: {auto: 'land'}"}]}
+    text = runner.problems_first(json.dumps(rep))
+    assert text.startswith("PROBLEMS (1)") and "units[2] (SAM 1) [not-on-land] stands in water -> fix: use at: {auto: 'land'}" in text
+    assert runner.problems_first("not json") == "" and runner.problems_first(json.dumps({"problems": []})) == ""
+    assert "plan" in runner.ENGINE_COMMANDS and "plan" in runner.JSON_COMMANDS

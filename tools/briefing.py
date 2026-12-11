@@ -266,6 +266,9 @@ class Facts:
         self.units = {u["id"]: u for u in spec.get("units", []) if isinstance(u, dict) and "id" in u}
         self.events = [e for e in spec.get("events", []) if isinstance(e, dict) and "id" in e]
         self.by_id = {e["id"]: e for e in self.events}
+        intent_ = spec.get("intent") if isinstance(spec.get("intent"), dict) else {}
+        self.plan = {e["id"]: e for e in intent_.get("plan") or [] if isinstance(e, dict) and isinstance(e.get("id"), str)}   # the threat list (nomlib/plan.py)
+        self.unit_for = {uid: u["for"] for uid, u in self.units.items() if isinstance(u.get("for"), str) and u["for"] in self.plan}
         self.pos = {}
         self.placed = []   # (unique name, type, faction, list, unit) of every unit in the built file
         for k in UNIT_LISTS:
@@ -455,6 +458,16 @@ class Facts:
                 return {"label": e["name"], "airstart": False, "short": "BASE", "x": c["x"], "z": c["z"], "rearm": ""}
         return None
 
+    def plan_of(self, name):
+        """The plan entry a placed unit answers (its spec unit, or the group it is a member of, names it with for), or None."""
+        uid = name if name in self.unit_for else re.sub(r"_\d+$", "", name)
+        return self.plan.get(self.unit_for.get(uid))
+
+    def plan_rows(self):
+        """Each plan entry's id, type, where and why, for the writer of the brief: why each threat is there."""
+        from nomlib.plan import where_text
+        return [{"id": e["id"], "side": e.get("side", ""), "type": e.get("type", ""), "where": where_text(e.get("where")), "why": e.get("why", "")} for e in self.plan.values()]
+
     def player_aircraft(self):
         pa = (self.spec.get("player") or {}).get("aircraft")
         return pa.get("type") if isinstance(pa, dict) else None
@@ -505,6 +518,8 @@ HELP = {
     "success": "one sentence: what Mission Success takes",
     "failure": "one sentence: what Mission Failure is",
     "fills": "0-2 fill-ins for observations the player must note: [{key, label}]",
+    "_plan": "the plan's entries (intent.plan): what each threat is, where it stands and why it is there, in the request's words. Tell the story from "
+             "these: the sitrep says why the threats are there and the threat table shows each one's why; this list is ignored when the page is made",
     "words": "never win, lose, victory, defeat or succeed: only Mission Success and Mission Failure",
 }
 
@@ -522,6 +537,7 @@ def draft(spec, mission):
         "brief": 1,
         "mission": spec.get("name", ""),
         "_help": HELP,
+        **({"_plan": f.plan_rows()} if f.plan else {}),
         "variant": "auto",
         "operation": re.sub(r"[_\-]+", " ", spec.get("name", "")).strip().upper()[:28] or W(" operation name"),
         "callsign": W(" callsign"),
@@ -541,7 +557,7 @@ def draft(spec, mission):
 
 
 # ---- checks -----------------------------------------------------------------------------------------------------------------------------------
-NOT_TEXT = ("_help", "mission", "variant", "key", "brief")   # fields that are identifiers, not words the player reads
+NOT_TEXT = ("_help", "_plan", "mission", "variant", "key", "brief")   # fields that are identifiers, not words the player reads
 
 
 def _strings(obj, path=""):
@@ -1036,13 +1052,17 @@ def view(spec, mission, brief, variant=None):
         ws = f.aa_weapons(typ) or f.weapons_of(typ)
         if not ws:
             continue
-        t = threats.setdefault(typ, {"name": short_name(typ), "count": 0, "ws": ws})
+        t = threats.setdefault(typ, {"name": short_name(typ), "count": 0, "ws": ws, "why": []})
         t["count"] += 1
+        pe = f.plan_of(name)
+        if pe and pe.get("why") and pe["why"] not in t["why"]:
+            t["why"].append(pe["why"])
     threat_rows = []
     for typ, t in sorted(threats.items(), key=lambda kv: -max(w["range_m"][1] for w in kv[1]["ws"])):
         w = max(t["ws"], key=lambda w: w["range_m"][1])
         threat_rows.append({"name": t["name"], "count": t["count"], "multi": t["count"] > 1, "weapon": w["name"], "show_weapon": w["name"].lower() not in t["name"].lower(),
-                            "range": range_text(w["range_m"]), "air": (w.get("roles") or {}).get("antiAir", 0) >= 0.3})
+                            "range": range_text(w["range_m"]), "air": (w.get("roles") or {}).get("antiAir", 0) >= 0.3,
+                            "why": "; ".join(t["why"]), "has_why": bool(t["why"])})
     threat_rows = threat_rows[:8]
 
     # scripted messages and timed events

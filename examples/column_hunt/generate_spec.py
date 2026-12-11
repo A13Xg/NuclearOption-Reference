@@ -29,7 +29,7 @@ units = site["units"] + [
 ]
 for i in range(2):
     units.append({"kind": "aircraft", "id": f"Scramble {i + 1}", "type": "Fighter1", "faction": "Primeva", "at": {"airbase": "Sandrift Airbase", "range": 1500, "bearing": 90 * i},
-                  "agl": 1500, "heading": 250, "speed": 220, "loadout": "armed"})
+                  "agl": 1500, "heading": 250, "speed": 220, "loadout": "air"})
 
 events = [
     {"id": "Stop the column", "when": {"destroyed": ["Column"]}, "do": [{"message": "Ghost 1-1, the column is destroyed. Return to base."}, {"end": {"result": "Victory"}}]},

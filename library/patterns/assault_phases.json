@@ -7,6 +7,7 @@
     "faction": "Boscali",
     "aircraft": {
       "type": "Fighter1",
+      "loadout": "strike",
       "at": {
         "x": -20000,
         "z": 0
@@ -78,7 +79,7 @@
       },
       "alt": 2500,
       "heading": 270,
-      "loadout": "armed"
+      "loadout": "air"
     },
     {
       "kind": "vehicle",

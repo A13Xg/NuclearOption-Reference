@@ -193,7 +193,7 @@ This phase is done before phase E, so each architecture change can be scored bef
   - `evaluate.py --batch RESULTS_DIR` reads every `result.json` and prints the pass rate per rung and the failures per bucket, per provider and model, with drafts apart (`--no-drafts` leaves them out). Tests in `tests/test_eval.py`.
 - [x] D2. The difficulty ladder: 5 trivial cases, 10 mixed, and 10 hard (naval, SEAD, chained phases), with a pass rate per rung. Include the Ignus carrier strike and Iraqi Freedom cases (the latter must expect a second wave that can strike ground targets).
   - Every case has a `rung`; the 16 new ones are `"status": "draft"` until the owner reviews them. The 9 existing cases: `sam_strike` trivial; `defend_airbase`, `convoy_intercept`, `timed_waves`, `branch_recover`, `naval_strike` mixed; `island_sam_strike` (the Ignus carrier strike), `midnight_hammer`, `night_rescue` hard.
-  - `iraqi_freedom` expects two or more Boscali Brawlers (`CAS1`) spawned as a second wave: `expect` cannot check a loadout yet (E4).
+  - `iraqi_freedom` expected two or more Boscali Brawlers (`CAS1`) spawned as a second wave; since E4 it expects two or more Boscali AI aircraft with a strike loadout.
   - Eight drafts across the three rungs have a hand-written spec in `eval/fixtures/` that scores PASS against its case (`tank_hunt`, `bomb_factory`, `patrol_boat`, `strike_rtb`, `cap_waves`, `iraqi_freedom`, `three_phase`, `capture_airbase`); the tests build each one.
 - [x] D3. **owner:** a runner for the field-test loop and a baseline score per model. Default: `claude -p` scripts, one model at a time, with the cost logged.
   - **owner (decided):** model-agnostic. `eval/run.py` drives any model through four tools defined once (`catalogUse`, `missionEngine`, `read_file`, `write_file`), each a subprocess of the repository's own command line with a timeout, clipped output, writes confined to the case folder and `eval/` unreadable. Adapters: the Anthropic Messages API, any OpenAI-compatible endpoint, and `claude -p` (no tool loop of its own; see `testPromptGuide.md` for what it lacks). Plain `urllib`, no new dependency.
@@ -209,27 +209,36 @@ This phase is done before phase E, so each architecture change can be scored bef
 
 ## Phase E: plan before placing (the architecture review)
 
-- [ ] E1. **The intent block becomes the plan (a "threat list").**
+- [x] E1. **The intent block becomes the plan (a "threat list").**
   - Each entry gives where (a place or a relation, not coordinates), why (the words of the request it answers) and, for aircraft, the declared loadout.
   - A new `missionEngine.py plan NAME --spec FILE` checks the plan alone, before any placement: unit, weapon and preset keys exist; the side fits `faction-use.json`; every entry quotes the request.
   - Units name the plan entry they fulfil (`for: ID`), and INTENT, PLACEMENT and the brief trace back to it.
   - Update `SKILL.md` so the order is request → plan → `plan` check → spec → build.
-- [ ] E2. **Placement by relation.**
+  - Done: `intent.plan` entries (`id`, `side`, `type`, `count`, `where`, `why`, `loadout`, `role`, `note`) and `intent.request`; `nomlib/plan.py` and `missionEngine.py plan NAME [--spec FILE] [--json]` (writes nothing). A misfit side is a warning; a why not quoted from the request is a warning. `build` repeats the check (missing where or why warn and still build), warns about units without `for` and about type or side mismatches, adds a `plan.ID` INTENT row per entry and shows each unit's entry and where in PLACEMENT. Old specs build unchanged. In plan form: the `sam_site` pattern, the `iraqi_freedom` fixture and SKILL.md's worked example. Tests in `tests/test_plan.py`.
+- [x] E2. **Placement by relation.**
   - Anchors relative to an airbase or unit: `{"from": "Maris Airport", "bearing": 300, "km": 8}`.
   - Heading-relative offsets (`ahead`, `right`). Make it clear that `bearing` is absolute.
   - Named places once phase F exists.
-- [ ] E3. **Placement budgets in `compose site`:** for example "6 SAM sites in this area, at least 1 km apart". Report what was placed rather than spreading units silently. Add `avoid: [ids]`.
-- [ ] E4. **Loadouts: custom first, presets as a floor.**
+  - Done: `{"from": AIRBASE | UNIT ID, "bearing", "km"}` (airbase display names resolve through `airbase_key`; `bearing` absolute, said in the docs and the errors; km over 200 refused as "not metres") and `{"from": UNIT | "Player", "ahead"|"behind"|"left"|"right": KM}` along the unit's heading (an airbase has none: refused). The old `at` forms stay. Named places wait for phase F.
+- [x] E3. **Placement budgets in `compose site`:** for example "6 SAM sites in this area, at least 1 km apart". Report what was placed rather than spreading units silently. Add `avoid: [ids]`.
+  - Done: `compose.py sites` (and `compose.sites()`) places up to N sites of one type in a circle, at least D m apart, nearest the centre first, never wider; it reports "placed P of N" and why the rest did not fit (exit 1 when short), and gives a StratoLance launcher its radar truck 40 m away. `--avoid IDS --spec FILE` keeps sites `--avoid-m` (default `AVOID_M`, 1000 m, a design default) from those units, groups or events. `auto` takes `avoid: [ids]` and `avoid_m`; `compose site` takes `avoid` for every auto position.
+- [x] E4. **Loadouts: custom first, presets as a floor.**
   - Docs and `use` lead with each station's options.
   - `use` prints every preset's contents.
   - Role presets (air, strike, SEAD, anti-ship) are built from game keys.
   - The build warns when a friendly strike group carries no anti-surface weapon.
   - Fix `armed`, which takes the first option on every station (`nomlib/builder.py:215-230`).
-- [ ] E5. **Errors a harness can feed back.** Every problem carries a path (`units[3]` or the unit id), a rule id and a one-line fix. Add `--json` to `new`, `add` and `set`. Keep the prose for people.
-- [ ] E6. **Reject invalid edits (owner agreed the scope).** `add` and `set` refuse only problems local to the new entry: unknown fields, wrong types, unknown keys.
-- [ ] E7. The brief is drafted from the plan's reasons, so it says why each threat is there.
-- [ ] E8. Air starts keep the 5,000 m AGL default (decided). Make the build line more visible. If play shows crashes or ignored objectives, change it to an error.
-- [ ] E9. The rest of the regression suite: the remaining `ops` edits (remove, clone, move, loadout, refusals), `sweep`, and a corrupt `spec.json`.
+  - Done: `nomlib/loadouts.py` builds `air`, `strike`, `sead`, `antiship` (and `ROLE_hook`) from each aircraft's station options, by the catalog's role scores and weapon classes (anti-ship from the `AShM` mount rule); a role the aircraft cannot fill is refused with the roles it can. `armed`/`armed_hook` are refused ("pick a role ..."); every use was migrated. With no loadout an aircraft takes its plan entry's loadout, else the role most of its stations carry (a build NOTE). `use AIRCRAFT` leads with the stations (each weapon's role) and prints every preset. The build warns (`strike-no-surface`) when a friendly AI aircraft or group with a strike, SEAD or anti-ship role carries no weapon for it. `intent.loadouts` / `expect.loadouts` count AI aircraft by role; `iraqi_freedom` now expects `{"Boscali": {"strike": {"min": 2}}}` instead of the CAS1 stand-in. Tests in `tests/test_loadouts.py`.
+- [x] E5. **Errors a harness can feed back.** Every problem carries a path (`units[3]` or the unit id), a rule id and a one-line fix. Add `--json` to `new`, `add` and `set`. Keep the prose for people.
+  - Done: `nomlib/problems.py` (`Problem`: path, id, rule, message, fix, bucket; a string, so the prose is unchanged). Compile problems carry paths down to `events[2].do[0]`; verification findings carry rules.json rule ids and their new `fix` lines. `build --json`, `new --json`, `add --json`, `set --json` and `plan --json` give `problems` as objects. `eval/run.py` asks `plan` and `build` for JSON and puts the problems first, one line each; `evaluate.py` buckets by rule id through one explicit table, with the old text match as the fallback.
+- [x] E6. **Reject invalid edits (owner agreed the scope).** `add` and `set` refuse only problems local to the new entry: unknown fields, wrong types, unknown keys.
+  - Done: `compile.check_entry` checks one entry alone (component fields and types, unit, building, weapon and preset keys, a position's own form, event triggers and actions); `add` and `set` refuse with a targeted error and save nothing. A reference to an id not defined yet is left to `build`. `set` refuses only problems it brings in.
+- [x] E7. The brief is drafted from the plan's reasons, so it says why each threat is there.
+  - Done: `brief --draft` copies the plan's entries (id, side, type, where, why) under `_plan` for the writer, and the threat table (Basic template) shows each threat's why under its name.
+- [x] E8. Air starts keep the 5,000 m AGL default (decided). Make the build line more visible. If play shows crashes or ignored objectives, change it to an error.
+  - Done: PLACEMENT marks each such aircraft `AIR START`, an `AIR START DEFAULT` line names them, and a passing build prints it under `FOR THE HANDOVER` (`air_start` in `--json`). Still not an error.
+- [x] E9. The rest of the regression suite: the remaining `ops` edits (remove, clone, move, loadout, refusals), `sweep`, and a corrupt `spec.json`.
+  - Done: `tests/test_ops.py` (remove with and without cascade, clone, move, loadout presets and refusals with nothing changed, the CLI refusal, sweep, three corrupt spec files).
 
 ---
 

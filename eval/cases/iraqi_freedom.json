@@ -17,12 +17,12 @@
     "buildings": {
      "min": 1
     }
-   },
+   }
+  },
+  "loadouts": {
    "Boscali": {
-    "types": {
-     "CAS1": {
-      "min": 2
-     }
+    "strike": {
+     "min": 2
     }
    }
   },
@@ -40,6 +40,6 @@
    "Victory",
    "Defeat"
   ],
-  "note": "the second wave is checked as two or more A-19 Brawlers (CAS1), the ground-attack type; expect cannot check a loadout yet (decFixUpdate E4)"
+  "note": "the second wave is checked by its loadouts: two or more friendly AI aircraft whose loadout fills the strike role (anti-surface weapons), whatever their type"
  }
 }

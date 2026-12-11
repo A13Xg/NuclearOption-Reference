@@ -327,6 +327,32 @@ def allies(mission, g, us, map_name):
     return out
 
 
+ROLE_NEEDS = {"strike": "an anti-surface weapon", "sead": "an anti-radar weapon", "antiship": "an anti-ship weapon"}
+
+
+def strike_without_surface(aircraft, declared, unit_for=None, plan=None, faction="Boscali"):
+    """Friendly AI aircraft declared a strike, SEAD or anti-ship role (by their loadout preset or their plan entry's loadout or role) whose loadout keys carry
+    no weapon of that role: a strike group that cannot hit the ground. One line per role and plan entry (or unit). `aircraft` is the mission's aircraft list."""
+    from nomlib import loadouts
+    groups = {}
+    for a in aircraft:
+        if not isinstance(a, dict) or a.get("playerControlled") or a.get("faction") != faction:
+            continue
+        uid = a.get("UniqueName")
+        pe = (plan or {}).get((unit_for or {}).get(uid)) or {}
+        lo = pe.get("loadout")
+        role = declared.get(uid) or pe.get("role") or (lo.replace("_hook", "") if isinstance(lo, str) and lo.replace("_hook", "") in loadouts.ROLES else None)
+        if role not in ROLE_NEEDS:
+            continue
+        keys = [k.get("Key", "") for k in (a.get("savedLoadout") or {}).get("Selected", []) if isinstance(k, dict)]
+        if role in loadouts.roles_of_keys(keys) or (role == "strike" and "antiship" in loadouts.roles_of_keys(keys)):
+            continue
+        groups.setdefault((role, (unit_for or {}).get(uid) or uid), []).append(f"{uid} ({a.get('type')})")
+    return [f"friendly {role} {'group' if len(ids) > 1 else 'aircraft'} {key} carries no {ROLE_NEEDS[role].split(' ', 1)[1]}: "
+            f"{', '.join(ids[:4])}" + (f" and {len(ids) - 4} more" if len(ids) > 4 else "") + f". Give it the {role} preset or keys that include {ROLE_NEEDS[role]} (catalogUse.py use TYPE)"
+            for (role, key), ids in groups.items()]
+
+
 def start_exposure(mission, g, us, map_name):
     """Enemy air defence covering the player's start, or the straight line from it to each group of required targets."""
     out = []

@@ -1,9 +1,14 @@
 """Build the parts of a spec that are tedious to place by hand: python tools/compose.py {site,column,front} ...  (or import it from a spec generator)
 
-  site    --id ID --faction F --at X Z --from BEARING [--open-flank B] [--pairs N]
+  site    --id ID --faction F --at X Z --from BEARING [--open-flank B] [--pairs N] [--avoid ID ...]
               Air defence in depth around a point, as spec units: an outer radar picket 10 km out on the approach, a StratoLance belt 5.5 km out, point defence at the
               centre. Bearings are compass degrees (0 north, 90 east); --from is where the attacker comes from. --open-flank leaves that side without a belt.
-              The unit types are the faction's own: roles() takes them from the game's platoons (registries/faction-use.json).
+              The unit types are the faction's own: roles() takes them from the game's platoons (registries/faction-use.json). --avoid puts `avoid: [IDS]` in every
+              auto site, so the compiler keeps each one clear (avoid_m, default nomlib/defaults.py AVOID_M) of those units, groups or events' points.
+  sites   --id ID --faction F --type T --count N --at X Z --radius R --spacing D [--map M] [--relief R] [--spec FILE --avoid ID ...] [--avoid-m M]
+              A budget: N sites of one type inside the circle, each at least D m from the others, on flat land (open water for a ship). It places what fits
+              and reports placed against asked (exit 1 when fewer fit); it never widens the area or the spacing by itself. A StratoLance launcher (SAMTrailer1,
+              Truck2-RSAM) gets the faction's radar truck 40 m away. --avoid keeps every site avoid-m from those units, groups or events of the spec FILE.
   column  --id ID --faction F --type T --count N X0 Z0 X1 Z1 [--map M]
               A convoy whose route is planned over drivable ground (tools/route.py), so it arrives instead of stopping at a coast.
   front   --faction F [--aircraft N] [--warheads N]
@@ -19,8 +24,10 @@ import math
 import sys
 
 import route as _route
+import terrain
+import validate_mission as vm
 from nomlib import analysis, factions
-from nomlib.defaults import FRONT_AIR
+from nomlib.defaults import AVOID_M, FRONT_AIR
 
 # The belt launcher is not in any platoon. SAMTrailer1 is the StratoLance launcher seen firing (with an HLT-R or a Truck2-R 40-250 m away, facts
 # sam.stratolance-radar-near and sam.stratolance-radar-distance; a Truck2-RSAM never fired in play), and the game's own missions give it to both sides.
@@ -57,23 +64,25 @@ def polar(centre, bearing, metres):
     return {"x": int(round(centre["x"] + math.sin(b) * metres)), "z": int(round(centre["z"] + math.cos(b) * metres))}
 
 
-def _near(pt, radius=4000, relief=12):
-    return {"auto": "land", "near": pt, "radius": radius, "relief": relief}
+def _near(pt, radius=4000, relief=12, avoid=None):
+    return dict({"auto": "land", "near": pt, "radius": radius, "relief": relief}, **({"avoid": list(avoid)} if avoid else {}))
 
 
 def _angle(a, b):
     return abs((a - b + 180) % 360 - 180)
 
 
-def site(id, faction, centre, from_bearing, open_flank=None, pairs=2, picket_m=10000, belt_m=5500, core_m=700, core_intercepts=True, belt_intercepts=True):
+def site(id, faction, centre, from_bearing, open_flank=None, pairs=2, picket_m=10000, belt_m=5500, core_m=700, core_intercepts=True, belt_intercepts=True, avoid=None):
     """Air defence in depth around `centre`, of the faction's own types (roles()). Returns {"units": [spec units], "layers": {"picket": [ids], "belt": [ids], "core": [ids]}}.
     The picket is a radar truck and an infrared SAM, far out and weak. The belt is `pairs` StratoLance launchers each with a radar truck 40 m away, spread across the
     approach (never within 30 degrees of `open_flank`, so that side is a way round). The core is the faction's platoon radar SAM (Boltstrike) and two of its platoon
     anti-air guns beside the centre; those three shoot down the player's guided rounds (antiMissile 0.4 or more). `core_intercepts=False` makes the core three of the
     faction's infrared SAMs instead, which do not, so missiles and bombs reach the centre. A StratoLance (50 km) shoots down the player's guided rounds anywhere in its
     range, so a belt of them covers the centre too (flown in deep_strike: every round fired ended in the air next to a StratoLance missile). `belt_intercepts=False`
-    makes the belt an infrared SAM and the faction's platoon IFV at each position, which do not intercept."""
+    makes the belt an infrared SAM and the faction's platoon IFV at each position, which do not intercept. `avoid` (unit, group or event ids of the spec) goes into
+    every auto site, so the compiler keeps them clear of those (auto `avoid`)."""
     c = {"x": centre[0], "z": centre[1]} if not isinstance(centre, dict) else centre
+    near = lambda pt, radius=4000, relief=12: _near(pt, radius, relief, avoid)
     units, layers = [], {"picket": [], "belt": [], "core": []}
     r = roles(faction)
     EARLY, MEDIUM, SHORT, GUN, AT = r["EARLY"], r["MEDIUM"], r["SHORT"], r["GUN"], r["AT"]
@@ -83,9 +92,9 @@ def site(id, faction, centre, from_bearing, open_flank=None, pairs=2, picket_m=1
         layers[layer].append(u["id"])
 
     p = polar(c, from_bearing, picket_m)
-    add("picket", {"kind": "vehicle", "id": f"{id} picket radar", "type": EARLY, "at": _near(p)})
-    add("picket", {"kind": "vehicle", "id": f"{id} picket SAM", "type": SHORT, "at": {"auto": "land", "near": {"unit": f"{id} picket radar", "range": 350, "bearing": (from_bearing + 90) % 360},
-                                                                                  "radius": 2000, "relief": 12}})
+    add("picket", {"kind": "vehicle", "id": f"{id} picket radar", "type": EARLY, "at": near(p)})
+    add("picket", {"kind": "vehicle", "id": f"{id} picket SAM", "type": SHORT, "at": dict({"auto": "land", "near": {"unit": f"{id} picket radar", "range": 350, "bearing": (from_bearing + 90) % 360},
+                                                                                  "radius": 2000, "relief": 12}, **({"avoid": list(avoid)} if avoid else {}))})
     spread = [0] if pairs == 1 else [(-50 + 100 * i / (pairs - 1)) for i in range(pairs)]
     k = 0
     for off in spread:
@@ -95,19 +104,99 @@ def site(id, faction, centre, from_bearing, open_flank=None, pairs=2, picket_m=1
         k += 1
         q = polar(c, brg, belt_m)
         if belt_intercepts:
-            add("belt", {"kind": "vehicle", "id": f"{id} belt {k}", "type": LONG, "at": _near(q)})
+            add("belt", {"kind": "vehicle", "id": f"{id} belt {k}", "type": LONG, "at": near(q)})
             add("belt", {"kind": "vehicle", "id": f"{id} belt {k} radar", "type": EARLY, "at": {"unit": f"{id} belt {k}", "range": 40, "bearing": 90}})
         else:
-            add("belt", {"kind": "vehicle", "id": f"{id} belt {k}", "type": SHORT, "at": _near(q)})
+            add("belt", {"kind": "vehicle", "id": f"{id} belt {k}", "type": SHORT, "at": near(q)})
             add("belt", {"kind": "vehicle", "id": f"{id} belt {k} AT", "type": AT, "at": {"unit": f"{id} belt {k}", "range": 60, "bearing": 90}})
     if core_intercepts:
-        add("core", {"kind": "vehicle", "id": f"{id} core SAM", "type": MEDIUM, "at": _near(polar(c, (from_bearing + 180) % 360, core_m), 1500, 10)})
+        add("core", {"kind": "vehicle", "id": f"{id} core SAM", "type": MEDIUM, "at": near(polar(c, (from_bearing + 180) % 360, core_m), 1500, 10)})
         for i in range(2):
-            add("core", {"kind": "vehicle", "id": f"{id} core gun {i + 1}", "type": GUN, "at": _near(polar(c, (from_bearing + 90 + 180 * i) % 360, core_m), 1500, 10)})
+            add("core", {"kind": "vehicle", "id": f"{id} core gun {i + 1}", "type": GUN, "at": near(polar(c, (from_bearing + 90 + 180 * i) % 360, core_m), 1500, 10)})
     else:
         for i, off in enumerate((180, 90, 270)):
-            add("core", {"kind": "vehicle", "id": f"{id} core IR {i + 1}", "type": SHORT, "at": _near(polar(c, (from_bearing + off) % 360, core_m), 1500, 10)})
+            add("core", {"kind": "vehicle", "id": f"{id} core IR {i + 1}", "type": SHORT, "at": near(polar(c, (from_bearing + off) % 360, core_m), 1500, 10)})
     return {"units": units, "layers": layers}
+
+
+RADAR_NEEDED = ("SAMTrailer1", "Truck2-RSAM")   # StratoLance launchers: fired only with a radar truck of their faction within 250 m (facts sam.stratolance-radar-*)
+
+
+def avoid_points(spec, ids):
+    """{id: [(x, z)]} for unit, group and event ids of a spec: the placed units (compiled, so auto sites are where the build puts them), a group's members,
+    an event's reached points or its destroyed targets. ValueError for an id the spec does not have, or a spec that does not build."""
+    from nomlib.compile import SpecError, compile_spec
+    try:
+        rep = compile_spec(spec)["report"]
+    except SpecError as e:
+        raise ValueError(f"the spec does not build, so its units cannot be avoided yet: {e.problems[0]}")
+    pos = {r["id"]: (r["x"], r["z"]) for r in rep["placement"]}
+    out = {}
+    events = {e.get("id"): e for e in spec.get("events", []) if isinstance(e, dict)}
+    for i in ids:
+        if i in pos:
+            out[i] = [pos[i]]
+        elif any(k.startswith(f"{i}_") for k in pos):
+            out[i] = [p for k, p in pos.items() if k.startswith(f"{i}_") and k[len(i) + 1:].isdigit()]
+        elif i in events:
+            w = events[i].get("when") or {}
+            out[i] = [(float(p["x"]), float(p["z"])) for p in w.get("reached", []) if isinstance(p, dict) and "x" in p and "z" in p] \
+                + [pos[t] for t in w.get("destroyed", []) if t in pos] + [p for t in w.get("destroyed", []) for k, p in pos.items() if k.startswith(f"{t}_")]
+        else:
+            raise ValueError(f"avoid: {i!r} is not a unit, group or event of the spec")
+    return out
+
+
+def sites(id, faction, type, count, centre, radius, spacing, map_name="Terrain1", avoid=None, avoid_m=AVOID_M, relief=12.0, airbase_clear=1000.0, step=250):
+    """A placement budget: up to `count` sites of `type` inside the circle (centre, radius), each at least `spacing` m from the others, on flat land (open water
+    for a ship type). Places what fits, nearest the centre first, and never widens the area or relaxes the spacing. `avoid` is a list of (x, z) points (or
+    {id: [(x, z)]} from avoid_points) every site keeps `avoid_m` from. A StratoLance launcher gets the faction's radar truck 40 m away (roles()["EARLY"]).
+    Returns {"asked", "placed", "units", "sites", "report"}: report says placed against asked and, when short, why."""
+    c = (centre["x"], centre["z"]) if isinstance(centre, dict) else tuple(centre)
+    cat = analysis.catalog()
+    kind = "ship" if type in cat["ships"] else "vehicle" if type in cat["groundVehicles"] else "building" if type in cat["buildings"] else None
+    if kind is None:
+        raise ValueError(f"{type!r} is not a ground vehicle, ship or building key of the catalog")
+    pts = [p for ps in (avoid.values() if isinstance(avoid, dict) else [avoid or []]) for p in ps]
+    bases = [(b["x"], b["z"]) for b in (vm.airbase_center(map_name, n) for n in sorted(vm._data_init()["airbases"].get(map_name, set()))) if b]
+    cands, n_ground, n_clear = [], 0, 0
+    r_steps = int(radius // step)
+    for i in range(-r_steps, r_steps + 1):
+        for j in range(-r_steps, r_steps + 1):
+            x, z = c[0] + i * step, c[1] + j * step
+            d = math.hypot(x - c[0], z - c[1])
+            if d > radius or not terrain.in_bounds(map_name, x, z):
+                continue
+            ok = terrain.is_open_water(map_name, x, z, 100.0) if kind == "ship" else terrain.is_flat_land(map_name, x, z, max_relief=relief)
+            if not ok:
+                continue
+            n_ground += 1
+            if any(math.hypot(x - a, z - b) < avoid_m for a, b in pts) or any(math.hypot(x - a, z - b) < airbase_clear for a, b in bases):
+                continue
+            n_clear += 1
+            cands.append((d, x, z))
+    chosen = []
+    for _, x, z in sorted(cands):
+        if len(chosen) >= count:
+            break
+        if all(math.hypot(x - a, z - b) >= spacing for a, b in chosen):
+            chosen.append((x, z))
+    radar = roles(faction)["EARLY"] if type in RADAR_NEEDED and kind == "vehicle" else None
+    units = []
+    for k, (x, z) in enumerate(chosen, 1):
+        u = {"kind": kind, "id": f"{id} {k}", "type": type, "faction": faction, "at": {"x": int(x), "z": int(z)}}
+        if kind != "building":
+            u["hold"] = True
+        units.append(u)
+        if radar:
+            units.append({"kind": "vehicle", "id": f"{id} {k} radar", "type": radar, "faction": faction, "at": {"unit": f"{id} {k}", "range": 40, "bearing": 90}, "hold": True})
+    where = f"within {radius:.0f} m of ({c[0]:.0f}, {c[1]:.0f}), at least {spacing:.0f} m apart"
+    report = f"placed {len(chosen)} of {count} {type} sites {where}" + (f", each with a {radar} radar truck 40 m away" if radar else "")
+    if len(chosen) < count:
+        report += (f"; {count - len(chosen)} did not fit: {n_ground} {'open-water' if kind == 'ship' else 'flat-land'} points in the area (on a {step} m grid), "
+                   f"{n_clear} of them clear of airbases" + (f" and {avoid_m:.0f} m from what avoid names" if pts else "") +
+                   ". Widen the area, lower the spacing or ask for fewer: the tool does not do it for you")
+    return {"asked": count, "placed": len(chosen), "units": units, "sites": [{"x": int(x), "z": int(z)} for x, z in chosen], "report": report}
 
 
 def column(id, faction, type, count, start, goal, map_name="Terrain1", spacing=70, max_slope=0.25):
@@ -182,6 +271,20 @@ def main(argv=None):
     s.add_argument("--from", dest="frm", type=float, required=True)
     s.add_argument("--open-flank", type=float)
     s.add_argument("--pairs", type=int, default=2)
+    s.add_argument("--avoid", nargs="+", metavar="ID", help="unit, group or event ids every auto site keeps clear of (auto avoid)")
+    b = sub.add_parser("sites")
+    b.add_argument("--id", required=True)
+    b.add_argument("--faction", required=True)
+    b.add_argument("--type", required=True)
+    b.add_argument("--count", type=int, required=True)
+    b.add_argument("--at", type=float, nargs=2, required=True, metavar=("X", "Z"))
+    b.add_argument("--radius", type=float, required=True, help="the area: a circle of this radius (m) around --at")
+    b.add_argument("--spacing", type=float, required=True, help="the least distance (m) between two sites")
+    b.add_argument("--map", default="Terrain1")
+    b.add_argument("--relief", type=float, default=12.0, help="the relief allowed within 60 m (default 12)")
+    b.add_argument("--spec", help="the spec whose units, groups or events --avoid names")
+    b.add_argument("--avoid", nargs="+", metavar="ID", default=[])
+    b.add_argument("--avoid-m", type=float, default=AVOID_M)
     c = sub.add_parser("column")
     c.add_argument("--id", required=True)
     c.add_argument("--faction", required=True)
@@ -195,7 +298,22 @@ def main(argv=None):
     f.add_argument("--warheads", type=int)
     a = ap.parse_args(argv)
     if a.cmd == "site":
-        out = site(a.id, a.faction, {"x": a.at[0], "z": a.at[1]}, a.frm, a.open_flank, a.pairs)
+        out = site(a.id, a.faction, {"x": a.at[0], "z": a.at[1]}, a.frm, a.open_flank, a.pairs, avoid=a.avoid)
+    elif a.cmd == "sites":
+        try:
+            if a.avoid and not a.spec:
+                raise ValueError("--avoid names ids of a spec: pass --spec FILE too")
+            pts = {}
+            if a.avoid:
+                with open(a.spec, encoding="utf-8-sig") as fh:
+                    pts = avoid_points(json.load(fh), a.avoid)
+            out = sites(a.id, a.faction, a.type, a.count, (a.at[0], a.at[1]), a.radius, a.spacing, a.map, pts, a.avoid_m, a.relief)
+        except (ValueError, OSError) as e:
+            print(e, file=sys.stderr)
+            return 1
+        print(json.dumps(out, indent=1))
+        print(("PLACED ALL: " if out["placed"] == out["asked"] else "SHORT: ") + out["report"], file=sys.stderr)
+        return 0 if out["placed"] == out["asked"] else 1
     elif a.cmd == "column":
         try:
             out = column(a.id, a.faction, a.type, a.count, a.coords[:2], a.coords[2:], a.map)

@@ -68,8 +68,8 @@ unitsA = block_a()
 unitsB = block_b(unitsA)
 idsA, idsB = [u["id"] for u in unitsA], [u["id"] for u in unitsB]
 fighters = [
-    {"kind": "formation", "id": "C blue", "type": "Fighter1", "faction": "Boscali", "count": 2, "at": {"x": -20000, "z": -6000}, "agl": 3000, "heading": 90, "speed": 220, "loadout": "armed"},
-    {"kind": "formation", "id": "C red", "type": "Fighter1", "faction": "Primeva", "count": 2, "at": {"x": 10000, "z": -6000}, "agl": 3000, "heading": 270, "speed": 220, "loadout": "armed"},
+    {"kind": "formation", "id": "C blue", "type": "Fighter1", "faction": "Boscali", "count": 2, "at": {"x": -20000, "z": -6000}, "agl": 3000, "heading": 90, "speed": 220, "loadout": "air"},
+    {"kind": "formation", "id": "C red", "type": "Fighter1", "faction": "Primeva", "count": 2, "at": {"x": 10000, "z": -6000}, "agl": 3000, "heading": 270, "speed": 220, "loadout": "air"},
 ]
 tarantula = {"kind": "aircraft", "id": "AI Tarantula", "type": "QuadVTOL1", "faction": "Boscali", "at": {"x": -10055, "z": 2500}, "agl": 1200, "heading": 180, "speed": 90, "loadout": CARGO}
 

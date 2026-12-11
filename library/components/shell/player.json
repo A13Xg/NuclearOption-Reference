@@ -18,7 +18,7 @@
       "name": "aircraft",
       "type": "object",
       "required": false,
-      "doc": "A unit.aircraft definition without id/faction (id 'Player'); omit to let the player buy at an airbase the faction owns."
+      "doc": "A unit.aircraft definition without id/faction (id 'Player'); omit to let the player buy at an airbase the faction owns. It takes for: ID (its intent.plan entry) and a loadout (a role preset or station keys) like any aircraft."
     }
   ],
   "compiles_to": "a playerControlled aircraft, or nothing",

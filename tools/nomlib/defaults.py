@@ -25,6 +25,10 @@ AIR_START_AGL_M = 5000.0
 # design default (owner decision, 2026-12-09): an aircraft spawned in the air with neither alt nor agl starts this many metres above the ground,
 # and the build says so. Not tuned in play; revisit if play shows aircraft crashing or ignoring their objectives.
 
+AVOID_M = 1000.0
+# design default: how far an `auto` site (and a `compose.py sites` site) keeps from each unit, group or event point named in `avoid`, unless
+# `avoid_m` says otherwise. The same distance as auto's airbase_clear default. Not a game value.
+
 # ---- compose front (tools/compose.py) ---------------------------------------------------------------------------------------------------------
 FRONT_AIR = (("Fighter1", 4), ("Multirole1", 3), ("CAS1", 3), ("AttackHelo1", 2))
 # design default: the aircraft and counts `compose front` puts in a faction's supplies (the AI chooses which to fly). The game's faction definitions

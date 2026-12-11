@@ -39,7 +39,7 @@ import grid  # noqa: E402
 import maps  # noqa: E402
 import terrain  # noqa: E402
 import validate_mission as vm  # noqa: E402
-from nomlib import analysis, capability, catalog as catalog_mod, factions, library  # noqa: E402
+from nomlib import analysis, capability, catalog as catalog_mod, factions, library, loadouts  # noqa: E402
 
 ENGINE = "python tools/missionEngine.py"
 CARD_SECTION = {"aircraft": "units", "vehicle": "units", "ship": "units", "container": "units", "building": "units", "scenery": "units"}
@@ -50,7 +50,7 @@ KIND_WORDS = {"unit": catalog_mod.UNIT_KINDS, "units": catalog_mod.UNIT_KINDS, "
               "airplane": ["aircraft"], "airplanes": ["aircraft"], "plane": ["aircraft"], "planes": ["aircraft"]}
 KIND_PREFIX = {"card": "card", "entity": "card", "component": "component", "pattern": "pattern", "fact": "fact", "unknown": "unknown", "rule": "rule"}
 PLACEHOLDER = {"string": "Name", "array": ["Name"], "object": {}, "number": 0, "integer": 1, "boolean": True, "position": {"x": 0, "z": 0},
-               "route": [{"x": 0, "z": 0}, {"x": 500, "z": 0}], "loadout": "armed"}
+               "route": [{"x": 0, "z": 0}, {"x": 500, "z": 0}], "loadout": "strike"}
 
 
 def out(obj):
@@ -226,7 +226,7 @@ def unit_fragment(kind, key, faction=None):
         frag["faction"] = faction
     frag["at"] = copy.deepcopy(DEFAULT_AT.get(kind, LAND_AT))
     if kind == "aircraft":
-        frag["loadout"] = "armed"
+        frag["loadout"] = loadouts.default_role(key) or "empty"
     return frag
 
 
@@ -448,14 +448,36 @@ def print_event_content(e):
         print(f"  {ENGINE} set NAME settings.missionSettings.allowEventContent true")
 
 
+def mount_label(key):
+    """A mount key with its weapon name and the roles it fills, for the station list."""
+    w = loadouts.mount(key) or {}
+    roles = sorted(loadouts.mount_roles(key))
+    return f"{key} ({w.get('name', '?')}" + (f"; {'/'.join(roles)}" if roles else "") + ")"
+
+
+def print_loadouts(key):
+    """An aircraft's loadout: each station's options first (a loadout is one key per station), then every preset's contents."""
+    sts = vm._data_init()["stations"].get(key, [])
+    print(f"LOADOUT: one key per station, {len(sts)} stations ('' leaves one empty); the roles each weapon fills in brackets")
+    for st in sts:
+        print(f"  station {st['index']} {st['name']}: {', '.join(mount_label(o) if o else '(empty)' for o in st['options'])}" + (f"  [excludes stations {st['excludes']}]" if st["excludes"] else ""))
+    print(f"PRESETS (built from these stations; roles it can fill: {', '.join(loadouts.fillable(key)) or 'none'}; with no loadout it gets {loadouts.default_role(key) or 'empty'}):")
+    for name, keys in loadouts.describe(key).items():
+        if isinstance(keys, list):
+            print(f"  {name:<13} {json.dumps(keys)}")
+        elif not name.endswith("_hook") or "hook" not in keys:   # a role it cannot fill is shown once, not again for its hook variant
+            print(f"  {name:<13} refused: {keys}")
+
+
 def use_unit(e):
     d, kind, key = vm._data_init(), e["kind"], e["key"]
     print(f"# {kind} {key}: {e['name']}")
+    if kind == "aircraft":
+        print_loadouts(key)
+        print()
     print_catalog_entry(e)
     print_sides(kind, key)
     if kind == "aircraft":
-        for st in d["stations"].get(key, []):
-            print(f"  station {st['index']} {st['name']}: {', '.join(o or '(empty)' for o in st['options'])}" + (f"  [excludes stations {st['excludes']}]" if st["excludes"] else ""))
         hooks = [o for st in d["stations"].get(key, []) for o in st["options"] if o.startswith("TailHook")]
         print("  tail hook mount:", hooks[0] if hooks else "none (does not land on carriers)")
         print("  event content required:", vm.aircraft_requires_event_content(key))
@@ -466,7 +488,7 @@ def use_unit(e):
     print_event_content(e)
     print("  " + engine_line("units", unit_fragment(kind, key), "at: also a grid reference 'Hj80' or {auto:'land'|'water', near:{x,z}}"))
     if kind == "aircraft":
-        print("  loadout: a preset 'armed' | 'empty' | 'hook' | 'armed_hook', or one mount key per station (see the stations above)")
+        print(f"  loadout: one mount key per station (LOADOUT above), or a preset: {', '.join(loadouts.fillable(key))} (roles it can fill), 'empty', 'hook', ROLE_hook (with the tail hook); 'armed' is retired")
         print(f"  as the player: {ENGINE} set NAME player '{{\"faction\":\"Boscali\",\"aircraft\":{{\"type\":\"{key}\",\"at\":{{\"x\":0,\"z\":0}},\"alt\":5000}}}}'")
         print("  AI aircraft need an airbase of their faction to land at, or they eject within about 20 s")
     cid = f"unit.{kind}"

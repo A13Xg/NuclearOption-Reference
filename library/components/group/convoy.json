@@ -54,6 +54,12 @@
       "required": false,
       "doc": "Metres between vehicles along the first leg.",
       "default": 40.0
+    },
+    {
+      "name": "for",
+      "type": "string",
+      "required": false,
+      "doc": "The id of the intent.plan entry this unit fulfils (the plan, REFERENCE.md). INTENT counts the units of each entry, PLACEMENT lists the entry, and an aircraft with no loadout takes its entry's loadout."
     }
   ],
   "compiles_to": "count vehicles <id>_1 .. <id>_n, holdPosition false, waypoints from the second point of the route on",

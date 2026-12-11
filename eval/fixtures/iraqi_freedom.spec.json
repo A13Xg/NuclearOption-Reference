@@ -7,13 +7,13 @@
    "loadout": ["", "AGM_heavy_internalx2", "AGM_heavy_internalx2", "AAM3_single_internal", "AGM_heavyx2", "ARM1_single", ""]}},
  "airbases": [{"name": "Island9 Airstrip", "owner": "Boscali"}, {"name": "City Airport", "owner": "Primeva"}],
  "units": [
-  {"kind": "ship", "id": "Corvette", "type": "Corvette1", "faction": "Boscali", "at": {"auto": "water", "near": {"x": -45000, "z": 0}}, "heading": 90},
-  {"kind": "building", "id": "Command Bunker", "type": "gabionBunker1", "faction": "Primeva", "at": {"auto": "land", "near": {"x": 3000, "z": 6000}, "relief": 8}, "heading": 0},
-  {"kind": "vehicle", "id": "SAM 1", "type": "SAMTrailer1", "faction": "Primeva", "at": {"auto": "land", "near": {"x": 5000, "z": 2000}, "relief": 14, "max_move": 3000}, "heading": 270, "hold": true},
-  {"kind": "vehicle", "id": "Radar", "type": "HLT-R", "faction": "Primeva", "at": {"unit": "SAM 1", "range": 40, "bearing": 90}, "heading": 270, "hold": true},
-  {"kind": "vehicle", "id": "SAM 2", "type": "SAMTrailer1", "faction": "Primeva", "at": {"unit": "Radar", "range": 60, "bearing": 90}, "heading": 270, "hold": true},
-  {"kind": "vehicle", "id": "Point Defence", "type": "Linebreaker_SAM", "faction": "Primeva", "at": {"auto": "land", "near": {"unit": "Radar"}, "relief": 14, "max_move": 2500}, "hold": true},
-  {"kind": "formation", "id": "Second Wave", "type": "CAS1", "faction": "Boscali", "count": 2, "at": {"airbase": "Island9 Airstrip", "range": 3000, "bearing": 180}, "agl": 1500, "heading": 150, "speed": 150, "loadout": "armed"}
+  {"kind": "ship", "id": "Corvette", "for": "Fleet", "type": "Corvette1", "faction": "Boscali", "at": {"auto": "water", "near": {"x": -45000, "z": 0}}, "heading": 90},
+  {"kind": "building", "id": "Command Bunker", "for": "Bunker", "type": "gabionBunker1", "faction": "Primeva", "at": {"auto": "land", "near": {"x": 3000, "z": 6000}, "relief": 8}, "heading": 0},
+  {"kind": "vehicle", "id": "SAM 1", "for": "SAMs", "type": "SAMTrailer1", "faction": "Primeva", "at": {"auto": "land", "near": {"x": 5000, "z": 2000}, "relief": 14, "max_move": 3000}, "heading": 270, "hold": true},
+  {"kind": "vehicle", "id": "Radar", "for": "SAM radar", "type": "HLT-R", "faction": "Primeva", "at": {"unit": "SAM 1", "range": 40, "bearing": 90}, "heading": 270, "hold": true},
+  {"kind": "vehicle", "id": "SAM 2", "for": "SAMs", "type": "SAMTrailer1", "faction": "Primeva", "at": {"unit": "Radar", "range": 60, "bearing": 90}, "heading": 270, "hold": true},
+  {"kind": "vehicle", "id": "Point Defence", "for": "Point defence", "type": "Linebreaker_SAM", "faction": "Primeva", "at": {"auto": "land", "near": {"unit": "Radar"}, "relief": 14, "max_move": 2500}, "hold": true},
+  {"kind": "formation", "id": "Second Wave", "for": "Second wave", "type": "CAS1", "faction": "Boscali", "count": 2, "at": {"airbase": "Island9 Airstrip", "range": 3000, "bearing": 180}, "agl": 1500, "heading": 150, "speed": 150, "loadout": "strike"}
  ],
  "events": [
   {"id": "Cruise missiles", "hidden": true, "when": {"seconds": 20}, "do": [{"message": "Spade 1, the fleet reports cruise missiles away on the city's power grid. You are cleared in on the command bunker."}]},
@@ -22,6 +22,15 @@
   {"id": "Night complete", "when": {"events_done": ["Destroy the command bunker", "Destroy the air defence"]}, "do": [{"message": "All flights, the city's command and air defence are down. Return to base."}, {"end": {"result": "Victory"}}]},
   {"id": "Out of time", "when": {"seconds": 2400}, "do": [{"message": "All flights, the strike window has closed."}, {"end": {"result": "Defeat"}}]}
  ],
- "intent": {"map": "Terrain_naval", "player": {"faction": "Boscali"}, "units": {"Primeva": {"vehicles": {"min": 4}, "buildings": {"min": 1}}, "Boscali": {"types": {"CAS1": {"min": 2}}}},
+ "intent": {"request": "ok so I want something like the opening night of Iraqi Freedom but in Nuclear Option. Ignus, at night. Ships fire cruise missiles first (it's fine if that's just scripted), then I go in and hit a command bunker in the city. After that a second wave of our jets comes in and this time there's REAL air defence, SAMs and all. The second wave has to actually hit stuff on the ground, not just fly around with air-to-air missiles.",
+   "plan": [
+    {"id": "Fleet", "side": "Boscali", "type": "Corvette1", "where": "at sea west of the city", "why": "Ships fire cruise missiles first"},
+    {"id": "Bunker", "side": "Primeva", "type": "gabionBunker1", "where": "in the city", "why": "hit a command bunker in the city"},
+    {"id": "SAMs", "side": "Primeva", "type": "SAMTrailer1", "count": {"min": 2}, "where": "south-east of the bunker, on the second wave's way in", "why": "this time there's REAL air defence, SAMs and all"},
+    {"id": "SAM radar", "side": "Primeva", "type": "HLT-R", "where": "beside the SAM launchers", "why": "REAL air defence"},
+    {"id": "Point defence", "side": "Primeva", "type": "Linebreaker_SAM", "where": "next to the SAM radar", "why": "REAL air defence"},
+    {"id": "Second wave", "side": "Boscali", "type": "CAS1", "count": {"min": 2}, "where": {"from": "Island9 Airstrip", "bearing": 180, "km": 3}, "loadout": "strike", "why": "The second wave has to actually hit stuff on the ground"}
+   ],
+   "map": "Terrain_naval", "player": {"faction": "Boscali"}, "units": {"Primeva": {"vehicles": {"min": 4}, "buildings": {"min": 1}}}, "loadouts": {"Boscali": {"strike": {"min": 2}}},
    "triggers": {"DestroyUnits": {"min": 2}}, "actions": {"SpawnUnit": {"min": 1}}, "ends": ["Victory", "Defeat"]}
 }

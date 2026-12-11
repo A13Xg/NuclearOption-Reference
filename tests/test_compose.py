@@ -126,3 +126,32 @@ def test_core_without_interceptors():
     s = compose.site("S", "Primeva", (0, 0), 0, core_intercepts=False)
     types = {u["id"]: u["type"] for u in s["units"] if u["id"] in s["layers"]["core"]}
     assert set(types.values()) == {"Linebreaker_SAM"} and len(types) == 3
+
+
+def test_sites_places_what_fits_and_says_so():
+    full = compose.sites("S", "Primeva", "SAMTrailer1", 4, (13000, 20000), 6000, 1000)
+    assert full["placed"] == full["asked"] == 4 and "placed 4 of 4" in full["report"]
+    launchers = [u for u in full["units"] if not u["id"].endswith("radar")]
+    radars = [u for u in full["units"] if u["id"].endswith("radar")]
+    assert len(launchers) == len(radars) == 4 and all(u["at"]["range"] == 40 for u in radars)   # a StratoLance fires only with its radar truck near
+    pts = [(s["x"], s["z"]) for s in full["sites"]]
+    assert all(math.dist(a, b) >= 1000 for i, a in enumerate(pts) for b in pts[i + 1:])
+    short = compose.sites("S", "Primeva", "SAMTrailer1", 8, (13000, 20000), 1500, 1000)
+    assert short["placed"] < 8 and f"placed {short['placed']} of 8" in short["report"] and "did not fit" in short["report"]
+    assert all(math.dist((s["x"], s["z"]), (13000, 20000)) <= 1500 for s in short["sites"])   # never spread wider than asked
+
+
+def test_sites_keep_clear_of_what_avoid_names():
+    a = compose.sites("S", "Primeva", "MBT1", 3, (13000, 20000), 4000, 800, avoid=[(13000, 20000)], avoid_m=2000)
+    assert all(math.dist((s["x"], s["z"]), (13000, 20000)) >= 2000 for s in a["sites"])
+
+
+def test_site_passes_avoid_to_every_auto_position():
+    s = compose.site("S", "Primeva", (0, 0), 0, avoid=["Town"])
+    autos = [u["at"] for u in s["units"] if "auto" in u["at"]]
+    assert autos and all(at.get("avoid") == ["Town"] for at in autos)
+
+
+def test_sites_cli_exit_code_reports_a_short_budget(cli):
+    r = cli("compose", "sites", "--id", "S", "--faction", "Primeva", "--type", "SAMTrailer1", "--count", "8", "--at", "13000", "20000", "--radius", "1500", "--spacing", "1000")
+    assert r.returncode == 1 and "SHORT: placed" in r.stderr

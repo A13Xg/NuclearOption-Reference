@@ -5,7 +5,7 @@
     m.rename("vehicles", "V1", "Lead tank")            # also rewrites every objective / outcome that named V1
     m.clone("vehicles", "Lead tank", count=3, dx=50)   # Lead tank_1 .. _3
     m.move({"kind": "vehicles", "faction": "Primeva"}, dx=100, dz=-200)
-    m.set_loadout({"kind": "aircraft", "type": "Fighter1"}, "armed")
+    m.set_loadout({"kind": "aircraft", "type": "Fighter1"}, "air")
     report = m.check()                                  # validator + findings that are new compared with the file as loaded
     m.save("b.json")
 
@@ -347,19 +347,19 @@ class Mission:
         return len(sel)
 
     def set_loadout(self, selector, loadout):
-        """loadout: 'armed', 'empty', 'hook' (hook only), 'armed_hook', or a full list of keys. Registry-checked."""
+        """loadout: a preset of nomlib/loadouts.py (air, strike, sead, antiship, ROLE_hook, empty, hook) built from each aircraft's own stations, or a full list
+        of keys. Registry-checked; nothing is changed when any selected aircraft cannot take it ('armed' is retired)."""
+        from nomlib import loadouts
         sel = [(k, o) for k, o in self._require(selector) if k == "aircraft"]
         if not sel:
             raise OpError("the selector matched no aircraft")
+        new = []
         for _, o in sel:
             if isinstance(loadout, str):
-                keys = {"armed": (True, False), "empty": (False, False), "hook": (False, True), "armed_hook": (True, True)}.get(loadout)
-                if keys is None:
-                    raise OpError("loadout must be armed, empty, hook, armed_hook or a list of keys")
                 try:
-                    lst = mb.loadout_for(o["type"], *keys)
-                except KeyError:
-                    raise OpError(f"{o['type']} is not an aircraft type in catalog/catalog.json")
+                    lst = mb.loadout_for(o["type"], loadout)
+                except loadouts.LoadoutError as e:
+                    raise OpError(f"{o.get('UniqueName')}: {e}")
             else:
                 lst = list(loadout)
             n = vm.station_count(o["type"])
@@ -368,6 +368,8 @@ class Mission:
             bad = [k for k in lst if k and not vm.known_mount(k)]
             if bad:
                 raise OpError(f"not mounts in catalog/catalog.json (weapons section): {bad}")
+            new.append((o, lst))
+        for o, lst in new:
             o["savedLoadout"] = {"Selected": [{"Key": k} for k in lst]}
         return len(sel)
 

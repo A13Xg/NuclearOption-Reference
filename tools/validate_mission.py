@@ -579,7 +579,7 @@ def _run_rules(mission, map_name, structure_ok):
                 offenders = _offenders(node, env)
             except Exception:
                 offenders = None
-            entry = {"id": rule["id"], "description": rule["description"], "offenders": offenders}
+            entry = {"id": rule["id"], "description": rule["description"], "fix": rule.get("fix", ""), "offenders": offenders}
             (warnings if rule.get("level") == "warning" else failures).append(entry)
         except Exception as e:  # a rule that cannot run on this mission (usually because the structure is wrong)
             if structure_ok:

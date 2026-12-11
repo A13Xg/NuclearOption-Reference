@@ -9,6 +9,7 @@
     "brief": {"const": 1, "description": "format version"},
     "mission": {"type": "string", "description": "the mission this brief is for (informational)"},
     "_help": {"type": "object", "description": "what each field holds; ignored"},
+    "_plan": {"type": "array", "description": "the plan's entries (id, side, type, where, why) the draft copies for the writer; ignored"},
     "variant": {"enum": ["auto", "basic", "standard", "full"]},
     "operation": {"type": "string", "minLength": 1, "maxLength": 28, "description": "the operation's name without 'Operation'"},
     "callsign": {"type": "string", "minLength": 1, "maxLength": 16},

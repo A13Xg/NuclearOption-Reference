@@ -2,7 +2,7 @@
  "name": "patrol_boat",
  "map": "Terrain_naval",
  "description": "Sink two Primeva patrol boats off the island with the attack helicopter",
- "player": {"faction": "Boscali", "aircraft": {"type": "AttackHelo1", "at": {"x": 36000, "z": 2000}, "agl": 200, "heading": 315, "speed": 60, "loadout": "armed"}},
+ "player": {"faction": "Boscali", "aircraft": {"type": "AttackHelo1", "at": {"x": 36000, "z": 2000}, "agl": 200, "heading": 315, "speed": 60, "loadout": "strike"}},
  "airbases": [{"name": "Island5 Airstrip", "owner": "Boscali"}],
  "units": [
   {"kind": "fleet", "id": "Patrol", "type": "PatrolBoat1", "faction": "Primeva", "at": {"auto": "water", "near": {"x": 30000, "z": 8000}}, "heading": 90, "count": 2, "spacing": 400}

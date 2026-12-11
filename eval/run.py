@@ -43,7 +43,8 @@ sys.path.insert(0, TOOLS_DIR)
 import evaluate  # noqa: E402
 
 CATALOG_COMMANDS = ("guide", "find", "use", "where", "can", "threats", "list")
-ENGINE_COMMANDS = ("new", "show", "build")
+ENGINE_COMMANDS = ("new", "plan", "show", "build")
+JSON_COMMANDS = ("plan", "build")   # the harness asks these for JSON and feeds their structured problems back first
 # parts of the repository the model may not read: the answers (eval/), the repository's history and anything machine-local
 READ_DENY = ("eval", ".git", ".claude", "work", "logs", "exportedMissions", "analysis")
 
@@ -60,8 +61,10 @@ TOOLS = [
          "required": ["command"]}},
     {"name": "missionEngine",
      "description": "Run `python tools/missionEngine.py COMMAND NAME ARGS...` from the repository root and return its output: new (start a "
-                    "mission, from a pattern or a spec file), show (what a mission holds; --spec prints the whole spec), build (compile and "
-                    "verify; `--spec FILE` first replaces the mission's spec with FILE from your work folder; the report is JSON).",
+                    "mission, from a pattern or a spec file), plan (check the spec's intent.plan alone, before placing anything: `plan NAME --spec FILE`), "
+                    "show (what a mission holds; --spec prints the whole spec), build (compile and verify; `--spec FILE` first replaces the mission's "
+                    "spec with FILE from your work folder; the report is JSON). The problems of plan and build come first, one per line: "
+                    "path, rule, message and fix.",
      "parameters": {"type": "object", "properties": {
          "command": {"type": "string", "enum": list(ENGINE_COMMANDS)},
          "args": {"type": "array", "items": {"type": "string"}, "description": "the mission name, then the options, one per item"}},
@@ -84,7 +87,8 @@ HARNESS_NOTE = """
 ## This session (an evaluation run)
 There is no shell. Four tools stand in for the commands above:
 - catalogUse: `python tools/catalogUse.py COMMAND ARGS...` (guide, find, use, where, can, threats, list);
-- missionEngine: `python tools/missionEngine.py COMMAND ARGS...` (new, show, build; build reports as JSON);
+- missionEngine: `python tools/missionEngine.py COMMAND ARGS...` (new, plan, show, build; plan and build report as JSON, their problems first:
+  path, rule, message and the one-line fix; fix the entry each path names and build again);
 - read_file: a file of the repository (REFERENCE.md is skills/nuclear-option-missions/REFERENCE.md) or one you wrote;
 - write_file: a file in your work folder (a spec); pass its name to `build NAME --spec FILE`.
 Name the mission `{name}`. Nobody answers questions in this session: choose, and say so in your final message. The session log
@@ -184,7 +188,7 @@ class Sandbox:
                     why = self._arg_path_ok(cand)
                     if why:
                         return f"ERROR: {why}"
-        if tool == "missionEngine" and cmd == "build" and "--json" not in rest:
+        if tool == "missionEngine" and cmd in JSON_COMMANDS and "--json" not in rest:
             rest.append("--json")
         try:
             r = subprocess.run([sys.executable, os.path.join(TOOLS_DIR, tool + ".py"), cmd, *rest], cwd=self.files, env=self.env,
@@ -192,6 +196,8 @@ class Sandbox:
         except subprocess.TimeoutExpired:
             return f"ERROR: timed out after {self.timeout} s"
         out = (r.stdout or "") + (("\n[stderr]\n" + r.stderr) if r.stderr.strip() else "")
+        if tool == "missionEngine" and cmd in JSON_COMMANDS:
+            out = problems_first(r.stdout) + out
         return clip(f"[exit {r.returncode}]\n{out}", self.max_output)
 
     def _read(self, args):
@@ -223,6 +229,28 @@ class Sandbox:
         with open(p, "w", encoding="utf-8", newline="\n") as f:
             f.write(content)
         return f"wrote {name} ({len(content)} characters)"
+
+
+def problems_first(stdout, limit=40):
+    """The structured problems of a plan or build report (--json), one line each, so that a clipped report still shows every failing entry:
+    `PATH (ID) [RULE] MESSAGE -> fix: FIX`. Empty when the output is not JSON or has no problems."""
+    try:
+        rep = json.loads(stdout)
+    except ValueError:
+        return ""
+    probs = rep.get("problems") if isinstance(rep, dict) else None
+    if not probs:
+        return ""
+    lines = [f"PROBLEMS ({len(probs)}): fix the entry each path names, then run the command again"]
+    for p in probs[:limit]:
+        if isinstance(p, dict):
+            who = p.get("path", "") + (f" ({p['id']})" if p.get("id") and p.get("id") != p.get("path") else "")
+            lines.append(f"- {who} [{p.get('rule')}] {p.get('message')} -> fix: {p.get('fix')}")
+        else:
+            lines.append(f"- {p}")
+    if len(probs) > limit:
+        lines.append(f"... and {len(probs) - limit} more")
+    return "\n".join(lines) + "\n\nFULL REPORT:\n"
 
 
 # ---- providers ------------------------------------------------------------------------------------------------------------------------------

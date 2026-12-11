@@ -23,6 +23,10 @@ Every failure falls in exactly one bucket:
   intent       the mission builds and verifies, but the case's `expect` is not met
 When a failure has problems of several kinds, schema wins over spatial, and spatial over referential (a unit that cannot be placed
 also makes every later reference to it fail).
+
+The bucket of a problem comes from its rule id (every compile and verify problem carries one: tools/nomlib/problems.py). The mapping is
+explicit: nomlib.problems.RULES gives the compiler's rules their bucket, SPATIAL_RULES and REFERENTIAL_RULES the validator's (rules.json),
+and any other rule is schema. A problem given as plain text (an older result file) is classified from its words, as before.
 """
 import argparse
 import copy
@@ -35,6 +39,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paths  # noqa: E402
 import verification  # noqa: E402
 from nomlib import intent  # noqa: E402
+from nomlib import problems as problems_mod  # noqa: E402
 from nomlib.compile import SpecError, compile_spec  # noqa: E402
 
 CASES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "eval", "cases")
@@ -46,10 +51,10 @@ REFERENTIAL_RE = re.compile(r"is not a unit or group id|is not an event id|not e
                             r"not defined before this entry|is not a [\w ]+ key|not weapon mounts|does not exist|auto\.near could not be resolved|"
                             r"^graph: |^events: not compiled")
 SPATIAL_RE = re.compile(r"terrain data|over water|open water|not on land|not above \S+ m \(water\)|sea bed|site found|max_move|runway|ground \S+ m")
-# rules of rules.json by bucket; any other rule at error level is schema
-SPATIAL_RULES = {"vehicles-not-buried", "vehicles-not-over-water", "destroyer-in-water", "containers-not-buried", "ships-clear-of-land", "units-inside-map-grid"}
-REFERENTIAL_RULES = {"loadout-key-known", "unit-type-in-registry", "missile-type-known", "pilot-type-known", "objective-outcomes-exist",
-                     "airbase-names-known", "references-exist", "faction-supply-types-known", "faction-restricted-aircraft-known"}
+# rules of rules.json by bucket; any other rule at error level is schema (one table, in nomlib/problems.py)
+SPATIAL_RULES = problems_mod.SPATIAL_RULES
+REFERENTIAL_RULES = problems_mod.REFERENTIAL_RULES
+BUCKET_OF_RULE = problems_mod.BUCKET   # rule id -> bucket, for every rule the compiler and the validator name
 
 
 def load_case(ref):
@@ -106,7 +111,7 @@ def load_mission(ref, work=None):
                 spec = json.load(f)
             out = compile_spec(copy.deepcopy(spec))
         except SpecError as e:
-            return {"mission": None, "report": None, "problems": list(e.problems)}
+            return {"mission": None, "report": None, "problems": list(e.problems), "problem_details": problems_mod.as_dicts(e.problems)}
         except ValueError as e:   # spec.json is not JSON
             return {"mission": None, "report": None, "problems": [f"spec.json is not valid JSON: {e}"]}
         except Exception as e:   # a spec so broken the compiler trips
@@ -118,11 +123,19 @@ def load_mission(ref, work=None):
     return {"mission": None, "report": None, "problems": [f"no mission {ref!r}: no spec in {work} and no such mission file"]}
 
 
+def bucket_of_problem(p):
+    """One problem's bucket: from its rule id (a Problem or a problem dict), else from its words (plain text)."""
+    rule = p.get("rule") if isinstance(p, dict) else getattr(p, "rule", None)
+    if rule:
+        b = problems_mod.bucket_of_rule(rule)
+        return b if b in ("schema", "spatial", "referential") else "schema"
+    p = str(p.get("text", p.get("message", ""))) if isinstance(p, dict) else str(p)
+    return "referential" if REFERENTIAL_RE.search(p) else "spatial" if SPATIAL_RE.search(p) else "schema"
+
+
 def bucket_of_problems(problems):
     """The bucket of a spec that does not compile: schema unless every problem is spatial or referential."""
-    kinds = set()
-    for p in problems:
-        kinds.add("referential" if REFERENTIAL_RE.search(p) else "spatial" if SPATIAL_RE.search(p) else "schema")
+    kinds = {bucket_of_problem(p) for p in problems}
     return next((b for b in BUCKETS if b in kinds), "schema")
 
 
@@ -146,7 +159,7 @@ def bucket_of(res):
     if res.get("pass"):
         return None
     if res.get("problems") or res.get("mission_found") is False:
-        return bucket_of_problems(res.get("problems") or [])
+        return bucket_of_problems(res.get("problem_details") or res.get("problems") or [])
     rows = res.get("rows") or []
     if rows and not rows[0]["ok"] and rows[0]["item"] == "verification":
         return bucket_of_verification(res.get("verification") or {})
@@ -173,7 +186,7 @@ def evaluate_ref(case, ref, work=None):
     m = load_mission(ref, work)
     if m["mission"] is None:
         res = {"case": case.get("id"), "rung": case.get("rung"), "status": case.get("status", "counted"), "score": 0.0, "pass": False,
-               "rows": [], "problems": m["problems"], "mission_found": False}
+               "rows": [], "problems": [str(p) for p in m["problems"]], "problem_details": m.get("problem_details") or problems_mod.as_dicts(m["problems"]), "mission_found": False}
         res["bucket"] = bucket_of(res)
         return res
     return evaluate(case, m["mission"], m["report"])

@@ -7,6 +7,7 @@
     "faction": "Boscali",
     "aircraft": {
       "type": "Fighter1",
+      "loadout": "air",
       "at": {
         "x": -20000,
         "z": -20000

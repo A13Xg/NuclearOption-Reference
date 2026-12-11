@@ -153,10 +153,10 @@
     "section": "aircraft",
     "lookup": "python tools/catalogUse.py use AttackHelo1",
     "loadout_presets": [
-     "armed",
-     "empty",
-     "hook",
-     "armed_hook"
+     "air",
+     "strike",
+     "sead",
+     "empty"
     ],
     "stations": 5
    }
@@ -365,10 +365,10 @@
     "section": "aircraft",
     "lookup": "python tools/catalogUse.py use CAS1",
     "loadout_presets": [
-     "armed",
-     "empty",
-     "hook",
-     "armed_hook"
+     "air",
+     "strike",
+     "sead",
+     "empty"
     ],
     "stations": 8
    }
@@ -510,10 +510,10 @@
     "section": "aircraft",
     "lookup": "python tools/catalogUse.py use COIN",
     "loadout_presets": [
-     "armed",
-     "empty",
-     "hook",
-     "armed_hook"
+     "air",
+     "strike",
+     "sead",
+     "empty"
     ],
     "stations": 6
    }
@@ -658,10 +658,9 @@
     "section": "aircraft",
     "lookup": "python tools/catalogUse.py use Darkreach",
     "loadout_presets": [
-     "armed",
-     "empty",
-     "hook",
-     "armed_hook"
+     "strike",
+     "antiship",
+     "empty"
     ],
     "stations": 4
    }
@@ -781,10 +780,11 @@
     "section": "aircraft",
     "lookup": "python tools/catalogUse.py use EW1",
     "loadout_presets": [
-     "armed",
-     "empty",
-     "hook",
-     "armed_hook"
+     "air",
+     "strike",
+     "sead",
+     "antiship",
+     "empty"
     ],
     "stations": 5
    }
@@ -926,10 +926,11 @@
     "section": "aircraft",
     "lookup": "python tools/catalogUse.py use FastBomber1",
     "loadout_presets": [
-     "armed",
-     "empty",
-     "hook",
-     "armed_hook"
+     "air",
+     "strike",
+     "sead",
+     "antiship",
+     "empty"
     ],
     "stations": 5
    }
@@ -1056,10 +1057,11 @@
     "section": "aircraft",
     "lookup": "python tools/catalogUse.py use Fighter1",
     "loadout_presets": [
-     "armed",
-     "empty",
-     "hook",
-     "armed_hook"
+     "air",
+     "strike",
+     "sead",
+     "antiship",
+     "empty"
     ],
     "stations": 4
    }
@@ -1238,10 +1240,16 @@
     "section": "aircraft",
     "lookup": "python tools/catalogUse.py use Multirole1",
     "loadout_presets": [
-     "armed",
+     "air",
+     "strike",
+     "sead",
+     "antiship",
      "empty",
      "hook",
-     "armed_hook"
+     "air_hook",
+     "strike_hook",
+     "sead_hook",
+     "antiship_hook"
     ],
     "stations": 7
    }
@@ -1397,10 +1405,10 @@
     "section": "aircraft",
     "lookup": "python tools/catalogUse.py use QuadVTOL1",
     "loadout_presets": [
-     "armed",
-     "empty",
-     "hook",
-     "armed_hook"
+     "air",
+     "strike",
+     "sead",
+     "empty"
     ],
     "stations": 7
    }
@@ -1550,10 +1558,11 @@
     "section": "aircraft",
     "lookup": "python tools/catalogUse.py use SmallFighter1",
     "loadout_presets": [
-     "armed",
-     "empty",
-     "hook",
-     "armed_hook"
+     "air",
+     "strike",
+     "sead",
+     "antiship",
+     "empty"
     ],
     "stations": 5
    }
@@ -1639,10 +1648,9 @@
     "section": "aircraft",
     "lookup": "python tools/catalogUse.py use UFO",
     "loadout_presets": [
-     "armed",
-     "empty",
-     "hook",
-     "armed_hook"
+     "air",
+     "strike",
+     "empty"
     ],
     "stations": 4
    }
@@ -1793,10 +1801,10 @@
     "section": "aircraft",
     "lookup": "python tools/catalogUse.py use UtilityHelo1",
     "loadout_presets": [
-     "armed",
-     "empty",
-     "hook",
-     "armed_hook"
+     "air",
+     "strike",
+     "sead",
+     "empty"
     ],
     "stations": 7
    }
@@ -1953,10 +1961,9 @@
     "section": "aircraft",
     "lookup": "python tools/catalogUse.py use VTOLTrainer1",
     "loadout_presets": [
-     "armed",
-     "empty",
-     "hook",
-     "armed_hook"
+     "air",
+     "strike",
+     "empty"
     ],
     "stations": 6
    }
@@ -2102,10 +2109,12 @@
     "section": "aircraft",
     "lookup": "python tools/catalogUse.py use trainer",
     "loadout_presets": [
-     "armed",
+     "air",
+     "strike",
      "empty",
      "hook",
-     "armed_hook"
+     "air_hook",
+     "strike_hook"
     ],
     "stations": 5
    }

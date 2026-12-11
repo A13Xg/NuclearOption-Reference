@@ -40,7 +40,7 @@
       "name": "at",
       "type": "position",
       "required": true,
-      "doc": "Where. {x, z} metres; or a grid reference string such as 'Hj80'; or {unit: id, range: m, bearing: deg}; or {airbase: name, range: m, bearing: deg}; or {auto: 'land'|'water', near: {x, z}, radius: m, index: n, max_move: m, spacing: m (default 600), airbase_clear: m (default 1000), relief: m (default 6), prefer: 'high'|'low'} to let the compiler pick a flat-land / open-water site (a move over 1 km is reported)."
+      "doc": "Where. {x, z} metres; or a grid reference string such as 'Hj80'; or {unit: id, range: m, bearing: deg}; or {airbase: name, range: m, bearing: deg}; or {auto: 'land'|'water', near: {x, z}, radius: m, index: n, max_move: m, spacing: m (default 600), airbase_clear: m (default 1000), relief: m (default 6), prefer: 'high'|'low', avoid: [unit, group or event ids] kept avoid_m away (default 1000)} to let the compiler pick a flat-land / open-water site (a move over 1 km is reported); or {from: airbase name or unit id, bearing: deg, km: n} (bearing is absolute: degrees clockwise from north); or {from: unit id or 'Player', ahead|behind|left|right: km} (relative to that unit's heading)."
     },
     {
       "name": "above_ground",
@@ -48,6 +48,12 @@
       "required": false,
       "doc": "Metres above the ground (world/terrain). 8 sat on the ground in the one test; containers are not in replays, so check by eye.",
       "default": 8.0
+    },
+    {
+      "name": "for",
+      "type": "string",
+      "required": false,
+      "doc": "The id of the intent.plan entry this unit fulfils (the plan, REFERENCE.md). INTENT counts the units of each entry, PLACEMENT lists the entry, and an aircraft with no loadout takes its entry's loadout."
     }
   ],
   "compiles_to": "an entry in 'containers'",

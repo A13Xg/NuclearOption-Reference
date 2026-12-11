@@ -4,13 +4,18 @@ Usage: python tools/missionEngine.py <command> NAME ...      (from the repo root
 
   new NAME [--map M] [--faction F] [--description T] [--pattern P] [--force]    start a mission (blank, or from a pattern)
   new NAME --spec FILE|-                  start a mission from a whole spec in a JSON file (or stdin); lists every problem
+  plan NAME [--spec FILE|-] [--json]      check the plan (the spec's intent.plan, the threat list) alone, before any unit is placed: keys, sides,
+                                          where, why, loadouts. Writes nothing. The procedure: request -> plan -> plan check -> spec -> build
   add NAME SECTION JSON [--replace]       append to units | events | airbases. JSON is one object or a list of them
-                                          (or - to read stdin, or @file). catalogUse.py use KEY prints the exact command for anything
+                                          (or - to read stdin, or @file). catalogUse.py use KEY prints the exact command for anything.
+                                          Refuses an entry with a problem of its own (unknown field, wrong type, unknown key or preset)
   set NAME PATH JSON                      set a field anywhere in the spec: player, map, description, settings, events.0.when ...
+                                          Refuses a value that gives the entry it lands in a problem of its own
   remove NAME SECTION ID                  remove a unit, event or airbase by id (airbase: by name)
   show NAME [--spec]                      what the mission holds so far and whether it builds; --spec prints the whole spec
   build NAME [--spec FILE|-] [--timeline] [--waive CODE] [--json]
-                                          --spec first replaces work/NAME/spec.json with the file (or stdin). Then compile the spec to work/NAME/NAME.json and verify it (verification.py): PASS or FAIL with metrics
+                                          --spec first replaces work/NAME/spec.json with the file (or stdin). Then compile the spec to work/NAME/NAME.json and verify it (verification.py): PASS or FAIL with metrics.
+                                          --json: one object; its "problems" are {path, id, rule, message, fix, bucket} (new, add and set take --json too)
   install NAME [--export game|local] [--as GAMENAME] [--force]
                                           (alias: export) copy a built, passing mission to the game's Missions folder and to
                                           exportedMissions/ in this repo (both by default; --export picks one). When the game's folder
@@ -57,7 +62,9 @@ import maps  # noqa: E402
 import paths  # noqa: E402
 import verification  # noqa: E402
 from nomlib import intent, library  # noqa: E402
-from nomlib.compile import SpecError, compile_spec  # noqa: E402
+from nomlib import plan as plan_mod  # noqa: E402
+from nomlib import problems as problems_mod  # noqa: E402
+from nomlib.compile import SpecError, check_entry, compile_spec  # noqa: E402
 from nomlib.ops import Mission, OpError  # noqa: E402
 
 WORK = verification.WORK
@@ -151,6 +158,35 @@ def trial(spec):
         return False, [f"{type(e).__name__}: {e}"]
 
 
+def status_data(spec):
+    """{"builds": bool, "units", "objectives", "outcomes"} or {"builds": false, "problems": [dicts]} for --json."""
+    ok, r = trial(spec)
+    if ok:
+        m = r["mission"]
+        return {"builds": True, "units": sum(len(m[k]) for k in ("aircraft", "vehicles", "ships", "buildings", "scenery", "containers")),
+                "objectives": len(m["objectives"]), "outcomes": len(m["outcomes"])}
+    return {"builds": False, "problems": problems_mod.as_dicts(r)}
+
+
+def want_json(a):
+    """--json on new (a.json), add and set (a.json_out: their JSON argument is a.json)."""
+    return bool(getattr(a, "json_out", False)) or getattr(a, "json", None) is True
+
+
+def emit(a, obj, code=0):
+    """--json output for new, add and set: one object on stdout, then exit."""
+    print(json.dumps(obj, indent=1, ensure_ascii=False))
+    sys.exit(code)
+
+
+def refuse(a, what, probs):
+    """Refuse an add or set whose new entry has problems of its own; nothing is saved."""
+    if want_json(a):
+        emit(a, {"ok": False, "refused": what, "problems": problems_mod.as_dicts(probs)}, 1)
+    lines = "".join(f"\n  - {p}\n    fix: {p.fix}" for p in probs)
+    die(f"REFUSED {what}: {len(probs)} problem(s) in the entry itself; nothing was saved{lines}")
+
+
 def status_line(spec, limit=6):
     ok, r = trial(spec)
     if ok:
@@ -191,6 +227,8 @@ def cmd_new(a):
         if a.map:
             spec["map"] = a.map
         save_spec(a.name, spec)
+        if want_json(a):
+            emit(a, {"ok": True, "created": f"work/{a.name}/spec.json", **status_data(spec)})
         print(f"created work/{a.name}/spec.json from {'stdin' if a.spec == '-' else a.spec.lstrip('@')}")
         print(status_line(spec, limit=1000))
         return
@@ -213,6 +251,8 @@ def cmd_new(a):
     else:
         spec = blank(a.name, a)
     save_spec(a.name, spec)
+    if want_json(a):
+        emit(a, {"ok": True, "created": f"work/{a.name}/spec.json", "pattern": a.pattern, **status_data(spec)})
     print(f"created work/{a.name}/spec.json" + (f" from pattern {a.pattern}" if a.pattern else ""))
     print(status_line(spec))
     if not a.pattern:
@@ -221,6 +261,21 @@ def cmd_new(a):
 
 def items_of(value):
     return value if isinstance(value, list) else [value]
+
+
+def cmd_plan(a):
+    """Check the plan (intent.plan) alone: no unit is placed and nothing is written."""
+    spec = spec_from_file(a.name, a.spec) if a.spec else load_spec(a.name)
+    res = plan_mod.check(spec)
+    if a.json:
+        print(json.dumps({"mission": a.name, "ok": not res["problems"], "entries": res["entries"], "problems": problems_mod.as_dicts(res["problems"]),
+                          "warnings": problems_mod.as_dicts(res["warnings"])}, indent=1, ensure_ascii=False))
+        sys.exit(0 if not res["problems"] else 1)
+    print(plan_mod.to_text(res, f"PLAN {a.name}"))
+    if res["problems"]:
+        print("\nFix the plan before placing anything: each problem says how. Then write the units (each with for: ID) and build.")
+        sys.exit(1)
+    print("\nThe plan checks. Next: write the units, each naming its entry with for: ID, then build" + (" (the warnings above are worth a look first)" if res["warnings"] else ""))
 
 
 def cmd_add(a):
@@ -234,6 +289,9 @@ def cmd_add(a):
             die(f"each {a.section} entry must be a JSON object, got {it!r}")
         if key not in it:
             die(f"every {a.section} entry needs a '{key}': {json.dumps(it)[:120]}")
+    probs = [p for i, it in enumerate(new) for p in check_entry(a.section, it, spec.get("map", "Terrain1"), f"{a.section}[{i if len(new) > 1 else 'new'}]")]
+    if probs:
+        refuse(a, f"add {a.section}", probs)
     lst = spec.setdefault(a.section, [])
     existing = {x.get(key): i for i, x in enumerate(lst)}
     done = []
@@ -248,6 +306,8 @@ def cmd_add(a):
             existing[it[key]] = len(lst) - 1
             done.append(f"added {a.section[:-1]} {it[key]}  ({a.section}: {len(lst)})")
     save_spec(a.name, spec)  # save before reporting, so a closed output pipe cannot leave a reported change unsaved
+    if want_json(a):
+        emit(a, {"ok": True, "done": done, **status_data(spec)})
     print("\n".join(done))
     print(status_line(spec))
 
@@ -272,12 +332,35 @@ def set_path(obj, path, value):
         die(f"cannot set {path!r}")
 
 
+def entry_at(spec, path):
+    """(section, entry, where) of the spec entry a set PATH lands in, for the local check; None for a path no check covers (description, notes)."""
+    parts = path.split(".")
+    if parts[0] in SECTIONS and len(parts) > 1 and parts[1].isdigit():
+        lst = spec.get(parts[0])
+        i = int(parts[1])
+        if isinstance(lst, list) and i < len(lst):
+            return parts[0], lst[i], f"{parts[0]}[{i}]"
+        return None
+    if parts[0] in ("player", "settings", "intent", "map"):
+        return parts[0], spec.get(parts[0]), parts[0]
+    return None
+
+
 def cmd_set(a):
     if a.path == "name":
         die("the name is the mission's folder; start a new mission to rename it")
     spec = load_spec(a.name)
+    old = entry_at(copy.deepcopy(spec), a.path)
     set_path(spec, a.path, parse_json(a.json))
+    at = entry_at(spec, a.path)
+    if at:
+        before = set(check_entry(old[0], old[1], spec.get("map", "Terrain1"), old[2])) if old and old[1] is not None and old[0] != "map" else set()
+        probs = [p for p in check_entry(at[0], at[1], spec.get("map", "Terrain1"), at[2]) if p not in before]   # only what this set brings in
+        if probs:
+            refuse(a, f"set {a.path}", probs)
     save_spec(a.name, spec)
+    if want_json(a):
+        emit(a, {"ok": True, "set": a.path, **status_data(spec)})
     print(f"set {a.path}")
     print(status_line(spec))
 
@@ -411,8 +494,11 @@ def print_relies_and_placement(report):
         print(f"  {'id':<24} {'list':<10} {'x':>7} {'z':>7} {'grid':<5} {'ground':>6} {'relief':>6}  objectives; nearest waypoint of a reached event")
         for p in rows:
             np_ = p.get("nearest_point")
+            air = (p.get("air") or {})
             print(f"  {p['id'][:24]:<24} {str(p['list']):<10} {p['x']:>7} {p['z']:>7} {p['grid']:<5} {str(p['ground_m']):>6} {str(p['relief_m']):>6}  {', '.join(p['objectives'])}"
-                  + (f"{'; ' if p['objectives'] else ''}{np_['distance_m'] / 1000:.1f} km from {np_['objective']}" if np_ else ""))
+                  + (f"{'; ' if p['objectives'] else ''}{np_['distance_m'] / 1000:.1f} km from {np_['objective']}" if np_ else "")
+                  + (f"{'; ' if p['objectives'] or np_ else ''}plan {p['plan']}" + (f" ({p['plan_where']})" if p.get("plan_where") else "") if p.get("plan") else "")
+                  + (f"  AIR START {air['alt_m']} m ({air['agl_m']} m AGL, the {air['source']})" if str(air.get("source", "")).startswith("default") else ""))
     for uid, legs in report.get("routes", {}).items():
         km = sum(l["length_m"] for l in legs) / 1000
         last = legs[-1]["arrives_s"] if legs else None
@@ -421,6 +507,20 @@ def print_relies_and_placement(report):
     for mv in report.get("auto_moves", []):
         if mv["moved_m"] > 0:
             print(f"  auto: {mv['where']} placed {mv['moved_m']} m from its 'near' point")
+    line = air_start_line(report)
+    if line:
+        print("  " + line)
+
+
+def air_start_line(report):
+    """The default air start (AIR_START_AGL_M, nomlib/defaults.py) as one line for PLACEMENT and the handover; None when no aircraft took it."""
+    air = report.get("default_air_starts") or {}
+    if not air:
+        return None
+    ids = sorted(air)
+    agl = next(iter(air.values()))["agl_m"]
+    return (f"AIR START DEFAULT: {', '.join(ids[:6])}" + (f" and {len(ids) - 6} more" if len(ids) > 6 else "") + f" start {agl} m above the ground (no alt or agl given). "
+            f"Say agl or alt if that is not what you want, and name it in the handover")
 
 
 def briefing_reminder(name):
@@ -443,19 +543,24 @@ def cmd_build(a):
     ok, r = trial(spec)
     if not ok:
         if a.json:
-            print(json.dumps({"mission": a.name, "verification_status": "CANNOT BUILD", "problems": r}, indent=1))
+            print(json.dumps({"mission": a.name, "verification_status": "CANNOT BUILD", "problems": problems_mod.as_dicts(r)}, indent=1, ensure_ascii=False))
             sys.exit(1)
         print(f"CANNOT BUILD {a.name}: the spec has {len(r)} problem(s)")
         for p in r:
             print("  -", p)
+            if getattr(p, "fix", None):
+                print(f"    fix [{p.rule}]: {p.fix}")
         sys.exit(1)
     mission = r["mission"]
     write_json(mission_path(a.name), mission)
     rep = verification.verify(mission, waive=a.waive)
     rows = intent.compare(spec["intent"], mission, rep, r["report"]) if rep["ok"] and spec.get("intent") else None
     intent_ok = rows is None or all(x["ok"] for x in rows)
-    if a.json:   # one object for agents and scripts: the build report, the verification report and the intent comparison
-        print(json.dumps({"mission": a.name, "file": f"work/{a.name}/{a.name}.json", "verification_status": rep["status"], "intent_ok": intent_ok,
+    if a.json:   # one object for agents and scripts: the build report, the verification report and the intent comparison, and every problem in one shape
+        probs = problems_mod.as_dicts(problems_mod.from_verification(rep)) + [
+            problems_mod.Problem(f"intent.{x['item']}", f"expected {x['expected']}; got {x['got']}", "intent-miss").as_dict() for x in rows or [] if not x["ok"]]
+        print(json.dumps({"mission": a.name, "file": f"work/{a.name}/{a.name}.json", "verification_status": rep["status"], "intent_ok": intent_ok, "problems": probs,
+                          "air_start": air_start_line(r["report"]),
                           "build": {k: v for k, v in r["report"].items() if k != "validator"}, "verification": rep, "intent": rows}, indent=1, default=list))
         sys.exit(0 if rep["ok"] and intent_ok else 1)
     for w in r["report"]["warnings"]:
@@ -470,6 +575,9 @@ def cmd_build(a):
             print('\nThe mission does not match its intent: change the spec, or if the difference is deliberate add intent.waive {"ITEM": "reason"} and tell the user why')
             sys.exit(1)
     if rep["ok"]:
+        line = air_start_line(r["report"])
+        if line:
+            print(f"\nFOR THE HANDOVER: {line}")
         print(f"\nPlay it: python tools/missionEngine.py install {a.name}")
         note = briefing_reminder(a.name)
         if note:
@@ -643,7 +751,7 @@ def cmd_sweep(a):
 # ---- ops: edit a finished mission file ------------------------------------------------------------------------------------------------------
 OPS_USAGE = {"get": "get KIND NAME", "refs": "refs KIND NAME", "rename": "rename KIND OLD NEW", "remove": "remove KIND NAME [--cascade]", "clone": "clone KIND NAME COUNT [DX DZ]",
              "move": "move SELECTOR DX DZ [--dy DY]", "height": "height SELECTOR Y [--ground]", "heading": "heading SELECTOR DEGREES", "faction": "faction SELECTOR NAME",
-             "loadout": "loadout SELECTOR armed|empty|hook|armed_hook|[keys]", "field": "field SELECTOR PATH JSON", "translate": "translate DX DZ"}
+             "loadout": "loadout SELECTOR air|strike|sead|antiship|ROLE_hook|empty|hook|[keys]", "field": "field SELECTOR PATH JSON", "translate": "translate DX DZ"}
 OPS_MIN = {"get": 2, "refs": 2, "rename": 3, "remove": 2, "clone": 3, "move": 3, "height": 2, "heading": 2, "faction": 2, "loadout": 2, "field": 3, "translate": 2}
 
 
@@ -728,8 +836,13 @@ def main(argv=None):
     sp = ap.add_subparsers(dest="cmd", required=True)
     s = sp.add_parser("new"); s.add_argument("name"); s.add_argument("--map"); s.add_argument("--faction", choices=["Boscali", "Primeva"]); s.add_argument("--description"); s.add_argument("--spec", metavar="FILE", help="the whole spec from a JSON file (or - for stdin)")
     s.add_argument("--pattern"); s.add_argument("--force", action="store_true"); s.set_defaults(f=cmd_new)
-    s = sp.add_parser("add"); s.add_argument("name"); s.add_argument("section"); s.add_argument("json"); s.add_argument("--replace", action="store_true"); s.set_defaults(f=cmd_add)
-    s = sp.add_parser("set"); s.add_argument("name"); s.add_argument("path"); s.add_argument("json"); s.set_defaults(f=cmd_set)
+    s.add_argument("--json", action="store_true", help="one JSON object: what was created and whether it builds, with structured problems")
+    s = sp.add_parser("plan"); s.add_argument("name"); s.add_argument("--spec", metavar="FILE", help="check the plan in this JSON file (or - for stdin) instead of work/NAME/spec.json; nothing is written")
+    s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_plan)
+    s = sp.add_parser("add"); s.add_argument("name"); s.add_argument("section"); s.add_argument("json"); s.add_argument("--replace", action="store_true")
+    s.add_argument("--json", dest="json_out", action="store_true", help="one JSON object: what was done or refused, with structured problems"); s.set_defaults(f=cmd_add)
+    s = sp.add_parser("set"); s.add_argument("name"); s.add_argument("path"); s.add_argument("json")
+    s.add_argument("--json", dest="json_out", action="store_true", help="one JSON object: what was done or refused, with structured problems"); s.set_defaults(f=cmd_set)
     s = sp.add_parser("remove"); s.add_argument("name"); s.add_argument("section"); s.add_argument("id"); s.set_defaults(f=cmd_remove)
     s = sp.add_parser("show"); s.add_argument("name"); s.add_argument("--spec", action="store_true"); s.set_defaults(f=cmd_show)
     s = sp.add_parser("build"); s.add_argument("name"); s.add_argument("--timeline", action="store_true"); s.add_argument("--spec", metavar="FILE", help="replace the spec with this JSON file (or - for stdin), then build"); s.add_argument("--json", action="store_true", help="one JSON object: build report, verification, intent"); s.add_argument("--waive", action="append", default=[], choices=verification.WAIVABLE, help="accept a mission with no units, nobody to fly or no ending"); s.set_defaults(f=cmd_build)
