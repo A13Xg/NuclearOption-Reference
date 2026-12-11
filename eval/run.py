@@ -171,10 +171,19 @@ class Sandbox:
             return "ERROR: args must be a list of strings"
         rest = [str(x) for x in rest]
         for i, v in enumerate(rest):
-            if v.startswith("@") or (i and rest[i - 1] == "--spec"):
-                why = self._arg_path_ok(v.lstrip("@") if v.startswith("@") else v)
-                if why:
-                    return f"ERROR: {why}"
+            opt, _, val = v.partition("=") if v.startswith("--") else (v, "", "")
+            if opt.startswith("--") and opt != "--spec" and "--spec".startswith(opt):
+                return f"ERROR: write the option in full: --spec, not {opt}"   # argparse would accept the abbreviation
+            # every value that could name a file is checked, whatever option it follows (--spec FILE, --spec=FILE, @FILE, a bare path)
+            for cand in ([val] if val else []) + ([] if v.startswith("--") else [v]):
+                cand = cand[1:] if cand.startswith("@") else cand
+                is_path = (cand.startswith("@") or v.startswith("@") or (i and rest[i - 1] == "--spec") or opt == "--spec"
+                           or "/" in cand or "\\" in cand or ".." in cand or os.path.isabs(cand)
+                           or os.path.exists(os.path.join(self.files, cand)))
+                if is_path:
+                    why = self._arg_path_ok(cand)
+                    if why:
+                        return f"ERROR: {why}"
         if tool == "missionEngine" and cmd == "build" and "--json" not in rest:
             rest.append("--json")
         try:

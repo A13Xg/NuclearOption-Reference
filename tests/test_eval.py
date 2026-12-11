@@ -180,6 +180,10 @@ def test_sandbox_confines_reads_writes_and_commands(tmp_path):
     assert box.call("read_file", {"path": "spec.json"}) == "{}"
     assert box.call("missionEngine", {"command": "install", "args": ["x"]}).startswith("ERROR")
     assert box.call("catalogUse", {"command": "rm", "args": []}).startswith("ERROR")
+    outside = os.path.join(os.path.dirname(ROOT), "secret.json")
+    for args in (["x", "--spec=" + outside], ["x", "--spe", outside], ["x", "--spec", "../../secret.json"],
+                 ["x", "--spec", "@" + outside], ["x", outside]):
+        assert box.call("missionEngine", {"command": "build", "args": args}).startswith("ERROR"), args
     assert box.call("missionEngine", {"command": "build", "args": ["x", "--spec", "../../secret.json"]}).startswith("ERROR")
     assert box.call("missionEngine", {"command": "build", "args": ["x", "--spec", "-"]}).startswith("ERROR")
     assert box.call("shell", {}).startswith("ERROR")
