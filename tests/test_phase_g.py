@@ -1,4 +1,4 @@
-"""Phase G (decFixUpdate.md): stale events (about), one spelling for weather and time, RELIES ON flags, the agl-inside-at error,
+"""Playability checks (December 2026): stale events (about), one spelling for weather and time, RELIES ON flags, the agl-inside-at error,
 and the briefing warning for timed calls a forced variant hides."""
 import copy
 

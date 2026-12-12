@@ -221,11 +221,15 @@ def derive(mp, feats, ms, mab):
     sizes = ndimage.sum(land, lab, range(1, n + 1)) * CELL * CELL
     order = sorted(range(1, n + 1), key=lambda i: -sizes[i - 1])
     used = {}
+    game_names = set()
 
     for gn in list(anchors) + [mm["name"] for mm in MENTIONS if mm["map"] == mp]:
         used[gn.lower()] = 1   # a label never repeats a game name, in any case
+        game_names.add(gn.lower())
 
     def uniq(base):
+        if base.lower() in game_names:   # not a numbered twin of a game name ("central inlet 2" beside the game's Central Inlet)
+            base = re.sub(r"^central\b", "mid-island", base) if base.lower().startswith("central") else f"other {base}"
         k = base.lower()
         used[k] = used.get(k, 0) + 1
         return base if used[k] == 1 else f"{base} {used[k]}"

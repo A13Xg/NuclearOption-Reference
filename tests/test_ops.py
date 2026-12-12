@@ -1,4 +1,4 @@
-"""Edits of a finished mission (missionEngine.py ops: remove, clone, move, loadout and their refusals), sweep, and a corrupt spec.json (decFixUpdate E9)."""
+"""Edits of a finished mission (missionEngine.py ops: remove, clone, move, loadout and their refusals), sweep, and a corrupt spec.json (December 2026)."""
 import json
 import os
 

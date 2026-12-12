@@ -1,4 +1,4 @@
-"""The plan (intent.plan), reference positions, structured problems and the local checks of add and set (decFixUpdate E1, E2, E5, E6, E7, E8)."""
+"""The plan (intent.plan), reference positions, structured problems and the local checks of add and set (December 2026)."""
 import copy
 import json
 import math

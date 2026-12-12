@@ -1,4 +1,4 @@
-"""Loadout role presets (decFixUpdate E4): built from each aircraft's own stations, refused when the aircraft cannot fill the role, 'armed' retired."""
+"""Loadout role presets (December 2026): built from each aircraft's own stations, refused when the aircraft cannot fill the role, 'armed' retired."""
 import pytest
 
 import validate_mission as vm

@@ -46,7 +46,7 @@ def test_every_case_names_itself_and_drafts_are_marked():
 def test_iraqi_freedom_expects_a_second_wave_that_strikes_the_ground():
     exp = evaluate.load_case("iraqi_freedom")["expect"]
     assert exp["loadouts"]["Boscali"]["strike"]["min"] >= 2 and exp["actions"]["SpawnUnit"]["min"] >= 1
-    assert "Boscali" not in exp["units"]   # no aircraft type stands in for the strike role any more (decFixUpdate E4)
+    assert "Boscali" not in exp["units"]   # no aircraft type stands in for the strike role any more (December 2026)
 
 
 @pytest.mark.parametrize("name", sorted(f[:-10] for f in os.listdir(FIXTURES) if f.endswith(".spec.json")))

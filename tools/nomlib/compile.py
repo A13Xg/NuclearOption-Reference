@@ -488,7 +488,7 @@ class Compiler:
         return out
 
     STEEP = 0.4   # a grade over 40 % across 100 m is reported
-    LOW_GROUND_M = 15.0   # vehicles on ground at or below this height are warned about, not refused (decFixUpdate A7: the game's own missions
+    LOW_GROUND_M = 15.0   # vehicles on ground at or below this height are warned about, not refused (December 2026: the game's own missions
                           # stand vehicles down to 1 m above sea level, 20 m from the water; no play test of such spots yet)
 
     def route_legs(self, start, pts, kind, speed_ms, uid, where):

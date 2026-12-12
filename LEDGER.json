@@ -1,5 +1,5 @@
 {
- "next_id": 42,
+ "next_id": 43,
  "entries": [
   {
    "id": 4,
@@ -190,6 +190,11 @@
    "id": 41,
    "text": "Phase G part 4: difficulty at the declared approach height with terrain line of sight, intent depth.max_flat, compose patrol (spawns and headings only), line of sight in the way-in estimate",
    "added": "2026-12-12T17:17:25Z"
+  },
+  {
+   "id": 42,
+   "text": "Phase H: close-out folded into ROADMAP (Done A-G, owner play-test list), decFixUpdate.md retired, Ignus label renamed",
+   "added": "2026-12-12T23:26:25Z"
   }
  ]
 }
