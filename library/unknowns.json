@@ -414,6 +414,37 @@
    "test": "mixed",
    "value": "high",
    "how": "The same route with no enemies, with an enemy in sight of the route, and with one out of sight; compare the tracks."
+  },
+  {
+   "id": "unk.helo-air-start-speed",
+   "text": "The speed a helicopter needs when it starts in the air. The compiler gives every air start 200 m/s unless the unit sets speed (150 m/s in a formation); no fact or game value says what a helicopter does with it. AttackHelo1 has been air-started as the player (unk.player-aircraft-types), at a speed not recorded.",
+   "entities": [
+    "unit.aircraft"
+   ],
+   "test": "headless",
+   "value": "medium",
+   "how": "Air-start AttackHelo1 and UtilityHelo1 at 0, 40 and 200 m/s and read their speed and height for 30 s in a replay."
+  },
+  {
+   "id": "unk.player-aircraft-choice",
+   "text": "Which aircraft the player can buy at a spawn: the catalog gives each aircraft's rank and cost (cost_musd) from the game's files, and the settings give the starting rank (missionSettings.playerStartingRank) and the funds (faction playerJoinAllowance, startingBalance), but how the game compares them was not played; one run let the player buy an EW-25 Medusa at a carrier (fact spawn.player-carrier).",
+   "entities": [
+    "shell.player",
+    "shell.settings"
+   ],
+   "test": "player",
+   "value": "high",
+   "how": "Spawn with no player aircraft at a faction airbase with playerStartingRank below and at an aircraft's rank, and join allowance below and above its cost; note which aircraft are offered."
+  },
+  {
+   "id": "unk.auto-town",
+   "text": "Whether units placed by auto: 'town' (a road point inside a built-up area from the game's map assets) stand clear of the town's own buildings; no such placement was played.",
+   "entities": [
+    "position.auto"
+   ],
+   "test": "headless",
+   "value": "medium",
+   "how": "Place a few vehicles with auto: 'town' and read their positions and survival in a replay."
   }
  ]
 }

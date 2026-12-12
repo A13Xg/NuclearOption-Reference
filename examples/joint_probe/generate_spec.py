@@ -84,7 +84,7 @@ events = [
 spec = {
     "map": "Terrain1",
     "description": "Joint Probe: what the AI does in the roles a player would fly (striker, jammer, fighter, transport), one variable per time window",
-    "settings": {"environment": {"timeOfDay": 9.5}, "missionSettings": {"playerStartingRank": 4}, "factions": {"Primeva": {"preventJoin": True}}},
+    "settings": {"environment": {"time_of_day": 9.5}, "missionSettings": {"playerStartingRank": 4}, "factions": {"Primeva": {"preventJoin": True}}},
     "player": {"faction": "Boscali", "aircraft": {"type": "QuadVTOL1", "at": PLAYER_START, "agl": 300, "heading": round(BEARING_TO_DROP), "speed": 100, "loadout": CARGO}},
     "airbases": [{"name": "Maris Airport", "owner": "Boscali"}, {"name": "South Boscali General Aviation", "owner": "Boscali"},
                  {"name": "Dustbowl Highway Strip", "owner": "Primeva"}, {"name": "Sandrift Airbase", "owner": "Primeva"}],

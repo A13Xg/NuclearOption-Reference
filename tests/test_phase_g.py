@@ -1,0 +1,123 @@
+"""Phase G (decFixUpdate.md): stale events (about), one spelling for weather and time, RELIES ON flags, the agl-inside-at error,
+and the briefing warning for timed calls a forced variant hides."""
+import copy
+
+import pytest
+
+import briefing
+from helpers import END, spec_with
+from nomlib.compile import SpecError, check_entry, compile_spec
+
+TRUCK = {"kind": "vehicle", "id": "SAM Truck", "type": "Truck2-RSAM", "faction": "Primeva", "at": {"auto": "land", "near": {"x": -30000, "z": 25000}}}
+KILL = {"id": "Kill the truck", "when": {"destroyed": ["SAM Truck"]}, "do": [{"message": "Truck down"}, {"end": {"result": "Victory"}}]}
+
+
+def _warnings(spec):
+    return [str(w) for w in compile_spec(copy.deepcopy(spec))["report"]["warnings"]]
+
+
+def _relies(spec):
+    return {r["id"] for r in compile_spec(copy.deepcopy(spec))["report"]["relies_on"]}
+
+
+def _problems(spec):
+    with pytest.raises(SpecError) as e:
+        compile_spec(copy.deepcopy(spec))
+    return [str(p) for p in e.value.problems]
+
+
+# ---- G1: about -------------------------------------------------------------------------------------------------------------------------------
+def test_a_message_about_a_unit_after_it_dies_is_stale():
+    late = {"id": "Now or never", "after": "Kill the truck", "about": "SAM Truck", "when": {"seconds": 30}, "do": [{"message": "Hit the truck now"}]}
+    w = _warnings(spec_with([TRUCK], [KILL, late]))
+    assert any("Now or never is about SAM Truck but can start only after Kill the truck" in x for x in w)
+
+
+def test_a_timer_about_a_unit_that_is_not_stopped_can_fire_after_it_dies():
+    timer = {"id": "Hurry", "about": "SAM Truck", "when": {"seconds": 300}, "do": [{"message": "The truck is moving soon"}]}
+    w = _warnings(spec_with([TRUCK], [KILL, timer]))
+    assert any("can still fire after SAM Truck is destroyed" in x for x in w)
+    stopped = dict(KILL, do=[{"stop": ["Hurry"]}] + KILL["do"])
+    assert not any("Hurry is about" in x for x in _warnings(spec_with([TRUCK], [stopped, timer])))
+
+
+def test_a_message_about_an_event_after_it_completed_is_stale():
+    timer = {"id": "Last call", "about": "Kill the truck", "when": {"seconds": 300}, "do": [{"message": "Now or never"}]}
+    assert any("can still fire after Kill the truck has completed" in x for x in _warnings(spec_with([TRUCK], [KILL, timer])))
+
+
+def test_a_warning_zone_far_from_its_unit_is_flagged():
+    far = {"id": "Entering SAM range", "about": "SAM Truck", "when": {"reached": [{"x": 30000, "z": -30000, "agl": 500, "range": 1000}]},
+           "do": [{"message": "SAM ahead"}]}
+    assert any("beyond SAM Truck's reach" in x for x in _warnings(spec_with([TRUCK], [KILL, far, END])))
+
+
+def test_about_must_name_something():
+    bad = {"id": "Odd", "about": "Nobody", "when": {"seconds": 5}, "do": [{"message": "x"}]}
+    assert any("about='Nobody'" in p for p in _problems(spec_with([TRUCK], [KILL, bad])))
+    assert not check_entry("events", bad)   # the key is known; what it names is checked by build
+
+
+# ---- G7: one spelling for weather and time --------------------------------------------------------------------------------------------------
+def test_settings_weather_and_time_compile_to_the_game_names():
+    m = compile_spec(spec_with(settings={"environment": {"weather": 0.8, "time_of_day": 22.0, "windSpeed": 5}}))["mission"]
+    assert m["environment"]["weatherIntensity"] == 0.8 and m["environment"]["timeOfDay"] == 22.0 and m["environment"]["windSpeed"] == 5
+    assert "weather" not in m["environment"] and "time_of_day" not in m["environment"]
+
+
+@pytest.mark.parametrize("old,new", [("timeOfDay", "time_of_day"), ("weatherIntensity", "weather")])
+def test_the_game_spellings_are_refused_in_settings_and_the_action(old, new):
+    p = _problems(spec_with(settings={"environment": {old: 0.5}}))
+    assert any("old-spelling" in x and repr(new) in x for x in p) or any(repr(new) in x for x in p)
+    act = {"id": "Dusk", "when": {"seconds": 5}, "do": [{"environment": {old: 0.5}}]}
+    assert any(repr(new) in x for x in _problems(spec_with(events=[act, END])))
+    assert any(repr(new) in str(x) for x in check_entry("settings", {"environment": {old: 0.5}}))
+
+
+def test_out_of_range_weather_is_a_warning_and_unknown_fields_are_refused():
+    assert any("outside the editor's range" in x for x in _warnings(spec_with(settings={"environment": {"weather": 3}})))
+    assert any("unknown environment field 'rain'" in x for x in _problems(spec_with(settings={"environment": {"rain": 1}})))
+
+
+# ---- G4: RELIES ON and the agl trap ---------------------------------------------------------------------------------------------------------
+def test_agl_inside_at_is_an_error():
+    s = spec_with([{"kind": "aircraft", "id": "Bandit", "type": "Fighter1", "faction": "Primeva", "at": {"x": 0, "z": 0, "agl": 300}}])
+    assert any("not inside it" in x for x in _problems(s))
+    assert any("not inside it" in str(x) for x in check_entry("units", s["units"][0]))
+
+
+def test_an_ai_aircraft_on_the_ground_relies_on_ground_start():
+    s = spec_with([{"kind": "aircraft", "id": "Parked", "type": "CAS1", "faction": "Boscali", "at": {"airbase": "Maris Airport"}}],
+                  airbases=[{"name": "Maris Airport", "owner": "Boscali"}])
+    assert "unk.ground-start" in _relies(s)
+
+
+def test_an_ignus_airbase_relies_on_its_owner():
+    s = spec_with(map_name="Terrain_naval", airbases=[{"name": "Feldspar International Airport", "owner": "Boscali"}])
+    s["player"]["aircraft"]["at"] = {"x": 0, "z": 0}
+    assert "unk.ignus-airbase-owner" in _relies(s)
+
+
+def test_a_verified_component_keeps_its_unknowns():
+    act = {"id": "Dusk", "when": {"seconds": 5}, "do": [{"environment": {"time_of_day": 20}}]}
+    assert "unk.environment" in _relies(spec_with(events=[act, END]))
+
+
+def test_a_town_site_relies_on_the_untested_placement():
+    s = spec_with([{"kind": "vehicle", "id": "Jeep", "type": "Truck2-RSAM", "faction": "Primeva", "at": {"auto": "town", "near": {"x": 0, "z": 0}}}])
+    try:
+        assert "unk.auto-town" in _relies(s)
+    except SpecError as e:   # no town near: the placement problem, not the flag, is the test's subject then
+        pytest.skip(str(e))
+
+
+# ---- G8: forced variants and relative timed calls ------------------------------------------------------------------------------------------
+def test_a_forced_variant_warns_when_it_hides_a_relative_wave():
+    from test_briefing import SMALL, small_brief
+    spec = copy.deepcopy(SMALL)
+    spec["units"].append({"kind": "vehicle", "id": "Tank", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land", "near": {"x": -28000, "z": 22000}}})
+    spec["events"].append({"id": "Counterattack", "after": spec["events"][0]["id"], "when": {"seconds": 90}, "do": [{"spawn": ["Tank"]}]})
+    mission = compile_spec(copy.deepcopy(spec))["mission"]
+    b = small_brief(spec, mission)
+    assert any("Counterattack" in w for w in briefing.warnings(spec, mission, b, "basic"))
+    assert not any("Counterattack" in w for w in briefing.warnings(spec, mission, b, "full"))

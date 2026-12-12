@@ -2,7 +2,7 @@
  "name": "iraqi_freedom",
  "map": "Terrain_naval",
  "description": "Opening night on Ignus: cruise missiles from the fleet, a strike on the command bunker in the city, then a second wave of Brawlers against real air defence",
- "settings": {"environment": {"timeOfDay": 2.0}, "factions": {"Primeva": {"preventJoin": true}}},
+ "settings": {"environment": {"time_of_day": 2.0}, "factions": {"Primeva": {"preventJoin": true}}},
  "player": {"faction": "Boscali", "aircraft": {"type": "Multirole1", "at": {"x": -40000, "z": 4000}, "agl": 300, "heading": 90, "speed": 220,
    "loadout": ["", "AGM_heavy_internalx2", "AGM_heavy_internalx2", "AAM3_single_internal", "AGM_heavyx2", "ARM1_single", ""]}},
  "airbases": [{"name": "Island9 Airstrip", "owner": "Boscali"}, {"name": "City Airport", "owner": "Primeva"}],

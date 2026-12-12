@@ -710,6 +710,12 @@ def problems(spec, mission, brief, variant=None):
     return out
 
 
+def relative_timed(f):
+    """Timers started after a phase (after or dormant) that spawn units or show a message: the waves and calls whose clock starts mid-mission."""
+    return [e for e in f.events if trigger_kind(e) == "seconds" and (e.get("after") or e.get("dormant")) and e is not f.limit_event and e is not f.hold_event
+            and (_messages(e) or any("spawn" in a for a in e.get("do", []) if isinstance(a, dict)))]
+
+
 def warnings(spec, mission, brief, variant=None):
     """Things worth saying that do not stop the render."""
     out = []
@@ -719,6 +725,10 @@ def warnings(spec, mission, brief, variant=None):
         out.append(f"the {v} variant was asked for, but this mission is busy ({pick_variant(f)[1]}): it may not fit one sheet; full is the roomiest")
     elif v != "auto" and _smaller(v, pick_variant(f)[0]):
         out.append(f"the {v} variant was asked for, but this mission calls for {pick_variant(f)[0]} ({pick_variant(f)[1]}): its specialised tasks are shown as sub-tasks")
+    rel = relative_timed(f)
+    if v in ("basic", "standard") and rel:
+        out.append(f"the {v} variant was asked for, but it does not show timed calls started after a phase ({', '.join(e['id'] for e in rel[:4])}): "
+                   f"the player will not see them coming; full lists every scripted message (give a wave a message so it is listed)")
     key, entry = find_aircraft(brief.get("aircraft", {}).get("name", ""))
     rank = ((mission.get("missionSettings") or {}).get("playerStartingRank"))
     if entry and rank is not None and not f.player_aircraft() and entry.get("rank", 0) > rank:

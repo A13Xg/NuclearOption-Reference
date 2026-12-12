@@ -8,7 +8,7 @@
       "name": "environment",
       "type": "object",
       "required": true,
-      "doc": "{weather, time_of_day, cloud_altitude, wind_speed, wind_turbulence, wind_heading}.",
+      "doc": "{weather (0-1), time_of_day (hours 0-24), cloud_altitude, wind_speed, wind_turbulence, wind_heading}; the same spelling as settings.environment (weather, time_of_day).",
       "keys": [
         "weather",
         "time_of_day",

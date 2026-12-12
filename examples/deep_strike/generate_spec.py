@@ -48,7 +48,7 @@ events.append({"id": "Intel", "hidden": True, "when": {"seconds": 3}, "do": [{"r
 spec = {
     "map": "Terrain1",
     "description": "Deep Strike: one Ifrit against a Primeva headquarters defended in depth, with a relief column dispatched on a timer; the headquarters can be struck at any time",
-    "settings": {"environment": {"timeOfDay": 9.5}, "missionSettings": {"playerStartingRank": 4}, "factions": {"Primeva": {"preventJoin": True}}},
+    "settings": {"environment": {"time_of_day": 9.5}, "missionSettings": {"playerStartingRank": 4}, "factions": {"Primeva": {"preventJoin": True}}},
     "player": {"faction": "Boscali", "aircraft": {"type": "Multirole1", "at": START, "agl": 350, "heading": round(APPROACH + 180) % 360, "speed": 230,
                                                   "loadout": ["", "AGM_heavy_internalx2", "AGM_heavy_internalx2", "AAM3_single_internal", "AGM_heavyx2", "ARM1_single", ""]}},
     "airbases": [{"name": "Maris Airport", "owner": "Boscali"}, {"name": "Dustbowl Highway Strip", "owner": "Primeva"}, {"name": "Sandrift Airbase", "owner": "Primeva"}],

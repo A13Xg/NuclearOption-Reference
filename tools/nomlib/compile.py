@@ -34,6 +34,8 @@ UNIT_KINDS = ("aircraft", "vehicle", "ship", "building", "scenery", "container")
 GROUP_KINDS = ("formation", "convoy", "fleet", "cluster")
 LIST_OF = {"aircraft": "aircraft", "vehicle": "vehicles", "ship": "ships", "building": "buildings", "scenery": "scenery", "container": "containers"}
 POSITION_TRIGGERS = ("destroyed", "captured", "reached", "near_units")
+AGL_IN_AT = ("alt and agl go on the unit beside 'at', not inside it: {\"at\": {\"x\": X, \"z\": Z}, \"agl\": 300}; "
+             "inside 'at' they would be ignored and an aircraft would start at the default height")
 PLAYER_TRIGGERS = ("reached", "near_units", "dialogue", "crash", "spot", "sortie")   # objectives only a player's aircraft can complete (graph.PLAYER_TYPES)
 
 
@@ -116,6 +118,11 @@ class Compiler:
                 ok = False
             elif p.get("keys") and isinstance(obj[n], dict):   # the object's documented fields: a misspelt one would be ignored silently
                 for bad in sorted(set(obj[n]) - set(p["keys"])):
+                    if bad in self.ENV_OLD and self.ENV_OLD[bad] in p["keys"]:
+                        self.err(f"{where}.{n}.{bad}", f"{bad!r} is the game's own name; the spec spells it {self.ENV_OLD[bad]!r} (in settings and in the environment action alike)",
+                                 "old-spelling", f"rename {bad} to {self.ENV_OLD[bad]}")
+                        ok = False
+                        continue
                     self.err(where, f"{n}: unknown field {bad!r}.{_near(bad, p['keys'])} Fields: {', '.join(p['keys'])}", "unknown-field")
                     ok = False
         return ok
@@ -166,6 +173,8 @@ class Compiler:
                     raise PlaceError(str(e), "position-form")
             if not isinstance(at, dict):
                 raise PlaceError("position must be {x, z}, a grid reference, or a reference form", "position-form")
+            if "agl" in at or "alt" in at:
+                raise PlaceError(AGL_IN_AT, "agl-in-at")
             if "x" in at and "z" in at:
                 return float(at["x"]), float(at["z"])
             polar = lambda base: (base[0] + at.get("range", 0.0) * math.sin(math.radians(at.get("bearing", 0.0))), base[1] + at.get("range", 0.0) * math.cos(math.radians(at.get("bearing", 0.0))))
@@ -366,6 +375,8 @@ class Compiler:
         moved = math.hypot(site[0] - cx, site[1] - cz)
         if "max_move" in at and moved > float(at["max_move"]):
             raise PlaceError(f"the nearest free {want} site is {moved:.0f} m from 'near' ({cx:.0f}, {cz:.0f}), more than max_move {float(at['max_move']):.0f} m", "max-move")
+        if want == "town":
+            self.rely(None, where, "unk.auto-town")
         self.auto_used.append(site)
         self.auto_moves.append({"where": where, "want": want, "near": (cx, cz), "site": site, "moved_m": round(moved), **({"place": area["name"]} if area else {})})
         if moved > 1000:
@@ -374,6 +385,10 @@ class Compiler:
         return site
 
     PLAYER_AIR_START_SEEN = ("Fighter1", "CAS1", "AttackHelo1")
+
+    # unknowns that apply only in a case the build checks for itself (an aircraft on the ground, an Ignus airbase, ...): not listed for every use of the component
+    CONDITIONAL_UNKNOWNS = ("unk.ground-start", "unk.player-aircraft-types", "unk.spawn-points", "unk.ignus-airbase-owner", "unk.sam-network", "unk.auto-town",
+                            "unk.neutral-units", "unk.roads")
 
     def rely(self, comp_id, where, unknown=None):
         """Record, once per build, that the mission depends on a component that is not verified or on an unknown."""
@@ -384,6 +399,10 @@ class Compiler:
         c = self.comps.get(comp_id, {})
         if c.get("status", "verified") != "verified":
             self.relies.setdefault(comp_id, {"what": f"{comp_id} is {c['status']}" + (f" ({', '.join(c.get('unknowns', []))})" if c.get("unknowns") else ""), "where": []})["where"].append(where)
+        else:   # a verified component is verified for what was tested; the open questions it lists still apply
+            for u in c.get("unknowns", []):
+                if u not in self.CONDITIONAL_UNKNOWNS:
+                    self.rely(None, f"{where} ({comp_id})", u)
 
     DEFAULT_AGL_M = AIR_START_AGL_M   # an aircraft with neither alt nor agl starts this high above the ground (nomlib/defaults.py)
 
@@ -547,6 +566,8 @@ class Compiler:
                     return
                 alt, how = self.air_alt(d, x, z, where)
                 self.alt_info[uid] = {"alt_m": round(alt), "agl_m": round(alt - max(terrain.height_at(mp, x, z) or 0.0, 0.0)), "source": how}
+                if how.startswith("on the ground") and not d.get("player"):
+                    self.rely(None, f"{where} ({uid})", "unk.ground-start")
                 if how.startswith("on the ground"):
                     self.warnings.append(f"{where}: {uid} is placed at an airbase with no alt or agl: it stands on the ground there (untested for AI aircraft; give alt or agl to put it in the air)")
                 if how.startswith("default"):
@@ -604,6 +625,10 @@ class Compiler:
                      "off-map" if "terrain data" in msg else "not-open-water" if "open water" in msg else "not-on-land" if re.search(r"water|sea bed", msg) else "bad-value",
                      "use at: {auto: 'land'|'water', near: {x, z}} to let the compiler choose a site")
             return
+        if fac == "" and kind in ("aircraft", "vehicle", "ship"):
+            self.rely(None, f"{where} ({uid})", "unk.neutral-units")
+        if kind in ("vehicle", "ship") and u.get("waypoints"):
+            self.rely(None, f"{where} ({uid})", "unk.roads")
         self.positions[uid] = (x, z)
         self.headings[uid] = hdg
         self.unit_kind[uid] = LIST_OF[kind]
@@ -742,6 +767,37 @@ class Compiler:
                     return
                 self.add_unit("building" if cat == "buildings" else "scenery", {"type": key, "faction": fac, "heading": math.degrees(a) % 360}, where, uid, (x, z))
 
+    # ---- weather and time: one spelling in the spec (weather, time_of_day), the game's names in the file ----------------------------------------
+    ENV_SPEC = {"weather": "weatherIntensity", "time_of_day": "timeOfDay"}
+    ENV_OLD = {"weatherIntensity": "weather", "timeOfDay": "time_of_day"}
+    ENV_GAME = ("cloudAltitude", "windSpeed", "windTurbulence", "windHeading", "windRandomHeading", "moonPhase", "timeFactor")   # schema/environment.schema.json
+
+    def environment(self, env, where):
+        """settings.environment in the spec's spelling -> the game's environment fields. The game's own names for weather and time of day are refused,
+        naming the spec's field; values outside the editor's ranges (schema/editor-ranges.json) are a warning (the editor keeps them: fact settings.ranges)."""
+        if not isinstance(env, dict):
+            self.err(where, "must be an object", "wrong-type")
+            return {}
+        out = {}
+        ranges = _editor_ranges().get("environment", {})
+        for k, v in env.items():
+            if k in self.ENV_OLD:
+                self.err(f"{where}.{k}", f"{k!r} is the game's own name; the spec spells it {self.ENV_OLD[k]!r} (in settings and in the environment action alike)", "old-spelling",
+                         f"rename {k} to {self.ENV_OLD[k]}")
+                continue
+            game = self.ENV_SPEC.get(k, k if k in self.ENV_GAME else None)
+            if game is None:
+                self.err(f"{where}.{k}", f"unknown environment field {k!r}.{_near(k, list(self.ENV_SPEC) + list(self.ENV_GAME))} Fields: {', '.join(list(self.ENV_SPEC) + list(self.ENV_GAME))}", "unknown-field")
+                continue
+            if not isinstance(v, (int, float)) or isinstance(v, bool):
+                self.err(f"{where}.{k}", f"{k} must be a number", "wrong-type")
+                continue
+            r = ranges.get(game, {})
+            if ("min" in r and v < r["min"]) or ("max" in r and v > r["max"]):
+                self.warnings.append(f"{where}.{k}: {v} is outside the editor's range ({r.get('min', '-')}..{r.get('max', '-')}); the editor keeps such values (fact settings.ranges) but their effect is not known")
+            out[game] = v
+        return out
+
     # ---- build -------------------------------------------------------------------------------------------------------------------------
     def check_shape(self):
         """Every section has the container type the build code iterates (a null or a string where a list belongs would be a traceback)."""
@@ -801,7 +857,7 @@ class Compiler:
         if st:
             self.check(st, "settings", "settings")
             m["missionSettings"].update(st.get("missionSettings", {}))
-            m["environment"].update(st.get("environment", {}))
+            m["environment"].update(self.environment(st.get("environment", {}), "settings.environment"))
             for fname, over in st.get("factions", {}).items():
                 for f in m["factions"]:
                     if f["factionName"] == fname:
@@ -895,6 +951,11 @@ class Compiler:
         for k, lst in self.lists.items():
             m[k] = lst
         self.compile_events(m)
+        if self.map == "Terrain_naval":
+            native = set(self._registry("airbase"))
+            used = sorted({n for n in _airbase_names(spec) if n in native})
+            if used:
+                self.rely(None, ", ".join(used), "unk.ignus-airbase-owner")
         if pl is not None and not has_player and vm.player_spawn_status(m) == "potential":
             self.rely(None, "player (no aircraft placed: the player spawns at an airbase or ship of their faction that was never tested as a spawn)", "unk.spawn-points")
         if self.problems:
@@ -964,8 +1025,8 @@ class Compiler:
                 self.err(w, f"event id {e['id']!r} {why}", "duplicate-id" if e["id"] in by else "bad-id")
                 continue
             for k in e:
-                if k not in ("id", "after", "dormant", "hidden", "for", "when", "do", "note"):
-                    self.err(w, f"unknown key {k!r} in an event.{_near(k, ['id', 'after', 'dormant', 'hidden', 'for', 'when', 'do'])}", "unknown-field")
+                if k not in ("id", "after", "dormant", "hidden", "for", "about", "when", "do", "note"):
+                    self.err(w, f"unknown key {k!r} in an event.{_near(k, ['id', 'after', 'dormant', 'hidden', 'for', 'about', 'when', 'do'])}", "unknown-field")
             for flag in ("dormant", "hidden"):
                 if flag in e and not isinstance(e[flag], bool):
                     self.err(w, f"{flag} must be a boolean", "wrong-type")
@@ -1219,6 +1280,70 @@ class Compiler:
         unreachable = [eid for eid in by if eid not in oc]
         if unreachable:
             self.err("events", f"not compiled: {unreachable}", "event-graph")
+        self.stale_checks(by, started_by, ep)
+
+    def stale_checks(self, by, started_by, ep):
+        """`about: ID` on an event names the unit, group or event its message refers to. Warn when the message can fire after that unit is destroyed
+        or removed, or after that event has completed, and when a reached or near_units zone lies beyond the unit's sight and weapon reach (catalog)."""
+        def stops(k, eid):   # event k's actions stop or complete eid
+            return any(eid in (a.get(s) or []) for a in by[k].get("do", []) for s in ("stop", "complete") if isinstance(a.get(s), list))
+        memo = {}
+
+        def required(eid, seen=()):   # events that must have completed before eid can start
+            if eid in memo:
+                return memo[eid]
+            if eid in seen:
+                return set()
+            sets = [({s} | required(s, seen + (eid,))) if s in by else set() for s in started_by.get(eid, ["Mission Start"])]
+            memo[eid] = set.intersection(*sets) if sets else set()
+            return memo[eid]
+        types = {u["UniqueName"]: (lst, u["type"]) for lst, us in self.lists.items() for u in us}
+        for eid, e in by.items():
+            if "about" not in e:
+                continue
+            ab, w = e["about"], ep(eid)
+            if not isinstance(ab, str) or (ab not in by and ab not in self.unit_kind and ab not in self.members):
+                self.err(w, f"about={ab!r} is not a unit, group or event id.{_near(ab, list(self.unit_kind) + list(self.members) + list(by))}", "unknown-id", id=eid)
+                continue
+            msg = any("message" in a for a in e.get("do", []))
+            req = required(eid)
+            if ab in by:
+                if msg and ab != eid and e["_trigger"] != "start":
+                    if ab in req:
+                        self.warnings.append(Problem(w, f"{eid} is about {ab} but can start only after {ab} has completed, so its message is stale when it shows", "stale-event",
+                                                     f"start {eid} earlier, or reword it for after {ab}"))
+                    elif eid not in required(ab) and not stops(ab, eid) and by[ab]["_trigger"] != "start":
+                        self.warnings.append(Problem(w, f"{eid} is about {ab} but can still fire after {ab} has completed: {ab} does not stop it", "stale-event",
+                                                     f"add {{\"stop\": [\"{eid}\"]}} to {ab}'s do"))
+                continue
+            members = set(self.members.get(ab, [ab]))
+            killers = [k for k, ke in by.items() if (ke["_trigger"] == "destroyed" and members & set(self.expand(ke["when"]["destroyed"], ep(k))))
+                       or any(isinstance(a.get("remove"), list) and members & set(self.expand(a["remove"], ep(k))) for a in ke.get("do", []))]
+            if msg and e["_trigger"] != "start":
+                for k in killers:
+                    if k == eid:
+                        continue
+                    if k in req:
+                        self.warnings.append(Problem(w, f"{eid} is about {ab} but can start only after {k}, which needs {ab} destroyed or removed: its message is stale", "stale-event",
+                                                     f"start {eid} before {k}, or reword it"))
+                    elif eid not in required(k) and not stops(k, eid):
+                        self.warnings.append(Problem(w, f"{eid} is about {ab} but can still fire after {ab} is destroyed or removed ({k} does not stop it)", "stale-event",
+                                                     f"add {{\"stop\": [\"{eid}\"]}} to {k}'s do"))
+            if e["_trigger"] in ("reached", "near_units"):
+                wh = e["when"][e["_trigger"]]
+                zone = ([(float(p["x"]), float(p["z"]), float(p.get("range", 1000.0))) for p in wh if isinstance(p, dict) and "x" in p and "z" in p] if e["_trigger"] == "reached"
+                        else [(*self.positions[u], float(wh.get("range", 4000.0))) for u in self.expand(wh.get("units", []), w) if u in self.positions])
+                for m_ in sorted(members):
+                    if m_ not in self.positions or m_ not in types or not zone:
+                        continue
+                    info = analysis.unit_info(*types[m_])
+                    reach = max([info["sight_m"]] + [wp["range_m"] for wp in info["weapons"]])
+                    x, z = self.positions[m_]
+                    gap = min(math.hypot(x - zx, z - zz) - r for zx, zz, r in zone)
+                    if reach > 0 and gap > reach:
+                        self.warnings.append(Problem(w, f"{eid} is about {ab}, but its zone is {gap / 1000:.1f} km beyond {m_}'s reach ({reach / 1000:.1f} km: its sight and weapon range in the catalog)",
+                                                     "stale-event", f"move the zone toward {ab}, or name the unit it warns about"))
+                        break
 
 
 def _position_problems(c, at, where):
@@ -1245,6 +1370,9 @@ def _position_problems(c, at, where):
     else:
         c.err(where, "unknown position form; use x/z, a grid reference, unit, airbase, place, from or auto", "position-form")
         return
+    if "agl" in at or "alt" in at:
+        c.err(where, AGL_IN_AT, "agl-in-at")
+        allowed = tuple(allowed) + ("agl", "alt")
     for k in sorted(set(at) - set(allowed)):
         c.err(where, f"unknown field {k!r} in this position.{_near(k, allowed)} Fields: {', '.join(allowed)}", "unknown-field")
     if "auto" in at and isinstance(at.get("near"), (dict, str)):
@@ -1292,8 +1420,8 @@ def check_entry(section, entry, map_name="Terrain1", where=None):
             c.name_ok(entry["id"], w)
     elif section == "events":
         for k in entry:
-            if k not in ("id", "after", "dormant", "hidden", "for", "when", "do", "note"):
-                c.err(w, f"unknown key {k!r} in an event.{_near(k, ['id', 'after', 'dormant', 'hidden', 'for', 'when', 'do'])}", "unknown-field")
+            if k not in ("id", "after", "dormant", "hidden", "for", "about", "when", "do", "note"):
+                c.err(w, f"unknown key {k!r} in an event.{_near(k, ['id', 'after', 'dormant', 'hidden', 'for', 'about', 'when', 'do'])}", "unknown-field")
         if not isinstance(entry.get("id"), str) or not NAME_RE.match(entry["id"]) or entry["id"] == "Mission Start":
             c.err(w, "needs an 'id': a short player-facing title (letters, digits, space, _ . -), not 'Mission Start'", "bad-id")
         when = entry.get("when")
@@ -1327,7 +1455,8 @@ def check_entry(section, entry, map_name="Terrain1", where=None):
             if "at" in d:
                 _position_problems(c, d["at"], w + ".aircraft.at")
     elif section == "settings":
-        c.check(entry, "settings", w)
+        if c.check(entry, "settings", w) and "environment" in entry:
+            c.environment(entry["environment"], w + ".environment")
     elif section == "intent":
         for p in intent.check_shape(entry):
             c.err(w, p, "intent-shape")
@@ -1335,6 +1464,38 @@ def check_entry(section, entry, map_name="Terrain1", where=None):
         if maps.canonical(entry) is None:
             c.err(w, "must be " + " or ".join(f"{k} ({maps.display_name(k)})" for k in maps.keys()), "bad-value")
     return c.problems
+
+
+def _airbase_names(spec):
+    """Every airbase name a spec uses: airbases[].name, at/near {airbase}, from, the airbase action's name and captured lists."""
+    out = []
+
+    def walk(o):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k in ("airbase", "from") and isinstance(v, str):
+                    out.append(v)
+                elif k == "airbase" and isinstance(v, dict) and isinstance(v.get("name"), str):
+                    out.append(v["name"])
+                elif k == "captured" and isinstance(v, list):
+                    out.extend(n for n in v if isinstance(n, str))
+                else:
+                    walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    out += [a["name"] for a in spec.get("airbases") or [] if isinstance(a, dict) and isinstance(a.get("name"), str)]
+    for sect in ("player", "units", "events"):
+        walk(spec.get(sect))
+    return out
+
+
+def _editor_ranges():
+    import json
+    import os
+    import paths
+    with open(os.path.join(paths.REPO, "schema", "editor-ranges.json"), encoding="utf-8") as f:
+        return json.load(f)
 
 
 def _canon_airbases(spec, map_key):

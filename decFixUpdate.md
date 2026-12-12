@@ -258,19 +258,24 @@ This phase is done before phase E, so each architecture change can be scored bef
 
 ## Phase G: remaining playability items (carried from ROADMAP phases 2 and 3)
 
-- [ ] G1. Stale events: an optional `about: id` (**owner** agrees the field).
+- [x] G1. Stale events: an optional `about: id` (**owner** agrees the field).
+  - Done: event `about: ID` (unit, group or event). `Compiler.stale_checks` warns (rule `stale-event`) when the message can start only after that unit is destroyed or removed or that event completed, when it can still fire after them because nothing stops it, and when a `reached`/`near_units` zone lies beyond the unit's catalog sight and weapon reach. SKILL, REFERENCE, `action.message`; tests in `tests/test_phase_g.py`.
 - [ ] G2. The armour-aware feasibility estimate: count multiple hits on armoured targets (`analysis.py:284`). The thresholds still need play (`unk.weapon-vs-armour`).
 - [ ] G3. The difficulty score at a fixed attack height leaves out the StratoLance floor and the Boltstrike line of sight. Use the role or the declared approach instead.
-- [ ] G4. RELIES ON:
+- [x] G4. RELIES ON:
   - flag `unk.ground-start`, `unk.ignus-airbase-owner`, and the `agl`-inside-`at` trap;
   - stop dropping unknowns on verified components.
+  - Done: `unk.ground-start` for an AI aircraft standing at an airbase; `unk.ignus-airbase-owner` when an Ignus native airbase is named; `unk.auto-town` for `auto: town`; `agl`/`alt` inside `at` is an error (rule `agl-in-at`), in build and `add`/`set`; a verified component's unknowns are listed, except those the build checks case by case (`CONDITIONAL_UNKNOWNS`: ground start, neutral units, routes and roads, ...).
 - [ ] G5. Mark the limits of static analysis in the report (conditional on the player, unchecked contents).
 - [ ] G6. Depth: use `depth.max_flat` in the intent check; a `patrol` generator; line of sight in the way-in estimate (the line of sight can use the new terrain).
-- [ ] G7. Docs the agent lacks:
+- **Left open after the first Phase G pass (December 2026):** G2 (armour-aware hit counts), G3 (difficulty at the declared approach height, StratoLance floor and Boltstrike line of sight on the game terrain), G5 (static-analysis limits in the report) and G6 (`depth.max_flat` in INTENT, `compose patrol`, line of sight in the way-in estimate) are not started. The settings fields other than weather and time keep the game's names while the action spells the wind and cloud ones in snake case: **owner** to decide whether to unify those too.
+- [x] G7. Docs the agent lacks:
   - one vocabulary for weather and time;
   - how to let the player choose an aircraft;
   - helicopter air-start speeds.
-- [ ] G8. Briefing: list relative timed calls in every template, or warn when a forced variant hides one.
+  - Done: `weather` and `time_of_day` in `settings.environment` and the action; the game's `weatherIntensity`/`timeOfDay` refused (rule `old-spelling`) in build and `add`/`set`; unknown environment fields refused; editor ranges warned. Choosing the aircraft documented from the catalog's `rank`/`cost_musd` with `unk.player-aircraft-choice`; helicopter air-start speed has no fact: `unk.helo-air-start-speed`. Examples, the iraqi_freedom fixture and `catalogUse.py` examples migrated.
+- [x] G8. Briefing: list relative timed calls in every template, or warn when a forced variant hides one.
+  - Done (the warning): `briefing.relative_timed` and a `warnings` line when basic or standard is forced and a timer started after a phase spawns or speaks.
 
 ---
 

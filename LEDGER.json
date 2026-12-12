@@ -1,5 +1,5 @@
 {
- "next_id": 38,
+ "next_id": 39,
  "entries": [
   {
    "id": 4,
@@ -170,6 +170,11 @@
    "id": 37,
    "text": "Phase F: world/places.json (game names from missions + marked repository labels), catalogUse map/places/where, text overview + ASCII map, PNG maps, place positions and road/town auto sites, mixed loadout default",
    "added": "2026-12-12T16:27:45Z"
+  },
+  {
+   "id": 38,
+   "text": "Phase G part 1: about field and stale-event warnings, one spelling for weather/time (old refused), agl-in-at error, RELIES ON flags (ground-start, ignus owner, auto-town, verified components), briefing warning for hidden relative calls",
+   "added": "2026-12-12T16:50:40Z"
   }
  ]
 }

@@ -125,7 +125,7 @@ CURATED = {
     "action.score": {"score": {"faction_score": 100, "player_score": 50}},
     "airbase.custom": {"name": "Forward Strip", "owner": "Boscali", "start": {"x": -30000, "z": -8000}, "end": {"x": -28200, "z": -8000}},
     "group.cluster": {"id": "Depot", "kind": "cluster", "types": ["ammunitionBunker", "shelter1"], "at": LAND, "count": 4, "radius": 200},
-    "settings": {"environment": {"timeOfDay": 6.5}, "missionSettings": {}},
+    "settings": {"environment": {"time_of_day": 6.5, "weather": 0.8}, "missionSettings": {}},
     "trigger.crash": {"crash": True},
     "trigger.near_units": {"near_units": {"units": ["Unit id"], "range": 3000}},
     "trigger.reached": {"reached": [{"x": -20000, "z": 5000, "agl": 500, "range": 1000}]},
