@@ -1,5 +1,5 @@
 {
- "next_id": 39,
+ "next_id": 40,
  "entries": [
   {
    "id": 4,
@@ -175,6 +175,11 @@
    "id": 38,
    "text": "Phase G part 1: about field and stale-event warnings, one spelling for weather/time (old refused), agl-in-at error, RELIES ON flags (ground-start, ignus owner, auto-town, verified components), briefing warning for hidden relative calls",
    "added": "2026-12-12T16:50:40Z"
+  },
+  {
+   "id": 39,
+   "text": "Phase G part 2: armour-aware hit counts (from the observed fact, unk.weapon-vs-armour in RELIES ON), unk.spawn-ships only for container spawns",
+   "added": "2026-12-12T17:01:27Z"
   }
  ]
 }

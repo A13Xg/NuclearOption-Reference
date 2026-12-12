@@ -121,3 +121,37 @@ def test_a_forced_variant_warns_when_it_hides_a_relative_wave():
     b = small_brief(spec, mission)
     assert any("Counterattack" in w for w in briefing.warnings(spec, mission, b, "basic"))
     assert not any("Counterattack" in w for w in briefing.warnings(spec, mission, b, "full"))
+
+
+# ---- follow-up: unk.spawn-ships only when a container is spawned -------------------------------------------------------------------------------
+def test_spawning_a_vehicle_does_not_rely_on_the_container_unknown():
+    spawn = {"id": "Bring it", "when": {"seconds": 10}, "do": [{"spawn": ["SAM Truck"]}]}
+    assert "unk.spawn-ships" not in _relies(spec_with([TRUCK], [spawn, KILL]))
+
+
+def test_spawning_a_container_relies_on_the_container_unknown():
+    box = {"kind": "container", "id": "Box", "type": "FuelContainer1", "faction": "Primeva", "at": {"auto": "land", "near": {"x": -30000, "z": 25000}}}
+    spawn = {"id": "Drop it", "when": {"seconds": 10}, "do": [{"spawn": ["Box"]}]}
+    assert "unk.spawn-ships" in _relies(spec_with([TRUCK, box], [spawn, KILL]))
+    assert "unk.spawn-ships" not in _relies(spec_with([TRUCK, box], [KILL]))
+
+
+# ---- G2: armour-aware hit counts ------------------------------------------------------------------------------------------------------------
+def _target(tier, tol):
+    return {"info": {"armor": tier, "tolerance": tol}}
+
+
+def test_hits_follow_the_observed_armour_pairs():
+    from nomlib.analysis import hits_needed
+    agm1, gpo500 = [{"armour": 7.0}], [{"armour": 8.0}]
+    assert hits_needed(_target(6.0, 3.0), agm1) == (3, "observed")     # three AGM-1 destroyed the MBT1
+    assert hits_needed(_target(8.0, 1.0), gpo500) == (1, "one")        # one GPO-500 destroyed the shelter
+    assert hits_needed(_target(8.0, 3.0), agm1) == (3, "over")         # seven AGM-1 did nothing to the bunker
+    assert hits_needed(_target(2.0, 0.5), agm1) == (1, "one")
+    assert hits_needed(_target(6.0, 3.0), []) == (1, "one")
+
+
+def test_relies_of_lists_the_armour_unknown_once():
+    from nomlib.analysis import relies_of
+    out = relies_of([{"check": "feasibility", "text": "a", "relies": ["unk.weapon-vs-armour"]}, {"check": "feasibility", "text": "b", "relies": ["unk.weapon-vs-armour"]}, {"check": "x", "text": "c"}])
+    assert [r["id"] for r in out] == ["unk.weapon-vs-armour"] and len(out[0]["where"]) == 2 and "armour" in out[0]["what"]

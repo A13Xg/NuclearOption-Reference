@@ -388,7 +388,7 @@ class Compiler:
 
     # unknowns that apply only in a case the build checks for itself (an aircraft on the ground, an Ignus airbase, ...): not listed for every use of the component
     CONDITIONAL_UNKNOWNS = ("unk.ground-start", "unk.player-aircraft-types", "unk.spawn-points", "unk.ignus-airbase-owner", "unk.sam-network", "unk.auto-town",
-                            "unk.neutral-units", "unk.roads")
+                            "unk.neutral-units", "unk.roads", "unk.spawn-ships")
 
     def rely(self, comp_id, where, unknown=None):
         """Record, once per build, that the mission depends on a component that is not verified or on an unknown."""
@@ -1134,7 +1134,10 @@ class Compiler:
                 oname = f"{eid}.{n}"
                 v = a[k]
                 if k == "spawn":
-                    outcomes.append(mb.spawn_unit(oname, self.expand(v, w)))
+                    spawned = self.expand(v, w)
+                    for cu in (u for u in spawned if self.unit_kind.get(u) == "containers"):   # the unknown is about containers only (a ship was seen spawning)
+                        self.rely(None, f"{ew} ({cu})", "unk.spawn-ships")
+                    outcomes.append(mb.spawn_unit(oname, spawned))
                 elif k == "remove":
                     outcomes.append(mb.remove_unit(oname, self.expand(v, w)))
                 elif k == "message":

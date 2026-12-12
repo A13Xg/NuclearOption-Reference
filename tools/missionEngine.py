@@ -533,6 +533,11 @@ def briefing_reminder(name):
             f"in work/{name}/brief.json, then: missionEngine.py brief {name} (SKILL step 6). If you skip it, say so in the handover.")
 
 
+def analysis_relies(rep):
+    from nomlib.analysis import relies_of
+    return relies_of(rep.get("playability", []))
+
+
 def cmd_build(a):
     if a.spec:   # the file is the source: it replaces work/NAME/spec.json (keep the file in git to undo)
         spec = spec_from_file(a.name, a.spec)
@@ -554,6 +559,8 @@ def cmd_build(a):
     mission = r["mission"]
     write_json(mission_path(a.name), mission)
     rep = verification.verify(mission, waive=a.waive)
+    known = {x["id"] for x in r["report"].get("relies_on", [])}   # the playability estimates' own unknowns (an armour hit count, ...) join RELIES ON
+    r["report"].setdefault("relies_on", []).extend(x for x in analysis_relies(rep) if x["id"] not in known)
     rows = intent.compare(spec["intent"], mission, rep, r["report"]) if rep["ok"] and spec.get("intent") else None
     intent_ok = rows is None or all(x["ok"] for x in rows)
     if a.json:   # one object for agents and scripts: the build report, the verification report and the intent comparison, and every problem in one shape
