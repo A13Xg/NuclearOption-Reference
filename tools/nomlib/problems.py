@@ -35,7 +35,7 @@ RULES = {
     "loadout-length": ("schema", "give exactly one key per station ('' for an empty one), or a preset"),
     "compiler": ("schema", "check each section against library/components/"),
     "agl-in-at": ("schema", "move alt or agl out of 'at' onto the unit itself"),
-    "old-spelling": ("schema", "use the spec's spelling the message names (weather, time_of_day)"),
+    "old-spelling": ("schema", "use the spec's spelling the message names (snake_case: weather, time_of_day, wind_speed, cloud_altitude, ...)"),
     "stale-event": ("intent", "stop the event when what it is about is over, or start it earlier"),
     # references: a name that points at nothing
     "unknown-key": ("referential", "use a catalog key (catalogUse.py find WORDS, catalogUse.py use KEY)"),

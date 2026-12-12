@@ -266,7 +266,12 @@ def analyze(mission):
         if x.get("Type") != "StopOrCompleteObjective" or x.get("options") != "Stop":
             continue
         for stopper in fired_by.get(oc, []):
-            if stopper not in activated or not bounds[stopper]["certain"] or t_fire.get(stopper) is None:
+            if stopper in activated and not bounds[stopper]["certain"]:   # a conditional stopper: static analysis cannot say whether the timer fires
+                for tgt in x.get("objectivesToStart", []):
+                    if (objs.get(tgt) or {}).get("Type") == "WaitSeconds" and tgt in activated:
+                        notes.append(f"timer {tgt!r} can be stopped by {stopper!r}, which depends on a player or an event: whether the timer fires is conditional")
+                continue
+            if stopper not in activated or t_fire.get(stopper) is None:
                 continue
             for tgt in x.get("objectivesToStart", []):
                 o = objs.get(tgt)

@@ -767,13 +767,15 @@ class Compiler:
                     return
                 self.add_unit("building" if cat == "buildings" else "scenery", {"type": key, "faction": fac, "heading": math.degrees(a) % 360}, where, uid, (x, z))
 
-    # ---- weather and time: one spelling in the spec (weather, time_of_day), the game's names in the file ----------------------------------------
-    ENV_SPEC = {"weather": "weatherIntensity", "time_of_day": "timeOfDay"}
-    ENV_OLD = {"weatherIntensity": "weather", "timeOfDay": "time_of_day"}
-    ENV_GAME = ("cloudAltitude", "windSpeed", "windTurbulence", "windHeading", "windRandomHeading", "moonPhase", "timeFactor")   # schema/environment.schema.json
+    # ---- environment: one snake_case spelling in the spec (weather, time_of_day, wind_speed, ...), the game's names in the file ----------------------------------------
+    # every field snake_case in the spec (settings and the action alike); the game's names (schema/environment.schema.json) are refused as old-spelling
+    ENV_SPEC = {"weather": "weatherIntensity", "time_of_day": "timeOfDay", "cloud_altitude": "cloudAltitude", "wind_speed": "windSpeed",
+                "wind_turbulence": "windTurbulence", "wind_heading": "windHeading", "wind_random_heading": "windRandomHeading",
+                "moon_phase": "moonPhase", "time_factor": "timeFactor"}
+    ENV_OLD = {g: s for s, g in ENV_SPEC.items()}
 
     def environment(self, env, where):
-        """settings.environment in the spec's spelling -> the game's environment fields. The game's own names for weather and time of day are refused,
+        """settings.environment in the spec's spelling -> the game's environment fields. The game's own (camelCase) names are refused,
         naming the spec's field; values outside the editor's ranges (schema/editor-ranges.json) are a warning (the editor keeps them: fact settings.ranges)."""
         if not isinstance(env, dict):
             self.err(where, "must be an object", "wrong-type")
@@ -785,9 +787,9 @@ class Compiler:
                 self.err(f"{where}.{k}", f"{k!r} is the game's own name; the spec spells it {self.ENV_OLD[k]!r} (in settings and in the environment action alike)", "old-spelling",
                          f"rename {k} to {self.ENV_OLD[k]}")
                 continue
-            game = self.ENV_SPEC.get(k, k if k in self.ENV_GAME else None)
+            game = self.ENV_SPEC.get(k)
             if game is None:
-                self.err(f"{where}.{k}", f"unknown environment field {k!r}.{_near(k, list(self.ENV_SPEC) + list(self.ENV_GAME))} Fields: {', '.join(list(self.ENV_SPEC) + list(self.ENV_GAME))}", "unknown-field")
+                self.err(f"{where}.{k}", f"unknown environment field {k!r}.{_near(k, list(self.ENV_SPEC))} Fields: {', '.join(self.ENV_SPEC)}", "unknown-field")
                 continue
             if not isinstance(v, (int, float)) or isinstance(v, bool):
                 self.err(f"{where}.{k}", f"{k} must be a number", "wrong-type")

@@ -7,7 +7,7 @@ MISSION is a mission file, or the name of a mission built with missionEngine.py 
 Status is PASS or FAIL. FAIL means the game would refuse or break the mission: a schema error, a rule at error level, a name that points at nothing,
 or a graph problem (an event nothing starts, a spawn that can never happen). Warnings are precautions and do not fail unless --strict.
 Metrics: unit counts by kind, type and side, the player, airbases, objectives (triggers) and outcomes by type, how the mission ends, and the timeline.
-Sides: BLUFOR is Boscali, OPFOR is Primeva (the game's two factions); an empty faction is Neutral.
+Sides: BLUFOR is Boscali, OPFOR is Primeva (the game's two factions); an empty faction is Neutral, any other faction name is Other.
 Exit 0 = PASS, 1 = FAIL, 2 = invalid usage or an unreadable file.
 
 From Python: from verification import verify; report = verify(mission_dict) (never raises).
@@ -101,6 +101,11 @@ def metrics_of(m, g):
         tl = g.get("timeline", [])
         certain_ends = [r["fires_at"] for r in tl if r.get("certain") and r.get("fires_at") is not None]
         res["timeline"] = [{"event": r["objective"], "type": r["type"], "starts_at": r.get("starts_at"), "fires_between": r.get("fires_between"), "certain": r.get("certain"), "outcomes": r.get("outcomes")} for r in tl]
+        certain = {r["objective"]: r.get("certain") for r in tl}
+        for e in ends:   # an ending whose objective completes only through a player or an event is conditional
+            e["conditional"] = e["objective"] is not None and certain.get(e["objective"]) is False
+        wins = [e for e in ends if (e["player_sees"] or e["end_type"]) == "Victory"]
+        res["success"] = ("conditional" if all(e["conditional"] for e in wins) else "certain") if wins else None
         res["timeline_summary"] = {"events": len(tl), "last_certain_s": max(certain_ends) if certain_ends else None,
                                    "event_dependent": sum(1 for r in tl if not r.get("certain"))}
     return res
@@ -227,7 +232,7 @@ def to_text(rep, source=None, timeline=False, metrics_only=False):
     lines.append("METRICS")
     lines.append(f"  map         {m['map']}")
     lines.append(f"  units       {u['total']}: {_fmt_dict(u['by_list'])}" + (f"   (at start {u.get('at_start')}, spawned later {u.get('spawned_later')}, most at once {u.get('max_simultaneous')})" if "at_start" in u else ""))
-    for side in SIDES:
+    for side in SIDES + tuple(k for k in s if k not in SIDES):   # "Other": faction names other than Boscali and Primeva
         v = s[side]
         lines.append(f"  {side:<11} {v['total']}" + (f" ({v['faction']})" if v["faction"] else "") + (f": {_fmt_dict(v['by_list'])}" if v["total"] else ""))
     if u.get("max_simultaneous_by_faction"):
@@ -238,9 +243,13 @@ def to_text(rep, source=None, timeline=False, metrics_only=False):
     lines.append(f"  outcomes    {m['outcomes']['total']}: {_fmt_dict(m['outcomes']['by_type'])}")
     lines.append(f"  waypoints   {m['waypoints']}")
     for e in m["ends"]:
-        lines.append(f"  ends        {e['end_type']} from {e['objective']} ({e['objective_faction'] or 'no faction'}) after {_t(e['delay_s'])} s" + (f"; the player sees {e['player_sees']}" if e["player_sees"] and e["player_sees"] != e["end_type"] else ""))
+        lines.append(f"  ends        {e['end_type']} from {e['objective']} ({e['objective_faction'] or 'no faction'}) after {_t(e['delay_s'])} s" + (f"; the player sees {e['player_sees']}" if e["player_sees"] and e["player_sees"] != e["end_type"] else "")
+                     + ("   (conditional: depends on a player or an event)" if e.get("conditional") else ""))
+    if m.get("success") == "conditional":
+        lines.append("  success     conditional: every victory depends on the player or an event, which static analysis cannot decide")
     if not m["ends"]:
         lines.append("  ends        no EndGame outcome: the mission never ends by itself")
+    lines.append("  unchecked   faction, settings and player.aircraft contents are schema-checked only; their effect in game is not analysed")
     if "timeline_summary" in m:
         ts = m["timeline_summary"]
         lines.append(f"  timeline    {ts['events']} events; the last one certain to fire does so at {_t(ts['last_certain_s'])} s; {ts['event_dependent']} depend on a player or an event")

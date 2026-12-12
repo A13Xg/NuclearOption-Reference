@@ -60,12 +60,13 @@ def test_about_must_name_something():
 
 # ---- G7: one spelling for weather and time --------------------------------------------------------------------------------------------------
 def test_settings_weather_and_time_compile_to_the_game_names():
-    m = compile_spec(spec_with(settings={"environment": {"weather": 0.8, "time_of_day": 22.0, "windSpeed": 5}}))["mission"]
+    m = compile_spec(spec_with(settings={"environment": {"weather": 0.8, "time_of_day": 22.0, "wind_speed": 5}}))["mission"]
     assert m["environment"]["weatherIntensity"] == 0.8 and m["environment"]["timeOfDay"] == 22.0 and m["environment"]["windSpeed"] == 5
     assert "weather" not in m["environment"] and "time_of_day" not in m["environment"]
 
 
-@pytest.mark.parametrize("old,new", [("timeOfDay", "time_of_day"), ("weatherIntensity", "weather")])
+@pytest.mark.parametrize("old,new", [("timeOfDay", "time_of_day"), ("weatherIntensity", "weather"), ("cloudAltitude", "cloud_altitude"), ("windSpeed", "wind_speed"),
+                                     ("windTurbulence", "wind_turbulence"), ("windHeading", "wind_heading")])
 def test_the_game_spellings_are_refused_in_settings_and_the_action(old, new):
     p = _problems(spec_with(settings={"environment": {old: 0.5}}))
     assert any("old-spelling" in x and repr(new) in x for x in p) or any(repr(new) in x for x in p)
@@ -155,3 +156,60 @@ def test_relies_of_lists_the_armour_unknown_once():
     from nomlib.analysis import relies_of
     out = relies_of([{"check": "feasibility", "text": "a", "relies": ["unk.weapon-vs-armour"]}, {"check": "feasibility", "text": "b", "relies": ["unk.weapon-vs-armour"]}, {"check": "x", "text": "c"}])
     assert [r["id"] for r in out] == ["unk.weapon-vs-armour"] and len(out[0]["where"]) == 2 and "armour" in out[0]["what"]
+
+
+# ---- follow-up 1: every environment field snake_case ----------------------------------------------------------------------------------------
+def test_every_settings_environment_field_compiles_to_the_game_name():
+    env = {"cloud_altitude": 1500, "wind_speed": 5, "wind_turbulence": 0.2, "wind_heading": 90, "wind_random_heading": 10, "moon_phase": 3, "time_factor": 1}
+    out = compile_spec(spec_with(settings={"environment": env}))["mission"]["environment"]
+    assert {k: out[k] for k in ("cloudAltitude", "windSpeed", "windTurbulence", "windHeading", "windRandomHeading", "moonPhase", "timeFactor")} == \
+        {"cloudAltitude": 1500, "windSpeed": 5, "windTurbulence": 0.2, "windHeading": 90, "windRandomHeading": 10, "moonPhase": 3, "timeFactor": 1}
+    assert not set(env) & set(out)
+
+
+def test_the_camel_case_settings_fields_are_refused_with_old_spelling():
+    p = _problems(spec_with(settings={"environment": {"moonPhase": 3}}))
+    assert any("game's own name" in x and "'moon_phase'" in x for x in p)
+
+
+def test_the_environment_action_writes_the_game_names():
+    act = {"id": "Wind", "when": {"seconds": 5}, "do": [{"environment": {"wind_speed": 12, "cloud_altitude": 900}}]}
+    m = compile_spec(spec_with(events=[act, END]))["mission"]
+    oc = [o for o in m["outcomes"] if o.get("Type") == "ModifyEnvironment"]
+    assert oc and "windSpeed" in str(oc[0]) and "cloudAltitude" in str(oc[0]) and "wind_speed" not in str(oc[0])
+
+
+# ---- G5: the limits of static analysis in the report ---------------------------------------------------------------------------------------
+def _report(spec):
+    import verification
+    rep = verification.verify(compile_spec(spec)["mission"])
+    return rep, verification.to_text(rep)
+
+
+def test_a_victory_that_depends_on_the_player_is_conditional():
+    win = dict(KILL, do=[{"end": {"result": "Victory"}}])
+    rep, text = _report(spec_with([TRUCK], [win]))
+    assert rep["metrics"]["success"] == "conditional" and "success     conditional" in text and "(conditional: depends on a player or an event)" in text
+    rep, text = _report(spec_with())
+    assert rep["metrics"]["success"] == "certain" and "success     conditional" not in text
+
+
+def test_a_timer_stopped_by_a_conditional_stopper_is_noted():
+    timer = {"id": "Hurry", "when": {"seconds": 300}, "do": [{"message": "Time is up"}]}
+    stopper = dict(KILL, do=[{"stop": ["Hurry"]}] + KILL["do"])
+    rep, _ = _report(spec_with([TRUCK], [stopper, timer]))
+    assert any("timer 'Hurry' can be stopped by" in n and "conditional" in n for n in rep["checks"]["graph"]["notes"])
+
+
+def test_the_report_says_what_is_schema_checked_only():
+    _, text = _report(spec_with())
+    assert "faction, settings and player.aircraft contents are schema-checked only" in text
+
+
+def test_a_faction_other_than_the_two_reports_as_other():
+    import verification
+    assert verification.side_of("Ignus") == "Other"
+    rep = verification.verify(dict(compile_spec(spec_with([TRUCK]))["mission"]))
+    m = copy.deepcopy(rep["metrics"])
+    m["sides"]["Other"] = {"faction": "Ignus", "total": 1, "by_list": {"vehicles": 1}}
+    assert "  Other       1 (Ignus)" in verification.to_text(dict(rep, metrics=m))

@@ -14,7 +14,7 @@
       "name": "environment",
       "type": "object",
       "required": false,
-      "doc": "Weather and time use the spec's spelling, the same as the environment action: weather (0-1, written as the game's weatherIntensity) and time_of_day (hours, 0-24, written as timeOfDay); the game's names weatherIntensity and timeOfDay are refused. The other fields keep the game's names: cloudAltitude (500-4000 m), windSpeed (0-20), windTurbulence (0-1), windHeading, windRandomHeading (0-180), moonPhase (-1..28), timeFactor (-2..3); ranges from schema/editor-ranges.json, a value outside them is a warning. What 'rain' or 'night' are in values is not established: weather 1.0 with time_of_day 22 changed the sky and light at once (fact out.environment-effect); the weather value where rain starts and the hours of darkness are unknown (unk.environment)."
+      "doc": "Every field is snake_case, the same as the environment action, and the compiler writes the game's names: weather (0-1, the game's weatherIntensity), time_of_day (hours, 0-24, timeOfDay), cloud_altitude (500-4000 m), wind_speed (0-20), wind_turbulence (0-1), wind_heading, wind_random_heading (0-180), moon_phase (-1..28), time_factor (-2..3); the game's camelCase names are refused (old-spelling); ranges from schema/editor-ranges.json, a value outside them is a warning. What 'rain' or 'night' are in values is not established: weather 1.0 with time_of_day 22 changed the sky and light at once (fact out.environment-effect); the weather value where rain starts and the hours of darkness are unknown (unk.environment)."
     },
     {
       "name": "factions",

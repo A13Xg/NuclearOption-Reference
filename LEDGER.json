@@ -1,5 +1,5 @@
 {
- "next_id": 40,
+ "next_id": 41,
  "entries": [
   {
    "id": 4,
@@ -180,6 +180,11 @@
    "id": 39,
    "text": "Phase G part 2: armour-aware hit counts (from the observed fact, unk.weapon-vs-armour in RELIES ON), unk.spawn-ships only for container spawns",
    "added": "2026-12-12T17:01:27Z"
+  },
+  {
+   "id": 40,
+   "text": "Phase G part 3: snake_case for every spec environment field (camelCase refused), report marks conditional success, conditional timer stoppers, schema-only sections and Other factions",
+   "added": "2026-12-12T17:07:52Z"
   }
  ]
 }
