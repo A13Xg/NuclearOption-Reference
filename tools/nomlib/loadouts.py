@@ -6,7 +6,8 @@
     loadouts.fillable("Fighter1")                 # ["air", "strike", "sead", "antiship"]: the role presets this aircraft can fill
     loadouts.preset("CAS1", "strike")             # one key per station; LoadoutError when the aircraft cannot fill the role
     loadouts.resolve("Multirole1", "strike_hook") # a preset name or a list of keys -> one key per station
-    loadouts.default_role("CAS1")                 # "strike": the preset an aircraft with no loadout gets
+    loadouts.preset("Fighter1", "mixed")          # some air-to-air and some air-to-ground on one aircraft
+    loadouts.default_role("CAS1")                 # "mixed": the preset an aircraft with no loadout gets
 
 A weapon's roles come from the catalog only:
     air       an anti-air missile (the catalog's class, from its WeaponInfo flags, seeker and role scores) with an antiAir score
@@ -19,6 +20,11 @@ A role preset takes, on each station that can carry a weapon of the role, the op
 then the game's own order). A station that excludes two or more stations able to carry the role is left for them. Stations that cannot carry
 the role then take the best weapon of the next role (SECONDARY: strike weapons for sead, then anti-air missiles for self-defence for strike,
 sead and antiship), and a station whose only options are guns gets its gun (the internal cannon's ammunition). `ROLE_hook` adds the tail hook (Multirole1, trainer). `empty` is all stations empty; `hook` only the hook.
+
+`mixed` (the default when a unit and its plan entry give no loadout) carries some air-to-air missiles and some air-to-ground weapons:
+the stations only anti-air missiles fit take them; when there are none, the stations that carry both and whose game name says
+"outer" (the outer pylons) take anti-air missiles, else the last such station does; every other station takes the strike preset's
+choice. An aircraft that cannot carry both gets the one role it can (strike first, then air, sead, antiship). `mixed_hook` adds the hook.
 """
 import functools
 import json
@@ -31,7 +37,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 ROLES = ("air", "strike", "sead", "antiship")
 SCORE = {"air": "antiAir", "strike": "antiSurface", "sead": "antiRadar", "antiship": "antiSurface"}
 STRIKE_CLASSES = ("Anti-surface missile", "Bomb", "Glide bomb", "Cruise missile", "Ballistic missile")
-PRESETS = ROLES + tuple(f"{r}_hook" for r in ROLES) + ("empty", "hook")
+PRESETS = ("mixed",) + ROLES + ("mixed_hook",) + tuple(f"{r}_hook" for r in ROLES) + ("empty", "hook")
+DEFAULT = "mixed"
 RETIRED = {"armed": "pick a role: air, strike, sead, antiship (or give station keys)",
            "armed_hook": "pick a role with the hook: air_hook, strike_hook, sead_hook, antiship_hook (or give station keys)"}
 ROLE_WORDS = {"air": "an air-to-air", "strike": "a ground-strike", "sead": "an anti-radar (SEAD)", "antiship": "an anti-ship"}
@@ -153,6 +160,8 @@ def preset(aircraft_type, name):
             out[i] = o
     if role is None:
         return out
+    if role == "mixed":
+        return _mixed(aircraft_type, sts, out)
     capable = set(can_carry(aircraft_type, role))
     if not capable:
         can = fillable(aircraft_type)
@@ -183,13 +192,53 @@ def preset(aircraft_type, name):
     return out
 
 
+def _mixed(aircraft_type, sts, out):
+    """The mixed preset: anti-air missiles on the stations only they fit (else the outer shared stations), the strike preset's choice elsewhere."""
+    air, strike = set(can_carry(aircraft_type, "air")), set(can_carry(aircraft_type, "strike"))
+    if not (air and strike):
+        role = next((r for r in ("strike", "air", "sead", "antiship") if can_carry(aircraft_type, r)), None)
+        return _merge(out, preset(aircraft_type, role)) if role else out
+    pick = air - strike
+    if not pick:
+        shared = sorted(air & strike)
+        named = {st["index"]: (st.get("name") or "").lower() for st in sts}
+        pick = {i for i in shared if "outer" in named[i]} or {shared[-1]}
+        if pick == set(strike):   # never give every strike station away
+            pick = {max(pick)}
+    filled = {i for i, k in enumerate(out) if k}
+    by_index = {st["index"]: st for st in sts}
+
+    def free(st):
+        return not out[st["index"]] and not (set(st["excludes"]) & filled) and not any(st["index"] in s2["excludes"] for s2 in sts if s2["index"] in filled)
+
+    def put(st, role_):
+        opts = _options(st, role_)
+        out[st["index"]] = max(opts, key=lambda o: (_value(o, role_), -st["options"].index(o)))
+        filled.add(st["index"])
+    for i in sorted(pick):
+        if free(by_index[i]):
+            put(by_index[i], "air")
+    for st in sts:
+        if _options(st, "strike") and len(set(st["excludes"]) & strike) < 2 and free(st):
+            put(st, "strike")
+    for st in sts:
+        if _options(st, "air") and free(st):
+            put(st, "air")
+    for st in sts:
+        if _gun_only(st) and free(st):
+            out[st["index"]] = next(o for o in st["options"] if o)
+            filled.add(st["index"])
+    return out
+
+
+def _merge(base, keys):
+    return [b or k for b, k in zip(base, keys)]
+
+
 def default_role(aircraft_type):
-    """The preset an aircraft with no loadout gets: the role the most of its stations can carry (ties go to the earlier of strike, air, sead, antiship);
-    None when it fills no role."""
-    order = ("strike", "air", "sead", "antiship")
-    counts = [(len(can_carry(aircraft_type, r)), -order.index(r), r) for r in order]
-    best = max(counts)
-    return best[2] if best[0] > 0 else None
+    """The preset an aircraft with no loadout gets: `mixed` (some air-to-air and some air-to-ground; an aircraft that cannot carry both gets the
+    role it can); None when it fills no role."""
+    return DEFAULT if fillable(aircraft_type) else None
 
 
 def resolve(aircraft_type, loadout):

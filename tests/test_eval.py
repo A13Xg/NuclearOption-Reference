@@ -191,6 +191,19 @@ def test_sandbox_confines_reads_writes_and_commands(tmp_path):
     assert len(runner.clip("x" * 10000, 300)) < 400 and "characters cut" in runner.clip("x" * 10000, 300)
 
 
+def test_sandbox_offers_the_map_in_text_and_refuses_image_bytes(tmp_path):
+    box = runner.Sandbox(str(tmp_path / "case"), timeout=120, max_output=20000)
+    for cmd in ("map", "overview", "places"):
+        assert cmd in runner.CATALOG_COMMANDS
+    desc = next(t for t in runner.TOOLS if t["name"] == "catalogUse")["description"]
+    assert "map MAP" in desc and "places MAP" in desc
+    out = box.call("catalogUse", {"command": "map", "args": ["Heartland"]})
+    assert "Maris Airport" in out and "MAP (one column" in out
+    assert "Agrapol City" in box.call("catalogUse", {"command": "places", "args": ["Heartland", "--kind", "town"]})
+    img = box.call("read_file", {"path": "world/maps/Terrain1.png"})
+    assert "binary image" in img and "catalogUse map" in img and len(img) < 300
+
+
 def test_anthropic_adapter_round_trip():
     sent = []
 

@@ -16,6 +16,7 @@ import re
 
 import grid
 import maps
+import places
 import terrain
 import validate_mission as vm
 from nomlib import analysis, factions, graph, intent, library, loadouts, ops
@@ -181,10 +182,24 @@ class Compiler:
                 return polar(c)
             if "auto" in at:
                 return self.auto_site(at, where)
-            raise PlaceError("unknown position form; use x/z, a grid reference, unit, airbase, from or auto", "position-form")
+            if "place" in at:
+                bad = sorted(set(at) - {"place"})
+                if bad:
+                    raise PlaceError(f"unknown field {bad[0]!r} in a place position. Use {{place: NAME}} for its centre, {{place: NAME, auto: land|water|road|town}} "
+                                     f"for a site inside it, or {{from: NAME, bearing, km}}", "unknown-field")
+                p = self.place(at["place"])
+                return float(p["centre"][0]), float(p["centre"][1])
+            raise PlaceError("unknown position form; use x/z, a grid reference, unit, airbase, place, from or auto", "position-form")
         except ValueError as e:
             self.err(where, str(e), getattr(e, "rule", None))
             return None
+
+    def place(self, name):
+        """A named place of this map (world/places.json), case-insensitive, or a PlaceError with suggestions."""
+        try:
+            return places.find(self.map, name)
+        except places.PlaceNotFound as e:
+            raise PlaceError(str(e), "unknown-place")
 
     REL_KEYS = ("from", "bearing", "km", "ahead", "behind", "left", "right")
     OFFSETS = ("ahead", "behind", "left", "right")
@@ -198,7 +213,7 @@ class Compiler:
                              f"from north), or from and ahead/behind/left/right in km (relative to the heading of the unit in from)", "unknown-field")
         src = at["from"]
         if not isinstance(src, str) or not src:
-            raise PlaceError("'from' must name an airbase or a unit id defined earlier", "wrong-type")
+            raise PlaceError("'from' must name an airbase, a place or a unit id defined earlier", "wrong-type")
         head = None
         if src in self.positions:
             base, head = self.positions[src], self.headings.get(src)
@@ -207,7 +222,13 @@ class Compiler:
         else:
             c = self.center_of_airbase(vm.airbase_key(self.map, src))
             if c is None:
-                raise PlaceError(f"from {src!r} is not a unit defined before this entry nor an airbase of {self.map}.{_near(src, list(self.positions) + self._registry('airbase'))}",
+                try:
+                    p = places.find(self.map, src)
+                    c = (float(p["centre"][0]), float(p["centre"][1]))
+                except places.PlaceNotFound:
+                    pass
+            if c is None:
+                raise PlaceError(f"from {src!r} is not a unit defined before this entry, an airbase or a place of {self.map}.{_near(src, list(self.positions) + self._registry('airbase') + [p['name'] for p in places.all_places(self.map)])}",
                                  "defined-later" if src not in self._registry("airbase") else "unknown-airbase")
             base = c
         rel = [k for k in self.OFFSETS if k in at]
@@ -229,13 +250,14 @@ class Compiler:
             if at[k] > 200:
                 raise PlaceError(f"{k} is {at[k]} km: ahead, behind, left and right are in km, not metres (the largest map is about 164 km across)", "bad-value")
         if head is None:
-            raise PlaceError(f"{src} is an airbase and has no heading: use bearing (absolute, degrees clockwise from north) and km", "position-form")
+            raise PlaceError(f"{src} is an airbase or a place and has no heading: use bearing (absolute, degrees clockwise from north) and km", "position-form")
         fwd = (at.get("ahead", 0.0) - at.get("behind", 0.0)) * 1000.0
         side = (at.get("right", 0.0) - at.get("left", 0.0)) * 1000.0
         h = math.radians(head)
         return base[0] + fwd * math.sin(h) + side * math.cos(h), base[1] + fwd * math.cos(h) - side * math.sin(h)
 
-    AUTO_KEYS = ("auto", "near", "radius", "clear", "index", "spacing", "max_move", "airbase_clear", "prefer", "relief", "avoid", "avoid_m")
+    AUTO_KEYS = ("auto", "near", "place", "radius", "clear", "index", "spacing", "max_move", "airbase_clear", "prefer", "relief", "avoid", "avoid_m", "bridges")
+    AUTO_SITES = ("land", "water", "road", "town")
 
     def avoid_points(self, ids):
         """(x, z) of everything an auto site must keep clear of: units and groups placed earlier, and the reached points or the placed targets of events."""
@@ -255,22 +277,35 @@ class Compiler:
         return pts
 
     def auto_site(self, at, where="auto", fits=None):
-        """The nearest free flat-land or open-water site to `near`. `fits(x, z)` is an extra test (a group's footprint).
+        """The nearest free site of the kind asked to `near` (or to the centre of `place`, and inside it when the place is an area):
+        land (flat dry ground), water (open water), road (a point on one of the game's road centrelines, off bridges unless bridges: true)
+        or town (a road point inside one of the map's built-up areas). `fits(x, z)` is an extra test (a group's footprint).
         Every site is recorded in self.auto_moves; a move over 1 km is a warning, one over `max_move` an error."""
         want = at["auto"]
-        if want not in ("land", "water"):
-            raise PlaceError("auto must be 'land' or 'water'", "bad-value")
+        if want not in self.AUTO_SITES:
+            raise PlaceError("auto must be 'land', 'water', 'road' or 'town'", "bad-value")
         bad = sorted(set(at) - set(self.AUTO_KEYS))
         if bad:
             raise PlaceError(f"unknown auto field {bad[0]!r}.{_near(bad[0], self.AUTO_KEYS)} Fields: {', '.join(self.AUTO_KEYS)}", "unknown-field")
         keep_clear = self.avoid_points(at["avoid"]) if "avoid" in at else []
         avoid_m = float(at.get("avoid_m", AVOID_M))
-        near = at.get("near", {"x": 0, "z": 0})
+        area = None
+        if "place" in at:
+            if "near" in at:
+                raise PlaceError("give place or near, not both (place already sets the centre)", "position-form")
+            area = self.place(at["place"])
+            near = {"x": area["centre"][0], "z": area["centre"][1]}
+        else:
+            near = at.get("near", {"x": 0, "z": 0})
         base = self.resolve(near, f"{where}.near") if not (isinstance(near, dict) and "x" in near) else (float(near["x"]), float(near["z"]))
         if base is None:
             raise PlaceError("auto.near could not be resolved (see the problem for its .near)", "defined-later")
         cx, cz = base
-        radius = float(at.get("radius", 15000.0))
+        if area is not None and area["kind"] in places.LAYER_OF or (area is not None and area["kind"] == "town"):
+            inside = lambda x, z, _a=area: places.contains(self.map, _a, x, z)
+        else:
+            inside = None
+        radius = float(at.get("radius", max(15000.0, places.radius_m(area) + 2000.0) if area else 15000.0))
         clear = float(at.get("clear", 300.0))
         index = int(at.get("index", 0))
         spacing = float(at.get("spacing", 600.0))
@@ -282,7 +317,31 @@ class Compiler:
         bases = [c for nm, c in ((nm, self.center_of_airbase(nm)) for nm in list(self._registry("airbase")) + sorted(self.custom_airbases)) if c and nm != named]
         step = 250
         found = []
-        for r in range(0, int(radius) + 1, step):
+
+        def free(x, z):
+            if any(math.hypot(x - a, z - b) < spacing for a, b in self.auto_used) or any(math.hypot(x - a, z - b) < spacing for a, b in found):
+                return False
+            if ab_clear > 0 and any(math.hypot(x - a, z - b) < ab_clear for a, b in bases):
+                return False
+            if keep_clear and any(math.hypot(x - a, z - b) < avoid_m for a, b in keep_clear):
+                return False
+            if inside and not inside(x, z):
+                return False
+            return not fits or fits(x, z)
+        if want in ("road", "town"):
+            pts = places.road_points(self.map, bridges=bool(at.get("bridges", False)))
+            for x, z, _h in sorted(pts, key=lambda p: math.hypot(p[0] - cx, p[1] - cz)):
+                if math.hypot(x - cx, z - cz) > radius:
+                    break
+                if (terrain.height_at(self.map, x, z) or 0) <= 0:
+                    continue
+                if want == "town" and places.in_town(self.map, x, z) is None:
+                    continue
+                if free(x, z):
+                    found.append((x, z))
+                    if at.get("prefer", "near") == "near" and len(found) > index:
+                        break
+        for r in range(0, int(radius) + 1, step) if want in ("land", "water") else ():
             pts = [(cx, cz)] if r == 0 else [(cx + r * math.cos(a * math.pi / 18), cz + r * math.sin(a * math.pi / 18)) for a in range(36)]
             for x, z in pts:
                 x, z = round(x / 250) * 250, round(z / 250) * 250
@@ -292,19 +351,14 @@ class Compiler:
                     continue
                 if want == "water" and not terrain.is_open_water(self.map, x, z, clear):
                     continue
-                if any(math.hypot(x - a, z - b) < spacing for a, b in self.auto_used) or any(math.hypot(x - a, z - b) < spacing for a, b in found):
-                    continue
-                if ab_clear > 0 and any(math.hypot(x - a, z - b) < ab_clear for a, b in bases):
-                    continue
-                if keep_clear and any(math.hypot(x - a, z - b) < avoid_m for a, b in keep_clear):
-                    continue
-                if fits and not fits(x, z):
+                if not free(x, z):
                     continue
                 found.append((x, z))
             if at.get("prefer", "near") == "near" and len(found) > index:
                 break
         if len(found) <= index:
-            raise PlaceError(f"no free {want} site found within {int(radius)} m of ({cx:.0f}, {cz:.0f})" + (f" at least {avoid_m:.0f} m from {', '.join(at['avoid'])}" if keep_clear else "")
+            raise PlaceError(f"no free {want} site found within {int(radius)} m of ({cx:.0f}, {cz:.0f})" + (f" inside {area['name']}" if inside else "")
+                             + (f" at least {avoid_m:.0f} m from {', '.join(at['avoid'])}" if keep_clear else "")
                              + "; raise radius or move 'near'", "no-site")
         if at.get("prefer") in ("high", "low"):
             found.sort(key=lambda p: terrain.height_at(self.map, *p), reverse=at["prefer"] == "high")
@@ -313,7 +367,7 @@ class Compiler:
         if "max_move" in at and moved > float(at["max_move"]):
             raise PlaceError(f"the nearest free {want} site is {moved:.0f} m from 'near' ({cx:.0f}, {cz:.0f}), more than max_move {float(at['max_move']):.0f} m", "max-move")
         self.auto_used.append(site)
-        self.auto_moves.append({"where": where, "want": want, "near": (cx, cz), "site": site, "moved_m": round(moved)})
+        self.auto_moves.append({"where": where, "want": want, "near": (cx, cz), "site": site, "moved_m": round(moved), **({"place": area["name"]} if area else {})})
         if moved > 1000:
             self.warnings.append(f"{where}: auto moved this {moved / 1000:.1f} km from 'near' ({cx:.0f}, {cz:.0f}) to ({site[0]:.0f}, {site[1]:.0f}) {self._grid(*site)}; "
                                  f"check it still fits the plan (max_move limits it)")
@@ -372,15 +426,15 @@ class Compiler:
         return float(d.get("heading", 0.0))
 
     def loadout(self, typ, spec, where, uid=None):
-        """One key per station for a loadout: a preset (nomlib/loadouts.py: air, strike, sead, antiship, ROLE_hook, empty, hook) or a list of keys.
-        No loadout (spec None): the unit's plan entry's loadout, else the aircraft's default role (loadouts.default_role), noted in the build."""
+        """One key per station for a loadout: a preset (nomlib/loadouts.py: mixed, air, strike, sead, antiship, ROLE_hook, empty, hook) or a list of keys.
+        No loadout (spec None): the unit's plan entry's loadout, else `mixed` (loadouts.default_role), noted in the build."""
         try:
             if spec is None:
                 pe = self.plan.get(self.unit_for.get(uid)) if uid else None
                 if pe and pe.get("loadout") is not None:
                     spec, how = pe["loadout"], f"from its plan entry {self.unit_for[uid]}"
                 else:
-                    spec, how = loadouts.default_role(typ) or "empty", "the default for its type (the role most of its stations carry)"
+                    spec, how = loadouts.default_role(typ) or "empty", "the default: some air-to-air and some air-to-ground where the type can carry both"
                 self.loadout_note[uid] = f"{spec if isinstance(spec, str) else 'station keys'} ({how})"
             if isinstance(spec, str) and spec in loadouts.ROLES + tuple(f"{r}_hook" for r in loadouts.ROLES):
                 self.declared_role[uid] = spec.replace("_hook", "")
@@ -670,7 +724,7 @@ class Compiler:
             at = d["at"]
             if isinstance(at, dict) and "auto" in at:
                 try:
-                    pos = self.auto_site(at, where + ".at", fits=on_land if at["auto"] == "land" else None)
+                    pos = self.auto_site(at, where + ".at", fits=on_land if at["auto"] in ("land", "road", "town") else None)
                 except ValueError as e:
                     self.err(where + ".at", str(e), getattr(e, "rule", None))
                     return
@@ -1186,13 +1240,22 @@ def _position_problems(c, at, where):
         allowed = ("unit", "airbase", "range", "bearing")
     elif "x" in at and "z" in at:
         allowed = ("x", "z")
+    elif "place" in at:
+        allowed = ("place",)
     else:
-        c.err(where, "unknown position form; use x/z, a grid reference, unit, airbase, from or auto", "position-form")
+        c.err(where, "unknown position form; use x/z, a grid reference, unit, airbase, place, from or auto", "position-form")
         return
     for k in sorted(set(at) - set(allowed)):
         c.err(where, f"unknown field {k!r} in this position.{_near(k, allowed)} Fields: {', '.join(allowed)}", "unknown-field")
     if "auto" in at and isinstance(at.get("near"), (dict, str)):
         _position_problems(c, at["near"], where + ".near")
+    if "auto" in at and at["auto"] not in Compiler.AUTO_SITES:
+        c.err(where, f"auto must be one of {', '.join(Compiler.AUTO_SITES)}", "bad-value")
+    if "place" in at:
+        try:
+            places.find(c.map, at["place"])
+        except places.PlaceNotFound as e:
+            c.err(where, str(e), "unknown-place")
 
 
 def check_entry(section, entry, map_name="Terrain1", where=None):

@@ -153,6 +153,7 @@
     "section": "aircraft",
     "lookup": "python tools/catalogUse.py use AttackHelo1",
     "loadout_presets": [
+     "mixed",
      "air",
      "strike",
      "sead",
@@ -365,6 +366,7 @@
     "section": "aircraft",
     "lookup": "python tools/catalogUse.py use CAS1",
     "loadout_presets": [
+     "mixed",
      "air",
      "strike",
      "sead",
@@ -510,6 +512,7 @@
     "section": "aircraft",
     "lookup": "python tools/catalogUse.py use COIN",
     "loadout_presets": [
+     "mixed",
      "air",
      "strike",
      "sead",
@@ -658,6 +661,7 @@
     "section": "aircraft",
     "lookup": "python tools/catalogUse.py use Darkreach",
     "loadout_presets": [
+     "mixed",
      "strike",
      "antiship",
      "empty"
@@ -780,6 +784,7 @@
     "section": "aircraft",
     "lookup": "python tools/catalogUse.py use EW1",
     "loadout_presets": [
+     "mixed",
      "air",
      "strike",
      "sead",
@@ -926,6 +931,7 @@
     "section": "aircraft",
     "lookup": "python tools/catalogUse.py use FastBomber1",
     "loadout_presets": [
+     "mixed",
      "air",
      "strike",
      "sead",
@@ -1057,6 +1063,7 @@
     "section": "aircraft",
     "lookup": "python tools/catalogUse.py use Fighter1",
     "loadout_presets": [
+     "mixed",
      "air",
      "strike",
      "sead",
@@ -1240,12 +1247,14 @@
     "section": "aircraft",
     "lookup": "python tools/catalogUse.py use Multirole1",
     "loadout_presets": [
+     "mixed",
      "air",
      "strike",
      "sead",
      "antiship",
      "empty",
      "hook",
+     "mixed_hook",
      "air_hook",
      "strike_hook",
      "sead_hook",
@@ -1405,6 +1414,7 @@
     "section": "aircraft",
     "lookup": "python tools/catalogUse.py use QuadVTOL1",
     "loadout_presets": [
+     "mixed",
      "air",
      "strike",
      "sead",
@@ -1558,6 +1568,7 @@
     "section": "aircraft",
     "lookup": "python tools/catalogUse.py use SmallFighter1",
     "loadout_presets": [
+     "mixed",
      "air",
      "strike",
      "sead",
@@ -1648,6 +1659,7 @@
     "section": "aircraft",
     "lookup": "python tools/catalogUse.py use UFO",
     "loadout_presets": [
+     "mixed",
      "air",
      "strike",
      "empty"
@@ -1801,6 +1813,7 @@
     "section": "aircraft",
     "lookup": "python tools/catalogUse.py use UtilityHelo1",
     "loadout_presets": [
+     "mixed",
      "air",
      "strike",
      "sead",
@@ -1961,6 +1974,7 @@
     "section": "aircraft",
     "lookup": "python tools/catalogUse.py use VTOLTrainer1",
     "loadout_presets": [
+     "mixed",
      "air",
      "strike",
      "empty"
@@ -2109,10 +2123,12 @@
     "section": "aircraft",
     "lookup": "python tools/catalogUse.py use trainer",
     "loadout_presets": [
+     "mixed",
      "air",
      "strike",
      "empty",
      "hook",
+     "mixed_hook",
      "air_hook",
      "strike_hook"
     ],

@@ -1,5 +1,5 @@
 {
- "next_id": 37,
+ "next_id": 38,
  "entries": [
   {
    "id": 4,
@@ -165,6 +165,11 @@
    "id": 36,
    "text": "Phase E: plan step (missionEngine plan, intent.plan with where/why/loadout, unit for links), relative placement (from/bearing/km, ahead/left...), compose sites budgets and avoid, role presets air/strike/sead/antiship (armed retired), structured problems with path/rule/fix and --json, add/set refuse local problems, brief shows why, air-start default prominent, ops regression tests",
    "added": "2026-12-11T08:21:05Z"
+  },
+  {
+   "id": 37,
+   "text": "Phase F: world/places.json (game names from missions + marked repository labels), catalogUse map/places/where, text overview + ASCII map, PNG maps, place positions and road/town auto sites, mixed loadout default",
+   "added": "2026-12-12T16:27:45Z"
   }
  ]
 }

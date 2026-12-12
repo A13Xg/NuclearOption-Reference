@@ -51,10 +51,21 @@ def where_text(w):
         return w
     if not isinstance(w, dict):
         return ""
+    if "place" in w:
+        return f"{w.get('auto') + ' site in ' if w.get('auto') else ''}{w['place']}"
     if "bearing" in w:
         return f"{w.get('km', '?')} km from {w.get('from')} on bearing {w.get('bearing')}"
     parts = [f"{w[k]} km {k}" for k in OFFSETS if k in w]
     return f"{', '.join(parts)} of {w.get('from')}" if parts else str(w.get("from", ""))
+
+
+def _is_place(map_key, name):
+    import places
+    try:
+        places.find(map_key, name)
+        return True
+    except places.PlaceNotFound:
+        return False
 
 
 def where_problems(w, path, map_key, ids, strict=True):
@@ -72,6 +83,16 @@ def where_problems(w, path, map_key, ids, strict=True):
         return out
     if not isinstance(w, dict):
         return [Problem(path, "where must be words or a relation {from, bearing, km} / {from, ahead|behind|left|right}", rule)]
+    if "place" in w:
+        import places
+        bad = sorted(set(w) - {"place", "auto"})
+        if bad:
+            out.append(Problem(path, f"where has unknown field(s) {bad}: a place where is {{place: NAME}} or {{place: NAME, auto: land|water|road|town}}", "unknown-field"))
+        try:
+            places.find(map_key, w["place"])
+        except places.PlaceNotFound as e:
+            out.append(Problem(path, f"where: {e}", "unknown-place"))
+        return out
     if "x" in w or "z" in w:
         return [Problem(path, "where gives raw coordinates: say a place in words or a relation {from, bearing, km}; the spec's units hold the coordinates", rule)]
     bad = sorted(set(w) - set(WHERE_KEYS))
@@ -80,8 +101,8 @@ def where_problems(w, path, map_key, ids, strict=True):
     src = w.get("from")
     if not isinstance(src, str) or not src:
         out.append(Problem(path, "where needs 'from': an airbase, another plan entry's id or Player", "missing-field"))
-    elif src not in ids and src != "Player" and vm.airbase_center(map_key, src) is None:
-        out.append(Problem(path, f"where.from {src!r} is not an airbase of {maps.display_name(map_key)}, a plan entry or Player", "unknown-airbase"))
+    elif src not in ids and src != "Player" and vm.airbase_center(map_key, src) is None and not _is_place(map_key, src):
+        out.append(Problem(path, f"where.from {src!r} is not an airbase or place of {maps.display_name(map_key)}, a plan entry or Player", "unknown-airbase"))
     rel = [k for k in OFFSETS if k in w]
     if ("bearing" in w or "km" in w) and rel:
         out.append(Problem(path, "where: give bearing and km (absolute: degrees clockwise from north) or ahead/behind/left/right (relative to a heading), not both", "position-form"))

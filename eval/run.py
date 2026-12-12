@@ -42,7 +42,8 @@ RUNS = os.path.join(REPO, "eval", "runs")
 sys.path.insert(0, TOOLS_DIR)
 import evaluate  # noqa: E402
 
-CATALOG_COMMANDS = ("guide", "find", "use", "where", "can", "threats", "list")
+CATALOG_COMMANDS = ("guide", "find", "use", "where", "map", "overview", "places", "can", "threats", "list")
+IMAGE_EXT = (".png", ".jpg", ".jpeg", ".gif", ".webp")
 ENGINE_COMMANDS = ("new", "plan", "show", "build")
 JSON_COMMANDS = ("plan", "build")   # the harness asks these for JSON and feeds their structured problems back first
 # parts of the repository the model may not read: the answers (eval/), the repository's history and anything machine-local
@@ -53,7 +54,8 @@ TOOLS = [
     {"name": "catalogUse",
      "description": "Run `python tools/catalogUse.py COMMAND ARGS...` from the repository root and return its output. Look up units, weapons, "
                     "airbases, triggers, actions, facts, unknowns and patterns (guide, find WORDS, use KEY, list patterns), positions "
-                    "(where X Z [--map M]), airbase capabilities (can AIRBASE TYPE) and threats (threats X Z ALT --spec FILE). "
+                    "(where X Z | GRID | PLACE [--map M]), the map in text with an ASCII map (map MAP: regions, airbases, towns, roads, bridges, grid), "
+                    "named places (places MAP [--kind K] [--near X Z|PLACE] [--km N]), airbase capabilities (can AIRBASE TYPE) and threats (threats X Z ALT --spec FILE). "
                     "A FILE is a name in your work folder.",
      "parameters": {"type": "object", "properties": {
          "command": {"type": "string", "enum": list(CATALOG_COMMANDS)},
@@ -86,7 +88,8 @@ HARNESS_NOTE = """
 
 ## This session (an evaluation run)
 There is no shell. Four tools stand in for the commands above:
-- catalogUse: `python tools/catalogUse.py COMMAND ARGS...` (guide, find, use, where, can, threats, list);
+- catalogUse: `python tools/catalogUse.py COMMAND ARGS...` (guide, find, use, where, map, overview, places, can, threats, list);
+  `map MAP` is the map in text (read it while planning); the PNGs under world/maps are not available here;
 - missionEngine: `python tools/missionEngine.py COMMAND ARGS...` (new, plan, show, build; plan and build report as JSON, their problems first:
   path, rule, message and the one-line fix; fix the entry each path names and build again);
 - read_file: a file of the repository (REFERENCE.md is skills/nuclear-option-missions/REFERENCE.md) or one you wrote;
@@ -209,6 +212,8 @@ class Sandbox:
             return clip("\n".join(names), self.max_output)
         if not os.path.isfile(p):
             return f"ERROR: no file {args.get('path')!r}"
+        if p.lower().endswith(IMAGE_EXT):
+            return f"{args.get('path')!r} is a binary image; use catalogUse map MAP for the text overview (and places / where for any place)"
         with open(p, encoding="utf-8", errors="replace") as f:
             lines = f.read().splitlines()
         off, lim = int(args.get("offset") or 0), args.get("limit")

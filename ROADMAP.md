@@ -64,7 +64,7 @@ The review asked whether the repository keeps the model out of the raw mission f
 - [ ] RELIES ON should flag `unk.ground-start` for AI aircraft spawned on a ground airbase (the Area 88 AI shows the take-off timing), and the `agl`-inside-`at` trap (ignored with a misleading warning).
 
 ### 3. Agent understanding (Phase 4)
-- [ ] **Map understanding (needs owner: design questions).** The agent cannot see the map; the only names it can look up are airbases, and `where` answers one point at a time *(MH, NR)*.
+- [x] **Map understanding.** Done December 2026 (decFixUpdate F1-F4): `world/places.json` (regions from the ground grid, the game's own names from its map prefab and 39 built-in missions, our labels marked as such), `catalogUse.py map MAP` (the map in text with an ASCII map), `places`, `where` by place, positions that name a place (`{place, auto: land|water|road|town}`, `from: PLACE`), and PNGs in `world/maps/` for models that can see images. The agent cannot see the map; the only names it can look up are airbases, and `where` answers one point at a time *(MH, NR)*.
   - What the ground grids show (`world/terrain`, from the game's meshes, December 2026):
     - Heartland: 4,299 km² of land in its 81.92 km square (64 %), in two landmasses of 3,309 and 965 km² around an inland sea, plus five islands over 0.5 km²; 8 % of the land passes `is_flat_land` (relief 6 m within 60 m, above 15 m).
     - Ignus: 880 km² of land in its 163.84 x 81.92 km rectangle, so 93 % water; 18 island meshes, which make 20 pieces of land over 0.5 km² (the largest 240 km²).
@@ -72,10 +72,7 @@ The review asked whether the repository keeps the model out of the raw mission f
     - derive regions (lobes, massifs, the inland sea and its channels, islands, flat zones) and name them once by hand;
     - give the agent a text overview per map (size, regions, airbases with coordinates, a small ASCII map);
     - let positions name a place (`{"place": "...", "auto": "land"}`), and add area queries.
-  - Questions for the owner:
-    - Does the game name regions or towns anywhere?
-    - Are roads, towns and bridges wanted? The game's own files have them: 98 road meshes (`terrain#_roads#`), city and suburb blocks and Ignus bridges in `sharedassets1.assets`, beside the terrain tiles (see the heightmap pin).
-    - Should the agent also get a picture of the map, or text only?
+  - Answered (December 2026): the game's map assets name only the airbases; its missions name a few more places (custom airbases and mission text), all used, marked `game`. Roads, towns and bridges are in (`auto: road|town`). The agent gets text, plus a picture for models that can see images.
 - [ ] **Docs the agent still lacks:**
   - one vocabulary for settings and the `environment` action (`weatherIntensity`/`timeOfDay` against `weather`/`time_of_day`), with key ranges and what "rain" and "night" mean *(NR)*;
   - how to let the player choose their aircraft (no air start; spawn at a faction airbase), with the rank and funds it needs *(NR)*;

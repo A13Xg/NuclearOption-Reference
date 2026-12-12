@@ -62,7 +62,7 @@ def test_catalog_use_leads_with_stations_and_prints_every_preset(cli):
     assert out.index("LOADOUT:") < out.index("PRESETS") < out.index("sides:")
     for role in ("air", "strike", "sead", "antiship", "empty"):
         assert f"\n  {role} " in out
-    assert '"loadout":"air"' in out.replace(" ", "") and "armed\"" not in out
+    assert '"loadout":"mixed"' in out.replace(" ", "") and "armed\"" not in out
 
 
 def test_a_friendly_strike_group_without_ground_weapons_is_warned():
@@ -93,3 +93,24 @@ def test_intent_checks_loadout_roles():
     assert not intent.check_shape(spec["intent"])
     spec["intent"]["loadouts"]["Boscali"]["armed"] = {"min": 1}
     assert intent.check_shape(spec["intent"])
+
+
+def test_mixed_carries_air_and_ground_where_it_can():
+    for a in ("Fighter1", "Multirole1", "CAS1", "SmallFighter1", "trainer"):
+        roles = loadouts.roles_of_keys(loadouts.preset(a, "mixed"))
+        assert {"air", "strike"} <= roles, a
+    assert loadouts.roles_of_keys(loadouts.preset("Darkreach", "mixed")) == {"strike"}   # cannot carry anti-air: gets what it can
+    assert loadouts.preset("Multirole1", "mixed_hook")[-1].startswith("TailHook")
+    with pytest.raises(loadouts.LoadoutError):
+        loadouts.preset("Fighter1", "mixed_hook")
+
+
+def test_mixed_is_the_default():
+    assert loadouts.default_role("Fighter1") == "mixed" and loadouts.default_role("CAS1") == "mixed"
+    from helpers import spec_with
+    from nomlib.compile import compile_spec
+    s = spec_with(units=[{"kind": "aircraft", "id": "F", "type": "Fighter1", "faction": "Primeva", "at": {"x": 0, "z": 0}, "alt": 3000}])
+    m = compile_spec(s)["mission"]
+    a = next(a for a in m["aircraft"] if a["UniqueName"] == "F")
+    keys = [k["Key"] for k in a["savedLoadout"]["Selected"]]
+    assert keys == loadouts.preset("Fighter1", "mixed")

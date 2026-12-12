@@ -15,7 +15,13 @@ Usage: python tools/catalogUse.py <command> ...      (from the repo root; most c
   list WHAT                     units | mounts | armament | missiles | pilots | airbases | components | patterns | cards | facts | unknowns | rules | tags
                                 | kinds | categories | types | specs
   search TEXT                   look in everything (catalog, components, cards, patterns, facts, unknowns, rules)
-  where X Z [--map M]           grid reference, ground height, land or water at a position
+  where X Z [--map M]           grid reference, ground height, land or water at a position, and the places it is in or near
+                                (X Z may also be a grid reference or a place name: where "Agrapol City" --map Heartland)
+  map MAP [--width N]           the map in text: size, regions, airbases with coordinates and grid, named sites, towns, roads,
+                                bridges and a small ASCII map (overview is another name). Read it while planning.
+  places MAP [--kind K] [--near X Z | --near PLACE] [--km N] [--source game|label]
+                                the map's named places and regions (world/places.json); 'game' names are the game's own,
+                                the rest are our labels. With --near, those within N km (default 10), nearest first
   threats X Z ALT --spec FILE [--asl] [--radius R] [--faction F]
                                 the units of a spec whose weapons can reach a point (or any point within R metres) ALT metres above the ground
                                 (above sea level with --asl): range, target altitude band and line of sight over the ground grid
@@ -37,6 +43,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import grid  # noqa: E402
 import maps  # noqa: E402
+import places  # noqa: E402
 import terrain  # noqa: E402
 import validate_mission as vm  # noqa: E402
 from nomlib import analysis, capability, catalog as catalog_mod, factions, library, loadouts  # noqa: E402
@@ -461,7 +468,7 @@ def print_loadouts(key):
     print(f"LOADOUT: one key per station, {len(sts)} stations ('' leaves one empty); the roles each weapon fills in brackets")
     for st in sts:
         print(f"  station {st['index']} {st['name']}: {', '.join(mount_label(o) if o else '(empty)' for o in st['options'])}" + (f"  [excludes stations {st['excludes']}]" if st["excludes"] else ""))
-    print(f"PRESETS (built from these stations; roles it can fill: {', '.join(loadouts.fillable(key)) or 'none'}; with no loadout it gets {loadouts.default_role(key) or 'empty'}):")
+    print(f"PRESETS (built from these stations; roles it can fill: {', '.join(loadouts.fillable(key)) or 'none'}; with no loadout it gets {loadouts.default_role(key) or 'empty'}; mixed = some air-to-air and some air-to-ground where it can carry both):")
     for name, keys in loadouts.describe(key).items():
         if isinstance(keys, list):
             print(f"  {name:<13} {json.dumps(keys)}")
@@ -733,8 +740,28 @@ def cmd_guide(a):
     print("Positions: {x,z} | 'Hj80' | {unit: id, range, bearing} | {airbase: name, range, bearing} | {auto: 'land'|'water', near: {x,z}}")
 
 
+def point_of(mp, words):
+    """(x, z) from ["X", "Z"], ["GRID"] or a place name (several words allowed); exits with suggestions when nothing matches."""
+    if len(words) == 2:
+        try:
+            return float(words[0]), float(words[1])
+        except ValueError:
+            pass
+    text = " ".join(words)
+    try:
+        return grid.decode(text, mp)
+    except (ValueError, KeyError):
+        pass
+    try:
+        p = places.find(mp, text)
+        return float(p["centre"][0]), float(p["centre"][1])
+    except places.PlaceNotFound as e:
+        die(str(e))
+
+
 def cmd_where(a):
     mp = a.map
+    a.x, a.z = point_of(mp, a.point)
     h = terrain.height_at(mp, a.x, a.z)
     print(f"({a.x:g}, {a.z:g}) on {mp}: grid {grid.encode(a.x, a.z, mp) if vm.in_grid(mp, a.x, a.z) else 'outside the grid'}")
     print(f"  ground height: {h if h is None else round(h, 1)} m;  in terrain data: {terrain.in_bounds(mp, a.x, a.z)}")
@@ -744,6 +771,46 @@ def cmd_where(a):
             near = terrain.nearest_flat_land(mp, a.x, a.z)
             print(f"  not flat land: {terrain.why_not_flat(mp, a.x, a.z) or 'no reason found'}"
                   + (f"; nearest flat land ({near[0]}, {near[1]}), {near[2]} m away" if near else "; no flat land within 6 km"))
+    rows = places.where(mp, a.x, a.z)
+    if rows:
+        print("  places: " + "; ".join(f"{rel} {p['name']} ({p['kind']}{'' if p['source'] == 'game' else ', our label'}{f', {d} m' if rel == 'near' else ''})"
+                                     for p, rel, d in rows))
+    road = min(((math.hypot(x - a.x, z - a.z), x, z) for x, z, _ in places.road_points(mp, bridges=True)), default=None)
+    if road and road[0] <= 2000:
+        print(f"  nearest road: {road[0]:.0f} m away at ({road[1]}, {road[2]})")
+
+
+def place_row(mp, p, d=None):
+    tag = "game" if p["source"] == "game" else "label"
+    where_ = f"({p['centre'][0]}, {p['centre'][1]}) {grid.encode(*p['centre'], mp) if vm.in_grid(mp, *p['centre']) else ''}"
+    size = f", {p['area_km2']:g} km2" if "area_km2" in p else f", {p['length_km']:g} km" if "length_km" in p else f", radius {p['radius_m']} m" if "radius_m" in p else ""
+    al = f" (also {', '.join(p['aliases'])})" if p.get("aliases") else ""
+    return f"  [{tag:<5}] {p['kind']:<12} {p['name']}{al}: {where_}{size}" + (f"; {d} m away" if d is not None else "")
+
+
+def cmd_places(a):
+    mp = a.map
+    if a.near:
+        x, z = point_of(mp, a.near)
+        rows = places.nearby(mp, x, z, km=a.km, kind=a.kind)
+    else:
+        rows = [(p, None) for p in places.all_places(mp) if not a.kind or p["kind"] == a.kind]
+    if a.source:
+        rows = [(p, d) for p, d in rows if (p["source"] == "game") == (a.source == "game")]
+    if a.json:
+        return out([{k: v for k, v in p.items() if k != "polygons"} | ({"distance_m": d} if d is not None else {}) for p, d in rows])
+    kinds = sorted({p["kind"] for p in places.all_places(mp)})
+    if a.kind and a.kind not in kinds:
+        die(f"unknown kind {a.kind!r}; kinds: {', '.join(kinds)}")
+    print(f"{maps.display_name(mp)}: {len(rows)} places ([game] = the game's own name; [label] = our descriptive label, not a name the game uses)")
+    for p, d in rows:
+        print(place_row(mp, p, d))
+    print("Use a place in a spec: at: {place: NAME} (its centre), {place: NAME, auto: land|water|road|town} (a site inside it), {from: NAME, bearing, km}")
+
+
+def cmd_map(a):
+    import overview
+    print(overview.text(a.map, a.width))
 
 
 def cmd_threats(a):
@@ -831,7 +898,11 @@ def main(argv=None):
     s = sp.add_parser("use", aliases=["show", "unit", "mount", "airbase"], help="everything about one thing and how to add it"); s.add_argument("what"); s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_use)
     s = sp.add_parser("search", help="search everything"); s.add_argument("text"); s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_search)
     s = sp.add_parser("guide", help="the whole vocabulary with examples"); s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_guide)
-    s = sp.add_parser("where", help="a position"); s.add_argument("x", type=float); s.add_argument("z", type=float); s.add_argument("--map", default="Terrain1", type=maps.resolve); s.set_defaults(f=cmd_where)
+    s = sp.add_parser("where", help="a position"); s.add_argument("point", nargs="+", help="X Z, a grid reference or a place name"); s.add_argument("--map", default="Terrain1", type=maps.resolve); s.set_defaults(f=cmd_where)
+    s = sp.add_parser("map", aliases=["overview"], help="the map in text with an ASCII map"); s.add_argument("map", type=maps.resolve); s.add_argument("--width", type=int, help="ASCII map columns (default 72 or 80)"); s.set_defaults(f=cmd_map)
+    s = sp.add_parser("places", help="the map's named places and regions"); s.add_argument("map", type=maps.resolve); s.add_argument("--kind")
+    s.add_argument("--near", nargs="+", metavar="X Z | GRID | PLACE"); s.add_argument("--km", type=float, default=10.0); s.add_argument("--source", choices=("game", "label"))
+    s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_places)
     s = sp.add_parser("threats", help="what in a spec can reach a point at an altitude"); s.add_argument("x", type=float); s.add_argument("z", type=float); s.add_argument("alt", type=float, help="metres above the ground (above sea level with --asl)")
     s.add_argument("--spec", required=True, help="a spec file (or - for stdin); its map is used"); s.add_argument("--asl", action="store_true"); s.add_argument("--radius", type=float, default=0.0, help="an area: any point within this many metres")
     s.add_argument("--faction", help="only units of this faction (Boscali, Primeva)"); s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_threats)
