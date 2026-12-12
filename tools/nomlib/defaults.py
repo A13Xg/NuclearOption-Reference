@@ -11,6 +11,12 @@ Every module that uses one of these imports it from here, so there is one place 
 ATTACK_AGL_M = 300.0
 # design default: the height above the targets of the player's attack run, used by the difficulty rating to ask which air defence reaches the attacker.
 # Not measured; a run flown lower or higher meets other weapons (each weapon's target altitude band is a game fact in the catalog).
+# Since December 2026 it is the fallback: the difficulty rating uses the player's declared start height above the ground (`agl`, or `alt` less the
+# ground) when the player starts in the air.
+
+SAM_MAST_M = 3.0
+# design default: the height above its position from which an air-defence unit sees, for the sight lines of the difficulty rating and the way-in
+# estimate (nomlib/analysis.py sight_line) over the game terrain (tools/terrain.py). Not a game value: the game's sensor positions are not in the catalog.
 
 CRUISE_MS = 150.0
 # design default: the player's speed (m/s) on the way back to rearm and out again, used by the turnaround estimate. Not measured.

@@ -11,7 +11,7 @@ Layers by longest air range in the catalog: long 30 km or more (StratoLance, 50 
 import math
 
 import terrain
-from nomlib.analysis import STRATOLANCE, _player_targets, air_threats, radar_too_far
+from nomlib.analysis import STRATOLANCE, _player_targets, air_threats, radar_too_far, sight_line
 
 LONG_M, MEDIUM_M = 30000.0, 12000.0
 CLUSTER_M = 3000.0
@@ -74,12 +74,14 @@ def depth(mission, g, us, map_name):
     ad = [(u, layer(u)) for u in enemy if u["list"] != "aircraft" and not (u["type"] in STRATOLANCE and radar_too_far(u, us))]
     ad = [(u, l) for u, l in ad if l]
     notes, flags = [], []
+    flat = 0.0   # the share of the air defence in its biggest group (the intent check's depth.max_flat)
 
     # ---- air defence layout
     layers = sorted({l for _, l in ad}, key=["long", "medium", "short", "gun"].index)
     if ad:
         groups = clusters([(u["x"], u["z"]) for u, _ in ad], CLUSTER_M)
         biggest = max(len(x) for x in groups) / len(ad)
+        flat = biggest
         notes.append(f"{len(ad)} air-defence units in {len(groups)} group(s) (units within {CLUSTER_M / 1000:g} km of each other), layers: {', '.join(layers)}")
         if len(ad) >= 4 and (len(groups) == 1 or biggest >= 0.8):
             flags.append(f"FLAT: {biggest:.0%} of the air defence sits in one group; spread it in depth (an outer radar picket, a belt on the approach, point defence at the targets: tools/compose.py site)")
@@ -104,7 +106,8 @@ def depth(mission, g, us, map_name):
             px, pz = a[0] + (b[0] - a[0]) * k / n, a[2] + (b[2] - a[2]) * k / n
             agl = agl0
             p = (px, (terrain.height_at(map_name, px, pz) or 0.0) + agl0, pz)   # terrain-following: the height above ground it started at
-            hit = [(u, l) for u, l in ad if overlaps_present(u) and any(math.dist((u["x"], u["y"], u["z"]), p) <= r and lo <= agl <= hi for _, r, (lo, hi) in air_threats(u))]
+            hit = [(u, l) for u, l in ad if overlaps_present(u) and any(math.dist((u["x"], u["y"], u["z"]), p) <= r and lo <= agl <= hi for _, r, (lo, hi) in air_threats(u))
+                   and sight_line(map_name, u, p)]   # and it sees the aircraft over the game terrain
             if hit:
                 if first is None:
                     first = k
@@ -129,7 +132,7 @@ def depth(mission, g, us, map_name):
     notes.append(f"{len(movers)} moving or flying enemy unit(s), {len(timed)} arriving later, {phases} linked objective step(s), {kinds[0]} enemy unit types over {kinds[1]} kind(s) of unit")
     if enemy and not movers and not timed and phases <= 1:
         flags.append("STATIC: nothing moves, arrives or reacts and there is a single objective step; add a reaction (a column or flight that responds, reinforcements on a timer, a second phase)")
-    return [{"check": "depth", "text": "; ".join(notes) + ("".join(f". {f}" for f in flags) if flags else "")}]
+    return [{"check": "depth", "flat": round(flat, 3), "text": "; ".join(notes) + ("".join(f". {f}" for f in flags) if flags else "")}]
 
 
 def overlaps_present(u):

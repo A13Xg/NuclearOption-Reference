@@ -213,3 +213,96 @@ def test_a_faction_other_than_the_two_reports_as_other():
     m = copy.deepcopy(rep["metrics"])
     m["sides"]["Other"] = {"faction": "Ignus", "total": 1, "by_list": {"vehicles": 1}}
     assert "  Other       1 (Ignus)" in verification.to_text(dict(rep, metrics=m))
+
+
+# ---- G3: difficulty at the declared approach height; G6: depth.max_flat, compose patrol, way-in line of sight
+
+TARGET = {"kind": "vehicle", "id": "Target", "type": "HLT-T", "faction": "Primeva", "at": {"auto": "land", "near": {"x": -30000, "z": 25000}}}
+KILL_TARGET = {"id": "Kill", "when": {"destroyed": ["Target"]}, "do": [{"end": {"result": "Victory"}}]}
+
+
+def _sam_spec(sam_type, agl):
+    s = spec_with([TARGET,
+                   {"kind": "vehicle", "id": "SAM", "type": sam_type, "faction": "Primeva", "at": {"unit": "Target", "range": 300, "bearing": 0}},
+                   {"kind": "vehicle", "id": "Radar", "type": "HLT-R", "faction": "Primeva", "at": {"unit": "Target", "range": 340, "bearing": 0}}],
+                  events=[KILL_TARGET])
+    s["player"]["aircraft"] = {"type": "Fighter1", "at": {"x": -20000, "z": 15000}, "agl": agl, "speed": 200}
+    return s
+
+
+def _difficulty(spec):
+    rep, _ = _report(spec)
+    return next(f for f in rep["playability"] if f["check"] == "difficulty")
+
+
+def test_difficulty_uses_the_players_declared_height():
+    d = _difficulty(_sam_spec("RadarSAM1", 1200))
+    assert abs(d["approach_agl"] - 1200) < 5 and "player's start height" in d["text"]
+
+
+def test_difficulty_falls_back_to_attack_agl_for_a_ground_start():
+    from nomlib import analysis
+    from nomlib.defaults import ATTACK_AGL_M
+    assert analysis.approach_agl({"aircraft": []}, [], "Terrain1") == (ATTACK_AGL_M, "the default ATTACK_AGL_M")
+
+
+def test_stratolance_counts_only_above_its_catalog_floor():
+    from nomlib import analysis
+    floor = analysis.unit_info("vehicles", "SAMTrailer1")["weapons"][0]["alt_m"][0]
+    assert floor > 0   # from the catalog's target_altitude_m
+    low, high = _difficulty(_sam_spec("SAMTrailer1", floor - 200)), _difficulty(_sam_spec("SAMTrailer1", floor + 500))
+    assert "SAM" not in low["text"].split("air defence over the targets ")[1].split(";")[0]
+    assert "SAM" in high["text"].split("air defence over the targets ")[1].split(";")[0]
+
+
+def test_boltstrike_counts_at_the_declared_height_with_a_sight_line():
+    d = _difficulty(_sam_spec("RadarSAM1", 400))
+    assert "SAM" in d["text"].split("air defence over the targets ")[1].split(";")[0]
+
+
+def test_sight_line_is_blocked_by_terrain():
+    from nomlib import analysis
+    import terrain
+    # a unit far below a hill: find the highest sampled point and look through it at ground level from both sides
+    best = None
+    for x in range(-40000, 40001, 4000):
+        for z in range(-40000, 40001, 4000):
+            h = terrain.height_at("Terrain1", x, z)
+            if h is not None and (best is None or h > best[0]):
+                best = (h, x, z)
+    h, x, z = best
+    a = {"x": x - 3000, "y": (terrain.height_at("Terrain1", x - 3000, z) or 0.0), "z": z}
+    b = (x + 3000, (terrain.height_at("Terrain1", x + 3000, z) or 0.0) + 1.0, z)
+    if h - max(a["y"], b[1]) > 50:
+        assert not analysis.sight_line("Terrain1", a, b)
+    assert analysis.sight_line("Terrain1", a, (a["x"], a["y"] + 5000.0, a["z"] + 1.0))
+
+
+def test_intent_depth_max_flat_shape_and_check():
+    from nomlib import intent
+    assert any("intent.depth" in p for p in intent.check_shape({"depth": {"max_flat": 2}}))
+    assert not any("intent.depth" in p for p in intent.check_shape({"depth": {"max_flat": 0.6}}))
+    rep = {"playability": [{"check": "depth", "flat": 0.9, "text": ""}]}
+    rows = intent.compare({"depth": {"max_flat": 0.6}}, {"aircraft": []}, rep)
+    row = next(r for r in rows if "depth.max_flat" in str(r))
+    assert "False" in str(row) or "FAIL" in str(row).upper()
+    rows = intent.compare({"depth": {"max_flat": 0.95}}, {"aircraft": []}, rep)
+    assert next(r for r in rows if "depth.max_flat" in str(r)) != row
+
+
+def test_depth_reports_its_flat_share():
+    rep, _ = _report(_sam_spec("RadarSAM1", 1200))
+    d = next(f for f in rep["playability"] if f["check"] == "depth")
+    assert 0.0 <= d["flat"] <= 1.0
+
+
+def test_compose_patrol_is_spawns_with_headings():
+    import compose
+    out = compose.patrol("CAP", "Primeva", "Fighter1", [(-30000, 20000, 90), (-30000, 26000, 270)], agl=1500, speed=200, every=300)
+    assert [u["heading"] for u in out["units"]] == [90.0, 270.0] and all("route" not in u for u in out["units"])
+    assert out["events"] == [{"id": "CAP 2 spawns", "when": {"seconds": 300}, "do": [{"spawn": ["CAP 2"]}]}]
+    mission = compile_spec(spec_with(out["units"], [END] + out["events"]))["mission"]
+    assert sum(1 for a in mission["aircraft"] if str(a.get("UniqueName", "")).startswith("CAP")) == 2
+    with pytest.raises(ValueError):
+        compose.patrol("CAP", "Primeva", "Fighter1", [])
+    assert "no waypoints" in compose.__doc__

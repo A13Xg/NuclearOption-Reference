@@ -29,7 +29,7 @@ TRIGGER_OF = {"destroyed": "DestroyUnits", "reached": "ReachWaypoints", "seconds
               "dialogue": "DialogueBox", "near_units": "ReachUnits", "crash": "CrashAircraft", "spot": "SpotUnit", "sortie": "SuccessfulSortie"}
 ACTION_OF = {"spawn": "SpawnUnit", "remove": "RemoveUnit", "message": "ShowMessage", "score": "GiveScore", "airbase": "ModifyAirbase", "environment": "ModifyEnvironment",
              "faction": "ModifyFaction", "reveal": "RevealUnit", "stop": "StopOrCompleteObjective", "complete": "StopOrCompleteObjective", "start": "StartObjective", "end": "EndGame"}
-KEYS = ("map", "player", "units", "triggers", "actions", "ends", "time_s", "visible", "playable", "difficulty", "relies_on", "waive", "note", "loadouts", "plan", "request")
+KEYS = ("map", "player", "units", "triggers", "actions", "ends", "time_s", "visible", "playable", "difficulty", "depth", "relies_on", "waive", "note", "loadouts", "plan", "request")
 RATINGS = ("easy", "normal", "hard", "very hard")
 SIDE_FACTION = {"BLUFOR": "Boscali", "OPFOR": "Primeva", "Neutral": ""}
 LISTS = ("aircraft", "vehicles", "ships", "buildings", "scenery", "containers")
@@ -80,6 +80,11 @@ def check_shape(expect):
         d = expect["difficulty"]
         if not (d in RATINGS or (isinstance(d, list) and d and all(x in RATINGS for x in d))):
             out.append(f"intent.difficulty must be one of {', '.join(RATINGS)} or a list of them, for example [\"normal\", \"hard\"]")
+    if "depth" in expect:
+        d = expect["depth"]
+        if not (isinstance(d, dict) and set(d) == {"max_flat"} and isinstance(d["max_flat"], (int, float)) and not isinstance(d["max_flat"], bool)
+                and 0 <= d["max_flat"] <= 1):
+            out.append("intent.depth must be {\"max_flat\": SHARE}: the most of the air defence (0 to 1) one group may hold, for example {\"max_flat\": 0.6}")
     return out
 
 
@@ -154,6 +159,11 @@ def compare(expect, mission, rep, build_report=None):
         want = [expect["difficulty"]] if isinstance(expect["difficulty"], str) else list(expect["difficulty"])
         got = next((f.get("rating") for f in rep.get("playability", []) if f["check"] == "difficulty"), None)
         row("difficulty", " or ".join(want), got or "not rated (no player objective)", got in want)
+    if isinstance(expect.get("depth"), dict) and "max_flat" in expect["depth"]:
+        lim = float(expect["depth"]["max_flat"])
+        got = next((f.get("flat") for f in rep.get("playability", []) if f["check"] == "depth"), None)
+        row("depth.max_flat", f"at most {lim:.0%} of the air defence in one group", "no depth finding" if got is None else f"{got:.0%}",
+            got is not None and got <= lim)
     if "relies_on" in expect and build_report is not None:
         got = [r["id"] for r in build_report.get("relies_on", [])]
         extra = [g for g in got if g not in expect["relies_on"]]

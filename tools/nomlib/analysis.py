@@ -13,7 +13,7 @@ import os
 
 import grid
 from nomlib.catalog import weapon_label
-from nomlib.defaults import ATTACK_AGL_M, CRUISE_MS, TURN_GROUND_S
+from nomlib.defaults import ATTACK_AGL_M, CRUISE_MS, SAM_MAST_M, TURN_GROUND_S
 import terrain
 import validate_mission as vm
 
@@ -127,6 +127,24 @@ def line_of_sight(map_name, a, b, step=100.0):
         if h is not None and h > a[1] + (b[1] - a[1]) * f - 2.0:
             return False
     return True
+
+
+def sight_line(map_name, u, p):
+    """True when an air-defence unit u sees the point p=(x, y, z) over the game terrain: a sight line sampled from SAM_MAST_M above the unit."""
+    return line_of_sight(map_name, (u["x"], u["y"] + SAM_MAST_M, u["z"]), p)
+
+
+def approach_agl(mission, us, map_name):
+    """The attack height above the targets: the player's declared start height above the ground when it starts in the air (its `agl`, or its `alt`
+    less the ground, as built), else ATTACK_AGL_M. Returns (metres, where it came from)."""
+    pl = next((u for u in us if u["player"] and u["list"] == "aircraft"), None)
+    ac = next((a for a in mission.get("aircraft", []) or [] if isinstance(a, dict) and a.get("playerControlled")), None)
+    if pl and ac and (ac.get("startingSpeed") or 0) > 0:
+        ground = terrain.height_at(map_name, pl["x"], pl["z"])
+        agl = pl["y"] - max(ground if ground is not None else 0.0, 0.0)
+        if agl > 0:
+            return agl, "the player's start height"
+    return ATTACK_AGL_M, "the default ATTACK_AGL_M"
 
 
 def air_threats(u):
@@ -562,8 +580,9 @@ def _player_targets(mission, g, us, pf, surface_only=True):
 
 
 def difficulty(mission, g, us, map_name):
-    """A rough rating of the hardest player DestroyUnits objective: one point per enemy air-defence unit that can engage an aircraft 300 m above a target
-    (line of sight, altitude band; half for guns), one per enemy aircraft that exists at the same time, half a point per unit of point defence covering
+    """A rough rating of the hardest player DestroyUnits objective: one point per enemy air-defence unit that can engage an aircraft at the approach
+    height above a target (approach_agl: the player's declared start height, else ATTACK_AGL_M; the weapon's target altitude band from the catalog, so a
+    StratoLance does not count below its floor; a sight line on the game terrain from SAM_MAST_M; half for guns), one per enemy aircraft that exists at the same time, half a point per unit of point defence covering
     the targets. Waves: targets of an objective whose targets all spawn earlier are taken as gone, and units that spawn with a later wave as not yet there.
     Below 2 easy, below 4 normal, below 7 hard."""
     pl = next((u for u in us if u["player"]), None)
@@ -573,6 +592,7 @@ def difficulty(mission, g, us, map_name):
     ad = [(e, w) for e in us if e["faction"] not in ("", pf) and e["list"] != "aircraft"
           and not (e["type"] in STRATOLANCE and radar_too_far(e, us)) for w in air_threats(e)]
     groups = _player_targets(mission, g, us, pf)
+    h, h_src = approach_agl(mission, us, map_name)
 
     def t_spawn(u):
         return u.get("earliest") or 0.0
@@ -588,10 +608,10 @@ def difficulty(mission, g, us, map_name):
         sams, pds = {}, set()
         for t in tg:
             ground = terrain.height_at(map_name, t["x"], t["z"])
-            pt = (t["x"], (ground if ground is not None else t["y"]) + ATTACK_AGL_M, t["z"])
+            pt = (t["x"], (ground if ground is not None else t["y"]) + h, t["z"])
             for e, (wname, rng, alt) in ad:
-                if e["id"] not in gone and e["id"] not in sams and overlaps(e, t) and math.dist((e["x"], e["y"], e["z"]), pt) <= rng and alt[0] <= ATTACK_AGL_M <= alt[1] \
-                        and line_of_sight(map_name, (e["x"], e["y"] + 3.0, e["z"]), pt):
+                if e["id"] not in gone and e["id"] not in sams and overlaps(e, t) and math.dist((e["x"], e["y"], e["z"]), pt) <= rng and alt[0] <= h <= alt[1] \
+                        and sight_line(map_name, e, pt):
                     ws = [w for w in e["info"]["weapons"] if w["name"] == wname]
                     sams[e["id"]] = 0.5 if ws and all(w["category"] in ("Gun", "gun") for w in ws) else 1.0   # guns count half; an unknown range counts whole
             pds.update(x for x in point_defence(t, us, map_name) if x not in gone)
@@ -607,8 +627,9 @@ def difficulty(mission, g, us, map_name):
 
     def ids(s):
         return ", ".join(sorted(s)[:5]) + (f" and {len(s) - 5} more" if len(s) > 5 else "") if s else "none"
-    return [{"check": "difficulty", "rating": rating, "score": score,
-             "text": f"about {rating.upper()} (score {score:g}; below 2 easy, 4 normal, 7 hard) at {name!r}, the hardest objective: air defence over the targets {ids(sams)}; "
+    return [{"check": "difficulty", "rating": rating, "score": score, "approach_agl": h,
+             "text": f"about {rating.upper()} (score {score:g}; below 2 easy, 4 normal, 7 hard) at {name!r}, the hardest objective, attacked {h:.0f} m above "
+                     f"the targets ({h_src}): air defence over the targets {ids(sams)}; "
                      f"enemy aircraft {ids(air)}; point defence that may shoot down guided rounds {ids(pds)} (half a point each). One player, one aircraft at a time: "
                      f"'hard' took several attempts in play and 'very hard' was called nearly impossible"}]
 

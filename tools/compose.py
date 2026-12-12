@@ -1,4 +1,4 @@
-"""Build the parts of a spec that are tedious to place by hand: python tools/compose.py {site,column,front} ...  (or import it from a spec generator)
+"""Build the parts of a spec that are tedious to place by hand: python tools/compose.py {site,sites,column,patrol,front} ...  (or import it from a spec generator)
 
   site    --id ID --faction F --at X Z --from BEARING [--open-flank B] [--pairs N] [--avoid ID ...]
               Air defence in depth around a point, as spec units: an outer radar picket 10 km out on the approach, a StratoLance belt 5.5 km out, point defence at the
@@ -11,6 +11,10 @@
               Truck2-RSAM) gets the faction's radar truck 40 m away. --avoid keeps every site avoid-m from those units, groups or events of the spec FILE.
   column  --id ID --faction F --type T --count N X0 Z0 X1 Z1 [--map M]
               A convoy whose route is planned over drivable ground (tools/route.py), so it arrives instead of stopping at a coast.
+  patrol  --id ID --faction F --type T --leg X Z HEADING [--leg ...] [--agl M] [--speed MS] [--every S] [--loadout L]
+              A "patrol" of AI aircraft is only a set of spawns: the game gives an AI aircraft no waypoints, only a spawn position and a heading, so
+              each --leg is one aircraft spawned at X Z flying HEADING (compass degrees); where it flies after that is the game's AI. --every S holds
+              every leg after the first and spawns leg k at k*S seconds (timed spawn events), so the legs appear one after another.
   front   --faction F [--aircraft N] [--warheads N]
               The faction settings that make the game's own AI keep a war going: supplies, an aircraft limit, a warhead count. The ground supplies are the
               faction's own platoons from the game's files; the aircraft are nomlib/defaults.py FRONT_AIR, less any type the game's missions never give the faction.
@@ -208,6 +212,27 @@ def column(id, faction, type, count, start, goal, map_name="Terrain1", spacing=7
             "route": [{"x": int(x), "z": int(z)} for x, z in path]}
 
 
+def patrol(id, faction, type, legs, agl=None, speed=None, every=None, loadout=None):
+    """AI aircraft spawns standing in for a patrol, from legs [(x, z, heading)]: AI aircraft take no waypoints, only a spawn position and a heading,
+    so each leg is one aircraft spawned there on that heading. `every` (seconds) spawns leg k at k*every through a timer event (leg 0 from the start).
+    Returns {"units": spec units, "events": spec events}."""
+    if not legs:
+        raise ValueError("a patrol needs at least one leg (x, z, heading)")
+    units, events = [], []
+    for k, (x, z, hd) in enumerate(legs):
+        u = {"kind": "aircraft", "id": f"{id} {k + 1}", "type": type, "faction": faction, "at": {"x": int(x), "z": int(z)}, "heading": float(hd) % 360}
+        if agl is not None:
+            u["agl"] = float(agl)
+        if speed is not None:
+            u["speed"] = float(speed)
+        if loadout:
+            u["loadout"] = loadout
+        units.append(u)
+        if every and k:
+            events.append({"id": f"{id} {k + 1} spawns", "when": {"seconds": int(every * k)}, "do": [{"spawn": [u["id"]]}]})
+    return {"units": units, "events": events}
+
+
 def platoon_ground(faction):
     """[(vehicle key, count)]: every unit of the faction's own platoons (the game's FactionDefinition), counts summed, in the game's order."""
     out = {}
@@ -292,6 +317,16 @@ def main(argv=None):
     c.add_argument("--count", type=int, default=3)
     c.add_argument("--map", default="Terrain1")
     c.add_argument("coords", type=float, nargs=4, metavar=("X0", "Z0", "X1", "Z1"))
+    p = sub.add_parser("patrol", help="AI aircraft spawns with headings (AI aircraft take no waypoints: only a spawn position and a heading)")
+    p.add_argument("--id", required=True)
+    p.add_argument("--faction", required=True)
+    p.add_argument("--type", required=True)
+    p.add_argument("--leg", type=float, nargs=3, action="append", required=True, metavar=("X", "Z", "HEADING"),
+                   help="one aircraft spawned at X Z on HEADING; repeat for each leg. Where it flies next is the game's AI: it takes no waypoints")
+    p.add_argument("--agl", type=float)
+    p.add_argument("--speed", type=float)
+    p.add_argument("--every", type=float, help="spawn leg k at k*EVERY seconds through timer events (leg 1 from the start)")
+    p.add_argument("--loadout")
     f = sub.add_parser("front")
     f.add_argument("--faction", required=True)
     f.add_argument("--aircraft", type=int, default=6)
@@ -314,6 +349,8 @@ def main(argv=None):
         print(json.dumps(out, indent=1))
         print(("PLACED ALL: " if out["placed"] == out["asked"] else "SHORT: ") + out["report"], file=sys.stderr)
         return 0 if out["placed"] == out["asked"] else 1
+    elif a.cmd == "patrol":
+        out = patrol(a.id, a.faction, a.type, a.leg, a.agl, a.speed, a.every, a.loadout)
     elif a.cmd == "column":
         try:
             out = column(a.id, a.faction, a.type, a.count, a.coords[:2], a.coords[2:], a.map)
