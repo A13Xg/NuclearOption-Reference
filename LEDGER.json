@@ -1,20 +1,4 @@
 {
  "next_id": 46,
- "entries": [
-  {
-   "id": 43,
-   "text": "auto: 'apron' (near a native airbase's service points, off runways and taxi lines; unk.auto-apron in RELIES ON); every auto site keeps off the game's runways (auto land put defenders on runways at 5 Heartland airbases); Island5 Airstrip's stray service point ignored",
-   "added": "2026-12-13T02:48:32Z"
-  },
-  {
-   "id": 44,
-   "text": "compose site takes several objectives (repeat --at, or --targets ID... --spec FILE): picket and belt beyond the outermost, a gun outward of each objective",
-   "added": "2026-12-13T02:52:06Z"
-  },
-  {
-   "id": 45,
-   "text": "eval runs keep the session log (log allowed, --why asked for); result.json carries process stats (--why coverage, failed calls, request/final logged, passing build) and --batch prints a process line, beside the score",
-   "added": "2026-12-13T02:55:35Z"
-  }
- ]
+ "entries": []
 }

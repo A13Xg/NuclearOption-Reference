@@ -28,22 +28,21 @@ Everything below is built and waits on play or review; until then the default wr
 - [ ] **needs owner:** an objective started after its targets have died: does it complete? If not, a mission that lets the player kill the SAMs first has no route to Victory.
 - [ ] **needs owner:** ejecting over the city: does "Lost over the city" fire when the player leaves the aircraft on purpose (ejecting, or landing on a carrier)?
 - [ ] **needs owner:** town placement (`auto: "town"`, `unk.auto-town`): do units placed in a built-up area stand clear of buildings?
+- [ ] **needs owner:** apron placement (`auto: "apron"`, `unk.auto-apron`): do a munitions truck and a fuel tanker placed by it stand clear of the airbase's buildings and taxiing aircraft?
 - [ ] **needs owner:** the changed examples in play: `deep_strike`, `column_hunt` and `area88_probe` (faction-fit swaps, the Primeva COIN player) and the `mixed` default loadout.
 - [ ] **needs owner:** review the 16 draft evaluation cases (`"status": "draft"` in `eval/cases/`); a reviewed case drops the field and counts.
 - [ ] **needs owner:** the first paid baseline run of `eval/run.py`, one score per model (the owner decides when to spend); then a score before and after each change.
 
 ### 1. Measure the agent
-- [ ] An Ignus carrier-strike pattern *(IS)*.
-- [ ] Fold the session-log stats into the score (`--why` coverage, failed calls, request and final message logged, a passing build).
+- [ ] After the first baseline (section 0): decide whether the process line (session-log stats) should weigh into the score; today it sits beside it.
 
 ### 2. Make PASS mean playable
 - [ ] The armour-aware estimate needs more weapon and target pairs from play (section 0); the rule in `analysis.hits_needed` is one observation (`combat.armour-tier-observed`).
-- [ ] Depth: let `compose site` take an objective position list.
 - [ ] **Faction AI as a mission tool (candidates from `analysis/area88`, needs play):** whether `startingWarheads` 0 stops the AI's nuclear weapons in a 60+ minute run (C20), what drives the ~200 s replacement cycle (C4), and whether `AIAircraftLimit` is per faction or per airbase (7 aircraft were alive at once when a carrier was a second base). Then promote the settled ones to `library/facts.json` and warn in RELIES ON when a mission can run past 45 minutes with unrestricted warheads.
 - [ ] Air starts keep the 5,000 m AGL default (decided 2026-12-09); make it an error only if play shows aircraft crashing or ignoring objectives.
 
 ### 3. Agent understanding
-- [ ] Native runways: `world/features.json` holds the game's runways, aprons and taxi lines, but no `auto: "apron"` site uses them yet (the Maris apron in `last_stand` was read from a replay).
+- [ ] `world/features.json`: Island5 Airstrip (Opal Airport) lists its only service point 33 km away, at Ashwood Airbase. `auto: "apron"` ignores service points over 3 km from their airfield; re-check the extraction (`tools/extract/terrain.py`) against the game's prefab.
 
 ### 4. Open questions for play (needs owner)
 The play tests the tools depend on are in section 0. Also open:
@@ -106,6 +105,7 @@ The play tests the tools depend on are in section 0. Also open:
 - **December 2026, D: measuring.** Failure buckets (schema, spatial, referential, intent) and `evaluate.py --batch`; a 25-case difficulty ladder (16 drafts, 8 with passing fixtures); the model-agnostic runner `eval/run.py`; `CLAUDE.md` and `AGENTS.md` at the root; "Future considerations" below.
 - **December 2026, E: plan before placing.** `intent.plan` and `missionEngine.py plan`, units naming their entry (`for`); placement by relation (`from` with bearing and km, `ahead`/`right`), `compose sites` budgets and `avoid`; role loadout presets from each aircraft's stations (`armed` retired) and the `strike-no-surface` warning; problems with path, rule id and fix, `--json` on build, new, add, set and plan; `add`/`set` refuse invalid entries; the brief draft carries the plan's reasons; air starts marked for the handover; `ops` and `sweep` regression tests.
 - **December 2026, F: map understanding.** `world/places.json` (the game's names from its airbases and 39 built-in missions, our labels marked), `catalogUse.py map`, `places` and `where`; positions by place and `auto: road|town`; map pictures in `world/maps/` by `tools/extract/render_maps.py`; the `mixed` default loadout.
+- **December 2026, I: agent items without play.** `auto: "apron"` (beside a native airbase's service points, off its runways and taxi lines; `unk.auto-apron`), and no auto site on a native runway any more (auto `land` put defenders on the runway at five Heartland airbases); `compose site` around a group of objectives (repeated `--at`, or `--targets` from a spec); evaluation runs keep the session log and report a `process` line beside the score (`--why` coverage, failed calls, request and final message logged, a passing build); the `carrier_strike` pattern from the played Island Strike rebuild *(IS)*. The Python 3.10 syntax error in `tools/overview.py` was fixed before the December branch was merged.
 - **December 2026, G: playability.** Stale events (`about`, rule `stale-event`); armour-aware hit counts with `unk.weapon-vs-armour` in RELIES ON; difficulty at the declared approach height with the StratoLance floor and line of sight; RELIES ON flags ground starts, Ignus airbase owners and `auto: town`, and `agl` inside `at` is an error; static-analysis limits in the report ("conditional", unchecked contents, "Other" sides); `depth.max_flat`, `compose patrol`; one snake_case spelling for weather, time and every environment field (`old-spelling`); the briefing warns when a forced variant hides a relative timed call.
 
 ## Audit record
@@ -156,7 +156,7 @@ The play tests the tools depend on are in section 0. Also open:
      - with no placed player aircraft the checks went silent (the spawn carrier or airbase now stands in) and RELIES ON missed `unk.spawn-points`;
      - the compiler did not count a carrier as somewhere the player can spawn;
      - event-id errors now say which characters are allowed.
-   - Open: native airbase runways have no position in the tools, so defenders cannot be kept off a runway; there is no "wave, then a lull" pattern.
+   - Open: there is no "wave, then a lull" pattern. (Native runways are now known: no auto site stands on one, and `auto: "apron"` places support trucks.)
 8. **Owner play of the two builds (October 2026; seven Island Strike and three Last Stand runs, replays read).**
    - Island Strike was "very hard, nearly impossible". The carrier spawn worked (an EW-25 Medusa bought on the deck; `spawn.player-carrier`). Two Shard corvettes sat on the approach and fired RAM-45s from up to 14.5 km (`sam.corvette-range`), and RAM-45s and StratoLances locked 11 of the player's 26 ARAD-116s (`combat.point-defence`). No check rated it: the new `difficulty` finding calls it very hard (8). The rebuild moves the corvettes off the approach, drops one SAM per site and lets the player respawn and rearm on the carrier: hard (4.5).
    - Last Stand was "okay", but the 2-minute lulls were too short to land, rearm and take off, and landing did not rearm. The game code and the replay agree: the player stopped 850 m from Maris Airport's munitions bunkers, outside their 300 m range (`rearm.player-stop-near`), and no native building refuels (`refuel.no-native-building`). The rebuild has 330 s lulls with a one-minute warning, the fighters 2 minutes after each wave, a munitions truck and a fuel tanker on the apron where the player stopped, and join funds for rearming.
@@ -166,7 +166,7 @@ The play tests the tools depend on are in section 0. Also open:
 
 ## Data
 - `catalog/catalog.json` holds only values from the game's files, and no `UNK` remains (the UFO entries carry the game's own "?????"). In December 2026 about 7,400 of its values were compared one by one with the game's Encyclopedia, WeaponInfo assets and unit prefabs (names, codes, descriptions, costs, ranks, speeds, armour, sizes, stations and options, services, every weapon envelope); 10 were wrong and were corrected. It now also holds the game's missile, bomb and shell unit types (`missiles`, 40) and the pilot type (`pilots`), and `tools/extract/catalog_check.py` repeats the comparison (about 7,500 values) against a local install. Classes are the game's enums (`game_type`); a weapon's form comes from its WeaponInfo and mount flags (`game_flags`), seeker class and role scores; aircraft fuel, radar range and flares from their prefabs. No wiki value remains.
-- `library/facts.json` holds 143 observations; `library/unknowns.json` lists 42 open questions.
+- `library/facts.json` holds 143 observations; `library/unknowns.json` lists 43 open questions.
 - `registries/airbases.json` `rearm_points`: each native airbase's Munitions Bunkers, read from replays of both maps. All 17 airbase centres match the game's built-in missions.
 - `registries/faction-use.json`: the game's faction platoons and which side each type is given in the game's own missions.
 - `world/terrain`: 20 m ground grids sampled from the game's own terrain collision meshes (`sharedassets1.assets`: 256 Heartland tiles, 18 Ignus islands and the pads, fields, city bases and roads that fill their holes) by `tools/extract/terrain.py`. Against vehicles in the game's and the workshop missions they read a median 1.4-1.5 m below the saved y (5th-95th percentile 0.9-2.9 m); against the maps' 227 buildings within 1.4 m (95 %) once each model's pivot height is removed. `world/features.json` holds the game's road network, sea lanes, built-up areas, bridges and native airbase runways, service points and taxi lines. `world/places.json` names regions, inlets, high ground and towns (`tools/extract/places.py`; the game's own names from its airbases and built-in missions, the rest marked `repository label`), and `world/maps/` holds a picture per map (`tools/extract/render_maps.py`).
