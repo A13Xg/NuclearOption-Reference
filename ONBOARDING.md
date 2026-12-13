@@ -21,7 +21,7 @@ How the pieces fit together. To build a mission, read `skills/nuclear-option-mis
 3. **Verify.** `build` also prints what the compiler recorded (RELIES ON: untested components and unknowns; PLACEMENT: each unit's final position, auto moves and route legs) and compares the mission with the spec's `intent` block (`nomlib/intent.py`, the same format as an evaluation case's `expect`). `tools/nomlib/analysis.py` estimates playability from the catalog and the ground grid: rounds against required targets, threats to units whose loss means Defeat, player waypoints inside enemy air defence, events that can never fire. `tools/validate_mission.py` applies the schemas (`schema/`), the cross-field rules (`rules.json`), the editor's value ranges and the terrain (`world/`). `tools/nomlib/graph.py` follows the objectives and reports what starts when and what can never happen. `verification.py` combines them and adds the metrics.
 4. **Edit** a finished mission with `missionEngine.py ops` (`tools/nomlib/ops.py`). Each operation re-validates and refuses to write a change that makes the mission invalid.
 5. **Brief** (`missionEngine.py brief NAME`, `tools/briefing.py`): the player's one-page briefing. The engine derives the facts (targets, phases, time limit, scripted messages, threats, weapon ranges, a placeholder map) from the spec and the built mission; the agent writes the words in `work/NAME/brief.json` (`--draft` prefills it); the page is one of three templates in `templates/briefings/examples/` (Basic, Standard, Full) and a headless Chrome or Edge checks that it fits one sheet. `templates/briefings/DESIGN_SPEC.md` is the contract.
-6. **Install / export** (`missionEngine.py install NAME`, alias `export`, through `tools/install.py`) writes the game's Missions folder (when the game's data folder exists) and `exportedMissions/<name>/` in the repository, both by default; `--export game` or `--export local` writes one. When the game is not found it says so and writes `exportedMissions/` only. It refuses to overwrite a folder it did not generate. `python tools/paths.py` prints where the game's folders were found; override with `NUCLEAR_OPTION_DIR` or `NO_GAME_DATA`. `NO_WORK` and `NO_OUT` move `work/` and `exportedMissions/`, and `NO_BACKUP` the folder `install --force` moves a replaced mission to.
+6. **Install / export** (`missionEngine.py install NAME`, alias `export`, through `tools/install.py`) writes the game's Missions folder (when the game's data folder exists) and `exportedMissions/<name>/` in the repository, both by default; `--export game` or `--export local` writes one. When the game is not found it says so and writes `exportedMissions/` only. It refuses a build older than its `spec.json` (build again), a mission that fails verification unless `--allow-fail` is given, and a `--as` name Windows cannot use; it never overwrites, moves or deletes a folder it did not write or that was edited since (install under another name with `--as`). A briefing that is not current is not copied, and an older one in the export is removed. `python tools/paths.py` prints where the game's folders were found; the environment variables below move them.
 
 ## Where the game's files live
 
@@ -37,16 +37,33 @@ How the pieces fit together. To build a mission, read `skills/nuclear-option-mis
 | Game log | `<game data>\Player.log` (previous run: `Player-prev.log`) | follows `NO_GAME_DATA` |
 | Game install (`Assembly-CSharp.dll`, `.assets`) | read from the `Mono path[0]` line of `Player.log`, else `C:\Program Files (x86)\Steam\steamapps\common\Nuclear Option` | `NUCLEAR_OPTION_DIR` |
 | Steam Workshop missions | `<Steam library>\steamapps\workshop\content\2168680\<item id>\` (`2168680` is the game's Steam app id; each item holds the mission `.json`, `meta.json`, `workshop.json`) | none; copy the folder before analysing it |
-| Backup of a mission `install --force` replaces | `%USERPROFILE%\Documents\NuclearOption-Reference-backup` | `NO_BACKUP` |
 
-A Steam library on another drive changes the install and workshop rows; set `NUCLEAR_OPTION_DIR` for the install. Never modify files under `steamapps`; copy what you analyse (see `analysis/area88/`).
+A Steam library on another drive changes the install and workshop rows; set `NUCLEAR_OPTION_DIR` for the install. Never modify files under `steamapps`; copy what you analyse into a git-ignored folder such as `analysis/`.
+
+### Environment variables
+
+Every variable the tools read, in one place. None is needed for ordinary use; the tests and `eval/run.py` set several to keep their files apart from yours.
+
+| Variable | What it changes | Default |
+|---|---|---|
+| `NO_GAME_DATA` | the game's data folder (Missions, Replays, `Player.log`) | `%USERPROFILE%\AppData\LocalLow\Shockfront\NuclearOption` |
+| `NUCLEAR_OPTION_DIR` | the game's install folder (maintainer tools in `tools/extract/`) | from `Player.log`, else the Steam default |
+| `NO_WORK` | where missions are built (`work/`) | `work/` in the repository |
+| `NO_OUT` | the local export (`exportedMissions/`) | `exportedMissions/` in the repository |
+| `NO_LOGS` | the session logs (`logs/`) | `logs/` in the repository |
+| `NO_LOG` | `1` turns the session log off | on |
+| `NO_RUN` | pins a session to a named run of the log (same as `--run NAME`) | the shared current run |
+| `NO_LOG_IDLE_MIN` | minutes without an entry before the log starts a new run | 120 |
+| `NO_BROWSER` | the Chrome or Edge executable that checks a briefing fits one sheet | the usual install locations, then `PATH` |
+| `NO_VERSION_FILE` | this repository's `VERSION` file (`tools/version.py`) | `VERSION` in the repository |
+| `NO_LEDGER_FILE` | this repository's `LEDGER.json` (`tools/ledger.py`) | `LEDGER.json` in the repository |
 
 ## Where the knowledge lives
 
 | What | Where |
 |---|---|
 | Mission file shape | `schema/*.schema.json`, `schema/editor-ranges.json` |
-| What breaks a mission | `rules.json` (35 rules; `python tools/verification.py --list-rules`, `--explain ID`) |
+| What breaks a mission | `rules.json` (the built mission's rules) and `tools/nomlib/problems.py` (the spec's); `python tools/verification.py --list-rules` lists both, `--explain ID` explains one |
 | Unit, weapon and airbase keys, names, classes, numbers | `catalog/catalog.json` (search with `catalogUse.py find`, `use`); `catalog/catalog-rules.json` holds the search aliases |
 | Loadout stations | `catalog/catalog.json`, aircraft entries (`stats.stations`) |
 | Native airbases, AI landing observations, which side uses each unit type in the game's own files | `registries/` |
