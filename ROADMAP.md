@@ -20,6 +20,15 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
 
 ## Open work, in priority order
 
+### Next session: start here
+Both December play tests are played and recorded (Done N and N+1). The branch `next-steps-tool-followups` (its pull request is "Tool follow-ups from the play tests") is for the tool changes they call for that need no play. In order:
+1. Paired pylons (section 2): pylon count per station into the catalog from the game's files, then rounds per pylon in the feasibility estimate, `catalogUse.py use`, the loadout text and play-test sheets.
+2. Rewrite `analysis.hits_needed` (section 2) from `combat.armour-pairs-2` and `-3`.
+3. The two warnings in section 3: `reveal` in a `start: true` event, and a vehicle route with more than one point.
+4. The route code read (section 3), if time allows.
+Ask the owner first: lower or drop the 15 m low-ground warning (section 0)? Each change gets a test and a LEDGER entry; `python tools/check.py` before pushing.
+After that, the next play test (`playtest_s2`, built the way ONBOARDING's play-test procedure says) can take what section 0 still needs from play: a weapon one tier below a tier 4-6 target, `crash` on a carrier landing, routes for vehicle types other than the MBT1, and `examples/deep_strike`.
+
 ### 0. Owner play tests and reviews (needs owner)
 Everything below is built and waits on play or review; until then the default written beside each holds.
 - [ ] **needs owner:** the low-ground floor. Vehicles held at 6-7 m for 21 minutes and at 2 and 5 m, 100 m from the water, for 8 minutes (`ground.low-ground-hold`, `ground.shore-hold`). Left: decide whether to lower or drop the 15 m warning (`compile.LOW_GROUND_M`); its text still says such a spot is not play-tested.
