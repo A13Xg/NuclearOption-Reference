@@ -229,3 +229,74 @@ def in_town(map_name, x, z):
 def _poly_contains_any(t, x, z):
     e = t["extent"]
     return e[0] <= x <= e[2] and e[1] <= z <= e[3] and any(_poly_contains(pl, x, z) for pl in t["polygons"])
+
+
+# ---- airfield sites (world/features.json airbases) -----------------------------------------------------------------
+APRON_RUNWAY_CLEAR_M = 40.0   # design margin beyond each runway's half width: wingtips of an aircraft on the centreline (not measured)
+APRON_TAXI_CLEAR_M = 30.0     # design margin from each taxi line (not measured)
+APRON_STEP_M = 20.0           # the ground grid's own step
+APRON_POINT_CLEAR_M = 30.0    # design margin from each service point and vertical landing point, where aircraft stop (not measured)
+
+
+def _seg_dist(x, z, a, b):
+    (ax, az), (bx, bz) = a[:2], b[:2]
+    dx, dz = bx - ax, bz - az
+    t = max(0.0, min(1.0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz or 1)))
+    return math.hypot(x - ax - t * dx, z - az - t * dz)
+
+
+def airfield(map_name, name):
+    """The game's own layout of a native airbase (runways, service points, taxi lines) by its registry or display name, or None."""
+    for a in features(map_name)["airbases"]:
+        if name in (a["unique_name"], a["display_name"]):
+            return a
+    return None
+
+
+def airfield_names(map_name):
+    return sorted(a["unique_name"] for a in features(map_name)["airbases"])
+
+
+APRON_FIELD_M = 3000.0        # a service point farther than this from its airbase's centre is not that airfield's (Island5 Airstrip lists one 33 km away)
+
+
+def field_points(field):
+    """[(x, z)] of the airfield's own service points: those within APRON_FIELD_M of its centre."""
+    cx, cz = field["center"][:2]
+    return [(p[0], p[1]) for p in field["service_points"] if math.hypot(p[0] - cx, p[1] - cz) <= APRON_FIELD_M]
+
+
+def on_any_runway(map_name, x, z, clear=APRON_RUNWAY_CLEAR_M):
+    """True if (x, z) is on one of the map's native runways (its width plus `clear` each side)."""
+    return any(_seg_dist(x, z, r["start"][:2], r["end"][:2]) < r["width_m"] / 2 + clear for f in features(map_name)["airbases"] for r in f["runways"])
+
+
+def on_airfield_paths(field, x, z, runway_clear=APRON_RUNWAY_CLEAR_M, taxi_clear=APRON_TAXI_CLEAR_M, point_clear=APRON_POINT_CLEAR_M):
+    """True if (x, z) is on a runway (its width plus runway_clear each side), within taxi_clear of a taxi line, or within point_clear of a service
+    point or vertical landing point of the airfield: everywhere its aircraft move or stop."""
+    if any(math.hypot(x - p[0], z - p[1]) < point_clear for p in field["service_points"] + field["vertical_landing_points"]):
+        return True
+    if any(_seg_dist(x, z, r["start"][:2], r["end"][:2]) < r["width_m"] / 2 + runway_clear for r in field["runways"]):
+        return True
+    return any(_seg_dist(x, z, (p[0], p[1]), (q[0], q[1])) < taxi_clear for line in field["taxi_lines"] for p, q in zip(line, line[1:]))
+
+
+def apron_candidates(map_name, field, radius=600.0, step=APRON_STEP_M):
+    """[(x, z, d)] grid points within `radius` of any of the airfield's service points, nearest service point first (d metres from it).
+    Callers filter for flat ground, runways and taxi lines and occupied spots."""
+    sps = field_points(field) or [tuple(field["center"][:2])]
+    seen, out = set(), []
+    n = int(radius // step)
+    for sx, sz in sps:
+        bx, bz = round(sx / step) * step, round(sz / step) * step
+        for i in range(-n, n + 1):
+            for j in range(-n, n + 1):
+                x, z = bx + i * step, bz + j * step
+                if (x, z) in seen:
+                    continue
+                d = min(math.hypot(x - a, z - b) for a, b in sps)
+                if d <= radius:
+                    seen.add((x, z))
+                    out.append((x, z, d))
+    out.sort(key=lambda p: p[2])
+    return out

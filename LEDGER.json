@@ -1,4 +1,10 @@
 {
- "next_id": 43,
- "entries": []
+ "next_id": 44,
+ "entries": [
+  {
+   "id": 43,
+   "text": "auto: 'apron' (near a native airbase's service points, off runways and taxi lines; unk.auto-apron in RELIES ON); every auto site keeps off the game's runways (auto land put defenders on runways at 5 Heartland airbases); Island5 Airstrip's stray service point ignored",
+   "added": "2026-12-13T02:48:32Z"
+  }
+ ]
 }
