@@ -554,8 +554,8 @@ class Compiler:
         return out
 
     STEEP = 0.4   # a grade over 40 % across 100 m is reported
-    LOW_GROUND_M = 15.0   # vehicles on ground at or below this height are warned about, not refused (December 2026: the game's own missions
-                          # stand vehicles down to 1 m above sea level, 20 m from the water; no play test of such spots yet)
+    LOW_GROUND_M = 2.0    # vehicles on ground below this height are warned about, not refused: the lowest ground played (HLT-L trucks held at 2 and 5 m,
+                          # 100 m from the water, and at 6-7 m for 21 minutes: facts ground.shore-hold, ground.low-ground-hold; owner's decision, December 2026)
 
     def route_legs(self, start, pts, kind, speed_ms, uid, where):
         """Length, steepest grade and travel time of each leg; a steep leg is a warning. Recorded in self.routes for the report."""
@@ -589,8 +589,8 @@ class Compiler:
             if kind != "ship" and (h is None or h <= 0.0):
                 self.err(where, f"route point ({x:.0f}, {z:.0f}) is not on land (ground {h if h is None else round(h, 1)} m); a vehicle cannot drive over water", "not-on-land",
                          "move the point onto land, or plan the route with route.py / compose.py column")
-            elif kind != "ship" and h <= self.LOW_GROUND_M:
-                self.warnings.append(f"{where}: route point ({x:.0f}, {z:.0f}) is on low ground ({h:.0f} m, near the sea); the game's own missions use ground this low, but it is not tested here")
+            elif kind != "ship" and h < self.LOW_GROUND_M:
+                self.warnings.append(f"{where}: route point ({x:.0f}, {z:.0f}) is on ground {h:.1f} m above the sea, below the lowest ground played ({self.LOW_GROUND_M:g} m; facts ground.shore-hold, ground.low-ground-hold)")
             if kind == "ship":
                 y = 0.0
             else:
@@ -646,9 +646,10 @@ class Compiler:
             elif kind == "vehicle":
                 u = mb.place_vehicle(d["type"], uid, x, z, mp, faction=fac, rotation=rot)
                 gh = terrain.height_at(mp, x, z)
-                if gh is not None and gh <= self.LOW_GROUND_M:
-                    self.warnings.append(f"{where}: {uid} stands on low ground ({gh:.0f} m above sea level, {terrain.distance_to_water(mp, x, z, 300.0) or 'over 300'} m from the water). "
-                                         f"The game's own missions place vehicles this low, but a spot like it has not been play-tested; use at: {{auto: 'land', near: {{x, z}}}} for ground above {self.LOW_GROUND_M:g} m")
+                if gh is not None and gh < self.LOW_GROUND_M:
+                    self.warnings.append(f"{where}: {uid} stands on low ground ({gh:.1f} m above sea level, {terrain.distance_to_water(mp, x, z, 300.0) or 'over 300'} m from the water). "
+                                         f"Vehicles held at 2-7 m in play (facts ground.shore-hold, ground.low-ground-hold) and the game's own missions go lower, but ground below {self.LOW_GROUND_M:g} m "
+                                         f"has not been played; use at: {{auto: 'land', near: {{x, z}}}} for higher ground")
                 u["holdPosition"] = bool(d.get("hold", True))
                 u["skill"] = float(d.get("skill", 0.7))
                 rough = terrain.relief(mp, x, z, 60.0)
@@ -657,6 +658,8 @@ class Compiler:
                 u["waypoints"] = self.route_points(d.get("route"), "vehicle", where, uid, (x, z), self._speed("vehicle", d["type"]))
                 if u["waypoints"] and u["holdPosition"]:
                     self.warnings.append(f"{where}: {uid} has a route but hold is true, so it will not move (set hold false)")
+                elif len(u["waypoints"] or []) > 1:   # rule vehicle-route-first-point warns; only the MBT1 was played
+                    self.rely(None, where, "unk.vehicle-route-following")
             elif kind == "ship":
                 u = mb.place_ship(d["type"], uid, x, z, mp, faction=fac, rotation=rot)
                 u["holdPosition"] = bool(d.get("hold", True))

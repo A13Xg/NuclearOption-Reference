@@ -3,7 +3,7 @@
     "error": "Seen in the game: it fails to load or start the mission, or drops, destroys, empties, replaces or ignores what the mission specifies.",
     "warning": "A constraint the Mission Editor enforces, a value the editor does not offer, or a precaution about behaviour that has not been seen in the game. The mission may still run."
   },
-  "helpers": "Expressions use `mission` (the parsed file), `map_name` (Terrain1 or Terrain_naval) and the helpers terrain_known, terrain_height, max_terrain_height_within, in_grid, station_count, station_options, mount_flag, aircraft_requires_event_content, known_type, known_supply, all_units, unknown_types, selected, waypoints_without_label, duplicate_names, duplicate_names_across_lists, unknown_fields, exclusive_station_conflicts, known_airbase, factions_with_airbase, airbase_entry_factions, known_mount, missing_outcomes, supply_in_other_category, ai_landing_unobserved, ai_without_place, ai_at_refusing_airbase, player_spawn_possible, dangling_references, empty_unit_names, unknown_other_types, which tools/validate_mission.py provides.",
+  "helpers": "Expressions use `mission` (the parsed file), `map_name` (Terrain1 or Terrain_naval) and the helpers terrain_known, terrain_height, max_terrain_height_within, in_grid, station_count, station_options, mount_flag, aircraft_requires_event_content, known_type, known_supply, all_units, unknown_types, selected, waypoints_without_label, duplicate_names, duplicate_names_across_lists, unknown_fields, exclusive_station_conflicts, known_airbase, factions_with_airbase, airbase_entry_factions, known_mount, missing_outcomes, supply_in_other_category, ai_landing_unobserved, ai_without_place, ai_at_refusing_airbase, player_spawn_possible, dangling_references, empty_unit_names, unknown_other_types, reveal_without_faction, routes_past_first_point, which tools/validate_mission.py provides.",
   "rules": [
     {
       "id": "loadout-key-known",
@@ -256,6 +256,20 @@
       "description": "The names that objectives and outcomes refer to exist in the mission: objectives (objectivesToStart, targetObjectives), units (UnitsToSpawn, UnitsToRemove, UnitsToReveal, targetUnits; and a missile's targetUnitName and guidingUnit) and airbases (targetAirbases, ModifyAirbase.airbase). Names of the map's own units (they start with '<') and native airbases are not checked. A SpawnUnit outcome naming a unit that does not exist produced only a load warning ('was not found in lookup for SavedUnit') and the mission ran.",
       "fix": "name only objectives, outcomes, units and airbases that exist in the mission",
       "expr": "not dangling_references(mission)"
+    },
+    {
+      "id": "reveal-needs-a-faction",
+      "level": "warning",
+      "description": "A RevealUnit outcome reveals its units to the faction of the objective that fires it. Fired from Mission Start (a `start: true` event), which has no faction, it revealed nothing: the targets appeared on the player's map only when the player flew close; the same reveal from a faction's WaitSeconds objective at 1 s put them on the map at once (fact out.reveal-needs-faction).",
+      "fix": "move the reveal into an event of the player's side that fires at once: {\"id\": \"Reveal\", \"when\": {\"seconds\": 1}, \"do\": [{\"reveal\": [...]}]}",
+      "expr": "not reveal_without_faction(mission)"
+    },
+    {
+      "id": "vehicle-route-first-point",
+      "level": "warning",
+      "description": "A ground vehicle free to move follows only the first point of its route: five of five MBT1 with routes of 1 to 4 points ended at their first point, in two runs (facts ai.route-first-point-stop, ai.route-first-point-only). Later points are not followed. Only the MBT1 has been played; other vehicle types are untested (unk.vehicle-route-following).",
+      "fix": "give the vehicle one route point, where it should end up; for a column that must arrive somewhere, put that place first",
+      "expr": "not routes_past_first_point(mission)"
     }
   ]
 }

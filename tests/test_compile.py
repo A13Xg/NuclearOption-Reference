@@ -108,3 +108,28 @@ def test_an_airbase_named_as_the_game_shows_it_resolves_to_its_key():
     assert [a["UniqueName"] for a in m["airbases"]] == ["City Airport"]
     p = next(a for a in m["aircraft"] if a.get("UniqueName") == "Player")["globalPosition"]
     assert (round(p["x"]), round(p["z"])) == (42140, -213)  # Island5 Airstrip's centre
+
+
+# ---- warnings from the December 2026 play tests ------------------------------------------------------------------------------------------
+def _rule_warnings(spec):
+    from nomlib.compile import compile_spec
+    r = compile_spec(spec)
+    return {w["id"]: w["offenders"] for w in r["report"]["validator"]["warnings"]}, r["report"]
+
+
+def test_a_reveal_in_a_start_event_is_warned():   # fact out.reveal-needs-faction: Mission Start has no faction and reveals nothing
+    start = {"id": "Show", "when": {"start": True}, "do": [{"reveal": ["Tank"]}]}
+    warned, _ = _rule_warnings(spec_with(units=[TANK], events=[start, END]))
+    assert warned.get("reveal-needs-a-faction") == ["Mission Start -> Show.1"]
+    at_once = {"id": "Show", "when": {"seconds": 1}, "do": [{"reveal": ["Tank"]}]}   # the fix: a faction's event at 1 s
+    assert "reveal-needs-a-faction" not in _rule_warnings(spec_with(units=[TANK], events=[at_once, END]))[0]
+
+
+def test_a_vehicle_route_past_its_first_point_is_warned():   # facts ai.route-first-point-stop, ai.route-first-point-only
+    two = {**TANK, "at": {"x": -30000, "z": 25000}, "hold": False, "route": [{"x": -29500, "z": 25000}, {"x": -29000, "z": 25000}]}
+    warned, report = _rule_warnings(spec_with(units=[two]))
+    assert warned.get("vehicle-route-first-point") == ["Tank: 2 route points"]
+    assert "unk.vehicle-route-following" in {r["id"] for r in report["relies_on"]}
+    one = {**two, "route": two["route"][:1]}
+    warned, report = _rule_warnings(spec_with(units=[one]))
+    assert "vehicle-route-first-point" not in warned and "unk.vehicle-route-following" not in {r["id"] for r in report["relies_on"]}

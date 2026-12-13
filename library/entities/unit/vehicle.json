@@ -87,7 +87,7 @@
   "requires": [
     "UniqueName unique inside its own list",
     "type is a key of that list's registry",
-    "on land: ground above 0 m (a warning at or below 15 m) and y at least 1 m above it (the builder uses 3 m)",
+    "on land: ground above 0 m (a warning below 2 m, the lowest played) and y at least 1 m above it (the builder uses 3 m)",
     "waypoints each carry a non-empty objective label"
   ],
   "pitfalls": [

@@ -492,6 +492,20 @@ def unknown_fields(mission):
     return _schema_split(mission)[1] + _typed_item_fields(mission)
 
 
+def reveal_without_faction(mission):
+    """'objective -> outcome' for every RevealUnit outcome fired by an objective with no faction (Mission Start): it reveals to nobody (fact out.reveal-needs-faction)."""
+    reveals = {o.get("UniqueName") for o in mission.get("outcomes", []) if isinstance(o, dict) and o.get("Type") == "RevealUnit"}
+    return [f"{o.get('UniqueName')} -> {n}" for o in mission.get("objectives", []) if isinstance(o, dict) and not o.get("Faction")
+            for n in o.get("Outcomes", []) if n in reveals]
+
+
+def routes_past_first_point(mission):
+    """'unit: N route points' for every ground vehicle free to move (holdPosition false) with more than one waypoint: five of five route tanks
+    ended at their first point (facts ai.route-first-point-stop, ai.route-first-point-only)."""
+    return [f"{u.get('UniqueName')}: {len(u['waypoints'])} route points" for u in mission.get("vehicles", []) if isinstance(mission.get("vehicles"), list)
+            and isinstance(u, dict) and not u.get("holdPosition", True) and isinstance(u.get("waypoints"), list) and len(u["waypoints"]) > 1]
+
+
 def missing_outcomes(mission):
     """'objective -> outcome' for every outcome name an objective lists that is not in the top-level outcomes array."""
     have = set(_names(mission.get("outcomes", [])))
@@ -511,7 +525,7 @@ _HELPERS = {f.__name__: f for f in (
     aircraft_requires_event_content, known_type, known_supply, all_units, unknown_types, selected, waypoints_without_label, duplicate_names, duplicate_names_across_lists, unknown_fields,
     exclusive_station_conflicts, known_airbase, factions_with_airbase, airbase_entry_factions, known_mount, missing_outcomes,
     supply_in_other_category, ai_landing_unobserved, ai_without_place, ai_at_refusing_airbase, player_spawn_possible, dangling_references, empty_unit_names,
-    unknown_other_types)}
+    unknown_other_types, reveal_without_faction, routes_past_first_point)}
 
 
 # ---- rule evaluation ---------------------------------------------------------------------------------------------
