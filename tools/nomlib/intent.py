@@ -15,15 +15,21 @@ The format (every key optional):
     playable       true                               no playability finding of the feasibility or threats checks
     difficulty     "normal" | ["easy", "normal"]      the playability difficulty rating (easy, normal, hard, very hard) of the hardest objective
     relies_on      ["unk.x", ...]                     the only untested mechanics or unknowns the mission may rely on (needs the build report)
+    loadouts       {"Boscali": {"strike": RANGE}}     AI aircraft of a side whose loadout can fill a role (air, strike, sead, antiship; nomlib/loadouts.py)
+    plan           [{id, side, type, count, where, why, loadout}]   the threat list (nomlib/plan.py): one row per entry, counting the units that
+                                                      name it with `for: ID` (needs the build report)
+    request        "the request's words"              what the plan's `why` lines quote (checked by missionEngine.py plan)
 A RANGE is a number (exactly), or {"min": a, "max": b}.
 """
 import maps
+import terrain
+from nomlib import loadouts as _loadouts
 
 TRIGGER_OF = {"destroyed": "DestroyUnits", "reached": "ReachWaypoints", "seconds": "WaitSeconds", "captured": "CaptureAirbase", "events_done": "CompleteOtherObjective",
               "dialogue": "DialogueBox", "near_units": "ReachUnits", "crash": "CrashAircraft", "spot": "SpotUnit", "sortie": "SuccessfulSortie"}
 ACTION_OF = {"spawn": "SpawnUnit", "remove": "RemoveUnit", "message": "ShowMessage", "score": "GiveScore", "airbase": "ModifyAirbase", "environment": "ModifyEnvironment",
              "faction": "ModifyFaction", "reveal": "RevealUnit", "stop": "StopOrCompleteObjective", "complete": "StopOrCompleteObjective", "start": "StartObjective", "end": "EndGame"}
-KEYS = ("map", "player", "units", "triggers", "actions", "ends", "time_s", "visible", "playable", "difficulty", "relies_on", "waive", "note")
+KEYS = ("map", "player", "units", "triggers", "actions", "ends", "time_s", "visible", "playable", "difficulty", "depth", "relies_on", "waive", "note", "loadouts", "plan", "request")
 RATINGS = ("easy", "normal", "hard", "very hard")
 SIDE_FACTION = {"BLUFOR": "Boscali", "OPFOR": "Primeva", "Neutral": ""}
 LISTS = ("aircraft", "vehicles", "ships", "buildings", "scenery", "containers")
@@ -50,12 +56,14 @@ def check_shape(expect):
     if not isinstance(expect, dict):
         return ["intent must be an object"]
     out = [f"intent: unknown key {k!r} (keys: {', '.join(KEYS)})" for k in expect if k not in KEYS]
-    shapes = {"player": dict, "units": dict, "triggers": dict, "actions": dict, "ends": list, "relies_on": list, "waive": dict}
+    shapes = {"player": dict, "units": dict, "triggers": dict, "actions": dict, "ends": list, "relies_on": list, "waive": dict, "loadouts": dict, "plan": list, "request": str}
     for k, kind in shapes.items():
         if k in expect and not isinstance(expect[k], kind):
             out.append(f"intent.{k} must be {'an object' if kind is dict else 'a list'}, for example " + {
                 "player": '{"faction": "Boscali"}', "units": '{"Primeva": {"vehicles": {"min": 6}}}', "triggers": '{"DestroyUnits": {"min": 1}}',
-                "actions": '{"SpawnUnit": {"min": 2}}', "ends": '["Victory", "Defeat"]', "relies_on": '["unk.sam-network"]', "waive": '{"playable": "reason"}'}[k])
+                "actions": '{"SpawnUnit": {"min": 2}}', "ends": '["Victory", "Defeat"]', "relies_on": '["unk.sam-network"]', "waive": '{"playable": "reason"}',
+                "loadouts": '{"Boscali": {"strike": {"min": 2}}}', "plan": '[{"id": "sam", "side": "Primeva", "type": "RadarSAM1", "count": 1, "where": "...", "why": "..."}]',
+                "request": '"the request, word for word"'}[k])
     if out:
         return out
     for k in ("triggers", "actions"):
@@ -65,11 +73,28 @@ def check_shape(expect):
                 out.append(f"intent.{k}: {t!r} is not a {k[:-1]} type ({', '.join(sorted(set(names)))})")
     if "ends" in expect and not (isinstance(expect["ends"], list) and set(expect["ends"]) <= {"Victory", "Defeat"}):
         out.append("intent.ends must be a list of Victory / Defeat")
+    for side, want in (expect.get("loadouts") or {}).items():
+        if not isinstance(want, dict) or any(r not in _loadouts.ROLES for r in want):
+            out.append(f"intent.loadouts.{side} must map roles ({', '.join(_loadouts.ROLES)}) to counts, for example {{\"strike\": {{\"min\": 2}}}}")
     if "difficulty" in expect:
         d = expect["difficulty"]
         if not (d in RATINGS or (isinstance(d, list) and d and all(x in RATINGS for x in d))):
             out.append(f"intent.difficulty must be one of {', '.join(RATINGS)} or a list of them, for example [\"normal\", \"hard\"]")
+    if "depth" in expect:
+        d = expect["depth"]
+        if not (isinstance(d, dict) and set(d) == {"max_flat"} and isinstance(d["max_flat"], (int, float)) and not isinstance(d["max_flat"], bool)
+                and 0 <= d["max_flat"] <= 1):
+            out.append("intent.depth must be {\"max_flat\": SHARE}: the most of the air defence (0 to 1) one group may hold, for example {\"max_flat\": 0.6}")
     return out
+
+
+def _airborne(aircraft, map_name):
+    """True when the aircraft starts more than 50 m above the ground (a spawn at an airbase stands on it)."""
+    pos = aircraft.get("globalPosition") or {}
+    ground = terrain.height_at(map_name, pos.get("x", 0), pos.get("z", 0)) if map_name else None
+    if ground is None:
+        return (aircraft.get("startingSpeed") or 0) > 0
+    return pos.get("y", 0) - ground > 50
 
 
 def compare(expect, mission, rep, build_report=None):
@@ -91,7 +116,8 @@ def compare(expect, mission, rep, build_report=None):
         got = [a.get("type") for a in players]
         row("player.aircraft", "any of " + ", ".join(pl["aircraft"]), ", ".join(got) or "none (spawns at an airbase)", any(t in pl["aircraft"] for t in got))
     if "air_start" in pl:
-        row("player.air_start", pl["air_start"], bool(players), bool(players) == pl["air_start"])
+        airborne = _airborne(players[0], met.get("map")) if players else False
+        row("player.air_start", pl["air_start"], airborne, airborne == pl["air_start"])
     units = [(ln, u) for ln in LISTS for u in mission.get(ln, []) or [] if isinstance(u, dict) and not u.get("playerControlled")]
     for who, want in (expect.get("units") or {}).items():
         fac = SIDE_FACTION.get(who, "" if who == "Neutral" else who)
@@ -133,10 +159,32 @@ def compare(expect, mission, rep, build_report=None):
         want = [expect["difficulty"]] if isinstance(expect["difficulty"], str) else list(expect["difficulty"])
         got = next((f.get("rating") for f in rep.get("playability", []) if f["check"] == "difficulty"), None)
         row("difficulty", " or ".join(want), got or "not rated (no player objective)", got in want)
+    if isinstance(expect.get("depth"), dict) and "max_flat" in expect["depth"]:
+        lim = float(expect["depth"]["max_flat"])
+        got = next((f.get("flat") for f in rep.get("playability", []) if f["check"] == "depth"), None)
+        row("depth.max_flat", f"at most {lim:.0%} of the air defence in one group", "no depth finding" if got is None else f"{got:.0%}",
+            got is not None and got <= lim)
     if "relies_on" in expect and build_report is not None:
         got = [r["id"] for r in build_report.get("relies_on", [])]
         extra = [g for g in got if g not in expect["relies_on"]]
         row("relies_on", "only " + (", ".join(expect["relies_on"]) or "nothing untested"), ", ".join(got) or "nothing", not extra)
+    for who, want in (expect.get("loadouts") or {}).items():
+        fac = SIDE_FACTION.get(who, "" if who == "Neutral" else who)
+        mine = [_loadouts.roles_of_keys([k.get("Key", "") for k in ((a.get("savedLoadout") or {}).get("Selected") or []) if isinstance(k, dict)])
+                for a in mission.get("aircraft", []) or [] if isinstance(a, dict) and not a.get("playerControlled") and (a.get("faction") or "") == fac]
+        for role, rng in want.items():
+            n = sum(1 for roles in mine if role in roles)
+            row(f"loadouts.{who}.{role}", _show(rng), n, _fits(rng, n))
+    links = (build_report or {}).get("plan_links")
+    for e in expect.get("plan") or []:
+        if not isinstance(e, dict) or links is None:
+            continue
+        got = links.get(e.get("id"), [])
+        want = e.get("count", {"min": 1})
+        fac = SIDE_FACTION.get(e.get("side"), e.get("side"))
+        wrong = [u["id"] for u in got if u.get("type") != e.get("type") or (u.get("faction") or "") != (fac or "")]
+        row(f"plan.{e.get('id')}", f"{_show(want)} {e.get('type')} ({e.get('side')})", f"{len(got)} unit(s) with for: {e.get('id')}" + (f"; not {e.get('type')} of {e.get('side')}: {', '.join(wrong[:4])}" if wrong else ""),
+            _fits(want, len(got)) and not wrong)
     waive = expect.get("waive") or {}
     for r in rows:
         key = r["item"] if r["item"] in waive else "playable" if r["item"].startswith("playable.") and "playable" in waive else None

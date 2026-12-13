@@ -17,7 +17,7 @@
   ],
   "compiles_to": "a SuccessfulSortie objective",
   "requires": [
-    "A player who flies the mission's aircraft, lands at an airbase, stops and leaves the aircraft. Only played sessions completed it; whether a headless run's unattended aircraft can was not tested."
+    "A player who flies the mission's aircraft, lands at an airbase, stops and leaves the aircraft. Only played runs completed it; whether an unattended aircraft in a headless run can was not tested."
   ],
   "pitfalls": [
     "Default values (minimum_score 0) complete at the start of the mission.",

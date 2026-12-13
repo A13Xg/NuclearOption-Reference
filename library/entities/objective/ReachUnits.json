@@ -111,7 +111,7 @@
   "unknowns": [
     "unk.reachunits-range"
   ],
-  "builder": "mission_builder.reach_units",
+  "builder": "nomlib.builder.reach_units",
   "components": [
     "trigger.near_units"
   ]

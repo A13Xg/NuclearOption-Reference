@@ -1,16 +1,13 @@
-"""Helpers for generating missions from the editor's blank Heartland mission (examples/empty-mission-both-factions.json).
+"""Builders for the pieces of a mission file, starting from the editor's blank mission (examples/empty-mission-both-factions.json).
 
-new_mission, base_unit, aircraft_unit, vehicle_unit, ship_unit, container_unit, airbase_entry and add_player only need the repo.
-install() saves a mission under exportedMissions/<name>/ (git-ignored) and, with game=True and if the game's data folder exists on this machine, also copies it
-into the game's Missions folder: use it to make your own missions. It goes through install.py, which never replaces a mission folder it did not generate
-or one edited since. Played test sessions are staged by session.py."""
+The compiler (nomlib/compile.py) and the edit operations (nomlib/ops.py) use them: units, airbases, objectives, outcomes, loadouts and waypoints,
+in the form the Mission Editor writes them. The entity cards in library/entities name the builder for each field set."""
 import json
 import os
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BASE = os.path.join(ROOT, "examples", "empty-mission-both-factions.json")
 IDENT = {"x": 0.0, "y": 0.0, "z": 0.0, "w": 1.0}
-PLAYER_LOADOUT = ("gun_20mm_internal", "AAM2_double_internal", "AAM1_double", "AAM2_single")
 
 
 def new_mission(description, ai_limit=16, map_name="Terrain1"):
@@ -68,40 +65,19 @@ def airbase_entry(name, faction):
     return {"UniqueName": name, "faction": faction, "IsOverride": True}
 
 
-def add_player(m):
-    m["aircraft"].append(aircraft_unit("Fighter1", "Player", 500, 7000, 500, PLAYER_LOADOUT, speed=200.0, player=True))
+# ---- placement helpers (use the ground grid the validator uses) ---------------------------------------------------------------------------
 
-
-def install(name, mission, out_dir=None, game=False, force=False):
-    """Save mission as <out_dir>/<name>/<name>.json with its meta.json (default out_dir: exportedMissions/ in this repo, git-ignored).
-    With game=True also install it into the game's Missions folder. Both go through install.install_mission: a folder that was not generated
-    here (or was edited since, for example re-saved in the Mission Editor) is never overwritten unless force=True, and then it is moved to the backup folder (paths.BACKUP)."""
-    import install as guard
-    import paths
-    folder = guard.install_mission(name, mission, out_dir or paths.OUT, "mission_builder.install", force)
-    target = "(not installed in the game)"
-    if game:
-        missions = guard.game_missions_dir()
-        if missions is None:
-            target = "(game folder not found; copy the two files to <game data>/Missions/" + name + "/ yourself)"
-        else:
-            target = guard.install_mission(name, mission, missions, "mission_builder.install", force)
-    print(f"wrote {folder} -> {target}")
-    return folder
-
-
-# ---- placement helpers (use the heightmap the validator uses) ---------------------------------------------------------------------------
-
-def place_vehicle(key, name, x, z, map_name="Terrain1", faction="Boscali", clearance=3.0, min_height=15.0, **kw):
-    """A ground vehicle `clearance` m above the heightmap at (x, z). Refuses a spot the heightmap reads as water or as less than min_height
-    (a coast: the real ground there can be lower than the heightmap) and a spot outside the terrain data."""
+def place_vehicle(key, name, x, z, map_name="Terrain1", faction="Boscali", clearance=3.0, min_height=0.0, **kw):
+    """A ground vehicle `clearance` m above the ground at (x, z) (world/terrain). Refuses a spot where the ground is at or below min_height
+    (default 0 m: the sea) and a spot outside the terrain data. Low ground near the sea is allowed: the game's own missions stand vehicles
+    down to 1 m above sea level; the compiler warns there (LOW_GROUND_M)."""
     import terrain
     h = terrain.height_at(map_name, x, z)
     if h is None:
         raise ValueError(f"({x}, {z}) is outside the {map_name} terrain data")
     if h <= min_height:
-        near = terrain.nearest_flat_land(map_name, x, z, min_height=min_height)
-        raise ValueError(f"heightmap {h:.1f} m at ({x}, {z}) is not inland enough (min_height {min_height})"
+        near = terrain.nearest_flat_land(map_name, x, z)   # its defaults: above 15 m, relief 6 m
+        raise ValueError(f"the ground at ({x}, {z}) is {h:.1f} m, not above {min_height:g} m (water)"
                          + (f"; the nearest flat land is at ({near[0]}, {near[1]}), {near[2]} m away" if near else "; no flat land within 6 km")
                          + ", or place it with {\"auto\": \"land\", \"near\": {...}}")
     return vehicle_unit(key, name, x, h + clearance, z, faction, **kw)
@@ -237,22 +213,11 @@ def modify_faction(name, both_factions=False, **overrides):
 
 # ---- loadouts from the registry -------------------------------------------------------------------------------------------------------------------
 
-def loadout_for(aircraft_type, armed=True, hook=False):
-    """A full-length list of loadout keys for an aircraft type, built from the stations in catalog/catalog.json: every station takes its first non-empty option
-    when armed (a tail hook station only when hook is true; a station that an already filled station excludes stays empty), else empty. With armed=False and
-    hook=True only the tail hook is mounted."""
-    import validate_mission as vm  # lazily: only the loadout helpers need the catalog and jsonschema
-    stations = vm._data_init()["stations"][aircraft_type]  # KeyError for a type that is not an aircraft
-    out, filled = [], set()
-    for st in stations:
-        opts = [o for o in st["options"] if o]
-        pick = ""
-        is_hook = bool(opts) and opts[0].startswith("TailHook")
-        if opts and not (set(st["excludes"]) & filled) and ((is_hook and hook) or (not is_hook and armed)):
-            pick = opts[0]
-            filled.add(st["index"])
-        out.append(pick)
-    return out
+def loadout_for(aircraft_type, preset):
+    """A full-length list of loadout keys for an aircraft type and a preset (nomlib/loadouts.py: a role preset built from the aircraft's own station
+    options, `empty`, `hook` or `ROLE_hook`). Raises loadouts.LoadoutError for a retired preset (`armed`) or a role the aircraft cannot fill."""
+    from nomlib import loadouts
+    return loadouts.preset(aircraft_type, preset)
 
 
 def custom_airbase(name, faction, start, end, y, width=40.0, display_name=None, capturable=True):

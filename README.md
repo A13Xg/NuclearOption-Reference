@@ -29,7 +29,7 @@ python tools/missionEngine.py build my_mission    # compile + verify: PASS or FA
 python tools/missionEngine.py install my_mission  # copy into the game's Missions folder and exportedMissions/ (--export game|local for one)
 ```
 
-`missionEngine.py brief NAME --draft`, then `brief NAME`, writes the player's one-page briefing (`work/NAME/briefing.html`: SITREP, targets in order, suggested loadout and ROE, the mission clock, mission success and failure; see `templates/briefings/DESIGN_SPEC.md`). `missionEngine.py show NAME` lists what a mission holds and whether it builds yet; after every change the engine tells you what is still missing. `missionEngine.py ops FILE ...` edits a finished mission, including one the Mission Editor saved (rename, remove, clone, move, loadout, ...). `python tools/verification.py FILE` checks any mission file and prints the status and metrics: units per side (BLUFOR = Boscali, OPFOR = Primeva), triggers, outcomes, airbases, how it ends and the timeline. `build` adds what the mission relies on that was never seen working (RELIES ON), where every unit ended up (PLACEMENT), playability estimates and, when the spec has an `intent` block, how the mission compares with what was asked.
+`missionEngine.py brief NAME --draft`, then `brief NAME`, writes the player's one-page briefing (`work/NAME/briefing.html`: SITREP, targets in order, suggested loadout and ROE, the mission clock, mission success and failure; see `templates/briefings/DESIGN_SPEC.md`). `missionEngine.py plan NAME --spec FILE` checks the plan (the spec's `intent.plan`: what the request asks for, with where and why) before anything is placed. `missionEngine.py show NAME` lists what a mission holds and whether it builds yet; after every change the engine tells you what is still missing. `missionEngine.py ops FILE ...` edits a finished mission, including one the Mission Editor saved (rename, remove, clone, move, loadout, ...). `python tools/verification.py FILE` checks any mission file and prints the status and metrics: units per side (BLUFOR = Boscali, OPFOR = Primeva), triggers, outcomes, airbases, how it ends and the timeline. `build` adds what the mission relies on that was never seen working (RELIES ON), where every unit ended up (PLACEMENT), playability estimates and, when the spec has an `intent` block, how the mission compares with what was asked.
 
 **PowerShell and cmd mangle quotes inside JSON.** The commands above are for bash. In PowerShell pipe the JSON in and pass `-`, or save it to a file and pass `@file`:
 
@@ -40,26 +40,27 @@ python tools/missionEngine.py install my_mission  # copy into the game's Mission
 python tools/missionEngine.py add my_mission units @tank.json     # tank.json: the same JSON saved to a file
 ```
 
-For an LLM agent, give it `skills/nuclear-option-missions/SKILL.md`; it is the complete instruction set.
+For an LLM agent, give it `skills/nuclear-option-missions/SKILL.md`; it is the complete instruction set. A terminal agent opened in the repository root (Claude Code, Codex and the like) is sent there by `CLAUDE.md` / `AGENTS.md`.
 
 ## What is here
 
 | Path | Contents |
 |---|---|
+| `CLAUDE.md`, `AGENTS.md` | The entry point for a terminal agent opened in the repository root: where to start and the house rules |
 | `skills/nuclear-option-missions/SKILL.md` | How an agent builds a mission with this repository (the procedure); `REFERENCE.md` beside it holds the requirements, pitfalls, substitutes and unknowns |
 | `templates/briefings/` | The player's briefing: the design spec, the brief schema, the three templates (Basic, Standard, Full) beside the hand-written sources they follow, and a worked example (`island_strike.spec.json` + `island_strike.brief.json`) |
-| `eval/cases/` | Evaluation requests with what a correct mission must contain; `python tools/evaluate.py CASE MISSION` scores a built mission |
+| `eval/` | Evaluation: `cases/` (25 requests on a trivial / mixed / hard ladder, with what a correct mission must contain), `fixtures/` (hand-written specs that pass some of them) and `run.py` (drives any LLM through the tools and scores each case). `python tools/evaluate.py CASE MISSION` scores a built mission; `--batch` scores a run (see `testPromptGuide.md`) |
 | `ONBOARDING.md` | How the pieces fit together and how to extend them |
 | `ROADMAP.md` | Known gaps and cleanups that do not block use, and the audit record |
 | `testPromptGuide.md` | How to run a field test of the agent workflow with sub-agents (pseudo-user, builder, reviewer) |
-| `tools/` | The three entry points `catalogUse.py`, `missionEngine.py`, `verification.py`, and `evaluate.py`; the code under them: `nomlib/` (compiler, graph, playability analysis, intent comparison, edit operations, catalog, library), `validate_mission.py`, `mission_builder.py`, `install.py`, `grid.py`, `terrain.py`, `maps.py`, `paths.py` |
+| `tools/` | The three entry points `catalogUse.py`, `missionEngine.py`, `verification.py`; the spec helpers `route.py` (drivable ground routes) and `compose.py` (layered air defence, routed columns, faction AI settings, chained phases); `evaluate.py`; the code under them: `nomlib/` (compiler, graph, playability and depth analysis, intent comparison, edit operations, mission-file builders, catalog, faction use, design defaults, library), `briefing.py`, `sessionlog.py`, `validate_mission.py`, `install.py`, `grid.py`, `terrain.py`, `maps.py`, `paths.py`; and the repository's own `version.py` and `ledger.py` |
 | `schema/` | JSON Schemas of the mission, settings, environment and faction, and the ranges of the editor's controls |
 | `rules.json` | Cross-field rules the validator applies (`error` = seen to fail in the game, `warning` = editor constraint or precaution) |
-| `catalog/` | Every unit, weapon mount and native airbase with its key, class and numbers (`catalog.json`), and the search vocabulary |
+| `catalog/` | Every unit, weapon mount, missile and pilot type and native airbase with its key, class and numbers (`catalog.json`), and the search vocabulary. `tools/extract/catalog_check.py` (maintainers only) compares it with a local game install |
 | `library/` | The vocabulary of the spec: `components/` (triggers, actions, units), `patterns/` (starting specs), `entities/` (what each mission field means), `facts.json`, `unknowns.json` |
-| `registries/` | Native airbases with their centres, and which aircraft were seen to land where |
-| `world/` | Map keys, the grid reference system and the terrain heightmaps |
-| `examples/` | The blank mission the compiler starts from |
+| `registries/` | Native airbases with their centres, which aircraft were seen to land where, and which side the game's own missions and faction definitions give each unit type (`faction-use.json`) |
+| `world/` | Map keys, the grid reference system, the ground heights sampled from the game's terrain meshes (`world/terrain`, made by `tools/extract/terrain.py`) and the game's roads, bridges, built-up areas and runways (`world/features.json`); the regions and named places of each map (`world/places.json`, made by `tools/extract/places.py`: the game's own names marked `game`, our descriptive labels marked `repository label`) and a picture of each map (`world/maps/*.png`, made by `tools/extract/render_maps.py`; `catalogUse.py map MAP` gives the same in text) |
+| `examples/` | The blank mission the compiler starts from (`empty-mission-both-factions.json`), and worked missions, each a folder with the `generate_spec.py` that writes its spec (`iron_dawn` also keeps the spec and brief) |
 | `tests/` | The regression suite: `pip install -r requirements-dev.txt`, then `python -m pytest` (it runs in CI on every pull request) |
 | `work/` | Created when you build: one folder per mission with its `spec.json` and the built `NAME.json` (not tracked) |
 | `exportedMissions/` | Created by `install`/`export`: a copy of each exported mission, ready to drop into the game's Missions folder, with its `logs/` (not tracked) |
@@ -67,7 +68,7 @@ For an LLM agent, give it `skills/nuclear-option-missions/SKILL.md`; it is the c
 
 ## Verifying a mission
 
-`python tools/verification.py <mission.json | NAME> [--json] [--strict] [--timeline] [--metrics-only]`; `--list-rules` and `--explain RULE` describe the rules. The status is PASS or FAIL (exit 0 or 1). FAIL means a schema error, a rule at error level, a name that points at nothing, a graph problem (an event nothing starts, a spawn that can never happen), or a mission that is not playable (no units, nobody to fly, no ending; `--waive` accepts one for a sandbox). The PLAYABILITY section is a set of estimates from the catalog and the heightmap (too few rounds for the required targets, threats to units the player must protect, air defence on the way in, SAM sites that will not fire, friendly units that could do the player's job, events that can never happen, point defence that shoots down the player's missiles, lulls between waves too short to rearm in, where the player rearms and refuels, and a difficulty rating from easy to very hard); it never fails a mission. From Python, put `tools/` on `sys.path` and `from verification import verify`; `verify(mission_dict)` never raises.
+`python tools/verification.py <mission.json | NAME> [--json] [--strict] [--timeline] [--metrics-only]`; `--list-rules` and `--explain RULE` describe the rules. The status is PASS or FAIL (exit 0 or 1). FAIL means a schema error, a rule at error level, a name that points at nothing, a graph problem (an event nothing starts, a spawn that can never happen), or a mission that is not playable (no units, nobody to fly, no ending; `--waive` accepts one for a sandbox). The PLAYABILITY section is a set of estimates from the catalog and the ground grid (too few rounds for the required targets, threats to units the player must protect, air defence on the way in, SAM sites that will not fire, friendly units that could do the player's job, events that can never happen, point defence that shoots down the player's missiles, lulls between waves too short to rearm in, where the player rearms and refuels, and a difficulty rating from easy to very hard); it never fails a mission. From Python, put `tools/` on `sys.path` and `from verification import verify`; `verify(mission_dict)` never raises.
 
 ## What to trust
 

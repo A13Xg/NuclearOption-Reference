@@ -51,7 +51,7 @@
     "obj.double-start"
   ],
   "unknowns": [],
-  "builder": "mission_builder.start_objective",
+  "builder": "nomlib.builder.start_objective",
   "components": [
     "action.start"
   ]

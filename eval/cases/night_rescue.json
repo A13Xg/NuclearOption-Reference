@@ -1,6 +1,7 @@
 {
  "id": "night_rescue",
- "source": "reconstructed from the field-test summary in ROADMAP.md (audit record); replace the request with the original text from the field-test record",
+ "rung": "hard",
+ "source": "reconstructed from the field-test summary in ROADMAP.md (audit record)",
  "request": "i want a night rescue mission in a helicopter, maybe the ibis or tarantula? a boscali pilot got shot down in the mountains north of the big lake and i have to go get him. there should be SAM sites along the valleys (ifrit or stratolance i think), primeva tanks closing in on the crash site, a jeep or two. i have to actually land or hover to pick him up. fuel should be tight and it should be raining",
  "expect": {
   "map": "Terrain1",

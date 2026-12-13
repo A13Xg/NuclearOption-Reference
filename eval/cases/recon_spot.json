@@ -1,0 +1,31 @@
+{
+ "id": "recon_spot",
+ "rung": "mixed",
+ "status": "draft",
+ "source": "drafted for the evaluation ladder (December 2026)",
+ "request": "scouting mission in a helicopter. primeva moved some SAMs somewhere west of maris, I need to find them (spot them) and get out. dont have to kill anything",
+ "expect": {
+  "map": "Terrain1",
+  "player": {
+   "aircraft": [
+    "AttackHelo1",
+    "UtilityHelo1"
+   ]
+  },
+  "units": {
+   "Primeva": {
+    "vehicles": {
+     "min": 2
+    }
+   }
+  },
+  "triggers": {
+   "SpotUnit": {
+    "min": 1
+   }
+  },
+  "ends": [
+   "Victory"
+  ]
+ }
+}

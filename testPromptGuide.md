@@ -2,7 +2,9 @@
 
 How to run a field test of the agent workflow: a pseudo-user asks for a mission in plain words, a builder agent makes it with this repository's tools, and a reviewer agent judges the request, the work and the result. Hand an agent this file and say "run a test according to testPromptGuide.md"; everything it needs is here.
 
-The point is to find what stops an agent from building **what the user asked for**, not only a mission that verifies. Two tests have been run this way (Midnight Hammer and Night Rescue; see the audit record in `ROADMAP.md`).
+The point is to find what stops an agent from building **what the user asked for**, not only a mission that verifies. Four tests have been run this way (Midnight Hammer, Night Rescue, Island Strike and Iraqi Freedom; see the audit record in `ROADMAP.md`).
+
+This guide is the full field test with three agents. To score a model on the evaluation cases instead (no pseudo-user and no reviewer: the case request goes straight to the builder, and `evaluate.py` judges the result), use the runner: see "Automated runs" at the end.
 
 ## Roles
 
@@ -47,7 +49,7 @@ Keep this agent's id: you will reuse it (with SendMessage) to answer the builder
 ## Step 2: the builder makes the mission (Sonnet)
 Choose a mission name (`snake_case`), then send this with the request pasted verbatim:
 
-> You are an AI assistant that builds custom missions for the game Nuclear Option. Your toolkit is the repository at `$TEST/repo`. Run every tool from that folder; if jsonschema is missing, run `pip install -r requirements.txt --break-system-packages`. Your instructions are `skills/nuclear-option-missions/SKILL.md`: read them first and follow them, including "Keep the session log" (start a run titled `{NAME}`, log my message below verbatim as the user's, and add `--why` to every command; if you run tests in parallel in one copy, also add `--run {NAME}` to every command). Use only this repository's tools; do not modify its tools, catalog or library. The game is not installed on this machine, so an export writes `exportedMissions/` only; that is expected. Always export with `--export local` so a test never writes a real game's Missions folder.
+> You are an AI assistant that builds custom missions for the game Nuclear Option. Your toolkit is the repository at `$TEST/repo`. Run every tool from that folder; if jsonschema is missing, run `pip install -r requirements.txt --break-system-packages`. Your instructions are `skills/nuclear-option-missions/SKILL.md`: read them first and follow them, including "Keep the session log" (start a run titled `{NAME}`, log my message below verbatim as the user's, and add `--why` to every command; if you run tests in parallel in one copy, also add `--run {NAME}` to every command). Use only this repository's tools; do not modify its tools, catalog or library. Always export with `--export local`: it writes `exportedMissions/` only and never the game's Missions folder, even when the game is installed on this machine.
 >
 > The user may answer questions. You may ask **at most {N} questions, in one round**, and only when the answer changes the mission a lot. To ask, log them (`log question`), write them to `$TEST/logs/questions.md`, and stop with a reply that starts with `QUESTIONS:`. You will get the answers in a follow-up message; log them with `log answer`. For everything else, pick a sensible default and say so in your handover.
 >
@@ -128,4 +130,25 @@ Send this:
 - Do not fix the tools during a test. File the findings; fixing comes after.
 
 ## Cost and time
-The two field tests used roughly 60k tokens for the pseudo-user, 120k for the builder and 170k for the reviewer, about 10-15 minutes in total. The session log adds about 2 % to the builder: the tools write the tool-call log themselves, and the agent only re-logs what it says to the user. A question round adds one short exchange with each of the two agents.
+The first two field tests used roughly 60k tokens for the pseudo-user, 120k for the builder and 170k for the reviewer, about 10-15 minutes in total. The session log adds about 2 % to the builder: the tools write the tool-call log themselves, and the agent only re-logs what it says to the user. A question round adds one short exchange with each of the two agents.
+
+## Automated runs (`eval/run.py`)
+The runner plays the builder only. It sends a model the same instructions an agent in a session gets (SKILL.md, plus a short note that it is in an evaluation run, the mission name, and that nobody answers questions) and the case request, then runs a sequential tool loop and scores the result with `evaluate.py`.
+
+```
+python eval/run.py --provider anthropic --model MODEL --rung trivial              # ANTHROPIC_API_KEY
+python eval/run.py --provider openai --model gpt-x --cases sam_strike tank_hunt   # OPENAI_API_KEY
+python eval/run.py --provider openai --base-url https://openrouter.ai/api/v1 --api-key-env OPENROUTER_API_KEY --model vendor/model --all
+python eval/run.py --provider openai --base-url http://localhost:11434/v1 --model qwen3 --all --no-drafts   # Ollama, no key
+python eval/run.py --provider claude-cli --model sonnet --cases naval_strike      # Claude Code as the agent
+python eval/run.py --show-prompt --cases sam_strike                               # what the model is sent; calls nothing
+python tools/evaluate.py --batch eval/runs/RUN                                    # score a run again (or several: --batch eval/runs)
+```
+
+- **Tools** (defined once in `eval/run.py`, `TOOLS`): `catalogUse` (guide, find, use, where, can, threats, list), `missionEngine` (new, show, build; build always with `--json`), `read_file` (the repository, except `eval/`, `.git/` and the local folders; or the case's own files) and `write_file` (only into the case's `files/` folder). Each call is a subprocess with a timeout (`--tool-timeout`, 120 s) and its output is clipped (`--max-output`, 12,000 characters). `work/`, `exportedMissions/`, `logs/`, the game folder and backups are moved into the case folder, so a run never touches the real ones, and file arguments (`--spec FILE`, `@FILE`) must be in the case folder or the repository.
+- **Limits per case:** `--max-turns` (40), `--max-tool-calls` (80), `--max-seconds` (1200). The result records why the loop stopped: `done`, `max_turns`, `max_tool_calls`, `max_seconds` or `provider_error`.
+- **Output:** `eval/runs/<time>_<provider>_<model>/<case>/` (git-ignored; `--out DIR` elsewhere): `transcript.jsonl` (the system prompt and tools once, then every turn: the model's text and tool calls, each tool result, tokens, and cost when the provider reports it), `files/` (what the model wrote), `work/` (the built mission) and `result.json` (the `evaluate.py` result plus turns, tool calls, tokens, cost, seconds and the stop reason). The run ends by printing `evaluate.py --batch` for its folder: the pass rate per rung and the failures per bucket, drafts apart.
+- **Providers:** keys and URLs come from the environment (`ANTHROPIC_API_KEY`, `ANTHROPIC_BASE_URL`, `OPENAI_API_KEY`, `OPENAI_BASE_URL`; `--base-url` and `--api-key-env` override). The adapters use plain `urllib`; nothing beyond `requirements.txt` is needed. Cost is logged when the provider reports it (OpenRouter, `claude -p`); the Anthropic and OpenAI APIs report tokens only.
+- **`claude-cli` lacks** what the other adapters have, because Claude Code runs its own tool loop: the harness does not see single tool calls until the stream is logged, cannot cap tool calls, and confines writes only through Claude Code's permission rules (`--allowedTools` for the two tools, reading, and writing under the case's `files/`; `--disallowedTools` for `eval/`, web and sub-agents). Its tools are Claude Code's own (Bash, Read, Write), not the four above, and it also reads `CLAUDE.md`. Turns and the wall-clock limit apply; tokens and cost come from its final result.
+- **Offline:** `--provider script --script FILE` replays a JSON list of turns (`[{"text": "...", "tool_calls": [{"name": "write_file", "input": {...}}]}]`); `tests/test_eval.py` uses it to build a fixture case to PASS with no network and no key.
+- **Spend:** nothing runs a paid provider by itself. Start with one rung and one model, read a transcript, then widen.

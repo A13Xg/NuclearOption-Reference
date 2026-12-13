@@ -49,7 +49,7 @@
     "spawn.remove"
   ],
   "unknowns": [],
-  "builder": "mission_builder.remove_unit",
+  "builder": "nomlib.builder.remove_unit",
   "components": [
     "action.remove"
   ]

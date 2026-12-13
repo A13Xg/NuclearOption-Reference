@@ -143,11 +143,15 @@
   window.addEventListener('beforeprint', function () { printMode(true); fitZoom(false); });
   window.addEventListener('afterprint', function () { printing = false; printMode(false); fitZoom(true); });
 
-  // ---- fit: zoom the sheet down on narrow windows (never while printing) ----
+  // ---- fit: zoom the sheet to the window, up or down, so it fills the window without scrolling (never while printing) ----
+  // the sheet keeps its page proportions; the zoom is the smaller of what the width and the height allow. Its margins and outline scale with it.
   var sheet = document.getElementById('sheet');
   function fitZoom(on) {
-    var need = sheet.offsetWidth + 56;
-    sheet.style.zoom = on && window.innerWidth < need ? (window.innerWidth - 40) / sheet.offsetWidth : '';
+    if (!on) { sheet.style.zoom = ''; return; }
+    sheet.style.zoom = '';
+    var w = sheet.offsetWidth + 26, h = sheet.offsetHeight + 48;   // the outline is 13 px each side; the margin 24 px top and bottom
+    var z = Math.min((window.innerWidth - 16) / w, (window.innerHeight - 4) / h);
+    sheet.style.zoom = z > 0.2 && Math.abs(z - 1) > 0.01 ? z : '';
   }
   window.addEventListener('resize', function () { if (!printing) fitZoom(true); });
 

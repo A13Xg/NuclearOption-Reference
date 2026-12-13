@@ -127,7 +127,7 @@
     "unk.destroy-target-kinds",
     "unk.hidden-objectives"
   ],
-  "builder": "mission_builder.destroy_units",
+  "builder": "nomlib.builder.destroy_units",
   "components": [
     "trigger.destroyed"
   ]

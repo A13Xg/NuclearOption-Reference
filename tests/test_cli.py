@@ -96,7 +96,8 @@ def test_unusable_mission_names_are_refused(cli, name):
 def test_unknown_parameter_suggests_the_right_one(cli):
     assert cli("missionEngine", "new", "typo", "--force").returncode == 0
     r = cli("missionEngine", "add", "typo", "units", '{"kind":"vehicle","id":"T","type":"MBT1","faction":"Primeva","at":{"x":-30000,"z":25000},"hdg":90}')
-    assert "Did you mean: heading?" in r.stdout
+    assert r.returncode != 0 and "REFUSED" in r.stderr and "Did you mean: heading?" in r.stderr   # add refuses an entry with a problem of its own (E6)
+    assert '"T"' not in cli("missionEngine", "show", "typo", "--spec").stdout                 # and saves nothing
     r = cli("missionEngine", "build", "typo")
     assert r.returncode != 0
 

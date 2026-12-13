@@ -1,5 +1,6 @@
 {
  "id": "branch_recover",
+ "rung": "mixed",
  "source": "evaluation seed",
  "request": "Strike a radar truck. If it goes down, the follow-up is to hit the convoy; if time runs out, fall back. Either way land back at base to finish the sortie.",
  "expect": {

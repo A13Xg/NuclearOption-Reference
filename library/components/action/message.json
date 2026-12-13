@@ -13,7 +13,9 @@
   ],
   "compiles_to": "a ShowMessage outcome",
   "requires": [],
-  "pitfalls": [],
+  "pitfalls": [
+    "A message about a unit or another event can fire after that unit is gone or that event is over; give the event about: ID and the build warns (the event's 'about' field, REFERENCE.md Events)."
+  ],
   "facts": [
     "out.showmessage"
   ],

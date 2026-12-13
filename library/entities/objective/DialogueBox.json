@@ -104,7 +104,7 @@
   "unknowns": [
     "unk.player-triggers-headless"
   ],
-  "builder": "mission_builder.dialogue_box",
+  "builder": "nomlib.builder.dialogue_box",
   "components": [
     "trigger.dialogue"
   ]

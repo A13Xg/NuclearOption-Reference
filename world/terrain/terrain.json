@@ -2,28 +2,279 @@
   "format": {
     "type": "int16",
     "byte_order": "little",
-    "width": 4096,
-    "height": 4096,
+    "unit": "decimetres (value x 0.1 = metres)",
+    "scale_m": 0.1,
     "row_order": "north_to_south",
-    "unit": "meters",
-    "sampling": "Bilinear. Pixel (0, 0) is the north-west corner. With h = half_extent_m and N = 4096: column = (x + h) / (2h) * (N - 1); row = (N - 1) - (z + h) / (2h) * (N - 1). Negative values mark water: a constant fill (-200 on Terrain1, -156 on Terrain_naval), not a depth; values between 0 and the fill near a coast are interpolation.",
+    "sampling": "Point (column c, row r) is x = x_min + c * step_m, z = z_max - r * step_m; columns run west to east. Read between points by bilinear interpolation. Points on the edges are inside the data.",
     "compression": "gzip"
   },
   "maps": {
     "Terrain1": {
-      "file": "Terrain1.heightmap.raw.gz",
-      "half_extent_deg": 0.3686105,
-      "half_extent_m": 41033.5,
-      "pixel_size_m": 20.04,
-      "covers": "x and z within +/-41033.5 m of the map center. The grid in world/coordinates.json spans x -80000 to 80000 and z -80000 to 80000 m, so it extends beyond the terrain data in x and z."
+      "file": "Terrain1.grid.i16.gz",
+      "x_min": -40960.0,
+      "x_max": 40960.0,
+      "z_min": -40960.0,
+      "z_max": 40960.0,
+      "step_m": 20.0,
+      "columns": 4097,
+      "rows": 4097,
+      "extent_from": "MapSettings.MapSize 81920 x 81920 m, centred on (0, 0)",
+      "mesh_bounds": {
+        "x": [
+          -40960.0,
+          40960.0
+        ],
+        "z": [
+          -40960.0,
+          40960.0
+        ],
+        "y": [
+          -200.0,
+          1894.9
+        ]
+      },
+      "meshes": {
+        "terrain#_tile#": {
+          "meshes": 256,
+          "triangles": 5362160
+        },
+        "airbase_boscali_north": {
+          "meshes": 1,
+          "triangles": 1736
+        },
+        "airbase_city": {
+          "meshes": 1,
+          "triangles": 6135
+        },
+        "field": {
+          "meshes": 2,
+          "triangles": 5967
+        },
+        "airstrip_city#": {
+          "meshes": 1,
+          "triangles": 205
+        },
+        "navalbase": {
+          "meshes": 1,
+          "triangles": 430
+        },
+        "airbase_mountains": {
+          "meshes": 1,
+          "triangles": 5622
+        },
+        "airbase#": {
+          "meshes": 1,
+          "triangles": 459
+        },
+        "fields#": {
+          "meshes": 1,
+          "triangles": 573
+        },
+        "terrain#_city#_base": {
+          "meshes": 2,
+          "triangles": 5362
+        },
+        "terrain#_city#_roads": {
+          "meshes": 1,
+          "triangles": 13109
+        },
+        "terrain#_citybase#": {
+          "meshes": 1,
+          "triangles": 2628
+        },
+        "terrain#_fields#": {
+          "meshes": 4,
+          "triangles": 9158
+        },
+        "terrain#_roads#": {
+          "meshes": 98,
+          "triangles": 81349
+        },
+        "terrain#_roads#.#": {
+          "meshes": 2,
+          "triangles": 412
+        },
+        "terrain#_roads_city#": {
+          "meshes": 1,
+          "triangles": 5310
+        }
+      },
+      "sea_level_m": 0.0,
+      "holes_filled_points": 103,
+      "below_sea_level": "The tiles model the sea floor; values below 0 m are its real depth (down to about -200 m).",
+      "grid": {
+        "offset_x": 80000,
+        "offset_y": 80000,
+        "grid_size_x": 16,
+        "grid_size_y": 16
+      },
+      "grid_error": {
+        "windows": 12,
+        "window_m": 1280,
+        "points": 12119783,
+        "reference": "the same triangles sampled every 1 m, on land",
+        "median_m": 0.12,
+        "p95_m": 0.75,
+        "p99_m": 1.2,
+        "max_m": 5.17
+      }
     },
     "Terrain_naval": {
-      "file": "Terrain_naval.heightmap.raw.gz",
-      "half_extent_deg": 0.737221,
-      "half_extent_m": 82067.1,
-      "pixel_size_m": 40.08,
-      "covers": "x and z within +/-82067.1 m of the map center. The grid in world/coordinates.json spans x -120000 to 120000 and z -80000 to 80000 m, so it extends beyond the terrain data in x."
+      "file": "Terrain_naval.grid.i16.gz",
+      "x_min": -81920.0,
+      "x_max": 81920.0,
+      "z_min": -40960.0,
+      "z_max": 40960.0,
+      "step_m": 20.0,
+      "columns": 8193,
+      "rows": 4097,
+      "extent_from": "MapSettings.MapSize 163840 x 81920 m, centred on (0, 0)",
+      "mesh_bounds": {
+        "x": [
+          -77883.4,
+          79573.5
+        ],
+        "z": [
+          -37642.2,
+          37316.3
+        ],
+        "y": [
+          -156.7,
+          994.3
+        ]
+      },
+      "meshes": {
+        "terrain_naval_island#": {
+          "meshes": 18,
+          "triangles": 2224043
+        },
+        "terrain_naval_island#_cityblocks": {
+          "meshes": 4,
+          "triangles": 21551
+        },
+        "terrain_naval_island#_roads": {
+          "meshes": 10,
+          "triangles": 132211
+        },
+        "terrain_naval_island#_cityBlocks": {
+          "meshes": 1,
+          "triangles": 293
+        },
+        "terrain_naval_island#_blocks": {
+          "meshes": 4,
+          "triangles": 1839
+        }
+      },
+      "sea_level_m": 0.0,
+      "holes_filled_points": 6559,
+      "sea_no_mesh": {
+        "stored_dm": -1600,
+        "reads_m": -160.0,
+        "points": 30840170,
+        "meaning": "Open sea with no ground mesh: the game models no sea floor away from the islands. A marker below every island vertex, not a depth."
+      },
+      "grid": {
+        "offset_x": 120000,
+        "offset_y": 80000,
+        "grid_size_x": 24,
+        "grid_size_y": 16
+      },
+      "grid_error": {
+        "windows": 12,
+        "window_m": 1280,
+        "points": 12361758,
+        "reference": "the same triangles sampled every 1 m, on land",
+        "median_m": 0.13,
+        "p95_m": 0.92,
+        "p99_m": 1.77,
+        "max_m": 9.61
+      }
     }
   },
-  "accuracy": "The heightmap is a guide, not the true surface. Against terrain heights measured in replays (Terrain1, 3491 points) the median error is -3.1 m (reads low), 93% of points are within 25 m, the 1st and 99th percentiles are -39 m and +31 m, and the largest errors are about 50 m, in both directions. Against native building altitudes the median is -2.0 m (Terrain1) and 97% (Terrain1) and 99% (Terrain_naval) are within 25 m. On Terrain_naval the median against buildings is -0.7 m. Near the two coast points tested, the real ground lay below the heightmap."
+  "source": {
+    "game_files": "NuclearOption_Data/sharedassets1.assets",
+    "asset_sha256": "831115136f54cc29ecbeda187a5a971655754ae999dbe6e0890429286574f2ec",
+    "asset_modified": "2026-10-31",
+    "game_version": "0.34.6",
+    "unity_version": "2022.3.62f2",
+    "extracted": "2026-12-09",
+    "tool": "tools/extract/terrain.py",
+    "method": "World-space MeshCollider triangles of each map prefab (local transforms multiplied down the parent chain), top surface sampled at each grid point by exact barycentric interpolation. Base meshes (Heartland tiles, Ignus islands) win where present; airbase pads, fields, city bases, city blocks and roads fill the holes cut in them. Bridges, tunnels, exclusion volumes and buildings are not ground. Holes left inside land (cut for dug-in buildings) take the nearest ground value.",
+    "sea_level": {
+      "y_m": 0.0,
+      "from": "the oceanPlane GameObject in level1 (world y)"
+    }
+  },
+  "accuracy": {
+    "summary": "Checked on 2026-12-09 against data the grids were not built from. Error = observed height minus grid height. The grids follow the game's ground to about a metre where the observation is the ground itself (vehicles the developers and workshop authors placed, the map's own buildings); replay radar altitudes add the aircraft's own reference height (about 2 m) and read the tops of buildings in towns.",
+    "vehicles_in_missions": {
+      "what": "saved y of ground vehicles in the game's built-in missions and the workshop missions, on land, not on bridges, within 25 m of the ground",
+      "Terrain1": {
+        "n": 8402,
+        "median_m": 1.49,
+        "p5_m": 0.88,
+        "p95_m": 2.86,
+        "p99_m": 14.95
+      },
+      "Terrain_naval": {
+        "n": 1747,
+        "median_m": 1.37,
+        "p5_m": 0.86,
+        "p95_m": 2.37,
+        "p99_m": 16.58
+      },
+      "built_in_only": {
+        "Terrain1": {
+          "n": 1277,
+          "median_m": 1.4,
+          "p5_m": 0.85,
+          "p95_m": 2.23,
+          "p99_m": 3.46
+        },
+        "Terrain_naval": {
+          "n": 331,
+          "median_m": 1.28,
+          "p5_m": 0.88,
+          "p95_m": 2.05,
+          "p99_m": 2.85
+        }
+      }
+    },
+    "map_buildings": {
+      "what": "y of the 227 buildings in the map prefabs (121 Heartland, 106 Ignus), less each model's own pivot height (the median per building type)",
+      "Terrain1": {
+        "n": 121,
+        "abs_p95_m": 1.38,
+        "max_m": 4.42
+      },
+      "Terrain_naval": {
+        "n": 106,
+        "abs_p95_m": 0.68,
+        "max_m": 1.88
+      }
+    },
+    "replay_radar_altitude": {
+      "what": "altitude minus AGL of AI aircraft between 2 and 300 m above the ground, over land, one sample per aircraft per 2 s (72 Heartland and 2 Ignus recordings)",
+      "Terrain1": {
+        "n": 155862,
+        "median_m": 2.08,
+        "p5_m": -3.22,
+        "p95_m": 5.95,
+        "p99_m": 12.52,
+        "within_5_m_pct": 86.5
+      },
+      "Terrain_naval": {
+        "n": 2192,
+        "median_m": 2.16,
+        "p5_m": -10.63,
+        "p95_m": 20.23,
+        "p99_m": 41.25,
+        "within_5_m_pct": 63.2,
+        "note": "Ignus samples are mostly over towns, where the radar altitude reads roofs"
+      },
+      "parked_aircraft": "Aircraft standing still (AGL 0) sit 2.3 m (Heartland, n 4360) and 2.4 m (Ignus, n 128) above the grid: their reference point is that far above the wheels."
+    },
+    "maris_airport_sample": "At (13045, 19568) the grid reads 140.0 m; 11 aircraft parked within 400 m in replays stood at a median altitude of 141.7 m, 1.25 m above the grid.",
+    "against_the_removed_heightmap": "The previous world/terrain files (no recorded source) read the same sources with a spread several times wider: replay radar altitude within 5 m for 45.5 % of Heartland samples (86.5 % now), built-in vehicles p5 -3.3 m to p95 9.7 m (0.85 to 2.23 m now). Most of their error was a scale error: they spanned 82,067 m instead of the game's 81,920 m. On Ignus the replay radar comparison is close (within 5 m 54 % then, 63 % now; the 95th percentile 17.1 m then, 20.2 m now), because the old file included building tops, which the radar also sees."
+  }
 }

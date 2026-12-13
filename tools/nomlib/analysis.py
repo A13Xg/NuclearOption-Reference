@@ -3,7 +3,7 @@
     from nomlib.analysis import playability
     findings = playability(mission, graph.analyze(mission))   # [{"check", "text"}]
 
-Everything here is an estimate from the catalog (weapons, ranges, speeds) and the heightmap. A finding never fails a mission; it says where the
+Everything here is an estimate from the catalog (weapons, ranges, speeds) and the ground grid (world/terrain). A finding never fails a mission; it says where the
 mission may not play as intended. Moving units are assumed to drive at top speed from the moment they exist (the earliest they can arrive).
 """
 import functools
@@ -12,6 +12,8 @@ import math
 import os
 
 import grid
+from nomlib.catalog import weapon_label
+from nomlib.defaults import ATTACK_AGL_M, CRUISE_MS, SAM_MAST_M, TURN_GROUND_S
 import terrain
 import validate_mission as vm
 
@@ -55,11 +57,12 @@ def weapon_profile(w):
     roles = st.get("roles") or {}
     rng = st.get("range_m") or [0.0, 0.0]
     alt = st.get("target_altitude_m") or [0.0, 100000.0]
-    cat = "Gun" if own and w.get("kind") == "gun" else (ref or {}).get("category", w.get("kind", ""))
+    cat = "Gun" if own and w.get("kind") == "gun" else (weapon_label(ref) if ref else w.get("kind", ""))
     rounds = w.get("rounds") if "rounds" in w else st.get("ammo")   # a unit's rounds already total its components
     return {"name": w.get("name") or (ref or {}).get("name"), "category": cat, "rounds": _num(rounds, 0.0),
             "range_m": _num(rng[1]), "min_range_m": _num(rng[0]), "alt_m": (_num(alt[0]), _num(alt[1], 100000.0)), "known": ref is not None,
             "max_target_speed": _num(st.get("target_max_speed_ms"), 100000.0), "armour": _num(st.get("armor_tier_effectiveness"), None),
+            "pierce": _num(st.get("pierce_damage")), "blast": _num(st.get("blast_damage")),
             "los": bool(st.get("line_of_sight", True)),
             "anti_surface": _num(roles.get("antiSurface")), "anti_radar": _num(roles.get("antiRadar")), "anti_air": _num(roles.get("antiAir")),
             "anti_missile": _num(roles.get("antiMissile")), "seeker": ((ref if not own else _weapons_by_name().get(w.get("name"))) or {}).get("seeker"),
@@ -70,10 +73,12 @@ def unit_info(list_name, type_key):
     e = catalog().get(SECTION.get(list_name, ""), {}).get(type_key) or {}
     st = e.get("stats", {})
     sv = st.get("services") or {}
-    return {"armor": _num(st.get("armor_tier")), "sight_m": _num(st.get("sight_range_m")), "speed_ms": _num(st.get("top_speed_kmh")) / 3.6,
+    return {"armor": _num(st.get("armor_tier")), "tolerance": _num(st.get("damage_tolerance"), None), "sight_m": _num(st.get("sight_range_m")), "speed_ms": _num(st.get("top_speed_kmh")) / 3.6,
             "weapons": [weapon_profile(w) for w in st.get("weapons", []) or []], "name": e.get("name", type_key),
             "rearm_m": max((_num(r.get("Range")) for r in sv.get("rearmer", [])), default=0.0), "refuel_m": max((_num(r.get("range")) for r in sv.get("refueler", [])), default=0.0),
-            "air_defence": e.get("type") == "Air Defense" or "SAM" in str(e.get("game_type", "")) or "AA" in str(e.get("game_code", ""))}
+            # the game's anti-air classes (VehicleType AAA, IR_SAM, R_SAM), or a ground vehicle with a launcher the game scores mainly anti-air (the Hexhound SAM is class UGV)
+            "air_defence": e.get("game_type") in ("AAA", "IR_SAM", "R_SAM") or "AA" in str(e.get("game_code", "")) or (list_name == "vehicles" and any(
+                w.get("kind") == "launcher" and _num((w.get("roles") or {}).get("antiAir")) >= 0.75 for w in st.get("weapons", []) or []))}
 
 
 # ---- units and motion ------------------------------------------------------------------------------------------------------------------
@@ -113,7 +118,7 @@ def track(u, t0=0.0, horizon=HORIZON_S, step=10.0):
 
 
 def line_of_sight(map_name, a, b, step=100.0):
-    """True when the straight line between a=(x, y, z) and b=(x, y, z) stays above the heightmap (2 m margin)."""
+    """True when the straight line between a=(x, y, z) and b=(x, y, z) stays above the ground (2 m margin)."""
     d = math.hypot(b[0] - a[0], b[2] - a[2])
     n = max(1, int(d / step))
     for i in range(1, n):
@@ -122,6 +127,24 @@ def line_of_sight(map_name, a, b, step=100.0):
         if h is not None and h > a[1] + (b[1] - a[1]) * f - 2.0:
             return False
     return True
+
+
+def sight_line(map_name, u, p):
+    """True when an air-defence unit u sees the point p=(x, y, z) over the game terrain: a sight line sampled from SAM_MAST_M above the unit."""
+    return line_of_sight(map_name, (u["x"], u["y"] + SAM_MAST_M, u["z"]), p)
+
+
+def approach_agl(mission, us, map_name):
+    """The attack height above the targets: the player's declared start height above the ground when it starts in the air (its `agl`, or its `alt`
+    less the ground, as built), else ATTACK_AGL_M. Returns (metres, where it came from)."""
+    pl = next((u for u in us if u["player"] and u["list"] == "aircraft"), None)
+    ac = next((a for a in mission.get("aircraft", []) or [] if isinstance(a, dict) and a.get("playerControlled")), None)
+    if pl and ac and (ac.get("startingSpeed") or 0) > 0:
+        ground = terrain.height_at(map_name, pl["x"], pl["z"])
+        agl = pl["y"] - max(ground if ground is not None else 0.0, 0.0)
+        if agl > 0:
+            return agl, "the player's start height"
+    return ATTACK_AGL_M, "the default ATTACK_AGL_M"
 
 
 def air_threats(u):
@@ -199,7 +222,7 @@ def _point_defence(t, us, map_name):
         d = math.hypot(e["x"] - t["x"], e["z"] - t["z"])
         for w in e["info"]["weapons"]:
             if w["anti_missile"] >= POINT_DEFENCE and w["seeker"] != "IR" and d <= w["range_m"] and (
-                    e is t or not w["los"] or line_of_sight(map_name, (e["x"], e["y"] + 4.0, e["z"]), (t["x"], t["y"] + 30.0, t["z"]))):
+                    e is t or not w["los"] or w["category"] == "launcher" or line_of_sight(map_name, (e["x"], e["y"] + 4.0, e["z"]), (t["x"], t["y"] + 30.0, t["z"]))):   # a missile launcher shoots a round down in the air, wherever the target stands (deep_strike b3)
                 out.append(e["id"])
                 break
     return out
@@ -236,6 +259,37 @@ def _need(o, n):
     return 1 if order == "CompleteAny" else max(1, math.ceil(_num(o.get("completeSomePercent"), 0.5) * n)) if order == "CompleteSome" else n
 
 
+OBSERVED_TOLERANCE = 3.0   # the MBT1 (tier 6, damage tolerance 3) took three AGM-1 hits (rated 7) (fact combat.armour-tier-observed)
+
+
+def hits_needed(t, profs):
+    """(hits, why) the estimate counts for one surface target with the player's guided air-to-ground weapons `profs`. The catalog holds no hit points,
+    and its pierce and blast damage are empty for most missiles (the AGM-48 among them), so damage cannot be turned into hits. What one run showed
+    (fact combat.armour-tier-observed) is used as it stands: a target of damage tolerance 3 or more, whose best weapon is rated at most one above its
+    armour tier, counts three hits (three AGM-1 rated 7 destroyed a tier-6 MBT1 of tolerance 3); a target no weapon is rated up to is 'over' (seven AGM-1
+    did nothing to a tier-8 bunker) and counts the same three, the least it could need; everything else counts one (one GPO-500 rated 8 destroyed a
+    tier-8 shelter of tolerance 1). The rule itself is unk.weapon-vs-armour. why: one, observed or over."""
+    rated = [p["armour"] for p in profs if p["armour"] is not None]
+    if not rated:
+        return 1, "one"
+    best, tier, tol = max(rated), t["info"]["armor"], t["info"].get("tolerance") or 0.0
+    if best < tier:
+        return int(OBSERVED_TOLERANCE), "over"
+    if tol >= OBSERVED_TOLERANCE and best <= tier + 1:
+        return int(OBSERVED_TOLERANCE), "observed"
+    return 1, "one"
+
+
+def relies_of(findings):
+    """The unknowns the findings rest on, in the build report's relies_on shape: [{id, what, where}]."""
+    from nomlib import library
+    out = {}
+    for f in findings:
+        for u in f.get("relies", []):
+            out.setdefault(u, {"id": u, "what": library.unknowns().get(u, {}).get("text", u), "where": []})["where"].append(f"playability {f['check']}")
+    return list(out.values())
+
+
 def feasibility(mission, g, us, map_name=None):
     """Count check: the player's guided rounds against the targets the player's DestroyUnits objectives need. A target that point defence covers
     is counted as needing up to two more rounds (one per defending unit)."""
@@ -252,14 +306,16 @@ def feasibility(mission, g, us, map_name=None):
     gun = any(p["category"] == "Gun" for p in profs)
     air = sum(p["rounds"] for p in profs if p["guided"] and p["anti_air"] >= 0.3)
     by_id = {u["id"]: u for u in us}
-    need_s, need_a, names, radars, extra = 0, 0, [], 0, 0
+    need_s, need_a, names, radars, extra, targets_s = 0, 0, [], 0, 0, 0
+    ag = [p for p in profs if p["guided"] and (p["anti_surface"] >= 0.3 or p["anti_radar"] >= 0.3)]
     for name, tg, o in _player_targets(mission, g, us, pf, surface_only=False):   # the player's own units (a "carrier lost" Defeat) are not targets
         n_air = sum(1 for t in tg if t["list"] == "aircraft")
         n_surf = len(tg) - n_air
         k = _need(o, len(tg))
         need_a += min(n_air, k)
         k_s = min(n_surf, max(0, k - min(n_air, k)))
-        need_s += k_s
+        targets_s += k_s
+        need_s += sum(sorted(hits_needed(t, ag)[0] for t in tg if t["list"] != "aircraft")[:k_s])   # the k_s targets that need the fewest hits
         if map_name and k_s:   # the cheapest k_s surface targets, each with up to two extra rounds for point defence
             extra += sum(sorted(min(len(point_defence(t, us, map_name)), 2) for t in tg if t["list"] != "aircraft")[:k_s])
         names.append(name)
@@ -271,27 +327,30 @@ def feasibility(mission, g, us, map_name=None):
     over = sorted(t for t in targets if best is not None and by_id[t]["info"]["armor"] > best)
     if over:
         out.append({"check": "feasibility", "text": f"{len(over)} required target(s) ({', '.join(over[:4])}{' ...' if len(over) > 4 else ''}) have a higher armour tier than the best armour-tier effectiveness "
-                                                    f"of the player's air-to-ground weapons ({best:g}); they may take little or no damage: seven AGM-1 (rated 7) did nothing to a tier-8 bunker, though a 35 mm gun (rated 5) destroyed a tier-6 hangar (fact combat.armour-tier-observed, unk.weapon-vs-armour)"})
+                                                    f"of the player's air-to-ground weapons ({best:g}); they may take little or no damage: seven AGM-1 (rated 7) did nothing to a tier-8 bunker, though a 35 mm gun (rated 5) destroyed a tier-6 hangar (fact combat.armour-tier-observed, unk.weapon-vs-armour)", "relies": ["unk.weapon-vs-armour"]})
     surf += min(arm, radars)
     rearm = any(p["kind"] == "rearm" for p in support_points(mission, us, pf, map_name)) if map_name else (
         any(a.get("faction") == pf for a in mission.get("airbases", []) if isinstance(a, dict)) or any(u["faction"] == pf and u["type"] in REARM_SHIPS for u in us))
     rounds = need_s + extra
+    multi = need_s > targets_s
+    armour = (f"{need_s} hits for {targets_s} targets: a target of damage tolerance 3 or more that the best weapon outrates by at most one armour tier, or does not reach, "
+              f"counts three hits, as three AGM-1 took to destroy a tier-6 MBT1 (fact combat.armour-tier-observed, one run; the rule is unk.weapon-vs-armour)") if multi else "one hit per target"
     if need_s and surf < rounds:
         sorties = math.ceil(rounds / surf) if surf else None
         pd = f" plus about {extra} for point defence, which shoots down guided rounds" if extra else ""
         if rearm and sorties:
-            out.append({"check": "feasibility", "text": f"the player's DestroyUnits objectives ({', '.join(names)}) need {need_s} surface targets{pd}, and the loadout carries {surf:g} guided air-to-ground rounds: "
-                                                        f"at least {sorties} sorties with rearming (one hit per target assumed; hardened targets need more)"})
+            out.append({"check": "feasibility", "text": f"the player's DestroyUnits objectives ({', '.join(names)}) need {targets_s} surface targets{' (' + str(need_s) + ' hits)' if multi else ''}{pd}, and the loadout carries {surf:g} guided air-to-ground rounds: "
+                                                        f"at least {sorties} sorties with rearming ({armour})", **({"relies": ["unk.weapon-vs-armour"]} if multi else {})})
         else:
             hardened = [t for o in mission.get("objectives", []) if o.get("UniqueName") in names for t in o.get("targetUnits", []) if t in by_id and by_id[t]["info"]["armor"] >= 4]
             if gun and not hardened:
-                out.append({"check": "feasibility", "text": f"the player's DestroyUnits objectives ({', '.join(names)}) need {need_s} surface targets{pd}; the loadout carries {surf:g} guided air-to-ground rounds, "
+                out.append({"check": "feasibility", "text": f"the player's DestroyUnits objectives ({', '.join(names)}) need {targets_s} surface targets{' (' + str(need_s) + ' hits)' if multi else ''}{pd}; the loadout carries {surf:g} guided air-to-ground rounds, "
                                                             f"so the rest must fall to the gun (the targets are lightly armoured; check the loadout is what was intended)"})
                 return out
-            out.append({"check": "feasibility", "text": f"the player's DestroyUnits objectives ({', '.join(names)}) need {need_s} surface targets{pd} but the loadout carries only {surf:g} guided air-to-ground rounds "
+            out.append({"check": "feasibility", "text": f"the player's DestroyUnits objectives ({', '.join(names)}) need {targets_s} surface targets{' (' + str(need_s) + ' hits)' if multi else ''}{pd} but the loadout carries only {surf:g} guided air-to-ground rounds "
                                                         f"{'and a gun ' if gun else ''}and the player has nowhere to rearm"
                                                         f"{f' ({len(hardened)} of the targets have armour tier 4 or more)' if hardened else ''}: likely unwinnable. Use order 'some', fewer targets, a heavier loadout or an airbase of {pf} "
-                                                        f"(one hit per target assumed; weapon damage against armour is not known, unk.weapon-vs-armour)"})
+                                                        f"({armour}; weapon damage against armour is not known, unk.weapon-vs-armour)", "relies": ["unk.weapon-vs-armour"]})
     return out
 
 
@@ -321,6 +380,32 @@ def allies(mission, g, us, map_name):
         out.append({"check": "allies", "text": f"friendly {aid} ({a['info']['name']}) can reach {len(hits)} of the player's required target(s): {listed}. A destroy objective completes whoever "
                                                f"destroys the target (fact obj.destroy-kinds), so it may finish the player's job; move it out of range if the player must do it"})
     return out
+
+
+ROLE_NEEDS = {"strike": "an anti-surface weapon", "sead": "an anti-radar weapon", "antiship": "an anti-ship weapon"}
+
+
+def strike_without_surface(aircraft, declared, unit_for=None, plan=None, faction="Boscali"):
+    """Friendly AI aircraft declared a strike, SEAD or anti-ship role (by their loadout preset or their plan entry's loadout or role) whose loadout keys carry
+    no weapon of that role: a strike group that cannot hit the ground. One line per role and plan entry (or unit). `aircraft` is the mission's aircraft list."""
+    from nomlib import loadouts
+    groups = {}
+    for a in aircraft:
+        if not isinstance(a, dict) or a.get("playerControlled") or a.get("faction") != faction:
+            continue
+        uid = a.get("UniqueName")
+        pe = (plan or {}).get((unit_for or {}).get(uid)) or {}
+        lo = pe.get("loadout")
+        role = declared.get(uid) or pe.get("role") or (lo.replace("_hook", "") if isinstance(lo, str) and lo.replace("_hook", "") in loadouts.ROLES else None)
+        if role not in ROLE_NEEDS:
+            continue
+        keys = [k.get("Key", "") for k in (a.get("savedLoadout") or {}).get("Selected", []) if isinstance(k, dict)]
+        if role in loadouts.roles_of_keys(keys) or (role == "strike" and "antiship" in loadouts.roles_of_keys(keys)):
+            continue
+        groups.setdefault((role, (unit_for or {}).get(uid) or uid), []).append(f"{uid} ({a.get('type')})")
+    return [f"friendly {role} {'group' if len(ids) > 1 else 'aircraft'} {key} carries no {ROLE_NEEDS[role].split(' ', 1)[1]}: "
+            f"{', '.join(ids[:4])}" + (f" and {len(ids) - 4} more" if len(ids) > 4 else "") + f". Give it the {role} preset or keys that include {ROLE_NEEDS[role]} (catalogUse.py use TYPE)"
+            for (role, key), ids in groups.items()]
 
 
 def start_exposure(mission, g, us, map_name):
@@ -479,7 +564,6 @@ def events(mission, g, ends):
 
 
 DIFFICULTY = ((2.0, "easy"), (4.0, "normal"), (7.0, "hard"), (float("inf"), "very hard"))
-ATTACK_AGL_M = 300.0   # the height of an attack run over the targets, for the difficulty rating
 
 
 def _player_targets(mission, g, us, pf, surface_only=True):
@@ -496,8 +580,9 @@ def _player_targets(mission, g, us, pf, surface_only=True):
 
 
 def difficulty(mission, g, us, map_name):
-    """A rough rating of the hardest player DestroyUnits objective: one point per enemy air-defence unit that can engage an aircraft 300 m above a target
-    (line of sight, altitude band; half for guns), one per enemy aircraft that exists at the same time, half a point per unit of point defence covering
+    """A rough rating of the hardest player DestroyUnits objective: one point per enemy air-defence unit that can engage an aircraft at the approach
+    height above a target (approach_agl: the player's declared start height, else ATTACK_AGL_M; the weapon's target altitude band from the catalog, so a
+    StratoLance does not count below its floor; a sight line on the game terrain from SAM_MAST_M; half for guns), one per enemy aircraft that exists at the same time, half a point per unit of point defence covering
     the targets. Waves: targets of an objective whose targets all spawn earlier are taken as gone, and units that spawn with a later wave as not yet there.
     Below 2 easy, below 4 normal, below 7 hard."""
     pl = next((u for u in us if u["player"]), None)
@@ -507,6 +592,7 @@ def difficulty(mission, g, us, map_name):
     ad = [(e, w) for e in us if e["faction"] not in ("", pf) and e["list"] != "aircraft"
           and not (e["type"] in STRATOLANCE and radar_too_far(e, us)) for w in air_threats(e)]
     groups = _player_targets(mission, g, us, pf)
+    h, h_src = approach_agl(mission, us, map_name)
 
     def t_spawn(u):
         return u.get("earliest") or 0.0
@@ -522,10 +608,10 @@ def difficulty(mission, g, us, map_name):
         sams, pds = {}, set()
         for t in tg:
             ground = terrain.height_at(map_name, t["x"], t["z"])
-            pt = (t["x"], (ground if ground is not None else t["y"]) + ATTACK_AGL_M, t["z"])
+            pt = (t["x"], (ground if ground is not None else t["y"]) + h, t["z"])
             for e, (wname, rng, alt) in ad:
-                if e["id"] not in gone and e["id"] not in sams and overlaps(e, t) and math.dist((e["x"], e["y"], e["z"]), pt) <= rng and alt[0] <= ATTACK_AGL_M <= alt[1] \
-                        and line_of_sight(map_name, (e["x"], e["y"] + 3.0, e["z"]), pt):
+                if e["id"] not in gone and e["id"] not in sams and overlaps(e, t) and math.dist((e["x"], e["y"], e["z"]), pt) <= rng and alt[0] <= h <= alt[1] \
+                        and sight_line(map_name, e, pt):
                     ws = [w for w in e["info"]["weapons"] if w["name"] == wname]
                     sams[e["id"]] = 0.5 if ws and all(w["category"] in ("Gun", "gun") for w in ws) else 1.0   # guns count half; an unknown range counts whole
             pds.update(x for x in point_defence(t, us, map_name) if x not in gone)
@@ -541,8 +627,9 @@ def difficulty(mission, g, us, map_name):
 
     def ids(s):
         return ", ".join(sorted(s)[:5]) + (f" and {len(s) - 5} more" if len(s) > 5 else "") if s else "none"
-    return [{"check": "difficulty", "rating": rating, "score": score,
-             "text": f"about {rating.upper()} (score {score:g}; below 2 easy, 4 normal, 7 hard) at {name!r}, the hardest objective: air defence over the targets {ids(sams)}; "
+    return [{"check": "difficulty", "rating": rating, "score": score, "approach_agl": h,
+             "text": f"about {rating.upper()} (score {score:g}; below 2 easy, 4 normal, 7 hard) at {name!r}, the hardest objective, attacked {h:.0f} m above "
+                     f"the targets ({h_src}): air defence over the targets {ids(sams)}; "
                      f"enemy aircraft {ids(air)}; point defence that may shoot down guided rounds {ids(pds)} (half a point each). One player, one aircraft at a time: "
                      f"'hard' took several attempts in play and 'very hard' was called nearly impossible"}]
 
@@ -571,10 +658,6 @@ def support(mission, g, us, map_name):
         text += ("nothing refuels the player (no native airbase building does): if sorties are long, place an MSV Fuel Tanker (Truck2-FT, 300 m) beside the rearm point, "
                  "for example at {unit: '<a munitions truck>', range: 30, bearing: 90}, or a Truck2-M with it where the player parks")
     return [{"check": "support", "text": text}]
-
-
-TURN_GROUND_S = 180.0   # approach, landing, taxi to the rearm point, rearm, taxi and take-off (estimate; about 105 s on the ground at Maris in play)
-CRUISE_MS = 150.0
 
 
 def turnaround(mission, g, us, map_name):
@@ -664,4 +747,10 @@ def playability(mission, g, ends=()):
         else:
             u["earliest"] = r.get("at") if r.get("at") is not None else r.get("earliest", 0.0)
     return (feasibility(mission, g, us, mp) + threats(mission, g, us, list(ends), mp) + start_exposure(mission, g, us, mp) + allies(mission, g, us, mp)
-            + events(mission, g, list(ends)) + sam_sites(us) + turnaround(mission, g, us, mp) + support(mission, g, us, mp) + difficulty(mission, g, us, mp))
+            + events(mission, g, list(ends)) + sam_sites(us) + turnaround(mission, g, us, mp) + support(mission, g, us, mp) + difficulty(mission, g, us, mp)
+            + _depth(mission, g, us, mp))
+
+
+def _depth(mission, g, us, mp):
+    from nomlib.depth import depth   # depth.py imports this module
+    return depth(mission, g, us, mp)

@@ -3,7 +3,7 @@
   "name": "single_tank",
   "description": "The smallest useful mission: one tank driving a route, one player aircraft, ends after 120 s.",
   "map": "Terrain1",
-  "player": {"faction": "Boscali", "aircraft": {"type": "Fighter1", "at": {"x": -20000, "z": 0}, "alt": 9000, "heading": 90, "speed": 150}},
+  "player": {"faction": "Boscali", "aircraft": {"type": "Fighter1", "loadout": "air", "at": {"x": -20000, "z": 0}, "alt": 9000, "heading": 90, "speed": 150}},
   "units": [
     {"kind": "vehicle", "id": "Tank", "type": "MBT1", "faction": "Boscali", "at": {"auto": "land", "near": {"x": -30000, "z": 25000}}, "heading": 90, "hold": false,
      "route": [{"x": -29500, "z": 25000}, {"x": -29000, "z": 25000}]}

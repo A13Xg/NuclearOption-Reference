@@ -7,6 +7,7 @@
     "faction": "Boscali",
     "aircraft": {
       "type": "Fighter1",
+      "loadout": "air",
       "at": {
         "x": -20000,
         "z": 0
@@ -39,7 +40,7 @@
       },
       "alt": 1500,
       "heading": 270,
-      "loadout": "armed_hook"
+      "loadout": "air_hook"
     },
     {
       "kind": "aircraft",
@@ -65,7 +66,7 @@
       },
       "alt": 1620,
       "heading": 270,
-      "loadout": "armed_hook"
+      "loadout": "air_hook"
     }
   ],
   "events": [

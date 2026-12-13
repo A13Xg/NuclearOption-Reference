@@ -35,7 +35,7 @@ def convoy(id_, typ, fac, count, route, spacing=60):
                   "route": [{"x": x, "z": z} for x, z in route]})
 
 
-def air(id_, typ, fac, count, at, alt, heading, loadout="armed", speed=200):
+def air(id_, typ, fac, count, at, alt, heading, loadout="air", speed=200):
     d = {"kind": "formation" if count > 1 else "aircraft", "id": id_, "type": typ, "faction": fac, "at": at, "alt": alt, "heading": heading, "loadout": loadout, "speed": speed}
     if count > 1:
         d.update(count=count, spacing=300)
@@ -139,13 +139,13 @@ units.append({"kind": "building", "id": "Forward Radar", "type": "radarStation1"
 veh("Maris SAM", "RadarSAM1", B, land(12000, 18500, 3000), hold=True)
 veh("Maris SAM 2", "RadarSAM1", B, land(14500, 17500, 3000), hold=True)
 vehs("Maris AAA", "6x6_1_AA", B, 2, 13800, 20500, 3000)
-vehs("Maris Armor", "MBT1", B, 3, 11500, 20500, 3500)
+vehs("Maris Armor", "MBT", B, 3, 11500, 20500, 3500)
 vehs("Forward AAA", "6x6_1_AA", B, 2, 19000, 13000, 3000)
-vehs("Forward Armor", "MBT1", B, 3, 18500, 11500, 3500)
+vehs("Forward Armor", "MBT", B, 3, 18500, 11500, 3500)
 air("Blue CAP", "Fighter1", B, 2, {"airbase": "Maris Airport", "range": 6000, "bearing": 180}, 5500, 180)
 air("Blue Picket", "Fighter1", B, 2, {"x": 16000, "z": 9000}, 6000, 180)
-convoy("Blue Advance", "MBT1", B, 3, snap([(13500, 16000), (13500, 13000), (14500, 10000)]), 70)
-convoy("Blue Supply", "Truck2-M", B, 3, snap([(15000, 16500), (15500, 13500), (15500, 11000)]), 60)
+convoy("Blue Advance", "MBT", B, 3, snap([(13500, 16000), (13500, 13000), (14500, 10000)]), 70)
+convoy("Blue Supply", "HLT-M", B, 3, snap([(15000, 16500), (15500, 13500), (15500, 11000)]), 60)
 
 # ---- OPFOR (Primeva): everything below exists at the start and is revealed -----------------------------------------------------------------
 # layer 1, outer screen
@@ -168,7 +168,7 @@ units.append({"kind": "cluster", "id": "Bunker Cluster B", "types": ["shelter1"]
 # ground forces
 convoy("Convoy Alpha", "MBT1", P, 4, snap([(25000, -13000), (21000, -8000), (17000, -3000)]), 70)
 convoy("Convoy Bravo", "Truck2-M", P, 3, snap([(26000, -15500), (22500, -11500), (19000, -6000)]), 60)
-vehs("Dustbowl Garrison", "6x6_1_IFV", P, 2, 13326, -7450, 2500)
+vehs("Dustbowl Garrison", "Linebreaker_IFV", P, 2, 13326, -7450, 2500)
 vehs("Dustbowl Armor", "MBT1", P, 3, 14800, -6800, 2500)
 vehs("Sandrift Armor", "MBT1", P, 3, 27811, -19056, 3000)
 vehs("Sandrift AAA", "6x6_1_AA", P, 2, 26500, -18000, 2000)
@@ -177,16 +177,16 @@ air("CAP Alpha", "Fighter1", P, 2, {"x": 14000, "z": 7500}, 6000, 0)
 air("CAP Bravo", "Fighter1", P, 2, {"x": 12500, "z": 800}, 5000, 90)
 
 # ---- held back, triggered ---------------------------------------------------------------------------------------------------------------
-air("Strike Wave 1", "Fighter1", P, 3, {"airbase": "Sandrift Airbase", "range": 9000, "bearing": 330}, 4500, 340)
-air("Strike Wave 2", "Fighter1", P, 4, {"airbase": "Sandrift Airbase", "range": 9000, "bearing": 300}, 4500, 330)
+air("Strike Wave 1", "Fighter1", P, 3, {"airbase": "Sandrift Airbase", "range": 9000, "bearing": 330}, 4500, 340, loadout="strike")
+air("Strike Wave 2", "Fighter1", P, 4, {"airbase": "Sandrift Airbase", "range": 9000, "bearing": 300}, 4500, 330, loadout="strike")
 air("Scramble South", "Fighter1", P, 2, {"airbase": "Dustbowl Highway Strip", "range": 7000, "bearing": 90}, 3500, 300)
 air("Last Stand CAP", "Fighter1", P, 2, {"x": 12500, "z": -1500}, 4000, 0)
 convoy("Counter Armor", "MBT1", P, 4, snap([(23000, -10000), (19000, -5000), (15500, 0)]), 70)
 convoy("SAM Reserve", "Truck2-RSAM", P, 2, snap([(22000, -9500), (18000, -5500), (15000, -1500)]), 90)
 convoy("SAM Reserve Radar", "Truck2-R", P, 1, snap([(22150, -9650), (18150, -5650), (15150, -1650)]), 90)
 air("Blue Intercept", "Fighter1", B, 2, {"airbase": "Maris Airport", "range": 5000, "bearing": 150}, 5000, 170)
-air("Blue CAS", "CAS1", B, 2, {"airbase": "Maris Airport", "range": 4000, "bearing": 200}, 3500, 180)
-convoy("Blue Counterattack", "MBT1", B, 4, snap([(14000, 15000), (14500, 11500), (15500, 8500)]), 70)
+air("Blue CAS", "CAS1", B, 2, {"airbase": "Maris Airport", "range": 4000, "bearing": 200}, 3500, 180, loadout="strike")
+convoy("Blue Counterattack", "MBT", B, 4, snap([(14000, 15000), (14500, 11500), (15500, 8500)]), 70)
 air("Blue Reserve CAP", "Fighter1", B, 2, {"airbase": "Maris Airport", "range": 5000, "bearing": 90}, 5500, 180)
 
 START_REVEAL = ["Outer Boltstrike East", "Outer Boltstrike West", "Outer AAA", "StratoLance Alpha", "StratoLance Alpha Radar", "StratoLance Bravo", "StratoLance Bravo Radar",

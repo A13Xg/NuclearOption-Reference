@@ -11,7 +11,8 @@
   "lifecycle": "",
   "requires": [],
   "pitfalls": [
-    "Leave empty."
+    "Leave empty.",
+    "A spec does not place it. In a mission file each entry's type must be a key of catalog/catalog.json pilots (rule pilot-type-known; catalogUse.py list pilots)."
   ],
   "refers_to": [],
   "referred_to_by": [
@@ -48,7 +49,9 @@
       "relation": "missile-guide"
     }
   ],
-  "rules": [],
+  "rules": [
+    "pilot-type-known"
+  ],
   "facts": [],
   "unknowns": [],
   "builder": null,

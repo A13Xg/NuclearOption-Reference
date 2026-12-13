@@ -8,13 +8,13 @@
       "name": "missionSettings",
       "type": "object",
       "required": false,
-      "doc": "Partial missionSettings (schema/mission-settings.schema.json)."
+      "doc": "Partial missionSettings (schema/mission-settings.schema.json). To let the player choose an aircraft: place no player.aircraft (no air start), give the player's faction an airbase (or an AssaultCarrier1: fact spawn.player-carrier), and set playerStartingRank to at least the aircraft's catalog rank (catalogUse.py use AIRCRAFT shows rank and cost_musd); the faction's playerJoinAllowance and startingBalance are the funds. How the game compares them was not played (unk.player-aircraft-choice)."
     },
     {
       "name": "environment",
       "type": "object",
       "required": false,
-      "doc": "Partial environment."
+      "doc": "Every field is snake_case, the same as the environment action, and the compiler writes the game's names: weather (0-1, the game's weatherIntensity), time_of_day (hours, 0-24, timeOfDay), cloud_altitude (500-4000 m), wind_speed (0-20), wind_turbulence (0-1), wind_heading, wind_random_heading (0-180), moon_phase (-1..28), time_factor (-2..3); the game's camelCase names are refused (old-spelling); ranges from schema/editor-ranges.json, a value outside them is a warning. What 'rain' or 'night' are in values is not established: weather 1.0 with time_of_day 22 changed the sky and light at once (fact out.environment-effect); the weather value where rain starts and the hours of darkness are unknown (unk.environment)."
     },
     {
       "name": "factions",
@@ -33,7 +33,8 @@
   "unknowns": [
     "unk.economy",
     "unk.environment",
-    "unk.timefactor-10x"
+    "unk.timefactor-10x",
+    "unk.player-aircraft-choice"
   ],
   "produces": []
 }

@@ -8,7 +8,7 @@
       "name": "environment",
       "type": "object",
       "required": true,
-      "doc": "{weather, time_of_day, cloud_altitude, wind_speed, wind_turbulence, wind_heading}.",
+      "doc": "{weather (0-1), time_of_day (hours 0-24), cloud_altitude, wind_speed, wind_turbulence, wind_heading}; the same snake_case spelling as settings.environment; the game's camelCase names are refused (old-spelling).",
       "keys": [
         "weather",
         "time_of_day",

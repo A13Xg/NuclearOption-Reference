@@ -1,5 +1,6 @@
 {
  "id": "timed_waves",
+ "rung": "mixed",
  "source": "evaluation seed",
  "request": "Hold the line: three waves of Primeva armour arrive two minutes apart. Survive ten minutes and destroy every wave.",
  "expect": {

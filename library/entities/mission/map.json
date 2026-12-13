@@ -5,7 +5,7 @@
     "map",
     "terrain"
   ],
-  "summary": "Which map: MapKey {Type, Path}. Terrain1 = Heartland (160 x 160 km grid), Terrain_naval = Ignus Archipelago (240 x 160 km grid); Path '' loads Heartland. Coordinates x east, z north, metres; world/ holds the grid, heightmaps and native airbases.",
+  "summary": "Which map: MapKey {Type, Path}. Terrain1 = Heartland (160 x 160 km grid), Terrain_naval = Ignus Archipelago (240 x 160 km grid); Path '' loads Heartland. Coordinates x east, z north, metres; world/ holds the grid, the ground heights, the game's roads and runways, and native airbases.",
   "status": "verified",
   "path": "$.MapKey",
   "fields": [],
@@ -15,7 +15,7 @@
   ],
   "pitfalls": [
     "The terrain data is smaller than the grid; units outside it get no placement checks.",
-    "The heightmap is a guide (median 3 m low on Terrain1, errors to 50 m)."
+    "The ground grid is sampled every 20 m from the game's meshes: within 1.2 m of the mesh for 99 % of Heartland land, up to about 5 m at sharp crests; it holds no buildings, bridges or piers."
   ],
   "refers_to": [],
   "referred_to_by": [],

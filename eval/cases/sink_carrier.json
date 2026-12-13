@@ -1,0 +1,39 @@
+{
+ "id": "sink_carrier",
+ "rung": "hard",
+ "status": "draft",
+ "source": "drafted for the evaluation ladder (December 2026)",
+ "request": "kinda like the To Sink a Carrier mission: Primeva carrier with escorts (a destroyer and some corvettes) out in the open sea on Ignus. I want to sink the carrier with anti-ship missiles. make it tough",
+ "expect": {
+  "map": "Terrain_naval",
+  "units": {
+   "Primeva": {
+    "ships": {
+     "min": 3
+    },
+    "types": {
+     "FleetCarrier1": {
+      "min": 1
+     },
+     "Destroyer1": {
+      "min": 1
+     }
+    }
+   }
+  },
+  "triggers": {
+   "DestroyUnits": {
+    "min": 1
+   }
+  },
+  "ends": [
+   "Victory",
+   "Defeat"
+  ],
+  "difficulty": [
+   "normal",
+   "hard",
+   "very hard"
+  ]
+ }
+}

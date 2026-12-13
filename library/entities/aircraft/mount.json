@@ -4,7 +4,7 @@
   "aliases": [
     "mount"
   ],
-  "summary": "A weapon mount key: display name, disabled, requires_event_content, on_station.",
+  "summary": "A weapon mount key: display name, requires_event_content, on_station.",
   "status": "verified",
   "path": "catalog/catalog.json (weapons)",
   "fields": [],
@@ -16,8 +16,7 @@
   "refers_to": [],
   "referred_to_by": [],
   "rules": [
-    "aircraft-event-content",
-    "loadout-no-disabled-mounts"
+    "aircraft-event-content"
   ],
   "facts": [
     "load.event-content",

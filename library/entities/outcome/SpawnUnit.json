@@ -62,7 +62,7 @@
     "unk.spawn-ships",
     "unk.double-spawn"
   ],
-  "builder": "mission_builder.spawn_unit",
+  "builder": "nomlib.builder.spawn_unit",
   "components": [
     "action.spawn"
   ]

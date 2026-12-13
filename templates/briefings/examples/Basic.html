@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- ========================================================================================================
-     BASIC briefing template: the "storyline" (source: Basic_source.html, was opus_6.html).
+     BASIC briefing template: the "storyline" (source: Basic_source.html).
      SITREP under the masthead, then a storyline spine: each step pairs a little story with a boxed ROE line
      and the in-game call it triggers. A rail on the right: map, threats, success / failure, kill board.
      Blue headings, square markers. For small missions: one or two phases, up to five required targets.
@@ -34,7 +34,7 @@
   .hdr { border-bottom:2px solid var(--head); padding-bottom:6px; align-items:flex-end; }
   .ident h1 { font-size:22px; }
 
-  /* SITREP: a tag on the left, the opus_5 slide text on the right */
+  /* SITREP: a tag on the left, slide-style text on the right */
   .sitrep { display:grid; grid-template-columns:auto 1fr; gap:10px; align-items:start; }
   .sitrep .tag { background:var(--btn); color:var(--head); padding:3px 6px; font-size:8.4px; letter-spacing:.14em; }
   .sitrep .hl { color:var(--strong); font-size:11.5px; font-weight:700; line-height:1.3; margin-bottom:3px; }
@@ -222,7 +222,7 @@
       <div class="card">
         <h2>Threats</h2>
         <table>
-          <!--#threats--><tr><td class="tn" title="{{weapon}}">{{name}}<!--#multi--> x{{count}}<!--/multi--> <!--#show_weapon--><span class="mute">{{weapon}}</span><!--/show_weapon--></td><td class="r">{{range}}</td></tr><!--/threats-->
+          <!--#threats--><tr><td class="tn" title="{{weapon}}">{{name}}<!--#multi--> x{{count}}<!--/multi--> <!--#show_weapon--><span class="mute">{{weapon}}</span><!--/show_weapon--><!--#has_why--><br><span class="mute">{{why}}</span><!--/has_why--></td><td class="r">{{range}}</td></tr><!--/threats-->
         </table>
       </div>
       <!--/has_threats-->

@@ -1,0 +1,39 @@
+{
+ "id": "capture_airbase",
+ "rung": "hard",
+ "status": "draft",
+ "source": "drafted for the evaluation ladder (December 2026)",
+ "request": "I want to take K92 Highway Strip off Primeva. Clear out the defenders, then our APC drives in and captures it. If it takes too long we lose.",
+ "expect": {
+  "map": "Terrain1",
+  "units": {
+   "Boscali": {
+    "vehicles": {
+     "min": 1
+    }
+   },
+   "Primeva": {
+    "vehicles": {
+     "min": 2
+    }
+   }
+  },
+  "triggers": {
+   "DestroyUnits": {
+    "min": 1
+   },
+   "CaptureAirbase": {
+    "min": 1
+   }
+  },
+  "actions": {
+   "ModifyAirbase": {
+    "min": 1
+   }
+  },
+  "ends": [
+   "Victory",
+   "Defeat"
+  ]
+ }
+}

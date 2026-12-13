@@ -20,6 +20,12 @@
         "Primeva",
         "Neutral"
       ]
+    },
+    {
+      "name": "capturable",
+      "type": "boolean",
+      "required": false,
+      "doc": "false: no unit can capture it natively (ForceCapture through a ModifyAirbase owner still works: source, not yet seen). Default true."
     }
   ],
   "compiles_to": "an 'airbases' entry {UniqueName, faction, IsOverride true}",

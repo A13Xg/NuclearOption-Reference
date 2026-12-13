@@ -85,3 +85,16 @@ def test_playable_findings_are_waived_one_check_at_a_time():
     assert not by["playable.feasibility"]["ok"] and by["playable.turnaround"]["ok"]
     rows = intent.compare({"playable": True, "waive": {"playable": "all accepted"}}, {}, rep)
     assert all(r["ok"] for r in rows)
+
+
+def test_air_start_means_airborne_not_has_a_player():   # ew_medusa: a ground start at Maris read as an air start
+    from verification import verify
+    ground = copy.deepcopy(SAM_STRIKE)
+    ground["airbases"] = [{"name": "Maris Airport", "owner": "Boscali"}]
+    ground["player"]["aircraft"] = {"type": "Fighter1", "at": {"airbase": "Maris Airport", "range": 200, "bearing": 0}, "heading": 90}
+    for spec, want in ((ground, False), (SAM_STRIKE, True)):
+        mission = compile_spec(copy.deepcopy(spec))["mission"]
+        rows = intent.compare({"player": {"air_start": want}}, mission, verify(mission))
+        assert [r["ok"] for r in rows if r["item"] == "player.air_start"] == [True]
+        rows = intent.compare({"player": {"air_start": not want}}, mission, verify(mission))
+        assert [r["ok"] for r in rows if r["item"] == "player.air_start"] == [False]

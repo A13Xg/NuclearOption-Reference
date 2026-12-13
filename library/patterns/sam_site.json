@@ -3,15 +3,25 @@
   "name": "sam_site",
   "description": "A StratoLance site that fires: a launcher with its radar truck 40 m away (they fired with the radar 40-250 m away and not at 400 m or with none), a Boltstrike for short range, and a player strike on the radar. Ends after 600 s.",
   "map": "Terrain1",
-  "player": {"faction": "Boscali", "aircraft": {"type": "CAS1", "at": {"x": -20000, "z": 0}, "alt": 2000, "heading": 330, "speed": 150}},
+  "player": {"faction": "Boscali", "aircraft": {"type": "CAS1", "at": {"x": -20000, "z": 0}, "alt": 2000, "heading": 330, "speed": 150, "loadout": "strike"}},
   "airbases": [{"name": "Maris Airport", "owner": "Boscali"}],
   "units": [
-    {"kind": "vehicle", "id": "SAM Launcher", "type": "SAMTrailer1", "faction": "Primeva", "at": {"auto": "land", "near": {"x": -24750, "z": -16500}}},
-    {"kind": "vehicle", "id": "SAM Radar", "type": "HLT-R", "faction": "Primeva", "at": {"unit": "SAM Launcher", "range": 40, "bearing": 90}},
-    {"kind": "vehicle", "id": "Point Defence", "type": "RadarSAM1", "faction": "Primeva", "at": {"auto": "land", "near": {"unit": "SAM Launcher"}, "max_move": 3000}}
+    {"kind": "vehicle", "id": "SAM Launcher", "for": "Launcher", "type": "SAMTrailer1", "faction": "Primeva", "at": {"auto": "land", "near": {"x": -24750, "z": -16500}}},
+    {"kind": "vehicle", "id": "SAM Radar", "for": "Radar", "type": "HLT-R", "faction": "Primeva", "at": {"unit": "SAM Launcher", "range": 40, "bearing": 90}},
+    {"kind": "vehicle", "id": "Point Defence", "for": "Point defence", "type": "RadarSAM1", "faction": "Primeva", "at": {"auto": "land", "near": {"unit": "SAM Launcher"}, "max_move": 3000}}
   ],
   "events": [
     {"id": "Destroy the SAM radar", "when": {"destroyed": ["SAM Radar"]}, "do": [{"message": "Radar down: the StratoLance is blind"}, {"end": {"result": "Victory", "delay": 5}}]},
     {"id": "Out of time", "when": {"seconds": 600}, "do": [{"end": {"result": "Defeat"}}]}
-  ]
+  ],
+  "intent": {
+    "request": "a StratoLance site that actually fires, with something for short range, and I strike its radar",
+    "plan": [
+      {"id": "Launcher", "side": "Primeva", "type": "SAMTrailer1", "where": "on flat ground 17 km south of the player's start", "why": "a StratoLance site that actually fires"},
+      {"id": "Radar", "side": "Primeva", "type": "HLT-R", "where": "40 m east of the launcher, so the launcher fires", "why": "I strike its radar"},
+      {"id": "Point defence", "side": "Primeva", "type": "RadarSAM1", "where": "near the launcher", "why": "something for short range"}
+    ],
+    "units": {"Primeva": {"types": {"SAMTrailer1": 1, "HLT-R": 1}}},
+    "ends": ["Victory", "Defeat"]
+  }
 }

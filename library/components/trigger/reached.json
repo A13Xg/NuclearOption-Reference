@@ -30,7 +30,7 @@
   ],
   "pitfalls": [
     "Never completes in a mission with no player flying.",
-    "With three points: any fired at the first, some at the second, all and in_order at the third; in_order with the points in the reverse order never completed (session 12)."
+    "With three points: any fired at the first, some at the second, all and in_order at the third; in_order with the points in the reverse order never completed."
   ],
   "facts": [
     "ai.keepalive",

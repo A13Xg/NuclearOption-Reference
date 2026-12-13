@@ -6,77 +6,55 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
 
 ## Where it stands
 - The tools build missions that load: every pattern and every catalog unit's `use` fragment compiles and verifies, and the suite (CI on every pull request) covers them.
-- `build` now shows more than "it loads":
+- `build` shows more than "it loads":
+  - the plan check: every unit traces to an `intent.plan` entry that quotes the request;
   - RELIES ON: untested mechanics and unknowns;
-  - PLACEMENT: where everything ended up, and each route's legs;
-  - PLAYABILITY estimates: ordnance against targets (with point defence), threats to protected units, air defence along the player's path, SAM sites that will not fire, events that can never happen, where the player rearms and refuels, lulls too short to rearm in, and a difficulty rating;
-  - INTENT: a comparison with what was asked.
-- In-game test sessions (October 2026) settled hidden objectives, the 3D range of `reached`, how StratoLance sites must be built, what escorts and AI vehicles do, and how far the heightmap can be trusted. The game's own mission Altercation was compared with its replay.
-- Not yet measured: no end-to-end score exists for the agent. The evaluation runner is open (Phase 2).
+  - PLACEMENT: where everything ended up, by place name, and each route's legs;
+  - PLAYABILITY estimates: ordnance against targets (armour-aware, with point defence), threats to protected units, air defence along the player's path with line of sight, SAM sites that will not fire, stale and impossible events, where the player rearms and refuels, lulls too short to rearm in, and a difficulty rating at the declared approach height;
+  - INTENT: a comparison with what was asked;
+  - every problem with a path, a rule id and a fix (`--json`).
+- The ground is the game's own: `world/terrain` is sampled from the game's terrain collision meshes, `world/features.json` holds its roads, towns, bridges and runways, and `world/places.json` names regions (the game's names first, our labels marked as such).
+- In-game test sessions (October 2026) settled hidden objectives, the 3D range of `reached`, how StratoLance sites must be built, and what escorts and AI vehicles do. The game's own mission Altercation was compared with its replay.
+- Measuring: 25 evaluation cases on a difficulty ladder (16 of them drafts awaiting review), failure buckets and a batch score in `evaluate.py`, and a model-agnostic runner (`eval/run.py`). No baseline score has been run yet.
 
 ## Open work, in priority order
 
-### 1. Measure the agent (Phase 2)
-- [ ] **needs owner:** replace the two reconstructed field-test requests in `eval/cases/` (`midnight_hammer`, `night_rescue`) with the original texts from the field-test records in the claude.ai project, and add their as-built specs as regression fixtures.
-- [ ] **needs owner:** a runner for the field-test loop in `testPromptGuide.md` (pseudo-user, builder, reviewer, then `evaluate.py`) and a baseline score per model. Decide how it runs (sub-agents in a session or `claude -p`) and the cost per run.
-- [ ] An Ignus carrier-strike pattern *(IS)*; the evaluation set now has `island_sam_strike` (nine cases). The Iraqi Freedom request (Ignus night strike with a second wave of real air defence, *(IF)*) is a candidate case: its `expect` block must require a second wave that can strike ground targets, which the first build did not have.
-- [ ] Grow the evaluation set to 15-30 cases (escort, CAP, capture, island hopping, night and weather), and fold the session-log stats into the score (`--why` coverage, failed calls, request and final message logged, a passing build).
-- [ ] Extend the regression suite: the remaining `ops` edits (remove, clone, move, loadout, refusals), `sweep`, a corrupt `spec.json`.
+### 0. Owner play tests and reviews (needs owner)
+Everything below is built and waits on play or review; until then the default written beside each holds.
+- [ ] **needs owner:** the low-ground floor. A short play test of a few vehicles at the developers' low positions (Expedition, To Sink a Carrier) with inland controls. Default: refused only over water, a warning on ground at or below 15 m (`compile.LOW_GROUND_M`); 19 % of the built-in missions' on-ground vehicles stand at or below 15 m.
+- [ ] **needs owner:** weapon against armour (`unk.weapon-vs-armour`): hits per weapon and armour tier. Default: three hits on a target of tolerance 3 or more that the best guided weapon outrates by at most one tier, else one (`analysis.hits_needed`).
+- [ ] **needs owner:** the SAM network (`unk.sam-network`): the radar distance limit (250-400 m), how many sites engage one target, whether one radar serves several launchers; with it, play `examples/deep_strike` (picket, belt, open flank; a terrain-following start under 500 m against the StratoLance).
+- [ ] **needs owner:** vehicle routes (`unk.vehicle-route-following`, `unk.hold-false-drive`): when ground vehicles keep to their route or advance on their own.
+- [ ] **needs owner:** an objective started after its targets have died: does it complete? If not, a mission that lets the player kill the SAMs first has no route to Victory.
+- [ ] **needs owner:** ejecting over the city: does "Lost over the city" fire when the player leaves the aircraft on purpose (ejecting, or landing on a carrier)?
+- [ ] **needs owner:** town placement (`auto: "town"`, `unk.auto-town`): do units placed in a built-up area stand clear of buildings?
+- [ ] **needs owner:** the changed examples in play: `deep_strike`, `column_hunt` and `area88_probe` (faction-fit swaps, the Primeva COIN player) and the `mixed` default loadout.
+- [ ] **needs owner:** review the 16 draft evaluation cases (`"status": "draft"` in `eval/cases/`); a reviewed case drops the field and counts.
+- [ ] **needs owner:** the first paid baseline run of `eval/run.py`, one score per model (the owner decides when to spend); then a score before and after each change.
 
-### 2. Make PASS mean playable (Phase 3)
-- [ ] **Stale events:** messages that fire after the phase they describe is over ("Now or never" after the pickup) *(NR)*. An optional `about: id` on events would also catch warning zones placed far from the unit they warn about. **needs owner** to agree the field.
-- [ ] `auto` `avoid: [ids]`: keep a site clear of named units or objective positions (needs placement after the events are read).
-- [ ] The armour-aware feasibility estimate. One run showed no simple threshold (`combat.armour-tier-observed`); more pairs are needed (`unk.weapon-vs-armour`, **needs owner** to play). Sharpened *(IF)*: the check cites the tier-8 bunker that survived seven AGM-1 hits, but with a GPO-500 aboard it still assumes one hit (`analysis.py:269`), so every objective after that bunker looks reachable.
-- [ ] Mark the static-analysis limits in the report: a mission that depends on the player is "conditional"; a timer stopped by a conditional stopper is not flagged; `faction`, `settings` and `player.aircraft` contents are checked by the schema only; faction names other than Boscali and Primeva report as "Other".
-- [ ] The compiler refuses vehicles at or below 15 m on the heightmap, but the game's Tutorial 5 places its SAM site at 13-14 m. Revisit the limit, which came from vehicles that vanished near a coast (**needs owner** to play a test).
+### 1. Measure the agent
+- [ ] An Ignus carrier-strike pattern *(IS)*.
+- [ ] Fold the session-log stats into the score (`--why` coverage, failed calls, request and final message logged, a passing build).
 
-- [ ] **Difficulty at a fixed 300 m attack height** *(IF)*: `ATTACK_AGL_M` leaves out StratoLance sites (their 500 m floor) and the Boltstrike (no line of sight at 300 m), so the score can be wrong either way. The Iraqi Freedom build's 2500 m start scored about 5.5 (HARD), and the builder removed units until it said NORMAL (`analysis.py:482`).
+### 2. Make PASS mean playable
+- [ ] The armour-aware estimate needs more weapon and target pairs from play (section 0); the rule in `analysis.hits_needed` is one observation (`combat.armour-tier-observed`).
+- [ ] Depth: let `compose site` take an objective position list.
+- [ ] **Faction AI as a mission tool (candidates from `analysis/area88`, needs play):** whether `startingWarheads` 0 stops the AI's nuclear weapons in a 60+ minute run (C20), what drives the ~200 s replacement cycle (C4), and whether `AIAircraftLimit` is per faction or per airbase (7 aircraft were alive at once when a carrier was a second base). Then promote the settled ones to `library/facts.json` and warn in RELIES ON when a mission can run past 45 minutes with unrestricted warheads.
+- [ ] Air starts keep the 5,000 m AGL default (decided 2026-12-09); make it an error only if play shows aircraft crashing or ignoring objectives.
 
-### 3. Agent understanding (Phase 4)
-- [ ] **Map understanding (needs owner: design questions).** The agent cannot see the map; the only names it can look up are airbases, and `where` answers one point at a time *(MH, NR)*.
-  - What the heightmaps show:
-    - Heartland is one landmass of about 4,300 km² (four lobes around an inland sea, two small islands to the west); about 12 % of it is flat.
-    - Ignus is about 97 % water, with 19 islands over 0.5 km².
-  - Proposal:
-    - derive regions (lobes, massifs, the inland sea and its channels, islands, flat zones) and name them once by hand;
-    - give the agent a text overview per map (size, regions, airbases with coordinates, a small ASCII map);
-    - let positions name a place (`{"place": "...", "auto": "land"}`), and add area queries.
-  - Questions for the owner:
-    - Does the game name regions or towns anywhere?
-    - Are roads, towns and bridges wanted? They need another source.
-    - Should the agent also get a picture of the map, or text only?
-- [ ] **Docs the agent still lacks:**
-  - one vocabulary for settings and the `environment` action (`weatherIntensity`/`timeOfDay` against `weather`/`time_of_day`), with key ranges and what "rain" and "night" mean *(NR)*;
-  - how to let the player choose their aircraft (no air start; spawn at a faction airbase), with the rank and funds it needs *(NR)*;
-  - helicopter air-start speeds *(NR)*;
-  - offsets relative to a heading (`ahead`, `right`), and that `bearing` is absolute (`compile.py:141`): `bearing 90` is east, not the right wing, unless the player heads north *(IF)*.
-- [ ] **Faction fit** *(IS)*:
-  - which ship and aircraft types belong to which side in the game's own missions (the agent gave a Boscali group Primeva types). Read it from the 39 built-in missions, since the catalog has no faction field.
-- [ ] **`use UNIT` shows the weapon envelopes** the catalog already holds (range, minimum and maximum target altitude, speed limit), and unit weapon names (`RAM-45`, `StratoLance R9`) resolve in `use`. Add a threat query ("what can hit a point at altitude A") so "fly low" or "stand off" can be designed rather than guessed *(IS)*.
-- [ ] RELIES ON should list `unk.ignus-airbase-owner` when a mission uses an Ignus airbase *(IS)*. Rearming on a carrier deck follows the game code (stop within 120 m) but was not played. Sharpened *(IF)*: it also drops unknowns on verified components: night lighting, the join allowance a rearm needs, the carrier sortie, rearming on the deck, the owner of an airbase 5.7 km from the target, and an objective started after its targets have died.
-- [ ] Native runway positions: the tools have only airbase centres, so placed units cannot be kept off a native runway or put on its apron automatically (the Maris apron in `last_stand` was read from a replay). Taking runways and aprons from the game's scene files would allow an `auto` "apron" site.
-- [ ] `find`: index the weapons that units carry, not only mounts (a `find predator` now names the substitute and points at library text, but cannot find a weapon by its carrier).
-- [ ] **Reject invalid edits (needs owner).** `add` and `set` save an entry that does not compile. A safe version refuses only problems local to the new entry (unknown fields, wrong types, unknown type keys).
-- [ ] `--json` output for `new`, `add` and `set` (`build --json` exists).
-
-- [ ] **Loadout presets are hidden and wrong for strike roles** *(IF)*: `armed` takes the first option on every station (`mission_builder.py:237-252`), and `use` lists the preset names without their contents. For the Ifrit that gave air-to-air missiles only, so a second strike wave could not hit ground targets. Print each preset's mounts, add strike and air presets, and warn when a friendly strike group carries no anti-surface weapon (`allies` skips aircraft, `analysis.py:309`).
+### 3. Agent understanding
+- [ ] Native runways: `world/features.json` holds the game's runways, aprons and taxi lines, but no `auto: "apron"` site uses them yet (the Maris apron in `last_stand` was read from a replay).
 
 ### 4. Open questions for play (needs owner)
-- `unk.sam-network`: the exact radar distance limit (250-400 m), how many sites engage one target, and whether one radar serves several launchers.
-- `unk.vehicle-route-following` and `unk.hold-false-drive`: when ground vehicles keep to their route or advance on their own.
-- `unk.weapon-vs-armour`: hits needed per weapon and armour tier.
+The play tests the tools depend on are in section 0. Also open:
 - Playing the original Midnight Hammer and Night Rescue missions: their files are not on this machine.
-- *(IF)* Does an objective started after its targets have already died complete? If not, a mission that lets the player kill the SAMs first has no route to Victory.
-- *(IF)* Does "Lost over the city" fire when the player leaves the aircraft on purpose, for example to win by ejecting or landing on a carrier?
+- `unk.player-aircraft-choice` and `unk.helo-air-start-speed`: documented as unknowns, no fact yet.
 
 ### 4b. Player briefing
-- [ ] The auto variant now follows how specialised the tasks are (`pick_variant`): the clock alone no longer counts as a way to fail, so a limit plus one protected unit is Standard, not Full. Revisit the thresholds after the first field-test briefings.
-- [ ] A wave started after a phase (`after`/`dormant`) now makes the auto choice Full, but a user-forced Basic or Standard still does not show it: list relative timed calls in every template, or warn when the forced variant hides one.
+- [ ] The auto variant follows how specialised the tasks are (`pick_variant`): the clock alone no longer counts as a way to fail, so a limit plus one protected unit is Standard, not Full. Revisit the thresholds after the first field-test briefings.
 
-### 5. Slimming (Phase 1)
-- [ ] Rewrite wording left over from the research setting in `library/unknowns.json`, `library/facts.json` and component pitfalls ("session N", "headless runs"); this text reaches the agent through `catalogUse.py use`.
-- [ ] Fold `tools/mission_builder.py` into `nomlib/` and drop its unused helpers.
-- [ ] Remove what the agent never uses (unused `library/entities/` cards, unused registry fields).
+### 5. Slimming
+- [ ] Remove what the agent never uses. Checked in December 2026 and kept: every `library/entities/` card is reachable through `catalogUse.py use` and `search`, and every registry field that no code reads is a note, a description, evidence or a game fact. Revisit with the evaluation runner's session statistics.
 - [ ] `ops` edits the built file only; editing a built or editor-saved mission back into a spec is not supported. There is no `undo` for `add`/`set`/`remove` (`spec.json` can be kept in git).
 
 ## Done
@@ -98,7 +76,7 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
   - events after a certain end, and fly-by pickups.
   - point defence (radar-guided interceptors) counted into the rounds needed; where the player rearms and refuels (`support`, from the native munitions bunkers in `registries/airbases.json` and placed trucks and ships); lulls too short to land, rearm and return (`turnaround`); a `difficulty` rating, also an intent key.
 - **Catalog:** every unit-carried weapon's range, altitude and speed limits, roles, damage and armour-tier effectiveness, from the game's files.
-- **Intent and evaluation:** one format for a spec's `intent` and a case's `expect`; `evaluate.py`; nine cases.
+- **Intent and evaluation:** one format for a spec's `intent` and a case's `expect`; `evaluate.py` with failure buckets and `--batch`; 25 cases on a difficulty ladder with fixtures; the runner `eval/run.py`.
 - **Agent docs:**
   - SKILL.md is a mandatory procedure, with defaults, a checklist and a tested worked example;
   - REFERENCE.md holds the requirements, substitutes and unknowns;
@@ -117,9 +95,18 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
   - failure criteria are named in the briefing and in the docs: back at base in time, a protected unit or area (PROTECT), a deadline on one task (TASK);
   - a pacing mark later than the limit is refused and every mark counts towards time-bar crowding.
 - **Smaller fixes (October 2026):** `playable` is waived one check at a time (`playable.feasibility|threats|turnaround`); placement errors and `where` give the reason in numbers and the nearest flat land; `install` docs say `--export local` (field tests pass it); `evaluate.py` scores the built file when it is newer than the spec; `turnaround` reports a wait once; `log --help` shows `--why`; Truck2-RSAM no longer documented as a proven StratoLance; `list airbases` shows position, grid and aircraft types seen; buildings and containers get relief and coast warnings; `find` names a substitute for drones and strike packages and points at library text.
-- **Aircraft altitude (October 2026):** `agl` (metres above the ground, looked up from the heightmap) on aircraft, formations and `reached` points; an aircraft spawned in the air with neither `alt` nor `agl` starts 5,000 m AGL (reported in the build and PLACEMENT); one placed at an airbase stands on the ground, speed 0, unless given an altitude. The 5,000 m figure and AI aircraft on the ground are untested in play.
+- **Aircraft altitude (October 2026):** `agl` (metres above the ground, looked up from the ground grid) on aircraft, formations and `reached` points; an aircraft spawned in the air with neither `alt` nor `agl` starts 5,000 m AGL (reported in the build and PLACEMENT); one placed at an airbase stands on the ground, speed 0, unless given an altitude. The 5,000 m figure and AI aircraft on the ground are untested in play.
 - **Session logs and export:** per-mission runs, `--why` on every call, run stats, `--logs`; `install`/`export` to the game and `exportedMissions/`.
 - **This repository's own version and pre-push ledger (October 2026):** `VERSION` (`tools/version.py`), `major.minor.incremental`; `incremental` auto-bumps by 1 on every push to `main` (`.github/workflows/version.yml`) and rolls into `minor` at 10 rather than ever reaching `.10`; `major`/`minor` are bumped by judgment. `LEDGER.json` (`tools/ledger.py`) tracks what has been done since the last push (add, list, find by id or keyword, remove, clear), cleared as the last step before each commit+push so it never shows already-pushed work. See ONBOARDING.md.
+
+- **Game-file audit (December 2026):** the catalog was compared with the game's own assets, value by value. Corrected: the target speed limit of the 20 mm and 30 mm turrets (100,000 m/s to 250 and 200), their armour-tier effectiveness (5 to 4), the UFO gun's and shield's speed limits and the UFO missile's armour-tier effectiveness, and the name of `bomb_cluster1_dual_internal` (the game calls it CBO-400). The five `UNK` summaries now carry the game's text. The 39 built-in missions were read for faction fit, airbase centres and vehicle heights.
+- **December 2026, A: the game's own terrain.** `world/terrain` rebuilt from the game's terrain collision meshes (256 Heartland tiles, 18 Ignus islands, plus the pads, fields, city bases and roads that fill their holes) by `tools/extract/terrain.py` (read-only, never in CI); validated against replays, mission vehicles and buildings; `tools/terrain.py` kept its API. The 15 m vehicle floor became a refusal over water and a warning at or below 15 m, because the game's missions place 19 % of their vehicles that low. `world/features.json`: roads, built-up areas, bridges, sea lanes and native runways.
+- **December 2026, B: game-data integrity.** `tools/extract/catalog_check.py` compares about 7,500 catalog values with the game (maintainers only); `missiles` (40) and `pilots` in the catalog with rules `missile-type-known` and `pilot-type-known`; the game's disabled content left out entirely (208 mounts); faction fit in `use`, `build` (`faction fit:`) and `compose`; design numbers in `tools/nomlib/defaults.py` (300 s turnaround, the owner's default beside the 105 s measurement); weapon envelopes, the `armament` kind and `catalogUse.py threats`.
+- **December 2026, C: clean-up.** Dead code, "session N" wording, `unk.headless-primeva`, revision labels and build numbers removed; `examples/three_phase_sead/` deleted; `DESIGN_SPEC.md` keeps the current specification; `tools/mission_builder.py` folded into `tools/nomlib/builder.py`; the examples use each side's own types.
+- **December 2026, D: measuring.** Failure buckets (schema, spatial, referential, intent) and `evaluate.py --batch`; a 25-case difficulty ladder (16 drafts, 8 with passing fixtures); the model-agnostic runner `eval/run.py`; `CLAUDE.md` and `AGENTS.md` at the root; "Future considerations" below.
+- **December 2026, E: plan before placing.** `intent.plan` and `missionEngine.py plan`, units naming their entry (`for`); placement by relation (`from` with bearing and km, `ahead`/`right`), `compose sites` budgets and `avoid`; role loadout presets from each aircraft's stations (`armed` retired) and the `strike-no-surface` warning; problems with path, rule id and fix, `--json` on build, new, add, set and plan; `add`/`set` refuse invalid entries; the brief draft carries the plan's reasons; air starts marked for the handover; `ops` and `sweep` regression tests.
+- **December 2026, F: map understanding.** `world/places.json` (the game's names from its airbases and 39 built-in missions, our labels marked), `catalogUse.py map`, `places` and `where`; positions by place and `auto: road|town`; map pictures in `world/maps/` by `tools/extract/render_maps.py`; the `mixed` default loadout.
+- **December 2026, G: playability.** Stale events (`about`, rule `stale-event`); armour-aware hit counts with `unk.weapon-vs-armour` in RELIES ON; difficulty at the declared approach height with the StratoLance floor and line of sight; RELIES ON flags ground starts, Ignus airbase owners and `auto: town`, and `agl` inside `at` is an error; static-analysis limits in the report ("conditional", unchecked contents, "Other" sides); `depth.max_flat`, `compose patrol`; one snake_case spelling for weather, time and every environment field (`old-spelling`); the briefing warns when a forced variant hides a relative timed call.
 
 ## Audit record
 1. **Outside audit (OpenAI Codex, model `gpt-6-astra`, extra-high reasoning, on a disposable copy).** It built missions with the three tools and attacked them with bad input, then stopped early at a usage limit. All of its findings were fixed: a mission named `spec` overwrote its own spec; installing as `meta` overwrote the mission with its metadata; a lone Unicode escape truncated `spec.json`; the verifier passed a ring of events that wait for each other and a timer stopped before it could fire; `new --pattern` ignored `--map` and `--faction`; a misspelt field inside an action object (`end.dealy`) passed silently.
@@ -141,12 +128,11 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
 
    The StratoLance sites it built would also never have fired (radars more than 250 m from the launchers). All of these except the low ground are now caught by checks; the missing terrain names wait for map understanding.
 5. **In-game test sessions (October 2026), played by the owner, replays read afterwards.**
-   - Hidden objectives run; `reached` range counts height; there is no simple armour-tier threshold; MBT1 left its route to attack what it could see; the heightmap was about 20 m wrong at one spot.
+   - Hidden objectives run; `reached` range counts height; there is no simple armour-tier threshold; MBT1 left its route to attack what it could see; the old third-party heightmap (since replaced by the game's terrain) was about 20 m wrong at one spot.
    - StratoLance launchers fire only with a radar truck within 250 m (four runs; the last showed one site at a time).
    - The Boltstrike fires at its 15 km maximum range.
    - Escorts fly home and land, and a replacement launches.
    - The game's own Altercation played as its file says; its vehicles with hold false advanced on the enemy.
-   - The verifier passes 30 of the game's 39 missions; the rest are older formats, sandboxes and one mission with dead content.
 6. **Field test: "Island Strike" (October 2026)** *(IS)*. Same three-agent process (Haiku pseudo-user, Sonnet builder, Opus reviewer) on the tools after the in-game sessions. An experienced player asked for a carrier-launched strike on a SAM-defended Ignus island with enemy ships nearby, "tough but fair", "get in low, kill the radar first".
    - It built with **PASS, INTENT 18/18 and no playability finding, and delivered the request in part.**
      - Good: the StratoLance sites were built to fire (radars 40 m away), and the handover was honest.
@@ -172,14 +158,24 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
      - event-id errors now say which characters are allowed.
    - Open: native airbase runways have no position in the tools, so defenders cannot be kept off a runway; there is no "wave, then a lull" pattern.
 8. **Owner play of the two builds (October 2026; seven Island Strike and three Last Stand runs, replays read).**
-   - Island Strike was "very hard, nearly impossible". The carrier spawn worked (an EW-25 Medusa bought on the deck; `spawn.player-carrier`). Two Shard corvettes sat on the approach and fired RAM-45s from up to 14.5 km (`sam.corvette-range`), and RAM-45s and StratoLances locked 11 of the player's 26 ARAD-116s (`combat.point-defence`). No check rated it: the new `difficulty` finding calls it very hard (8). The rebuild (v3) moves the corvettes off the approach, drops one SAM per site and lets the player respawn and rearm on the carrier: hard (4.5).
-   - Last Stand was "okay", but the 2-minute lulls were too short to land, rearm and take off, and landing did not rearm. The game code and the replay agree: the player stopped 850 m from Maris Airport's munitions bunkers, outside their 300 m range (`rearm.player-stop-near`), and no native building refuels (`refuel.no-native-building`). The rebuild (v3) has 330 s lulls with a one-minute warning, the fighters 2 minutes after each wave, a munitions truck and a fuel tanker on the apron where the player stopped, and join funds for rearming.
+   - Island Strike was "very hard, nearly impossible". The carrier spawn worked (an EW-25 Medusa bought on the deck; `spawn.player-carrier`). Two Shard corvettes sat on the approach and fired RAM-45s from up to 14.5 km (`sam.corvette-range`), and RAM-45s and StratoLances locked 11 of the player's 26 ARAD-116s (`combat.point-defence`). No check rated it: the new `difficulty` finding calls it very hard (8). The rebuild moves the corvettes off the approach, drops one SAM per site and lets the player respawn and rearm on the carrier: hard (4.5).
+   - Last Stand was "okay", but the 2-minute lulls were too short to land, rearm and take off, and landing did not rearm. The game code and the replay agree: the player stopped 850 m from Maris Airport's munitions bunkers, outside their 300 m range (`rearm.player-stop-near`), and no native building refuels (`refuel.no-native-building`). The rebuild has 330 s lulls with a one-minute warning, the fighters 2 minutes after each wave, a munitions truck and a fuel tanker on the apron where the player stopped, and join funds for rearming.
    - New checks from it: `support`, `turnaround`, `difficulty`, point defence in feasibility; the registry now holds each native airbase's munitions bunkers and the Annex carrier as a verified spawn.
 
 9. **Field test: "Iraqi Freedom" (October 2026)** *(IF)*. Same three-agent process: a Haiku pseudo-user who researched the opening night of Operation Iraqi Freedom (March 2003), a Sonnet builder, and an Opus reviewer. The request was a dark night approach, a bunker in a city struck after Tomahawks from ships, and a second wave with real air defence. It built on Ignus with **PASS (intent 17/17, `playable` waived)**, but fidelity is partial: the second wave is four Ifrits with air-to-air missiles only, so it cannot strike the air defences or command sites the story gives it; the city is six industrial buildings on the coast; Tomahawks and the drone are timed removals and messages. The reviewer found the handover misstated the wave's loadout and spawn point, the difficulty rating and the StratoLance coverage. The builder also reported the game as not installed; it is installed, and `install` wrote a test mission into the game's Missions folder, which was removed.
 
 ## Data
-- `catalog/catalog.json` values ending `-UNV` are not supported by the game's files; 7 `UNK` remain (the UFO placeholders).
-- Unit, ship and building weapons come from the prefabs and their WeaponInfo; the wiki's unit class and weapon type remain the source for those two fields.
-- `library/facts.json` holds 143 observations; `library/unknowns.json` lists 40 open questions.
-- `registries/airbases.json` `rearm_points`: each native airbase's Munitions Bunkers, read from replays of both maps.
+- `catalog/catalog.json` holds only values from the game's files, and no `UNK` remains (the UFO entries carry the game's own "?????"). In December 2026 about 7,400 of its values were compared one by one with the game's Encyclopedia, WeaponInfo assets and unit prefabs (names, codes, descriptions, costs, ranks, speeds, armour, sizes, stations and options, services, every weapon envelope); 10 were wrong and were corrected. It now also holds the game's missile, bomb and shell unit types (`missiles`, 40) and the pilot type (`pilots`), and `tools/extract/catalog_check.py` repeats the comparison (about 7,500 values) against a local install. Classes are the game's enums (`game_type`); a weapon's form comes from its WeaponInfo and mount flags (`game_flags`), seeker class and role scores; aircraft fuel, radar range and flares from their prefabs. No wiki value remains.
+- `library/facts.json` holds 143 observations; `library/unknowns.json` lists 42 open questions.
+- `registries/airbases.json` `rearm_points`: each native airbase's Munitions Bunkers, read from replays of both maps. All 17 airbase centres match the game's built-in missions.
+- `registries/faction-use.json`: the game's faction platoons and which side each type is given in the game's own missions.
+- `world/terrain`: 20 m ground grids sampled from the game's own terrain collision meshes (`sharedassets1.assets`: 256 Heartland tiles, 18 Ignus islands and the pads, fields, city bases and roads that fill their holes) by `tools/extract/terrain.py`. Against vehicles in the game's and the workshop missions they read a median 1.4-1.5 m below the saved y (5th-95th percentile 0.9-2.9 m); against the maps' 227 buildings within 1.4 m (95 %) once each model's pivot height is removed. `world/features.json` holds the game's road network, sea lanes, built-up areas, bridges and native airbase runways, service points and taxi lines. `world/places.json` names regions, inlets, high ground and towns (`tools/extract/places.py`; the game's own names from its airbases and built-in missions, the rest marked `repository label`), and `world/maps/` holds a picture per map (`tools/extract/render_maps.py`).
+
+## Future considerations
+Ideas that are not planned work yet.
+- *(future)* **A guided mode:** a Python script or a skill that walks the owner and the agent through a mission in an OODA-style loop (observe the request, orient with questions, decide the plan, act and build, then review), so every detail is captured before the build.
+- *(future)* **Packaging for other agent hosts:** the toolset as a plugin or skill (an MCP server or a host's skill format) beside `CLAUDE.md` and `AGENTS.md`.
+- *(future)* **Campaigns:** several linked missions (shared state, unlocks, a campaign briefing); today each mission is built on its own.
+- *(future)* **A runner that plays the whole field test:** the pseudo-user, the builder's questions and the reviewer in `eval/run.py`, not only the builder.
+- *(future)* **More tools in the runner:** `route.py`, `compose.py` and `verification.py` beside `catalogUse` and `missionEngine`, if the baselines show the agent needs them.
+- *(future)* **Loadout checks in `expect`:** an expectation that a group carries anti-surface or anti-ship weapons, so cases like `iraqi_freedom` need not name an aircraft type.

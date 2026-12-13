@@ -1,0 +1,45 @@
+{
+ "id": "iraqi_freedom",
+ "rung": "hard",
+ "status": "draft",
+ "source": "drafted for the evaluation ladder (December 2026)",
+ "request": "ok so I want something like the opening night of Iraqi Freedom but in Nuclear Option. Ignus, at night. Ships fire cruise missiles first (it's fine if that's just scripted), then I go in and hit a command bunker in the city. After that a second wave of our jets comes in and this time there's REAL air defence, SAMs and all. The second wave has to actually hit stuff on the ground, not just fly around with air-to-air missiles.",
+ "expect": {
+  "map": "Terrain_naval",
+  "player": {
+   "faction": "Boscali"
+  },
+  "units": {
+   "Primeva": {
+    "vehicles": {
+     "min": 4
+    },
+    "buildings": {
+     "min": 1
+    }
+   }
+  },
+  "loadouts": {
+   "Boscali": {
+    "strike": {
+     "min": 2
+    }
+   }
+  },
+  "triggers": {
+   "DestroyUnits": {
+    "min": 2
+   }
+  },
+  "actions": {
+   "SpawnUnit": {
+    "min": 1
+   }
+  },
+  "ends": [
+   "Victory",
+   "Defeat"
+  ],
+  "note": "the second wave is checked by its loadouts: two or more friendly AI aircraft whose loadout fills the strike role (anti-surface weapons), whatever their type"
+ }
+}

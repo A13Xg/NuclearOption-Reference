@@ -1,0 +1,6 @@
+# Maintainer tools only (tools/extract/): read the game's asset files from a local install.
+# The product and its tests do not need these: pip install -r requirements-extract.txt
+UnityPy>=1.25
+numpy>=2.0
+scipy>=1.13
+Pillow>=10

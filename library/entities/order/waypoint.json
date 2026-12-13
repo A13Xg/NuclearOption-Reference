@@ -38,7 +38,7 @@
     "unit.orders-work"
   ],
   "unknowns": [],
-  "builder": "mission_builder.waypoint",
+  "builder": "nomlib.builder.waypoint",
   "components": [
     "unit.vehicle",
     "unit.ship",

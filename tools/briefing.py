@@ -6,7 +6,7 @@ from the mission. The words (SITREP, callsign, tags, loadout, rules of engagemen
 failure) come from work/NAME/brief.json, which the agent writes. The page is one of three templates in
 templates/briefings/examples/ (Basic, Standard, Full). templates/briefings/DESIGN_SPEC.md is the contract.
 
-  draft(spec, mission)                  a brief.json prefilled from the mission, TODO where the agent writes
+  draft(spec, mission)                  a brief.json prefilled from the mission, <WRITE ...> placeholders where the agent writes
   problems(spec, mission, brief, v)     every reason the brief cannot be rendered (empty list: it can)
   view(spec, mission, brief, v)         the data a template is filled with
   render(view, variant)                 the finished, self-contained HTML page
@@ -27,6 +27,7 @@ import subprocess
 import tempfile
 
 import paths
+from nomlib.catalog import weapon_label
 
 BRIEF_DIR = os.path.join(paths.REPO, "templates", "briefings")
 TEMPLATES = os.path.join(BRIEF_DIR, "examples")
@@ -34,13 +35,18 @@ SCHEMA = os.path.join(BRIEF_DIR, "brief.schema.json")
 CATALOG = os.path.join(paths.REPO, "catalog", "catalog.json")
 VARIANTS = ("basic", "standard", "full")
 FILES = {"basic": "Basic.html", "standard": "Standard.html", "full": "Full.html"}
-TODO = "TODO"
+TODO = "TODO"   # the old bare marker, still refused when found
+
+
+def W(hint):
+    """A placeholder the agent must replace; it says what goes there and stays within the field's schema length."""
+    return f"<WRITE{hint}>"
 
 # outcome words the briefing never uses: only "Mission Success" and "Mission Failure" (DESIGN_SPEC C6)
 BANNED = re.compile(r"\b(win|wins|winning|won(?!['\u2019]t)|lose|loses|losing|victory|victories|victorious|defeat|defeats|defeated|"
                     r"winner|winners|loser|losers|succeed|succeeds|succeeded|succeeding)\b", re.I)
 LABELLED = re.compile(r"^\s*(intel|hint|hints|note|tip|fact|info)\s*[:\u2014-]", re.I)   # a sitrep note goes straight into the tip, with no label
-TODO_RE = re.compile(r"^TODO(\W|$)")
+TODO_RE = re.compile(r"^(TODO(\W|$)|<WRITE)")
 GROUP_KINDS = ("cluster", "convoy", "formation", "fleet")
 UNIT_LISTS = ("aircraft", "vehicles", "ships", "buildings", "containers", "scenery")
 # triggers that make an event a phase the player acts on, and how many of its rows finish it
@@ -155,6 +161,16 @@ def catalog():
     return _CAT
 
 
+def native_airbase(name):
+    """The catalog entry of a native airbase named by its key or by the name the game shows (City Airport or "Feldspar International Airport"), or None."""
+    if not isinstance(name, str):
+        return None
+    airbases = catalog().get("airbases", {})
+    if name in airbases:
+        return airbases[name]
+    return next((e for e in airbases.values() if e["name"].lower() == name.strip().lower()), None)
+
+
 def unit_entry(type_key):
     c = catalog()
     for section in ("aircraft", "groundVehicles", "ships", "buildings", "containers", "scenery"):
@@ -205,7 +221,7 @@ def aircraft_weapons(key):
             rng = (w.get("stats") or {}).get("range_m") or [0, 0]
             prev = out.get(base.lower())
             if prev is None or rng[1] > prev[2][1]:
-                out[base.lower()] = (base, w.get("category", ""), rng)
+                out[base.lower()] = (base, weapon_label(w), rng)
     return out
 
 
@@ -250,6 +266,9 @@ class Facts:
         self.units = {u["id"]: u for u in spec.get("units", []) if isinstance(u, dict) and "id" in u}
         self.events = [e for e in spec.get("events", []) if isinstance(e, dict) and "id" in e]
         self.by_id = {e["id"]: e for e in self.events}
+        intent_ = spec.get("intent") if isinstance(spec.get("intent"), dict) else {}
+        self.plan = {e["id"]: e for e in intent_.get("plan") or [] if isinstance(e, dict) and isinstance(e.get("id"), str)}   # the threat list (nomlib/plan.py)
+        self.unit_for = {uid: u["for"] for uid, u in self.units.items() if isinstance(u.get("for"), str) and u["for"] in self.plan}
         self.pos = {}
         self.placed = []   # (unique name, type, faction, list, unit) of every unit in the built file
         for k in UNIT_LISTS:
@@ -333,10 +352,10 @@ class Facts:
         """True when a required phase is a landing or a place at the player's start or a friendly airbase: getting home is part of success."""
         st = self.start()
         homes = [(st["x"], st["z"])] if st else []
-        airbases = catalog().get("airbases", {})
         for ab in self.spec.get("airbases", []):
-            if isinstance(ab, dict) and ab.get("owner") == self.faction and ab.get("name") in airbases:
-                c = airbases[ab["name"]]["stats"]["center"]
+            e = native_airbase(ab.get("name")) if isinstance(ab, dict) and ab.get("owner") == self.faction else None
+            if e:
+                c = e["stats"]["center"]
                 homes.append((c["x"], c["z"]))
         for e in self.phases:
             if not self.required(e):
@@ -431,13 +450,23 @@ class Facts:
             if kind == "ships" and fac == self.faction and e and e.get("airbase"):
                 x, z = self.pos[name]
                 rearm = f"Land on the {e['name']} and come to a full stop." if "Rearms units nearby" in e.get("description", "") else ""
-                return {"label": e["name"], "airstart": False, "short": "CARRIER" if "Carrier" in e.get("category", "") else "BASE", "x": x, "z": z, "rearm": rearm}
-        airbases = catalog().get("airbases", {})
+                return {"label": e["name"], "airstart": False, "short": "CARRIER" if e.get("game_type") in ("CV", "LHA", "LFD") else "BASE", "x": x, "z": z, "rearm": rearm}
         for ab in self.spec.get("airbases", []):
-            if isinstance(ab, dict) and ab.get("owner") == self.faction and ab.get("name") in airbases:
-                c = airbases[ab["name"]]["stats"]["center"]
-                return {"label": ab["name"], "airstart": False, "short": "BASE", "x": c["x"], "z": c["z"], "rearm": ""}
+            e = native_airbase(ab.get("name")) if isinstance(ab, dict) and ab.get("owner") == self.faction else None
+            if e:
+                c = e["stats"]["center"]
+                return {"label": e["name"], "airstart": False, "short": "BASE", "x": c["x"], "z": c["z"], "rearm": ""}
         return None
+
+    def plan_of(self, name):
+        """The plan entry a placed unit answers (its spec unit, or the group it is a member of, names it with for), or None."""
+        uid = name if name in self.unit_for else re.sub(r"_\d+$", "", name)
+        return self.plan.get(self.unit_for.get(uid))
+
+    def plan_rows(self):
+        """Each plan entry's id, type, where and why, for the writer of the brief: why each threat is there."""
+        from nomlib.plan import where_text
+        return [{"id": e["id"], "side": e.get("side", ""), "type": e.get("type", ""), "where": where_text(e.get("where")), "why": e.get("why", "")} for e in self.plan.values()]
 
     def player_aircraft(self):
         pa = (self.spec.get("player") or {}).get("aircraft")
@@ -489,6 +518,8 @@ HELP = {
     "success": "one sentence: what Mission Success takes",
     "failure": "one sentence: what Mission Failure is",
     "fills": "0-2 fill-ins for observations the player must note: [{key, label}]",
+    "_plan": "the plan's entries (intent.plan): what each threat is, where it stands and why it is there, in the request's words. Tell the story from "
+             "these: the sitrep says why the threats are there and the threat table shows each one's why; this list is ignored when the page is made",
     "words": "never win, lose, victory, defeat or succeed: only Mission Success and Mission Failure",
 }
 
@@ -506,26 +537,27 @@ def draft(spec, mission):
         "brief": 1,
         "mission": spec.get("name", ""),
         "_help": HELP,
+        **({"_plan": f.plan_rows()} if f.plan else {}),
         "variant": "auto",
-        "operation": re.sub(r"[_\-]+", " ", spec.get("name", "")).strip().upper()[:28] or TODO,
-        "callsign": TODO,
-        "tags": [TODO, TODO],
-        "sitrep": {"headline": TODO, "body": [TODO], "note": TODO},
-        "aircraft": {"name": unit_name(pa) if pa else TODO, "why": TODO, "alt": ""},
-        "loadout": [{"weapon": TODO, "use": TODO}],
-        "roe": [{"lead": TODO, "text": TODO}],
-        "phases": {e["id"]: {"title": e["id"][:40], "story": TODO, "how": TODO, "pace": ""} for e in f.phases},
+        "operation": re.sub(r"[_\-]+", " ", spec.get("name", "")).strip().upper()[:28] or W(" operation name"),
+        "callsign": W(" callsign"),
+        "tags": [W(" tag"), W(" tag")],
+        "sitrep": {"headline": W(": one-line situation headline"), "body": [W(": the situation in 2-3 sentences")], "note": W(": one tip or fact for the pilot")},
+        "aircraft": {"name": unit_name(pa) if pa else W(" aircraft name"), "why": W(": why this aircraft"), "alt": ""},
+        "loadout": [{"weapon": W(" weapon"), "use": W(": when to use it")}],
+        "roe": [{"lead": W(" ROE lead-in"), "text": W(": the rule of engagement")}],
+        "phases": {e["id"]: {"title": e["id"][:40], "story": W(": what this phase is for"), "how": W(": how the pilot does it"), "pace": ""} for e in f.phases},
         "targets": targets,
         "sites": [],
         "rearm": (st or {}).get("rearm", ""),
-        "success": TODO,
-        "failure": TODO,
+        "success": W(": what Mission Success is"),
+        "failure": W(": what Mission Failure is"),
         "fills": [],
     }
 
 
 # ---- checks -----------------------------------------------------------------------------------------------------------------------------------
-NOT_TEXT = ("_help", "mission", "variant", "key", "brief")   # fields that are identifiers, not words the player reads
+NOT_TEXT = ("_help", "_plan", "mission", "variant", "key", "brief")   # fields that are identifiers, not words the player reads
 
 
 def _strings(obj, path=""):
@@ -678,6 +710,12 @@ def problems(spec, mission, brief, variant=None):
     return out
 
 
+def relative_timed(f):
+    """Timers started after a phase (after or dormant) that spawn units or show a message: the waves and calls whose clock starts mid-mission."""
+    return [e for e in f.events if trigger_kind(e) == "seconds" and (e.get("after") or e.get("dormant")) and e is not f.limit_event and e is not f.hold_event
+            and (_messages(e) or any("spawn" in a for a in e.get("do", []) if isinstance(a, dict)))]
+
+
 def warnings(spec, mission, brief, variant=None):
     """Things worth saying that do not stop the render."""
     out = []
@@ -687,6 +725,10 @@ def warnings(spec, mission, brief, variant=None):
         out.append(f"the {v} variant was asked for, but this mission is busy ({pick_variant(f)[1]}): it may not fit one sheet; full is the roomiest")
     elif v != "auto" and _smaller(v, pick_variant(f)[0]):
         out.append(f"the {v} variant was asked for, but this mission calls for {pick_variant(f)[0]} ({pick_variant(f)[1]}): its specialised tasks are shown as sub-tasks")
+    rel = relative_timed(f)
+    if v in ("basic", "standard") and rel:
+        out.append(f"the {v} variant was asked for, but it does not show timed calls started after a phase ({', '.join(e['id'] for e in rel[:4])}): "
+                   f"the player will not see them coming; full lists every scripted message (give a wave a message so it is listed)")
     key, entry = find_aircraft(brief.get("aircraft", {}).get("name", ""))
     rank = ((mission.get("missionSettings") or {}).get("playerStartingRank"))
     if entry and rank is not None and not f.player_aircraft() and entry.get("rank", 0) > rank:
@@ -695,8 +737,8 @@ def warnings(spec, mission, brief, variant=None):
     st = f.start()
     if entry and st and not st.get("airstart") and not f.player_aircraft():
         ship = next((unit_entry(t) for n, t, fc, k, u in f.placed if k == "ships" and fc == f.faction and (unit_entry(t) or {}).get("name") == st["label"]), None)
-        if ship and "rotary wing and V/STOL" in (ship.get("summary") or "") and not re.search(r"STOVL|VTOL|Helicopter", entry.get("category", "")):
-            out.append(f"the {st['label']} operates rotary-wing and V/STOL aircraft only; the {entry['name']} ({entry.get('category', '')}) may not be able to launch from it")
+        if ship and "rotary wing and V/STOL" in (ship.get("summary") or "") and not (entry.get("stats") or {}).get("vertical_landing"):
+            out.append(f"the {st['label']} operates rotary-wing and V/STOL aircraft only; the {entry['name']} (no vertical landing) may not be able to launch from it")
     if not f.phases:
         out.append("the mission has no visible phase (destroy, reach, spot, capture ...): the briefing lists no targets")
     if f.limit is None and f.hold is None:
@@ -967,6 +1009,8 @@ def view(spec, mission, brief, variant=None):
                         name = short_name(f.unit_type(g))
                         if name not in defended:
                             defended.append(name)
+            if len(" + ".join(defended)) > 26:  # the Defended cell is narrow: first words only (StratoLance + Linebreaker)
+                defended = [d.split()[0] for d in defended]
             prow.append({
                 "key": f"t{i}_{j}", "n": n if req else "", "req": req,
                 "label": bt.get("label") or (f.type_label(rid) if unit_row else titles[e["id"]] if k not in ROW_TRIGGERS else rid),
@@ -1018,13 +1062,17 @@ def view(spec, mission, brief, variant=None):
         ws = f.aa_weapons(typ) or f.weapons_of(typ)
         if not ws:
             continue
-        t = threats.setdefault(typ, {"name": short_name(typ), "count": 0, "ws": ws})
+        t = threats.setdefault(typ, {"name": short_name(typ), "count": 0, "ws": ws, "why": []})
         t["count"] += 1
+        pe = f.plan_of(name)
+        if pe and pe.get("why") and pe["why"] not in t["why"]:
+            t["why"].append(pe["why"])
     threat_rows = []
     for typ, t in sorted(threats.items(), key=lambda kv: -max(w["range_m"][1] for w in kv[1]["ws"])):
         w = max(t["ws"], key=lambda w: w["range_m"][1])
         threat_rows.append({"name": t["name"], "count": t["count"], "multi": t["count"] > 1, "weapon": w["name"], "show_weapon": w["name"].lower() not in t["name"].lower(),
-                            "range": range_text(w["range_m"]), "air": (w.get("roles") or {}).get("antiAir", 0) >= 0.3})
+                            "range": range_text(w["range_m"]), "air": (w.get("roles") or {}).get("antiAir", 0) >= 0.3,
+                            "why": "; ".join(t["why"]), "has_why": bool(t["why"])})
     threat_rows = threat_rows[:8]
 
     # scripted messages and timed events

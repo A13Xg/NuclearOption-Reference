@@ -121,3 +121,13 @@ def test_player_can_start_beside_a_unit_defined_later():   # field test island_s
     out = compile_spec(s)
     rows = {p["id"]: p for p in out["report"]["placement"]}
     assert abs(rows["Player"]["x"] - rows["Carrier"]["x"]) < 10 and abs(rows["Player"]["z"] - (rows["Carrier"]["z"] - 2500)) < 10
+
+
+def test_vehicle_on_low_ground_is_warned_and_over_water_refused():   # December 2026: the game's Expedition stands vehicles 1 m above the sea
+    low = {"kind": "vehicle", "id": "Low", "type": "MBT1", "faction": "Primeva", "at": {"x": -221, "z": -14137}}
+    assert 0 < terrain.height_at("Terrain1", -221, -14137) < 15
+    warnings = report(spec_with(units=[low]))["warnings"]
+    assert any("Low stands on low ground" in w for w in warnings)
+    wet = dict(low, id="Wet", at=SEA)
+    ok, detail = build(spec_with(units=[wet]))
+    assert not ok and "water" in detail

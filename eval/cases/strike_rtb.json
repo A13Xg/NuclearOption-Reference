@@ -1,0 +1,30 @@
+{
+ "id": "strike_rtb",
+ "rung": "mixed",
+ "status": "draft",
+ "source": "drafted for the evaluation ladder (December 2026)",
+ "request": "hit the radar station near dustbowl and then fly back and land at maris. it shouldnt count as a win unless I actually get home",
+ "expect": {
+  "map": "Terrain1",
+  "units": {
+   "Primeva": {
+    "types": {
+     "radarStation1": {
+      "min": 1
+     }
+    }
+   }
+  },
+  "triggers": {
+   "DestroyUnits": {
+    "min": 1
+   },
+   "SuccessfulSortie": {
+    "min": 1
+   }
+  },
+  "ends": [
+   "Victory"
+  ]
+ }
+}

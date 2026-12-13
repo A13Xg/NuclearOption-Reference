@@ -1,0 +1,36 @@
+{
+ "id": "patrol_boat",
+ "rung": "trivial",
+ "status": "draft",
+ "source": "drafted for the evaluation ladder (December 2026)",
+ "request": "ignus archipelago, sink a couple of patrol boats with the attack helicopter. short and easy please, its for my little brother",
+ "expect": {
+  "map": "Terrain_naval",
+  "player": {
+   "aircraft": [
+    "AttackHelo1"
+   ]
+  },
+  "units": {
+   "Primeva": {
+    "types": {
+     "PatrolBoat1": {
+      "min": 2
+     }
+    }
+   }
+  },
+  "triggers": {
+   "DestroyUnits": {
+    "min": 1
+   }
+  },
+  "ends": [
+   "Victory"
+  ],
+  "difficulty": [
+   "easy",
+   "normal"
+  ]
+ }
+}

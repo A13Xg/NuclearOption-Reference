@@ -1,0 +1,33 @@
+{
+ "id": "island_hop",
+ "rung": "hard",
+ "status": "draft",
+ "source": "drafted for the evaluation ladder (December 2026)",
+ "request": "island hopping on Ignus. start from our carrier, take out the defences on the first island, then go for the next island and capture its airstrip. kind of a mini campaign in one mission",
+ "expect": {
+  "map": "Terrain_naval",
+  "units": {
+   "Boscali": {
+    "ships": {
+     "min": 1
+    }
+   },
+   "Primeva": {
+    "vehicles": {
+     "min": 3
+    }
+   }
+  },
+  "triggers": {
+   "DestroyUnits": {
+    "min": 1
+   },
+   "CaptureAirbase": {
+    "min": 1
+   }
+  },
+  "ends": [
+   "Victory"
+  ]
+ }
+}

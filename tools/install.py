@@ -31,7 +31,7 @@ def _json_bytes(mission, encoding="utf-8"):
     return json.dumps(mission, indent=2).encode(encoding)
 
 
-def install_mission(name, mission, dest_root, generator="mission_builder", force=False, encoding="utf-8"):
+def install_mission(name, mission, dest_root, generator="missionEngine", force=False, encoding="utf-8"):
     """Write a mission folder under dest_root; returns the folder path. Raises RefusedOverwrite instead of replacing a folder that is not ours."""
     if not re.fullmatch(r"[\w][\w .+()-]*", name) or ".." in name or name.lower() == "meta":   # meta.json is written beside the mission
         raise ValueError(f"not a usable mission folder name: {name!r} (letters, digits, space and _ . + ( ) - only)")

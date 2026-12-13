@@ -60,6 +60,3 @@ def cards():
         _cache["cards"] = out
     return _cache["cards"]
 
-
-def reset():
-    _cache.clear()

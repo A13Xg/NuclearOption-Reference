@@ -102,7 +102,7 @@
   "unknowns": [
     "unk.player-triggers-headless"
   ],
-  "builder": "mission_builder.crash_aircraft",
+  "builder": "nomlib.builder.crash_aircraft",
   "components": [
     "trigger.crash"
   ]

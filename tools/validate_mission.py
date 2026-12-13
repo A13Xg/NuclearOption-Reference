@@ -17,6 +17,7 @@ offenders names the units (UniqueName) that break a rule, or is None when the ru
 """
 import ast
 import collections
+import difflib
 import json
 import math
 import os
@@ -33,6 +34,7 @@ FLOAT32_MAX = 3.4028235e38  # the game reads numbers into 32-bit floats
 OUTSIDE = -1e9  # terrain_height outside the terrain data; rules guard with terrain_known so this never decides a result
 UNIT_CATEGORIES = ("aircraft", "vehicles", "ships", "containers", "buildings", "scenery")
 CATALOG_SECTION = {"aircraft": "aircraft", "vehicles": "groundVehicles", "ships": "ships", "containers": "containers", "buildings": "buildings", "scenery": "scenery"}  # the sections of catalog/catalog.json
+OTHER_UNIT_LISTS = ("missiles", "pilots")   # unit lists a spec never fills (an editor-saved mission may); their types are the catalog sections of the same name
 
 
 def _load(*parts):
@@ -56,9 +58,12 @@ def _data_init():
     _data["rules"] = _load("rules.json")["rules"]
     doc = _load("catalog", "catalog.json")
     _data["types"] = {cat: {k: {"key": k, "display_name": o["name"], "requires_event_content": o["flags"]["event_content"]} for k, o in doc[CATALOG_SECTION[cat]].items()} for cat in UNIT_CATEGORIES}
+    _data["other_types"] = {lst: set(doc[lst]) for lst in OTHER_UNIT_LISTS}   # the missile and pilot unit types (catalog sections missiles, pilots)
     _data["airbase_maps"] = _load("registries", "airbases.json")["maps"]
     _data["airbases"] = {m: {a["key"] for a in lst} for m, lst in _data["airbase_maps"].items()}
     _data["airbase_centers"] = {m: {a["key"]: a["center"] for a in lst} for m, lst in _load("registries", "airbases.json")["maps"].items()}
+    # the game shows some airbases under another name than the key the mission file uses (City Airport is "Feldspar International Airport"): either resolves to the key
+    _data["airbase_alias"] = {m: {n.lower(): a["key"] for a in lst for n in (a["key"], a.get("display_name") or a["key"])} for m, lst in _data["airbase_maps"].items()}
     _data["supply"] = set(doc["aircraft"]) | set(doc["groundVehicles"])  # a faction supply may name an aircraft or a ground vehicle
     _data["airbase_ships"] = {k for k, o in doc["ships"].items() if o["airbase"]}
     _data["ship_landings"] = _load("registries", "ai-ship-landings.json")["seen_on_ship"]
@@ -70,7 +75,7 @@ def _data_init():
     _data["author_runway_types"] = set(_load("registries", "ai-airbase-landings.json")["seen_at_author_runway"]["types"])
     _data["author_runway_min"] = _load("registries", "ai-airbase-landings.json")["seen_at_author_runway"].get("min_length_m", {})
     _data["stations"] = {k: o["stats"]["stations"] for k, o in doc["aircraft"].items()}
-    _data["mounts"] = {k: {"key": k, "display_name": o["name"], "disabled": o["flags"]["disabled"], "requires_event_content": o["flags"]["event_content"], "on_station": bool(o["use"]["stations"])} for k, o in doc["weapons"].items()}
+    _data["mounts"] = {k: {"key": k, "display_name": o["name"], "requires_event_content": o["flags"]["event_content"], "on_station": bool(o["use"]["stations"])} for k, o in doc["weapons"].items()}
     _data["grids"] = {name: m["grid"] for name, m in _load("world", "coordinates.json")["maps"].items()}
     _data["ranges"] = _load("schema", "editor-ranges.json")
     resources = {}
@@ -101,7 +106,7 @@ def terrain_height(map_name, x, z):
 
 
 def max_terrain_height_within(map_name, x, z, radius, step=20.0):
-    """Highest heightmap value within radius metres (see terrain.max_within); outside the terrain data counts as OUTSIDE."""
+    """Highest ground height within radius metres (see terrain.max_within); outside the terrain data counts as OUTSIDE."""
     best = terrain.max_within(map_name, x, z, radius, step)
     return OUTSIDE if best <= -1e9 else best
 
@@ -150,15 +155,30 @@ def exclusive_station_conflicts(mission):
         keys = [k.get("Key") if isinstance(k, dict) else None for k in a.get("savedLoadout", {}).get("Selected", [])][:len(stations)]
         def loaded(i):
             k = keys[i] if i < len(keys) else None
-            return bool(k) and k in stations[i]["options"] and not mount_flag(k, "disabled") and (allow or not mount_flag(k, "requires_event_content"))
+            return bool(k) and k in stations[i]["options"] and (allow or not mount_flag(k, "requires_event_content"))
         if any(loaded(i) and loaded(j) for i in range(len(keys)) for j in stations[i]["excludes"] if j < len(keys)):
             out.append(str(a.get("UniqueName")))
     return out
 
 
+def airbase_key(map_name, name):
+    """The key (UniqueName) of a native airbase of the map given its key or the name the game shows (case ignored); the name unchanged if it is neither."""
+    if not isinstance(name, str):
+        return name
+    return _data_init()["airbase_alias"].get(map_name, {}).get(name.strip().lower(), name)
+
+
+def airbase_display_name(map_name, key):
+    """The name the game shows for a native airbase key (the key itself when the game shows the same name)."""
+    for a in _data_init()["airbase_maps"].get(map_name, []):
+        if a["key"] == key:
+            return a.get("display_name") or key
+    return key
+
+
 def airbase_center(map_name, name):
     """The centre {x, y, z} of a native airbase of the map (registries/airbases.json), or None. The one reader of the centres (compile, nom and the session generators use it)."""
-    c = _data_init()["airbase_centers"].get(map_name, {}).get(name)
+    c = _data_init()["airbase_centers"].get(map_name, {}).get(airbase_key(map_name, name))
     return dict(c) if c else None
 
 
@@ -395,6 +415,18 @@ def unknown_types(mission):
     return out
 
 
+def unknown_other_types(mission, list_name):
+    """Entries of the missiles or pilots list whose type is not a key of the catalog section of that name: 'NAME (missiles: TYPE; did you mean AAM1?)'."""
+    keys = _data_init()["other_types"][list_name]
+    out = []
+    for u in mission.get(list_name, []) or []:
+        if isinstance(u, dict) and not (isinstance(u.get("type"), str) and u["type"] in keys):
+            t = u.get("type")
+            near = [k for k in sorted(keys) if k.lower() == str(t).lower()] or difflib.get_close_matches(str(t), sorted(keys), 3, 0.5)   # a wrong case first
+            out.append(f"{u.get('UniqueName')} ({list_name}: {t}" + (f"; did you mean {', '.join(near)}?" if near else "") + ")")
+    return out
+
+
 def _names(items):
     return [u.get("UniqueName") for u in items if isinstance(u, dict) and isinstance(u.get("UniqueName"), str) and u.get("UniqueName") != ""]
 
@@ -478,7 +510,8 @@ _HELPERS = {f.__name__: f for f in (
     terrain_known, terrain_height, max_terrain_height_within, in_grid, station_count, station_options, mount_flag,
     aircraft_requires_event_content, known_type, known_supply, all_units, unknown_types, selected, waypoints_without_label, duplicate_names, duplicate_names_across_lists, unknown_fields,
     exclusive_station_conflicts, known_airbase, factions_with_airbase, airbase_entry_factions, known_mount, missing_outcomes,
-    supply_in_other_category, ai_landing_unobserved, ai_without_place, ai_at_refusing_airbase, player_spawn_possible, dangling_references, empty_unit_names)}
+    supply_in_other_category, ai_landing_unobserved, ai_without_place, ai_at_refusing_airbase, player_spawn_possible, dangling_references, empty_unit_names,
+    unknown_other_types)}
 
 
 # ---- rule evaluation ---------------------------------------------------------------------------------------------
@@ -546,7 +579,7 @@ def _run_rules(mission, map_name, structure_ok):
                 offenders = _offenders(node, env)
             except Exception:
                 offenders = None
-            entry = {"id": rule["id"], "description": rule["description"], "offenders": offenders}
+            entry = {"id": rule["id"], "description": rule["description"], "fix": rule.get("fix", ""), "offenders": offenders}
             (warnings if rule.get("level") == "warning" else failures).append(entry)
         except Exception as e:  # a rule that cannot run on this mission (usually because the structure is wrong)
             if structure_ok:

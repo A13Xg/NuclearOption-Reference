@@ -1,5 +1,6 @@
 {
  "id": "sam_strike",
+ "rung": "trivial",
  "source": "the SKILL.md worked example",
  "request": "Destroy a SAM truck north-west of Maris Airport in a Revoker before ten minutes run out.",
  "expect": {

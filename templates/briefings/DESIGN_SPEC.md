@@ -12,9 +12,9 @@ templates/briefings/
   island_strike.spec.json        the worked example's mission spec (build it with missionEngine.py build island_strike --spec FILE)
   island_strike.brief.json       the worked example's brief
   examples/
-    Basic_source.html            the hand-written original each variant follows (was opus_6.html), with real data
-    Standard_source.html         (was sonnet_2.html)
-    Full_source.html             (was sonnet_1.html)
+    Basic_source.html            the hand-written original each variant follows, with real data
+    Standard_source.html
+    Full_source.html
     Basic.html                   the skeleton templates: placeholders and comments only; the engine renders these
     Standard.html
     Full.html
@@ -27,103 +27,15 @@ The clock, the time bar and the print button are written out in each template be
 `<!-- END name -->` (so a template opened as it is shows them); `tests/test_briefing.py` keeps the three copies
 identical.
 
-## 1. The owner's instructions (verbatim)
+## 1. Fixed choices
 
-### 1.1 Original request (the first round of hand-written styles)
-
-> I want to modify the skill and overall generation to (by default) include the building of a mission brief. If the user uses words similar to 'simple' or 'quick' then this can be skipped- but in general always perform this step.
->
-> In order to generate the mission brief- do some research about real (Air-Tasking-Orders), mission timelines, Target priority, system heirarchy, a brief 'story/lore' as to why the mission is being performed and what the goal is.
->
-> Leave a placeholder for the 'map generation' portion for now just use a grid and plot points.
->
-> Provide either a recommended loadout or a starting loadout/list of recommended weapons or weapon types. (These dynamics should be baked into the skill for the agent to decide)
->
-> Dont worry about any 'test-criteria' or mission checks, checklists, etc. It should be focused on what to load, what to do, when other scheduled things are going to happen in case you need to match your timeline with those scripted actions, the targets to hit, mission goal and success criteria, mission fail criteria.
->
-> Put yourself in the mindset of the player. You only want to play the game. You are not analyzing performance, game behavior, etc. You want to sit down as if you were a pilot, perform the mission, and refine tactics to ultimately succeed. Put only information you would want/need to know as a player. You essentially want- Why, When, How, Mission Success vs Mission Failure, intended outcome.
->
-> Aim for a one page vertical or landscape flow. Pick one and lock it in.
->
-> Dont put a lot of spaces expecting the pilot to fill out. At MOST you can allow checkboxes to mark off targets, or fill ins for certain observations that NEED to be noted later. Only require player input for CRITICAL things. Dont worry about reading this input it is for the player only. Make the HTML interactive so the player can do this.
->
-> Keep the style as specified below with a focus on adherence, simplicity, professionalism instead of fancy.
->
-> Again, the overall goal is to have a 1 page situation report with very SLIGHT guidance on what the player should do. This guidance should be in the form of providing the expected targets, suggested loadout, and maybe a general strategy. like- follow the canyon on ingress, etc.
->
-> This report/guide should be built alongside the mission and automated with an engine as much as possible. Dont build the engine yet, to start just hand write the HTMLs so I can look at different styles and go from there.
->
-> Spawn 4 independant agents. 2x Opus, 1x Sonnet, and 1x Haiku. Give them a different 'seed' to vary the outcome. If that isnt able, then ever-so slightly modify the instructional prompt.
->
-> Give them all the same mission to base their briefing on for consistency.
->
-> Spawn 4x sub agents. 2x Opus, 1x Sonnet and 1x Haiku. Give all of them a different 'seed'. Each agent should output 3 different variants that they make their own changes on their own accord. Essentially- you are planting the different trees, but after that letting them grow however they want. (within the scope/guidance)
->
-> Below is the style to adhere to allow the agents to either use the blue, swap it for white, or pick any other color they choose. The rest are concrete.
->
-> Style:
-> Apply a Tokyo Night visual style. Background: #1a1b26 dark blue-gray. Cards: background #24283b, border 1px solid #2f3450. Headings: color #7aa2f7, font-family monospace. Strings: color #9ece6a green. Comments: color #565f89. Accent: #bb9af7 purple. Buttons: background #3b4261, color #7aa2f7. Code editor Tokyo Night color scheme.
-> .tokyo{background:#1a1b26;color:#7aa2f7;font-family:monospace;border:1px solid #24283b;}.tokyo-string{color:#9ece6a;}.tokyo-comment{color:#565f89;}
->
-> Output destination should be: C:\Users\SnowBlind\Documents\GitHub\NuclearOption-Reference\templates\briefings\*model*_<briefNumber>
->
-> Do you have any questions? If not, tell me you are starting and then proceed right away
-
-### 1.2 This round (templates and engine)
-
-> Okay- I have reviewed them. They were all good and had features in each that I liked. Overall Sonnet_1 and Sonnet_2 are the best. Honorable mention with Opus_6.
->
-> -Some things to make sure to keep and put on ALL variants:
-> -Interactive Mission Clock at the top right. (seen in Sonnet_1.html) Add dynamic timestamping as objectives are completed (more on this later)
-> -Specify the mission name and a fitting pseudo callsign. Under that in very small subtext(style already exists) add things like Air-To-Ground / Air-To-Air and Naval, Conventional, or HVT, or Surveillance only, etc.
-> -Opus_5.html style of writing the first 'Why' block- but dont call it Why- call it SITREP The //INTEL <notes> at the bottom, but dont use INTEL/HINTS/etc just go right into the tip, hint, fact, etc.
-> -Dont use the phrases win/lose succeed/defeat. Only use Mission Success and Mission Failure (or just success/failure)
-> -Dont break it specifically into why, when, how etc. Those are the questions that need to be answered but title those sections something more professional as mentioned like SITREP(why), Execution LimFacts(when/fail criteria), suggested rules of engagement(how/suggestions, hints), etc.
-> -As items are checked off, when a group is completed, cross out that entire phase or animate the timeline as finished to that point. As time ticks by, update the timeline bar every minute.
-> -When any target is marked off, timestamp the time of kill from mission start.
-> -A 'print' button/glyph off to the side (consider it a 'background graphic' so it doesnt get printed (or do anything else that would result in the same behavior) This button should automatically toggle the background to white and the grey boxes to a lighter shade of grey. Change the white text to black, and darken the other colors very slightly. Then fire the print dialog box- force portrait. Basically this button should do 2x things, 1. Toggle the view into a 'print-friendly' mode by making the specified style changes, then firing the print dialog box.
->
-> All those properties should persist in all variants. For the variants, there will be 3. Basic, Standard, Full. Allow the user to tell the agent what to use or if omitted let the agent infer/decide which one to use. Adhere to the style carefully.
-> For each variant, match the style specified.
-> Basic = Opus_6.html
-> Standard = Sonnet_2.html
-> Full = Sonnet_1.html
->
-> Building an engine may be difficult and unreliable. Before building anything, do the following:
-> Save only the following and put them into ./templates/briefings/examples/ Sonnet_1.html, Sonnet_2.html, Opus_6.html
-> Make a ./briefings/templates/Basic|Standard|Full .html
-> Build them just like the original examples, but instead use placeholder text. Build it in a way that an agent can look at it and understand what information should be substituded there. Comment what code/css does where able.
-> Finally- build a dynamic engine to reliably generate these.
->
-> Before beginning any work, record this instruction and derrive/build out the design spec in full. ./templates/briefings/DESIGN_SPEC.md
->
-> Double check your work yourself then enlist 2x sub-agents (1x Haiku and 1x Sonnet) to each do an objective outside perspective audit/verification. Have them return their findings (if any) and then consider them and determine if you should make the corrections and how to do so.
-> Dont make any mistakes.
-
-### 1.3 Follow-up (directories and comparison)
-
-> for the directories, use ./templates/briefings/examples/
-> Within there, keep the original one built with actual data (rename to fit the matching Basic, Standard, Full), then also in that same directory create the skeleton template with the only placeholder / explanation text make one for each Basic, Standard, Full.
->
-> Compare everything to the original source files to check for accuracy. (Note, It is understood that there will be differences with the original source example and the ones built due to the combination of features specified previously. i.e. sources that didnt originally have the time clock, the new one will. That is expected and should not be considered a diversion from the original spec.
-
-### 1.3b Follow-up after the audits
-
-> any in-game text can be exempt from this rule, but also try to make the in-game text be professional and realistic.
-> I deleted those files, keep them removed/deleted in the commit.
-> Keep working, implement all fixes then re-verify
-
-### 1.4 How the instructions were read
-
-| Instruction | Reading |
+| Choice | Decision |
 |---|---|
-| Clock "seen in Sonnet_1.html" | The interactive start/pause/reset clock is in `sonnet_2.html`; `sonnet_1.html` has the key-facts strip at its top right. The clock is the sonnet_2 one, placed at the top right of every variant; Full keeps its key-facts strip as a row under the header. |
-| `./briefings/templates/` | Superseded by the owner's follow-up (1.3): everything lives in `templates/briefings/examples/`. |
-| "Save only the following" | The three chosen files are kept in `examples/` with their content unchanged, renamed `Basic_source.html`, `Standard_source.html`, `Full_source.html`. The other nine hand-written variants are not kept in the repository (they were moved out, not deleted). |
-| "any in-game text can be exempt from this rule" | The words rule (C6) applies to the briefing's own text. A scripted game message quoted on the page is shown as the mission has it, whatever it says. The skill tells the agent to write the mission's messages as professional, realistic traffic (section 10), so the quoted calls read well. |
-| "I deleted those files, keep them removed" | The eight files of the earlier briefing commit (`01_smeac_order.html` ... `points.json`, `README.md`, `gen_target_folder.py`) stay deleted; the commit records the deletion. |
-| "one page vertical or landscape. Pick one and lock it in" | Locked: **portrait, US Letter**. |
-| Heading colour "blue, white or any other" | Per variant, as in its example: Basic and Full blue headings (`#7aa2f7`), Standard white headings with blue section labels. |
+| Page | **Portrait, US Letter**, on screen and in print. |
+| Clock | The interactive start/pause/reset clock (from the Standard source) sits at the top right of every variant; Full keeps its key-facts strip as a row under the header. |
+| Heading colour | Per variant, as in its source: Basic and Full blue headings (`#7aa2f7`), Standard white headings with blue section labels. |
+| Sources | Each variant follows one hand-written source kept in `examples/` with its content unchanged: `Basic_source.html`, `Standard_source.html`, `Full_source.html`. |
+| In-game text | The words rule (C6) applies to the briefing's own text. A scripted game message quoted on the page is shown as the mission has it, whatever it says. The skill tells the agent to write the mission's messages as professional, realistic traffic (section 10), so the quoted calls read well. |
 
 ## 2. What a briefing is (and is not)
 
@@ -142,9 +54,9 @@ fill-ins for an observation that must be noted for later.
 |---|---|---|
 | C1 | One page, portrait, US Letter, on screen and in print | `@page { size: letter portrait; margin: 0.3in }`; the sheet is 7.9 x 10.35 in with overflow hidden; the engine checks for clipped content in a headless browser (section 9) |
 | C2 | Tokyo Night style (section 5) | colour tokens on `:root`, used everywhere, including the map SVG |
-| C3 | Header: operation name, callsign, tag line | `OPERATION <NAME>` (h1), `CALLSIGN <CALLSIGN>` under it, then the tags in small muted uppercase (the masthead `.line` style of opus_6): role (Air-to-Ground, Air-to-Air, Naval Strike, Surveillance only, Escort, CSAR ...), class (Conventional, Nuclear), focus (SEAD/DEAD, HVT, Interdiction, Defence ...) |
+| C3 | Header: operation name, callsign, tag line | `OPERATION <NAME>` (h1), `CALLSIGN <CALLSIGN>` under it, then the tags in small muted uppercase (the masthead `.line` style of the Basic source): role (Air-to-Ground, Air-to-Air, Naval Strike, Surveillance only, Escort, CSAR ...), class (Conventional, Nuclear), focus (SEAD/DEAD, HVT, Interdiction, Defence ...) |
 | C4 | Interactive mission clock, top right | counts **up** from T+00:00 (start/pause/reset), shows the deadline and the time remaining: a time limit (`LIMIT`, mission failure at it; turns red in the last 5 minutes and at it) or, for a hold-out mission, the success timer (`HOLD`, mission success at it); survives a reload (localStorage). A page left open keeps counting while the clock runs. In print only the deadline shows |
-| C5 | SITREP block in the opus_5 slide style | label `SITREP`, one bold headline sentence, 1-3 short paragraphs of story (who, where, why it matters, what the strike enables), and a closing line in the comment colour that starts with `// ` and goes straight into the tip or fact (never "Intel:", "Hint:", "Note:") |
+| C5 | SITREP block | label `SITREP`, one bold headline sentence, 1-3 short paragraphs of story (who, where, why it matters, what the strike enables), and a closing line in the comment colour that starts with `// ` and goes straight into the tip or fact (never "Intel:", "Hint:", "Note:") |
 | C6 | Words for the outcome | only "Mission Success" and "Mission Failure" (or "success" / "failure"). Never win, won, winning, lose, losing, victory, defeat, succeed. The engine refuses brief text that uses them, including winner and loser (game messages quoted verbatim are exempt: they are what the player hears) |
 | C7 | Professional section titles (section 4), not Why / When / How | fixed vocabulary in every template |
 | C8 | Kill timestamps | ticking a target stamps `T+mm:ss` (the clock's elapsed time) beside it; unticking clears it; stamps persist |
@@ -194,7 +106,7 @@ targets on a kill board; Full numbers its sections (1 · SITREP ... 5 · SUGGEST
 | `--tint` | `#1f2335` | a row band between background and card (table group rows) |
 
 `.tokyo`, `.tokyo-string` and `.tokyo-comment` are defined as given. `--bad` and `--warn` are the Tokyo Night red
-and amber, used only for failure, the limit and threat rings (as in sonnet_1 and sonnet_2).
+and amber, used only for failure, the limit and threat rings (as in the Full and Standard sources).
 
 ### 5.2 Print mode (button, and `@media print`)
 
@@ -224,7 +136,7 @@ behaviour in section 8. They differ in layout and density, each following its so
 
 | | Basic | Standard | Full |
 |---|---|---|---|
-| Source | `examples/Basic_source.html` (opus_6) | `examples/Standard_source.html` (sonnet_2) | `examples/Full_source.html` (sonnet_1) |
+| Source | `examples/Basic_source.html` | `examples/Standard_source.html` | `examples/Full_source.html` |
 | Shape | SITREP under the masthead; a storyline spine (each phase a beat with story, a boxed ROE line and the call it triggers); a right rail with map, threats, success/failure, kill board | run sheet: left column SITREP + vertical timeline with the targets inside each phase; right column map, loadout, ROE, success, failure | card grid: key-facts strip, SITREP + map, a target table, the time bar with every scripted call and the limits, loadout + ROE, success + failure |
 | Headings | blue, square markers | white headings, blue section labels, round markers | blue, uppercase section rules |
 | Targets | kill board in the rail | checkboxes inside each phase | table: #, target, near (km), why it matters, defended by, kill time |
@@ -301,7 +213,7 @@ Every id in `phases` and `targets` must exist in the mission. Every text field i
   `.tb-now` strip; print mode and `@media print` show the whole span without the strip.
 - **Print**: `#print-btn` adds `print-mode` to `<html>`, calls `window.print()`, and removes it on
   `afterprint`.
-- **Fit**: the sheet is zoomed down on narrow windows (zoom cleared while printing).
+- **Fit**: on screen the sheet is zoomed, up or down, to the largest size that shows the whole page in the window without scrolling (the smaller of the width and height ratios; recomputed on every resize). The zoom is cleared while printing (`@media print { zoom:1 !important }` and the print events), and the fit check measures at zoom 1.
 - **Overflow self-check**: after layout the script sets `data-fit="ok"` or `data-fit="overflow"` on `<html>`.
   Overflow is an in-flow element extending past the sheet, a box that hides its overflow with content clipped
   (one-line cells cut with an ellipsis are allowed), or a child running past the bottom of its parent (a block
@@ -317,7 +229,7 @@ Every id in `phases` and `targets` must exist in the mission. Every text field i
 `tools/briefing.py`, used through `missionEngine.py brief`:
 
 ```
-missionEngine.py brief NAME --draft [--variant V] [--force]   write work/NAME/brief.json: the written fields prefilled from the mission, TODO where the agent writes
+missionEngine.py brief NAME --draft [--variant V] [--force]   write work/NAME/brief.json: the written fields prefilled from the mission, `<WRITE ...>` placeholders where the agent writes (each says what goes there; a bare `TODO` is still refused)
 missionEngine.py brief NAME [--variant V] [--brief FILE] [-o FILE] [--no-check]
                                                               check the brief, derive the facts, render work/NAME/briefing.html, check the fit
 ```
@@ -336,7 +248,7 @@ matches the mission).
   templates' `<!-- -->` comments before filling (they may quote placeholders), then replaces the
   `<link rel="stylesheet" href="partials/shared.css">` and `<script src="partials/shared.js"></script>` lines
   with the files' contents, so the page is self-contained.
-- **Checks before rendering** (all listed at once; nothing is written on an error): the JSON schema; no `TODO`
+- **Checks before rendering** (all listed at once; nothing is written on an error): the JSON schema; no `<WRITE ...>` placeholder (or bare `TODO`)
   left; ids in `phases` and `targets` exist; aircraft and weapon names exist in the catalog and the aircraft
   can carry every weapon; banned words; length limits; fields the chosen variant shows are filled.
 - **Fit check** after rendering: when Chrome or Edge is found (or `NO_BROWSER` names one), the page is loaded
@@ -371,7 +283,7 @@ matches the mission).
 
 ## 11. Acceptance
 
-- The three sources are in `examples/` as `*_source.html` with their content unchanged; the nine others are not in the repository.
+- The three sources are in `examples/` as `*_source.html` with their content unchanged.
 - Each template opened as-is shows its layout with readable placeholders, and every placeholder has a comment
   saying what goes there.
 - `missionEngine.py build island_strike --spec templates/briefings/island_strike.spec.json`, then
@@ -392,7 +304,7 @@ matches the mission).
 Each rendered variant (island_strike) was compared with its source, element by element. "Intended" means the
 difference comes from the shared requirements (section 3) or the section titles (section 4).
 
-| Source element | Basic (opus_6) | Standard (sonnet_2) | Full (sonnet_1) |
+| Source element | Basic | Standard | Full |
 |---|---|---|---|
 | Title | kept (now `OPERATION ...`), plus callsign and tags: intended | `ISLAND STRIKE // RUN SHEET` becomes `OPERATION ...`, plus callsign and tags: intended | kept, plus callsign and tags: intended |
 | Top-right block | the masthead line (ready room, task, base, limit) becomes the clock; the task moves to the tags: intended | the optional 45:00 countdown becomes the count-up clock with limit and remaining: intended | the key-facts strip moves under the header (start, aircraft, first target, required down, limit); the clock takes the top right: intended |

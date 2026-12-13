@@ -1,0 +1,15 @@
+{
+ "name": "bomb_factory",
+ "map": "Terrain1",
+ "description": "Bomb the Primeva factory buildings south of Sandrift Airbase",
+ "player": {"faction": "Boscali", "aircraft": {"type": "CAS1", "at": {"x": 27000, "z": -2000}, "agl": 1500, "heading": 180, "speed": 150,
+   "loadout": ["gun_ammo_35mm_720", "", "bomb_500_single", "bomb_500_single", "bomb_500_double", "bomb_500_double", "bomb_500_single", "bomb_500_single"]}},
+ "airbases": [{"name": "Maris Airport", "owner": "Boscali"}],
+ "units": [
+  {"kind": "cluster", "id": "Factory", "types": ["factory_tall", "factory_large"], "count": 3, "faction": "Primeva", "at": {"auto": "land", "near": {"x": 28000, "z": -26000}, "radius": 4000}, "radius": 120}
+ ],
+ "events": [
+  {"id": "Destroy the factory", "when": {"destroyed": ["Factory"]}, "do": [{"message": "Anvil 1, factory destroyed. Return to base."}, {"end": {"result": "Victory"}}]}
+ ],
+ "intent": {"map": "Terrain1", "units": {"Primeva": {"buildings": {"min": 1}}}, "triggers": {"DestroyUnits": {"min": 1}}, "ends": ["Victory"], "playable": true}
+}

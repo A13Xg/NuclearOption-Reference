@@ -1,0 +1,36 @@
+{
+ "id": "cap_waves",
+ "rung": "mixed",
+ "status": "draft",
+ "source": "drafted for the evaluation ladder (December 2026)",
+ "request": "fly CAP over Maris Airport in a Revoker. enemy jets come at it in waves, maybe 3 waves? don't let them get to the airport. if I run out of time before the last wave is down I lose",
+ "expect": {
+  "map": "Terrain1",
+  "player": {
+   "aircraft": [
+    "Fighter1"
+   ]
+  },
+  "units": {
+   "Primeva": {
+    "aircraft": {
+     "min": 3
+    }
+   }
+  },
+  "actions": {
+   "SpawnUnit": {
+    "min": 2
+   }
+  },
+  "triggers": {
+   "DestroyUnits": {
+    "min": 1
+   }
+  },
+  "ends": [
+   "Victory",
+   "Defeat"
+  ]
+ }
+}

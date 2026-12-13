@@ -117,7 +117,7 @@
     "obj.multi-reach"
   ],
   "unknowns": [],
-  "builder": "mission_builder.reach_waypoints",
+  "builder": "nomlib.builder.reach_waypoints",
   "components": [
     "trigger.reached"
   ]

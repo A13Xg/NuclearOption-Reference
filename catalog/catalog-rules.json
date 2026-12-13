@@ -1,5 +1,5 @@
 {
- "description": "The curated vocabulary that gives every unit and weapon mount of the game's definitions its search keywords and aliases (read at run time by tools/nomlib/catalog.py). Keywords from name_rules are this repository's reading of the display names (a search aid, not a game fact); stats were read from the game's files and not seen in play. Rules apply in order: every matching rule adds its tags, and the first matching rule with a 'says' supplies the category of a thing the research file has no class for (the scenery). Units that are disabled in the game's definitions (they never spawn) are left out automatically; not_listed names the others left out; name_overrides gives the one mount whose name in the game's log differs from its asset (the log writes it as CBO-400 x2).",
+ "description": "The repository's search vocabulary (read at load by tools/nomlib/catalog.py), not game facts: kind_tags (also for the missile and pilot types and the weapons units carry), name_rules (matched on a key or display name) and mount_key_rules give each unit and weapon mount search keywords; seeker_tags and flag_tags give words for the game's seeker classes and WeaponInfo and mount flags; aliases map a plain word to a keyword. The facts themselves are in catalog/catalog.json, from the game's files.",
  "kind_tags": {
   "aircraft": [
    "aircraft",
@@ -34,11 +34,26 @@
    "static",
    "prop"
   ],
+  "missile": [
+   "missile",
+   "munition",
+   "ordnance"
+  ],
+  "pilot": [
+   "pilot",
+   "crew",
+   "person"
+  ],
   "mount": [
    "weapon",
    "mount",
    "loadout",
    "ordnance"
+  ],
+  "armament": [
+   "weapon",
+   "armament",
+   "unit-weapon"
   ],
   "airbase": [
    "airbase",
@@ -54,7 +69,10 @@
   "container": "containers",
   "building": "buildings",
   "scenery": "scenery",
+  "missile": "missile, bomb and shell unit types (a mission's missiles list)",
+  "pilot": "pilots (a mission's pilots list)",
   "mount": "weapon mounts",
+  "armament": "weapons units carry",
   "airbase": "airbases"
  },
  "aliases": {
@@ -808,8 +826,7 @@
     "barrier",
     "wall",
     "cover"
-   ],
-   "says": "Wall or barrier"
+   ]
   },
   {
    "kinds": [
@@ -819,8 +836,7 @@
    "tags": [
     "cover",
     "fighting-position"
-   ],
-   "says": "Vehicle fighting position"
+   ]
   },
   {
    "kinds": [
@@ -830,8 +846,7 @@
    "tags": [
     "wreck",
     "ruin"
-   ],
-   "says": "Wreck"
+   ]
   },
   {
    "kinds": [
@@ -840,8 +855,7 @@
    "match": "Ruin",
    "tags": [
     "ruin"
-   ],
-   "says": "Ruined building"
+   ]
   },
   {
    "kinds": [
@@ -851,8 +865,7 @@
    "tags": [
     "crane",
     "industrial"
-   ],
-   "says": "Crane"
+   ]
   },
   {
    "kinds": [
@@ -861,8 +874,7 @@
    "match": "Container",
    "tags": [
     "container-prop"
-   ],
-   "says": "Shipping container prop"
+   ]
   },
   {
    "kinds": [
@@ -872,8 +884,7 @@
    "tags": [
     "platform",
     "pad"
-   ],
-   "says": "Platform or pad"
+   ]
   },
   {
    "kinds": [
@@ -882,8 +893,7 @@
    "match": "Cone|Cylinder|Column|Ring|Truss|Bend|pipeline|coolingTower|SolarPanels|FlareStack",
    "tags": [
     "structure-prop"
-   ],
-   "says": "Structural prop"
+   ]
   }
  ],
  "mount_key_rules": [
@@ -967,10 +977,76 @@
    ]
   }
  ],
- "not_listed": {
-  "pilotDismounted": "the dismounted pilot is a game definition but not a unit a mission lists (the validator rejects it in `containers`)"
+ "seeker_tags": {
+  "IRSeeker": [
+   "ir",
+   "infrared",
+   "heat-seeking"
+  ],
+  "ARHSeeker": [
+   "arh",
+   "active-radar",
+   "radar-guided"
+  ],
+  "SARHSeeker": [
+   "sarh",
+   "semi-active-radar",
+   "radar-guided"
+  ],
+  "ARMSeeker": [
+   "arm",
+   "anti-radiation",
+   "passive-radar"
+  ],
+  "LaserSeeker": [
+   "laser-guided",
+   "semi-active-laser",
+   "salh"
+  ],
+  "OpticalSeeker": [
+   "optical",
+   "tv-guided"
+  ],
+  "OpticalSeekerBomb": [
+   "optical",
+   "guided-bomb"
+  ],
+  "OpticalSeekerCruiseMissile": [
+   "optical",
+   "ins",
+   "cruise-missile"
+  ],
+  "BallisticMissileGuidance": [
+   "ins",
+   "ballistic-missile"
+  ]
  },
- "name_overrides": {
-  "bomb_cluster1_dual_internal": "CBO-400 x2"
+ "flag_tags": {
+  "glideBomb": [
+   "glide-bomb",
+   "glide"
+  ],
+  "laserGuided": [
+   "laser-guided"
+  ],
+  "overHorizon": [
+   "over-the-horizon"
+  ],
+  "slingloadHook": [
+   "sling-hook",
+   "sling"
+  ],
+  "tailHook": [
+   "tail-hook",
+   "hook"
+  ],
+  "energy": [
+   "directed-energy",
+   "laser"
+  ],
+  "jammer": [
+   "jammer",
+   "electronic-warfare"
+  ]
  }
 }

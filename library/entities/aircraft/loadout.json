@@ -33,8 +33,7 @@
   "rules": [
     "loadout-exclusive-stations",
     "loadout-key-in-station-options",
-    "loadout-length-matches-stations",
-    "loadout-no-disabled-mounts"
+    "loadout-length-matches-stations"
   ],
   "facts": [
     "loadout.wrong-station",
@@ -46,7 +45,7 @@
   "unknowns": [
     "unk.short-loadout-default"
   ],
-  "builder": "mission_builder.loadout_for",
+  "builder": "nomlib.builder.loadout_for",
   "components": [
     "unit.aircraft"
   ]
