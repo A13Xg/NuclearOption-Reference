@@ -145,7 +145,8 @@ def text(mp, width=None):
     L.append("ROADS (the game's road centrelines; + on the map)")
     for p in by("road network"):
         sv = f"; passes {', '.join(p['serves'][:8])}" if p.get("serves") else ""
-        L.append(f"  {p['name']}: {p['length_km']:g} km{f', {p['bridges']} bridge segments' if p.get('bridges') else ''}{sv}{_tag(p)}")
+        br = f", {p['bridges']} bridge segments" if p.get("bridges") else ""
+        L.append(f"  {p['name']}: {p['length_km']:g} km{br}{sv}{_tag(p)}")
     L.append("BRIDGES (= on the map; ground units avoid them unless asked)")
     for p in by("bridge"):
         (ax, az), (bx, bz) = p["segment"]
