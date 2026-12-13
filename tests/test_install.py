@@ -1,4 +1,4 @@
-"""install: what it ships, what it refuses, and what it never touches (12DecAudit.md items 2, 4, 7, 10, 11 and 15)."""
+"""install: what it ships, what it refuses, and what it never touches."""
 import json
 import os
 import subprocess

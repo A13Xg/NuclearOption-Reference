@@ -1,4 +1,4 @@
-"""Damaged files, typos and odd input end in a message, not a traceback or a silent wrong answer (12DecAudit.md items 5, 6, 7, 8, 9, 11, 18, 19)."""
+"""Damaged files, typos and odd input end in a message, not a traceback or a silent wrong answer."""
 import json
 import os
 import subprocess

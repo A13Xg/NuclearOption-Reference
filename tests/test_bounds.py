@@ -1,4 +1,4 @@
-"""Numbers that cannot be meant are refused where they enter the compiler (12DecAudit.md item 3): positions off the map, negative speed,
+"""Numbers that cannot be meant are refused where they enter the compiler: positions off the map, negative speed,
 altitude below the ground or sea, event times past 12 hours, and infinity or NaN anywhere in a spec."""
 import pytest
 
