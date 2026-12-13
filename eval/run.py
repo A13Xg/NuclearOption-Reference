@@ -131,7 +131,7 @@ class Sandbox:
         os.makedirs(self.work, exist_ok=True)
         self.timeout, self.max_output = timeout, max_output
         self.env = dict(os.environ, NO_WORK=self.work, NO_OUT=os.path.join(self.dir, "out"), NO_LOGS=os.path.join(self.dir, "logs"),
-                        NO_GAME_DATA=os.path.join(self.dir, "game-data"), NO_BACKUP=os.path.join(self.dir, "backup"),
+                        NO_GAME_DATA=os.path.join(self.dir, "game-data"),
                         NO_RUN=os.path.basename(self.dir), PYTHONIOENCODING="utf-8")
         self.env.pop("NO_LOG", None)   # the session log is part of what a run is scored on (process_stats)
 

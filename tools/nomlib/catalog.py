@@ -41,9 +41,19 @@ CLASS_STOP = {"aircraft", "air", "anti", "self", "propelled", "class", "and", "t
 WORD = re.compile(r"[a-z0-9]+(?:[-_.][a-z0-9]+)*")
 
 
+class CatalogUnreadable(Exception):
+    """catalog/catalog.json or catalog/catalog-rules.json is missing or is not valid JSON; the message names the file and why."""
+
+
 def _load(root, rel):
-    with open(os.path.join(root, rel), encoding="utf-8") as f:
-        return json.load(f)
+    path = os.path.join(root, rel)
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except OSError as e:
+        raise CatalogUnreadable(f"{rel} cannot be read ({e.strerror or e})")
+    except ValueError as e:
+        raise CatalogUnreadable(f"{rel} is not valid JSON ({e})")
 
 
 def words(text):
@@ -269,22 +279,17 @@ def prop_matches(e, filters):
 class Catalog:
     def __init__(self, path=None, doc=None):
         if doc is None:
-            with open(path or os.path.join(ROOT, FILE), encoding="utf-8") as f:
-                doc = json.load(f)
+            doc = _load(ROOT, path or FILE)
         self.doc = doc
         self.entries = entries_of(doc) + armament_entries(doc)
-        rules = None
-        try:
-            rules = _load(ROOT, RULES)
-        except (OSError, ValueError):
-            pass
-        self.aliases = (rules or {}).get("aliases", {})
-        self.kind_labels = (rules or {}).get("kind_labels", {})
+        rules = _load(ROOT, RULES)   # without it aliases and kind labels would silently come back empty
+        self.aliases = rules.get("aliases", {})
+        self.kind_labels = rules.get("kind_labels", {})
         mounts = doc.get("weapons", {})
         for e in self.entries:
             e["category"] = label_of(e)
         for e in self.entries:
-            e["keywords"] = keywords_of(e, rules or {}, mounts)
+            e["keywords"] = keywords_of(e, rules, mounts)
         self._index = [(e, set(e["keywords"]) | prop_tags(e), words(e["key"]) | words(e["name"]), words(e["description"]) | words(clean(e.get("summary")) or "")) for e in self.entries]
         self._by_id = {e["id"]: e for e in self.entries}
 

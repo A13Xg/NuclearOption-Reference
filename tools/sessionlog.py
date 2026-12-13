@@ -244,11 +244,18 @@ def _sha(path):
 def stats(folder):
     """What a run did, from run.jsonl: tool calls, failures, --why coverage, whether the request and final message were logged, builds."""
     s = {"run": os.path.basename(folder), "calls": 0, "failed": 0, "why": 0, "request": "", "final": "", "builds": [], "exports": 0}
+    events = []
     try:
-        with open(os.path.join(folder, "run.jsonl"), encoding="utf-8") as f:
-            events = [json.loads(line) for line in f if line.strip()]
-    except (OSError, ValueError):
-        events = []
+        with open(os.path.join(folder, "run.jsonl"), encoding="utf-8", errors="replace") as f:
+            for line in f:   # one damaged line (a crash mid-write) costs that line only, not the whole run's statistics
+                try:
+                    e = json.loads(line) if line.strip() else None
+                except ValueError:
+                    continue
+                if isinstance(e, dict):
+                    events.append(e)
+    except OSError:
+        pass
     for e in events:
         if e.get("type") == "tool":
             s["calls"] += 1
@@ -416,7 +423,7 @@ def _result(tool, argv, output, mission):
     if status == "PASS" and ("does not match its intent" in output or '"intent_ok": false' in output):
         status = "INTENT MISS"
     if cmd in ("install", "export"):
-        status = "exported" if "exported to" in output else "not exported"
+        status = "exported" if re.search(r"^exported to the ", output, re.M) else "not exported"   # not "not exported to the game: ..."
     return {"status": status or "?", "sha256": _sha(os.path.join(paths.WORK, mission, mission + ".json"))}
 
 

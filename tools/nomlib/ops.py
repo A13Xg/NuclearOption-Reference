@@ -18,6 +18,7 @@ import json
 import os
 import re
 
+import atomicio
 import validate_mission as vm
 from nomlib import builder as mb
 
@@ -88,8 +89,7 @@ class Mission:
             raise OpError("no path to save to")
         if os.path.exists(path) and path != self.path and not force:
             raise OpError(f"{path} exists; pass force=True (or choose another name)")
-        with open(path, "w", encoding="utf-8", newline="\n") as f:
-            json.dump(self.data, f, indent=2)
+        atomicio.write_text(path, json.dumps(self.data, indent=2))
         self.path = path
         return path
 

@@ -1,2 +1,2 @@
 # Needed by tools/validate_mission.py
-jsonschema>=4.18
+jsonschema>=4.18,<5   # tools/validate_mission.py and tools/briefing.py use the 4.x Draft 2020-12 API

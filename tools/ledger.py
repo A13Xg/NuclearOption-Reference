@@ -23,6 +23,7 @@ from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import atomicio  # noqa: E402
 import paths  # noqa: E402
 
 
@@ -32,15 +33,17 @@ def load():
             data = json.load(f)
     except OSError:
         return {"next_id": 1, "entries": []}
+    except ValueError as e:   # never start a damaged ledger over silently: its entries are the record of unpushed work
+        sys.exit(f"{paths.LEDGER_FILE} is not valid JSON ({e}); fix it by hand (git shows its last pushed state, an empty ledger)")
+    if not isinstance(data, dict) or not isinstance(data.get("entries", []), list):
+        sys.exit(f"{paths.LEDGER_FILE} is not a ledger (an object with next_id and entries); fix it by hand")
     data.setdefault("next_id", (max((e["id"] for e in data.get("entries", [])), default=0) + 1))
     data.setdefault("entries", [])
     return data
 
 
 def save(data):
-    with open(paths.LEDGER_FILE, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=1)
-        f.write("\n")
+    atomicio.write_text(paths.LEDGER_FILE, json.dumps(data, indent=1) + "\n")
 
 
 def add(text):

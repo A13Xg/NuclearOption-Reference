@@ -192,7 +192,7 @@ def test_turnaround_flags_a_short_lull():   # last_stand field test: 120 s betwe
     out = findings(s, "turnaround")
     assert any("make the lull at least" in t for t in out) and any("Jet" in t for t in out)
     ev[1]["when"]["seconds"] = 600
-    jet["at"] = {"x": 60000, "z": 19000}
+    jet["at"] = {"x": 40500, "z": 19000}   # the map's east edge, far from the fight
     assert not findings(s, "turnaround")
 
 

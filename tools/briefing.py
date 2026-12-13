@@ -26,6 +26,7 @@ import string
 import subprocess
 import tempfile
 
+import atomicio
 import paths
 from nomlib.catalog import weapon_label
 
@@ -1298,8 +1299,4 @@ def load_json(path):
 
 
 def write_text(path, text):
-    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(text)
-    os.replace(tmp, path)
+    atomicio.write_text(path, text)

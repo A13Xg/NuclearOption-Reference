@@ -22,7 +22,7 @@ import validate_mission as vm
 from nomlib import analysis, factions, graph, intent, library, loadouts, ops
 from nomlib import plan as plan_mod
 from nomlib import builder as mb
-from nomlib.defaults import AIR_START_AGL_M, AVOID_M
+from nomlib.defaults import AIR_START_AGL_M, AVOID_M, MAX_EVENT_S
 from nomlib.problems import Problem
 
 NAME_RE = ops.NAME_RE
@@ -164,44 +164,60 @@ class Compiler:
         return (c["x"], c["z"]) if c else None
 
     def resolve(self, at, where):
-        """(x, z) for an `at` value, or None after recording a problem."""
+        """(x, z) for an `at` value, or None after recording a problem. Every position form ends here, so this is where a position is checked to be a
+        finite number inside the map's terrain data."""
         try:
-            if isinstance(at, str):
-                try:
-                    return grid.decode(at, self.map)
-                except (ValueError, KeyError) as e:
-                    raise PlaceError(str(e), "position-form")
-            if not isinstance(at, dict):
-                raise PlaceError("position must be {x, z}, a grid reference, or a reference form", "position-form")
-            if "agl" in at or "alt" in at:
-                raise PlaceError(AGL_IN_AT, "agl-in-at")
-            if "x" in at and "z" in at:
-                return float(at["x"]), float(at["z"])
-            polar = lambda base: (base[0] + at.get("range", 0.0) * math.sin(math.radians(at.get("bearing", 0.0))), base[1] + at.get("range", 0.0) * math.cos(math.radians(at.get("bearing", 0.0))))
-            if "from" in at:
-                return self.relative(at)
-            if "unit" in at:
-                if at["unit"] not in self.positions:
-                    raise PlaceError(f"unit {at['unit']!r} is not defined before this entry (define it earlier in 'units')", "defined-later")
-                return polar(self.positions[at["unit"]])
-            if "airbase" in at:
-                c = self.center_of_airbase(at["airbase"])
-                if c is None:
-                    raise PlaceError(f"airbase {at['airbase']!r} is not a native airbase of {self.map} nor a custom one defined earlier", "unknown-airbase")
-                return polar(c)
-            if "auto" in at:
-                return self.auto_site(at, where)
-            if "place" in at:
-                bad = sorted(set(at) - {"place"})
-                if bad:
-                    raise PlaceError(f"unknown field {bad[0]!r} in a place position. Use {{place: NAME}} for its centre, {{place: NAME, auto: land|water|road|town}} "
-                                     f"for a site inside it, or {{from: NAME, bearing, km}}", "unknown-field")
-                p = self.place(at["place"])
-                return float(p["centre"][0]), float(p["centre"][1])
-            raise PlaceError("unknown position form; use x/z, a grid reference, unit, airbase, place, from or auto", "position-form")
+            xz = self._resolve(at, where)
+            return self.check_xz(xz) if xz is not None else None
         except ValueError as e:
             self.err(where, str(e), getattr(e, "rule", None))
             return None
+
+    def check_xz(self, xz):
+        """(x, z) unchanged when it is finite and inside the map's terrain data, else a PlaceError (off-map)."""
+        x, z = xz
+        if not (math.isfinite(x) and math.isfinite(z)):
+            raise PlaceError(f"position ({x}, {z}) is not a finite number", "off-map")
+        if not terrain.in_bounds(self.map, x, z):
+            x0, x1, z0, z1 = terrain.extent(self.map)
+            raise PlaceError(f"({x:.0f}, {z:.0f}) is outside the {self.map} map (x {x0:.0f} to {x1:.0f}, z {z0:.0f} to {z1:.0f})", "off-map")
+        return x, z
+
+    def _resolve(self, at, where):
+        """(x, z) for one position form, before the bounds check."""
+        if isinstance(at, str):
+            try:
+                return grid.decode(at, self.map)
+            except (ValueError, KeyError) as e:
+                raise PlaceError(str(e), "position-form")
+        if not isinstance(at, dict):
+            raise PlaceError("position must be {x, z}, a grid reference, or a reference form", "position-form")
+        if "agl" in at or "alt" in at:
+            raise PlaceError(AGL_IN_AT, "agl-in-at")
+        if "x" in at and "z" in at:
+            return float(at["x"]), float(at["z"])
+        polar = lambda base: (base[0] + at.get("range", 0.0) * math.sin(math.radians(at.get("bearing", 0.0))), base[1] + at.get("range", 0.0) * math.cos(math.radians(at.get("bearing", 0.0))))
+        if "from" in at:
+            return self.relative(at)
+        if "unit" in at:
+            if at["unit"] not in self.positions:
+                raise PlaceError(f"unit {at['unit']!r} is not defined before this entry (define it earlier in 'units')", "defined-later")
+            return polar(self.positions[at["unit"]])
+        if "airbase" in at:
+            c = self.center_of_airbase(at["airbase"])
+            if c is None:
+                raise PlaceError(f"airbase {at['airbase']!r} is not a native airbase of {self.map} nor a custom one defined earlier", "unknown-airbase")
+            return polar(c)
+        if "auto" in at:
+            return self.auto_site(at, where)
+        if "place" in at:
+            bad = sorted(set(at) - {"place"})
+            if bad:
+                raise PlaceError(f"unknown field {bad[0]!r} in a place position. Use {{place: NAME}} for its centre, {{place: NAME, auto: land|water|road|town}} "
+                                 f"for a site inside it, or {{from: NAME, bearing, km}}", "unknown-field")
+            p = self.place(at["place"])
+            return float(p["centre"][0]), float(p["centre"][1])
+        raise PlaceError("unknown position form; use x/z, a grid reference, unit, airbase, place, from or auto", "position-form")
 
     def place(self, name):
         """A named place of this map (world/places.json), case-insensitive, or a PlaceError with suggestions."""
@@ -427,6 +443,7 @@ class Compiler:
                     self.rely(None, f"{where} ({comp_id})", u)
 
     DEFAULT_AGL_M = AIR_START_AGL_M   # an aircraft with neither alt nor agl starts this high above the ground (nomlib/defaults.py)
+    ALT_SLACK_M = 5.0   # an alt this far below the ground grid is still accepted: the grid reads about 1.5 m off the game's own heights
 
     @staticmethod
     def at_base(d):
@@ -439,11 +456,18 @@ class Compiler:
         (whatever alt or agl it is given is used as is). Both is an error. Returns (alt_m, how) where how says which was used."""
         if "alt" in d and "agl" in d:
             raise ValueError("give alt (above sea level) or agl (above the ground), not both")
-        if "alt" in d:
-            return float(d["alt"]) + step, "alt"
         h = terrain.height_at(self.map, x, z)
+        if "alt" in d:
+            alt = float(d["alt"]) + step
+            floor = max(h, 0.0) if h is not None else 0.0
+            if not math.isfinite(alt) or alt < floor - self.ALT_SLACK_M:
+                raise ValueError(f"alt {d['alt']} m is below the {'ground' if h is not None and h > 0 else 'sea'} there ({floor:.0f} m above sea level): "
+                                 f"alt is metres above sea level; give at least {floor:.0f}, or agl (metres above the ground)")
+            return alt, "alt"
         if h is None:
             raise ValueError(f"({x:.0f}, {z:.0f}) is outside the {self.map} terrain data, so agl cannot be looked up: give alt")
+        if "agl" in d and not (math.isfinite(float(d["agl"])) and float(d["agl"]) >= 0):
+            raise ValueError(f"agl {d['agl']} must be 0 or more (metres above the ground)")
         if "agl" not in d and self.at_base(d):
             return max(h, 0.0) + 2.0, "on the ground at the base"
         agl = float(d.get("agl", self.DEFAULT_AGL_M)) + step
@@ -574,6 +598,9 @@ class Compiler:
                 self.err(where, f"faction {fname!r} must be Boscali, Primeva or Neutral", "bad-value")
                 return
             fac = FACTIONS[fname]
+        if "speed" in d and not (isinstance(d["speed"], (int, float)) and not isinstance(d["speed"], bool) and math.isfinite(d["speed"]) and d["speed"] >= 0):
+            self.err(where, f"speed {d['speed']!r} must be a number, 0 or more (m/s)", "bad-value")
+            return
         pos = at_override or self.resolve(d["at"], where + ".at")
         if pos is None:
             return
@@ -1198,8 +1225,8 @@ class Compiler:
                     outcomes.append(mb.start_objective(oname, [objname[x] for x in v]))
                 elif k == "end":
                     delay = v.get("delay", 0)
-                    if v.get("result", "Victory") not in ("Victory", "Defeat") or not isinstance(delay, (int, float)) or isinstance(delay, bool) or delay < 0:
-                        self.err(w, "end: result must be Victory or Defeat and delay >= 0", "bad-value")
+                    if v.get("result", "Victory") not in ("Victory", "Defeat") or not isinstance(delay, (int, float)) or isinstance(delay, bool) or not 0 <= delay <= MAX_EVENT_S:
+                        self.err(w, f"end: result must be Victory or Defeat and delay 0 to {MAX_EVENT_S:.0f} s (12 hours)", "bad-value")
                         continue
                     result = v.get("result", "Victory")
                     if fac != pf:
@@ -1215,8 +1242,8 @@ class Compiler:
                 continue
             order = ORDER[wh.get("order", "in_order" if trig == "reached" else "all")]
             if trig == "seconds":
-                if wh["seconds"] < 0:
-                    self.err(w, "seconds must be >= 0", "bad-value")
+                if not 0 <= wh["seconds"] <= MAX_EVENT_S:
+                    self.err(w, f"seconds is {wh['seconds']}: it must be 0 to {MAX_EVENT_S:.0f} (12 hours; the value is in seconds)", "bad-value")
                     continue
             if trig == "seconds":
                 ob = mb.wait_seconds(eid, fac, wh["seconds"], outs)
@@ -1235,9 +1262,10 @@ class Compiler:
                         self.err(w, f"reached[{j}] needs x, z, alt (metres above sea level) or agl (metres above the ground there), and optionally range", "missing-field")
                         break
                     try:
+                        self.check_xz((float(p["x"]), float(p["z"])))
                         pts.append((p["x"], self.air_alt(p, p["x"], p["z"], w)[0], p["z"], p.get("range", 1000.0)))
                     except ValueError as e:
-                        self.err(w, f"reached[{j}]: {e}", "off-map" if "terrain data" in str(e) else "bad-value")
+                        self.err(w, f"reached[{j}]: {e}", getattr(e, "rule", None) or ("off-map" if "terrain data" in str(e) else "bad-value"))
                         break
                 if len(pts) != len(wh["reached"]):
                     continue
@@ -1557,11 +1585,25 @@ def _canon_airbases(spec, map_key):
     return spec
 
 
+def non_finite(obj, path="spec"):
+    """[(path, value)] of every infinite or NaN number in a parsed JSON value."""
+    if isinstance(obj, float):
+        return [] if math.isfinite(obj) else [(path, obj)]
+    if isinstance(obj, dict):
+        return [x for k, v in obj.items() for x in non_finite(v, k if path == "spec" else f"{path}.{k}")]
+    if isinstance(obj, list):
+        return [x for i, v in enumerate(obj) for x in non_finite(v, f"{path}[{i}]")]
+    return []
+
+
 def compile_spec(spec):
     """Compile a spec. Returns {"mission", "report"}; raises SpecError listing every problem found (spec problems, a failed validation, or graph problems:
     something that can never start or complete). Each problem is a nomlib.problems.Problem: a str with a path, a rule id and a one-line fix."""
     if not isinstance(spec, dict):
         raise SpecError([Problem("spec", f"the spec must be an object (a JSON object with name, map, player, units, events), not {type(spec).__name__}", "wrong-type")])
+    bad = non_finite(spec)
+    if bad:   # 1e999 reads as infinity: refuse it here, by path, before any arithmetic trips on it
+        raise SpecError([Problem(path, f"{v} is not a finite number (a typo such as 1e999?)", "bad-value", "give an ordinary number") for path, v in bad])
     c = Compiler(copy.deepcopy(spec))
     try:
         m = c.build()

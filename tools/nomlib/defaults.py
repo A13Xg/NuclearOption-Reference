@@ -31,6 +31,10 @@ AIR_START_AGL_M = 5000.0
 # design default (owner decision, 2026-12-09): an aircraft spawned in the air with neither alt nor agl starts this many metres above the ground,
 # and the build says so. Not tuned in play; revisit if play shows aircraft crashing or ignoring their objectives.
 
+MAX_EVENT_S = 12 * 3600.0
+# design default (owner, 2026-12-13): the latest time, in seconds, a `seconds` trigger or an end's `delay` may name. Twelve hours is far past any
+# mission; a larger number is a typo (1e9, a value in milliseconds) and the compiler refuses it.
+
 AVOID_M = 1000.0
 # design default: how far an `auto` site (and a `compose.py sites` site) keeps from each unit, group or event point named in `avoid`, unless
 # `avoid_m` says otherwise. The same distance as auto's airbase_clear default. Not a game value.
