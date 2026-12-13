@@ -13,7 +13,7 @@ What it compares
 1. Every unit of the Encyclopedia (aircraft, vehicles, ships, buildings, scenery, containers and the pilot, missiles)
    with its catalog entry: name, code, description, value, armour tier, damage tolerance, radar size, mass, sight range,
    size, editor height and event-content flag; an aircraft's top speed, rank and stations (hardpoint sets, options and
-   the sets each one precludes); a ground vehicle's on-road top speed; a missile's firing mounts and units.
+   the sets each one precludes, its pylon count); a ground vehicle's on-road top speed; a missile's firing mounts and units.
 2. The weapons each unit prefab carries (its WeaponInfo assets by weapon name): range, target altitude and speed limits,
    line of sight, roles, pierce and blast damage, armour-tier effectiveness.
 3. Every weapon mount with its catalog entry: name, description, ammo, mass, empty cost, and its WeaponInfo (damage, pK,
@@ -234,6 +234,7 @@ def check_aircraft(g, o, t, e, monos, rep, mount_keys):
             rep.eq(w, f"stations[{i}].name", s.get("name"), hs.get("name"))
             rep.eq(w, f"stations[{i}].options", s.get("options"), opts)
             rep.eq(w, f"stations[{i}].excludes", s.get("excludes"), list(hs.get("precludingHardpointSets") or []))
+            rep.eq(w, f"stations[{i}].pylons", s.get("pylons"), len(hs.get("hardpoints") or []))   # written by tools/extract/pylons.py
         break
 
 

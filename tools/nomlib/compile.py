@@ -532,6 +532,8 @@ class Compiler:
                 self.err(where, f"not weapon mounts: {bad}.{_near(bad[0], sorted(vm._data_init()['mounts']))}", "unknown-mount",
                          f"use keys from {typ}'s station options (catalogUse.py use {typ})")
                 return None
+            if uid == "Player" and any(keys):
+                self.player_carries = f"the player's {typ} carries {loadouts.carried_text(typ, keys)} (a station of 2 pylons carries its mount on each: fact loadout.paired-pylons)"
             return keys
         except loadouts.LoadoutError as e:
             can = loadouts.fillable(typ) if typ in vm._data_init()["stations"] else []
@@ -1632,7 +1634,7 @@ def compile_spec(spec):
     res = vm.validate(m)
     g = graph.analyze(m)
     air = {uid: a for uid, a in c.alt_info.items() if str(a.get("source", "")).startswith("default")}
-    report = {"warnings": c.warnings, "notes": c.notes + [f"{uid} has no loadout: given {how}; declare one (in the unit or its plan entry) if that is not the role you want"
+    report = {"warnings": c.warnings, "notes": c.notes + ([c.player_carries] if getattr(c, "player_carries", None) else []) + [f"{uid} has no loadout: given {how}; declare one (in the unit or its plan entry) if that is not the role you want"
                                                            for uid, how in c.loadout_note.items() if uid == "Player" or not re.search(r"_\d+$", uid) or uid.endswith("_1")],
               "relies_on": [{"id": k, **v} for k, v in c.relies.items()],
               "auto_moves": c.auto_moves, "routes": c.routes, "placement": getattr(c, "placement", []), "graph_notes": g["notes"], "events": getattr(c, "report_events", {}),

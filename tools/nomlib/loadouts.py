@@ -250,6 +250,31 @@ def resolve(aircraft_type, loadout):
     return preset(aircraft_type, loadout)
 
 
+def weapon_base(name):
+    """'PAB-250 x3' -> 'PAB-250', '30mm Rotary Cannon (1200 rounds)' -> '30mm Rotary Cannon': the weapon a mount name carries."""
+    return re.sub(r"\s*\(\d+ rounds\)$", "", re.sub(r"\s+x\d+$", "", name or "")).strip()
+
+
+def carried(aircraft_type, keys):
+    """[(weapon, rounds)] a loadout carries in all, in station order: each station's mount on every one of its pylons (stations[i].pylons, from the
+    game's hardpoint sets; fact loadout.paired-pylons), so two bomb_250_triple stations of two pylons carry 12 PAB-250, not 6."""
+    sts = stations(aircraft_type)
+    out = {}
+    for st, key in zip(sts, keys or []):
+        w = mount(key) if key else None
+        n = ((w or {}).get("stats") or {}).get("ammo")
+        if not w or not n:
+            continue
+        base = weapon_base(w.get("name") or key)
+        out[base] = out.get(base, 0) + n * (st.get("pylons") or 1)
+    return list(out.items())
+
+
+def carried_text(aircraft_type, keys):
+    """'12 PAB-250, 720 35mm AP' for a loadout, or 'nothing'."""
+    return ", ".join(f"{n:g} {w}" for w, n in carried(aircraft_type, keys)) or "nothing"
+
+
 def describe(aircraft_type):
     """{preset: keys or the reason it cannot be filled} for every preset of an aircraft (what `catalogUse.py use AIRCRAFT` prints)."""
     out = {}

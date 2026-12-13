@@ -1,4 +1,15 @@
 {
- "next_id": 53,
- "entries": []
+ "next_id": 55,
+ "entries": [
+  {
+   "id": 53,
+   "text": "Paired pylons: stations[i].pylons in the catalog from the game's hardpoint sets (tools/extract/pylons.py, compared by catalog_check.py; the game spawns a station's mount on each hardpoint); feasibility counts rounds per pylon (analysis.loadout_profiles), catalogUse use shows '(2 pylons)' and what each preset carries, the build notes what the player carries; REFERENCE, ONBOARDING (play-test sheets) and loadout.paired-pylons updated; tests in test_loadouts.py",
+   "added": "2026-12-13T22:06:29Z"
+  },
+  {
+   "id": 54,
+   "text": "analysis.hits_needed rewritten from combat.armour-pairs-2/-3: at or above the tier, 2 hits on targets of tier 4+ (1 on lighter); below the tier of a tier-8+ target, cannot be destroyed (a feasibility finding naming GPO-500/Auger, not counted as rounds); below a tier 4-7 target, 3 hits with unk.weapon-vs-armour in RELIES ON (only then); REFERENCE combat line updated; tests in test_phase_g.py",
+   "added": "2026-12-13T22:08:19Z"
+  }
+ ]
 }

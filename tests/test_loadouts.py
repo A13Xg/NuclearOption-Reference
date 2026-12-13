@@ -114,3 +114,43 @@ def test_mixed_is_the_default():
     a = next(a for a in m["aircraft"] if a["UniqueName"] == "F")
     keys = [k["Key"] for k in a["savedLoadout"]["Selected"]]
     assert keys == loadouts.preset("Fighter1", "mixed")
+
+
+# Paired pylons (fact loadout.paired-pylons): the game puts a station's mount on each of its pylons (catalog stations[i].pylons, tools/extract/pylons.py).
+PAB_PAIR = ["", "", "", "", "bomb_250_triple", "bomb_250_triple", "", ""]   # CAS1 Inner and Middle Wing Pylons: two stations of two pylons
+
+
+@pytest.mark.parametrize("typ", AIRCRAFT)
+def test_every_station_records_its_pylon_count(typ):
+    assert all(isinstance(st.get("pylons"), int) and st["pylons"] >= 1 for st in loadouts.stations(typ))
+
+
+def test_cas1_plural_stations_have_two_pylons():
+    by_name = {st["name"]: st["pylons"] for st in loadouts.stations("CAS1")}
+    assert by_name["Inner Wing Pylons"] == by_name["Middle Wing Pylons"] == by_name["Outer Fuselage Pylons"] == 2
+    assert by_name["Center Pylon"] == by_name["Outer Left Wing Pylon"] == 1
+
+
+def test_two_paired_pab250_stations_carry_twelve():   # played: two bomb_250_triple stations released 12 PAB-250, not 6
+    assert loadouts.carried("CAS1", PAB_PAIR) == [("PAB-250", 12)]
+    assert loadouts.carried_text("CAS1", [""] * 8) == "nothing"
+
+
+def test_feasibility_counts_rounds_per_pylon():
+    from nomlib.analysis import loadout_profiles
+    assert sum(p["rounds"] for p in loadout_profiles("CAS1", PAB_PAIR)) == 12
+    one = ["", "", "", "", "", "", "bomb_250_single", ""]   # a single-pylon station
+    assert sum(p["rounds"] for p in loadout_profiles("CAS1", one)) == 1
+
+
+def test_catalog_use_shows_pylons_and_what_a_preset_carries(cli):
+    out = cli("catalogUse", "use", "CAS1").stdout
+    assert "station 4 Inner Wing Pylons (2 pylons):" in out and "station 6 Outer Left Wing Pylon:" in out
+    assert "carries " in out.split("PRESETS", 1)[1]
+
+
+def test_build_notes_what_the_player_carries():
+    s = spec_with()
+    s["player"]["aircraft"].update(type="CAS1", loadout=PAB_PAIR, alt=2000, speed=150)
+    notes = compile_spec(s)["report"]["notes"]
+    assert any("carries 12 PAB-250" in n for n in notes)

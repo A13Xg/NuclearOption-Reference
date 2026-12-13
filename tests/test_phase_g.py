@@ -142,14 +142,48 @@ def _target(tier, tol):
     return {"info": {"armor": tier, "tolerance": tol}}
 
 
-def test_hits_follow_the_observed_armour_pairs():
+def test_hits_follow_the_observed_armour_pairs():   # facts combat.armour-pairs-2, combat.armour-pairs-3
     from nomlib.analysis import hits_needed
-    agm1, gpo500 = [{"armour": 7.0}], [{"armour": 8.0}]
-    assert hits_needed(_target(6.0, 3.0), agm1) == (3, "observed")     # three AGM-1 destroyed the MBT1
-    assert hits_needed(_target(8.0, 1.0), gpo500) == (1, "one")        # one GPO-500 destroyed the shelter
-    assert hits_needed(_target(8.0, 3.0), agm1) == (3, "over")         # seven AGM-1 did nothing to the bunker
-    assert hits_needed(_target(2.0, 0.5), agm1) == (1, "one")
+    agm48, pab250, gpo500, auger = [{"armour": 7.0}], [{"armour": 7.0}], [{"armour": 8.0}], [{"armour": 10.0}]
+    assert hits_needed(_target(6.0, 3.0), pab250) == (2, "pair")        # two PAB-250 released together destroyed an MBT1
+    assert hits_needed(_target(8.0, 3.0), auger) == (2, "pair")         # one Auger destroyed a tier-8 bunker; one or two counted as two
+    assert hits_needed(_target(8.0, 1.0), gpo500) == (2, "pair")
+    assert hits_needed(_target(8.0, 3.0), agm48) == (None, "cannot")    # below tier 8 failed against the bunker three times
+    assert hits_needed(_target(6.0, 3.0), [{"armour": 5.0}]) == (3, "below")   # not yet played: one tier below a tier 4-6 target
+    assert hits_needed(_target(2.0, 0.5), agm48) == (1, "one")          # a light target: one hit
     assert hits_needed(_target(6.0, 3.0), []) == (1, "one")
+
+
+def _strike_on(target_type, loadout, n=1):
+    from helpers import spec_with
+    if target_type == "MBT1":
+        units = [{"kind": "vehicle", "id": f"Tank{i}", "type": "MBT1", "faction": "Primeva", "hold": True, "at": {"auto": "land", "near": {"x": -30000 + 300 * i, "z": 25000}}} for i in range(n)]
+        ids = [u["id"] for u in units]
+    else:
+        units = [{"kind": "cluster", "id": "Site", "types": [target_type], "count": n, "faction": "Primeva", "at": {"auto": "land", "near": {"x": -30000, "z": 25000}}}]
+        ids = ["Site"]
+    events = [{"id": "Strike", "when": {"destroyed": ids}, "do": [{"end": {"result": "Victory"}}]}, {"id": "Clock", "when": {"seconds": 900}, "do": [{"end": {"result": "Defeat"}}]}]
+    s = spec_with(units=units, events=events)
+    s["player"]["aircraft"].update(type="CAS1", loadout=loadout, alt=2000, speed=150)
+    from nomlib.compile import compile_spec
+    from verification import verify
+    rep = verify(compile_spec(s)["mission"])
+    return [f for f in rep["playability"] if f["check"] == "feasibility"]
+
+
+def test_a_tier8_target_below_the_best_weapon_cannot_be_destroyed():
+    agm68 = ["", "", "", "AGM_heavyx2", "", "", "", ""]   # AGM-68, rated 7.9
+    out = _strike_on("ammunitionBunker", agm68)
+    assert any("likely cannot be completed" in f["text"] and "GPO-2P Auger" in f["text"] for f in out)
+    auger = ["", "", "bomb_penetrator1_mount", "", "", "", "", ""]   # GPO-2P Auger, rated 10
+    assert not any("cannot be completed" in f["text"] for f in _strike_on("ammunitionBunker", auger))
+
+
+def test_armoured_targets_count_two_hits_without_the_unknown():
+    one_pab = ["", "", "", "", "", "", "bomb_250_single", ""]   # one PAB-250 (7) against three MBT1 (6): 6 hits, played pairs, no unknown
+    out = _strike_on("MBT1", one_pab, n=3)
+    assert any("(6 hits)" in f["text"] for f in out)
+    assert not any("unk.weapon-vs-armour" in f.get("relies", []) for f in out)
 
 
 def test_relies_of_lists_the_armour_unknown_once():

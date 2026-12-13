@@ -1515,7 +1515,7 @@
   },
   {
    "id": "loadout.paired-pylons",
-   "text": "A CAS1 (A-19 Brawler) station whose name is plural ('Inner Wing Pylons', 'Middle Wing Pylons', 'Outer Fuselage Pylons') carries its mount on two pylons, one each side: two bomb_250_triple stations (PAB-250 x3) released 12 PAB-250 in one sortie, and one trigger pull released two PAB-250, or two AGR-24 from a Rocket2_4Pod station. A mount's round count is per pylon, so such a station carries twice the rounds the mount names. The catalog does not yet record how many pylons a station has.",
+   "text": "A CAS1 (A-19 Brawler) station whose name is plural ('Inner Wing Pylons', 'Middle Wing Pylons', 'Outer Fuselage Pylons') carries its mount on two pylons, one each side: two bomb_250_triple stations (PAB-250 x3) released 12 PAB-250 in one sortie, and one trigger pull released two PAB-250, or two AGR-24 from a Rocket2_4Pod station. A mount's round count is per pylon, so such a station carries twice the rounds the mount names. The catalog records each station's pylon count from the game's hardpoint sets (stations[i].pylons), and not every station is named by it: FastBomber1's 'Combined Weapon Bays' has one.",
    "entities": [
     "aircraft",
     "weapon"
