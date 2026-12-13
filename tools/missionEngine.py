@@ -80,6 +80,14 @@ OUTPUTS = ("{name}.json", "brief.json", "briefing.html", "briefing.fit.json", "s
 SPEC_KEYS = ("spec", "name", "description", "map", "settings", "player", "airbases", "units", "events", "intent", "notes")   # what the compiler reads at the top of a spec
 
 
+def shown(path):
+    """A path as printed: relative to the current folder when it can be, else absolute (on Windows another drive has no relative path)."""
+    try:
+        return os.path.relpath(path)
+    except ValueError:
+        return os.path.abspath(path)
+
+
 def die(msg, code=1):
     print(msg, file=sys.stderr)
     sys.exit(code)
@@ -783,7 +791,7 @@ def cmd_brief(a):
         die(f"{source} is not valid JSON ({e})")
     probs = briefing.problems(spec, mission, brief, a.variant)
     if probs:
-        print(f"CANNOT RENDER the briefing for {a.name}: {len(probs)} problem(s) in {os.path.relpath(source)}")
+        print(f"CANNOT RENDER the briefing for {a.name}: {len(probs)} problem(s) in {shown(source)}")
         for p in probs:
             print("  -", p)
         sys.exit(1)
@@ -792,7 +800,7 @@ def cmd_brief(a):
     data = briefing.view(spec, mission, brief, a.variant)
     out = a.o or os.path.join(folder(a.name), "briefing.html")
     briefing.write_text(out, briefing.render(data))
-    print(f"briefing: {data['variant']} ({data['variant_reason']}) -> {os.path.relpath(out)}")
+    print(f"briefing: {data['variant']} ({data['variant_reason']}) -> {shown(out)}")
     fit_file = os.path.join(folder(a.name), "briefing.fit.json")
     if a.no_check:
         print("fit: not checked (--no-check)")
