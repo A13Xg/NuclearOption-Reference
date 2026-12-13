@@ -21,7 +21,8 @@
               faction's own platoons from the game's files; the aircraft are nomlib/defaults.py FRONT_AIR, less any type the game's missions never give the faction.
 
 What the layers rest on: tests/test_compose.py checks that each layer's weapons have the range the layer name promises. The faction-AI facts behind `front` come from
-analysis/area88 (five hands-off recordings, up to 101 minutes) and are candidates, not verified facts: `build` does not list them under RELIES ON, so say so in the handover.
+five hands-off recordings of Area 88 (up to 101 minutes, kept outside this repository) and are candidates, not verified facts (library/unknowns.json
+`unk.economy`): `build` does not list them under RELIES ON, so say so in the handover.
 """
 import argparse
 import json
