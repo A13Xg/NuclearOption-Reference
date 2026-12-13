@@ -267,7 +267,7 @@
     {
       "id": "vehicle-route-first-point",
       "level": "warning",
-      "description": "A ground vehicle free to move follows only the first point of its route: five of five MBT1 with routes of 1 to 4 points ended at their first point, in two runs (facts ai.route-first-point-stop, ai.route-first-point-only). Later points are not followed. Only the MBT1 has been played; other vehicle types are untested (unk.vehicle-route-following).",
+      "description": "A ground vehicle free to move follows only the first point of its route: five of five MBT1 with routes of 1 to 4 points ended at their first point, in two runs (facts ai.route-first-point-stop, ai.route-first-point-only). Later points are not followed: the game drives a vehicle at spawn only to a first waypoint labelled 'Unit Spawn', and sends it to any other waypoint only when an objective named by that waypoint's label starts; the compiler labels every waypoint 'Unit Spawn'. Only the MBT1 has been played; other vehicle types are untested (unk.vehicle-route-following).",
       "fix": "give the vehicle one route point, where it should end up; for a column that must arrive somewhere, put that place first",
       "expr": "not routes_past_first_point(mission)"
     }

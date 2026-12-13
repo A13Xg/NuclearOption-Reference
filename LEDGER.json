@@ -1,25 +1,4 @@
 {
- "next_id": 57,
- "entries": [
-  {
-   "id": 53,
-   "text": "Paired pylons: stations[i].pylons in the catalog from the game's hardpoint sets (tools/extract/pylons.py, compared by catalog_check.py; the game spawns a station's mount on each hardpoint); feasibility counts rounds per pylon (analysis.loadout_profiles), catalogUse use shows '(2 pylons)' and what each preset carries, the build notes what the player carries; REFERENCE, ONBOARDING (play-test sheets) and loadout.paired-pylons updated; tests in test_loadouts.py",
-   "added": "2026-12-13T22:06:29Z"
-  },
-  {
-   "id": 54,
-   "text": "analysis.hits_needed rewritten from combat.armour-pairs-2/-3: at or above the tier, 2 hits on targets of tier 4+ (1 on lighter); below the tier of a tier-8+ target, cannot be destroyed (a feasibility finding naming GPO-500/Auger, not counted as rounds); below a tier 4-7 target, 3 hits with unk.weapon-vs-armour in RELIES ON (only then); REFERENCE combat line updated; tests in test_phase_g.py",
-   "added": "2026-12-13T22:08:19Z"
-  },
-  {
-   "id": 55,
-   "text": "Two warnings (rules.json, validator helpers reveal_without_faction and routes_past_first_point): reveal-needs-a-faction (a RevealUnit fired by a factionless objective, i.e. a start: true event) and vehicle-route-first-point (a ground vehicle free to move with more than one waypoint, convoys included; also puts unk.vehicle-route-following in RELIES ON); REFERENCE updated; tests in test_compile.py",
-   "added": "2026-12-13T22:12:39Z"
-  },
-  {
-   "id": 56,
-   "text": "Low-ground warning lowered from 'at or below 15 m' to 'below 2 m' (compile.LOW_GROUND_M, owner's decision: vehicles held at 2-7 m, ground.shore-hold, ground.low-ground-hold) for vehicles and route points; route.py and auto-land keep their 15 m design margins (comments corrected); REFERENCE, ONBOARDING and the vehicle component/entity cards updated; test_placement covers a 9 m spot not warned",
-   "added": "2026-12-13T22:13:33Z"
-  }
- ]
+ "next_id": 59,
+ "entries": []
 }

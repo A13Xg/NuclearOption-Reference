@@ -133,3 +133,25 @@ def test_a_vehicle_route_past_its_first_point_is_warned():   # facts ai.route-fi
     one = {**two, "route": two["route"][:1]}
     warned, report = _rule_warnings(spec_with(units=[one]))
     assert "vehicle-route-first-point" not in warned and "unk.vehicle-route-following" not in {r["id"] for r in report["relies_on"]}
+
+
+def test_every_waypoint_is_labelled_unit_spawn():   # the premise of rule vehicle-route-first-point (the route code read, December 2026):
+    # the game drives a vehicle only to a first waypoint labelled 'Unit Spawn'; a later one waits for an objective of its label's name to start
+    from nomlib.compile import compile_spec
+    tank = {**TANK, "at": {"x": -30000, "z": 25000}, "hold": False, "route": [{"x": -29500, "z": 25000}, {"x": -29000, "z": 25000}]}
+    m = compile_spec(spec_with(units=[tank]))["mission"]
+    labels = [w["objective"] for w in m["vehicles"][0]["waypoints"]]
+    assert labels == ["Unit Spawn", "Unit Spawn"]
+    assert "Unit Spawn" not in {o["UniqueName"] for o in m["objectives"]}   # so the second point is never driven to
+
+
+def test_the_iron_dawn_example_reveals_from_a_faction_event():   # it revealed from its start event, which reveals nothing (out.reveal-needs-faction)
+    import json
+    import os
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "examples", "iron_dawn", "iron_dawn.spec.json")
+    with open(path, encoding="utf-8") as f:
+        spec = json.load(f)
+    spec.setdefault("name", "iron_dawn")
+    warned, _ = _rule_warnings(spec)
+    assert "reveal-needs-a-faction" not in warned
+    assert any("reveal" in a for e in spec["events"] if e["when"].get("seconds") == 1 for a in e["do"])

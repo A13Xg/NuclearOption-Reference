@@ -2532,7 +2532,16 @@
    "do": [
     {
      "message": "TRIDENT flight, WARDEN. Iron Dawn is go. Primeva keeps four hardened shelters about 25 km out from Sandrift Airbase. Take them down; how you get there is yours to decide."
-    },
+    }
+   ]
+  },
+  {
+   "id": "Reveal",
+   "hidden": true,
+   "when": {
+    "seconds": 1
+   },
+   "do": [
     {
      "reveal": [
       "Outer Boltstrike East",

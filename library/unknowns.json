@@ -406,14 +406,14 @@
   },
   {
    "id": "unk.vehicle-route-following",
-   "text": "When ground vehicles with a route keep to it and when they leave it: in one run two MBT1 left their route after about 200 s and drove 10 km to attack an enemy truck (fact ai.vehicle-route-and-sight). Whether roads, terrain, visible enemies or the faction's knowledge of enemies draw them off is not known. In a second run both MBT1 stopped at their first route point and never drove on (ai.route-first-point-stop): what ends a route at its first point is open. A third run (ai.route-first-point-only) gave routes of 1, 2 and 4 points: each tank ended at its first point, so later points are not followed; why (the game's route code) is open, and whether other vehicle types do the same.",
+   "text": "When ground vehicles with a route keep to it and when they leave it: in one run two MBT1 left their route after about 200 s and drove 10 km to attack an enemy truck (fact ai.vehicle-route-and-sight). Whether roads, terrain, visible enemies or the faction's knowledge of enemies draw them off is not known. Five of five route tanks ended at their first point (ai.route-first-point-stop, ai.route-first-point-only), and the game's code explains why: only a first waypoint labelled 'Unit Spawn' is driven to at spawn; any other waypoint is driven to when an objective named by its label starts. Open: whether a waypoint labelled with an objective's name moves the vehicle on in play when that objective starts; why two tanks drove about 1 km past their first point and came back; whether other vehicle types do the same.",
    "entities": [
     "vehicle",
     "vehicle.route"
    ],
    "test": "mixed",
    "value": "high",
-   "how": "The same route with no enemies, with an enemy in sight of the route, and with one out of sight; compare the tracks."
+   "how": "Play: a vehicle whose second waypoint is labelled with a timed objective's name (for example one that starts at 120 s), beside one whose second waypoint is labelled 'Unit Spawn'; other vehicle types with one route point. Also the same route with no enemies, with an enemy in sight of the route, and with one out of sight."
   },
   {
    "id": "unk.helo-air-start-speed",
