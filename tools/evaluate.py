@@ -7,7 +7,9 @@ Usage: python tools/evaluate.py CASE MISSION [--json] [--work DIR]
   CASE      a case id (eval/cases/<id>.json) or a path to a case file
   MISSION   a mission name in work/ (or in --work DIR; its spec's build report is used too) or a mission .json file
   --batch   score many runs at once: every result.json under RESULTS_DIR (eval/run.py writes one per case), with the pass rate
-            per rung and the failures per bucket. Draft cases are reported apart; --no-drafts leaves them out
+            per rung and the failures per bucket, and how the agents worked (the session log: --why coverage, failed calls, request and
+            final message logged, a passing build), reported beside the score and never part of it. Draft cases are reported apart;
+            --no-drafts leaves them out
 
 A case is {"id", "rung", "request", "expect": {...}, "source"} and, until the owner has reviewed it, "status": "draft". `rung` is
 trivial, mixed or hard. `expect` has the format of a spec's `intent` block (see tools/nomlib/intent.py).
@@ -233,7 +235,22 @@ def summarise(results):
     for v in rungs.values():
         v["rate"] = round(v["pass"] / v["runs"], 3) if v["runs"] else None
     return {"runs": n, "pass": sum(bool(r.get("pass")) for r in results), "rate": round(sum(bool(r.get("pass")) for r in results) / n, 3) if n else None,
-            "rungs": rungs, "buckets": {b: {"failures": k, "share": round(k / n, 3) if n else None} for b, k in buckets.items()}}
+            "rungs": rungs, "buckets": {b: {"failures": k, "share": round(k / n, 3) if n else None} for b, k in buckets.items()},
+            "process": summarise_process(results)}
+
+
+def summarise_process(results):
+    """How the agents worked, over the results that carry eval/run.py's `process` (the session log): --why coverage and failed calls over all
+    tool calls, and how many runs logged the request, logged the final message and reached a passing build. None when no result has it."""
+    ps = [r["process"] for r in results if isinstance(r.get("process"), dict)]
+    if not ps:
+        return None
+    calls = sum(p.get("calls") or 0 for p in ps)
+    return {"runs": len(ps), "calls": calls,
+            "why_rate": round(sum(p.get("why") or 0 for p in ps) / calls, 3) if calls else None,
+            "failed_rate": round(sum(p.get("failed") or 0 for p in ps) / calls, 3) if calls else None,
+            "request_logged": sum(bool(p.get("request_logged")) for p in ps), "final_logged": sum(bool(p.get("final_logged")) for p in ps),
+            "passing_build": sum(bool(p.get("passing_build")) for p in ps)}
 
 
 def batch(folder, drafts=True):
@@ -280,6 +297,11 @@ def batch_text(b):
             lines.append("    bucket       failures  share of runs")
             for bk, v in s["buckets"].items():
                 lines.append(f"    {bk:<12} {v['failures']:>8}  {_pct(v['share'])}")
+            p = s.get("process")
+            if p:
+                lines.append(f"    process (session log, beside the score): --why on {_pct(p['why_rate']).strip()} of {p['calls']} tool calls, "
+                             f"{_pct(p['failed_rate']).strip()} failed; request logged {p['request_logged']}/{p['runs']}, final message logged "
+                             f"{p['final_logged']}/{p['runs']}, a passing build {p['passing_build']}/{p['runs']}")
         lines.append("  cases:")
         for c in g["cases"]:
             lines.append(f"    {'PASS' if c['pass'] else 'FAIL'} {str(c['case']):<24} {str(c['rung']):<8} {c['status']:<8} score {c.get('score') or 0:.2f}"
