@@ -157,6 +157,41 @@ def test_fake_provider_builds_a_fixture_case_to_pass(tmp_path, cli):
     assert "DRAFTS: 1/1 pass" in cli("evaluate", "--batch", str(out)).stdout
 
 
+def test_process_stats_come_from_the_session_log_and_sit_beside_the_score(tmp_path, cli):
+    name = "tank_hunt"
+    turns = [
+        {"tool_calls": [{"name": "missionEngine", "input": {"command": "log", "args": ["start", "tank hunt"]}},
+                        {"name": "write_file", "input": {"path": "request.txt", "content": "a tank hunt"}},
+                        {"name": "missionEngine", "input": {"command": "log", "args": ["user", "@request.txt"]}}]},
+        {"tool_calls": [{"name": "catalogUse", "input": {"command": "find", "args": ["tank", "--why", "pick the target"]}},
+                        {"name": "catalogUse", "input": {"command": "use", "args": ["NoSuchUnit"]}}]},
+        {"tool_calls": [{"name": "write_file", "input": {"path": "spec.json", "content": json.dumps(fixture(name))}},
+                        {"name": "missionEngine", "input": {"command": "build", "args": [name, "--spec", "spec.json", "--why", "build it"]}}]},
+        {"tool_calls": [{"name": "write_file", "input": {"path": "handover.md", "content": "Built the tank hunt."}},
+                        {"name": "missionEngine", "input": {"command": "log", "args": ["final", "@handover.md"]}}]},
+        {"text": "Built it."},
+    ]
+    script = tmp_path / "script.json"
+    script.write_text(json.dumps(turns), encoding="utf-8")
+    out = tmp_path / "run"
+    r = cli("../eval/run", "--provider", "script", "--script", str(script), "--cases", name, "--out", str(out))
+    assert r.returncode == 0, r.stderr
+    res = json.loads((out / name / "result.json").read_text(encoding="utf-8"))
+    p = res["process"]
+    assert p["logged"] and p["calls"] == 3 and p["why"] == 2 and p["failed"] == 1 and p["why_rate"] == round(2 / 3, 3)
+    assert p["request_logged"] and p["final_logged"] and p["passing_build"] and p["last_build"] == "PASS"
+    assert res["pass"] and res["score"] == 1.0   # the process does not change the score
+    s = evaluate.batch(str(out))["groups"]["script script"]["drafts"]["process"]
+    assert s["runs"] == 1 and s["request_logged"] == 1 and s["final_logged"] == 1 and s["passing_build"] == 1
+    assert "process (session log, beside the score): --why on" in r.stdout
+
+
+def test_process_stats_without_a_log(tmp_path):
+    assert runner.process_stats(str(tmp_path)) == {"logged": False, "calls": 0, "failed": 0, "why": 0, "why_rate": None, "request_logged": False,
+                                                   "final_logged": False, "builds": 0, "passing_build": False, "last_build": None}
+    assert evaluate.summarise_process([{"case": "x"}]) is None
+
+
 def test_loop_limits(tmp_path):
     class Opts:
         max_turns, max_tool_calls, max_seconds, tool_timeout, max_output = 10, 1, 600, 60, 4000

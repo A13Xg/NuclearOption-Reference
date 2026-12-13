@@ -118,3 +118,55 @@ def test_catalog_use_map_places_and_where(cli):
     assert "in Agrapol City (town)" in r.stdout
     r = cli("catalogUse", "where", "Agrapl", "--map", "Heartland")
     assert r.returncode != 0 and "Did you mean" in (r.stdout + r.stderr)
+
+
+# ---- auto: "apron" -----------------------------------------------------------------------------------------------------------
+TRUCK = {"kind": "vehicle", "type": "Truck2-M", "faction": "Boscali"}
+
+
+@pytest.mark.parametrize("mp", ["Terrain1", "Terrain_naval"])
+def test_auto_apron_at_every_native_airbase_is_off_runways_and_near_the_field(mp):
+    for f in places.features(mp)["airbases"]:
+        s = spec_with(units=[{**TRUCK, "id": f"T{i}", "at": {"auto": "apron", "near": {"airbase": f["unique_name"]}}} for i in range(2)])
+        s["map"] = mp
+        pos = list(positions(s).values())
+        cx, cz = f["center"][:2]
+        for x, z in pos:
+            assert not places.on_airfield_paths(f, x, z), (f["unique_name"], x, z)
+            assert math.hypot(x - cx, z - cz) < places.APRON_FIELD_M, (f["unique_name"], x, z)
+        assert math.hypot(pos[0][0] - pos[1][0], pos[0][1] - pos[1][1]) >= 40
+
+
+def test_auto_apron_is_beside_maris_service_points_and_relies_on_the_unknown():
+    s = spec_with(units=[{**TRUCK, "id": "T", "at": {"auto": "apron", "near": {"airbase": "Maris Airport"}}}])
+    x, z = positions(s)["T"]
+    sps = places.field_points(places.airfield("Terrain1", "Maris Airport"))
+    assert 30 <= min(math.hypot(x - a, z - b) for a, b in sps) <= 100
+    assert "unk.auto-apron" in {r["id"] for r in compile_spec(copy.deepcopy(s))["report"]["relies_on"]}
+
+
+def test_auto_apron_ignores_a_service_point_far_from_its_field():
+    f = places.airfield("Terrain_naval", "Island5 Airstrip")   # its one service point lies 33 km away, at Ashwood Airbase
+    assert f["service_points"] and not places.field_points(f)
+    s = spec_with(units=[{**TRUCK, "id": "T", "at": {"auto": "apron", "near": {"airbase": "Island5 Airstrip"}}}])
+    s["map"] = "Terrain_naval"
+    x, z = positions(s)["T"]
+    assert math.hypot(x - f["center"][0], z - f["center"][1]) < 1000
+
+
+def test_auto_apron_needs_a_native_airbase():
+    ok, detail = build(spec_with(units=[{**TRUCK, "id": "T", "at": {"auto": "apron", "near": {"x": 13000, "z": 19500}}}]))
+    assert not ok and "near: {airbase: NAME}" in detail
+    custom = {"name": "Forward Strip", "owner": "Boscali", "start": {"x": 5000, "z": 20000}, "end": {"x": 5000, "z": 21800}}
+    s = spec_with(units=[{**TRUCK, "id": "T", "at": {"auto": "apron", "near": {"airbase": "Forward Strip"}}}])
+    s["airbases"] = [custom]
+    ok, detail = build(s)
+    assert not ok and "native airbases only" in detail
+
+
+@pytest.mark.parametrize("base", ["North Boscali Airbase", "South Boscali General Aviation", "K92 Highway Strip"])
+def test_auto_land_beside_an_airbase_keeps_off_its_runways(base):
+    # before the runway check, six such sites put one or two defenders on the runway at each of these
+    s = spec_with(units=[{**V, "id": f"D{i}", "at": {"auto": "land", "near": {"airbase": base}, "spacing": 250}} for i in range(6)])
+    for x, z in positions(s).values():
+        assert not places.on_any_runway("Terrain1", x, z)

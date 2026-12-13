@@ -1,8 +1,9 @@
 """Build the parts of a spec that are tedious to place by hand: python tools/compose.py {site,sites,column,patrol,front} ...  (or import it from a spec generator)
 
-  site    --id ID --faction F --at X Z --from BEARING [--open-flank B] [--pairs N] [--avoid ID ...]
+  site    --id ID --faction F (--at X Z [--at X Z ...] | --targets ID ... --spec FILE) --from BEARING [--open-flank B] [--pairs N] [--avoid ID ...]
               Air defence in depth around a point, as spec units: an outer radar picket 10 km out on the approach, a StratoLance belt 5.5 km out, point defence at the
-              centre. Bearings are compass degrees (0 north, 90 east); --from is where the attacker comes from. --open-flank leaves that side without a belt.
+              centre. Several objectives (repeated --at, or --targets: units, groups or events of the spec) are defended as one site: picket and belt that
+              far beyond the outermost objective, a gun outward of each objective. Bearings are compass degrees (0 north, 90 east); --from is where the attacker comes from. --open-flank leaves that side without a belt.
               The unit types are the faction's own: roles() takes them from the game's platoons (registries/faction-use.json). --avoid puts `avoid: [IDS]` in every
               auto site, so the compiler keeps each one clear (avoid_m, default nomlib/defaults.py AVOID_M) of those units, groups or events' points.
   sites   --id ID --faction F --type T --count N --at X Z --radius R --spacing D [--map M] [--relief R] [--spec FILE --avoid ID ...] [--avoid-m M]
@@ -76,16 +77,36 @@ def _angle(a, b):
     return abs((a - b + 180) % 360 - 180)
 
 
-def site(id, faction, centre, from_bearing, open_flank=None, pairs=2, picket_m=10000, belt_m=5500, core_m=700, core_intercepts=True, belt_intercepts=True, avoid=None):
+def _objective_points(centre, objectives):
+    """(centre dict, [objective (x, z)], extent m): the objectives' centroid and how far the outermost lies from it; one objective (or none) is the centre."""
+    if objectives:
+        pts = [(float(p["x"]), float(p["z"])) if isinstance(p, dict) else (float(p[0]), float(p[1])) for p in objectives]
+        cx, cz = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
+        return {"x": int(round(cx)), "z": int(round(cz))}, pts, max(math.hypot(x - cx, z - cz) for x, z in pts)
+    c = {"x": centre[0], "z": centre[1]} if not isinstance(centre, dict) else centre
+    return c, [(float(c["x"]), float(c["z"]))], 0.0
+
+
+def _outward(c, pt, fallback):
+    """The compass bearing from the centre to an objective, or `fallback` when the objective is the centre."""
+    dx, dz = pt[0] - c["x"], pt[1] - c["z"]
+    return fallback if math.hypot(dx, dz) < 1 else (math.degrees(math.atan2(dx, dz)) + 360) % 360
+
+
+def site(id, faction, centre, from_bearing, open_flank=None, pairs=2, picket_m=10000, belt_m=5500, core_m=700, core_intercepts=True, belt_intercepts=True, avoid=None,
+         objectives=None):
     """Air defence in depth around `centre`, of the faction's own types (roles()). Returns {"units": [spec units], "layers": {"picket": [ids], "belt": [ids], "core": [ids]}}.
     The picket is a radar truck and an infrared SAM, far out and weak. The belt is `pairs` StratoLance launchers each with a radar truck 40 m away, spread across the
-    approach (never within 30 degrees of `open_flank`, so that side is a way round). The core is the faction's platoon radar SAM (Boltstrike) and two of its platoon
+    approach (never within 30 degrees of `open_flank`, so that side is a way round). Returns also "centre" and "extent_m" (0 for one objective). The core is the faction's platoon radar SAM (Boltstrike) and two of its platoon
     anti-air guns beside the centre; those three shoot down the player's guided rounds (antiMissile 0.4 or more). `core_intercepts=False` makes the core three of the
     faction's infrared SAMs instead, which do not, so missiles and bombs reach the centre. A StratoLance (50 km) shoots down the player's guided rounds anywhere in its
     range, so a belt of them covers the centre too (flown in deep_strike: every round fired ended in the air next to a StratoLance missile). `belt_intercepts=False`
     makes the belt an infrared SAM and the faction's platoon IFV at each position, which do not intercept. `avoid` (unit, group or event ids of the spec) goes into
-    every auto site, so the compiler keeps them clear of those (auto `avoid`)."""
-    c = {"x": centre[0], "z": centre[1]} if not isinstance(centre, dict) else centre
+    every auto site, so the compiler keeps them clear of those (auto `avoid`).
+    `objectives` (two or more (x, z) points; `centre` is then ignored and may be None) defends a group of objectives as one site: the picket and the belt
+    stand their usual distances beyond the outermost objective (measured from the objectives' centroid), the core radar SAM stands behind the centroid,
+    and the core guns (or infrared SAMs) stand core_m outward of each objective in turn, at least two guns (three infrared SAMs) and one per objective."""
+    c, objs, extent = _objective_points(centre, objectives)
     near = lambda pt, radius=4000, relief=12: _near(pt, radius, relief, avoid)
     units, layers = [], {"picket": [], "belt": [], "core": []}
     r = roles(faction)
@@ -95,7 +116,7 @@ def site(id, faction, centre, from_bearing, open_flank=None, pairs=2, picket_m=1
         units.append(dict(u, faction=faction, hold=True))
         layers[layer].append(u["id"])
 
-    p = polar(c, from_bearing, picket_m)
+    p = polar(c, from_bearing, picket_m + extent)
     add("picket", {"kind": "vehicle", "id": f"{id} picket radar", "type": EARLY, "at": near(p)})
     add("picket", {"kind": "vehicle", "id": f"{id} picket SAM", "type": SHORT, "at": dict({"auto": "land", "near": {"unit": f"{id} picket radar", "range": 350, "bearing": (from_bearing + 90) % 360},
                                                                                   "radius": 2000, "relief": 12}, **({"avoid": list(avoid)} if avoid else {}))})
@@ -106,21 +127,33 @@ def site(id, faction, centre, from_bearing, open_flank=None, pairs=2, picket_m=1
         if open_flank is not None and _angle(brg, open_flank) < 30:
             continue
         k += 1
-        q = polar(c, brg, belt_m)
+        q = polar(c, brg, belt_m + extent)
         if belt_intercepts:
             add("belt", {"kind": "vehicle", "id": f"{id} belt {k}", "type": LONG, "at": near(q)})
             add("belt", {"kind": "vehicle", "id": f"{id} belt {k} radar", "type": EARLY, "at": {"unit": f"{id} belt {k}", "range": 40, "bearing": 90}})
         else:
             add("belt", {"kind": "vehicle", "id": f"{id} belt {k}", "type": SHORT, "at": near(q)})
             add("belt", {"kind": "vehicle", "id": f"{id} belt {k} AT", "type": AT, "at": {"unit": f"{id} belt {k}", "range": 60, "bearing": 90}})
+    if len(objs) == 1:
+        if core_intercepts:
+            add("core", {"kind": "vehicle", "id": f"{id} core SAM", "type": MEDIUM, "at": near(polar(c, (from_bearing + 180) % 360, core_m), 1500, 10)})
+            for i in range(2):
+                add("core", {"kind": "vehicle", "id": f"{id} core gun {i + 1}", "type": GUN, "at": near(polar(c, (from_bearing + 90 + 180 * i) % 360, core_m), 1500, 10)})
+        else:
+            for i, off in enumerate((180, 90, 270)):
+                add("core", {"kind": "vehicle", "id": f"{id} core IR {i + 1}", "type": SHORT, "at": near(polar(c, (from_bearing + off) % 360, core_m), 1500, 10)})
+        return {"units": units, "layers": layers, "centre": c, "extent_m": 0}
+    # several objectives: the guns go outward of each objective in turn, so none stands among the targets
     if core_intercepts:
         add("core", {"kind": "vehicle", "id": f"{id} core SAM", "type": MEDIUM, "at": near(polar(c, (from_bearing + 180) % 360, core_m), 1500, 10)})
-        for i in range(2):
-            add("core", {"kind": "vehicle", "id": f"{id} core gun {i + 1}", "type": GUN, "at": near(polar(c, (from_bearing + 90 + 180 * i) % 360, core_m), 1500, 10)})
+        n, kind, label = max(2, len(objs)), GUN, "gun"
     else:
-        for i, off in enumerate((180, 90, 270)):
-            add("core", {"kind": "vehicle", "id": f"{id} core IR {i + 1}", "type": SHORT, "at": near(polar(c, (from_bearing + off) % 360, core_m), 1500, 10)})
-    return {"units": units, "layers": layers}
+        n, kind, label = max(3, len(objs)), SHORT, "IR"
+    for i in range(n):
+        o = objs[i % len(objs)]
+        brg = (_outward(c, o, from_bearing + 90) + 60 * (i // len(objs))) % 360   # a second gun at one objective stands 60 degrees round from the first
+        add("core", {"kind": "vehicle", "id": f"{id} core {label} {i + 1}", "type": kind, "at": near(polar({"x": o[0], "z": o[1]}, brg, core_m), 1500, 10)})
+    return {"units": units, "layers": layers, "centre": c, "extent_m": round(extent)}
 
 
 RADAR_NEEDED = ("SAMTrailer1", "Truck2-RSAM")   # StratoLance launchers: fired only with a radar truck of their faction within 250 m (facts sam.stratolance-radar-*)
@@ -292,7 +325,10 @@ def main(argv=None):
     s = sub.add_parser("site")
     s.add_argument("--id", required=True)
     s.add_argument("--faction", required=True)
-    s.add_argument("--at", type=float, nargs=2, required=True, metavar=("X", "Z"))
+    s.add_argument("--at", type=float, nargs=2, action="append", metavar=("X", "Z"),
+                   help="the objective; repeat for a group of objectives defended as one site")
+    s.add_argument("--targets", nargs="+", metavar="ID", default=[], help="objectives by unit, group or event id of the --spec FILE (their placed positions)")
+    s.add_argument("--spec", help="the spec whose units, groups or events --targets and --avoid name")
     s.add_argument("--from", dest="frm", type=float, required=True)
     s.add_argument("--open-flank", type=float)
     s.add_argument("--pairs", type=int, default=2)
@@ -333,7 +369,20 @@ def main(argv=None):
     f.add_argument("--warheads", type=int)
     a = ap.parse_args(argv)
     if a.cmd == "site":
-        out = site(a.id, a.faction, {"x": a.at[0], "z": a.at[1]}, a.frm, a.open_flank, a.pairs, avoid=a.avoid)
+        try:
+            pts = list(map(tuple, a.at or []))
+            if a.targets:
+                if not a.spec:
+                    raise ValueError("--targets names ids of a spec: pass --spec FILE too")
+                with open(a.spec, encoding="utf-8-sig") as fh:
+                    pts += [p for ps in avoid_points(json.load(fh), a.targets).values() for p in ps]
+            if not pts:
+                raise ValueError("give the objective: --at X Z (repeat for several) or --targets ID ... --spec FILE")
+        except (ValueError, OSError) as e:
+            print(e, file=sys.stderr)
+            return 1
+        out = site(a.id, a.faction, {"x": pts[0][0], "z": pts[0][1]}, a.frm, a.open_flank, a.pairs, avoid=a.avoid,
+                   objectives=pts if len(pts) > 1 else None)
     elif a.cmd == "sites":
         try:
             if a.avoid and not a.spec:

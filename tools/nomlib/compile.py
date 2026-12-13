@@ -266,7 +266,7 @@ class Compiler:
         return base[0] + fwd * math.sin(h) + side * math.cos(h), base[1] + fwd * math.cos(h) - side * math.sin(h)
 
     AUTO_KEYS = ("auto", "near", "place", "radius", "clear", "index", "spacing", "max_move", "airbase_clear", "prefer", "relief", "avoid", "avoid_m", "bridges")
-    AUTO_SITES = ("land", "water", "road", "town")
+    AUTO_SITES = ("land", "water", "road", "town", "apron")
 
     def avoid_points(self, ids):
         """(x, z) of everything an auto site must keep clear of: units and groups placed earlier, and the reached points or the placed targets of events."""
@@ -292,7 +292,7 @@ class Compiler:
         Every site is recorded in self.auto_moves; a move over 1 km is a warning, one over `max_move` an error."""
         want = at["auto"]
         if want not in self.AUTO_SITES:
-            raise PlaceError("auto must be 'land', 'water', 'road' or 'town'", "bad-value")
+            raise PlaceError("auto must be 'land', 'water', 'road', 'town' or 'apron'", "bad-value")
         bad = sorted(set(at) - set(self.AUTO_KEYS))
         if bad:
             raise PlaceError(f"unknown auto field {bad[0]!r}.{_near(bad[0], self.AUTO_KEYS)} Fields: {', '.join(self.AUTO_KEYS)}", "unknown-field")
@@ -310,14 +310,22 @@ class Compiler:
         if base is None:
             raise PlaceError("auto.near could not be resolved (see the problem for its .near)", "defined-later")
         cx, cz = base
+        field = None
+        if want == "apron":
+            named_ab = near.get("airbase") if isinstance(near, dict) else None
+            if not named_ab or len(near) != 1:
+                raise PlaceError("auto: 'apron' needs near: {airbase: NAME} (a native airbase: its service points, runways and taxi lines are the game's own)", "position-form")
+            field = places.airfield(self.map, named_ab)
+            if field is None:
+                raise PlaceError(f"auto: 'apron' works at the map's native airbases only; {named_ab!r} is not one of {', '.join(places.airfield_names(self.map))}", "bad-value")
         if area is not None and area["kind"] in places.LAYER_OF or (area is not None and area["kind"] == "town"):
             inside = lambda x, z, _a=area: places.contains(self.map, _a, x, z)
         else:
             inside = None
-        radius = float(at.get("radius", max(15000.0, places.radius_m(area) + 2000.0) if area else 15000.0))
+        radius = float(at.get("radius", 600.0 if field else max(15000.0, places.radius_m(area) + 2000.0) if area else 15000.0))
         clear = float(at.get("clear", 300.0))
         index = int(at.get("index", 0))
-        spacing = float(at.get("spacing", 600.0))
+        spacing = float(at.get("spacing", 40.0 if field else 600.0))
         if at.get("prefer", "near") not in ("near", "high", "low"):
             raise PlaceError("auto prefer must be near, high or low", "bad-value")
         # native and custom airbases other than the one named as `near` are kept at a distance
@@ -336,6 +344,8 @@ class Compiler:
                 return False
             if inside and not inside(x, z):
                 return False
+            if want != "water" and places.on_any_runway(self.map, x, z):   # the game's own runways (world/features.json): never a site on one
+                return False
             return not fits or fits(x, z)
         if want in ("road", "town"):
             pts = places.road_points(self.map, bridges=bool(at.get("bridges", False)))
@@ -350,6 +360,16 @@ class Compiler:
                     found.append((x, z))
                     if at.get("prefer", "near") == "near" and len(found) > index:
                         break
+        if field is not None:   # flat dry ground near the airfield's service points, off its runways and taxi lines
+            for x, z, _d in places.apron_candidates(self.map, field, radius):
+                if (terrain.height_at(self.map, x, z) or 0) <= 0.5 or not terrain.is_flat_land(self.map, x, z, radius=30.0, min_height=0.5,
+                                                                                            max_relief=float(at.get("relief", 6.0))):
+                    continue
+                if places.on_airfield_paths(field, x, z) or not free(x, z):
+                    continue
+                found.append((x, z))
+                if at.get("prefer", "near") == "near" and len(found) > index:
+                    break
         for r in range(0, int(radius) + 1, step) if want in ("land", "water") else ():
             pts = [(cx, cz)] if r == 0 else [(cx + r * math.cos(a * math.pi / 18), cz + r * math.sin(a * math.pi / 18)) for a in range(36)]
             for x, z in pts:
@@ -377,6 +397,8 @@ class Compiler:
             raise PlaceError(f"the nearest free {want} site is {moved:.0f} m from 'near' ({cx:.0f}, {cz:.0f}), more than max_move {float(at['max_move']):.0f} m", "max-move")
         if want == "town":
             self.rely(None, where, "unk.auto-town")
+        if want == "apron":
+            self.rely(None, where, "unk.auto-apron")
         self.auto_used.append(site)
         self.auto_moves.append({"where": where, "want": want, "near": (cx, cz), "site": site, "moved_m": round(moved), **({"place": area["name"]} if area else {})})
         if moved > 1000:
@@ -387,7 +409,7 @@ class Compiler:
     PLAYER_AIR_START_SEEN = ("Fighter1", "CAS1", "AttackHelo1")
 
     # unknowns that apply only in a case the build checks for itself (an aircraft on the ground, an Ignus airbase, ...): not listed for every use of the component
-    CONDITIONAL_UNKNOWNS = ("unk.ground-start", "unk.player-aircraft-types", "unk.spawn-points", "unk.ignus-airbase-owner", "unk.sam-network", "unk.auto-town",
+    CONDITIONAL_UNKNOWNS = ("unk.ground-start", "unk.player-aircraft-types", "unk.spawn-points", "unk.ignus-airbase-owner", "unk.sam-network", "unk.auto-town", "unk.auto-apron",
                             "unk.neutral-units", "unk.roads", "unk.spawn-ships")
 
     def rely(self, comp_id, where, unknown=None):
@@ -749,7 +771,7 @@ class Compiler:
             at = d["at"]
             if isinstance(at, dict) and "auto" in at:
                 try:
-                    pos = self.auto_site(at, where + ".at", fits=on_land if at["auto"] in ("land", "road", "town") else None)
+                    pos = self.auto_site(at, where + ".at", fits=on_land if at["auto"] in ("land", "road", "town", "apron") else None)
                 except ValueError as e:
                     self.err(where + ".at", str(e), getattr(e, "rule", None))
                     return

@@ -1,5 +1,6 @@
 """tools/compose.py builds layered sites, routed columns, AI-front settings and phase chains; nomlib/depth.py rates how deep a mission is."""
 import copy
+import json
 import math
 
 import pytest
@@ -155,3 +156,56 @@ def test_site_passes_avoid_to_every_auto_position():
 def test_sites_cli_exit_code_reports_a_short_budget(cli):
     r = cli("compose", "sites", "--id", "S", "--faction", "Primeva", "--type", "SAMTrailer1", "--count", "8", "--at", "13000", "20000", "--radius", "1500", "--spacing", "1000")
     assert r.returncode == 1 and "SHORT: placed" in r.stderr
+
+
+# ---- a site around several objectives ------------------------------------------------------------------------------------------
+OBJS = [(-30000, 20000), (-28000, 20500), (-29000, 22000)]
+
+
+def test_site_around_objectives_puts_picket_and_belt_beyond_the_outermost():
+    s = compose.site("S", "Primeva", None, 180, objectives=OBJS)
+    c, ext = s["centre"], s["extent_m"]
+    assert ext > 1000 and abs(c["x"] - sum(p[0] for p in OBJS) / 3) < 1
+    near = {u["id"]: u["at"]["near"] for u in s["units"] if isinstance(u["at"].get("near"), dict) and "x" in u["at"]["near"]}
+    for uid, layer_m in (("S picket radar", 10000), ("S belt 1", 5500), ("S belt 2", 5500)):
+        p = near[uid]
+        assert min(math.dist((p["x"], p["z"]), o) for o in OBJS) >= layer_m - 600, uid   # its usual distance from the nearest objective, give or take the spread
+        assert math.dist((p["x"], p["z"]), (c["x"], c["z"])) == pytest.approx(layer_m + ext, abs=2)
+
+
+def test_site_around_objectives_has_a_gun_outward_of_each():
+    s = compose.site("S", "Primeva", None, 180, objectives=OBJS)
+    guns = [u for u in s["units"] if " core gun " in u["id"]]
+    assert len(guns) == 3 and len([u for u in s["units"] if u["id"] == "S core SAM"]) == 1
+    c = s["centre"]
+    for g, o in zip(guns, OBJS):
+        p = g["at"]["near"]
+        assert math.dist((p["x"], p["z"]), o) == pytest.approx(700, abs=2)
+        assert math.dist((p["x"], p["z"]), (c["x"], c["z"])) > math.dist(o, (c["x"], c["z"]))   # outward, not among the targets
+    two = compose.site("S", "Primeva", None, 180, objectives=OBJS[:2], core_intercepts=False)
+    assert len([u for u in two["units"] if " core IR " in u["id"]]) == 3
+
+
+def test_site_around_objectives_compiles():
+    s = compose.site("S", "Primeva", None, 180, objectives=OBJS)
+    mission = compile_spec(copy.deepcopy(spec_with(units=s["units"])))["mission"]
+    assert len(mission["vehicles"]) == len(s["units"])
+
+
+def test_site_one_objective_is_unchanged():
+    one = compose.site("S", "Primeva", TARGET, 180)
+    same = compose.site("S", "Primeva", None, 180, objectives=[(TARGET["x"], TARGET["z"])])
+    assert one["units"] == same["units"] and one["extent_m"] == 0
+
+
+def test_site_cli_takes_targets_from_a_spec(cli, tmp_path):
+    spec = spec_with(units=[{"kind": "vehicle", "id": f"Depot {i}", "type": "LCV45", "faction": "Primeva", "at": {"x": x, "z": z}, "hold": True}
+                            for i, (x, z) in enumerate(OBJS)])
+    f = tmp_path / "s.json"
+    f.write_text(json.dumps(spec), encoding="utf-8")
+    r = cli("compose", "site", "--id", "S", "--faction", "Primeva", "--from", "180", "--targets", "Depot 0", "Depot 1", "Depot 2", "--spec", str(f))
+    assert r.returncode == 0, r.stderr
+    out = json.loads(r.stdout)
+    assert out["extent_m"] > 1000 and len([u for u in out["units"] if " core gun " in u["id"]]) == 3
+    r = cli("compose", "site", "--id", "S", "--faction", "Primeva", "--from", "180", "--targets", "Depot 0")
+    assert r.returncode == 1 and "--spec" in r.stderr

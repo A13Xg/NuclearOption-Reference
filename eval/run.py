@@ -21,7 +21,9 @@ Providers (keys and URLs from the environment; nothing is sent anywhere else):
 
 Output: eval/runs/<time>_<provider>_<model>/<case>/ (git-ignored, or --out DIR) holds transcript.jsonl (every turn: messages,
 tool calls, results, tokens, and cost when the provider reports it), files/ (what the model wrote), work/ (the built mission)
-and result.json (the evaluate.py result plus turns, tool calls, tokens, cost, time and why the loop stopped).
+logs/ (the session log the tools keep, pinned to a run named after the case) and result.json (the evaluate.py result plus turns, tool
+calls, tokens, cost, time, why the loop stopped and `process`: the session log's tool calls and failures, --why coverage, whether the
+request and final message were logged and whether a build passed; reported beside the score, never folded into it).
 At the end the run folder is scored with: python tools/evaluate.py --batch RUN_FOLDER
 """
 import argparse
@@ -41,10 +43,11 @@ SKILL = os.path.join(REPO, "skills", "nuclear-option-missions", "SKILL.md")
 RUNS = os.path.join(REPO, "eval", "runs")
 sys.path.insert(0, TOOLS_DIR)
 import evaluate  # noqa: E402
+import sessionlog  # noqa: E402
 
 CATALOG_COMMANDS = ("guide", "find", "use", "where", "map", "overview", "places", "can", "threats", "list")
 IMAGE_EXT = (".png", ".jpg", ".jpeg", ".gif", ".webp")
-ENGINE_COMMANDS = ("new", "plan", "show", "build")
+ENGINE_COMMANDS = ("new", "plan", "show", "build", "log")
 JSON_COMMANDS = ("plan", "build")   # the harness asks these for JSON and feeds their structured problems back first
 # parts of the repository the model may not read: the answers (eval/), the repository's history and anything machine-local
 READ_DENY = ("eval", ".git", ".claude", "work", "logs", "exportedMissions", "analysis")
@@ -65,8 +68,9 @@ TOOLS = [
      "description": "Run `python tools/missionEngine.py COMMAND NAME ARGS...` from the repository root and return its output: new (start a "
                     "mission, from a pattern or a spec file), plan (check the spec's intent.plan alone, before placing anything: `plan NAME --spec FILE`), "
                     "show (what a mission holds; --spec prints the whole spec), build (compile and verify; `--spec FILE` first replaces the mission's "
-                    "spec with FILE from your work folder; the report is JSON). The problems of plan and build come first, one per line: "
-                    "path, rule, message and fix.",
+                    "spec with FILE from your work folder; the report is JSON), log (the session log: `log start TITLE`, `log user TEXT|@FILE`, "
+                    "`log final TEXT|@FILE`). The problems of plan and build come first, one per line: path, rule, message and fix. "
+                    "Add --why \"reason\" to the args of every catalogUse and missionEngine call.",
      "parameters": {"type": "object", "properties": {
          "command": {"type": "string", "enum": list(ENGINE_COMMANDS)},
          "args": {"type": "array", "items": {"type": "string"}, "description": "the mission name, then the options, one per item"}},
@@ -90,13 +94,14 @@ HARNESS_NOTE = """
 There is no shell. Four tools stand in for the commands above:
 - catalogUse: `python tools/catalogUse.py COMMAND ARGS...` (guide, find, use, where, map, overview, places, can, threats, list);
   `map MAP` is the map in text (read it while planning); the PNGs under world/maps are not available here;
-- missionEngine: `python tools/missionEngine.py COMMAND ARGS...` (new, plan, show, build; plan and build report as JSON, their problems first:
+- missionEngine: `python tools/missionEngine.py COMMAND ARGS...` (new, plan, show, build, log; plan and build report as JSON, their problems first:
   path, rule, message and the one-line fix; fix the entry each path names and build again);
 - read_file: a file of the repository (REFERENCE.md is skills/nuclear-option-missions/REFERENCE.md) or one you wrote;
 - write_file: a file in your work folder (a spec); pass its name to `build NAME --spec FILE`.
-Name the mission `{name}`. Nobody answers questions in this session: choose, and say so in your final message. The session log
-(`log`, `--why`), the briefing and install are not available here; skip them. When the mission is built, reply with your handover
-and stop calling tools."""
+Name the mission `{name}`. Nobody answers questions in this session: choose, and say so in your final message. Keep the session log
+as above: `log start`, `log user` with the request, `--why "reason"` on every catalogUse and missionEngine call, and `log final` with your
+handover (write it to a file, then `log final @FILE`); the run scores it beside the mission. The briefing and install are not available
+here; skip them. When the mission is built, reply with your handover and stop calling tools."""
 
 
 def clip(text, limit):
@@ -126,8 +131,9 @@ class Sandbox:
         os.makedirs(self.work, exist_ok=True)
         self.timeout, self.max_output = timeout, max_output
         self.env = dict(os.environ, NO_WORK=self.work, NO_OUT=os.path.join(self.dir, "out"), NO_LOGS=os.path.join(self.dir, "logs"),
-                        NO_GAME_DATA=os.path.join(self.dir, "game-data"), NO_BACKUP=os.path.join(self.dir, "backup"), NO_LOG="1",
-                        PYTHONIOENCODING="utf-8")
+                        NO_GAME_DATA=os.path.join(self.dir, "game-data"), NO_BACKUP=os.path.join(self.dir, "backup"),
+                        NO_RUN=os.path.basename(self.dir), PYTHONIOENCODING="utf-8")
+        self.env.pop("NO_LOG", None)   # the session log is part of what a run is scored on (process_stats)
 
     # -- paths --
     def _readable(self, path):
@@ -457,8 +463,9 @@ def run_claude_cli(case, case_dir, opts):
     box = Sandbox(case_dir, opts.tool_timeout, opts.max_output)   # for its environment: the tools write into the case folder
     files = box.files.replace(os.sep, "/")
     note = (f"\n\n## This session (an evaluation run)\nName the mission `{case['id']}`. Write spec files only in {files}/ and pass their full "
-            "path to --spec. Nobody answers questions: choose, and say so in your final message. Skip the session log, the briefing and "
-            "install. Do not read eval/. When the mission is built, reply with your handover.")
+            "path to --spec. Nobody answers questions: choose, and say so in your final message. Keep the session log (log start, log user, "
+            "--why on every tool command, log final with your handover): the run scores it. Skip the briefing and install. Do not read eval/. "
+            "When the mission is built, reply with your handover.")
     with open(SKILL, encoding="utf-8") as f:
         system = f.read() + note
     cmd = [exe, "-p", case["request"], "--model", opts.model, "--output-format", "stream-json", "--verbose", "--max-turns", str(opts.max_turns),
@@ -498,13 +505,28 @@ def run_claude_cli(case, case_dir, opts):
             "seconds": round(time.time() - t0, 1), "stopped": stopped, "work": box.work}
 
 
+def process_stats(case_dir):
+    """How the agent worked, from the session logs the tools wrote under the case folder (tools/sessionlog.py): tool calls and failures, --why
+    coverage, whether the request and the final message were logged, and the builds. Reported beside the score; it does not change it."""
+    runs = []
+    for root, _dirs, files in os.walk(os.path.join(case_dir, "logs")):
+        if "run.jsonl" in files:
+            runs.append(sessionlog.stats(root))
+    calls = sum(r["calls"] for r in runs)
+    builds = [b.get("status") for r in runs for b in r["builds"]]
+    return {"logged": bool(runs), "calls": calls, "failed": sum(r["failed"] for r in runs), "why": sum(r["why"] for r in runs),
+            "why_rate": round(sum(r["why"] for r in runs) / calls, 3) if calls else None,
+            "request_logged": any(r["request"] for r in runs), "final_logged": any(r["final"] for r in runs),
+            "builds": len(builds), "passing_build": "PASS" in builds, "last_build": builds[-1] if builds else None}
+
+
 def run_case(case, opts, run_dir, provider=None):
     case_dir = os.path.join(run_dir, case["id"])
     os.makedirs(case_dir, exist_ok=True)
     stats = run_claude_cli(case, case_dir, opts) if opts.provider == "claude-cli" else run_loop(case, provider, case_dir, opts)
     name = mission_name(case["id"], stats["work"])
     res = evaluate.evaluate_ref(case, name, stats["work"])
-    res.update({k: v for k, v in stats.items() if k != "work"}, provider=opts.provider, model=opts.model, mission=name)
+    res.update({k: v for k, v in stats.items() if k != "work"}, provider=opts.provider, model=opts.model, mission=name, process=process_stats(case_dir))
     with open(os.path.join(case_dir, "result.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(res, f, indent=1, default=list)
     return res

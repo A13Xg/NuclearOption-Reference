@@ -445,6 +445,16 @@
    "test": "headless",
    "value": "medium",
    "how": "Place a few vehicles with auto: 'town' and read their positions and survival in a replay."
+  },
+  {
+   "id": "unk.auto-apron",
+   "text": "Whether units placed by auto: 'apron' (flat ground near a native airbase's service points, off its runways and taxi lines, from the game's map assets) stand clear of the airbase's own buildings and of taxiing aircraft; the one apron spot played (Maris Airport, Last Stand) was read from a replay, not chosen by auto.",
+   "entities": [
+    "position.auto"
+   ],
+   "test": "headless",
+   "value": "medium",
+   "how": "Place a munitions truck and a fuel tanker with auto: 'apron' at two native airbases, let AI aircraft take off and land, and read the vehicles' positions and survival in a replay."
   }
  ]
 }
