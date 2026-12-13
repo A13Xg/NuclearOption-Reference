@@ -1,6 +1,7 @@
 name: ci
 
-# One workflow: lint + tests (tools/check.py) on the oldest and newest supported Python, then, on a push to
+# One workflow: lint + tests (tools/check.py) on the oldest and newest supported Python on Linux, and the newest on
+# Windows (the owner's platform: Windows paths, reserved names and quoting run there), then, on a push to
 # main that passed, the repository's own version bump (tools/version.py). The bump is pushed with the
 # workflow's token, and GitHub never starts a workflow from a push made with that token, so it cannot loop.
 on:
@@ -17,11 +18,15 @@ concurrency:
 
 jobs:
   check:
-    runs-on: ubuntu-24.04          # has Google Chrome, so the briefing's browser tests run too
+    runs-on: ${{ matrix.os }}      # both runner images have Google Chrome, so the briefing's browser tests run too
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-24.04]
         python: ["3.10", "3.13"]   # tools/check.py CI_PYTHONS
+        include:
+          - os: windows-2025
+            python: "3.13"
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
