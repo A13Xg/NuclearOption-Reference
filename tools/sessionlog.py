@@ -352,6 +352,14 @@ def prune(group=None, keep=None, older_than_days=None, apply=False):
 
 
 # ---- running a tool -----------------------------------------------------------------------------------------------------------
+def _silence(stream):
+    """Point a stream whose reader has gone at the null device, so later flushes (the interpreter flushes stdout at exit) succeed quietly."""
+    try:
+        os.dup2(os.open(os.devnull, os.O_WRONLY), stream.fileno())
+    except (OSError, ValueError):
+        pass
+
+
 class _Tee(io.TextIOBase):
     def __init__(self, stream, buf):
         self.stream, self.buf = stream, buf
@@ -361,7 +369,10 @@ class _Tee(io.TextIOBase):
         return self.stream.write(s)
 
     def flush(self):
-        self.stream.flush()
+        try:
+            self.stream.flush()
+        except BrokenPipeError:  # the reader left early (`| head`); also reached when the tee is collected at exit
+            _silence(self.stream)
 
     def fileno(self):
         return self.stream.fileno()
@@ -431,10 +442,14 @@ def run(main, tool):
         if not isinstance(e.code, (int, type(None))):
             print(e.code, file=sys.stderr)
     except BrokenPipeError:
-        os.dup2(os.open(os.devnull, os.O_WRONLY), real_out.fileno())  # the interpreter flushes stdout at exit
+        _silence(real_out)
         code = 1
     finally:
         sys.stdout, sys.stderr = real_out, real_err
+    try:
+        real_out.flush()
+    except BrokenPipeError:
+        _silence(real_out)
     if logging:
         try:
             output = "".join(buf)
