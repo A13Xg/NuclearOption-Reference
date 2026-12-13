@@ -21,6 +21,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import atomicio  # noqa: E402
 import paths  # noqa: E402
 
 INCREMENTAL_CAP = 9  # highest incremental value that does NOT roll over; the push that would exceed it rolls into minor instead
@@ -33,13 +34,15 @@ def read():
             text = f.read().strip()
     except OSError:
         return (0, 0, 0)
-    major, minor, incremental = (int(p) for p in text.split("."))
+    try:
+        major, minor, incremental = (int(p) for p in text.split("."))
+    except ValueError:
+        sys.exit(f"{paths.VERSION_FILE} holds {text[:40]!r}, not MAJOR.MINOR.INCREMENTAL (three whole numbers); fix it by hand")
     return (major, minor, incremental)
 
 
 def write(major, minor, incremental):
-    with open(paths.VERSION_FILE, "w", encoding="utf-8") as f:
-        f.write(f"{major}.{minor}.{incremental}\n")
+    atomicio.write_text(paths.VERSION_FILE, f"{major}.{minor}.{incremental}\n")
 
 
 def as_str(version):

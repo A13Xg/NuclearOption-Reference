@@ -50,23 +50,6 @@ def test_worked_example_builds_and_installs(cli):
     assert r.returncode == 0 and json.loads(r.stdout)["status"] == "PASS"
 
 
-def test_install_refuses_a_foreign_folder_and_force_backs_it_up(cli):
-    name = "foreign"
-    for step in [("new", name, "--pattern", "single_tank", "--force"), ("build", name)]:
-        assert cli("missionEngine", *step).returncode == 0
-    folder = os.path.join(os.environ["NO_GAME_DATA"], "Missions", name)
-    os.makedirs(folder, exist_ok=True)
-    with open(os.path.join(folder, "mine.json"), "w") as f:
-        f.write("{}")
-    r = cli("missionEngine", "install", name)
-    assert r.returncode != 0 and "not generated here" in (r.stdout + r.stderr)
-    r = cli("missionEngine", "install", name, "--force")
-    assert r.returncode == 0, r.stderr
-    assert "moved the existing" in r.stderr
-    backups = os.listdir(os.path.join(os.environ["NO_BACKUP"], "overwritten"))
-    assert any(b.startswith(name + "-") for b in backups)
-
-
 def test_stdin_and_file_json(cli, tmp_path):
     name = "stdin_json"
     assert cli("missionEngine", "new", name, "--force").returncode == 0

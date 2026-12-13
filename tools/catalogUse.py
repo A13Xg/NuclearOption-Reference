@@ -80,8 +80,8 @@ def catalog():
     if not _CAT:
         try:
             _CAT.append(catalog_mod.Catalog())
-        except (OSError, ValueError):
-            die("catalog/catalog.json is missing or unreadable")
+        except catalog_mod.CatalogUnreadable as e:   # a real bug elsewhere still shows its traceback
+            die(f"the catalog cannot be loaded: {e}")
     return _CAT[0]
 
 

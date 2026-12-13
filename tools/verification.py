@@ -172,14 +172,17 @@ def verify(mission, strict=False, waive=()):
         unplayable = playable_problems(data, met, waive)
         checks["playable"] = {"ok": not unplayable, "problems": unplayable, "waived": sorted(set(waive))}
         failed = [k for k, v in checks.items() if not v["ok"]]
-        n_warn = len(warnings) + len(r["range_warnings"])
-        status = "FAIL" if failed or (strict and n_warn) else "PASS"
+        analysis_error = None
         try:
             findings = analysis.playability(data, g, met.get("ends", []))
-        except Exception as e:  # a heuristic must never take the verifier down
-            findings = [{"check": "analysis", "text": f"the playability analysis could not run: {type(e).__name__}: {e}"}]
+        except Exception as e:  # a heuristic must never take the verifier down, but its silence must not read as "no finding"
+            analysis_error = (f"the playability analysis crashed ({type(e).__name__}: {e}), so none of its estimates ran: feasibility, threats, air defence, "
+                              f"support, turnaround and difficulty are UNCHECKED, not clear. Report it; until it is fixed, check those by hand and say so in the handover")
+            findings = [{"check": "analysis", "text": analysis_error}]
+        n_warn = len(warnings) + len(r["range_warnings"]) + (1 if analysis_error else 0)
+        status = "FAIL" if failed or (strict and n_warn) else "PASS"
         return {"status": status, "ok": status == "PASS", "playability": findings, "failed_checks": failed + (["strict: warnings"] if strict and n_warn and not failed else []),
-                "warnings": n_warn, "advisories": advisories_of(data, met), "checks": checks, "metrics": met}
+                "warnings": n_warn, "analysis_error": analysis_error, "advisories": advisories_of(data, met), "checks": checks, "metrics": met}
     except Exception as e:  # the verifier itself must not take the caller down
         return {"status": "FAIL", "ok": False, "failed_checks": ["verifier"], "warnings": 0,
                 "checks": {"verifier": {"ok": False, "problems": [f"{type(e).__name__}: {e}"]}}, "metrics": {}}
@@ -221,6 +224,8 @@ def to_text(rep, source=None, timeline=False, metrics_only=False):
                 lines += [f"    - {p} (accept it with --waive {p.split(':')[0]})" for p in pc["problems"]]
         else:
             lines += [f"  verifier: {p}" for p in c["verifier"]["problems"]]
+    if rep.get("analysis_error"):
+        lines.append(f"WARNING: {rep['analysis_error']}")
     if rep.get("playability"):
         lines.append("PLAYABILITY (estimates from the catalog and the ground grid; they never fail a mission, but each is a way it may not play as intended)")
         lines += [f"  {f['check']}: {f['text']}" for f in rep["playability"]]
@@ -290,17 +295,27 @@ def main(argv=None):
     ap.add_argument("--explain", metavar="RULE")
     a = ap.parse_args(argv)
     rules = vm._data_init()["rules"]
+    from nomlib.problems import RULES as SPEC_RULES
     if a.list_rules:
+        print("rules of the built mission (rules.json):")
         for r in rules:
             print(f"{r['id']:44} {r.get('level', 'error'):8} {r['description'][:80]}")
+        print("\nrules of spec problems (the compiler, plan and edits; tools/nomlib/problems.py):")
+        for rid, (bucket, fix) in SPEC_RULES.items():
+            print(f"{rid:44} {bucket:12} {fix[:80]}")
         return 0
     if a.explain:
         hit = [r for r in rules if r["id"] == a.explain]
-        if not hit:
-            print(f"no rule {a.explain!r}; --list-rules shows them")
-            return 2
-        print(json.dumps(hit[0], indent=2, ensure_ascii=False))
-        return 0
+        if hit:
+            print(json.dumps(hit[0], indent=2, ensure_ascii=False))
+            return 0
+        if a.explain in SPEC_RULES:
+            bucket, fix = SPEC_RULES[a.explain]
+            print(json.dumps({"id": a.explain, "source": "tools/nomlib/problems.py (a spec problem: the compiler, plan or an edit)", "bucket": bucket, "fix": fix},
+                             indent=2, ensure_ascii=False))
+            return 0
+        print(f"no rule {a.explain!r}; --list-rules shows them")
+        return 2
     if not a.missions:
         ap.error("give a mission file or the name of a built mission")
     rows, worst = [], 0

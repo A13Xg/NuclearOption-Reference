@@ -11,7 +11,7 @@ EVENT = '{"id":"End","when":{"seconds":60},"do":[{"end":{"result":"Victory"}}]}'
 
 def env_for(tmp_path, **extra):
     env = dict(os.environ, NO_WORK=str(tmp_path / "work"), NO_OUT=str(tmp_path / "exported"), NO_GAME_DATA=str(tmp_path / "game"),
-               NO_BACKUP=str(tmp_path / "backup"), NO_LOGS=str(tmp_path / "logs"))
+               NO_LOGS=str(tmp_path / "logs"))
     env.update(extra)
     return env
 
