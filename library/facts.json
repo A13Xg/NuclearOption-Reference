@@ -1311,6 +1311,14 @@
    ],
    "status": "observed",
    "runs": "three runs"
+  },
+  {
+   "id": "airbase.opal-service-point",
+   "text": "In the game's Ignus map prefab the Airbase component of airbase_island5 (Island5 Airstrip, shown as Opal Airport) lists one service point, and it is airbase_SE/servicePoint1: a transform of another airbase (Ashwood Airbase), 42.7 km from Opal's centre. Opal has no service point of its own in the map data; world/features.json repeats this faithfully, and auto: 'apron' ignores service points over 3 km from their airfield (tools/places.py APRON_FIELD_M). What the game does with the stray reference in play is not tested.",
+   "entities": [
+    "airbase.native"
+   ],
+   "status": "data"
   }
  ]
 }

@@ -257,7 +257,7 @@ def airfield_names(map_name):
     return sorted(a["unique_name"] for a in features(map_name)["airbases"])
 
 
-APRON_FIELD_M = 3000.0        # a service point farther than this from its airbase's centre is not that airfield's (Island5 Airstrip lists one 33 km away)
+APRON_FIELD_M = 3000.0        # a service point farther than this from its airbase's centre is not that airfield's (Island5 Airstrip lists Ashwood's, 42.7 km away: airbase.opal-service-point)
 
 
 def field_points(field):

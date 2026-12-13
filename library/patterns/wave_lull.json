@@ -1,0 +1,265 @@
+{
+ "spec": 1,
+ "name": "wave_lull",
+ "description": "Hold Maris Airport against three waves of Primeva armour from the east. Each wave comes 450 s after the last one is destroyed, with a warning a minute before, so the player can land at Maris, stop beside the munitions truck and the fuel tanker on the apron to rearm and refuel, and fly back out. From the played Last Stand rebuild: 2-minute lulls were too short to land, rearm and return; a player who stops 850 m from the munitions bunkers is not rearmed (rearm.player-stop-near); no native building refuels (refuel.no-native-building). The lull is what the build's turnaround estimate asks for with the waves 9-10 km out (300 s on the ground, nomlib/defaults.py TURN_GROUND_S, plus the flight); change the distance and rebuild to see the lull it needs.",
+ "map": "Terrain1",
+ "player": {
+  "faction": "Boscali",
+  "aircraft": {
+   "type": "Fighter1",
+   "loadout": "strike",
+   "at": {
+    "airbase": "Maris Airport",
+    "range": 3000,
+    "bearing": 270
+   },
+   "agl": 1500,
+   "heading": 90,
+   "speed": 180
+  }
+ },
+ "airbases": [
+  {
+   "name": "Maris Airport",
+   "owner": "Boscali"
+  }
+ ],
+ "units": [
+  {
+   "kind": "vehicle",
+   "id": "Munitions",
+   "type": "HLT-M",
+   "faction": "Boscali",
+   "hold": true,
+   "at": {
+    "auto": "apron",
+    "near": {
+     "airbase": "Maris Airport"
+    }
+   }
+  },
+  {
+   "kind": "vehicle",
+   "id": "Fuel",
+   "type": "HLT-FT",
+   "faction": "Boscali",
+   "hold": true,
+   "at": {
+    "auto": "apron",
+    "near": {
+     "airbase": "Maris Airport"
+    },
+    "index": 1
+   }
+  },
+  {
+   "kind": "convoy",
+   "id": "Wave1",
+   "type": "MBT1",
+   "count": 2,
+   "faction": "Primeva",
+   "route": [
+    {
+     "auto": "land",
+     "near": {
+      "from": "Maris Airport",
+      "bearing": 90,
+      "km": 9
+     }
+    },
+    {
+     "from": "Maris Airport",
+     "bearing": 90,
+     "km": 2
+    }
+   ]
+  },
+  {
+   "kind": "convoy",
+   "id": "Wave2",
+   "type": "MBT1",
+   "count": 3,
+   "faction": "Primeva",
+   "route": [
+    {
+     "auto": "land",
+     "near": {
+      "x": 22500,
+      "z": 20250
+     }
+    },
+    {
+     "from": "Maris Airport",
+     "bearing": 80,
+     "km": 2
+    }
+   ]
+  },
+  {
+   "kind": "convoy",
+   "id": "Wave3",
+   "type": "MBT1",
+   "count": 4,
+   "faction": "Primeva",
+   "route": [
+    {
+     "auto": "land",
+     "near": {
+      "from": "Maris Airport",
+      "bearing": 100,
+      "km": 10
+     }
+    },
+    {
+     "from": "Maris Airport",
+     "bearing": 100,
+     "km": 2
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "id": "Wave 1",
+   "when": {
+    "seconds": 30
+   },
+   "do": [
+    {
+     "message": "Wave 1: Primeva armour 9 km east of Maris Airport"
+    },
+    {
+     "spawn": [
+      "Wave1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Clear 1",
+   "after": "Wave 1",
+   "when": {
+    "destroyed": [
+     "Wave1"
+    ]
+   },
+   "do": [
+    {
+     "message": "Wave 1 destroyed. Next wave in 7 minutes 30: land at Maris and stop beside the munitions truck and the fuel tanker to rearm and refuel"
+    }
+   ]
+  },
+  {
+   "id": "Warn 2",
+   "after": "Clear 1",
+   "when": {
+    "seconds": 390
+   },
+   "do": [
+    {
+     "message": "Wave 2 in one minute"
+    }
+   ]
+  },
+  {
+   "id": "Wave 2",
+   "after": "Clear 1",
+   "when": {
+    "seconds": 450
+   },
+   "do": [
+    {
+     "message": "Wave 2: Primeva armour east of Maris Airport"
+    },
+    {
+     "spawn": [
+      "Wave2"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Clear 2",
+   "after": "Wave 2",
+   "when": {
+    "destroyed": [
+     "Wave2"
+    ]
+   },
+   "do": [
+    {
+     "message": "Wave 2 destroyed. Last wave in 7 minutes 30: rearm and refuel at Maris"
+    }
+   ]
+  },
+  {
+   "id": "Warn 3",
+   "after": "Clear 2",
+   "when": {
+    "seconds": 390
+   },
+   "do": [
+    {
+     "message": "Last wave in one minute"
+    }
+   ]
+  },
+  {
+   "id": "Wave 3",
+   "after": "Clear 2",
+   "when": {
+    "seconds": 450
+   },
+   "do": [
+    {
+     "message": "Wave 3: the last Primeva push on Maris Airport"
+    },
+    {
+     "spawn": [
+      "Wave3"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Held",
+   "after": "Wave 3",
+   "when": {
+    "destroyed": [
+     "Wave3"
+    ]
+   },
+   "do": [
+    {
+     "message": "Maris Airport is held"
+    },
+    {
+     "end": {
+      "result": "Victory",
+      "delay": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "Lost",
+   "for": "Primeva",
+   "when": {
+    "captured": [
+     "Maris Airport"
+    ]
+   },
+   "do": [
+    {
+     "message": "Maris Airport is lost"
+    },
+    {
+     "end": {
+      "result": "Defeat",
+      "delay": 3
+     }
+    }
+   ]
+  }
+ ]
+}
