@@ -75,3 +75,9 @@ For an LLM agent, give it `skills/nuclear-option-missions/SKILL.md`; it is the c
 A component marked `verified` was seen working in the game. `catalogUse.py use <component>` prints each component's status, and `build` lists every `not tested` mechanic and unknown a mission relies on under RELIES ON. `library/facts.json` holds what was seen, run by run. What is still unknown is listed by `catalogUse.py list unknowns`. Unit and weapon numbers come from the game's files and were not all seen in play. Rules at `warning` level may still produce a mission that runs.
 
 Altitude (`y`) is checked only for being finite, apart from the terrain rules for vehicles, ships and containers. The grid is larger than the terrain data: units outside the data are reported and the terrain rules are not applied to them.
+
+## Licence
+The repository's own work is licensed under [CC BY-NC 4.0](LICENSE): free to use, share and adapt with credit ("NuclearOption-Reference by A13Xg", with a link), for non-commercial purposes; a commercial licence can be requested by opening an issue.
+
+Nuclear Option is a game by Shockfront Studios. This is an unofficial community project, not endorsed by Shockfront Studios or the game's publisher. The game data in this repository (unit, weapon and airbase values, names, terrain and map geometry, the mission format) comes from the game's own files, remains the property of Shockfront Studios and/or the game's publisher and licensors, and is not covered by this repository's licence. It is published only in the spirit of the game's Steam Workshop and mission-making community. See the game content disclaimer in [LICENSE](LICENSE).
+

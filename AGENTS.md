@@ -16,5 +16,15 @@ The tools build one mission at a time: for a campaign, build each mission on its
 - **Only mechanics with a fact behind them.** Anything the build lists under RELIES ON goes in the handover.
 - While building a mission, do not change the tools, the catalog or the library.
 
+## Publishing rules (this repository is public)
+Everything tracked is published. `tests/test_publication.py` enforces most of these; the rest are on you.
+- **Game material stays inside the licence notice.** Game-derived data (values, names, terrain, map geometry, mission format) comes only from `tools/extract/` and is published under the "GAME CONTENT DISCLAIMER" in `LICENSE`, which names it as Shockfront Studios' property, used in the spirit of the Workshop and modding community. A new file of game-derived data gets a line in that list. Never remove or weaken the disclaimer.
+- **Never commit game files or game code:** no asset, bundle, resource, DLL or executable files from the game, no decompiled or copied game source (read code with ilspycmd to settle a question, then write down only the conclusion, as a fact), no replay recordings (`.acmi`), no copies of other people's Workshop missions, no game screenshots.
+- **No archives:** no `.zip`, `.7z`, `.rar`, `.tar` or similar. The only compressed files are the terrain grids `world/terrain/*.grid.i16.gz`.
+- **The old material in git history is history only:** `archive/`, `test_cases/`, `candidates/`, `*.deprec`, `HANDOFF.md`, `TODO.md`, `INDEX.md`, `GUIDE.md` and the numbered `0N_*.md` notes. Never restore, copy, quote or link them in a new file. Settled findings already live in `library/facts.json`.
+- **The local folders stay local:** `analysis/`, `logs/`, `work/`, `exportedMissions/`, `eval/runs/` and `.claude/` are git-ignored. Never force-add them, and never paste their contents (replays, session logs, test missions) into a tracked file.
+- **Nothing personal:** no home paths with a user name (write `%USERPROFILE%`, `~` or an environment variable), no OS user names, real names, email addresses, machine names or tokens in a tracked file. Commit attribution lines are the exception.
+- **Credit and licence:** the repository is CC BY-NC 4.0 (`LICENSE`). Copied or adapted work from others needs its own compatible licence and credit; ask the owner before adding any.
+
 ## Working on the repository itself
 `ONBOARDING.md` explains the pieces; `ROADMAP.md` is the only planning document. Tests: `python -m pytest`; lint: `python -m pyflakes tools tests eval`.
