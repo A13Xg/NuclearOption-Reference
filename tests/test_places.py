@@ -137,6 +137,24 @@ def test_auto_apron_at_every_native_airbase_is_off_runways_and_near_the_field(mp
         assert math.hypot(pos[0][0] - pos[1][0], pos[0][1] - pos[1][1]) >= 40
 
 
+@pytest.mark.parametrize("mp", ["Terrain1", "Terrain_naval"])
+def test_auto_apron_sites_at_one_airbase_share_one_stop(mp):
+    """Play put Maris's index-0 and index-1 sites 628 m apart, across the runway (fact placement.auto-apron-played): the player had to
+    stop twice. Every apron site at one airfield now stays beside the first, within the 300 m rearm and refuel range of one stop."""
+    for f in places.features(mp)["airbases"]:
+        ab = f["unique_name"]
+        s = spec_with(units=[{**TRUCK, "id": "M", "at": {"auto": "apron", "near": {"airbase": ab}}},
+                             {**TRUCK, "id": "F", "type": "Truck2-FT", "at": {"auto": "apron", "near": {"airbase": ab}, "index": 1}},
+                             {**TRUCK, "id": "G", "type": "Truck2-FT", "at": {"auto": "apron", "near": {"airbase": ab}}}])
+        s["map"] = mp
+        try:
+            pos = positions(s)
+        except SpecError:
+            continue   # an airfield with fewer than three free apron sites is covered by the test above
+        for other in ("F", "G"):
+            assert math.hypot(pos["M"][0] - pos[other][0], pos["M"][1] - pos[other][1]) <= 150, (ab, pos)
+
+
 def test_auto_apron_is_beside_maris_service_points_and_relies_on_the_unknown():
     s = spec_with(units=[{**TRUCK, "id": "T", "at": {"auto": "apron", "near": {"airbase": "Maris Airport"}}}])
     x, z = positions(s)["T"]

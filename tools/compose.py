@@ -35,7 +35,7 @@ import validate_mission as vm
 from nomlib import analysis, factions
 from nomlib.defaults import AVOID_M, FRONT_AIR
 
-# The belt launcher is not in any platoon. SAMTrailer1 is the StratoLance launcher seen firing (with an HLT-R or a Truck2-R 40-250 m away, facts
+# The belt launcher is not in any platoon. SAMTrailer1 is the StratoLance launcher seen firing (with an HLT-R or a Truck2-R 40-275 m away, facts
 # sam.stratolance-radar-near and sam.stratolance-radar-distance; a Truck2-RSAM never fired in play), and the game's own missions give it to both sides.
 LONG = "SAMTrailer1"
 PLATOON_ROLES = {"SHORT": "IR_SAM", "MEDIUM": "R_SAM", "GUN": "AAA"}   # role -> the game's VehicleType of the platoon unit that fills it
@@ -157,7 +157,7 @@ def site(id, faction, centre, from_bearing, open_flank=None, pairs=2, picket_m=1
     return {"units": units, "layers": layers, "centre": c, "extent_m": round(extent)}
 
 
-RADAR_NEEDED = ("SAMTrailer1", "Truck2-RSAM")   # StratoLance launchers: fired only with a radar truck of their faction within 250 m (facts sam.stratolance-radar-*)
+RADAR_NEEDED = ("SAMTrailer1", "Truck2-RSAM")   # StratoLance launchers: fired only with a radar truck of their faction within 275 m (facts sam.stratolance-radar-*)
 
 
 def avoid_points(spec, ids):

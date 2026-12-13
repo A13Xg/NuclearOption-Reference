@@ -263,7 +263,7 @@
   },
   {
    "id": "unk.hold-false-drive",
-   "text": "What makes a vehicle with holdPosition false and no waypoints move: it stayed put in three test runs, but in Altercation all 38 such vehicles advanced 3.5-12 km towards the enemy (fact ai.vehicle-hold-false-advance). Candidates: enemy ground forces or an enemy airbase within some distance, the faction's objectives, or hidden never-started DestroyUnits objectives listing enemy targets (Altercation has one per side).",
+   "text": "What makes a vehicle with holdPosition false and no waypoints move: it stayed put in three test runs, but in Altercation all 38 such vehicles advanced 3.5-12 km towards the enemy (fact ai.vehicle-hold-false-advance). Candidates: enemy ground forces or an enemy airbase within some distance, the faction's objectives, or hidden never-started DestroyUnits objectives listing enemy targets (Altercation has one per side). Three more stayed put for 21 minutes near an enemy airbase, near enemy tanks and alone (ai.hold-false-still-3), so neither an enemy airbase at 4 km nor enemy armour at 2.7 km is the trigger.",
    "entities": [
     "unit.vehicle"
    ],
@@ -384,7 +384,7 @@
   },
   {
    "id": "unk.weapon-vs-armour",
-   "text": "How damage depends on a weapon's armour-tier effectiveness and the target's armour tier and damage tolerance. One run (fact combat.armour-tier-observed): a 35 mm gun rated 5 destroyed a tier-6 hangar, while seven AGM-1 rated 7 did nothing to a tier-8 bunker. The rule is not a simple threshold.",
+   "text": "How damage depends on a weapon's armour-tier effectiveness and the target's armour tier and damage tolerance. One run (fact combat.armour-tier-observed): a 35 mm gun rated 5 destroyed a tier-6 hangar, while seven AGM-1 rated 7 did nothing to a tier-8 bunker. The rule is not a simple threshold. A second run (combat.armour-pairs-2): weapons at or above the target's tier destroyed it with one hit; six AGM-68 (7.9) failed against a tier-8 bunker that one GPO-500 (8) destroyed. A third run (combat.armour-pairs-3): the GPO-2P Auger (10) destroyed a tier-8 bunker with one hit; nine PAB-250 (7) did not; one or two PAB-250 or AGR-24 (7) destroyed a tier-5 pillbox and tier-6 MBT1s. Below tier 8 has now failed three times against the bunker.",
    "entities": [
     "aircraft",
     "vehicle",
@@ -392,21 +392,21 @@
    ],
    "test": "mixed",
    "value": "high",
-   "how": "More pairs one tier apart and two tiers apart (gun and missile each), counting hits until destroyed; and the decompiled damage code."
+   "how": "A weapon one tier below a target of tier 4-6, fired one round at a time; and the decompiled damage code."
   },
   {
    "id": "unk.sam-network",
-   "text": "A StratoLance launcher fires with a radar truck (HLT-R or Truck2-R) of its faction 40-250 m away and not with one 400 m or more away or none (facts sam.stratolance-radar-distance, sam.stratolance-radar-near). Open: the exact limit between 250 and 400 m, how many sites engage one target at once, and whether one radar can serve several launchers.",
+   "text": "A StratoLance launcher fires with a radar truck (HLT-R or Truck2-R) of its faction 40-275 m away and not with one 300 m or more away or none (facts sam.stratolance-radar-distance, sam.stratolance-radar-near, sam.stratolance-radar-275, sam.stratolance-radar-300). One radar served two launchers (sam.shared-radar) and three (sam.shared-radar-3), and two sites engaged one target at once (sam.multi-site-engage). Open: the exact limit between 275 and 300 m, whether one radar serves more than three launchers, and how a full network (examples/deep_strike) plays.",
    "entities": [
     "vehicle"
    ],
    "test": "mixed",
    "value": "high",
-   "how": "Radar at 300 and 350 m; two launchers sharing one radar 40 m from each; two targets against three sites."
+   "how": "Radar at 290 m; one radar with five launchers; play examples/deep_strike."
   },
   {
    "id": "unk.vehicle-route-following",
-   "text": "When ground vehicles with a route keep to it and when they leave it: in one run two MBT1 left their route after about 200 s and drove 10 km to attack an enemy truck (fact ai.vehicle-route-and-sight). Whether roads, terrain, visible enemies or the faction's knowledge of enemies draw them off is not known.",
+   "text": "When ground vehicles with a route keep to it and when they leave it: in one run two MBT1 left their route after about 200 s and drove 10 km to attack an enemy truck (fact ai.vehicle-route-and-sight). Whether roads, terrain, visible enemies or the faction's knowledge of enemies draw them off is not known. In a second run both MBT1 stopped at their first route point and never drove on (ai.route-first-point-stop): what ends a route at its first point is open. A third run (ai.route-first-point-only) gave routes of 1, 2 and 4 points: each tank ended at its first point, so later points are not followed; why (the game's route code) is open, and whether other vehicle types do the same.",
    "entities": [
     "vehicle",
     "vehicle.route"
@@ -417,7 +417,7 @@
   },
   {
    "id": "unk.helo-air-start-speed",
-   "text": "The speed a helicopter needs when it starts in the air. The compiler gives every air start 200 m/s unless the unit sets speed (150 m/s in a formation); no fact or game value says what a helicopter does with it. AttackHelo1 has been air-started as the player (unk.player-aircraft-types), at a speed not recorded.",
+   "text": "The speed a helicopter needs when it starts in the air: AttackHelo1 at 200 m/s (the compiler default) and at 60 m/s both slowed to about 25 m/s and flew (ai.helo-air-start, one run). Open: other helicopter types.",
    "entities": [
     "unit.aircraft"
    ],
@@ -438,7 +438,7 @@
   },
   {
    "id": "unk.auto-town",
-   "text": "Whether units placed by auto: 'town' (a road point inside a built-up area from the game's map assets) stand clear of the town's own buildings; no such placement was played.",
+   "text": "Whether units placed by auto: 'town' stand clear of buildings in every town: three in city1 did (placement.auto-town-played, one run); Agrapol City and city2 were not played.",
    "entities": [
     "position.auto"
    ],
@@ -448,7 +448,7 @@
   },
   {
    "id": "unk.auto-apron",
-   "text": "Whether units placed by auto: 'apron' (flat ground near a native airbase's service points, off its runways and taxi lines, from the game's map assets) stand clear of the airbase's own buildings and of taxiing aircraft; the one apron spot played (Maris Airport, Last Stand) was read from a replay, not chosen by auto.",
+   "text": "Whether auto: 'apron' sites stand clear at every native airbase: Maris Airport's did (placement.auto-apron-played, one run), but its first two sites were 628 m apart across the runway; other airbases were not played.",
    "entities": [
     "position.auto"
    ],

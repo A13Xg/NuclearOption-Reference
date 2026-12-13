@@ -377,15 +377,33 @@ class Compiler:
                     if at.get("prefer", "near") == "near" and len(found) > index:
                         break
         if field is not None:   # flat dry ground near the airfield's service points, off its runways and taxi lines
-            for x, z, _d in places.apron_candidates(self.map, field, radius):
+            # Every apron site at one airfield is kept beside the first one placed there, so a munitions truck and a fuel tanker
+            # share one stop (in play the first two Maris sites were 628 m apart, across the runway: fact placement.auto-apron-played).
+            aprons = self.__dict__.setdefault("apron_sites", {})
+            anchor = aprons.get(named_ab)
+            cands = places.apron_candidates(self.map, field, radius)
+
+            def apron_ok(x, z):
                 if (terrain.height_at(self.map, x, z) or 0) <= 0.5 or not terrain.is_flat_land(self.map, x, z, radius=30.0, min_height=0.5,
                                                                                             max_relief=float(at.get("relief", 6.0))):
+                    return False
+                return not places.on_airfield_paths(field, x, z) and free(x, z)
+            for _pass in range(2):
+                ordered = cands if anchor is None else sorted(cands, key=lambda p, _a=anchor: math.hypot(p[0] - _a[0], p[1] - _a[1]))
+                for x, z, _d in ordered:
+                    if (x, z) in found or not apron_ok(x, z):
+                        continue
+                    found.append((x, z))
+                    if anchor is None or (at.get("prefer", "near") == "near" and len(found) > index):
+                        break
+                if anchor is None and found:
+                    anchor = found[0]
+                    if len(found) > index:
+                        break
                     continue
-                if places.on_airfield_paths(field, x, z) or not free(x, z):
-                    continue
-                found.append((x, z))
-                if at.get("prefer", "near") == "near" and len(found) > index:
-                    break
+                break
+            if found and named_ab not in aprons:
+                aprons[named_ab] = found[min(index, len(found) - 1)]
         for r in range(0, int(radius) + 1, step) if want in ("land", "water") else ():
             pts = [(cx, cz)] if r == 0 else [(cx + r * math.cos(a * math.pi / 18), cz + r * math.sin(a * math.pi / 18)) for a in range(36)]
             for x, z in pts:
