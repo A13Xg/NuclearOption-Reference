@@ -14,6 +14,7 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
   - INTENT: a comparison with what was asked;
   - every problem with a path, a rule id and a fix (`--json`).
 - The ground is the game's own: `world/terrain` is sampled from the game's terrain collision meshes, `world/features.json` holds its roads, towns, bridges and runways, and `world/places.json` names regions (the game's names first, our labels marked as such).
+- Two combined play tests (December 2026, `playtest_s0` and `playtest_s1`) settled late objectives, `crash` on ejecting, the StratoLance radar limit (275-300 m) and one radar serving three launchers, low ground down to 2 m beside the water, routes ending at their first point, bombs and rockets against armour, paired pylons, town and apron placement and air starts.
 - In-game test sessions (October 2026) settled hidden objectives, the 3D range of `reached`, how StratoLance sites must be built, and what escorts and AI vehicles do. The game's own mission Altercation was compared with its replay.
 - Measuring: 25 evaluation cases on a difficulty ladder (16 of them drafts awaiting review), failure buckets and a batch score in `evaluate.py`, and a model-agnostic runner (`eval/run.py`). No baseline score has been run yet.
 
@@ -21,14 +22,11 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
 
 ### 0. Owner play tests and reviews (needs owner)
 Everything below is built and waits on play or review; until then the default written beside each holds.
-- [ ] **needs owner:** the low-ground floor. A short play test of a few vehicles at the developers' low positions (Expedition, To Sink a Carrier) with inland controls. Default: refused only over water, a warning on ground at or below 15 m (`compile.LOW_GROUND_M`); 19 % of the built-in missions' on-ground vehicles stand at or below 15 m.
-- [ ] **needs owner:** weapon against armour (`unk.weapon-vs-armour`): hits per weapon and armour tier. Default: three hits on a target of tolerance 3 or more that the best guided weapon outrates by at most one tier, else one (`analysis.hits_needed`).
-- [ ] **needs owner:** the SAM network (`unk.sam-network`): the radar distance limit (250-400 m), how many sites engage one target, whether one radar serves several launchers; with it, play `examples/deep_strike` (picket, belt, open flank; a terrain-following start under 500 m against the StratoLance).
-- [ ] **needs owner:** vehicle routes (`unk.vehicle-route-following`, `unk.hold-false-drive`): when ground vehicles keep to their route or advance on their own.
-- [ ] **needs owner:** an objective started after its targets have died: does it complete? If not, a mission that lets the player kill the SAMs first has no route to Victory.
-- [ ] **needs owner:** ejecting over the city: does "Lost over the city" fire when the player leaves the aircraft on purpose (ejecting, or landing on a carrier)?
-- [ ] **needs owner:** town placement (`auto: "town"`, `unk.auto-town`): do units placed in a built-up area stand clear of buildings?
-- [ ] **needs owner:** apron placement (`auto: "apron"`, `unk.auto-apron`): do a munitions truck and a fuel tanker placed by it stand clear of the airbase's buildings and taxiing aircraft?
+- [ ] **needs owner:** the low-ground floor. Vehicles held at 6-7 m for 21 minutes and at 2 and 5 m, 100 m from the water, for 8 minutes (`ground.low-ground-hold`, `ground.shore-hold`). Left: decide whether to lower or drop the 15 m warning (`compile.LOW_GROUND_M`); its text still says such a spot is not play-tested.
+- [ ] **needs owner:** weapon against armour (`unk.weapon-vs-armour`): three runs (`combat.armour-pairs-2`, `combat.armour-pairs-3`): one or two hits when the weapon is rated at or above the target's tier (Auger, PAB-250, Kingpin, AGM-68, GPO-500); below tier 8 it failed three times against the bunker. Left: a weapon one tier below a target of tier 4-6, fired one round at a time; then rewrite `analysis.hits_needed` (section 2).
+- [ ] **needs owner:** the SAM network (`unk.sam-network`): fired at 275 m, not at 300 or 350 m (limit 275-300 m; the `sites` finding now uses 275 m); one radar served three launchers, which fired together (`sam.stratolance-radar-275`, `sam.shared-radar-3`). Left: play `examples/deep_strike`.
+- [ ] **needs owner:** vehicle routes (`unk.vehicle-route-following`, `unk.hold-false-drive`): five of five route tanks in two runs ended at their first point, with routes of 1 to 4 points (`ai.route-first-point-stop`, `ai.route-first-point-only`), and three hold-false APCs never moved (`ai.hold-false-still-3`). Next: the route code (section 3); whether other vehicle types do the same.
+- [ ] **needs owner:** leaving the aircraft by landing on a carrier: does `crash` fire? (Ejecting does: `obj.crash-on-eject`.)
 - [ ] **needs owner:** the changed examples in play: `deep_strike`, `column_hunt` and `area88_probe` (faction-fit swaps, the Primeva COIN player) and the `mixed` default loadout.
 - [ ] **needs owner:** review the 16 draft evaluation cases (`"status": "draft"` in `eval/cases/`); a reviewed case drops the field and counts.
 - [ ] **needs owner:** the first paid baseline run of `eval/run.py`, one score per model (the owner decides when to spend); then a score before and after each change.
@@ -37,17 +35,19 @@ Everything below is built and waits on play or review; until then the default wr
 - [ ] After the first baseline (section 0): decide whether the process line (session-log stats) should weigh into the score; today it sits beside it.
 
 ### 2. Make PASS mean playable
-- [ ] The armour-aware estimate needs more weapon and target pairs from play (section 0); the rule in `analysis.hits_needed` is one observation (`combat.armour-tier-observed`).
+- [ ] Rewrite `analysis.hits_needed` from `combat.armour-pairs-2` and `-3`: a weapon rated below tier 8 never destroyed a tier-8 bunker in three tries (today it counts the target as needing three hits), and weapons at or above the tier took one or two hits (today an MBT1 counts three).
+- [ ] Round counts for paired pylons (`loadout.paired-pylons`): a station the game names in the plural carries its mount on both sides, so the feasibility estimate, `catalogUse.py use AIRCRAFT` and the loadout text undercount by half (two `bomb_250_triple` stations: 12 PAB-250, counted 6). Extract the pylon count per station from the game's files into the catalog (`tools/extract/`), then count rounds per pylon.
 - [ ] **Faction AI as a mission tool (candidates from `analysis/area88`, needs play):** whether `startingWarheads` 0 stops the AI's nuclear weapons in a 60+ minute run (C20), what drives the ~200 s replacement cycle (C4), and whether `AIAircraftLimit` is per faction or per airbase (7 aircraft were alive at once when a carrier was a second base). Then promote the settled ones to `library/facts.json` and warn in RELIES ON when a mission can run past 45 minutes with unrestricted warheads.
-- [ ] Air starts keep the 5,000 m AGL default (decided 2026-12-09); make it an error only if play shows aircraft crashing or ignoring objectives.
+- [ ] Air starts keep the 5,000 m AGL default (decided 2026-12-09): one AI Fighter1 at the default flew and landed normally (`ai.air-start-default-played`); make it an error only if play shows aircraft crashing or ignoring objectives.
 
 ### 3. Agent understanding
-- Nothing open. (The Opal Airport service point was checked against the game's prefab in December 2026: see Done.)
+- [ ] Warn (rule) when a `reveal` action sits in a `start: true` event: it has no faction and reveals nothing (`out.reveal-needs-faction`); suggest a `seconds: 1` event.
+- [ ] Read the game's ground-vehicle route code (ilspycmd, one type at a time) to explain why every route tank ended at its first point (`ai.route-first-point-stop`, `ai.route-first-point-only`). Until then, warn (rule) when a vehicle route has more than one point: later points are not followed.
 
 ### 4. Open questions for play (needs owner)
 The play tests the tools depend on are in section 0. Also open:
 - Playing the original Midnight Hammer and Night Rescue missions: their files are not on this machine.
-- `unk.player-aircraft-choice` and `unk.helo-air-start-speed`: documented as unknowns, no fact yet.
+- `unk.player-aircraft-choice`: documented as an unknown, no fact yet. `unk.helo-air-start-speed`: AttackHelo1 settled (`ai.helo-air-start`); other helicopters open.
 
 ### 4b. Player briefing
 - [ ] The auto variant follows how specialised the tasks are (`pick_variant`): the clock alone no longer counts as a way to fail, so a limit plus one protected unit is Standard, not Full. Revisit the thresholds after the first field-test briefings.
@@ -57,6 +57,8 @@ The play tests the tools depend on are in section 0. Also open:
 - [ ] `ops` edits the built file only; editing a built or editor-saved mission back into a spec is not supported. There is no `undo` for `add`/`set`/`remove` (`spec.json` can be kept in git).
 
 ## Done
+- **December 2026, N+1: the second combined play test (playtest_s1).** One played run (8 minutes): a StratoLance fired with its radar 275 m away and one radar served three launchers (the `sites` limit is now 275 m); five of five route tanks over two runs ended at their first route point; trucks at 2 and 5 m beside the water held; the Auger (10) destroyed a tier-8 bunker with one hit, nine PAB-250 (7) did not, and one or two PAB-250 or Kingpins destroyed a pillbox and two MBT1; a station named in the plural carries its mount on both sides. Every test objective's marker appeared when expected. Recorded in `library/facts.json`.
+- **December 2026, N: the combined play test (playtest_s0).** One played run settled: an objective started after its target is gone completes at once; `crash` fires on ejecting; StratoLance radar limit 250-300 m, a shared radar and two sites on one target; low ground at 6-7 m; `auto: town` and `auto: apron` stand clear (the apron pair now kept together); default AI air start and AttackHelo1 air starts fly; a reveal needs a faction objective. Recorded in `library/facts.json`; replays record only destroyed and repaired events, so test objectives spawn marker units.
 - **Slimming:** `archive/` and dead code removed; `validate_mission.py` is a library; Python 3.10+; pyflakes and pytest in CI.
 - **Whole-spec workflow:** `new`/`build --spec FILE|-` (every problem at once); `show` lists group members; patterns refuse a map they do not build on. The player's start can be placed relative to a unit (a carrier).
 - **Placement:**

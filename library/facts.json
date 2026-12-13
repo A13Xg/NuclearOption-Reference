@@ -912,6 +912,15 @@
    "status": "observed"
   },
   {
+   "id": "out.reveal-needs-faction",
+   "text": "RevealUnit reveals the units to the faction of the objective that fires it (the game's code sends the tracking update through that objective's faction HQ). Fired from Mission Start, which has no faction, it revealed nothing: the enemy targets appeared on the player's map only when the player flew close. The same RevealUnit fired from a Boscali WaitSeconds objective at 1 s put them on the Boscali player's map at once (one played run each, December 2026).",
+   "entities": [
+    "outcome.RevealUnit",
+    "trigger.start"
+   ],
+   "status": "observed"
+  },
+  {
    "id": "out.funds-units",
    "text": "GiveScore funds are in millions: 5000 shows as $5.0b for the player (player funds and faction funds were both 5000).",
    "entities": [
@@ -1319,6 +1328,200 @@
     "airbase.native"
    ],
    "status": "data"
+  },
+  {
+   "id": "obj.started-after-target-gone",
+   "text": "A DestroyUnits objective started after its target no longer exists completes as soon as it starts: one whose target a RemoveUnit removed at 20 s fired when started at 60 s, and one whose target the player destroyed at about 90 s fired when started at 450 s (each within about 2 s). A mission that lets the player destroy targets before their objective starts still completes it.",
+   "entities": [
+    "objective.DestroyUnits",
+    "outcome.StartObjective"
+   ],
+   "status": "observed",
+   "runs": "one played run (combined test, December 2026)"
+  },
+  {
+   "id": "obj.crash-on-eject",
+   "text": "CrashAircraft completes when the player ejects: ejecting over a town completed it and its EndGame fired; Player.log wrote '[CrashAircraftObjective] Eject landed:False nearAirbase:False' then 'FinishGame Defeat'.",
+   "entities": [
+    "objective.CrashAircraft"
+   ],
+   "status": "observed",
+   "runs": "one played run (combined test, December 2026)"
+  },
+  {
+   "id": "sam.stratolance-radar-300",
+   "text": "A StratoLance launcher (SAMTrailer1) did not fire with its HLT-R radar truck 300 m away, nor with one 350 m away, while an enemy Fighter1 circled 2.7-5.5 km from it at 1,500-3,100 m above the ground for 75 s and 138 s. With sam.stratolance-radar-near (fired at 40-250 m) and sam.stratolance-radar-275 (fired at 275 m) the limit lies between 275 and 300 m.",
+   "entities": [
+    "vehicle",
+    "unit.vehicle"
+   ],
+   "status": "observed",
+   "runs": "one played run (combined test, December 2026)"
+  },
+  {
+   "id": "sam.shared-radar",
+   "text": "One HLT-R radar truck served two StratoLance launchers placed 100 m either side of it: both launched at the same moment at one Fighter1 and destroyed it.",
+   "entities": [
+    "vehicle",
+    "unit.vehicle"
+   ],
+   "status": "observed",
+   "runs": "one played run (combined test, December 2026)"
+  },
+  {
+   "id": "sam.multi-site-engage",
+   "text": "Two StratoLance sites 3 km apart engaged one target within 4 s: three missiles (one from a site with its radar 40 m away, two from the shared-radar pair). A launcher spawned by SpawnUnit with its radar fired 7 s after spawning.",
+   "entities": [
+    "vehicle",
+    "outcome.SpawnUnit"
+   ],
+   "status": "observed",
+   "runs": "one played run (combined test, December 2026)"
+  },
+  {
+   "id": "ground.low-ground-hold",
+   "text": "Vehicles (HLT-L) placed on flat ground 6-7 m above sea level, 225 m and over 300 m from the water on Heartland's south coast, stayed in place, kept their height and survived a 21-minute run, as did inland controls at 85 and 155 m.",
+   "entities": [
+    "unit.vehicle"
+   ],
+   "status": "observed",
+   "runs": "one played run (combined test, December 2026)"
+  },
+  {
+   "id": "placement.auto-town-played",
+   "text": "Three vehicles placed by auto: 'town' in Heartland's city1 built-up area stood on its streets, clear of buildings, and survived a 21-minute run.",
+   "entities": [
+    "position.auto"
+   ],
+   "status": "observed",
+   "runs": "one played run (combined test, December 2026)"
+  },
+  {
+   "id": "placement.auto-apron-played",
+   "text": "A munitions truck (HLT-M) and a fuel tanker (HLT-FT) placed by auto: 'apron' at Maris Airport stood clear of buildings and taxiing aircraft and served the player: rearm and refuel both worked. The two sites (index 0 and 1) were 628 m apart, across the runway, so the player had to stop twice, 58 m from the tanker and 21 m from the munitions truck.",
+   "entities": [
+    "position.auto"
+   ],
+   "status": "observed",
+   "runs": "one played run (combined test, December 2026)"
+  },
+  {
+   "id": "ai.hold-false-still-3",
+   "text": "Three Linebreaker APCs with holdPosition false and no route stayed still for 21 minutes: one 4 km from an enemy-owned airbase (Sandrift), one 2.7 km from two enemy tanks (which also held), one 30 km from any enemy.",
+   "entities": [
+    "unit.vehicle"
+   ],
+   "status": "observed",
+   "runs": "one played run (combined test, December 2026)"
+  },
+  {
+   "id": "ai.route-first-point-stop",
+   "text": "Two MBT1 with holdPosition false and a 2-3 point route both stopped at their first route point: one drove past it about 1 km towards the second point, turned back by 304 s and stopped at the first; the other stopped at the first at 109 s (the second was 200 m on) and never reached the third. The second ignored an enemy truck about 1.9 km away.",
+   "entities": [
+    "unit.vehicle",
+    "vehicle.route"
+   ],
+   "status": "observed",
+   "runs": "one played run (combined test, December 2026)"
+  },
+  {
+   "id": "ai.air-start-default-played",
+   "text": "An AI Fighter1 spawned at the 5,000 m AGL default (5,015 m) flew normally: it climbed to about 7,400 m, descended from about 950 s and landed at Maris Airport (its faction's), where it was removed at 1,153 s; the faction then launched a new Fighter1 there.",
+   "entities": [
+    "unit.aircraft"
+   ],
+   "status": "observed",
+   "runs": "one played run (combined test, December 2026)"
+  },
+  {
+   "id": "ai.helo-air-start",
+   "text": "An AI AttackHelo1 air-started 300 m above the ground at 200 m/s (the compiler default) slowed to about 25 m/s within 6 s without crashing; one started at 60 m/s did the same. Both, with empty loadouts, flew to an enemy bunker 13 km away and hovered about 20 m above the ground beside it until the run ended.",
+   "entities": [
+    "unit.aircraft"
+   ],
+   "status": "observed",
+   "runs": "one played run (combined test, December 2026)"
+  },
+  {
+   "id": "combat.armour-pairs-2",
+   "text": "Hits that destroyed targets (weapon armour-tier effectiveness in brackets): one AGM-68 (7.9) a tier-6 MBT1 (tolerance 3); one AGM-48 (7) a tier-4 Linebreaker APC (1.5); one AGM-68 a tier-5 pillbox (5); one to three AGM-48 another pillbox (three fired, the player saw one hit); one GPO-500 (8) a tier-8 munitions bunker (3); the 35 mm gun (5) an MBT1 and an APC (about 6 s of fire). Six AGM-68 (7.9) did not destroy a second tier-8 munitions bunker. A weapon rated below the target's tier failed against tier 8 twice (here and combat.armour-tier-observed); one at or above it succeeded.",
+   "entities": [
+    "weapon",
+    "vehicle",
+    "building"
+   ],
+   "status": "observed",
+   "runs": "one played run (combined test, December 2026)"
+  },
+  {
+   "id": "replay.recorder-events",
+   "text": "The NOBlackBox 0.3.8.5 recorder writes only two event kinds, 'Has been destroyed' and 'Has been repaired' (90 recordings checked): no objectives, messages or mission end. Units removed by RemoveUnit got a 'destroyed' message; vehicles the player destroyed were only removed from the recording, without one. To see an objective complete in a replay, have it spawn a held-back marker unit.",
+   "entities": [
+    "outcome.SpawnUnit"
+   ],
+   "status": "observed",
+   "runs": "one played run (combined test, December 2026)"
+  },
+  {
+   "id": "sam.stratolance-radar-275",
+   "text": "A StratoLance launcher (SAMTrailer1) with its HLT-R radar truck 275 m away fired: spawned with its radar at 30 s, it launched 8 s after an enemy Fighter1 appeared about 2-3.5 km from it at 3,000 m, and the one missile destroyed the fighter 8 s later. With sam.stratolance-radar-300 the limit lies between 275 and 300 m.",
+   "entities": [
+    "vehicle",
+    "unit.vehicle",
+    "outcome.SpawnUnit"
+   ],
+   "status": "observed",
+   "runs": "one played run (combined test 2, December 2026)"
+  },
+  {
+   "id": "sam.shared-radar-3",
+   "text": "One HLT-R radar truck served three StratoLance launchers placed 100 m from it at 0, 120 and 240 degrees: all three launched together at one Fighter1 11 s after it appeared about 3 km away at 3,000 m, and again 12 s later; the first salvo burst within about 100 m of it and it was destroyed 5 s after, the second salvo missed. One radar can serve at least three launchers.",
+   "entities": [
+    "vehicle",
+    "unit.vehicle"
+   ],
+   "status": "observed",
+   "runs": "one played run (combined test 2, December 2026)"
+  },
+  {
+   "id": "ai.route-first-point-only",
+   "text": "Three MBT1 with holdPosition false and routes of 1, 2 and 4 points, side by side on flat open ground, each ended at its first route point: the 4-point tank stopped at its first point 1.2 km on at 84 s and stayed for the remaining 400 s; the 2-point tank drove about 950 m past its first point towards the second, turned back at about 226 s and stopped at the first at 303 s (as in ai.route-first-point-stop); the 1-point tank reached its only point 4.8 km on at 464 s, after a detour of about 1.4 km west and back that began, like the 2-point tank's turn, at about 226 s near The Farm. No enemy was within 20 km. With ai.route-first-point-stop, five of five route tanks in two runs ended at their first point: route points after the first are not followed.",
+   "entities": [
+    "unit.vehicle",
+    "vehicle.route"
+   ],
+   "status": "observed",
+   "runs": "one played run (combined test 2, December 2026)"
+  },
+  {
+   "id": "ground.shore-hold",
+   "text": "Vehicles (HLT-L) placed on ground 2 m and 5 m above sea level, 100 m from the water (one on Heartland's south coast, one in the centre), stayed in place and kept their height for the whole 8-minute run, as did inland controls at 18 and 20 m. With ground.low-ground-hold (6-7 m, 21 minutes) no vehicle on low ground has sunk or moved in two runs.",
+   "entities": [
+    "unit.vehicle"
+   ],
+   "status": "observed",
+   "runs": "one played run (combined test 2, December 2026)"
+  },
+  {
+   "id": "combat.armour-pairs-3",
+   "text": "Hits on targets (weapon armour-tier effectiveness in brackets): one GPO-2P Auger (10) destroyed a tier-8 munitions bunker (tolerance 3); one PAB-250 (7) destroyed a tier-5 pillbox; two PAB-250 released together destroyed a tier-6 MBT1, as did two AGR-24 Kingpin rockets (7) fired together; nine PAB-250 (7) whose last recorded points lay 5-38 m from a second tier-8 munitions bunker did not destroy it. A weapon rated below tier 8 has now failed against a tier-8 bunker three times (AGM-48, AGM-68, PAB-250: combat.armour-tier-observed, combat.armour-pairs-2); weapons at or above the target's tier destroyed it with one or two hits every time.",
+   "entities": [
+    "weapon",
+    "vehicle",
+    "building"
+   ],
+   "status": "observed",
+   "runs": "one played run (combined test 2, December 2026)"
+  },
+  {
+   "id": "loadout.paired-pylons",
+   "text": "A CAS1 (A-19 Brawler) station whose name is plural ('Inner Wing Pylons', 'Middle Wing Pylons', 'Outer Fuselage Pylons') carries its mount on two pylons, one each side: two bomb_250_triple stations (PAB-250 x3) released 12 PAB-250 in one sortie, and one trigger pull released two PAB-250, or two AGR-24 from a Rocket2_4Pod station. A mount's round count is per pylon, so such a station carries twice the rounds the mount names. The catalog does not yet record how many pylons a station has.",
+   "entities": [
+    "aircraft",
+    "weapon"
+   ],
+   "status": "observed",
+   "runs": "one played run (combined test 2, December 2026)"
   }
  ]
 }
