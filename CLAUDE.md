@@ -27,4 +27,4 @@ Everything tracked is published. `tests/test_publication.py` enforces most of th
 - **Credit and licence:** the repository is CC BY-NC 4.0 (`LICENSE`). Copied or adapted work from others needs its own compatible licence and credit; ask the owner before adding any.
 
 ## Working on the repository itself
-`ONBOARDING.md` explains the pieces; `ROADMAP.md` is the only planning document. Tests: `python -m pytest`; lint: `python -m pyflakes tools tests eval`.
+`ONBOARDING.md` explains the pieces; `ROADMAP.md` is the only planning document. Check everything CI checks with `python tools/check.py` (lint, then tests); `--ci` runs it on every Python version CI uses (through uv).

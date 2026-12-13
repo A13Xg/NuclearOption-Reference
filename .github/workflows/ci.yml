@@ -1,0 +1,48 @@
+name: ci
+
+# One workflow: lint + tests (tools/check.py) on the oldest and newest supported Python, then, on a push to
+# main that passed, the repository's own version bump (tools/version.py). The bump is pushed with the
+# workflow's token, and GitHub never starts a workflow from a push made with that token, so it cannot loop.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}   # a newer PR push cancels; main runs one after another
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04          # has Google Chrome, so the briefing's browser tests run too
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.13"]   # tools/check.py CI_PYTHONS
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: python tools/check.py
+
+  version:
+    needs: check
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 tools/version.py bump incremental
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "version: bump to $(python3 tools/version.py show)"
+          git pull --rebase && git push

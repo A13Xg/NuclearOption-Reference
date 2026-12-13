@@ -62,7 +62,7 @@ A Steam library on another drive changes the install and workshop rows; set `NUC
 
 For maintainers only (the agent never runs it): `python tools/extract/catalog_check.py` compares the catalog field by field with a local game install (the Encyclopedia, the WeaponInfo and WeaponMount assets, the unit prefabs, and the faction platoons in `registries/faction-use.json`; about 7,500 values). It reads the game read-only with UnityPy (`requirements-extract.txt`), writes nothing, never runs in CI or the tests, and exits 1 when something differs beyond the expected differences it names: descriptions composed for mounts the game gives none (the ECM pod, the tail hooks), scenery's value kept only as `stats.cost`, and the game's disabled content, which the catalog leaves out. Run it after a game update.
 
-Also for maintainers: `python tools/extract/places.py --missions DIR` rebuilds `world/places.json` (regions derived from the ground grid; names from the map prefab's airbases and the 39 built-in missions, each place marked `game` or `repository label`, with its evidence; a place named only in mission text is anchored by a named place and its quote is checked) and `python tools/extract/render_maps.py` redraws `world/maps/*.png` (numpy and Pillow, `requirements-extract.txt`).
+Also for maintainers: `python tools/extract/places.py --missions DIR` rebuilds `world/places.json` (regions derived from the ground grid; names from the map prefab's airbases and the 39 built-in missions, each place marked `game` or `repository label`, with its evidence; a place named only in mission text is anchored by a named place and its quote is checked) and `python tools/extract/render_maps.py` redraws `world/maps/*.png` (numpy and Pillow, `requirements-extract.txt`); `python tools/extract/render_banner.py` redraws the README banner `docs/banner.png` from the same grid.
 
 The numbers the tools assume where the game gives none (the 300 m attack height, the 150 m/s cruise speed, the 300 s rearm turnaround, the 5,000 m AGL air-start default, the aircraft mix of `compose front`) are in `tools/nomlib/defaults.py`, each marked as a design default or a measurement with its source.
 
@@ -106,14 +106,14 @@ Keeping, exporting and listing:
 
 ## Tests
 
-`pip install -r requirements-dev.txt`, then `python -m pytest` from the repository root. The suite builds every pattern, compiles the `use` fragment of every catalog unit and weapon mount, runs the documented commands, a full build-and-install cycle and bad input. It redirects `work/`, `exportedMissions/`, `logs/`, the backup folder and the game folder into a temporary directory. `python -m pyflakes tools tests eval` is the lint step. Both run in CI (`.github/workflows/tests.yml`). Add a test with every new component, rule or fix.
+`pip install -r requirements-dev.txt`, then `python -m pytest` from the repository root. The suite builds every pattern, compiles the `use` fragment of every catalog unit and weapon mount, runs the documented commands, a full build-and-install cycle and bad input. It redirects `work/`, `exportedMissions/`, `logs/`, the backup folder and the game folder into a temporary directory. `python -m pyflakes tools tests eval` is the lint step. `python tools/check.py` runs both, exactly as CI does; `--py 3.10` or `--ci` (every version CI uses) runs them through uv on other Pythons. CI is one workflow, `.github/workflows/ci.yml`: `check.py` on Python 3.10 and 3.13 for every pull request and push to `main`, then the version bump. Add a test with every new component, rule or fix.
 
 ## This repository's own version, and the pre-push ledger
 
 This is about the state of the repository itself (this tooling), not a mission's version.
 
 **Version** (`VERSION` at the repo root, `tools/version.py`): `major.minor.incremental`.
-- `incremental` is bumped automatically by 1 on every push to `main` by `.github/workflows/version.yml` (it runs `python tools/version.py bump incremental` and pushes the result back with a `[skip ci]` commit, which both this workflow and `tests.yml` skip so the bump-back commit doesn't loop or re-trigger a test run).
+- `incremental` is bumped automatically by 1 on every push to `main` that passes its checks, by the `version` job of `.github/workflows/ci.yml` (`python tools/version.py bump incremental`, pushed back with the workflow's token; GitHub starts no workflow from such a push, so it cannot loop).
 - `incremental` is capped at 9: the push that would make it 10 instead bumps `minor` by 1 and resets `incremental` to 0 (`1.4.9` -> `1.5.0`, never `1.4.10`).
 - `major` (a large, breaking-shaped change) and `minor` (a new feature or sizeable change not worth calling major) are uncapped and are bumped by judgment, with `python tools/version.py bump major` or `bump minor`, as part of the commit that earns the bump. `python tools/version.py show` prints the current version.
 

@@ -6,8 +6,8 @@ with NO_VERSION_FILE (tests do this; see tests/conftest.py).
   major        a large, breaking-shaped change. Bumped by judgment, never automatically. Uncapped.
   minor        a new feature or a sizeable change too small to call major. Bumped by judgment, and also
                automatically whenever incremental rolls over (see below). Uncapped.
-  incremental  bumped by exactly 1 on every push to main (the "version" GitHub Actions workflow calls
-               `bump incremental`). Capped at 9: the push that would make it 10 instead bumps minor by 1
+  incremental  bumped by exactly 1 on every push to main that passes CI (the version job of
+               .github/workflows/ci.yml calls `bump incremental`). Capped at 9: the push that would make it 10 instead bumps minor by 1
                and resets incremental to 0, i.e. 1.4.9 -> 1.5.0, never 1.4.10.
 
 Usage: python tools/version.py [show] [--json]        print the current version

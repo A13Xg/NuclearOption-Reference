@@ -29,6 +29,8 @@ own files, and observations of how the game behaves. In particular:
   world/terrain/ (ground grids rebuilt from the game's terrain meshes)
   world/features.json, world/places.json, world/maps/, world/maps.json,
   world/coordinates.json
+  docs/banner.png (its relief is drawn from the ground grid; the text and
+  overlay are this repository's own)
   registries/ (airbases, faction use, AI landings)
   schema/ (the game's mission file format)
   library/facts.json, library/unknowns.json, library/relations.json

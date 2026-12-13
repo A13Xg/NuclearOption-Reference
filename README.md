@@ -1,3 +1,18 @@
+<p align="center">
+  <img src="docs/banner.png" alt="Nuclear Option Mission Builder: plain words in, a playable mission.json out" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/A13Xg/NuclearOption-Reference/actions/workflows/ci.yml"><img src="https://github.com/A13Xg/NuclearOption-Reference/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="VERSION"><img src="https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FA13Xg%2FNuclearOption-Reference%2Fmain%2FVERSION&query=%24&label=version&color=ff7a3c" alt="Version"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-CC%20BY--NC%204.0-lightgrey" alt="Licence: CC BY-NC 4.0"></a>
+  <img src="https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/mission%20format-JsonVersion%206-2ea44f" alt="Mission format: JsonVersion 6">
+  <a href="https://store.steampowered.com/app/2168680/Nuclear_Option/"><img src="https://img.shields.io/badge/game-Nuclear%20Option-1b2838?logo=steam&logoColor=white" alt="Game: Nuclear Option on Steam"></a>
+  <img src="https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex%20%7C%20any%20LLM-8a63d2" alt="Agent-ready">
+  <img src="https://img.shields.io/badge/unofficial-community%20project-555" alt="Unofficial community project">
+</p>
+
 # Nuclear Option Mission Builder
 
 Build, check and edit [Nuclear Option](https://store.steampowered.com/app/2168680/Nuclear_Option/) custom missions from a short JSON description, by hand or with an LLM agent. The output is a mission file the game loads (`JsonVersion` 6, game 0.34.1 or later).
@@ -42,6 +57,16 @@ python tools/missionEngine.py add my_mission units @tank.json     # tank.json: t
 
 For an LLM agent, give it `skills/nuclear-option-missions/SKILL.md`; it is the complete instruction set. A terminal agent opened in the repository root (Claude Code, Codex and the like) is sent there by `CLAUDE.md` / `AGENTS.md`.
 
+## The maps
+
+The tools know the ground of both maps: heights sampled from the game's own terrain, its roads, towns, bridges and runways, and named places. `catalogUse.py map MAP` gives the same in text for an agent.
+
+<p align="center">
+  <img src="world/maps/Terrain1.png" alt="Heartland" height="300">
+  <img src="world/maps/Terrain_naval.png" alt="Ignus Archipelago" height="300">
+</p>
+<p align="center"><sub>Heartland (left) and the Ignus Archipelago (right), drawn by <code>tools/extract/render_maps.py</code> from the repository's ground grid.</sub></p>
+
 ## What is here
 
 | Path | Contents |
@@ -60,8 +85,9 @@ For an LLM agent, give it `skills/nuclear-option-missions/SKILL.md`; it is the c
 | `library/` | The vocabulary of the spec: `components/` (triggers, actions, units), `patterns/` (starting specs), `entities/` (what each mission field means), `facts.json`, `unknowns.json` |
 | `registries/` | Native airbases with their centres, which aircraft were seen to land where, and which side the game's own missions and faction definitions give each unit type (`faction-use.json`) |
 | `world/` | Map keys, the grid reference system, the ground heights sampled from the game's terrain meshes (`world/terrain`, made by `tools/extract/terrain.py`) and the game's roads, bridges, built-up areas and runways (`world/features.json`); the regions and named places of each map (`world/places.json`, made by `tools/extract/places.py`: the game's own names marked `game`, our descriptive labels marked `repository label`) and a picture of each map (`world/maps/*.png`, made by `tools/extract/render_maps.py`; `catalogUse.py map MAP` gives the same in text) |
+| `docs/` | The README banner (`banner.png`, drawn by `tools/extract/render_banner.py` from the ground grid: no game artwork) |
 | `examples/` | The blank mission the compiler starts from (`empty-mission-both-factions.json`), and worked missions, each a folder with the `generate_spec.py` that writes its spec (`iron_dawn` also keeps the spec and brief) |
-| `tests/` | The regression suite: `pip install -r requirements-dev.txt`, then `python -m pytest` (it runs in CI on every pull request) |
+| `tests/` | The regression suite: `pip install -r requirements-dev.txt`, then `python tools/check.py` (lint and tests, as CI runs them on every pull request and push) |
 | `work/` | Created when you build: one folder per mission with its `spec.json` and the built `NAME.json` (not tracked) |
 | `exportedMissions/` | Created by `install`/`export`: a copy of each exported mission, ready to drop into the game's Missions folder, with its `logs/` (not tracked) |
 | `logs/` | Session logs, one folder per mission and one sub-folder per run: the conversation and every tool call (not tracked; see ONBOARDING) |
