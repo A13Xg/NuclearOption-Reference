@@ -159,6 +159,18 @@ def test_point_defence_adds_rounds():   # island_strike field test: RAM-45 from 
     assert out and "point defence" in out[0]
 
 
+def test_an_infrared_sam_counts_as_point_defence():   # IRM-S2 antiMissile 0.45 in the game's data; fired at AGM-68s in deep_strike (sam.ir-sam-in-town-short)
+    from nomlib import analysis
+    from nomlib.compile import compile_spec
+    sam = {"kind": "vehicle", "id": "Guard", "type": "Linebreaker_SAM", "faction": "Primeva", "hold": True, "at": {"auto": "land", "near": EAST}}
+    tgt = {"kind": "vehicle", "id": "Radar", "type": "HLT-R", "faction": "Primeva", "hold": True, "at": {"unit": "Guard", "range": 200, "bearing": 90}}
+    s = spec_with(units=[sam, tgt], events=kill_all(["Radar"]), airbases=MARIS)
+    m = compile_spec(copy.deepcopy(s))["mission"]
+    us = analysis.units(m)
+    t = next(u for u in us if u["id"] == "Radar")
+    assert "Guard" in analysis.point_defence(t, us, "Terrain1")
+
+
 def test_difficulty_rating_and_intent():
     sam = {"kind": "vehicle", "id": "Guard", "type": "RadarSAM1", "faction": "Primeva", "hold": True, "at": {"auto": "land", "near": EAST}}
     s = spec_with(units=[sam], events=kill_all(["Guard"]), airbases=MARIS)

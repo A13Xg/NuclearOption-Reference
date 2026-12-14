@@ -226,8 +226,9 @@ def point_defence(t, us, map_name):
 
 def _point_defence(t, us, map_name):
     """Ids of the units of t's faction (t included) that may shoot down guided rounds aimed at t: a weapon with an antiMissile role of 0.4 or more
-    that reaches t, with a line of sight, and is not an infrared missile. RAM-45 (Boltstrike, Shard corvette) and StratoLance did so against ARAD-116s
-    in play; the Linebreaker SAM's IRM-S2 did not, against ARAD-116s nearby or an AGM-68 aimed at it."""
+    that reaches t, with a line of sight. RAM-45 (Boltstrike, Shard corvette) and StratoLance did so against ARAD-116s in play (combat.point-defence).
+    Infrared launchers count too: the game rates the IRM-S2 antiMissile 0.45, and in deep_strike belt Linebreaker SAMs fired IRM-S2 that ended
+    54-125 m from the player's AGM-68s in flight (sam.ir-sam-in-town-short), though in the island_strike runs they engaged only the aircraft."""
     out = []
     for e in us:
         if e["faction"] != t["faction"] or e["list"] == "aircraft" or not overlaps(e, t):
@@ -236,7 +237,7 @@ def _point_defence(t, us, map_name):
             continue
         d = math.hypot(e["x"] - t["x"], e["z"] - t["z"])
         for w in e["info"]["weapons"]:
-            if w["anti_missile"] >= POINT_DEFENCE and w["seeker"] != "IR" and d <= w["range_m"] and (
+            if w["anti_missile"] >= POINT_DEFENCE and d <= w["range_m"] and (
                     e is t or not w["los"] or w["category"] == "launcher" or line_of_sight(map_name, (e["x"], e["y"] + 4.0, e["z"]), (t["x"], t["y"] + 30.0, t["z"]))):   # a missile launcher shoots a round down in the air, wherever the target stands (deep_strike b3)
                 out.append(e["id"])
                 break

@@ -100,9 +100,11 @@ def site(id, faction, centre, from_bearing, open_flank=None, pairs=2, picket_m=1
     The picket is a radar truck and an infrared SAM, far out and weak. The belt is `pairs` StratoLance launchers each with a radar truck 40 m away, spread across the
     approach (never within 30 degrees of `open_flank`, so that side is a way round). Returns also "centre" and "extent_m" (0 for one objective). The core is the faction's platoon radar SAM (Boltstrike) and two of its platoon
     anti-air guns beside the centre; those three shoot down the player's guided rounds (antiMissile 0.4 or more). `core_intercepts=False` makes the core three of the
-    faction's infrared SAMs instead, which do not, so missiles and bombs reach the centre. A StratoLance (50 km) shoots down the player's guided rounds anywhere in its
+    faction's infrared SAMs instead. They intercept less: the game rates their IRM-S2 antiMissile 0.45 too, and in deep_strike belt Linebreaker SAMs fired
+    at the player's AGM-68s (sam.ir-sam-in-town-short), but in the island_strike runs they engaged only the aircraft (combat.point-defence), so more of the
+    missiles and bombs reach the centre; the feasibility estimate counts them as point defence. A StratoLance (50 km) shoots down the player's guided rounds anywhere in its
     range, so a belt of them covers the centre too (flown in deep_strike: every round fired ended in the air next to a StratoLance missile). `belt_intercepts=False`
-    makes the belt an infrared SAM and the faction's platoon IFV at each position, which do not intercept. `avoid` (unit, group or event ids of the spec) goes into
+    makes the belt an infrared SAM and the faction's platoon IFV at each position, which intercept less (the infrared SAM only at short range, as in the core). `avoid` (unit, group or event ids of the spec) goes into
     every auto site, so the compiler keeps them clear of those (auto `avoid`).
     `objectives` (two or more (x, z) points; `centre` is then ignored and may be None) defends a group of objectives as one site: the picket and the belt
     stand their usual distances beyond the outermost objective (measured from the objectives' centroid), the core radar SAM stands behind the centroid,
