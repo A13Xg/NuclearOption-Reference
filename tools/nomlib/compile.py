@@ -744,7 +744,7 @@ class Compiler:
             return
         if fac == "" and kind in ("aircraft", "vehicle", "ship"):
             self.rely(None, f"{where} ({uid})", "unk.neutral-units")
-        if kind in ("vehicle", "ship") and u.get("waypoints"):
+        if kind == "ship" and u.get("waypoints"):   # vehicles drive over the map's own roads (ai.vehicle-roads); sea lanes are not known
             self.rely(None, f"{where} ({uid})", "unk.roads")
         self.positions[uid] = (x, z)
         self.headings[uid] = hdg

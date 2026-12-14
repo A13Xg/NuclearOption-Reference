@@ -1554,6 +1554,28 @@
    "runs": "one played run (focused test playtest_s3, December 2026)"
   },
   {
+   "id": "ai.route-paced-drive",
+   "text": "Routes timed with pace 'drive' (one hidden timer per point, chained from the planned arrival at the point before at 0.75 of the catalog top speed) were driven through. A lone MBT1 on eight points 300 m apart on flat ground never stopped and reached each point within a second of the plan (the last at 172 s, planned 172 s), at a mean 14.1 m/s. A column of three Linebreaker IFVs spawned at 61 s by a timer drove an 8.2 km, 7-point route on its own (mean 16.8 m/s while moving, 0.86 of its 19.4 m/s top speed): it ran ahead of the plan on the 2.5 km second leg and waited 18 s at its end; the planned points, 30-150 m off the road, were passed at up to 150 m; the lead reached the last point at 674 s, 48 s after the straight-line plan, because the road is longer. The three stayed together.",
+   "entities": [
+    "unit.vehicle",
+    "vehicle.route",
+    "group.convoy"
+   ],
+   "status": "observed",
+   "runs": "one played run (focused test playtest_s4, December 2026)"
+  },
+  {
+   "id": "ai.vehicle-roads",
+   "text": "Ground vehicles drive between route points over the map's own roads, not in a straight line: the IFV column of ai.route-paced-drive kept to Heartland's road (median 26 m and 90 % of its track within 47 m of the game's road centreline, sampled every 100 m) while straying up to 538 m (median 90 m) from the straight legs between its points. The game's code agrees: every destination a vehicle is given is path-found over the level's road network (GroundVehicle). Roads drawn in a mission are a different thing (unit.roads-no-effect).",
+   "entities": [
+    "unit.vehicle",
+    "vehicle.route",
+    "road"
+   ],
+   "status": "observed",
+   "runs": "one played run (focused test playtest_s4, December 2026), and the game code"
+  },
+  {
    "id": "combat.armour-one-tier-below",
    "text": "AGR-18 Lynchpin rockets (armour-tier effectiveness 5.1), fired in pairs from the T/A-30's two-pylon stations, against tier-6 targets: one pair destroyed an MBT1; a second MBT1 survived one pair and was destroyed by the second; a medium hangar (tier 6) was destroyed after three pulls (six rockets, last recorded points 48-82 m away). One pair destroyed a tier-4 Linebreaker APC. A weapon about one tier below a tier-6 target destroyed it with two to six rounds.",
    "entities": [
