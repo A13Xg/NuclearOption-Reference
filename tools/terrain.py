@@ -103,8 +103,8 @@ def is_open_water(map_name, x, z, clear=100.0):
 
 def is_flat_land(map_name, x, z, radius=60.0, min_height=15.0, max_relief=6.0):
     """True if the ground is above min_height and flat within radius (relief at most max_relief). The defaults are design margins, kept in December 2026
-    when the ground grid was replaced: 15 m keeps auto sites off the low coastal ground the compiler warns about (not a measured limit; the game's own
-    missions use lower ground), and 6 m is the relief of the runway strip that tested fine (tanks on 37-43 m of relief fell or never moved)."""
+    when the ground grid was replaced: 15 m keeps auto sites clear of the coast (not a measured limit: vehicles held at 2-7 m in play and the game's own
+    missions use lower ground; the compiler warns only below 2 m), and 6 m is the relief of the runway strip that tested fine (tanks on 37-43 m of relief fell or never moved)."""
     if not in_bounds(map_name, x, z):
         return False
     r = relief(map_name, x, z, radius)

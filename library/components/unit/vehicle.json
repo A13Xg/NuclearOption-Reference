@@ -63,6 +63,15 @@
       "doc": "Waypoints [{x, z}] it drives to, in order; makes it move only if hold is false."
     },
     {
+      "name": "pace",
+      "type": "enum",
+      "required": false,
+      "enum": [
+        "drive"
+      ],
+      "doc": "'drive': the route is driven through without waiting: the compiler gives every point after the first its own hidden timer, from the planned arrival at the point before (ROUTE_PACE of the top speed), counted from the spawn. Not with 'after' on the route's points."
+    },
+    {
       "name": "skill",
       "type": "number",
       "required": false,
@@ -76,7 +85,7 @@
       "doc": "The id of the intent.plan entry this unit fulfils (the plan, REFERENCE.md). INTENT counts the units of each entry, PLACEMENT lists the entry, and an aircraft with no loadout takes its entry's loadout."
     }
   ],
-  "compiles_to": "an entry in 'vehicles', y = ground height + 3 (refused over water, ground at or below 0 m; a warning on ground at or below 15 m)",
+  "compiles_to": "an entry in 'vehicles', y = ground height + 3 (refused over water, ground at or below 0 m; a warning on ground below 2 m, the lowest played)",
   "requires": [],
   "pitfalls": [
     "Never put a ship key here.",

@@ -22,7 +22,7 @@ import validate_mission as vm
 from nomlib import analysis, factions, graph, intent, library, loadouts, ops
 from nomlib import plan as plan_mod
 from nomlib import builder as mb
-from nomlib.defaults import AIR_START_AGL_M, AVOID_M, MAX_EVENT_S
+from nomlib.defaults import AIR_START_AGL_M, AVOID_M, MAX_EVENT_S, ROUTE_PACE
 from nomlib.problems import Problem
 
 NAME_RE = ops.NAME_RE
@@ -74,7 +74,9 @@ class Compiler:
         self.airbase_pos = {}    # airbase name -> (x, z)
         self.custom_airbases = set()
         self.auto_used = []
-        self.routes = {}         # unit id -> [{to, length_m, max_grade, arrives_s}]
+        self.routes = {}         # unit id -> [{to, length_m, max_grade, arrives_s, after?}]
+        self.route_waits = []    # (where, unit id, waypoint dict, event id) for every route point with `after`, resolved before the events compile
+        self.route_paces = []    # (where, owner id, unit id, waypoint dicts, leg seconds) for every route with pace 'drive' (pace_events)
         self.auto_moves = []     # {"where", "want", "near": (x, z), "site": (x, z), "moved_m"} per auto site
         self.relies = {}         # untested mechanic or unknown id -> one line (shown once per build)
         self.player_faction = "Boscali"
@@ -532,6 +534,8 @@ class Compiler:
                 self.err(where, f"not weapon mounts: {bad}.{_near(bad[0], sorted(vm._data_init()['mounts']))}", "unknown-mount",
                          f"use keys from {typ}'s station options (catalogUse.py use {typ})")
                 return None
+            if uid == "Player" and any(keys):
+                self.player_carries = f"the player's {typ} carries {loadouts.carried_text(typ, keys)} (a station of 2 pylons carries its mount on each: fact loadout.paired-pylons)"
             return keys
         except loadouts.LoadoutError as e:
             can = loadouts.fillable(typ) if typ in vm._data_init()["stations"] else []
@@ -542,23 +546,40 @@ class Compiler:
             return None
 
     def route_xy(self, route, where):
-        """(x, z) for every route point; a point takes the same forms as `at` ({x, z}, grid, {unit}, {airbase}, {auto}). None after a problem."""
+        """(x, z) for every route point; a point takes the same forms as `at` ({x, z}, grid, {unit}, {airbase}, {auto}), plus `after` (route_afters).
+        None after a problem."""
         out = []
         for j, p in enumerate(route or []):
-            xy = self.resolve(p, f"{where}.route[{j}]")
+            xy = self.resolve({k: v for k, v in p.items() if k != "after"} if isinstance(p, dict) else p, f"{where}.route[{j}]")
             if xy is None:
                 return None
             out.append(xy)
         return out
 
-    STEEP = 0.4   # a grade over 40 % across 100 m is reported
-    LOW_GROUND_M = 15.0   # vehicles on ground at or below this height are warned about, not refused (December 2026: the game's own missions
-                          # stand vehicles down to 1 m above sea level, 20 m from the water; no play test of such spots yet)
+    def route_afters(self, route, where):
+        """The event id each route point waits for (its `after`), or None. A vehicle drives to a waypoint labelled with an objective's name only when
+        that objective starts (fact ai.route-labelled-waypoint), so the point is labelled with a hidden helper objective that the event's completion
+        starts (check_route_waits); a point without `after` is labelled 'Unit Spawn', which the game drives to only as the first point (rule
+        vehicle-route-first-point)."""
+        out = []
+        for j, p in enumerate(route or []):
+            a = p.get("after") if isinstance(p, dict) else None
+            if a is not None and not isinstance(a, str):
+                self.err(f"{where}.route[{j}]", "'after' must be an event id (a string)", "wrong-type")
+                a = None
+            out.append(a)
+        return out
 
-    def route_legs(self, start, pts, kind, speed_ms, uid, where):
-        """Length, steepest grade and travel time of each leg; a steep leg is a warning. Recorded in self.routes for the report."""
+    STEEP = 0.4   # a grade over 40 % across 100 m is reported
+    LOW_GROUND_M = 2.0    # vehicles on ground below this height are warned about, not refused: the lowest ground played (HLT-L trucks held at 2 and 5 m,
+                          # 100 m from the water, and at 6-7 m for 21 minutes: facts ground.shore-hold, ground.low-ground-hold; owner's decision, December 2026)
+
+    def route_legs(self, start, pts, kind, speed_ms, uid, where, afters=None):
+        """Length, steepest grade and travel time of each leg; a steep leg is a warning. Recorded in self.routes for the report. Travel time stops
+        counting at the first leg that waits for an event (`after`), since the wait is not known here."""
         legs, prev, t = [], start, 0.0
-        for x, z in pts:
+        afters = afters or [None] * len(pts)
+        for (x, z), a in zip(pts, afters):
             d = math.hypot(x - prev[0], z - prev[1])
             grade = 0.0
             if kind != "ship" and d > 0:
@@ -566,8 +587,11 @@ class Compiler:
                 hs = [terrain.height_at(self.map, prev[0] + (x - prev[0]) * i / n, prev[1] + (z - prev[1]) * i / n) for i in range(n + 1)]
                 w = max(1, int(round(100 / (d / n))))
                 grade = max((abs(hs[i + w] - hs[i]) / (w * d / n) for i in range(len(hs) - w) if hs[i] is not None and hs[i + w] is not None), default=0.0)
+            if a is not None:
+                speed_ms = 0.0   # the departure time is the event's start: no arrival times from here on
             t += d / speed_ms if speed_ms > 0 else 0.0
-            legs.append({"to": (round(x), round(z)), "length_m": round(d), "max_grade": round(grade, 2), "arrives_s": round(t) if speed_ms > 0 else None})
+            legs.append({"to": (round(x), round(z)), "length_m": round(d), "max_grade": round(grade, 2), "arrives_s": round(t) if speed_ms > 0 else None,
+                         **({"after": a} if a is not None else {})})
             if grade > self.STEEP:
                 self.warnings.append(f"{where}: {uid}'s route leg to ({x:.0f}, {z:.0f}) climbs {grade * 100:.0f} % over 100 m; vehicles on steep ground fell or never moved. Add a point around it")
             prev = (x, z)
@@ -578,22 +602,36 @@ class Compiler:
         pts = self.route_xy(route, where)
         if pts is None:
             return out
+        afters = self.route_afters(route, where)
+        if kind == "ship" and any(a is not None for a in afters):
+            self.err(where, "'after' on a route point is for vehicles: ship routes waiting for an event have not been played", "unknown-field",
+                     "leave 'after' out of the ship's route, or move the ship with an event that spawns it")
+            afters = [None] * len(pts)
+        seen = {}
+        for j, a in enumerate(afters):
+            if a is not None and a in seen:   # GroundVehicle.Vehicle_OnObjectiveStarted: one objective sends the vehicle to the earliest point it labels
+                self.err(f"{where}.route[{j}]", f"after={a!r} is also on route[{seen[a]}]: the game sends a vehicle only to the earliest point waiting for an event and drops the rest",
+                         "event-graph", "give each point its own event (a chain of timers, each after the one before), or pace: 'drive'")
+            elif a is not None:
+                seen[a] = j
         if uid and start and pts:
-            self.route_legs(start, pts, kind, speed_ms, uid, where)
-        for x, z in pts:
+            self.route_legs(start, pts, kind, speed_ms, uid, where, afters)
+        for j, ((x, z), a) in enumerate(zip(pts, afters)):
             h = terrain.height_at(self.map, x, z)
             if kind == "ship" and not terrain.is_open_water(self.map, x, z, 100.0):
                 self.err(where, f"route point ({x:.0f}, {z:.0f}) is not open water (land within 100 m or outside the terrain data)", "not-open-water")
             if kind != "ship" and (h is None or h <= 0.0):
                 self.err(where, f"route point ({x:.0f}, {z:.0f}) is not on land (ground {h if h is None else round(h, 1)} m); a vehicle cannot drive over water", "not-on-land",
                          "move the point onto land, or plan the route with route.py / compose.py column")
-            elif kind != "ship" and h <= self.LOW_GROUND_M:
-                self.warnings.append(f"{where}: route point ({x:.0f}, {z:.0f}) is on low ground ({h:.0f} m, near the sea); the game's own missions use ground this low, but it is not tested here")
+            elif kind != "ship" and h < self.LOW_GROUND_M:
+                self.warnings.append(f"{where}: route point ({x:.0f}, {z:.0f}) is on ground {h:.1f} m above the sea, below the lowest ground played ({self.LOW_GROUND_M:g} m; facts ground.shore-hold, ground.low-ground-hold)")
             if kind == "ship":
                 y = 0.0
             else:
                 y = (h if h is not None else 0.0) + 1.0
-            out.append(mb.waypoint(x, y, z))
+            out.append(mb.waypoint(x, y, z, a) if a is not None else mb.waypoint(x, y, z))
+            if a is not None:
+                self.route_waits.append((f"{where}.route[{j}]", uid, out[-1], a))
         return out
 
     # ---- units -------------------------------------------------------------------------------------------------------------------------
@@ -644,17 +682,29 @@ class Compiler:
             elif kind == "vehicle":
                 u = mb.place_vehicle(d["type"], uid, x, z, mp, faction=fac, rotation=rot)
                 gh = terrain.height_at(mp, x, z)
-                if gh is not None and gh <= self.LOW_GROUND_M:
-                    self.warnings.append(f"{where}: {uid} stands on low ground ({gh:.0f} m above sea level, {terrain.distance_to_water(mp, x, z, 300.0) or 'over 300'} m from the water). "
-                                         f"The game's own missions place vehicles this low, but a spot like it has not been play-tested; use at: {{auto: 'land', near: {{x, z}}}} for ground above {self.LOW_GROUND_M:g} m")
+                if gh is not None and gh < self.LOW_GROUND_M:
+                    self.warnings.append(f"{where}: {uid} stands on low ground ({gh:.1f} m above sea level, {terrain.distance_to_water(mp, x, z, 300.0) or 'over 300'} m from the water). "
+                                         f"Vehicles held at 2-7 m in play (facts ground.shore-hold, ground.low-ground-hold) and the game's own missions go lower, but ground below {self.LOW_GROUND_M:g} m "
+                                         f"has not been played; use at: {{auto: 'land', near: {{x, z}}}} for higher ground")
                 u["holdPosition"] = bool(d.get("hold", True))
                 u["skill"] = float(d.get("skill", 0.7))
                 rough = terrain.relief(mp, x, z, 60.0)
                 if rough is not None and rough > 25.0:
                     self.warnings.append(f"{where}: {uid} stands on rough ground ({rough:.0f} m of relief within 60 m); in one run a tank on 43 m was lost within 4 s and one on 37 m never moved. Use at: {{auto: 'land', near: {{x, z}}}} for a flat site")
-                u["waypoints"] = self.route_points(d.get("route"), "vehicle", where, uid, (x, z), self._speed("vehicle", d["type"]))
+                pace = d.get("pace")
+                speed = self._speed("vehicle", d["type"]) * (ROUTE_PACE if pace else 1.0)
+                u["waypoints"] = self.route_points(d.get("route"), "vehicle", where, uid, (x, z), speed)
+                if pace and u["waypoints"]:
+                    if any(isinstance(p, dict) and p.get("after") is not None for p in d.get("route") or []):
+                        self.err(where, "pace 'drive' times every route point itself: leave 'after' out of the route's points, or leave pace out", "event-graph")
+                    elif speed > 0:
+                        for leg in self.routes.get(uid, []):
+                            leg["paced"] = True
+                        self.route_paces.append((where, d.get("_owner", uid), uid, u["waypoints"], [leg["length_m"] / speed for leg in self.routes.get(uid, [])]))
                 if u["waypoints"] and u["holdPosition"]:
                     self.warnings.append(f"{where}: {uid} has a route but hold is true, so it will not move (set hold false)")
+                elif len(u["waypoints"] or []) > 1:   # rule vehicle-route-first-point warns; only the MBT1 was played
+                    self.rely(None, where, "unk.vehicle-route-following")
             elif kind == "ship":
                 u = mb.place_ship(d["type"], uid, x, z, mp, faction=fac, rotation=rot)
                 u["holdPosition"] = bool(d.get("hold", True))
@@ -694,7 +744,7 @@ class Compiler:
             return
         if fac == "" and kind in ("aircraft", "vehicle", "ship"):
             self.rely(None, f"{where} ({uid})", "unk.neutral-units")
-        if kind in ("vehicle", "ship") and u.get("waypoints"):
+        if kind == "ship" and u.get("waypoints"):   # vehicles drive over the map's own roads (ai.vehicle-roads); sea lanes are not known
             self.rely(None, f"{where} ({uid})", "unk.roads")
         self.positions[uid] = (x, z)
         self.headings[uid] = hdg
@@ -799,14 +849,16 @@ class Compiler:
             xy = self.route_xy(d["route"], where)
             if xy is None:
                 return
-            route = [{"x": x, "z": z} for x, z in xy]
+            afters = self.route_afters(d["route"], where)
+            route = [{"x": x, "z": z, **({"after": a} if a is not None else {})} for (x, z), a in zip(xy, afters)]
             dx, dz = route[1]["x"] - route[0]["x"], route[1]["z"] - route[0]["z"]
             ln = math.hypot(dx, dz) or 1.0
             ux, uz = dx / ln, dz / ln
             hd = math.degrees(math.atan2(ux, uz)) % 360
             for i, uid in enumerate(ids):
                 x, z = route[0]["x"] - ux * d.get("spacing", 40.0) * i, route[0]["z"] - uz * d.get("spacing", 40.0) * i
-                self.add_unit("vehicle", {"type": d["type"], "faction": fac, "heading": hd, "hold": False, "route": route[1:]}, where, uid, (x, z))
+                self.add_unit("vehicle", {"type": d["type"], "faction": fac, "heading": hd, "hold": False, "route": route[1:],
+                                         **({"pace": d["pace"], "_owner": gid} if d.get("pace") else {})}, where, uid, (x, z))
         elif kind == "cluster":
             rad = d.get("radius", 150.0)
             ring = [(rad * math.cos(2 * math.pi * i / n), rad * math.sin(2 * math.pi * i / n)) for i in range(n)]
@@ -1019,6 +1071,10 @@ class Compiler:
         self.plan_warnings()
         for k, lst in self.lists.items():
             m[k] = lst
+        self.pace_events()
+        self.route_wait_events()
+        if self.problems:
+            raise SpecError(self.problems)
         self.compile_events(m)
         if self.map == "Terrain_naval":
             native = set(self._registry("airbase"))
@@ -1073,6 +1129,76 @@ class Compiler:
             else:
                 self.err(where, f"{i!r} is not a unit or group id.{_near(i, list(self.unit_kind) + list(self.members))}", "unknown-id")
         return out
+
+    def pace_events(self):
+        """Time every route with pace 'drive': the game sends a vehicle to a waypoint when the objective its label names starts, and one objective
+        sends it only to the earliest point it labels (GroundVehicle.Vehicle_OnObjectiveStarted), so each point after the first gets its own hidden
+        timer in a chain: '<owner> pace 1' counts the planned time to the first point from the spawn (from the mission start, or after the event
+        that spawns the unit), and '<owner> pace k+1', which starts when '<owner> pace k' completes, labels point k and runs for the leg after it.
+        A convoy shares one chain, timed by its lead vehicle."""
+        if not self.route_paces:
+            return
+        events = self.spec.setdefault("events", [])
+        ev = {e["id"]: e for e in events if isinstance(e, dict) and isinstance(e.get("id"), str)}
+        done = set()
+        for where, owner, uid, wps, secs in self.route_paces:
+            if owner in done or len(wps) < 2:
+                continue
+            done.add(owner)
+            spawners = [e for e in events if isinstance(e, dict) for a in e.get("do") or [] if isinstance(a, dict)
+                        and any(n in (owner, uid) for n in (a.get("spawn") if isinstance(a.get("spawn"), list) else [a.get("spawn")]))]
+            if len(spawners) > 1:
+                self.err(where, f"pace 'drive': {owner} is spawned by more than one event ({', '.join(str(e.get('id')) for e in spawners)}), so the route's clock has no one start", "event-graph")
+                continue
+            parent = spawners[0]["id"] if spawners and not (spawners[0].get("when") or {}).get("start") else None
+            ids = []
+            for k in range(len(wps)):
+                hid = f"{owner[:44]} pace {k + 1}"
+                while hid in ev:
+                    hid += "+"
+                ids.append(hid)
+                last = k == len(wps) - 1
+                e = {"id": hid, "when": {"seconds": MAX_EVENT_S if last else max(1, round(secs[k]))}, "do": [], "hidden": True,
+                     "note": f"compiler helper: pace 'drive' for {owner}" + ("" if k == 0 else f", sends it on to route point {k + 1}")}
+                prev = ids[k - 1] if k else parent
+                if prev is not None:
+                    e["after"] = prev
+                ev[hid] = e
+                events.append(e)
+            for k in range(1, len(wps)):
+                for o_where, o_owner, o_uid, o_wps, _ in self.route_paces:
+                    if o_owner == owner:
+                        o_wps[k]["objective"] = ids[k]
+            self.route_helpers = getattr(self, "route_helpers", set()) | set(ids)
+
+    def route_wait_events(self):
+        """Resolve every route point's `after: EVENT`: the vehicle drives on to the point once EVENT completes, as an event's own `after` means. The
+        game sends a vehicle on when the objective its waypoint's label names STARTS (fact ai.route-labelled-waypoint), and a timer's objective
+        starts at once, so the label names a hidden helper event ('EVENT route wait') that EVENT's completion starts and that never completes in
+        play (MAX_EVENT_S), as the played playtest_s2 labels did. A start event is refused: it is Mission Start, which has no completion to wait for."""
+        if not self.route_waits:
+            return
+        events = self.spec.setdefault("events", [])
+        ev = {e["id"]: e for e in events if isinstance(e, dict) and isinstance(e.get("id"), str)}
+        helpers = {}
+        for where, uid, wp, a in self.route_waits:
+            if a not in ev:
+                self.err(where, f"after={a!r} is not an event id.{_near(a, list(ev))}", "unknown-id")
+                continue
+            if (ev[a].get("when") or {}).get("start"):
+                self.err(where, f"after={a!r} is a start event, which completes as the mission starts: there is nothing to wait for", "event-graph",
+                         "leave 'after' out: a first route point is driven to at spawn; or name an event that completes later (a timer)")
+                continue
+            if a not in helpers:
+                hid = f"{a[:48]} route wait"
+                while hid in ev:
+                    hid += "+"
+                helpers[a] = hid
+                ev[hid] = {"id": hid, "after": a, "when": {"seconds": MAX_EVENT_S}, "do": [], "hidden": True,
+                           "note": f"compiler helper: starts when {a} completes, so vehicles waiting on route points labelled with it drive on"}
+                events.append(ev[hid])
+            wp["objective"] = helpers[a]
+        self.route_helpers = getattr(self, "route_helpers", set()) | set(helpers.values())
 
     def compile_events(self, m):
         evs = self.spec.get("events", [])
@@ -1632,7 +1758,7 @@ def compile_spec(spec):
     res = vm.validate(m)
     g = graph.analyze(m)
     air = {uid: a for uid, a in c.alt_info.items() if str(a.get("source", "")).startswith("default")}
-    report = {"warnings": c.warnings, "notes": c.notes + [f"{uid} has no loadout: given {how}; declare one (in the unit or its plan entry) if that is not the role you want"
+    report = {"warnings": c.warnings, "notes": c.notes + ([c.player_carries] if getattr(c, "player_carries", None) else []) + [f"{uid} has no loadout: given {how}; declare one (in the unit or its plan entry) if that is not the role you want"
                                                            for uid, how in c.loadout_note.items() if uid == "Player" or not re.search(r"_\d+$", uid) or uid.endswith("_1")],
               "relies_on": [{"id": k, **v} for k, v in c.relies.items()],
               "auto_moves": c.auto_moves, "routes": c.routes, "placement": getattr(c, "placement", []), "graph_notes": g["notes"], "events": getattr(c, "report_events", {}),

@@ -31,7 +31,7 @@ def ids(gid):
 
 
 def convoy(id_, typ, fac, count, route, spacing=60):
-    units.append({"kind": "convoy", "id": id_, "type": typ, "faction": fac, "count": count, "spacing": spacing,
+    units.append({"kind": "convoy", "id": id_, "type": typ, "faction": fac, "count": count, "spacing": spacing, "pace": "drive",   # drives the whole route
                   "route": [{"x": x, "z": z} for x, z in route]})
 
 
@@ -203,8 +203,9 @@ for gid, f, s in (("Outer Boltstrike East", 20, 3), ("Outer Boltstrike West", 20
 
 ev = events.append
 ev({"id": "Briefing", "when": {"start": True}, "do": [
-    {"message": "TRIDENT flight, WARDEN. Iron Dawn is go. Primeva keeps four hardened shelters about 25 km out from Sandrift Airbase. Take them down; how you get there is yours to decide."},
-    {"reveal": [m for g in START_REVEAL for m in ids(g)]}]})
+    {"message": "TRIDENT flight, WARDEN. Iron Dawn is go. Primeva keeps four hardened shelters about 25 km out from Sandrift Airbase. Take them down; how you get there is yours to decide."}]})
+# a reveal shows units to the faction of the event that fires it: a start event has none (fact out.reveal-needs-faction), so it goes in a Boscali event at 1 s
+ev({"id": "Reveal", "hidden": True, "when": {"seconds": 1}, "do": [{"reveal": [m for g in START_REVEAL for m in ids(g)]}]})
 for gid, (f, s, text) in kills.items():
     ev({"id": f"Kill {gid}", "hidden": True, "when": {"destroyed": ids(gid)}, "do": [{"score": {"player_funds": f, "player_score": s, "faction_score": s * 5}}]})
 

@@ -97,7 +97,7 @@
   },
   {
    "id": "unk.roads",
-   "text": "Whether roads change the route of ground vehicles or sea lanes the route of ships",
+   "text": "Whether roads drawn in a mission change the route of ground vehicles, or sea lanes the route of ships. The map's own road network does: vehicles drive between route points over it (ai.vehicle-roads); a short drawn road and sea lane had no visible effect (unit.roads-no-effect).",
    "entities": [
     "road",
     "sea_lane"
@@ -364,7 +364,7 @@
   },
   {
    "id": "unk.player-aircraft-types",
-   "text": "An air start of the player in aircraft types other than Fighter1, CAS1 and AttackHelo1.",
+   "text": "An air start of the player in aircraft types other than Fighter1, CAS1, AttackHelo1 and trainer (ai.player-trainer-air-start).",
    "entities": [
     "aircraft"
    ],
@@ -384,7 +384,7 @@
   },
   {
    "id": "unk.weapon-vs-armour",
-   "text": "How damage depends on a weapon's armour-tier effectiveness and the target's armour tier and damage tolerance. One run (fact combat.armour-tier-observed): a 35 mm gun rated 5 destroyed a tier-6 hangar, while seven AGM-1 rated 7 did nothing to a tier-8 bunker. The rule is not a simple threshold. A second run (combat.armour-pairs-2): weapons at or above the target's tier destroyed it with one hit; six AGM-68 (7.9) failed against a tier-8 bunker that one GPO-500 (8) destroyed. A third run (combat.armour-pairs-3): the GPO-2P Auger (10) destroyed a tier-8 bunker with one hit; nine PAB-250 (7) did not; one or two PAB-250 or AGR-24 (7) destroyed a tier-5 pillbox and tier-6 MBT1s. Below tier 8 has now failed three times against the bunker.",
+   "text": "How damage depends on a weapon's armour-tier effectiveness and the target's armour tier and damage tolerance. One run (fact combat.armour-tier-observed): a 35 mm gun rated 5 destroyed a tier-6 hangar, while seven AGM-1 rated 7 did nothing to a tier-8 bunker. The rule is not a simple threshold. A second run (combat.armour-pairs-2): weapons at or above the target's tier destroyed it with one hit; six AGM-68 (7.9) failed against a tier-8 bunker that one GPO-500 (8) destroyed. A third run (combat.armour-pairs-3): the GPO-2P Auger (10) destroyed a tier-8 bunker with one hit; nine PAB-250 (7) did not; one or two PAB-250 or AGR-24 (7) destroyed a tier-5 pillbox and tier-6 MBT1s. Below tier 8 has now failed three times against the bunker. A fourth run (combat.armour-one-tier-below): AGR-18 Lynchpins (5.1) destroyed tier-6 MBT1s with one and two pairs and a tier-6 hangar within six rockets. The feasibility estimate counts four hits up to one tier below; open: a weapon two or more tiers below a target of tier 4-7.",
    "entities": [
     "aircraft",
     "vehicle",
@@ -392,7 +392,7 @@
    ],
    "test": "mixed",
    "value": "high",
-   "how": "A weapon one tier below a target of tier 4-6, fired one round at a time; and the decompiled damage code."
+   "how": "A weapon two or more tiers below a target of tier 4-6; and the decompiled damage code."
   },
   {
    "id": "unk.sam-network",
@@ -406,7 +406,7 @@
   },
   {
    "id": "unk.vehicle-route-following",
-   "text": "When ground vehicles with a route keep to it and when they leave it: in one run two MBT1 left their route after about 200 s and drove 10 km to attack an enemy truck (fact ai.vehicle-route-and-sight). Whether roads, terrain, visible enemies or the faction's knowledge of enemies draw them off is not known. In a second run both MBT1 stopped at their first route point and never drove on (ai.route-first-point-stop): what ends a route at its first point is open. A third run (ai.route-first-point-only) gave routes of 1, 2 and 4 points: each tank ended at its first point, so later points are not followed; why (the game's route code) is open, and whether other vehicle types do the same.",
+   "text": "When ground vehicles with a route keep to it and when they leave it: in one run two MBT1 left their route after about 200 s and drove 10 km to attack an enemy truck (fact ai.vehicle-route-and-sight). Whether roads, terrain, visible enemies or the faction's knowledge of enemies draw them off is not known. Five of five route tanks ended at their first point (ai.route-first-point-stop, ai.route-first-point-only), and the game's code explains why: only a first waypoint labelled 'Unit Spawn' is driven to at spawn; any other waypoint is driven to when an objective named by its label starts. A third run settled it in play: a waypoint labelled with an objective's name is driven to when that objective starts (ai.route-labelled-waypoint), and an APC, a SAM vehicle and a truck drove to a single route point (ai.route-one-point-types). A spec route with `after` on its later points was followed point by point by an MBT1 and an APC (ai.route-after-built). The game's code (GroundVehicle, read December 2026, not yet played) says more: one starting objective sends a vehicle only to the earliest remaining point labelled with it and drops the others; a new destination replaces the current one at once; every destination is path-found over the map's road network; and a hold-false vehicle that has stopped at its destination is sent on to the nearest mission position or, failing that, its faction's nearest known ground enemy, when that lies more than a fifth of its distance from where it stands. A route paced with timers (pace drive) was driven through by an MBT1 and an IFV column, on the map's roads (ai.route-paced-drive, ai.vehicle-roads). Open: the code's after-arrival move in play. Open: why two tanks drove about 1 km past their first point and came back.",
    "entities": [
     "vehicle",
     "vehicle.route"

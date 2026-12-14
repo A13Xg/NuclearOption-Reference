@@ -1485,7 +1485,7 @@
   },
   {
    "id": "ai.route-first-point-only",
-   "text": "Three MBT1 with holdPosition false and routes of 1, 2 and 4 points, side by side on flat open ground, each ended at its first route point: the 4-point tank stopped at its first point 1.2 km on at 84 s and stayed for the remaining 400 s; the 2-point tank drove about 950 m past its first point towards the second, turned back at about 226 s and stopped at the first at 303 s (as in ai.route-first-point-stop); the 1-point tank reached its only point 4.8 km on at 464 s, after a detour of about 1.4 km west and back that began, like the 2-point tank's turn, at about 226 s near The Farm. No enemy was within 20 km. With ai.route-first-point-stop, five of five route tanks in two runs ended at their first point: route points after the first are not followed.",
+   "text": "Three MBT1 with holdPosition false and routes of 1, 2 and 4 points, side by side on flat open ground, each ended at its first route point: the 4-point tank stopped at its first point 1.2 km on at 84 s and stayed for the remaining 400 s; the 2-point tank drove about 950 m past its first point towards the second, turned back at about 226 s and stopped at the first at 303 s (as in ai.route-first-point-stop); the 1-point tank reached its only point 4.8 km on at 464 s, after a detour of about 1.4 km west and back that began, like the 2-point tank's turn, at about 226 s near The Farm. No enemy was within 20 km. With ai.route-first-point-stop, five of five route tanks in two runs ended at their first point: route points after the first are not followed. The game's code accounts for it: at spawn a vehicle is sent to its first waypoint only when that waypoint's objective label is 'Unit Spawn', and that waypoint is dropped; every other waypoint is a destination kept under its label, and the vehicle is sent to it only when an objective of that name starts. The compiler labels every waypoint 'Unit Spawn', and no objective has that name, so the later points are never used.",
    "entities": [
     "unit.vehicle",
     "vehicle.route"
@@ -1515,13 +1515,114 @@
   },
   {
    "id": "loadout.paired-pylons",
-   "text": "A CAS1 (A-19 Brawler) station whose name is plural ('Inner Wing Pylons', 'Middle Wing Pylons', 'Outer Fuselage Pylons') carries its mount on two pylons, one each side: two bomb_250_triple stations (PAB-250 x3) released 12 PAB-250 in one sortie, and one trigger pull released two PAB-250, or two AGR-24 from a Rocket2_4Pod station. A mount's round count is per pylon, so such a station carries twice the rounds the mount names. The catalog does not yet record how many pylons a station has.",
+   "text": "A CAS1 (A-19 Brawler) station whose name is plural ('Inner Wing Pylons', 'Middle Wing Pylons', 'Outer Fuselage Pylons') carries its mount on two pylons, one each side: two bomb_250_triple stations (PAB-250 x3) released 12 PAB-250 in one sortie, and one trigger pull released two PAB-250, or two AGR-24 from a Rocket2_4Pod station. A mount's round count is per pylon, so such a station carries twice the rounds the mount names. The catalog records each station's pylon count from the game's hardpoint sets (stations[i].pylons), and not every station is named by it: FastBomber1's 'Combined Weapon Bays' has one.",
    "entities": [
     "aircraft",
     "weapon"
    ],
    "status": "observed",
    "runs": "one played run (combined test 2, December 2026)"
+  },
+  {
+   "id": "ai.route-labelled-waypoint",
+   "text": "An MBT1 (holdPosition false) whose second and third waypoints were labelled with the names of objectives that started at 120 s and 240 s drove to its first waypoint ('Unit Spawn', 1.2 km, reached at about 80 s) and waited; it set off again at about 120 s, reached the second (2.4 km) by about 200 s and waited; it set off at about 245 s and reached the third (3.6 km) at about 330 s. A control MBT1 beside it, with all three waypoints labelled 'Unit Spawn', stopped at its first at 89 s and stayed. A waypoint is driven to when the objective its label names starts.",
+   "entities": [
+    "unit.vehicle",
+    "vehicle.route"
+   ],
+   "status": "observed",
+   "runs": "one played run (combined test 3, December 2026)"
+  },
+  {
+   "id": "ai.route-one-point-types",
+   "text": "With holdPosition false and one route point 2.4 km away on flat ground, a Linebreaker APC, a Linebreaker SAM, an HLT-L truck and an MBT1 each drove to the point and stopped there. (Three hold-false Linebreaker APCs with no route never moved: ai.hold-false-still-3.)",
+   "entities": [
+    "unit.vehicle",
+    "vehicle.route"
+   ],
+   "status": "observed",
+   "runs": "one played run (combined test 3, December 2026)"
+  },
+  {
+   "id": "ai.route-after-built",
+   "text": "An MBT1 and a Linebreaker APC (holdPosition false) side by side, built from a spec whose second and third route points carry `after` a 120 s and a 240 s timer (the compiler's hidden helper objectives as labels, nothing edited by hand), each drove to its first point (1.2 km; APC at 78 s, MBT1 at 85 s) and waited; both set off at 124 s, one second after the 120 s timer's marker appeared, and reached the second point (2.4 km; 200 s and 206 s); both set off at 247 s, two seconds after the 240 s marker, and reached the third (3.6 km; 322 s and 330 s), where they stayed. A route point with `after` is driven to once the named event completes, for an APC as for an MBT1.",
+   "entities": [
+    "unit.vehicle",
+    "vehicle.route"
+   ],
+   "status": "observed",
+   "runs": "one played run (focused test playtest_s3, December 2026)"
+  },
+  {
+   "id": "ai.route-paced-drive",
+   "text": "Routes timed with pace 'drive' (one hidden timer per point, chained from the planned arrival at the point before at 0.75 of the catalog top speed) were driven through. A lone MBT1 on eight points 300 m apart on flat ground never stopped and reached each point within a second of the plan (the last at 172 s, planned 172 s), at a mean 14.1 m/s. A column of three Linebreaker IFVs spawned at 61 s by a timer drove an 8.2 km, 7-point route on its own (mean 16.8 m/s while moving, 0.86 of its 19.4 m/s top speed): it ran ahead of the plan on the 2.5 km second leg and waited 18 s at its end; the planned points, 30-150 m off the road, were passed at up to 150 m; the lead reached the last point at 674 s, 48 s after the straight-line plan, because the road is longer. The three stayed together.",
+   "entities": [
+    "unit.vehicle",
+    "vehicle.route",
+    "group.convoy"
+   ],
+   "status": "observed",
+   "runs": "one played run (focused test playtest_s4, December 2026)"
+  },
+  {
+   "id": "ai.vehicle-roads",
+   "text": "Ground vehicles drive between route points over the map's own roads, not in a straight line: the IFV column of ai.route-paced-drive kept to Heartland's road (median 26 m and 90 % of its track within 47 m of the game's road centreline, sampled every 100 m) while straying up to 538 m (median 90 m) from the straight legs between its points. The game's code agrees: every destination a vehicle is given is path-found over the level's road network (GroundVehicle). Roads drawn in a mission are a different thing (unit.roads-no-effect).",
+   "entities": [
+    "unit.vehicle",
+    "vehicle.route",
+    "road"
+   ],
+   "status": "observed",
+   "runs": "one played run (focused test playtest_s4, December 2026), and the game code"
+  },
+  {
+   "id": "combat.armour-one-tier-below",
+   "text": "AGR-18 Lynchpin rockets (armour-tier effectiveness 5.1), fired in pairs from the T/A-30's two-pylon stations, against tier-6 targets: one pair destroyed an MBT1; a second MBT1 survived one pair and was destroyed by the second; a medium hangar (tier 6) was destroyed after three pulls (six rockets, last recorded points 48-82 m away). One pair destroyed a tier-4 Linebreaker APC. A weapon about one tier below a tier-6 target destroyed it with two to six rounds.",
+   "entities": [
+    "weapon",
+    "vehicle",
+    "building"
+   ],
+   "status": "observed",
+   "runs": "one played run (combined test 3, December 2026)"
+  },
+  {
+   "id": "obj.crash-landed-near-airbase",
+   "text": "The CrashAircraft objective does not count the player's aircraft lost while it is landed near an airbase, and a carrier counts as one: the player's T/A-30 went into the water beside a FleetCarrier1 while landing, Player.log wrote '[CrashAircraftObjective] Disable landed:True nearAirbase:True', and the objective did not complete. The game's code confirms the rule: a disabled aircraft counts as a crash unless it is landed and near an airbase; an ejection always counts (obj.crash-on-eject). So leaving the aircraft after a carrier or airbase landing does not complete crash.",
+   "entities": [
+    "trigger.crash"
+   ],
+   "status": "observed",
+   "runs": "one played run (combined test 3, December 2026)"
+  },
+  {
+   "id": "ai.player-trainer-air-start",
+   "text": "The player's T/A-30 Compass (trainer) spawned in the air 300 m above the ground at 150 m/s and flew normally.",
+   "entities": [
+    "aircraft"
+   ],
+   "status": "observed",
+   "runs": "one played run (combined test 3, December 2026)"
+  },
+  {
+   "id": "sam.ir-sam-in-town-short",
+   "text": "Four Linebreaker SAMs (IRM-S2, range 0.5-10 km), three of them among the buildings around a town headquarters, fired 18 IRM-S2 at the player's KR-67 Ifrit between 568 and 616 s and two more at 738 s. Sixteen of the first 18 ended 1-6 km from the aircraft after 2.7-6.9 km of flight; the player saw the town sites' missiles blocked. Earlier, two IRM-S2 fired by belt Linebreaker SAMs at 106-109 s ended 54-125 m from the player's AGM-68s in flight (last recorded points), so the SAM engaged the missiles; whether they destroyed them is not shown.",
+   "entities": [
+    "vehicle",
+    "weapon"
+   ],
+   "status": "observed",
+   "runs": "one played run (examples/deep_strike, December 2026)"
+  },
+  {
+   "id": "ai.faction-fighter-replacement",
+   "text": "Two Primeva FS-12 Revoker (Fighter1) spawned by the mission at 245 s were lost at 373 s (shot down) and 377 s (crashed). A Revoker the mission did not spawn appeared at 378 s; when it was lost at 635 s another appeared at 639 s. The faction AI replaced each lost fighter within 1-4 s, keeping one in the air (Primeva held Sandrift Airbase and Dustbowl Highway Strip).",
+   "entities": [
+    "aircraft",
+    "faction"
+   ],
+   "status": "observed",
+   "runs": "one played run (examples/deep_strike, December 2026)"
   }
  ]
 }

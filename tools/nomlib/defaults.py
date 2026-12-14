@@ -39,6 +39,25 @@ AVOID_M = 1000.0
 # design default: how far an `auto` site (and a `compose.py sites` site) keeps from each unit, group or event point named in `avoid`, unless
 # `avoid_m` says otherwise. The same distance as auto's airbase_clear default. Not a game value.
 
+# ---- playability (nomlib/analysis.py) --------------------------------------------------------------------------------------------------------------
+ALLY_EYE_M = 8.0
+# design default: the lowest height above its position from which a friendly unit's weapons see, for the `allies` finding; a taller unit sees from
+# half its catalog height (a Hyperion carrier, 48 m, from 24 m: its 30 mm guns shot targets 3.3 km inland over a 20 m shore in playtest_s2). Not a game value.
+
+DENSE_SAM_M = 5000.0
+DENSE_SAM_COUNT = 3
+# design defaults: enemy SAMs (owner, 2026-12-13: "densely packed (within 5 km)") count as one dense group when each stands within DENSE_SAM_M of
+# another, and a group of DENSE_SAM_COUNT or more is reported (`sam-density`), as is any SAM inside a built-up area: they cover each other's
+# airspace, so more of the player's guided rounds are shot down, whatever the targets' armour (facts combat.point-defence, sam.ir-sam-in-town-short).
+# Not measured in play.
+
+# ---- routes (nomlib/compile.py) ----------------------------------------------------------------------------------------------------------------
+ROUTE_PACE = 0.75
+# design default: a route with `pace: "drive"` is timed at this fraction of the vehicle's top speed in the catalog. Played: from standing, an MBT1
+# covered 1.2 km legs in about 81 s (0.79 of its 18.6 m/s) and a Linebreaker APC in about 76 s (0.82 of 19.4 m/s) (fact ai.route-after-built).
+# Slower than played, so a vehicle reaches each point a little before it is sent on (a short stop) rather than being sent on early, which cuts the
+# corner towards the next point (the game replaces a destination at once).
+
 # ---- compose front (tools/compose.py) ---------------------------------------------------------------------------------------------------------
 FRONT_AIR = (("Fighter1", 4), ("Multirole1", 3), ("CAS1", 3), ("AttackHelo1", 2))
 # design default: the aircraft and counts `compose front` puts in a faction's supplies (the AI chooses which to fly). The game's faction definitions

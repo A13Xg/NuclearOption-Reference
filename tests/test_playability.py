@@ -159,6 +159,38 @@ def test_point_defence_adds_rounds():   # island_strike field test: RAM-45 from 
     assert out and "point defence" in out[0]
 
 
+def test_an_infrared_sam_counts_as_point_defence():   # IRM-S2 antiMissile 0.45 in the game's data; fired at AGM-68s in deep_strike (sam.ir-sam-in-town-short)
+    from nomlib import analysis
+    from nomlib.compile import compile_spec
+    sam = {"kind": "vehicle", "id": "Guard", "type": "Linebreaker_SAM", "faction": "Primeva", "hold": True, "at": {"auto": "land", "near": EAST}}
+    tgt = {"kind": "vehicle", "id": "Radar", "type": "HLT-R", "faction": "Primeva", "hold": True, "at": {"unit": "Guard", "range": 200, "bearing": 90}}
+    s = spec_with(units=[sam, tgt], events=kill_all(["Radar"]), airbases=MARIS)
+    m = compile_spec(copy.deepcopy(s))["mission"]
+    us = analysis.units(m)
+    t = next(u for u in us if u["id"] == "Radar")
+    assert "Guard" in analysis.point_defence(t, us, "Terrain1")
+
+
+def test_packed_sams_are_reported():   # owner, 2026-12-13: SAMs in a town or within 5 km of each other intercept more (sam-density)
+    sams = [{"kind": "vehicle", "id": f"S{i}", "type": "Linebreaker_SAM", "faction": "Primeva", "hold": True, "at": {"auto": "land", "near": EAST, "index": i}} for i in range(3)]
+    tgt = {"kind": "vehicle", "id": "Tank", "type": "MBT1", "faction": "Primeva", "hold": True, "at": {"unit": "S0", "range": 300, "bearing": 90}}
+    s = spec_with(units=sams + [tgt], events=kill_all(["Tank"]), airbases=MARIS)
+    out = findings(s, "sam-density")
+    assert any("3 SAMs stand within 5 km" in t and "Tank" in t for t in out)
+    out = findings(spec_with(units=sams[:2] + [tgt], events=kill_all(["Tank"]), airbases=MARIS), "sam-density")
+    assert not any("stand within" in t for t in out)   # two are not a dense group
+    town = {**sams[0], "at": {"auto": "town", "near": EAST}}
+    out = findings(spec_with(units=[town, tgt], events=kill_all(["Tank"]), airbases=MARIS), "sam-density")
+    assert any("inside the built-up area" in t for t in out)
+
+
+def test_allies_sees_from_a_tall_ship():   # playtest_s2: a carrier's 30 mm guns shot the player's targets 3.3 km inland over a 20 m shore
+    deck = {"kind": "ship", "id": "Deck", "type": "FleetCarrier1", "faction": "Boscali", "at": {"x": 28000, "z": 39500}}
+    tank = {"kind": "vehicle", "id": "Tank", "type": "MBT1", "faction": "Primeva", "hold": True, "at": {"x": 28000, "z": 36500}}
+    out = findings(spec_with(units=[deck, tank], events=kill_all(["Tank"])), "allies")
+    assert out and "Deck" in out[0] and "30mm Cannon" in out[0]
+
+
 def test_difficulty_rating_and_intent():
     sam = {"kind": "vehicle", "id": "Guard", "type": "RadarSAM1", "faction": "Primeva", "hold": True, "at": {"auto": "land", "near": EAST}}
     s = spec_with(units=[sam], events=kill_all(["Guard"]), airbases=MARIS)

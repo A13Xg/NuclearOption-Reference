@@ -108,3 +108,133 @@ def test_an_airbase_named_as_the_game_shows_it_resolves_to_its_key():
     assert [a["UniqueName"] for a in m["airbases"]] == ["City Airport"]
     p = next(a for a in m["aircraft"] if a.get("UniqueName") == "Player")["globalPosition"]
     assert (round(p["x"]), round(p["z"])) == (42140, -213)  # Island5 Airstrip's centre
+
+
+# ---- warnings from the December 2026 play tests ------------------------------------------------------------------------------------------
+def _rule_warnings(spec):
+    from nomlib.compile import compile_spec
+    r = compile_spec(spec)
+    return {w["id"]: w["offenders"] for w in r["report"]["validator"]["warnings"]}, r["report"]
+
+
+def test_a_reveal_in_a_start_event_is_warned():   # fact out.reveal-needs-faction: Mission Start has no faction and reveals nothing
+    start = {"id": "Show", "when": {"start": True}, "do": [{"reveal": ["Tank"]}]}
+    warned, _ = _rule_warnings(spec_with(units=[TANK], events=[start, END]))
+    assert warned.get("reveal-needs-a-faction") == ["Mission Start -> Show.1"]
+    at_once = {"id": "Show", "when": {"seconds": 1}, "do": [{"reveal": ["Tank"]}]}   # the fix: a faction's event at 1 s
+    assert "reveal-needs-a-faction" not in _rule_warnings(spec_with(units=[TANK], events=[at_once, END]))[0]
+
+
+def test_a_vehicle_route_past_its_first_point_is_warned():   # facts ai.route-first-point-stop, ai.route-first-point-only
+    two = {**TANK, "at": {"x": -30000, "z": 25000}, "hold": False, "route": [{"x": -29500, "z": 25000}, {"x": -29000, "z": 25000}]}
+    warned, report = _rule_warnings(spec_with(units=[two]))
+    assert warned.get("vehicle-route-first-point") == ["Tank: 2 route points"]
+    assert "unk.vehicle-route-following" in {r["id"] for r in report["relies_on"]}
+    one = {**two, "route": two["route"][:1]}
+    warned, report = _rule_warnings(spec_with(units=[one]))
+    assert "vehicle-route-first-point" not in warned and "unk.vehicle-route-following" not in {r["id"] for r in report["relies_on"]}
+
+
+def test_every_waypoint_is_labelled_unit_spawn():   # the premise of rule vehicle-route-first-point (the route code read, December 2026):
+    # the game drives a vehicle only to a first waypoint labelled 'Unit Spawn'; a later one waits for an objective of its label's name to start
+    from nomlib.compile import compile_spec
+    tank = {**TANK, "at": {"x": -30000, "z": 25000}, "hold": False, "route": [{"x": -29500, "z": 25000}, {"x": -29000, "z": 25000}]}
+    m = compile_spec(spec_with(units=[tank]))["mission"]
+    labels = [w["objective"] for w in m["vehicles"][0]["waypoints"]]
+    assert labels == ["Unit Spawn", "Unit Spawn"]
+    assert "Unit Spawn" not in {o["UniqueName"] for o in m["objectives"]}   # so the second point is never driven to
+
+
+def test_a_route_point_after_an_event_is_labelled_with_its_objective():   # fact ai.route-labelled-waypoint
+    from nomlib.compile import compile_spec
+    go = {"id": "Go", "when": {"seconds": 120}, "do": [{"message": "go"}]}
+    tank = {**TANK, "at": {"x": -30000, "z": 25000}, "hold": False, "route": [{"x": -29500, "z": 25000}, {"x": -29000, "z": 25000, "after": "Go"}]}
+    r = compile_spec(spec_with(units=[tank], events=[go, END]))
+    labels = [w["objective"] for w in r["mission"]["vehicles"][0]["waypoints"]]
+    assert labels == ["Unit Spawn", "Go route wait"]   # a hidden helper started when Go completes: a timer's own objective starts at once
+    helper = next(o for o in r["mission"]["objectives"] if o["UniqueName"] == "Go route wait")
+    starter = next(o for o in r["mission"]["objectives"] if o["UniqueName"] == "Go")
+    started = {n for x in r["mission"]["outcomes"] if x["UniqueName"] in starter["Outcomes"] for n in x.get("objectivesToStart", [])}
+    assert "Go route wait" in started and helper["Hidden"] and helper["Type"] == "WaitSeconds"
+    warned = {w["id"] for w in r["report"]["validator"]["warnings"]}
+    assert "vehicle-route-first-point" not in warned   # every later point waits for an event
+    assert r["report"]["routes"]["Tank"][1]["after"] == "Go" and r["report"]["routes"]["Tank"][1]["arrives_s"] is None
+    three = {**tank, "route": tank["route"] + [{"x": -28500, "z": 25000}]}   # a later point with no event is still warned about
+    warned, _ = _rule_warnings(spec_with(units=[three], events=[go, END]))
+    assert warned.get("vehicle-route-first-point") == ["Tank: 3 route points, 1 waiting for no event"]
+
+
+def test_a_route_point_after_a_bad_event_is_refused():
+    tank = {**TANK, "at": {"x": -30000, "z": 25000}, "hold": False, "route": [{"x": -29500, "z": 25000}, {"x": -29000, "z": 25000, "after": "Nope"}]}
+    ok, detail = build(spec_with(units=[tank], events=[END]))
+    assert not ok and "route[1]" in detail and "not an event id" in detail
+    start = {"id": "Begin", "when": {"start": True}, "do": [{"message": "hi"}]}
+    tank["route"][1]["after"] = "Begin"
+    ok, detail = build(spec_with(units=[tank], events=[start, END]))
+    assert not ok and "start event" in detail
+    ship = {"kind": "ship", "id": "Boat", "type": "Destroyer1", "faction": "Primeva", "at": {"x": -30000, "z": -18000}, "hold": False,
+            "route": [{"x": -30000, "z": -17000, "after": "End"}]}
+    ok, detail = build(spec_with(units=[ship]))
+    assert not ok and "for vehicles" in detail
+
+
+def test_a_convoy_keeps_its_route_waits():
+    from nomlib.compile import compile_spec
+    go = {"id": "Go", "when": {"seconds": 60}, "do": [{"message": "go"}]}
+    col = {"kind": "convoy", "id": "Col", "type": "MBT1", "faction": "Primeva", "count": 2,
+           "route": [{"x": -30000, "z": 25000}, {"x": -29500, "z": 25000}, {"x": -29000, "z": 25000, "after": "Go"}]}
+    m = compile_spec(spec_with(units=[col], events=[go, END]))["mission"]
+    assert [w["objective"] for w in m["vehicles"][0]["waypoints"]] == ["Unit Spawn", "Go route wait"]
+
+
+def test_two_route_points_cannot_wait_for_one_event():   # the game sends the vehicle only to the earliest point an objective labels
+    go = {"id": "Go", "when": {"seconds": 60}, "do": [{"message": "go"}]}
+    tank = {"kind": "vehicle", "id": "Tank", "type": "MBT1", "faction": "Primeva", "at": {"x": -30000, "z": 25000}, "hold": False,
+            "route": [{"x": -29500, "z": 25000}, {"x": -29000, "z": 25000, "after": "Go"}, {"x": -28500, "z": 25000, "after": "Go"}]}
+    ok, detail = build(spec_with(units=[tank], events=[go, END]))
+    assert not ok and "route[2]" in detail and "earliest point" in detail
+
+
+def test_a_paced_route_gives_each_point_its_own_timer():
+    from nomlib.compile import compile_spec
+    from nomlib.defaults import ROUTE_PACE
+    tank = {"kind": "vehicle", "id": "Tank", "type": "MBT1", "faction": "Primeva", "at": {"x": -30000, "z": 25000}, "hold": False, "pace": "drive",
+            "route": [{"x": -29000, "z": 25000}, {"x": -28000, "z": 25000}, {"x": -27000, "z": 25000}]}
+    out = compile_spec(spec_with(units=[tank], events=[END]))
+    m = out["mission"]
+    assert [w["objective"] for w in m["vehicles"][0]["waypoints"]] == ["Unit Spawn", "Tank pace 2", "Tank pace 3"]
+    obj = {o["UniqueName"]: o for o in m["objectives"]}
+    leg = round(1000 / (18.6111 * ROUTE_PACE))
+    assert obj["Tank pace 1"]["Hidden"] and abs(obj["Tank pace 1"]["seconds"] - leg) <= 1   # spawn to point 1
+    assert abs(obj["Tank pace 2"]["seconds"] - leg) <= 1                                       # point 1 to point 2
+    starts = {oc["UniqueName"]: oc.get("objectivesToStart", []) for oc in m["outcomes"]}
+    assert "Tank pace 2" in starts["Tank pace 1.activate"] and "Tank pace 3" in starts["Tank pace 2.activate"]
+
+
+def test_a_paced_convoy_spawned_by_an_event_counts_from_its_spawn():
+    from nomlib.compile import compile_spec
+    go = {"id": "Go", "when": {"seconds": 60}, "do": [{"spawn": ["Col"]}]}
+    col = {"kind": "convoy", "id": "Col", "type": "MBT1", "faction": "Primeva", "count": 3, "pace": "drive",
+           "route": [{"x": -30000, "z": 25000}, {"x": -29500, "z": 25000}, {"x": -29000, "z": 25000}, {"x": -28500, "z": 25000}]}
+    spec = spec_with(units=[col], events=[go, END])
+    m = compile_spec(spec)["mission"]
+    for v in m["vehicles"]:
+        assert [w["objective"] for w in v["waypoints"]] == ["Unit Spawn", "Col pace 2", "Col pace 3"]
+    names = [o["UniqueName"] for o in m["objectives"]]
+    assert sum(n.startswith("Col pace") for n in names) == 3
+    starts = {oc["UniqueName"]: oc.get("objectivesToStart", []) for oc in m["outcomes"]}
+    assert "Col pace 1" in starts["Go.activate"] and "Col pace 1" not in starts["Mission Start.activate"]
+    ok, detail = build(dict(spec, units=[dict(col, route=col["route"][:3] + [dict(col["route"][3], after="Go")])]))
+    assert not ok and "pace 'drive'" in detail
+
+
+def test_the_iron_dawn_example_reveals_from_a_faction_event():   # it revealed from its start event, which reveals nothing (out.reveal-needs-faction)
+    import json
+    import os
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "examples", "iron_dawn", "iron_dawn.spec.json")
+    with open(path, encoding="utf-8") as f:
+        spec = json.load(f)
+    spec.setdefault("name", "iron_dawn")
+    warned, _ = _rule_warnings(spec)
+    assert "reveal-needs-a-faction" not in warned
+    assert any("reveal" in a for e in spec["events"] if e["when"].get("seconds") == 1 for a in e["do"])

@@ -1,5 +1,5 @@
 {
- "description": "Built from the game's own files only: keys, names, descriptions (a mount the game gives no description, such as the ECM pod and the tail hooks, has one composed from its prefab components), class enums (game_type) and codes (game_code), speed, rank, stats, stations, fuel, radar range and flares, each weapon mount's WeaponInfo and mount flags (game_flags) and seeker class, what each vehicle, ship and building shoots, with each weapon's range, target altitude and speed limits, roles, damage and armour-tier effectiveness; the missile, bomb and shell unit types a mission's missiles list names (missiles; use.fired_by lists the mounts and units whose WeaponInfo fires each) and the pilot type of its pilots list (pilots); registries/airbases.json gives the native airbases. It is a finished file: nothing in this repository regenerates it; tools/extract/catalog_check.py (maintainers only) compares it with a local game install. This is the one source of unit, weapon and airbase keys for the validator, the compiler and catalogUse.py. The file is grouped by section (aircraft, groundVehicles, ships, buildings, containers, scenery, missiles, pilots, weapons, airbases); each thing is an object named by its key, with its fields as properties. A class (category) and search keywords are derived at load by tools/nomlib/catalog.py from these fields and catalog/catalog-rules.json; they are not stored. None of it was seen in play. Search it with python tools/catalogUse.py find TEXT.",
+ "description": "Built from the game's own files only: keys, names, descriptions (a mount the game gives no description, such as the ECM pod and the tail hooks, has one composed from its prefab components), class enums (game_type) and codes (game_code), speed, rank, stats, stations (each with its pylon count: the mount goes on every pylon), fuel, radar range and flares, each weapon mount's WeaponInfo and mount flags (game_flags) and seeker class, what each vehicle, ship and building shoots, with each weapon's range, target altitude and speed limits, roles, damage and armour-tier effectiveness; the missile, bomb and shell unit types a mission's missiles list names (missiles; use.fired_by lists the mounts and units whose WeaponInfo fires each) and the pilot type of its pilots list (pilots); registries/airbases.json gives the native airbases. It is a finished file: nothing in this repository regenerates it; tools/extract/catalog_check.py (maintainers only) compares it with a local game install. This is the one source of unit, weapon and airbase keys for the validator, the compiler and catalogUse.py. The file is grouped by section (aircraft, groundVehicles, ships, buildings, containers, scenery, missiles, pilots, weapons, airbases); each thing is an object named by its key, with its fields as properties. A class (category) and search keywords are derived at load by tools/nomlib/catalog.py from these fields and catalog/catalog-rules.json; they are not stored. None of it was seen in play. Search it with python tools/catalogUse.py find TEXT.",
  "counts": {
   "aircraft": 14,
   "vehicle": 44,
@@ -79,7 +79,8 @@
        "",
        "turret_30mmHE_750"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 1
      },
      {
       "index": 1,
@@ -90,7 +91,8 @@
        "AGM2_internalx4",
        "IRMS1_internalx2"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 2
      },
      {
       "index": 2,
@@ -106,7 +108,8 @@
        "AGM2_6Pod",
        "Rocket2_4Podx3"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 2
      },
      {
       "index": 3,
@@ -120,7 +123,8 @@
        "AGM_scanner1_double_compact",
        "AGM1_double_compact"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 1
      },
      {
       "index": 4,
@@ -134,7 +138,8 @@
        "AGM_scanner1_double_compact",
        "AGM1_double_compact"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 1
      }
     ],
     "vertical_landing": true,
@@ -228,7 +233,8 @@
        "",
        "gun_ammo_35mm_720"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 1
      },
      {
       "index": 1,
@@ -240,7 +246,8 @@
       ],
       "excludes": [
        2
-      ]
+      ],
+      "pylons": 1
      },
      {
       "index": 2,
@@ -259,7 +266,8 @@
       ],
       "excludes": [
        1
-      ]
+      ],
+      "pylons": 2
      },
      {
       "index": 3,
@@ -277,7 +285,8 @@
        "bomb_250_glide_single",
        "bomb_125_triple"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 2
      },
      {
       "index": 4,
@@ -297,7 +306,8 @@
        "bomb_250_glide_double",
        "bomb_125_triple"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 2
      },
      {
       "index": 5,
@@ -315,7 +325,8 @@
        "bomb_125_triple",
        "bomb_penetrator1_mount"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 2
      },
      {
       "index": 6,
@@ -331,7 +342,8 @@
        "bomb_125_double",
        "AGM_scanner1_double_compact"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 1
      },
      {
       "index": 7,
@@ -347,7 +359,8 @@
        "bomb_125_double",
        "AGM_scanner1_double_compact"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 1
      }
     ],
     "vertical_landing": false,
@@ -414,7 +427,8 @@
        "",
        "12.7mm_internal"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 2
      },
      {
       "index": 1,
@@ -423,7 +437,8 @@
        "",
        "turret_20mm_rotary"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 1
      },
      {
       "index": 2,
@@ -442,7 +457,8 @@
        "AAM3_single",
        "Rocket2_4Pod"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 2
      },
      {
       "index": 3,
@@ -459,7 +475,8 @@
        "AAM3_single",
        "Rocket2_4Pod"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 2
      },
      {
       "index": 4,
@@ -476,7 +493,8 @@
        "AAM3_double",
        "AGM_scanner1_double_compact"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 1
      },
      {
       "index": 5,
@@ -493,7 +511,8 @@
        "AAM3_double",
        "AGM_scanner1_double_compact"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 1
      }
     ],
     "vertical_landing": false,
@@ -566,7 +585,8 @@
       "excludes": [
        1,
        2
-      ]
+      ],
+      "pylons": 2
      },
      {
       "index": 1,
@@ -590,7 +610,8 @@
       ],
       "excludes": [
        0
-      ]
+      ],
+      "pylons": 2
      },
      {
       "index": 2,
@@ -614,7 +635,8 @@
       ],
       "excludes": [
        0
-      ]
+      ],
+      "pylons": 2
      },
      {
       "index": 3,
@@ -641,7 +663,8 @@
        "bomb_500_glide_internalx4_flat",
        "AShM2_internalx4"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 2
      }
     ],
     "vertical_landing": false,
@@ -709,7 +732,8 @@
        "",
        "laser_EW1"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 1
      },
      {
       "index": 1,
@@ -724,7 +748,8 @@
        "bomb_500_glide_internalx1",
        "AShM2_internalx2_stack"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 1
      },
      {
       "index": 2,
@@ -733,7 +758,8 @@
        "",
        "Radome1"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 1
      },
      {
       "index": 3,
@@ -749,7 +775,8 @@
        "AShM2_single",
        "AShM2_double"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 2
      },
      {
       "index": 4,
@@ -764,7 +791,8 @@
        "AShM2_single",
        "AShM2_double"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 2
      }
     ],
     "vertical_landing": true,
@@ -849,7 +877,8 @@
       ],
       "excludes": [
        2
-      ]
+      ],
+      "pylons": 1
      },
      {
       "index": 1,
@@ -873,7 +902,8 @@
       ],
       "excludes": [
        2
-      ]
+      ],
+      "pylons": 1
      },
      {
       "index": 2,
@@ -889,7 +919,8 @@
       "excludes": [
        0,
        1
-      ]
+      ],
+      "pylons": 1
      },
      {
       "index": 3,
@@ -902,7 +933,8 @@
        "BallisticMissile1_tacNuke_single",
        "AShM1x2"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 2
      },
      {
       "index": 4,
@@ -911,7 +943,8 @@
        "",
        "AAM3_single_internal"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 2
      }
     ],
     "vertical_landing": false,
@@ -981,7 +1014,8 @@
        "",
        "gun_20mm_internal"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 1
      },
      {
       "index": 1,
@@ -1001,7 +1035,8 @@
        "bomb_glide1_quad_inernal",
        "bomb_250_glide_internalx2"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 2
      },
      {
       "index": 2,
@@ -1032,7 +1067,8 @@
        "bomb_250_glide_double",
        "bomb_500_glide_single"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 2
      },
      {
       "index": 3,
@@ -1043,7 +1079,8 @@
        "AAM1_single",
        "AAM4_single"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 2
      }
     ],
     "vertical_landing": false,
@@ -1113,7 +1150,8 @@
        "",
        "autocannon_27mm_internal"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 1
      },
      {
       "index": 1,
@@ -1135,7 +1173,8 @@
        "bomb_glide1_six_inernal",
        "bomb_250_glide_internalx3"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 1
      },
      {
       "index": 2,
@@ -1157,7 +1196,8 @@
        "bomb_glide1_six_inernal",
        "bomb_250_glide_internalx3"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 1
      },
      {
       "index": 3,
@@ -1166,7 +1206,8 @@
        "",
        "AAM3_single_internal"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 2
      },
      {
       "index": 4,
@@ -1193,7 +1234,8 @@
        "bomb_250_glide_double",
        "bomb_500_glide_single"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 2
      },
      {
       "index": 5,
@@ -1218,7 +1260,8 @@
        "bomb_250_glide_double",
        "bomb_500_glide_single"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 2
      },
      {
       "index": 6,
@@ -1227,7 +1270,8 @@
        "",
        "TailHook_Multirole1"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 1
      }
     ],
     "vertical_landing": false,
@@ -1311,7 +1355,8 @@
       "excludes": [
        1,
        2
-      ]
+      ],
+      "pylons": 1
      },
      {
       "index": 1,
@@ -1330,7 +1375,8 @@
       ],
       "excludes": [
        0
-      ]
+      ],
+      "pylons": 1
      },
      {
       "index": 2,
@@ -1349,7 +1395,8 @@
       ],
       "excludes": [
        0
-      ]
+      ],
+      "pylons": 1
      },
      {
       "index": 3,
@@ -1358,7 +1405,8 @@
        "",
        "12.7mmRotaryTurret"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 1
      },
      {
       "index": 4,
@@ -1372,7 +1420,8 @@
        "AGM_scanner1_double_compact",
        "AGM1_double_compact"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 1
      },
      {
       "index": 5,
@@ -1386,7 +1435,8 @@
        "AGM_scanner1_double_compact",
        "AGM1_double_compact"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 1
      },
      {
       "index": 6,
@@ -1395,7 +1445,8 @@
        "",
        "CargoHook"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 1
      }
     ],
     "vertical_landing": true,
@@ -1463,7 +1514,8 @@
        "",
        "gun_20mm_internal_500"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 1
      },
      {
       "index": 1,
@@ -1484,7 +1536,8 @@
        "bomb_250_glide_internalx2",
        "AShM2_internal_single"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 2
      },
      {
       "index": 2,
@@ -1498,7 +1551,8 @@
        "AAM4_single_internal",
        "bomb_glide1_double_inernal"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 2
      },
      {
       "index": 3,
@@ -1527,7 +1581,8 @@
        "bomb_250_glide_double",
        "bomb_500_glide_single"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 2
      },
      {
       "index": 4,
@@ -1548,7 +1603,8 @@
        "bomb_250_glide_single",
        "bomb_500_glide_single"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 2
      }
     ],
     "vertical_landing": true,
@@ -1614,7 +1670,8 @@
        "",
        "turret_ufo"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 2
      },
      {
       "index": 1,
@@ -1623,7 +1680,8 @@
        "",
        "bomb_ufo_internal"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 1
      },
      {
       "index": 2,
@@ -1632,7 +1690,8 @@
        "",
        "ufo_shield"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 1
      },
      {
       "index": 3,
@@ -1641,7 +1700,8 @@
        "",
        "missile_ufo_internal"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 2
      }
     ],
     "vertical_landing": false,
@@ -1713,7 +1773,8 @@
        "ATGM1_quad",
        "AGM_scanner1_double_compact"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 1
      },
      {
       "index": 1,
@@ -1729,7 +1790,8 @@
        "ATGM1_quad",
        "AGM_scanner1_double_compact"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 1
      },
      {
       "index": 2,
@@ -1739,7 +1801,8 @@
        "Turret_12.7mm_door",
        "Turret_40mm_grenade"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 2
      },
      {
       "index": 3,
@@ -1754,7 +1817,8 @@
       "excludes": [
        4,
        5
-      ]
+      ],
+      "pylons": 1
      },
      {
       "index": 4,
@@ -1770,7 +1834,8 @@
       ],
       "excludes": [
        3
-      ]
+      ],
+      "pylons": 1
      },
      {
       "index": 5,
@@ -1785,7 +1850,8 @@
       ],
       "excludes": [
        3
-      ]
+      ],
+      "pylons": 1
      },
      {
       "index": 6,
@@ -1794,7 +1860,8 @@
        "",
        "CargoHook"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 1
      }
     ],
     "vertical_landing": true,
@@ -1868,7 +1935,8 @@
       "excludes": [
        1,
        2
-      ]
+      ],
+      "pylons": 1
      },
      {
       "index": 1,
@@ -1886,7 +1954,8 @@
       ],
       "excludes": [
        0
-      ]
+      ],
+      "pylons": 1
      },
      {
       "index": 2,
@@ -1904,7 +1973,8 @@
       ],
       "excludes": [
        0
-      ]
+      ],
+      "pylons": 1
      },
      {
       "index": 3,
@@ -1925,7 +1995,8 @@
        "RocketPod1_single",
        "Rocket2_4Pod"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 2
      },
      {
       "index": 4,
@@ -1944,7 +2015,8 @@
        "RocketPod1_single",
        "Rocket2_4Pod"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 2
      },
      {
       "index": 5,
@@ -1954,7 +2026,8 @@
        "AAM1_single",
        "AAM2_single"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 2
      }
     ],
     "vertical_landing": true,
@@ -2031,7 +2104,8 @@
        "bomb_250_glide_internalx2",
        "bomb_glide1_quad_inernal"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 1
      },
      {
       "index": 1,
@@ -2057,7 +2131,8 @@
        "Rocket2_4Pod",
        "bomb_250_glide_double"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 2
      },
      {
       "index": 2,
@@ -2080,7 +2155,8 @@
        "AAM2_single",
        "gunpod_20mm"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 2
      },
      {
       "index": 3,
@@ -2095,7 +2171,8 @@
        "bomb_125_double",
        "bomb_250_glide_single"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 2
      },
      {
       "index": 4,
@@ -2104,7 +2181,8 @@
        "",
        "TailHook_Trainer"
       ],
-      "excludes": []
+      "excludes": [],
+      "pylons": 1
      }
     ],
     "vertical_landing": false,

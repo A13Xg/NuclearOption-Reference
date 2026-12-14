@@ -2,7 +2,7 @@
 
 Searches the ground grid (world/terrain) on a 200 m grid for the shortest path that stays on land above 15 m and never climbs more than
 --max-slope between neighbouring cells, then thins it to waypoints (a spec route: [{"x", "z"}, ...]).
-15 m keeps routes off the low ground the compiler warns about (compile.LOW_GROUND_M); check the build's route-leg warnings.
+15 m is a design margin that keeps routes clear of the coast (the compiler warns only below 2 m, compile.LOW_GROUND_M); check the build's route-leg warnings.
 """
 import argparse
 import heapq
@@ -13,7 +13,7 @@ import sys
 import terrain
 
 STEP = 200.0
-MIN_HEIGHT = 15.0   # the same as compile.LOW_GROUND_M: a design margin away from the sea, not a measured limit
+MIN_HEIGHT = 15.0   # a design margin away from the sea, not a measured limit (vehicles held at 2-7 m in play; compile.LOW_GROUND_M is 2 m)
 
 
 def plan(map_name, start, goal, max_slope=0.25, step=STEP):

@@ -465,13 +465,14 @@ def mount_label(key):
 def print_loadouts(key):
     """An aircraft's loadout: each station's options first (a loadout is one key per station), then every preset's contents."""
     sts = vm._data_init()["stations"].get(key, [])
-    print(f"LOADOUT: one key per station, {len(sts)} stations ('' leaves one empty); the roles each weapon fills in brackets")
+    print(f"LOADOUT: one key per station, {len(sts)} stations ('' leaves one empty); the roles each weapon fills in brackets; a station of 2 pylons carries its mount on each, so twice the rounds the mount names")
     for st in sts:
-        print(f"  station {st['index']} {st['name']}: {', '.join(mount_label(o) if o else '(empty)' for o in st['options'])}" + (f"  [excludes stations {st['excludes']}]" if st["excludes"] else ""))
+        n = st.get("pylons") or 1
+        print(f"  station {st['index']} {st['name']}{f' ({n} pylons)' if n > 1 else ''}: {', '.join(mount_label(o) if o else '(empty)' for o in st['options'])}" + (f"  [excludes stations {st['excludes']}]" if st["excludes"] else ""))
     print(f"PRESETS (built from these stations; roles it can fill: {', '.join(loadouts.fillable(key)) or 'none'}; with no loadout it gets {loadouts.default_role(key) or 'empty'}; mixed = some air-to-air and some air-to-ground where it can carry both):")
     for name, keys in loadouts.describe(key).items():
         if isinstance(keys, list):
-            print(f"  {name:<13} {json.dumps(keys)}")
+            print(f"  {name:<13} {json.dumps(keys)}" + (f"\n  {'':<13} carries {loadouts.carried_text(key, keys)}" if any(keys) else ""))
         elif not name.endswith("_hook") or "hook" not in keys:   # a role it cannot fill is shown once, not again for its hook variant
             print(f"  {name:<13} refused: {keys}")
 

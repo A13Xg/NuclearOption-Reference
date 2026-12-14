@@ -70,7 +70,7 @@ def airbase_entry(name, faction):
 def place_vehicle(key, name, x, z, map_name="Terrain1", faction="Boscali", clearance=3.0, min_height=0.0, **kw):
     """A ground vehicle `clearance` m above the ground at (x, z) (world/terrain). Refuses a spot where the ground is at or below min_height
     (default 0 m: the sea) and a spot outside the terrain data. Low ground near the sea is allowed: the game's own missions stand vehicles
-    down to 1 m above sea level; the compiler warns there (LOW_GROUND_M)."""
+    down to 1 m above sea level; the compiler warns below the lowest ground played (LOW_GROUND_M, 2 m)."""
     import terrain
     h = terrain.height_at(map_name, x, z)
     if h is None:
