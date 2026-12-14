@@ -1571,6 +1571,26 @@
    ],
    "status": "observed",
    "runs": "one played run (combined test 3, December 2026)"
+  },
+  {
+   "id": "sam.ir-sam-in-town-short",
+   "text": "Four Linebreaker SAMs (IRM-S2, range 0.5-10 km), three of them among the buildings around a town headquarters, fired 18 IRM-S2 at the player's KR-67 Ifrit between 568 and 616 s and two more at 738 s. Sixteen of the first 18 ended 1-6 km from the aircraft after 2.7-6.9 km of flight; the player saw the town sites' missiles blocked. Earlier, two IRM-S2 fired by belt Linebreaker SAMs at 106-109 s ended 54-125 m from the player's AGM-68s in flight (last recorded points), so the SAM engaged the missiles; whether they destroyed them is not shown.",
+   "entities": [
+    "vehicle",
+    "weapon"
+   ],
+   "status": "observed",
+   "runs": "one played run (examples/deep_strike, December 2026)"
+  },
+  {
+   "id": "ai.faction-fighter-replacement",
+   "text": "Two Primeva FS-12 Revoker (Fighter1) spawned by the mission at 245 s were lost at 373 s (shot down) and 377 s (crashed). A Revoker the mission did not spawn appeared at 378 s; when it was lost at 635 s another appeared at 639 s. The faction AI replaced each lost fighter within 1-4 s, keeping one in the air (Primeva held Sandrift Airbase and Dustbowl Highway Strip).",
+   "entities": [
+    "aircraft",
+    "faction"
+   ],
+   "status": "observed",
+   "runs": "one played run (examples/deep_strike, December 2026)"
   }
  ]
 }

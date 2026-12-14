@@ -24,14 +24,17 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
 playtest_s2 is played and recorded (Done N+3). Tool changes it calls for, in order (each with a test and a LEDGER entry):
 1. Route points that wait for an event (section 3): the play showed a labelled waypoint is driven to when its objective starts.
 2. `analysis.hits_needed`: a weapon about one tier below a tier-6 target took two to six rounds (`combat.armour-one-tier-below`); revisit `BELOW_HITS` (3) and whether the `below` case still needs `unk.weapon-vs-armour`.
-3. The `allies` check missed a friendly carrier whose 30 mm guns shot the player's targets at 3.3 km: check why (probably its anti-surface score under 0.3) and count guns that can reach.
+3. `compose.py site` says the faction's infrared SAMs do not shoot down guided rounds (`core_intercepts=False`), but in deep_strike belt Linebreaker SAMs fired IRM-S2 at the player's AGM-68s (`sam.ir-sam-in-town-short`): check the game's data for what IRM-S2 can target and correct the docstring or the counting.
+4. Town sites: Linebreaker SAMs among buildings fired 18 missiles that mostly ended 1-6 km short (`sam.ir-sam-in-town-short`); consider a warning for SAM sites inside a built-up area.
+5. Faction AI replaced each lost fighter within seconds (`ai.faction-fighter-replacement`): note it in REFERENCE beside the `AIAircraftLimit` item (section 2).
+6. The `allies` check missed a friendly carrier whose 30 mm guns shot the player's targets at 3.3 km: check why (probably its anti-surface score under 0.3) and count guns that can reach.
 
 ### 0. Owner play tests and reviews (needs owner)
 Everything below is built and waits on play or review; until then the default written beside each holds.
 - [ ] **needs owner:** weapon against armour (`unk.weapon-vs-armour`): three runs (`combat.armour-pairs-2`, `combat.armour-pairs-3`): one or two hits when the weapon is rated at or above the target's tier (Auger, PAB-250, Kingpin, AGM-68, GPO-500); below tier 8 it failed three times against the bunker. `analysis.hits_needed` now counts from these runs. One tier below a tier-6 target: two to six rounds (`combat.armour-one-tier-below`). Left: two or more tiers below.
 - [ ] **needs owner:** the SAM network (`unk.sam-network`): fired at 275 m, not at 300 or 350 m (limit 275-300 m; the `sites` finding now uses 275 m); one radar served three launchers, which fired together (`sam.stratolance-radar-275`, `sam.shared-radar-3`). Left: play `examples/deep_strike`.
 - [ ] **needs owner:** vehicle routes (`unk.vehicle-route-following`, `unk.hold-false-drive`): five of five route tanks in two runs ended at their first point, with routes of 1 to 4 points (`ai.route-first-point-stop`, `ai.route-first-point-only`), and three hold-false APCs never moved (`ai.hold-false-still-3`). Settled by the code and by playtest_s2: a labelled waypoint is driven to when its objective starts (`ai.route-labelled-waypoint`), and an APC, a SAM vehicle and a truck reach a single route point (`ai.route-one-point-types`). Left: when vehicles leave a route to attack.
-- [ ] **needs owner:** the changed examples in play: `deep_strike`, `column_hunt` and `area88_probe` (faction-fit swaps, the Primeva COIN player) and the `mixed` default loadout.
+- [ ] **needs owner:** the changed examples in play: `deep_strike` played once (12 minutes, the picket destroyed; town SAMs mostly fell short, the faction AI replaced lost fighters), `column_hunt` and `area88_probe` (faction-fit swaps, the Primeva COIN player) and the `mixed` default loadout.
 - [ ] **needs owner:** review the 16 draft evaluation cases (`"status": "draft"` in `eval/cases/`); a reviewed case drops the field and counts.
 - [ ] **needs owner:** the first paid baseline run of `eval/run.py`, one score per model (the owner decides when to spend); then a score before and after each change.
 
