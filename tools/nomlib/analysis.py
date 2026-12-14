@@ -13,7 +13,7 @@ import os
 
 import grid
 from nomlib.catalog import weapon_label
-from nomlib.defaults import ATTACK_AGL_M, CRUISE_MS, SAM_MAST_M, TURN_GROUND_S
+from nomlib.defaults import ALLY_EYE_M, ATTACK_AGL_M, CRUISE_MS, DENSE_SAM_COUNT, DENSE_SAM_M, SAM_MAST_M, TURN_GROUND_S
 import terrain
 import validate_mission as vm
 
@@ -59,7 +59,7 @@ def weapon_profile(w):
     alt = st.get("target_altitude_m") or [0.0, 100000.0]
     cat = "Gun" if own and w.get("kind") == "gun" else (weapon_label(ref) if ref else w.get("kind", ""))
     rounds = w.get("rounds") if "rounds" in w else st.get("ammo")   # a unit's rounds already total its components
-    return {"name": w.get("name") or (ref or {}).get("name"), "category": cat, "rounds": _num(rounds, 0.0),
+    return {"name": w.get("name") or (ref or {}).get("name"), "category": cat, "kind": w.get("kind") if own else None, "rounds": _num(rounds, 0.0),
             "range_m": _num(rng[1]), "min_range_m": _num(rng[0]), "alt_m": (_num(alt[0]), _num(alt[1], 100000.0)), "known": ref is not None,
             "max_target_speed": _num(st.get("target_max_speed_ms"), 100000.0), "armour": _num(st.get("armor_tier_effectiveness"), None),
             "pierce": _num(st.get("pierce_damage")), "blast": _num(st.get("blast_damage")),
@@ -89,7 +89,7 @@ def unit_info(list_name, type_key):
     st = e.get("stats", {})
     sv = st.get("services") or {}
     return {"armor": _num(st.get("armor_tier")), "tolerance": _num(st.get("damage_tolerance"), None), "sight_m": _num(st.get("sight_range_m")), "speed_ms": _num(st.get("top_speed_kmh")) / 3.6,
-            "weapons": [weapon_profile(w) for w in st.get("weapons", []) or []], "name": e.get("name", type_key),
+            "weapons": [weapon_profile(w) for w in st.get("weapons", []) or []], "name": e.get("name", type_key), "height_m": _num((st.get("size_m") or [0.0, 0.0])[1]),
             "rearm_m": max((_num(r.get("Range")) for r in sv.get("rearmer", [])), default=0.0), "refuel_m": max((_num(r.get("range")) for r in sv.get("refueler", [])), default=0.0),
             # the game's anti-air classes (VehicleType AAA, IR_SAM, R_SAM), or a ground vehicle with a launcher the game scores mainly anti-air (the Hexhound SAM is class UGV)
             "air_defence": e.get("game_type") in ("AAA", "IR_SAM", "R_SAM") or "AA" in str(e.get("game_code", "")) or (list_name == "vehicles" and any(
@@ -207,6 +207,55 @@ def sam_sites(us):
                 out.append({"check": "sites", "text": f"{u['id']} ({u['info']['name']}) has " + ("no radar truck of its faction" if d is None else f"its nearest radar truck {d:.0f} m away")
                                                       + f": StratoLance launchers fired with a radar truck (HLT-R or Truck2-R) 40-275 m away and not with one 300 m or more away or none. "
                                                       f"Put an HLT-R within {RADAR_NEAR_M:.0f} m (for example at: {{unit: '{u['id']}', range: 40, bearing: 90}})"})
+    return out
+
+
+def _is_sam(u):
+    """A vehicle or ship with a missile launcher the game scores anti-air (0.3 or more): SAMs, not guns."""
+    return u["list"] != "aircraft" and any(w["kind"] == "launcher" and w["anti_air"] >= 0.3 for w in u["info"]["weapons"])
+
+
+def sam_density(mission, g, us, map_name):
+    """Enemy SAMs inside a built-up area, and groups of DENSE_SAM_COUNT or more each within DENSE_SAM_M of another (nomlib/defaults.py). Both shoot down
+    more of the player's guided rounds than the armour count alone suggests (facts combat.point-defence, sam.ir-sam-in-town-short); among buildings,
+    sixteen of eighteen IRM-S2 fired at the player's aircraft also ended 1-6 km short (sam.ir-sam-in-town-short)."""
+    import places
+    pl = next((u for u in us if u["player"]), None)
+    if not pl:
+        return []
+    sams = [u for u in us if u["faction"] not in (pl["faction"], "") and _is_sam(u)]
+    required = {t["id"]: t for _, tg, _ in _player_targets(mission, g, us, pl["faction"]) for t in tg}
+    out = []
+    town = {}
+    for u in sams:
+        if u["list"] == "vehicles":
+            t = places.in_town(map_name, u["x"], u["z"])
+            if t:
+                town.setdefault(t["name"], []).append(u["id"])
+    for name, ids in sorted(town.items()):
+        out.append({"check": "sam-density", "text": f"{len(ids)} SAM(s) inside the built-up area {name} ({', '.join(ids[:4])}{' ...' if len(ids) > 4 else ''}): among buildings, "
+                                                   f"16 of 18 IRM-S2 fired at the player's aircraft ended 1-6 km short, while Linebreaker SAMs still fired at the player's AGM-68s "
+                                                   f"(fact sam.ir-sam-in-town-short). Expect more of the player's rounds shot down near them, whatever the targets' armour"})
+    groups, left = [], list(sams)
+    while left:
+        grp, todo = [], [left.pop()]
+        while todo:
+            a = todo.pop()
+            grp.append(a)
+            near = [b for b in left if overlaps(a, b) and math.hypot(a["x"] - b["x"], a["z"] - b["z"]) <= DENSE_SAM_M]
+            left = [b for b in left if b not in near]
+            todo += near
+        if len(grp) >= DENSE_SAM_COUNT:
+            groups.append(grp)
+    for grp in groups:
+        cx, cz = sum(u["x"] for u in grp) / len(grp), sum(u["z"] for u in grp) / len(grp)
+        covered = sorted(t for t, u in required.items() if any(math.hypot(u["x"] - s["x"], u["z"] - s["z"]) <= DENSE_SAM_M for s in grp))
+        ids = sorted(u["id"] for u in grp)
+        out.append({"check": "sam-density", "text": f"{len(grp)} SAMs stand within {DENSE_SAM_M / 1000:g} km of one another around grid {grid.encode(cx, cz, map_name)} "
+                                                   f"({', '.join(ids[:4])}{' ...' if len(ids) > 4 else ''})"
+                                                   + (f", covering {len(covered)} of the player's required target(s) ({', '.join(covered[:4])}{' ...' if len(covered) > 4 else ''})" if covered else "")
+                                                   + ": packed SAMs cover each other and shoot down more of the player's guided rounds (fact combat.point-defence). "
+                                                     "Plan more munitions than the armour count, whatever the targets' tier, or spread the SAMs"})
     return out
 
 
@@ -392,7 +441,9 @@ def feasibility(mission, g, us, map_name=None):
 
 
 def allies(mission, g, us, map_name):
-    """Friendly armed units that can destroy the player's required targets on their own (a DestroyUnits objective completes whoever destroys the target)."""
+    """Friendly armed units that can destroy the player's required targets on their own (a DestroyUnits objective completes whoever destroys the target).
+    A weapon with a sight requirement needs a line of sight from the unit's ALLY_EYE_M or half its height (catalog size), whichever is higher: from 8 m a
+    Hyperion carrier (48 m tall) 3.3 km off a 20 m shore was hidden by the shore, yet its 30 mm guns shot the player's targets there (playtest_s2)."""
     pl = next((u for u in us if u["player"]), None)
     if not pl:
         return []
@@ -407,7 +458,7 @@ def allies(mission, g, us, map_name):
                 d = math.hypot(a["x"] - t["x"], a["z"] - t["z"])
                 for w in a["info"]["weapons"]:
                     if w["anti_surface"] >= 0.3 and w["min_range_m"] <= d <= w["range_m"] and (
-                            not w["los"] or line_of_sight(map_name, (a["x"], a["y"] + 8.0, a["z"]), (t["x"], t["y"] + 3.0, t["z"]))):
+                            not w["los"] or line_of_sight(map_name, (a["x"], a["y"] + max(ALLY_EYE_M, a["info"]["height_m"] / 2), a["z"]), (t["x"], t["y"] + 3.0, t["z"]))):
                         reach.setdefault(a["id"], {})[t["id"]] = (w["name"], d / 1000)
                         break
     out = []
@@ -581,11 +632,14 @@ def events(mission, g, ends):
     stoppable = {t for x in mission.get("outcomes", []) if x.get("Type") == "StopOrCompleteObjective" for t in x.get("objectivesToStart", [])}
     certain_end = [r["fires_at"] + _num(e.get("delay_s")) for e in ends for r in [tl.get(e["objective"])]
                    if r and r.get("certain") and r.get("fires_at") is not None and e["objective"] not in stoppable]
+    # an objective a vehicle's waypoint names matters when it starts, not when it fires (fact ai.route-labelled-waypoint; the compiler's route waits)
+    labels = {w.get("objective") for ln in ("vehicles", "ships") for u in mission.get(ln, []) or [] if isinstance(u, dict)
+              for w in u.get("waypoints", []) or [] if isinstance(w, dict)}
     if certain_end:
         t_end = min(certain_end)
         for name, r in tl.items():
             lo = (r.get("fires_between") or [None])[0]
-            if lo is not None and lo > t_end and r.get("type") not in ("None",):
+            if lo is not None and lo > t_end and r.get("type") not in ("None",) and name not in labels:
                 out.append({"check": "events", "text": f"{name!r} cannot fire before {lo:g} s, but the mission is certain to end by {t_end:g} s: it never happens"})
     mp = vm.map_name_of(mission)
     for o in mission.get("objectives", []):
@@ -785,7 +839,7 @@ def playability(mission, g, ends=()):
             u["earliest"] = r.get("at") if r.get("at") is not None else r.get("earliest", 0.0)
     return (feasibility(mission, g, us, mp) + threats(mission, g, us, list(ends), mp) + start_exposure(mission, g, us, mp) + allies(mission, g, us, mp)
             + events(mission, g, list(ends)) + sam_sites(us) + turnaround(mission, g, us, mp) + support(mission, g, us, mp) + difficulty(mission, g, us, mp)
-            + _depth(mission, g, us, mp))
+            + sam_density(mission, g, us, mp) + _depth(mission, g, us, mp))
 
 
 def _depth(mission, g, us, mp):

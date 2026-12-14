@@ -1,5 +1,5 @@
 {
- "next_id": 64,
+ "next_id": 68,
  "entries": [
   {
    "id": 61,
@@ -15,6 +15,26 @@
    "id": 63,
    "text": "IRM-S2 counted as point defence: the game rates it antiMissile 0.45 and deep_strike belt Linebreakers fired at AGM-68s (sam.ir-sam-in-town-short); the infrared exclusion removed from _point_defence; compose.site and REFERENCE wording corrected; test in test_playability.py",
    "added": "2026-12-14T01:20:58Z"
+  },
+  {
+   "id": 64,
+   "text": "Route after waits for the event to COMPLETE (as an event's after): the compiler adds a hidden 'EVENT route wait' helper started by the event's completion and labels the waypoint with it (a timer's own objective starts at once); the events finding skips waypoint-label objectives",
+   "added": "2026-12-14T01:25:50Z"
+  },
+  {
+   "id": 65,
+   "text": "sam-density finding: enemy SAMs inside a built-up area (sam.ir-sam-in-town-short) and groups of 3+ each within 5 km (owner's 5 km; DENSE_SAM_M/COUNT in defaults.py): more rounds shot down whatever the armour; weapon profiles carry the catalog kind; SKILL and REFERENCE",
+   "added": "2026-12-14T01:25:50Z"
+  },
+  {
+   "id": 66,
+   "text": "allies: a weapon's sight line starts at half the unit's catalog height (min ALLY_EYE_M 8 m): the s2 carrier 3.3 km off a 20 m shore was hidden from 8 m; test in test_playability.py",
+   "added": "2026-12-14T01:25:50Z"
+  },
+  {
+   "id": 67,
+   "text": "REFERENCE: faction AI replaces lost fighters while it holds an airbase (ai.faction-fighter-replacement), beside AIAircraftLimit",
+   "added": "2026-12-14T01:25:50Z"
   }
  ]
 }

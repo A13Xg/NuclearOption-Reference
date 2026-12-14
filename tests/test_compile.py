@@ -151,7 +151,11 @@ def test_a_route_point_after_an_event_is_labelled_with_its_objective():   # fact
     tank = {**TANK, "at": {"x": -30000, "z": 25000}, "hold": False, "route": [{"x": -29500, "z": 25000}, {"x": -29000, "z": 25000, "after": "Go"}]}
     r = compile_spec(spec_with(units=[tank], events=[go, END]))
     labels = [w["objective"] for w in r["mission"]["vehicles"][0]["waypoints"]]
-    assert labels == ["Unit Spawn", "Go"] and "Go" in {o["UniqueName"] for o in r["mission"]["objectives"]}
+    assert labels == ["Unit Spawn", "Go route wait"]   # a hidden helper started when Go completes: a timer's own objective starts at once
+    helper = next(o for o in r["mission"]["objectives"] if o["UniqueName"] == "Go route wait")
+    starter = next(o for o in r["mission"]["objectives"] if o["UniqueName"] == "Go")
+    started = {n for x in r["mission"]["outcomes"] if x["UniqueName"] in starter["Outcomes"] for n in x.get("objectivesToStart", [])}
+    assert "Go route wait" in started and helper["Hidden"] and helper["Type"] == "WaitSeconds"
     warned = {w["id"] for w in r["report"]["validator"]["warnings"]}
     assert "vehicle-route-first-point" not in warned   # every later point waits for an event
     assert r["report"]["routes"]["Tank"][1]["after"] == "Go" and r["report"]["routes"]["Tank"][1]["arrives_s"] is None
@@ -180,7 +184,7 @@ def test_a_convoy_keeps_its_route_waits():
     col = {"kind": "convoy", "id": "Col", "type": "MBT1", "faction": "Primeva", "count": 2,
            "route": [{"x": -30000, "z": 25000}, {"x": -29500, "z": 25000}, {"x": -29000, "z": 25000, "after": "Go"}]}
     m = compile_spec(spec_with(units=[col], events=[go, END]))["mission"]
-    assert [w["objective"] for w in m["vehicles"][0]["waypoints"]] == ["Unit Spawn", "Go"]
+    assert [w["objective"] for w in m["vehicles"][0]["waypoints"]] == ["Unit Spawn", "Go route wait"]
 
 
 def test_the_iron_dawn_example_reveals_from_a_faction_event():   # it revealed from its start event, which reveals nothing (out.reveal-needs-faction)

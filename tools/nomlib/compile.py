@@ -75,7 +75,7 @@ class Compiler:
         self.custom_airbases = set()
         self.auto_used = []
         self.routes = {}         # unit id -> [{to, length_m, max_grade, arrives_s, after?}]
-        self.route_waits = []    # (where, unit id, point index, event id) for every route point with `after`, checked once the events are known
+        self.route_waits = []    # (where, unit id, waypoint dict, event id) for every route point with `after`, resolved before the events compile
         self.auto_moves = []     # {"where", "want", "near": (x, z), "site": (x, z), "moved_m"} per auto site
         self.relies = {}         # untested mechanic or unknown id -> one line (shown once per build)
         self.player_faction = "Boscali"
@@ -557,8 +557,9 @@ class Compiler:
 
     def route_afters(self, route, where):
         """The event id each route point waits for (its `after`), or None. A vehicle drives to a waypoint labelled with an objective's name only when
-        that objective starts (fact ai.route-labelled-waypoint), so the compiler labels the point with the event's objective; a point without `after`
-        is labelled 'Unit Spawn', which the game drives to only as the first point (rule vehicle-route-first-point)."""
+        that objective starts (fact ai.route-labelled-waypoint), so the point is labelled with a hidden helper objective that the event's completion
+        starts (check_route_waits); a point without `after` is labelled 'Unit Spawn', which the game drives to only as the first point (rule
+        vehicle-route-first-point)."""
         out = []
         for j, p in enumerate(route or []):
             a = p.get("after") if isinstance(p, dict) else None
@@ -601,7 +602,7 @@ class Compiler:
         if pts is None:
             return out
         afters = self.route_afters(route, where)
-        if kind == "ship" and any(afters):
+        if kind == "ship" and any(a is not None for a in afters):
             self.err(where, "'after' on a route point is for vehicles: ship routes waiting for an event have not been played", "unknown-field",
                      "leave 'after' out of the ship's route, or move the ship with an event that spawns it")
             afters = [None] * len(pts)
@@ -620,9 +621,9 @@ class Compiler:
                 y = 0.0
             else:
                 y = (h if h is not None else 0.0) + 1.0
-            if a is not None:
-                self.route_waits.append((f"{where}.route[{j}]", uid, len(out), a))
             out.append(mb.waypoint(x, y, z, a) if a is not None else mb.waypoint(x, y, z))
+            if a is not None:
+                self.route_waits.append((f"{where}.route[{j}]", uid, out[-1], a))
         return out
 
     # ---- units -------------------------------------------------------------------------------------------------------------------------
@@ -1052,8 +1053,10 @@ class Compiler:
         self.plan_warnings()
         for k, lst in self.lists.items():
             m[k] = lst
+        self.route_wait_events()
+        if self.problems:
+            raise SpecError(self.problems)
         self.compile_events(m)
-        self.check_route_waits(m)
         if self.map == "Terrain_naval":
             native = set(self._registry("airbase"))
             used = sorted({n for n in _airbase_names(spec) if n in native})
@@ -1108,17 +1111,34 @@ class Compiler:
                 self.err(where, f"{i!r} is not a unit or group id.{_near(i, list(self.unit_kind) + list(self.members))}", "unknown-id")
         return out
 
-    def check_route_waits(self, m):
-        """Every route point's `after` names an event of the spec that has its own objective (not a start event, which is folded into Mission Start)."""
-        ev = {e["id"]: e for e in self.spec.get("events") or [] if isinstance(e, dict) and isinstance(e.get("id"), str)}
-        for where, uid, j, a in self.route_waits:
+    def route_wait_events(self):
+        """Resolve every route point's `after: EVENT`: the vehicle drives on to the point once EVENT completes, as an event's own `after` means. The
+        game sends a vehicle on when the objective its waypoint's label names STARTS (fact ai.route-labelled-waypoint), and a timer's objective
+        starts at once, so the label names a hidden helper event ('EVENT route wait') that EVENT's completion starts and that never completes in
+        play (MAX_EVENT_S), as the played playtest_s2 labels did. A start event is refused: it is Mission Start, which has no completion to wait for."""
+        if not self.route_waits:
+            return
+        events = self.spec.setdefault("events", [])
+        ev = {e["id"]: e for e in events if isinstance(e, dict) and isinstance(e.get("id"), str)}
+        helpers = {}
+        for where, uid, wp, a in self.route_waits:
             if a not in ev:
                 self.err(where, f"after={a!r} is not an event id.{_near(a, list(ev))}", "unknown-id")
-            elif (ev[a].get("when") or {}).get("start"):
-                self.err(where, f"after={a!r} is a start event, which has no objective of its own to wait for", "event-graph",
-                         "leave 'after' out: the first route point is driven to at spawn; or name an event that starts later")
-            elif ev[a].get("dormant") and not any(a in (x.get("start") or []) for e in ev.values() for x in e.get("do") or [] if isinstance(x, dict) and isinstance(x.get("start"), list)):
-                self.warnings.append(f"{where}: {uid} waits for {a}, a dormant event that nothing starts, so it never drives to this point")
+                continue
+            if (ev[a].get("when") or {}).get("start"):
+                self.err(where, f"after={a!r} is a start event, which completes as the mission starts: there is nothing to wait for", "event-graph",
+                         "leave 'after' out: a first route point is driven to at spawn; or name an event that completes later (a timer)")
+                continue
+            if a not in helpers:
+                hid = f"{a[:48]} route wait"
+                while hid in ev:
+                    hid += "+"
+                helpers[a] = hid
+                ev[hid] = {"id": hid, "after": a, "when": {"seconds": MAX_EVENT_S}, "do": [], "hidden": True,
+                           "note": f"compiler helper: starts when {a} completes, so vehicles waiting on route points labelled with it drive on"}
+                events.append(ev[hid])
+            wp["objective"] = helpers[a]
+        self.route_helpers = set(helpers.values())
 
     def compile_events(self, m):
         evs = self.spec.get("events", [])

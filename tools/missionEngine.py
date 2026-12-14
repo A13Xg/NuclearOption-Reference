@@ -599,7 +599,7 @@ def print_relies_and_placement(report):
         last = legs[-1]["arrives_s"] if legs else None
         print(f"  route {uid}: {len(legs)} leg(s), {km:.1f} km, steepest {max(l['max_grade'] for l in legs) * 100:.0f} % over 100 m"
               + (f", at top speed reaches the end at {last} s after it exists" if last is not None else "")
-              + "".join(f"; leg {i + 1} starts when {l['after']} starts" for i, l in enumerate(legs) if l.get("after")))
+              + "".join(f"; leg {i + 1} starts when {l['after']} completes" for i, l in enumerate(legs) if l.get("after")))
     for mv in report.get("auto_moves", []):
         if mv["moved_m"] > 0:
             print(f"  auto: {mv['where']} placed {mv['moved_m']} m from its 'near' point")
