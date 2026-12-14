@@ -1522,6 +1522,55 @@
    ],
    "status": "observed",
    "runs": "one played run (combined test 2, December 2026)"
+  },
+  {
+   "id": "ai.route-labelled-waypoint",
+   "text": "An MBT1 (holdPosition false) whose second and third waypoints were labelled with the names of objectives that started at 120 s and 240 s drove to its first waypoint ('Unit Spawn', 1.2 km, reached at about 80 s) and waited; it set off again at about 120 s, reached the second (2.4 km) by about 200 s and waited; it set off at about 245 s and reached the third (3.6 km) at about 330 s. A control MBT1 beside it, with all three waypoints labelled 'Unit Spawn', stopped at its first at 89 s and stayed. A waypoint is driven to when the objective its label names starts.",
+   "entities": [
+    "unit.vehicle",
+    "vehicle.route"
+   ],
+   "status": "observed",
+   "runs": "one played run (combined test 3, December 2026)"
+  },
+  {
+   "id": "ai.route-one-point-types",
+   "text": "With holdPosition false and one route point 2.4 km away on flat ground, a Linebreaker APC, a Linebreaker SAM, an HLT-L truck and an MBT1 each drove to the point and stopped there. (Three hold-false Linebreaker APCs with no route never moved: ai.hold-false-still-3.)",
+   "entities": [
+    "unit.vehicle",
+    "vehicle.route"
+   ],
+   "status": "observed",
+   "runs": "one played run (combined test 3, December 2026)"
+  },
+  {
+   "id": "combat.armour-one-tier-below",
+   "text": "AGR-18 Lynchpin rockets (armour-tier effectiveness 5.1), fired in pairs from the T/A-30's two-pylon stations, against tier-6 targets: one pair destroyed an MBT1; a second MBT1 survived one pair and was destroyed by the second; a medium hangar (tier 6) was destroyed after three pulls (six rockets, last recorded points 48-82 m away). One pair destroyed a tier-4 Linebreaker APC. A weapon about one tier below a tier-6 target destroyed it with two to six rounds.",
+   "entities": [
+    "weapon",
+    "vehicle",
+    "building"
+   ],
+   "status": "observed",
+   "runs": "one played run (combined test 3, December 2026)"
+  },
+  {
+   "id": "obj.crash-landed-near-airbase",
+   "text": "The CrashAircraft objective does not count the player's aircraft lost while it is landed near an airbase, and a carrier counts as one: the player's T/A-30 went into the water beside a FleetCarrier1 while landing, Player.log wrote '[CrashAircraftObjective] Disable landed:True nearAirbase:True', and the objective did not complete. The game's code confirms the rule: a disabled aircraft counts as a crash unless it is landed and near an airbase; an ejection always counts (obj.crash-on-eject). So leaving the aircraft after a carrier or airbase landing does not complete crash.",
+   "entities": [
+    "trigger.crash"
+   ],
+   "status": "observed",
+   "runs": "one played run (combined test 3, December 2026)"
+  },
+  {
+   "id": "ai.player-trainer-air-start",
+   "text": "The player's T/A-30 Compass (trainer) spawned in the air 300 m above the ground at 150 m/s and flew normally.",
+   "entities": [
+    "aircraft"
+   ],
+   "status": "observed",
+   "runs": "one played run (combined test 3, December 2026)"
   }
  ]
 }
