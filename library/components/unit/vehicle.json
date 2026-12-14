@@ -63,6 +63,15 @@
       "doc": "Waypoints [{x, z}] it drives to, in order; makes it move only if hold is false."
     },
     {
+      "name": "pace",
+      "type": "enum",
+      "required": false,
+      "enum": [
+        "drive"
+      ],
+      "doc": "'drive': the route is driven through without waiting: the compiler gives every point after the first its own hidden timer, from the planned arrival at the point before (ROUTE_PACE of the top speed), counted from the spawn. Not with 'after' on the route's points."
+    },
+    {
       "name": "skill",
       "type": "number",
       "required": false,

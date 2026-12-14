@@ -31,7 +31,7 @@ def ids(gid):
 
 
 def convoy(id_, typ, fac, count, route, spacing=60):
-    units.append({"kind": "convoy", "id": id_, "type": typ, "faction": fac, "count": count, "spacing": spacing,
+    units.append({"kind": "convoy", "id": id_, "type": typ, "faction": fac, "count": count, "spacing": spacing, "pace": "drive",   # drives the whole route
                   "route": [{"x": x, "z": z} for x, z in route]})
 
 

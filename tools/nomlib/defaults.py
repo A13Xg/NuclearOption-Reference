@@ -51,6 +51,13 @@ DENSE_SAM_COUNT = 3
 # airspace, so more of the player's guided rounds are shot down, whatever the targets' armour (facts combat.point-defence, sam.ir-sam-in-town-short).
 # Not measured in play.
 
+# ---- routes (nomlib/compile.py) ----------------------------------------------------------------------------------------------------------------
+ROUTE_PACE = 0.75
+# design default: a route with `pace: "drive"` is timed at this fraction of the vehicle's top speed in the catalog. Played: from standing, an MBT1
+# covered 1.2 km legs in about 81 s (0.79 of its 18.6 m/s) and a Linebreaker APC in about 76 s (0.82 of 19.4 m/s) (fact ai.route-after-built).
+# Slower than played, so a vehicle reaches each point a little before it is sent on (a short stop) rather than being sent on early, which cuts the
+# corner towards the next point (the game replaces a destination at once).
+
 # ---- compose front (tools/compose.py) ---------------------------------------------------------------------------------------------------------
 FRONT_AIR = (("Fighter1", 4), ("Multirole1", 3), ("CAS1", 3), ("AttackHelo1", 2))
 # design default: the aircraft and counts `compose front` puts in a faction's supplies (the AI chooses which to fly). The game's faction definitions

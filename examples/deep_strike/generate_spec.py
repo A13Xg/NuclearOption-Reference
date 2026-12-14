@@ -8,12 +8,15 @@ import sys
 
 sys.path.insert(0, os.path.join(os.getcwd(), "tools"))
 import compose  # noqa: E402
+from nomlib import analysis  # noqa: E402
+from nomlib.defaults import ROUTE_PACE  # noqa: E402
 
 OUT = sys.argv[1]
 HQ = {"x": 3000, "z": -18000}
 START = {"x": 14000, "z": 32000}
 APPROACH = (math.degrees(math.atan2(START["x"] - HQ["x"], START["z"] - HQ["z"])) + 360) % 360   # bearing from the HQ to the player's start
-COLUMN_FROM, SPEED = (13300, -6800), 15.0   # Dustbowl Highway Strip; the AI's columns drove 15-19 m/s in the Area 88 recordings
+COLUMN_FROM = (13300, -6800)                # Dustbowl Highway Strip
+SPEED = analysis.unit_info("vehicles", "MBT1")["speed_ms"] * ROUTE_PACE   # the pace the compiler times the tanks' route at (pace: drive)
 
 site = compose.site("Defence", "Primeva", HQ, APPROACH, open_flank=90, pairs=3, core_intercepts=False, belt_intercepts=False)
 col = compose.column("Relief", "Primeva", "MBT1", 3, COLUMN_FROM, (HQ["x"], HQ["z"] + 1500), max_slope=0.15)
@@ -22,8 +25,8 @@ ETA = int(length / SPEED) + 60
 DISPATCH = 240   # seconds after the start
 units = site["units"] + [
     {"kind": "cluster", "id": "HQ", "types": ["VehicleDepot1", "factory_tall"], "count": 4, "faction": "Primeva", "at": {"auto": "land", "near": HQ, "radius": 4000}, "radius": 120},
-    dict(col, count=3),
-    {"kind": "convoy", "id": "Relief AA", "type": "6x6_1_AA", "faction": "Primeva", "count": 2, "spacing": 70, "route": col["route"]},
+    dict(col, count=3, pace="drive"),
+    {"kind": "convoy", "id": "Relief AA", "type": "6x6_1_AA", "faction": "Primeva", "count": 2, "spacing": 70, "pace": "drive", "route": col["route"]},
 ]
 for i in range(2):
     units.append({"kind": "aircraft", "id": f"Scramble {i + 1}", "type": "Fighter1", "faction": "Primeva", "at": {"airbase": "Sandrift Airbase", "range": 1500, "bearing": 90 * i},

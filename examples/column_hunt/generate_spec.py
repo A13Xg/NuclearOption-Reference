@@ -10,10 +10,13 @@ import sys
 
 sys.path.insert(0, os.path.join(os.getcwd(), "tools"))
 import compose  # noqa: E402
+from nomlib import analysis  # noqa: E402
+from nomlib.defaults import ROUTE_PACE  # noqa: E402
 
 OUT = sys.argv[1]
 HQ = {"x": 3000, "z": -18000}
-COLUMN_FROM, SPEED = (13300, -6800), 17.0   # Dustbowl Highway Strip; the AI's columns drove 15-19 m/s in the Area 88 recordings
+COLUMN_FROM = (13300, -6800)                # Dustbowl Highway Strip
+SPEED = analysis.unit_info("vehicles", "Linebreaker_IFV")["speed_ms"] * ROUTE_PACE   # the pace the compiler times the route at (pace: drive)
 START = {"x": 13500, "z": 12000}            # over open ground between Maris and the road, about 19 km from the column's start
 DISPATCH = 300                               # the fighters
 
@@ -24,8 +27,8 @@ BRG = (math.degrees(math.atan2(COLUMN_FROM[0] - HQ["x"], COLUMN_FROM[1] - HQ["z"
 site = compose.site("Umbrella", "Primeva", HQ, BRG, pairs=2, core_intercepts=True, belt_intercepts=False)
 units = site["units"] + [
     {"kind": "cluster", "id": "HQ", "types": ["VehicleDepot1", "factory_tall"], "count": 4, "faction": "Primeva", "at": {"auto": "land", "near": HQ, "radius": 4000}, "radius": 120},
-    dict(col, count=4),
-    {"kind": "convoy", "id": "Escort", "type": "Linebreaker_SAM", "faction": "Primeva", "count": 2, "spacing": 70, "route": col["route"]},
+    dict(col, count=4, pace="drive"),
+    {"kind": "convoy", "id": "Escort", "type": "Linebreaker_SAM", "faction": "Primeva", "count": 2, "spacing": 70, "pace": "drive", "route": col["route"]},
 ]
 for i in range(2):
     units.append({"kind": "aircraft", "id": f"Scramble {i + 1}", "type": "Fighter1", "faction": "Primeva", "at": {"airbase": "Sandrift Airbase", "range": 1500, "bearing": 90 * i},

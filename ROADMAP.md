@@ -21,7 +21,9 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
 ## Open work, in priority order
 
 ### Next session: start here
-`playtest_s3` played as expected (Done N+5): route points with `after` work in the game. Next: rework the example routes the rule warns about with `after` (section 3).
+The example routes are reworked with `pace: "drive"` (Done N+6). Next:
+1. **needs owner:** play `playtest_s4` (installed; sheet `exportedMissions/playtest_s4/TESTS.html`): an IFV column spawned at 60 s on an 8.2 km road route, and a lone MBT1 on eight short legs, both paced. Then read the replay: stops, time at each point, distance off the route, against the planned times.
+2. If the column stops or cuts corners: tune `ROUTE_PACE` (nomlib/defaults.py) from the replay.
 
 ### 0. Owner play tests and reviews (needs owner)
 Everything below is built and waits on play or review; until then the default written beside each holds.
@@ -40,7 +42,7 @@ Everything below is built and waits on play or review; until then the default wr
 - [ ] Air starts keep the 5,000 m AGL default (decided 2026-12-09): one AI Fighter1 at the default flew and landed normally (`ai.air-start-default-played`); make it an error only if play shows aircraft crashing or ignoring objectives.
 
 ### 3. Agent understanding
-- [ ] `playtest_s3` played as expected (`ai.route-after-built`): rework the examples whose routes rule `vehicle-route-first-point` warns about, giving each later point the event it waits for (`after`): `column_hunt` (6 vehicles), `deep_strike` (5) and `iron_dawn` (24, routes of 22-66 points).
+- [ ] **needs owner:** `playtest_s4` checks `pace: "drive"`, which `column_hunt`, `deep_strike` and `iron_dawn` now use for every convoy (iron_dawn: 368 hidden pace timers of its 409 objectives). Until it plays, their columns rely on it.
 
 ### 4. Open questions for play (needs owner)
 The play tests the tools depend on are in section 0. Also open:
@@ -55,6 +57,7 @@ The play tests the tools depend on are in section 0. Also open:
 - [ ] `ops` edits the built file only; editing a built or editor-saved mission back into a spec is not supported. There is no `undo` for `add`/`set`/`remove` (`spec.json` can be kept in git).
 
 ## Done
+- **December 2026, N+6: routes driven through.** `pace: "drive"` on a vehicle or convoy: the compiler chains one hidden timer per route point from its planned arrival (ROUTE_PACE 0.75 of top speed, from the played 0.79-0.82), counted from the spawn or the spawning event. Two points of one route waiting for the same event are refused (the game's code sends the vehicle only to the earliest). `column_hunt`, `deep_strike` and `iron_dawn` use it for every convoy, and their timings use the same pace; 0 rule warnings. The game's waypoint code read (`unk.vehicle-route-following`). Focused test `playtest_s4` built.
 - **December 2026, N+5: the focused route test (playtest_s3).** One played run (8 minutes): an MBT1 and a Linebreaker APC built from a spec with `after` on their later route points waited at each point and set off within two seconds of each timer's marker, reaching all three points (`ai.route-after-built`).
 - **December 2026, N+4: tool follow-ups from playtest_s2 and deep_strike.** A vehicle's route point takes `after: EVENT_ID`: the vehicle drives on once that event completes (the compiler adds a hidden `EVENT route wait` objective that the completion starts and labels the waypoint with it, as playtest_s2 was labelled by hand); rule `vehicle-route-first-point` now warns only about later points with no event. `hits_needed`: four hits for a weapon up to one tier below its target (`combat.armour-one-tier-below`), six with `unk.weapon-vs-armour` further below. Infrared SAMs count as point defence (the game rates the IRM-S2 antiMissile 0.45; they fired at AGM-68s in deep_strike). A new `sam-density` finding: enemy SAMs inside a built-up area, and three or more each within 5 km of another (owner's 5 km), shoot down more of the player's rounds whatever the targets' armour. `allies` sees from half a unit's height: a carrier 3.3 km off a 20 m shore was hidden from 8 m. REFERENCE notes the faction AI's fighter replacement. The focused test `playtest_s3` is built and installed.
 - **December 2026, N+3: the third combined play test (playtest_s2).** One played run (12 minutes) in a T/A-30 from an air start (it flew normally): a tank whose waypoints were labelled with objectives starting at 120 and 240 s drove on at each, while its control stopped at its first point; an APC, a SAM vehicle and a truck each reached a single route point; AGR-18 Lynchpins (5.1) destroyed tier-6 tanks with one and two pairs and a hangar within six rockets; the crash objective did not complete when the aircraft was lost landing beside a carrier (landed near an airbase is not a crash; the game's code agrees). Every marker appeared when expected. Recorded in `library/facts.json`; REFERENCE says when `crash` does not complete.

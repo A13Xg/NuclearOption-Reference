@@ -187,6 +187,47 @@ def test_a_convoy_keeps_its_route_waits():
     assert [w["objective"] for w in m["vehicles"][0]["waypoints"]] == ["Unit Spawn", "Go route wait"]
 
 
+def test_two_route_points_cannot_wait_for_one_event():   # the game sends the vehicle only to the earliest point an objective labels
+    go = {"id": "Go", "when": {"seconds": 60}, "do": [{"message": "go"}]}
+    tank = {"kind": "vehicle", "id": "Tank", "type": "MBT1", "faction": "Primeva", "at": {"x": -30000, "z": 25000}, "hold": False,
+            "route": [{"x": -29500, "z": 25000}, {"x": -29000, "z": 25000, "after": "Go"}, {"x": -28500, "z": 25000, "after": "Go"}]}
+    ok, detail = build(spec_with(units=[tank], events=[go, END]))
+    assert not ok and "route[2]" in detail and "earliest point" in detail
+
+
+def test_a_paced_route_gives_each_point_its_own_timer():
+    from nomlib.compile import compile_spec
+    from nomlib.defaults import ROUTE_PACE
+    tank = {"kind": "vehicle", "id": "Tank", "type": "MBT1", "faction": "Primeva", "at": {"x": -30000, "z": 25000}, "hold": False, "pace": "drive",
+            "route": [{"x": -29000, "z": 25000}, {"x": -28000, "z": 25000}, {"x": -27000, "z": 25000}]}
+    out = compile_spec(spec_with(units=[tank], events=[END]))
+    m = out["mission"]
+    assert [w["objective"] for w in m["vehicles"][0]["waypoints"]] == ["Unit Spawn", "Tank pace 2", "Tank pace 3"]
+    obj = {o["UniqueName"]: o for o in m["objectives"]}
+    leg = round(1000 / (18.6111 * ROUTE_PACE))
+    assert obj["Tank pace 1"]["Hidden"] and abs(obj["Tank pace 1"]["seconds"] - leg) <= 1   # spawn to point 1
+    assert abs(obj["Tank pace 2"]["seconds"] - leg) <= 1                                       # point 1 to point 2
+    starts = {oc["UniqueName"]: oc.get("objectivesToStart", []) for oc in m["outcomes"]}
+    assert "Tank pace 2" in starts["Tank pace 1.activate"] and "Tank pace 3" in starts["Tank pace 2.activate"]
+
+
+def test_a_paced_convoy_spawned_by_an_event_counts_from_its_spawn():
+    from nomlib.compile import compile_spec
+    go = {"id": "Go", "when": {"seconds": 60}, "do": [{"spawn": ["Col"]}]}
+    col = {"kind": "convoy", "id": "Col", "type": "MBT1", "faction": "Primeva", "count": 3, "pace": "drive",
+           "route": [{"x": -30000, "z": 25000}, {"x": -29500, "z": 25000}, {"x": -29000, "z": 25000}, {"x": -28500, "z": 25000}]}
+    spec = spec_with(units=[col], events=[go, END])
+    m = compile_spec(spec)["mission"]
+    for v in m["vehicles"]:
+        assert [w["objective"] for w in v["waypoints"]] == ["Unit Spawn", "Col pace 2", "Col pace 3"]
+    names = [o["UniqueName"] for o in m["objectives"]]
+    assert sum(n.startswith("Col pace") for n in names) == 3
+    starts = {oc["UniqueName"]: oc.get("objectivesToStart", []) for oc in m["outcomes"]}
+    assert "Col pace 1" in starts["Go.activate"] and "Col pace 1" not in starts["Mission Start.activate"]
+    ok, detail = build(dict(spec, units=[dict(col, route=col["route"][:3] + [dict(col["route"][3], after="Go")])]))
+    assert not ok and "pace 'drive'" in detail
+
+
 def test_the_iron_dawn_example_reveals_from_a_faction_event():   # it revealed from its start event, which reveals nothing (out.reveal-needs-faction)
     import json
     import os

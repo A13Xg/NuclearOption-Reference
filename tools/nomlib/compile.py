@@ -22,7 +22,7 @@ import validate_mission as vm
 from nomlib import analysis, factions, graph, intent, library, loadouts, ops
 from nomlib import plan as plan_mod
 from nomlib import builder as mb
-from nomlib.defaults import AIR_START_AGL_M, AVOID_M, MAX_EVENT_S
+from nomlib.defaults import AIR_START_AGL_M, AVOID_M, MAX_EVENT_S, ROUTE_PACE
 from nomlib.problems import Problem
 
 NAME_RE = ops.NAME_RE
@@ -76,6 +76,7 @@ class Compiler:
         self.auto_used = []
         self.routes = {}         # unit id -> [{to, length_m, max_grade, arrives_s, after?}]
         self.route_waits = []    # (where, unit id, waypoint dict, event id) for every route point with `after`, resolved before the events compile
+        self.route_paces = []    # (where, owner id, unit id, waypoint dicts, leg seconds) for every route with pace 'drive' (pace_events)
         self.auto_moves = []     # {"where", "want", "near": (x, z), "site": (x, z), "moved_m"} per auto site
         self.relies = {}         # untested mechanic or unknown id -> one line (shown once per build)
         self.player_faction = "Boscali"
@@ -606,6 +607,13 @@ class Compiler:
             self.err(where, "'after' on a route point is for vehicles: ship routes waiting for an event have not been played", "unknown-field",
                      "leave 'after' out of the ship's route, or move the ship with an event that spawns it")
             afters = [None] * len(pts)
+        seen = {}
+        for j, a in enumerate(afters):
+            if a is not None and a in seen:   # GroundVehicle.Vehicle_OnObjectiveStarted: one objective sends the vehicle to the earliest point it labels
+                self.err(f"{where}.route[{j}]", f"after={a!r} is also on route[{seen[a]}]: the game sends a vehicle only to the earliest point waiting for an event and drops the rest",
+                         "event-graph", "give each point its own event (a chain of timers, each after the one before), or pace: 'drive'")
+            elif a is not None:
+                seen[a] = j
         if uid and start and pts:
             self.route_legs(start, pts, kind, speed_ms, uid, where, afters)
         for j, ((x, z), a) in enumerate(zip(pts, afters)):
@@ -683,7 +691,16 @@ class Compiler:
                 rough = terrain.relief(mp, x, z, 60.0)
                 if rough is not None and rough > 25.0:
                     self.warnings.append(f"{where}: {uid} stands on rough ground ({rough:.0f} m of relief within 60 m); in one run a tank on 43 m was lost within 4 s and one on 37 m never moved. Use at: {{auto: 'land', near: {{x, z}}}} for a flat site")
-                u["waypoints"] = self.route_points(d.get("route"), "vehicle", where, uid, (x, z), self._speed("vehicle", d["type"]))
+                pace = d.get("pace")
+                speed = self._speed("vehicle", d["type"]) * (ROUTE_PACE if pace else 1.0)
+                u["waypoints"] = self.route_points(d.get("route"), "vehicle", where, uid, (x, z), speed)
+                if pace and u["waypoints"]:
+                    if any(isinstance(p, dict) and p.get("after") is not None for p in d.get("route") or []):
+                        self.err(where, "pace 'drive' times every route point itself: leave 'after' out of the route's points, or leave pace out", "event-graph")
+                    elif speed > 0:
+                        for leg in self.routes.get(uid, []):
+                            leg["paced"] = True
+                        self.route_paces.append((where, d.get("_owner", uid), uid, u["waypoints"], [leg["length_m"] / speed for leg in self.routes.get(uid, [])]))
                 if u["waypoints"] and u["holdPosition"]:
                     self.warnings.append(f"{where}: {uid} has a route but hold is true, so it will not move (set hold false)")
                 elif len(u["waypoints"] or []) > 1:   # rule vehicle-route-first-point warns; only the MBT1 was played
@@ -840,7 +857,8 @@ class Compiler:
             hd = math.degrees(math.atan2(ux, uz)) % 360
             for i, uid in enumerate(ids):
                 x, z = route[0]["x"] - ux * d.get("spacing", 40.0) * i, route[0]["z"] - uz * d.get("spacing", 40.0) * i
-                self.add_unit("vehicle", {"type": d["type"], "faction": fac, "heading": hd, "hold": False, "route": route[1:]}, where, uid, (x, z))
+                self.add_unit("vehicle", {"type": d["type"], "faction": fac, "heading": hd, "hold": False, "route": route[1:],
+                                         **({"pace": d["pace"], "_owner": gid} if d.get("pace") else {})}, where, uid, (x, z))
         elif kind == "cluster":
             rad = d.get("radius", 150.0)
             ring = [(rad * math.cos(2 * math.pi * i / n), rad * math.sin(2 * math.pi * i / n)) for i in range(n)]
@@ -1053,6 +1071,7 @@ class Compiler:
         self.plan_warnings()
         for k, lst in self.lists.items():
             m[k] = lst
+        self.pace_events()
         self.route_wait_events()
         if self.problems:
             raise SpecError(self.problems)
@@ -1111,6 +1130,47 @@ class Compiler:
                 self.err(where, f"{i!r} is not a unit or group id.{_near(i, list(self.unit_kind) + list(self.members))}", "unknown-id")
         return out
 
+    def pace_events(self):
+        """Time every route with pace 'drive': the game sends a vehicle to a waypoint when the objective its label names starts, and one objective
+        sends it only to the earliest point it labels (GroundVehicle.Vehicle_OnObjectiveStarted), so each point after the first gets its own hidden
+        timer in a chain: '<owner> pace 1' counts the planned time to the first point from the spawn (from the mission start, or after the event
+        that spawns the unit), and '<owner> pace k+1', which starts when '<owner> pace k' completes, labels point k and runs for the leg after it.
+        A convoy shares one chain, timed by its lead vehicle."""
+        if not self.route_paces:
+            return
+        events = self.spec.setdefault("events", [])
+        ev = {e["id"]: e for e in events if isinstance(e, dict) and isinstance(e.get("id"), str)}
+        done = set()
+        for where, owner, uid, wps, secs in self.route_paces:
+            if owner in done or len(wps) < 2:
+                continue
+            done.add(owner)
+            spawners = [e for e in events if isinstance(e, dict) for a in e.get("do") or [] if isinstance(a, dict)
+                        and any(n in (owner, uid) for n in (a.get("spawn") if isinstance(a.get("spawn"), list) else [a.get("spawn")]))]
+            if len(spawners) > 1:
+                self.err(where, f"pace 'drive': {owner} is spawned by more than one event ({', '.join(str(e.get('id')) for e in spawners)}), so the route's clock has no one start", "event-graph")
+                continue
+            parent = spawners[0]["id"] if spawners and not (spawners[0].get("when") or {}).get("start") else None
+            ids = []
+            for k in range(len(wps)):
+                hid = f"{owner[:44]} pace {k + 1}"
+                while hid in ev:
+                    hid += "+"
+                ids.append(hid)
+                last = k == len(wps) - 1
+                e = {"id": hid, "when": {"seconds": MAX_EVENT_S if last else max(1, round(secs[k]))}, "do": [], "hidden": True,
+                     "note": f"compiler helper: pace 'drive' for {owner}" + ("" if k == 0 else f", sends it on to route point {k + 1}")}
+                prev = ids[k - 1] if k else parent
+                if prev is not None:
+                    e["after"] = prev
+                ev[hid] = e
+                events.append(e)
+            for k in range(1, len(wps)):
+                for o_where, o_owner, o_uid, o_wps, _ in self.route_paces:
+                    if o_owner == owner:
+                        o_wps[k]["objective"] = ids[k]
+            self.route_helpers = getattr(self, "route_helpers", set()) | set(ids)
+
     def route_wait_events(self):
         """Resolve every route point's `after: EVENT`: the vehicle drives on to the point once EVENT completes, as an event's own `after` means. The
         game sends a vehicle on when the objective its waypoint's label names STARTS (fact ai.route-labelled-waypoint), and a timer's objective
@@ -1138,7 +1198,7 @@ class Compiler:
                            "note": f"compiler helper: starts when {a} completes, so vehicles waiting on route points labelled with it drive on"}
                 events.append(ev[hid])
             wp["objective"] = helpers[a]
-        self.route_helpers = set(helpers.values())
+        self.route_helpers = getattr(self, "route_helpers", set()) | set(helpers.values())
 
     def compile_events(self, m):
         evs = self.spec.get("events", [])

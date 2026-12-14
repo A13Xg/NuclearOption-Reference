@@ -1,5 +1,5 @@
 {
- "next_id": 70,
+ "next_id": 71,
  "entries": [
   {
    "id": 61,
@@ -45,6 +45,11 @@
    "id": 69,
    "text": "playtest_s3 played (replay 2026-12-13T18-52-33): MBT1 and APC followed a spec route with after point by point; fact ai.route-after-built, unk.vehicle-route-following narrowed, ROADMAP Done N+5",
    "added": "2026-12-14T03:07:12Z"
+  },
+  {
+   "id": 70,
+   "text": "pace drive on vehicle/convoy routes (chained hidden timers at ROUTE_PACE 0.75); duplicate after on one route refused; examples column_hunt, deep_strike, iron_dawn paced; GroundVehicle waypoint code noted in unk.vehicle-route-following; playtest_s4 built and installed",
+   "added": "2026-12-14T03:21:56Z"
   }
  ]
 }

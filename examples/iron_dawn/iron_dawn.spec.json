@@ -359,6 +359,7 @@
    "faction": "Boscali",
    "count": 3,
    "spacing": 70,
+   "pace": "drive",
    "route": [
     {
      "x": 13500,
@@ -529,6 +530,7 @@
    "faction": "Boscali",
    "count": 3,
    "spacing": 60,
+   "pace": "drive",
    "route": [
     {
      "x": 14800,
@@ -907,6 +909,7 @@
    "faction": "Primeva",
    "count": 4,
    "spacing": 70,
+   "pace": "drive",
    "route": [
     {
      "x": 26600,
@@ -1185,6 +1188,7 @@
    "faction": "Primeva",
    "count": 3,
    "spacing": 60,
+   "pace": "drive",
    "route": [
     {
      "x": 26300,
@@ -1698,6 +1702,7 @@
    "faction": "Primeva",
    "count": 4,
    "spacing": 70,
+   "pace": "drive",
    "route": [
     {
      "x": 22800,
@@ -1912,6 +1917,7 @@
    "faction": "Primeva",
    "count": 2,
    "spacing": 90,
+   "pace": "drive",
    "route": [
     {
      "x": 22800,
@@ -2110,6 +2116,7 @@
    "faction": "Primeva",
    "count": 1,
    "spacing": 90,
+   "pace": "drive",
    "route": [
     {
      "x": 22800,
@@ -2342,6 +2349,7 @@
    "faction": "Boscali",
    "count": 4,
    "spacing": 70,
+   "pace": "drive",
    "route": [
     {
      "x": 14000,
