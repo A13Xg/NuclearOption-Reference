@@ -1,10 +1,15 @@
 {
- "next_id": 62,
+ "next_id": 63,
  "entries": [
   {
    "id": 61,
    "text": "Route points wait for an event: after: EVENT_ID on a vehicle route point labels the waypoint with the event's objective (ai.route-labelled-waypoint); unknown, start-event and ship uses refused; rule vehicle-route-first-point narrowed to later points with no event; PLACEMENT shows the waits; tests in test_compile.py; REFERENCE and SKILL updated",
    "added": "2026-12-14T01:16:45Z"
+  },
+  {
+   "id": 62,
+   "text": "hits_needed split by the tier gap: up to one tier below counts 4 hits (combat.armour-one-tier-below, no unknown), two or more below 6 hits with unk.weapon-vs-armour; unknown narrowed; REFERENCE combat line",
+   "added": "2026-12-14T01:20:23Z"
   }
  ]
 }

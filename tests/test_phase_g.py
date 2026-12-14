@@ -149,7 +149,9 @@ def test_hits_follow_the_observed_armour_pairs():   # facts combat.armour-pairs-
     assert hits_needed(_target(8.0, 3.0), auger) == (2, "pair")         # one Auger destroyed a tier-8 bunker; one or two counted as two
     assert hits_needed(_target(8.0, 1.0), gpo500) == (2, "pair")
     assert hits_needed(_target(8.0, 3.0), agm48) == (None, "cannot")    # below tier 8 failed against the bunker three times
-    assert hits_needed(_target(6.0, 3.0), [{"armour": 5.0}]) == (3, "below")   # not yet played: one tier below a tier 4-6 target
+    assert hits_needed(_target(6.0, 3.0), [{"armour": 5.1}]) == (4, "near")    # two to six AGR-18 (5.1) destroyed tier-6 targets (combat.armour-one-tier-below)
+    assert hits_needed(_target(6.0, 3.0), [{"armour": 5.0}]) == (4, "near")    # one tier below counts as near
+    assert hits_needed(_target(6.0, 3.0), [{"armour": 4.0}]) == (6, "below")   # not yet played: two tiers below a lighter target
     assert hits_needed(_target(2.0, 0.5), agm48) == (1, "one")          # a light target: one hit
     assert hits_needed(_target(6.0, 3.0), []) == (1, "one")
 

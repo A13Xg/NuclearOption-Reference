@@ -276,7 +276,9 @@ def _need(o, n):
 
 ARMOURED_TIER = 4.0   # the targets of the played armour pairs were tier 4 to 8 (facts combat.armour-pairs-2, combat.armour-pairs-3)
 HARD_TIER = 8.0       # a weapon rated below tier 8 never destroyed a tier-8 bunker, in three tries (AGM-48, AGM-68, PAB-250)
-BELOW_HITS = 3        # a weapon rated below a lighter target's tier: not yet played (unk.weapon-vs-armour); counted as three hits
+NEAR_GAP = 1.0        # a weapon rated up to this far below a lighter target's tier counts as one tier below (played: AGR-18, 5.1, against tier 6)
+NEAR_HITS = 4         # one tier below: two to six rounds destroyed a tier-6 target (fact combat.armour-one-tier-below); counted as four
+BELOW_HITS = 6        # further below a lighter target's tier: not yet played (unk.weapon-vs-armour); counted as six, the most one tier below took
 PAIR_HITS = 2         # a weapon rated at or above an armoured target's tier: one or two hits every time; counted as two
 
 
@@ -286,7 +288,9 @@ def hits_needed(t, profs):
     - the best weapon rated at or above the target's armour tier: two hits for a target of tier 4 or more (one or two did it every time; two PAB-250
       or two Kingpins released together destroyed an MBT1), one for a lighter target ('pair', 'one');
     - rated below a target of tier 8 or more: None, it cannot be destroyed (AGM-48, AGM-68 and PAB-250 each failed against a tier-8 bunker) ('cannot');
-    - rated below a lighter target: three hits, not yet played (unk.weapon-vs-armour) ('below').
+    - rated up to NEAR_GAP (one tier) below a lighter target: four hits (two to six AGR-18 rounds, rated 5.1, destroyed tier-6 targets:
+      combat.armour-one-tier-below) ('near');
+    - rated further below a lighter target: six hits, not yet played (unk.weapon-vs-armour) ('below').
     No rated weapon counts one hit ('one')."""
     rated = [p["armour"] for p in profs if p["armour"] is not None]
     if not rated:
@@ -296,6 +300,8 @@ def hits_needed(t, profs):
         return (PAIR_HITS, "pair") if tier >= ARMOURED_TIER else (1, "one")
     if tier >= HARD_TIER:
         return None, "cannot"
+    if tier - best <= NEAR_GAP:
+        return NEAR_HITS, "near"
     return BELOW_HITS, "below"
 
 
@@ -351,11 +357,11 @@ def feasibility(mission, g, us, map_name=None):
                                                     f"air-to-ground weapon is rated {max(p['armour'] for p in ag if p['armour'] is not None):g}: a weapon rated below tier {HARD_TIER:g} never destroyed a tier-8 bunker in three tries (AGM-48, AGM-68, PAB-250; "
                                                     f"facts combat.armour-pairs-2, combat.armour-pairs-3), so the objective likely cannot be completed. Give the player a weapon rated {HARD_TIER:g} or more "
                                                     f"(GPO-500, GPO-2P Auger) or other targets"})
-    below = sorted(t for t in targets if best is not None and by_id[t]["info"]["armor"] > best and by_id[t]["info"]["armor"] < HARD_TIER)
+    below = sorted(t for t in targets if best is not None and best + NEAR_GAP < by_id[t]["info"]["armor"] < HARD_TIER)
     if below:
-        out.append({"check": "feasibility", "text": f"{len(below)} required target(s) ({', '.join(below[:4])}{' ...' if len(below) > 4 else ''}) have a higher armour tier than the best armour-tier effectiveness "
-                                                    f"of the player's air-to-ground weapons ({best:g}); counted as {BELOW_HITS} hits each, but a weapon one tier below a target of tier 4-6 has not been played "
-                                                    f"(the 35 mm gun, rated 5, did destroy tier-6 targets: combat.armour-tier-observed, unk.weapon-vs-armour)", "relies": ["unk.weapon-vs-armour"]})
+        out.append({"check": "feasibility", "text": f"{len(below)} required target(s) ({', '.join(below[:4])}{' ...' if len(below) > 4 else ''}) have an armour tier more than {NEAR_GAP:g} above the best armour-tier effectiveness "
+                                                    f"of the player's air-to-ground weapons ({best:g}); counted as {BELOW_HITS} hits each, but a weapon two or more tiers below its target has not been played "
+                                                    f"(one tier below took two to six rounds: combat.armour-one-tier-below; unk.weapon-vs-armour)", "relies": ["unk.weapon-vs-armour"]})
     surf += min(arm, radars)
     rearm = any(p["kind"] == "rearm" for p in support_points(mission, us, pf, map_name)) if map_name else (
         any(a.get("faction") == pf for a in mission.get("airbases", []) if isinstance(a, dict)) or any(u["faction"] == pf and u["type"] in REARM_SHIPS for u in us))
@@ -363,7 +369,8 @@ def feasibility(mission, g, us, map_name=None):
     multi = need_s > targets_s - len(cannot)
     relies = {"relies": ["unk.weapon-vs-armour"]} if unplayed else {}
     armour = (f"{need_s} hits for {targets_s - len(cannot)} targets: a target of armour tier {ARMOURED_TIER:g} or more counts {PAIR_HITS} hits when the best weapon is rated at or above its tier "
-              f"(one or two did it every time: facts combat.armour-pairs-2, combat.armour-pairs-3) and {BELOW_HITS} when it is rated below (not yet played; unk.weapon-vs-armour)") if multi else "one hit per target"
+              f"(one or two did it every time: facts combat.armour-pairs-2, combat.armour-pairs-3), {NEAR_HITS} when it is rated up to one tier below (two to six rounds: "
+              f"combat.armour-one-tier-below) and {BELOW_HITS} when it is rated further below (not yet played; unk.weapon-vs-armour)") if multi else "one hit per target"
     if need_s and surf < rounds:
         sorties = math.ceil(rounds / surf) if surf else None
         pd = f" plus about {extra} for point defence, which shoots down guided rounds" if extra else ""
