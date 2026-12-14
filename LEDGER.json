@@ -1,5 +1,5 @@
 {
- "next_id": 68,
+ "next_id": 69,
  "entries": [
   {
    "id": 61,
@@ -35,6 +35,11 @@
    "id": 67,
    "text": "REFERENCE: faction AI replaces lost fighters while it holds an airbase (ai.faction-fighter-replacement), beside AIAircraftLimit",
    "added": "2026-12-14T01:25:50Z"
+  },
+  {
+   "id": 68,
+   "text": "ROADMAP: Done N+4, next session = play playtest_s3 (route after, installed with TESTS.html), section 3 narrowed to reworking the example routes, future wait_for note",
+   "added": "2026-12-14T01:29:38Z"
   }
  ]
 }
