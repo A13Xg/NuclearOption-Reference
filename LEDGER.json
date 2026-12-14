@@ -1,4 +1,10 @@
 {
- "next_id": 61,
- "entries": []
+ "next_id": 62,
+ "entries": [
+  {
+   "id": 61,
+   "text": "Route points wait for an event: after: EVENT_ID on a vehicle route point labels the waypoint with the event's objective (ai.route-labelled-waypoint); unknown, start-event and ship uses refused; rule vehicle-route-first-point narrowed to later points with no event; PLACEMENT shows the waits; tests in test_compile.py; REFERENCE and SKILL updated",
+   "added": "2026-12-14T01:16:45Z"
+  }
+ ]
 }

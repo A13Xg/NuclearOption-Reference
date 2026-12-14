@@ -500,10 +500,19 @@ def reveal_without_faction(mission):
 
 
 def routes_past_first_point(mission):
-    """'unit: N route points' for every ground vehicle free to move (holdPosition false) with more than one waypoint: five of five route tanks
-    ended at their first point (facts ai.route-first-point-stop, ai.route-first-point-only)."""
-    return [f"{u.get('UniqueName')}: {len(u['waypoints'])} route points" for u in mission.get("vehicles", []) if isinstance(mission.get("vehicles"), list)
-            and isinstance(u, dict) and not u.get("holdPosition", True) and isinstance(u.get("waypoints"), list) and len(u["waypoints"]) > 1]
+    """'unit: N route points' for every ground vehicle free to move (holdPosition false) with a waypoint after its first whose label names no
+    objective of the mission: five of five route tanks whose points were all labelled 'Unit Spawn' ended at their first point (facts
+    ai.route-first-point-stop, ai.route-first-point-only), while a waypoint labelled with an objective's name was driven to when that objective
+    started (fact ai.route-labelled-waypoint)."""
+    names = {o.get("UniqueName") for o in mission.get("objectives", []) if isinstance(o, dict)} - {"Mission Start"}
+    out = []
+    for u in mission.get("vehicles", []) if isinstance(mission.get("vehicles"), list) else []:
+        if not isinstance(u, dict) or u.get("holdPosition", True) or not isinstance(u.get("waypoints"), list) or len(u["waypoints"]) < 2:
+            continue
+        idle = [w for w in u["waypoints"][1:] if not isinstance(w, dict) or w.get("objective") not in names]
+        if idle:
+            out.append(f"{u.get('UniqueName')}: {len(u['waypoints'])} route points" + (f", {len(idle)} waiting for no event" if len(idle) < len(u["waypoints"]) - 1 else ""))
+    return out
 
 
 def missing_outcomes(mission):

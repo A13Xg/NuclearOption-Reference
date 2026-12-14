@@ -74,7 +74,8 @@ class Compiler:
         self.airbase_pos = {}    # airbase name -> (x, z)
         self.custom_airbases = set()
         self.auto_used = []
-        self.routes = {}         # unit id -> [{to, length_m, max_grade, arrives_s}]
+        self.routes = {}         # unit id -> [{to, length_m, max_grade, arrives_s, after?}]
+        self.route_waits = []    # (where, unit id, point index, event id) for every route point with `after`, checked once the events are known
         self.auto_moves = []     # {"where", "want", "near": (x, z), "site": (x, z), "moved_m"} per auto site
         self.relies = {}         # untested mechanic or unknown id -> one line (shown once per build)
         self.player_faction = "Boscali"
@@ -544,23 +545,39 @@ class Compiler:
             return None
 
     def route_xy(self, route, where):
-        """(x, z) for every route point; a point takes the same forms as `at` ({x, z}, grid, {unit}, {airbase}, {auto}). None after a problem."""
+        """(x, z) for every route point; a point takes the same forms as `at` ({x, z}, grid, {unit}, {airbase}, {auto}), plus `after` (route_afters).
+        None after a problem."""
         out = []
         for j, p in enumerate(route or []):
-            xy = self.resolve(p, f"{where}.route[{j}]")
+            xy = self.resolve({k: v for k, v in p.items() if k != "after"} if isinstance(p, dict) else p, f"{where}.route[{j}]")
             if xy is None:
                 return None
             out.append(xy)
+        return out
+
+    def route_afters(self, route, where):
+        """The event id each route point waits for (its `after`), or None. A vehicle drives to a waypoint labelled with an objective's name only when
+        that objective starts (fact ai.route-labelled-waypoint), so the compiler labels the point with the event's objective; a point without `after`
+        is labelled 'Unit Spawn', which the game drives to only as the first point (rule vehicle-route-first-point)."""
+        out = []
+        for j, p in enumerate(route or []):
+            a = p.get("after") if isinstance(p, dict) else None
+            if a is not None and not isinstance(a, str):
+                self.err(f"{where}.route[{j}]", "'after' must be an event id (a string)", "wrong-type")
+                a = None
+            out.append(a)
         return out
 
     STEEP = 0.4   # a grade over 40 % across 100 m is reported
     LOW_GROUND_M = 2.0    # vehicles on ground below this height are warned about, not refused: the lowest ground played (HLT-L trucks held at 2 and 5 m,
                           # 100 m from the water, and at 6-7 m for 21 minutes: facts ground.shore-hold, ground.low-ground-hold; owner's decision, December 2026)
 
-    def route_legs(self, start, pts, kind, speed_ms, uid, where):
-        """Length, steepest grade and travel time of each leg; a steep leg is a warning. Recorded in self.routes for the report."""
+    def route_legs(self, start, pts, kind, speed_ms, uid, where, afters=None):
+        """Length, steepest grade and travel time of each leg; a steep leg is a warning. Recorded in self.routes for the report. Travel time stops
+        counting at the first leg that waits for an event (`after`), since the wait is not known here."""
         legs, prev, t = [], start, 0.0
-        for x, z in pts:
+        afters = afters or [None] * len(pts)
+        for (x, z), a in zip(pts, afters):
             d = math.hypot(x - prev[0], z - prev[1])
             grade = 0.0
             if kind != "ship" and d > 0:
@@ -568,8 +585,11 @@ class Compiler:
                 hs = [terrain.height_at(self.map, prev[0] + (x - prev[0]) * i / n, prev[1] + (z - prev[1]) * i / n) for i in range(n + 1)]
                 w = max(1, int(round(100 / (d / n))))
                 grade = max((abs(hs[i + w] - hs[i]) / (w * d / n) for i in range(len(hs) - w) if hs[i] is not None and hs[i + w] is not None), default=0.0)
+            if a is not None:
+                speed_ms = 0.0   # the departure time is the event's start: no arrival times from here on
             t += d / speed_ms if speed_ms > 0 else 0.0
-            legs.append({"to": (round(x), round(z)), "length_m": round(d), "max_grade": round(grade, 2), "arrives_s": round(t) if speed_ms > 0 else None})
+            legs.append({"to": (round(x), round(z)), "length_m": round(d), "max_grade": round(grade, 2), "arrives_s": round(t) if speed_ms > 0 else None,
+                         **({"after": a} if a is not None else {})})
             if grade > self.STEEP:
                 self.warnings.append(f"{where}: {uid}'s route leg to ({x:.0f}, {z:.0f}) climbs {grade * 100:.0f} % over 100 m; vehicles on steep ground fell or never moved. Add a point around it")
             prev = (x, z)
@@ -580,9 +600,14 @@ class Compiler:
         pts = self.route_xy(route, where)
         if pts is None:
             return out
+        afters = self.route_afters(route, where)
+        if kind == "ship" and any(afters):
+            self.err(where, "'after' on a route point is for vehicles: ship routes waiting for an event have not been played", "unknown-field",
+                     "leave 'after' out of the ship's route, or move the ship with an event that spawns it")
+            afters = [None] * len(pts)
         if uid and start and pts:
-            self.route_legs(start, pts, kind, speed_ms, uid, where)
-        for x, z in pts:
+            self.route_legs(start, pts, kind, speed_ms, uid, where, afters)
+        for j, ((x, z), a) in enumerate(zip(pts, afters)):
             h = terrain.height_at(self.map, x, z)
             if kind == "ship" and not terrain.is_open_water(self.map, x, z, 100.0):
                 self.err(where, f"route point ({x:.0f}, {z:.0f}) is not open water (land within 100 m or outside the terrain data)", "not-open-water")
@@ -595,7 +620,9 @@ class Compiler:
                 y = 0.0
             else:
                 y = (h if h is not None else 0.0) + 1.0
-            out.append(mb.waypoint(x, y, z))
+            if a is not None:
+                self.route_waits.append((f"{where}.route[{j}]", uid, len(out), a))
+            out.append(mb.waypoint(x, y, z, a) if a is not None else mb.waypoint(x, y, z))
         return out
 
     # ---- units -------------------------------------------------------------------------------------------------------------------------
@@ -804,7 +831,8 @@ class Compiler:
             xy = self.route_xy(d["route"], where)
             if xy is None:
                 return
-            route = [{"x": x, "z": z} for x, z in xy]
+            afters = self.route_afters(d["route"], where)
+            route = [{"x": x, "z": z, **({"after": a} if a is not None else {})} for (x, z), a in zip(xy, afters)]
             dx, dz = route[1]["x"] - route[0]["x"], route[1]["z"] - route[0]["z"]
             ln = math.hypot(dx, dz) or 1.0
             ux, uz = dx / ln, dz / ln
@@ -1025,6 +1053,7 @@ class Compiler:
         for k, lst in self.lists.items():
             m[k] = lst
         self.compile_events(m)
+        self.check_route_waits(m)
         if self.map == "Terrain_naval":
             native = set(self._registry("airbase"))
             used = sorted({n for n in _airbase_names(spec) if n in native})
@@ -1078,6 +1107,18 @@ class Compiler:
             else:
                 self.err(where, f"{i!r} is not a unit or group id.{_near(i, list(self.unit_kind) + list(self.members))}", "unknown-id")
         return out
+
+    def check_route_waits(self, m):
+        """Every route point's `after` names an event of the spec that has its own objective (not a start event, which is folded into Mission Start)."""
+        ev = {e["id"]: e for e in self.spec.get("events") or [] if isinstance(e, dict) and isinstance(e.get("id"), str)}
+        for where, uid, j, a in self.route_waits:
+            if a not in ev:
+                self.err(where, f"after={a!r} is not an event id.{_near(a, list(ev))}", "unknown-id")
+            elif (ev[a].get("when") or {}).get("start"):
+                self.err(where, f"after={a!r} is a start event, which has no objective of its own to wait for", "event-graph",
+                         "leave 'after' out: the first route point is driven to at spawn; or name an event that starts later")
+            elif ev[a].get("dormant") and not any(a in (x.get("start") or []) for e in ev.values() for x in e.get("do") or [] if isinstance(x, dict) and isinstance(x.get("start"), list)):
+                self.warnings.append(f"{where}: {uid} waits for {a}, a dormant event that nothing starts, so it never drives to this point")
 
     def compile_events(self, m):
         evs = self.spec.get("events", [])
