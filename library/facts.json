@@ -1544,6 +1544,16 @@
    "runs": "one played run (combined test 3, December 2026)"
   },
   {
+   "id": "ai.route-after-built",
+   "text": "An MBT1 and a Linebreaker APC (holdPosition false) side by side, built from a spec whose second and third route points carry `after` a 120 s and a 240 s timer (the compiler's hidden helper objectives as labels, nothing edited by hand), each drove to its first point (1.2 km; APC at 78 s, MBT1 at 85 s) and waited; both set off at 124 s, one second after the 120 s timer's marker appeared, and reached the second point (2.4 km; 200 s and 206 s); both set off at 247 s, two seconds after the 240 s marker, and reached the third (3.6 km; 322 s and 330 s), where they stayed. A route point with `after` is driven to once the named event completes, for an APC as for an MBT1.",
+   "entities": [
+    "unit.vehicle",
+    "vehicle.route"
+   ],
+   "status": "observed",
+   "runs": "one played run (focused test playtest_s3, December 2026)"
+  },
+  {
    "id": "combat.armour-one-tier-below",
    "text": "AGR-18 Lynchpin rockets (armour-tier effectiveness 5.1), fired in pairs from the T/A-30's two-pylon stations, against tier-6 targets: one pair destroyed an MBT1; a second MBT1 survived one pair and was destroyed by the second; a medium hangar (tier 6) was destroyed after three pulls (six rockets, last recorded points 48-82 m away). One pair destroyed a tier-4 Linebreaker APC. A weapon about one tier below a tier-6 target destroyed it with two to six rounds.",
    "entities": [

@@ -1,5 +1,5 @@
 {
- "next_id": 69,
+ "next_id": 70,
  "entries": [
   {
    "id": 61,
@@ -40,6 +40,11 @@
    "id": 68,
    "text": "ROADMAP: Done N+4, next session = play playtest_s3 (route after, installed with TESTS.html), section 3 narrowed to reworking the example routes, future wait_for note",
    "added": "2026-12-14T01:29:38Z"
+  },
+  {
+   "id": 69,
+   "text": "playtest_s3 played (replay 2026-12-13T18-52-33): MBT1 and APC followed a spec route with after point by point; fact ai.route-after-built, unk.vehicle-route-following narrowed, ROADMAP Done N+5",
+   "added": "2026-12-14T03:07:12Z"
   }
  ]
 }
