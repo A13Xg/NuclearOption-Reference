@@ -1,10 +1,4 @@
 {
  "next_id": 60,
- "entries": [
-  {
-   "id": 59,
-   "text": "playtest_s2 recorded: facts ai.route-labelled-waypoint, ai.route-one-point-types, combat.armour-one-tier-below, obj.crash-landed-near-airbase (with the CrashAircraftObjective code read), ai.player-trainer-air-start; unk.vehicle-route-following, unk.weapon-vs-armour and unk.player-aircraft-types narrowed; REFERENCE crash line; ROADMAP Done N+3 and next-session list",
-   "added": "2026-12-14T00:48:36Z"
-  }
- ]
+ "entries": []
 }
