@@ -30,11 +30,19 @@ def base_unit(key, name, faction, x, y, z, rotation=None):
             "CaptureStrength": {"IsOverride": False, "Value": 0.0}, "CaptureDefense": {"IsOverride": False, "Value": 0.0}}
 
 
+def saved_mount(k):
+    """A station's saved mount: {"Key": KEY} (the game reads it as a weapon, or an empty station for ""), or for a
+    cargo load {"cargo": [UNIT KEYS]} the game's own cargo form {"Type": "Cargo", "Cargo": [UNIT KEYS]}."""
+    if isinstance(k, dict) and "cargo" in k:
+        return {"Type": "Cargo", "Cargo": list(k["cargo"])}
+    return {"Key": k}
+
+
 def aircraft_unit(key, name, x, y, z, loadout_keys, speed=250.0, player=False, faction="Boscali", rotation=None,
                   fuel=1.0, skill=1.0, bravery=0.5):
     u = base_unit(key, name, faction, x, y, z, rotation)
     u.update({"playerControlled": player, "playerControlledPriority": 0,
-              "savedLoadout": {"Selected": [{"Key": k} for k in loadout_keys]},
+              "savedLoadout": {"Selected": [saved_mount(k) for k in loadout_keys]},
               "livery": 0, "liveryType": "Builtin", "liveryName": "", "fuel": fuel, "skill": skill, "bravery": bravery,
               "startingSpeed": float(speed)})
     return u

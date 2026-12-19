@@ -402,13 +402,23 @@
               "items": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": [
-                  "Key"
+                "description": "A saved mount. The game writes {\"Type\": \"Weapon\", \"Key\": KEY}, {\"Type\": \"Empty\"} or {\"Type\": \"Cargo\", \"Cargo\": [UNIT KEYS]}; without Type it reads Key: \"\" as empty, \"UnitCargo\" as an empty cargo bay, anything else as a weapon.",
+                "anyOf": [
+                  {"required": ["Key"]},
+                  {"required": ["Type"]}
                 ],
                 "properties": {
+                  "Type": {
+                    "enum": ["Empty", "Weapon", "Cargo"]
+                  },
                   "Key": {
                     "type": "string",
                     "description": "A mount key from that station's option list; \"\" is an empty station."
+                  },
+                  "Cargo": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "The unit keys loaded into a cargo bay, in loading order."
                   }
                 }
               }

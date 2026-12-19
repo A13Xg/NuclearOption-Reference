@@ -25,7 +25,7 @@ BEARING_TO_DROP = (math.degrees(math.atan2(DROP["x"] - PLAYER_START["x"], DROP["
 
 CAS = ["gun_ammo_35mm_720", "", "bomb_500_single", "bomb_500_single", "AGM_heavyx2", "AGM_heavyx2", "AAM3_double", "AAM3_double"]
 EW = ["", "", "", "JammingPod1", "JammingPod1"]
-CARGO = ["", "MunitionsContainerx1", "LightTruck1_SAMx1", "", "", "", ""]   # station 0 (cargo bay) excludes the two bays; station 6 is the slingload hook
+CARGO = ["", {"cargo": ["MunitionsContainer1"]}, {"cargo": ["LightTruck1_AA"]}, "", "", "", ""]   # station 0 (cargo bay) excludes the two bays; station 6 is the slingload hook
 
 
 def package(prefix, with_ew):

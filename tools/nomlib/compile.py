@@ -446,7 +446,7 @@ class Compiler:
 
     # unknowns that apply only in a case the build checks for itself (an aircraft on the ground, an Ignus airbase, ...): not listed for every use of the component
     CONDITIONAL_UNKNOWNS = ("unk.ground-start", "unk.player-aircraft-types", "unk.spawn-points", "unk.ignus-airbase-owner", "unk.sam-network", "unk.auto-town", "unk.auto-apron",
-                            "unk.neutral-units", "unk.roads", "unk.spawn-ships")
+                            "unk.neutral-units", "unk.roads", "unk.spawn-ships", "unk.cargo-load")
 
     def rely(self, comp_id, where, unknown=None):
         """Record, once per build, that the mission depends on a component that is not verified or on an unknown."""
@@ -524,18 +524,32 @@ class Compiler:
             if isinstance(spec, str) and spec in loadouts.ROLES + tuple(f"{r}_hook" for r in loadouts.ROLES):
                 self.declared_role[uid] = spec.replace("_hook", "")
             keys = loadouts.resolve(typ, spec)
+            cargo = [(i, k) for i, k in enumerate(keys) if isinstance(k, dict)]
+            for i, k in cargo:
+                if not loadouts.is_cargo(k):
+                    self.err(f"{where}[{i}]", f"a loadout entry is a mount key or {{\"cargo\": [UNIT KEYS]}}, not {k}", "loadout",
+                             f"catalogUse.py use {typ} lists each station's options and cargo bay")
+                    return None
+            flat = [loadouts.station_key(k) for k in keys]
             n = vm.station_count(typ)
             if len(keys) != n:
                 self.err(where, f"{typ} has {n} stations; the loadout has {len(keys)} entries", "loadout-length",
                          f"give {n} keys, one per station ('' for an empty one), or a preset (catalogUse.py use {typ})")
                 return None
-            bad = [k for k in keys if k and not vm.known_mount(k)]
+            bad = [k for k in flat if k and not vm.known_mount(k)]
             if bad:
                 self.err(where, f"not weapon mounts: {bad}.{_near(bad[0], sorted(vm._data_init()['mounts']))}", "unknown-mount",
                          f"use keys from {typ}'s station options (catalogUse.py use {typ})")
                 return None
-            if uid == "Player" and any(keys):
-                self.player_carries = f"the player's {typ} carries {loadouts.carried_text(typ, keys)} (a station of 2 pylons carries its mount on each: fact loadout.paired-pylons)"
+            for i, k in cargo:
+                self.rely(None, f"{where}[{i}] (a cargo load: {', '.join(k['cargo']) or 'empty'})", "unk.cargo-load")
+                probs = loadouts.cargo_problems(typ, i, k["cargo"])
+                if probs:
+                    self.err(f"{where}[{i}]", "cargo: " + "; ".join(probs), "cargo-fit",
+                             f"load fewer or smaller units (catalogUse.py use {typ} gives each bay's size and mass limit)")
+                    return None
+            if uid == "Player" and any(flat):
+                self.player_carries = f"the player's {typ} carries {loadouts.carried_text(typ, flat)} (a station of 2 pylons carries its mount on each: fact loadout.paired-pylons)"
             return keys
         except loadouts.LoadoutError as e:
             can = loadouts.fillable(typ) if typ in vm._data_init()["stations"] else []

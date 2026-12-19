@@ -1444,7 +1444,7 @@
   },
   {
    "id": "combat.armour-pairs-2",
-   "text": "Hits that destroyed targets (weapon armour-tier effectiveness in brackets): one AGM-68 (7.9) a tier-6 MBT1 (tolerance 3); one AGM-48 (7) a tier-4 Linebreaker APC (1.5); one AGM-68 a tier-5 pillbox (5); one to three AGM-48 another pillbox (three fired, the player saw one hit); one GPO-500 (8) a tier-8 munitions bunker (3); the 35 mm gun (5) an MBT1 and an APC (about 6 s of fire). Six AGM-68 (7.9) did not destroy a second tier-8 munitions bunker. A weapon rated below the target's tier failed against tier 8 twice (here and combat.armour-tier-observed); one at or above it succeeded.",
+   "text": "Hits that destroyed targets (weapon armour-tier effectiveness in brackets): one AGM-68 (7.9) a tier-6 MBT1 (tolerance 3); one AGM-48 (7) a tier-4 Linebreaker APC (1.5); one AGM-68 a tier-5 pillbox (5); one to three AGM-48 another pillbox (three fired, the player saw one hit); one GPO-500 (8) a tier-8 munitions bunker (3); the 35 mm gun (5) an MBT1 and an APC (about 6 s of fire). Six AGM-68 (7.9) did not destroy a second tier-8 munitions bunker. A weapon rated below the target's tier failed against tier 8 twice (here and combat.armour-tier-observed); one at or above it succeeded. The pillbox was armour tier 5 in these runs; the game update of December 2026 made it tier 3 (catalog), so pillbox results here were seen at tier 5.",
    "entities": [
     "weapon",
     "vehicle",
@@ -1504,7 +1504,7 @@
   },
   {
    "id": "combat.armour-pairs-3",
-   "text": "Hits on targets (weapon armour-tier effectiveness in brackets): one GPO-2P Auger (10) destroyed a tier-8 munitions bunker (tolerance 3); one PAB-250 (7) destroyed a tier-5 pillbox; two PAB-250 released together destroyed a tier-6 MBT1, as did two AGR-24 Kingpin rockets (7) fired together; nine PAB-250 (7) whose last recorded points lay 5-38 m from a second tier-8 munitions bunker did not destroy it. A weapon rated below tier 8 has now failed against a tier-8 bunker three times (AGM-48, AGM-68, PAB-250: combat.armour-tier-observed, combat.armour-pairs-2); weapons at or above the target's tier destroyed it with one or two hits every time.",
+   "text": "Hits on targets (weapon armour-tier effectiveness in brackets): one GPO-2P Auger (10) destroyed a tier-8 munitions bunker (tolerance 3); one PAB-250 (7) destroyed a tier-5 pillbox; two PAB-250 released together destroyed a tier-6 MBT1, as did two AGR-24 Kingpin rockets (7) fired together; nine PAB-250 (7) whose last recorded points lay 5-38 m from a second tier-8 munitions bunker did not destroy it. A weapon rated below tier 8 has now failed against a tier-8 bunker three times (AGM-48, AGM-68, PAB-250: combat.armour-tier-observed, combat.armour-pairs-2); weapons at or above the target's tier destroyed it with one or two hits every time. The pillbox was armour tier 5 in these runs; the game update of December 2026 made it tier 3 (catalog), so pillbox results here were seen at tier 5.",
    "entities": [
     "weapon",
     "vehicle",

@@ -455,6 +455,16 @@
    "test": "headless",
    "value": "medium",
    "how": "Place a munitions truck and a fuel tanker with auto: 'apron' at two native airbases, let AI aircraft take off and land, and read the vehicles' positions and survival in a replay."
+  },
+  {
+   "id": "unk.cargo-load",
+   "text": "Whether a cargo bay loaded in the mission file ({\"Type\": \"Cargo\", \"Cargo\": [UNIT KEYS]}, game update of December 2026) spawns with those units aboard and can drop them; the format, the bay sizes and the fit rules are read from the game's files and code, never seen in play.",
+   "entities": [
+    "component.aircraft"
+   ],
+   "test": "player",
+   "value": "high",
+   "how": "Fly a C-75, VL-49 or UH-90 whose bay holds a known load; check the cargo display and drop the units, then read the replay for them."
   }
  ]
 }

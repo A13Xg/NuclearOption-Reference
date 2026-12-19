@@ -152,7 +152,7 @@ def exclusive_station_conflicts(mission):
         if not isinstance(a, dict) or not known_type("aircraft", a.get("type")):
             continue
         stations = _data_init()["stations"][a["type"]]
-        keys = [k.get("Key") if isinstance(k, dict) else None for k in a.get("savedLoadout", {}).get("Selected", [])][:len(stations)]
+        keys = [saved_key(k) for k in a.get("savedLoadout", {}).get("Selected", [])][:len(stations)]
         def loaded(i):
             k = keys[i] if i < len(keys) else None
             return bool(k) and k in stations[i]["options"] and (allow or not mount_flag(k, "requires_event_content"))
@@ -249,9 +249,21 @@ def _objectives_keep_alive(mission, faction):
                for o in mission.get("objectives", []))
 
 
+def saved_key(k):
+    """The mount key of a saved station: its Key, or UnitCargo for the game's cargo form {"Type": "Cargo", "Cargo": [...]}
+    (the game reads a bare {"Key": "UnitCargo"} as an empty bay); None for anything else."""
+    if not isinstance(k, dict):
+        return None
+    if k.get("Type") == "Cargo":
+        return "UnitCargo"
+    if k.get("Type") == "Empty":
+        return ""
+    return k.get("Key")
+
+
 def _armed(a):
     sel = (a.get("savedLoadout") or {}).get("Selected") or []
-    return any(isinstance(k, dict) and k.get("Key") for k in sel)
+    return any(saved_key(k) for k in sel)
 
 
 def ai_without_place(mission):
@@ -432,8 +444,15 @@ def _names(items):
 
 
 def selected(aircraft):
-    """The Selected list of an aircraft's savedLoadout ([] when the aircraft has no savedLoadout: it loaded and spawned without one)."""
-    return (aircraft.get("savedLoadout") or {}).get("Selected") or []
+    """The Selected list of an aircraft's savedLoadout ([] when the aircraft has no savedLoadout: it loaded and spawned without one), each entry
+    as {"Key": the mount key it stands for} (saved_key: a cargo load is UnitCargo, an empty one ""), its Cargo list kept."""
+    out = []
+    for k in (aircraft.get("savedLoadout") or {}).get("Selected") or []:
+        e = {"Key": saved_key(k) or ""}
+        if isinstance(k, dict) and isinstance(k.get("Cargo"), list):
+            e["Cargo"] = k["Cargo"]
+        out.append(e)
+    return out
 
 
 def duplicate_names(mission):

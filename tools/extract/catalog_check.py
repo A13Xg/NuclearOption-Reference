@@ -43,12 +43,24 @@ except ImportError as e:  # pragma: no cover - maintainer tool
 warnings.filterwarnings("ignore")
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DEFAULT_GAME = r"C:/Program Files (x86)/Steam/steamapps/common/Nuclear Option"
-UNITY_VERSION = "2022.3.62f2"
-ENCYCLOPEDIA = ("resources.assets", 62498)   # the Encyclopedia MonoBehaviour (file, path id)
+UNITY_VERSION = "6000.3.28f1"   # used only when the game's own files do not say (Game.unity_version)
+ENCYCLOPEDIA = ("resources.assets", "Encyclopedia")   # the Encyclopedia MonoBehaviour (file, object name)
 # Encyclopedia list -> catalog section (otherUnits splits: the pilot code goes to pilots, the rest are containers)
 SECTION = {"aircraft": "aircraft", "vehicles": "groundVehicles", "ships": "ships", "buildings": "buildings", "scenery": "scenery", "otherUnits": "containers", "missiles": "missiles"}
 UNIT_STATS = (("armor_tier", "armorTier"), ("damage_tolerance", "damageTolerance"), ("radar_signature", "radarSize"), ("mass", "mass"), ("sight_range_m", "visibleRange"), ("cost", "value"))
 MOUNT_INFO = (("pierce_damage", "pierceDamage"), ("blast_damage", "blastDamage"), ("pk", "pK"), ("cost_per_round", "costPerRound"), ("armor_tier_effectiveness", "armorTierEffectiveness"))
+
+
+def unity_version(data_dir):
+    """The engine version the game was built with, from the header of its globalgamemanagers file."""
+    try:
+        env = UnityPy.load(os.path.join(data_dir, "globalgamemanagers"))
+        v = next(iter(env.files.values())).unity_version
+        if v and v[0].isdigit():
+            return v
+    except Exception:
+        pass
+    return UNITY_VERSION
 
 
 class Game:
@@ -56,8 +68,9 @@ class Game:
         self.data = os.path.join(game_dir, "NuclearOption_Data")
         if not os.path.isdir(self.data):
             sys.exit(f"no NuclearOption_Data under {game_dir}")
-        UnityPy.config.FALLBACK_UNITY_VERSION = UNITY_VERSION
-        gen = TypeTreeGenerator(UNITY_VERSION)
+        self.unity_version = unity_version(self.data)
+        UnityPy.config.FALLBACK_UNITY_VERSION = self.unity_version
+        gen = TypeTreeGenerator(self.unity_version)
         gen.load_local_dll_folder(os.path.join(self.data, "Managed"))
         self.env = UnityPy.load(self.data)
         self.env.typetree_generator = gen
@@ -67,13 +80,19 @@ class Game:
             for k2, v2 in (getattr(v, "files", None) or {}).items():
                 if isinstance(k2, str):
                     self.files[os.path.basename(k2).lower()] = v2
-        self._cls, self._tt = {}, {}
+        self._cls, self._tt, self._enc = {}, {}, None
 
     def obj(self, af, pp):
-        if not pp or not pp.get("m_PathID"):
+        """The object a pointer names, or None (no pointer, or a file id this asset file does not list)."""
+        if not isinstance(pp, dict) or not pp.get("m_PathID"):
             return None
         fid = pp["m_FileID"]
-        f = af if fid == 0 else self.files.get(os.path.basename(af.externals[fid - 1].path).lower())
+        if fid == 0:
+            f = af
+        elif 0 < fid <= len(af.externals):
+            f = self.files.get(os.path.basename(af.externals[fid - 1].path).lower())
+        else:
+            return None
         return f.objects.get(pp["m_PathID"]) if f else None
 
     def tt(self, o):
@@ -95,9 +114,18 @@ class Game:
         return self._cls[key]
 
     def encyclopedia(self):
-        f = self.files[ENCYCLOPEDIA[0]]
-        o = f.objects[ENCYCLOPEDIA[1]]
-        return o, self.tt(o)
+        """The Encyclopedia MonoBehaviour: found by name (its path id changes between game builds)."""
+        if self._enc is None:
+            f = self.files[ENCYCLOPEDIA[0]]
+            for o in f.objects.values():
+                if o.type.name == "MonoBehaviour" and o.peek_name() == ENCYCLOPEDIA[1]:
+                    t = self.tt(o)
+                    if "weaponMounts" in t and "aircraft" in t:
+                        self._enc = (o, t)
+                        break
+            else:
+                sys.exit(f"no Encyclopedia MonoBehaviour in {ENCYCLOPEDIA[0]}")
+        return self._enc
 
     def monos(self, go, depth=0, out=None):
         """[(class name, typetree, object)] for every MonoBehaviour under a GameObject (children followed)."""

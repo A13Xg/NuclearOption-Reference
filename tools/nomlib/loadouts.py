@@ -284,3 +284,92 @@ def describe(aircraft_type):
         except LoadoutError as e:
             out[name] = str(e)
     return out
+
+
+# ---------------------------------------------------------------- cargo (game update of December 2026)
+# A cargo station is loaded with units by key: in a spec `{"cargo": [UNIT KEYS]}` on that station, in the mission
+# `{"Type": "Cargo", "Cargo": [UNIT KEYS]}` (the game's saved form; a bare {"Key": "UnitCargo"} loads an empty bay).
+# The game adds the units in order and silently leaves out one that does not fit: its mass must fit what is left of
+# the bay's mass limit, its height the bay's height, and its footprint (width across, length along) a free place on
+# the bay floor, found by maximal-rectangles packing with the best short side fit and no rotation.
+CARGO_MOUNT = "UnitCargo"
+
+
+def is_cargo(entry):
+    return isinstance(entry, dict) and set(entry) == {"cargo"}
+
+
+def station_key(entry):
+    """The mount key a loadout entry stands for: a cargo load is the UnitCargo mount."""
+    return CARGO_MOUNT if is_cargo(entry) else entry
+
+
+def _unit(key):
+    c = _catalog()
+    for sec in ("groundVehicles", "containers", "ships", "buildings", "scenery", "aircraft", "missiles", "pilots"):
+        if key in c.get(sec, {}):
+            return c[sec][key]
+    return None
+
+
+def _pack(width, length, items):
+    """Maximal-rectangles packing (best short side fit, no rotation): the index of each item that finds no place."""
+    free, left = [(0.0, 0.0, width, length)], []
+    eps = 1e-3
+    for n, (w, l) in enumerate(items):
+        best = None
+        for (x, y, fw, fl) in free:
+            if fw >= w - eps and fl >= l - eps:
+                short, long_ = sorted((fw - w, fl - l))
+                if best is None or short < best[0] - eps or (abs(short - best[0]) < eps and long_ < best[1] - eps):
+                    best = (short, long_, x, y)
+        if best is None:
+            left.append(n)
+            continue
+        px, py = best[2], best[3]
+        placed, nxt = (px, py, px + w, py + l), []
+        for (x, y, fw, fl) in free:
+            if not (px < x + fw and px + w > x and py < y + fl and py + l > y):
+                nxt.append((x, y, fw, fl))
+                continue
+            if placed[0] > x + eps:
+                nxt.append((x, y, placed[0] - x, fl))
+            if placed[2] < x + fw - eps:
+                nxt.append((placed[2], y, x + fw - placed[2], fl))
+            if placed[1] > y + eps:
+                nxt.append((x, y, fw, placed[1] - y))
+            if placed[3] < y + fl - eps:
+                nxt.append((x, placed[3], fw, y + fl - placed[3]))
+        free = [r for i, r in enumerate(nxt) if not any(i != j and r[0] >= o[0] - eps and r[1] >= o[1] - eps and r[0] + r[2] <= o[0] + o[2] + eps
+                                                         and r[1] + r[3] <= o[1] + o[3] + eps and (r != o or j < i) for j, o in enumerate(nxt))]
+    return left
+
+
+def cargo_problems(aircraft_type, index, units):
+    """Why a cargo load does not fit station `index` of the aircraft: [] when every unit is loaded."""
+    sts = stations(aircraft_type)
+    st = sts[index] if 0 <= index < len(sts) else None
+    if st is None or CARGO_MOUNT not in st["options"]:
+        return [f"station {index} of {aircraft_type} takes no cargo (stations with a cargo bay: "
+                f"{[s['index'] for s in sts if CARGO_MOUNT in s['options']] or 'none'})"]
+    if not isinstance(units, list) or not all(isinstance(u, str) for u in units):
+        return ["cargo is a list of unit keys"]
+    unknown = [u for u in units if _unit(u) is None]
+    if unknown:
+        return [f"not unit keys: {unknown}"]
+    bay, out, mass = st.get("cargo_bay") or {}, [], 0.0
+    fits = []
+    for u in units:
+        e = _unit(u)["stats"]
+        length, width, height = e["size_m"]
+        if mass + e["mass"] > bay.get("mass_kg", 0):
+            out.append(f"{u} ({e['mass']:g} kg) exceeds the bay's mass limit ({bay.get('mass_kg', 0):g} kg, {mass:g} kg loaded before it)")
+        elif height > bay.get("height_m", 0):
+            out.append(f"{u} ({height:g} m high) is taller than the bay ({bay.get('height_m', 0):g} m)")
+        else:
+            mass += e["mass"]
+            fits.append((u, width, length))
+    for n in _pack(bay.get("width_m", 0), bay.get("length_m", 0), [(w, l) for _, w, l in fits]):
+        u, w, l = fits[n]
+        out.append(f"{u} ({w:g} x {l:g} m) finds no room on the bay floor ({bay.get('width_m', 0):g} x {bay.get('length_m', 0):g} m)")
+    return out

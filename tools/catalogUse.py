@@ -469,6 +469,9 @@ def print_loadouts(key):
     for st in sts:
         n = st.get("pylons") or 1
         print(f"  station {st['index']} {st['name']}{f' ({n} pylons)' if n > 1 else ''}: {', '.join(mount_label(o) if o else '(empty)' for o in st['options'])}" + (f"  [excludes stations {st['excludes']}]" if st["excludes"] else ""))
+        if st.get("cargo_bay"):
+            cb = st["cargo_bay"]
+            print(f"      cargo bay {cb['width_m']:g} x {cb['length_m']:g} m floor, {cb['height_m']:g} m high, {cb['mass_kg']:g} kg: load it with {{\"cargo\": [UNIT KEYS]}} in place of a key (REFERENCE.md \"Cargo\"; unk.cargo-load)")
     print(f"PRESETS (built from these stations; roles it can fill: {', '.join(loadouts.fillable(key)) or 'none'}; with no loadout it gets {loadouts.default_role(key) or 'empty'}; mixed = some air-to-air and some air-to-ground where it can carry both):")
     for name, keys in loadouts.describe(key).items():
         if isinstance(keys, list):

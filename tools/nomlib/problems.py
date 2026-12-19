@@ -33,6 +33,7 @@ RULES = {
     "position-form": ("schema", "use x/z, a grid reference, {unit|airbase, range, bearing}, {from, bearing, km}, {from, ahead|behind|left|right} or {auto}"),
     "loadout": ("schema", "pick a role: air, strike, sead, antiship (or give station keys; catalogUse.py use AIRCRAFT)"),
     "loadout-length": ("schema", "give exactly one key per station ('' for an empty one), or a preset"),
+    "cargo-fit": ("referential", "load units that fit the bay: its mass limit, height and floor (catalogUse.py use AIRCRAFT gives each bay)"),
     "compiler": ("schema", "check each section against library/components/"),
     "agl-in-at": ("schema", "move alt or agl out of 'at' onto the unit itself"),
     "old-spelling": ("schema", "use the spec's spelling the message names (snake_case: weather, time_of_day, wind_speed, cloud_altitude, ...)"),
