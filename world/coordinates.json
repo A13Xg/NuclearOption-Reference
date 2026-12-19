@@ -1,5 +1,5 @@
 {
-  "source": "The grid is the game's: each map's MapSettings component (tools/extract/terrain.py reads it) gives OffsetX and OffsetY (x_min = -OffsetX, z_max = OffsetY) and GridSizeX by GridSizeY 10 km squares, each split into 10 x 10 one-km cells: Heartland OffsetX 80000, OffsetY 80000, 16 x 16; Ignus OffsetX 120000, OffsetY 80000, 24 x 16. The cell naming (Aa00) is how this repository writes a cell.",
+  "source": "The grid is the game's: each map's MapSettings component (tools/extract/terrain.py reads it) gives OffsetX and OffsetY (x_min = -OffsetX, z_max = OffsetY) and GridSizeX by GridSizeY 10 km squares, each split into 10 x 10 one-km cells: Heartland OffsetX 80000, OffsetY 80000, 16 x 16; Ignus OffsetX 120000, OffsetY 80000, 24 x 16; Inverno OffsetX 80000, OffsetY 80000, 16 x 16. The cell naming (Aa00) is how this repository writes a cell.",
   "axes": {
     "x": "east (+) / west (-), meters",
     "z": "north (+) / south (-), meters",
@@ -64,6 +64,34 @@
         { "x": 500, "z": 59500, "grid": "Ca120" },
         { "x": 119500, "z": 79500, "grid": "Aa239" },
         { "x": -119500, "z": -79500, "grid": "Pj00" }
+      ]
+    },
+    "Terrain_inland1": {
+      "grid": {
+        "cell_size_m": 1000,
+        "columns": 160,
+        "rows": 160,
+        "x_min": -80000,
+        "z_max": 80000,
+        "origin_cell": "Aa00 (northwest)",
+        "opposite_cell": "Pj159 (southeast)",
+        "column": "floor((x - x_min) / cell_size_m), written with at least 2 digits (00-159)",
+        "row": "floor((z_max - z) / cell_size_m); row = 10 * first_letter + second_letter",
+        "first_letter": "A-P (row // 10)",
+        "second_letter": "a-j (row % 10)",
+        "format": "<first_letter><second_letter><column>"
+      },
+      "covers": "The grid spans 160 x 160 km; the terrain data (world/terrain) and the game's MapSize cover x and z within +/-81920 m, so ground runs 1920 m past every edge of the grid. Units must stand inside the grid (rule units-inside-map-grid).",
+      "examples": [
+        { "x": -79500, "z": 79500, "grid": "Aa00" },
+        { "x": 500, "z": 79500, "grid": "Aa80" },
+        { "x": 79500, "z": 79500, "grid": "Aa159" },
+        { "x": -79500, "z": 500, "grid": "Hj00" },
+        { "x": 500, "z": 500, "grid": "Hj80" },
+        { "x": 79500, "z": 500, "grid": "Hj159" },
+        { "x": -79500, "z": -79500, "grid": "Pj00" },
+        { "x": 500, "z": -79500, "grid": "Pj80" },
+        { "x": 79500, "z": -79500, "grid": "Pj159" }
       ]
     }
   }

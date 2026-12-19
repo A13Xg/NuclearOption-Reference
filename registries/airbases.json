@@ -397,6 +397,285 @@
           }
         ]
       }
+    ],
+    "Terrain_inland1": [
+      {
+        "key": "Airbase1",
+        "display_name": "Baftan Airbase",
+        "center": {
+          "x": -11267.0,
+          "y": 583.5,
+          "z": -30358.0
+        },
+        "center_note": "airbase centre from the map prefab's Airbase component, the same as the game's own Inverno missions write",
+        "rearm_points": [
+          {
+            "type": "ammunitionBunker",
+            "x": -11662.5,
+            "z": -29712.4
+          }
+        ]
+      },
+      {
+        "key": "Airbase2",
+        "display_name": "Karst Airbase",
+        "center": {
+          "x": -37870.8,
+          "y": 337.7,
+          "z": 17986.0
+        },
+        "center_note": "airbase centre from the map prefab's Airbase component, the same as the game's own Inverno missions write",
+        "rearm_points": [
+          {
+            "type": "ammunitionBunker",
+            "x": -37847.5,
+            "z": 17648.6
+          },
+          {
+            "type": "ammunitionBunker",
+            "x": -37657.2,
+            "z": 18054.3
+          }
+        ]
+      },
+      {
+        "key": "Airbase3",
+        "display_name": "Red Belt Airstrip",
+        "center": {
+          "x": -29634.0,
+          "y": 1355.0,
+          "z": -27806.0
+        },
+        "center_note": "airbase centre from the map prefab's Airbase component, the same as the game's own Inverno missions write",
+        "rearm_points": [
+          {
+            "type": "ammunitionBunker",
+            "x": -29520.3,
+            "z": -27385.5
+          }
+        ]
+      },
+      {
+        "key": "Airbase4",
+        "display_name": "Kuria Airbase",
+        "center": {
+          "x": 66087.0,
+          "y": 548.2,
+          "z": -22457.0
+        },
+        "center_note": "airbase centre from the map prefab's Airbase component, the same as the game's own Inverno missions write",
+        "rearm_points": [
+          {
+            "type": "ammunitionBunker",
+            "x": 66298.6,
+            "z": -22150.1
+          }
+        ]
+      },
+      {
+        "key": "Airbase5",
+        "display_name": "Durgha Mountain Complex",
+        "center": {
+          "x": 40392.0,
+          "y": 1085.0,
+          "z": -66836.0
+        },
+        "center_note": "airbase centre from the map prefab's Airbase component, the same as the game's own Inverno missions write",
+        "rearm_points": [
+          {
+            "type": "ammunitionBunker",
+            "x": 40502.6,
+            "z": -67442.8
+          }
+        ]
+      },
+      {
+        "key": "Airbase6",
+        "display_name": "Murani Airbase",
+        "center": {
+          "x": -48724.0,
+          "y": 1683.0,
+          "z": 5622.0
+        },
+        "center_note": "airbase centre from the map prefab's Airbase component, the same as the game's own Inverno missions write",
+        "rearm_points": [
+          {
+            "type": "ammunitionBunker",
+            "x": -48925.7,
+            "z": 5766.5
+          }
+        ]
+      },
+      {
+        "key": "Airbase7",
+        "display_name": "Badlands Airbase",
+        "center": {
+          "x": 15374.0,
+          "y": 849.7,
+          "z": -15775.0
+        },
+        "center_note": "airbase centre from the map prefab's Airbase component, the same as the game's own Inverno missions write",
+        "rearm_points": [
+          {
+            "type": "ammunitionBunker",
+            "x": 15475.0,
+            "z": -16064.7
+          }
+        ]
+      },
+      {
+        "key": "Airbase8",
+        "display_name": "Tyrzo Airbase",
+        "center": {
+          "x": -3029.0,
+          "y": 1251.1,
+          "z": 6879.0
+        },
+        "center_note": "airbase centre from the map prefab's Airbase component, the same as the game's own Inverno missions write",
+        "rearm_points": [
+          {
+            "type": "ammunitionBunker",
+            "x": -2929.6,
+            "z": 6860.7
+          }
+        ]
+      },
+      {
+        "key": "Airbase9",
+        "display_name": "Bayer Airbase",
+        "center": {
+          "x": 23083.0,
+          "y": 341.8,
+          "z": 11047.0
+        },
+        "center_note": "airbase centre from the map prefab's Airbase component, the same as the game's own Inverno missions write",
+        "rearm_points": [
+          {
+            "type": "ammunitionBunker",
+            "x": 23404.6,
+            "z": 11457.4
+          }
+        ]
+      },
+      {
+        "key": "Airbase10",
+        "display_name": "Turowicz Spaceport",
+        "center": {
+          "x": -52089.0,
+          "y": 697.9,
+          "z": -64254.0
+        },
+        "center_note": "airbase centre from the map prefab's Airbase component, the same as the game's own Inverno missions write",
+        "rearm_points": [
+          {
+            "type": "ammunitionBunker",
+            "x": -51841.1,
+            "z": -64297.7
+          }
+        ]
+      },
+      {
+        "key": "Airbase11",
+        "display_name": "Lahar Airbase",
+        "center": {
+          "x": 57441.0,
+          "y": 512.0,
+          "z": 63596.0
+        },
+        "center_note": "airbase centre from the map prefab's Airbase component, the same as the game's own Inverno missions write",
+        "rearm_points": [
+          {
+            "type": "ammunitionBunker",
+            "x": 57728.8,
+            "z": 64153.9
+          }
+        ]
+      },
+      {
+        "key": "Airbase12",
+        "display_name": "Larix Airbase",
+        "center": {
+          "x": -36117.0,
+          "y": 112.0,
+          "z": 62250.0
+        },
+        "center_note": "airbase centre from the map prefab's Airbase component, the same as the game's own Inverno missions write",
+        "rearm_points": [
+          {
+            "type": "ammunitionBunker",
+            "x": -35712.4,
+            "z": 63036.8
+          }
+        ]
+      },
+      {
+        "key": "Airbase13",
+        "display_name": "Olis Airbase",
+        "center": {
+          "x": 49574.0,
+          "y": 385.2,
+          "z": 2830.0
+        },
+        "center_note": "airbase centre from the map prefab's Airbase component, the same as the game's own Inverno missions write",
+        "rearm_points": [
+          {
+            "type": "ammunitionBunker",
+            "x": 49912.3,
+            "z": 2855.2
+          }
+        ]
+      },
+      {
+        "key": "Airport1",
+        "display_name": "Pathara Airport",
+        "center": {
+          "x": 50994.0,
+          "y": 601.5,
+          "z": -51544.0
+        },
+        "center_note": "airbase centre from the map prefab's Airbase component, the same as the game's own Inverno missions write",
+        "rearm_points": [
+          {
+            "type": "ammunitionBunker",
+            "x": 51101.2,
+            "z": -51451.6
+          }
+        ]
+      },
+      {
+        "key": "Airport2",
+        "display_name": "Borealis International Airport",
+        "center": {
+          "x": -15673.0,
+          "y": 99.0,
+          "z": 50629.0
+        },
+        "center_note": "airbase centre from the map prefab's Airbase component, the same as the game's own Inverno missions write",
+        "rearm_points": [
+          {
+            "type": "ammunitionBunker",
+            "x": -14525.5,
+            "z": 51370.9
+          }
+        ]
+      },
+      {
+        "key": "Airport3",
+        "display_name": "Kramenka Airport",
+        "center": {
+          "x": 2853.0,
+          "y": 634.8,
+          "z": -50393.0
+        },
+        "center_note": "airbase centre from the map prefab's Airbase component, the same as the game's own Inverno missions write",
+        "rearm_points": [
+          {
+            "type": "ammunitionBunker",
+            "x": 3933.3,
+            "z": -49599.9
+          }
+        ]
+      }
     ]
   },
   "ownership_entries_supported": [
@@ -418,5 +697,5 @@
       "AssaultCarrier1"
     ]
   },
-  "rearm_points_note": "rearm_points: the airbase's native Munitions Bunkers (rearmer, range 300 m), positions from the game's replay of the map; they rearm the owner's aircraft stopped on the ground within 300 m. No native building refuels (no Fuel Depot on either map): refuelling needs a placed fuel tanker or container."
+  "rearm_points_note": "rearm_points: the airbase's native Munitions Bunkers (rearmer, range 300 m); they rearm the owner's aircraft stopped on the ground within 300 m. Heartland and Ignus positions from the game's replay of the map (they match the map prefabs' Rearmer components within 0.1 m); Inverno positions from its map prefab, each bunker given to the nearest airbase centre (all within its capture range). No native building refuels (no Fuel Depot or Refueler on any map): refuelling needs a placed fuel tanker or container."
 }

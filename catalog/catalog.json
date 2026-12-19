@@ -10,7 +10,7 @@
   "missile": 40,
   "pilot": 1,
   "mount": 197,
-  "airbase": 17
+  "airbase": 33
  },
  "aircraft": {
   "AttackHelo1": {
@@ -24872,6 +24872,358 @@
     "map": "Terrain1",
     "lookup": "python tools/catalogUse.py use \"Agrapol Airbase\"",
     "can": "python tools/catalogUse.py can \"Agrapol Airbase\" TYPE --map Terrain1"
+   }
+  },
+  "Airbase1": {
+   "name": "Baftan Airbase",
+   "summary": "Shown in the game as Baftan Airbase. Native airbase on Terrain_inland1 (Inverno).",
+   "description": "Baftan Airbase (Airbase1): Native airbase on Terrain_inland1 (Inverno).",
+   "stats": {
+    "center": {
+     "x": -11267.0,
+     "y": 583.5,
+     "z": -30358.0
+    }
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
+    "map": "Terrain_inland1",
+    "lookup": "python tools/catalogUse.py use \"Airbase1\"",
+    "can": "python tools/catalogUse.py can \"Airbase1\" TYPE --map Terrain_inland1"
+   }
+  },
+  "Airbase10": {
+   "name": "Turowicz Spaceport",
+   "summary": "Shown in the game as Turowicz Spaceport. Native airbase on Terrain_inland1 (Inverno).",
+   "description": "Turowicz Spaceport (Airbase10): Native airbase on Terrain_inland1 (Inverno).",
+   "stats": {
+    "center": {
+     "x": -52089.0,
+     "y": 697.9,
+     "z": -64254.0
+    }
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
+    "map": "Terrain_inland1",
+    "lookup": "python tools/catalogUse.py use \"Airbase10\"",
+    "can": "python tools/catalogUse.py can \"Airbase10\" TYPE --map Terrain_inland1"
+   }
+  },
+  "Airbase11": {
+   "name": "Lahar Airbase",
+   "summary": "Shown in the game as Lahar Airbase. Native airbase on Terrain_inland1 (Inverno).",
+   "description": "Lahar Airbase (Airbase11): Native airbase on Terrain_inland1 (Inverno).",
+   "stats": {
+    "center": {
+     "x": 57441.0,
+     "y": 512.0,
+     "z": 63596.0
+    }
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
+    "map": "Terrain_inland1",
+    "lookup": "python tools/catalogUse.py use \"Airbase11\"",
+    "can": "python tools/catalogUse.py can \"Airbase11\" TYPE --map Terrain_inland1"
+   }
+  },
+  "Airbase12": {
+   "name": "Larix Airbase",
+   "summary": "Shown in the game as Larix Airbase. Native airbase on Terrain_inland1 (Inverno).",
+   "description": "Larix Airbase (Airbase12): Native airbase on Terrain_inland1 (Inverno).",
+   "stats": {
+    "center": {
+     "x": -36117.0,
+     "y": 112.0,
+     "z": 62250.0
+    }
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
+    "map": "Terrain_inland1",
+    "lookup": "python tools/catalogUse.py use \"Airbase12\"",
+    "can": "python tools/catalogUse.py can \"Airbase12\" TYPE --map Terrain_inland1"
+   }
+  },
+  "Airbase13": {
+   "name": "Olis Airbase",
+   "summary": "Shown in the game as Olis Airbase. Native airbase on Terrain_inland1 (Inverno).",
+   "description": "Olis Airbase (Airbase13): Native airbase on Terrain_inland1 (Inverno).",
+   "stats": {
+    "center": {
+     "x": 49574.0,
+     "y": 385.2,
+     "z": 2830.0
+    }
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
+    "map": "Terrain_inland1",
+    "lookup": "python tools/catalogUse.py use \"Airbase13\"",
+    "can": "python tools/catalogUse.py can \"Airbase13\" TYPE --map Terrain_inland1"
+   }
+  },
+  "Airbase2": {
+   "name": "Karst Airbase",
+   "summary": "Shown in the game as Karst Airbase. Native airbase on Terrain_inland1 (Inverno).",
+   "description": "Karst Airbase (Airbase2): Native airbase on Terrain_inland1 (Inverno).",
+   "stats": {
+    "center": {
+     "x": -37870.8,
+     "y": 337.7,
+     "z": 17986.0
+    }
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
+    "map": "Terrain_inland1",
+    "lookup": "python tools/catalogUse.py use \"Airbase2\"",
+    "can": "python tools/catalogUse.py can \"Airbase2\" TYPE --map Terrain_inland1"
+   }
+  },
+  "Airbase3": {
+   "name": "Red Belt Airstrip",
+   "summary": "Shown in the game as Red Belt Airstrip. Native airbase on Terrain_inland1 (Inverno).",
+   "description": "Red Belt Airstrip (Airbase3): Native airbase on Terrain_inland1 (Inverno).",
+   "stats": {
+    "center": {
+     "x": -29634.0,
+     "y": 1355.0,
+     "z": -27806.0
+    }
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
+    "map": "Terrain_inland1",
+    "lookup": "python tools/catalogUse.py use \"Airbase3\"",
+    "can": "python tools/catalogUse.py can \"Airbase3\" TYPE --map Terrain_inland1"
+   }
+  },
+  "Airbase4": {
+   "name": "Kuria Airbase",
+   "summary": "Shown in the game as Kuria Airbase. Native airbase on Terrain_inland1 (Inverno).",
+   "description": "Kuria Airbase (Airbase4): Native airbase on Terrain_inland1 (Inverno).",
+   "stats": {
+    "center": {
+     "x": 66087.0,
+     "y": 548.2,
+     "z": -22457.0
+    }
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
+    "map": "Terrain_inland1",
+    "lookup": "python tools/catalogUse.py use \"Airbase4\"",
+    "can": "python tools/catalogUse.py can \"Airbase4\" TYPE --map Terrain_inland1"
+   }
+  },
+  "Airbase5": {
+   "name": "Durgha Mountain Complex",
+   "summary": "Shown in the game as Durgha Mountain Complex. Native airbase on Terrain_inland1 (Inverno).",
+   "description": "Durgha Mountain Complex (Airbase5): Native airbase on Terrain_inland1 (Inverno).",
+   "stats": {
+    "center": {
+     "x": 40392.0,
+     "y": 1085.0,
+     "z": -66836.0
+    }
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
+    "map": "Terrain_inland1",
+    "lookup": "python tools/catalogUse.py use \"Airbase5\"",
+    "can": "python tools/catalogUse.py can \"Airbase5\" TYPE --map Terrain_inland1"
+   }
+  },
+  "Airbase6": {
+   "name": "Murani Airbase",
+   "summary": "Shown in the game as Murani Airbase. Native airbase on Terrain_inland1 (Inverno).",
+   "description": "Murani Airbase (Airbase6): Native airbase on Terrain_inland1 (Inverno).",
+   "stats": {
+    "center": {
+     "x": -48724.0,
+     "y": 1683.0,
+     "z": 5622.0
+    }
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
+    "map": "Terrain_inland1",
+    "lookup": "python tools/catalogUse.py use \"Airbase6\"",
+    "can": "python tools/catalogUse.py can \"Airbase6\" TYPE --map Terrain_inland1"
+   }
+  },
+  "Airbase7": {
+   "name": "Badlands Airbase",
+   "summary": "Shown in the game as Badlands Airbase. Native airbase on Terrain_inland1 (Inverno).",
+   "description": "Badlands Airbase (Airbase7): Native airbase on Terrain_inland1 (Inverno).",
+   "stats": {
+    "center": {
+     "x": 15374.0,
+     "y": 849.7,
+     "z": -15775.0
+    }
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
+    "map": "Terrain_inland1",
+    "lookup": "python tools/catalogUse.py use \"Airbase7\"",
+    "can": "python tools/catalogUse.py can \"Airbase7\" TYPE --map Terrain_inland1"
+   }
+  },
+  "Airbase8": {
+   "name": "Tyrzo Airbase",
+   "summary": "Shown in the game as Tyrzo Airbase. Native airbase on Terrain_inland1 (Inverno).",
+   "description": "Tyrzo Airbase (Airbase8): Native airbase on Terrain_inland1 (Inverno).",
+   "stats": {
+    "center": {
+     "x": -3029.0,
+     "y": 1251.1,
+     "z": 6879.0
+    }
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
+    "map": "Terrain_inland1",
+    "lookup": "python tools/catalogUse.py use \"Airbase8\"",
+    "can": "python tools/catalogUse.py can \"Airbase8\" TYPE --map Terrain_inland1"
+   }
+  },
+  "Airbase9": {
+   "name": "Bayer Airbase",
+   "summary": "Shown in the game as Bayer Airbase. Native airbase on Terrain_inland1 (Inverno).",
+   "description": "Bayer Airbase (Airbase9): Native airbase on Terrain_inland1 (Inverno).",
+   "stats": {
+    "center": {
+     "x": 23083.0,
+     "y": 341.8,
+     "z": 11047.0
+    }
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
+    "map": "Terrain_inland1",
+    "lookup": "python tools/catalogUse.py use \"Airbase9\"",
+    "can": "python tools/catalogUse.py can \"Airbase9\" TYPE --map Terrain_inland1"
+   }
+  },
+  "Airport1": {
+   "name": "Pathara Airport",
+   "summary": "Shown in the game as Pathara Airport. Native airbase on Terrain_inland1 (Inverno).",
+   "description": "Pathara Airport (Airport1): Native airbase on Terrain_inland1 (Inverno).",
+   "stats": {
+    "center": {
+     "x": 50994.0,
+     "y": 601.5,
+     "z": -51544.0
+    }
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
+    "map": "Terrain_inland1",
+    "lookup": "python tools/catalogUse.py use \"Airport1\"",
+    "can": "python tools/catalogUse.py can \"Airport1\" TYPE --map Terrain_inland1"
+   }
+  },
+  "Airport2": {
+   "name": "Borealis International Airport",
+   "summary": "Shown in the game as Borealis International Airport. Native airbase on Terrain_inland1 (Inverno).",
+   "description": "Borealis International Airport (Airport2): Native airbase on Terrain_inland1 (Inverno).",
+   "stats": {
+    "center": {
+     "x": -15673.0,
+     "y": 99.0,
+     "z": 50629.0
+    }
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
+    "map": "Terrain_inland1",
+    "lookup": "python tools/catalogUse.py use \"Airport2\"",
+    "can": "python tools/catalogUse.py can \"Airport2\" TYPE --map Terrain_inland1"
+   }
+  },
+  "Airport3": {
+   "name": "Kramenka Airport",
+   "summary": "Shown in the game as Kramenka Airport. Native airbase on Terrain_inland1 (Inverno).",
+   "description": "Kramenka Airport (Airport3): Native airbase on Terrain_inland1 (Inverno).",
+   "stats": {
+    "center": {
+     "x": 2853.0,
+     "y": 634.8,
+     "z": -50393.0
+    }
+   },
+   "flags": {
+    "event_content": false
+   },
+   "reference": {},
+   "use": {
+    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
+    "map": "Terrain_inland1",
+    "lookup": "python tools/catalogUse.py use \"Airport3\"",
+    "can": "python tools/catalogUse.py can \"Airport3\" TYPE --map Terrain_inland1"
    }
   },
   "City Airport": {

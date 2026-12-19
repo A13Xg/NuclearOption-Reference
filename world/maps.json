@@ -1,5 +1,5 @@
 {
-  "description": "The two maps: display name, the MapKey the mission file uses (Path is the canonical key everywhere in this repository), and the names tools accept for it (case-insensitive; tools/maps.py is the one place that resolves them).",
+  "description": "The three maps: display name, the MapKey the mission file uses (Path is the canonical key everywhere in this repository), and the names tools accept for it (case-insensitive; tools/maps.py is the one place that resolves them). The game matches a mission's MapKey by its Path alone, case-insensitively, against each map's JsonKey and AlternativeJsonKey (MapDetails assets in resources.assets; the Type is not compared), and an empty Path loads the default map. Its JsonKeys are now Heartland, Ignus Archipelago and Inland; the Paths written here (Terrain1, Terrain_naval, Terrain_inland1) are its alternative keys and load the same maps.",
   "maps": [
     {
       "name": "Heartland",
@@ -17,6 +17,17 @@
       },
       "aliases": [
         "Ignus"
+      ]
+    },
+    {
+      "name": "Inverno",
+      "map_key": {
+        "Type": "GameWorldPrefab",
+        "Path": "Terrain_inland1"
+      },
+      "aliases": [
+        "Inland",
+        "Inverno Highlands"
       ]
     }
   ],

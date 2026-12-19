@@ -17,7 +17,7 @@ def positions(spec):
 
 
 def test_every_place_has_a_source_and_game_names_are_marked():
-    for mp in ("Terrain1", "Terrain_naval"):
+    for mp in ("Terrain1", "Terrain_naval", "Terrain_inland1"):
         ps = places.all_places(mp)
         assert ps and all(p["source"] in ("game", "repository label") for p in ps)
         assert all("evidence" in p and "centre" in p for p in ps)
@@ -99,7 +99,7 @@ def test_bad_auto_kind_and_place_with_near():
 
 def test_map_overview_text_stands_alone():
     import overview
-    for mp in ("Heartland", "Ignus"):
+    for mp in ("Heartland", "Ignus", "Inverno"):
         t = overview.text(mp)
         for p in places.all_places(mp):
             if p["kind"] in ("airbase", "site", "town", "bridge", "road network"):
@@ -124,7 +124,7 @@ def test_catalog_use_map_places_and_where(cli):
 TRUCK = {"kind": "vehicle", "type": "Truck2-M", "faction": "Boscali"}
 
 
-@pytest.mark.parametrize("mp", ["Terrain1", "Terrain_naval"])
+@pytest.mark.parametrize("mp", ["Terrain1", "Terrain_naval", "Terrain_inland1"])
 def test_auto_apron_at_every_native_airbase_is_off_runways_and_near_the_field(mp):
     for f in places.features(mp)["airbases"]:
         s = spec_with(units=[{**TRUCK, "id": f"T{i}", "at": {"auto": "apron", "near": {"airbase": f["unique_name"]}}} for i in range(2)])
@@ -137,7 +137,7 @@ def test_auto_apron_at_every_native_airbase_is_off_runways_and_near_the_field(mp
         assert math.hypot(pos[0][0] - pos[1][0], pos[0][1] - pos[1][1]) >= 40
 
 
-@pytest.mark.parametrize("mp", ["Terrain1", "Terrain_naval"])
+@pytest.mark.parametrize("mp", ["Terrain1", "Terrain_naval", "Terrain_inland1"])
 def test_auto_apron_sites_at_one_airbase_share_one_stop(mp):
     """Play put Maris's index-0 and index-1 sites 628 m apart, across the runway (fact placement.auto-apron-played): the player had to
     stop twice. Every apron site at one airfield now stays beside the first, within the 300 m rearm and refuel range of one stop."""
@@ -188,3 +188,24 @@ def test_auto_land_beside_an_airbase_keeps_off_its_runways(base):
     s = spec_with(units=[{**V, "id": f"D{i}", "at": {"auto": "land", "near": {"airbase": base}, "spacing": 250}} for i in range(6)])
     for x, z in positions(s).values():
         assert not places.on_any_runway("Terrain1", x, z)
+
+
+def test_inverno_inland_water_refuses_vehicles_and_reads_as_water():
+    """Inverno's water above sea level (world/features.json water): a vehicle in the reservoir is refused, as over the sea (owner's decision, December 2026)."""
+    import terrain
+    from nomlib import builder
+    x, z = -23150.0, -8110.0   # in the reservoir (surface 268 m, ground about 134 m)
+    assert terrain.inland_water_at("Inverno", x, z) == pytest.approx(268.2, abs=1)
+    assert terrain.is_water("Inverno", x, z) and not terrain.is_flat_land("Inverno", x, z)
+    with pytest.raises(ValueError, match="water above sea level"):
+        builder.place_vehicle("MBT1", "T", x, z, "Terrain_inland1")
+    assert terrain.inland_water_at("Heartland", 13045, 19568) is None
+
+
+def test_map_keys_match_as_the_game_matches_them():
+    """The game matches a MapKey by its Path alone, case-insensitively, and accepts its own keys and the prefab names."""
+    import maps
+    assert maps.canonical({"Type": 1, "TypeName": "GameWorldPrefab", "Path": "Terrain_naval"}) == "Terrain_naval"
+    assert maps.canonical({"Type": "GameWorldPrefab", "Path": "Inland"}) == "Terrain_inland1"
+    assert maps.canonical({"Type": "GameWorldPrefab", "Path": "heartland"}) == "Terrain1"
+    assert maps.canonical({"Type": "None", "Path": ""}) == "Terrain1"

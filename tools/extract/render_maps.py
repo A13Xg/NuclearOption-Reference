@@ -10,6 +10,7 @@ built-up areas) and world/places.json (airbases, named sites and region labels: 
 grey italics-free labels in brackets are our labels), with the grid of world/coordinates.json (10 km squares labelled by row
 letter and km column, 1 km ticks on the edges). Needs numpy and Pillow: pip install -r requirements-extract.txt.
 """
+import json
 import os
 import sys
 
@@ -26,7 +27,7 @@ import maps  # noqa: E402
 import places  # noqa: E402
 import terrain  # noqa: E402
 
-PX_M = {"Terrain1": 80.0, "Terrain_naval": 100.0}   # metres per pixel: 1024 x 1024 and 1638 x 819
+PX_M = {"Terrain1": 80.0, "Terrain_naval": 100.0, "Terrain_inland1": 150.0}   # metres per pixel: 1024 x 1024, 1638 x 819 and 1092 x 1092
 MARGIN = 28
 
 
@@ -56,6 +57,13 @@ def render(mp):
     depth = np.clip(-h / 200.0, 0, 1)[..., None]
     sea = np.array([150, 200, 230]) * (1 - depth) + np.array([60, 110, 170]) * depth
     rgb = np.where(land[..., None], col, sea).astype(np.uint8)
+    w = (json.load(open(os.path.join(ROOT, "world", "features.json"), encoding="utf-8"))["maps"].get(mp) or {}).get("water")
+    if w:   # water above sea level (lakes, the reservoir, rivers) in the shallow-sea colour
+        wet = np.zeros((e["rows"], e["columns"]), bool)
+        for r, c0, c1, _s in w["runs"]:
+            wet[r, c0:c1 + 1] = True
+        wet = wet[: H * k, : W * k].reshape(H, k, W, k).mean(axis=(1, 3)) >= 0.5
+        rgb[wet] = [150, 200, 230]
     img = Image.new("RGB", (W + 2 * MARGIN, H + 2 * MARGIN), (255, 255, 255))
     img.paste(Image.fromarray(rgb), (MARGIN, MARGIN))
     d = ImageDraw.Draw(img)

@@ -63,6 +63,57 @@ if __name__ == "__main__":
     print("Maris Airport area (13045, 19568):", round(height_at("Terrain1", 13045, 19568), 1), "m")
 
 
+# ---- water above sea level (lakes, a reservoir, rivers: world/features.json "water", written by tools/extract/terrain.py) -----------
+
+_water = {}
+
+
+def _water_rows(map_name):
+    map_name = maps.canonical(map_name) or map_name
+    if map_name not in _water:
+        with open(os.path.join(ROOT, "world", "features.json"), encoding="utf-8") as f:
+            w = (json.load(f).get("maps", {}).get(map_name) or {}).get("water")
+        rows = {}
+        if w:
+            for r, c0, c1, surface in w["runs"]:
+                rows.setdefault(r, []).append((c0, c1, surface))
+            _water[map_name] = (rows, w["step_m"], w["x_min"], w["z_max"])
+        else:
+            _water[map_name] = None
+    return _water[map_name]
+
+
+def inland_water_at(map_name, x, z):
+    """The surface height in metres of water above sea level (a lake, the reservoir, a river) at (x, z), or None where there is none.
+    Read at the nearest point of the map's water layer (world/features.json; only Inverno has one)."""
+    w = _water_rows(map_name)
+    if not w:
+        return None
+    rows, step, x_min, z_max = w
+    r, c = round((z_max - z) / step), round((x - x_min) / step)
+    for c0, c1, surface in rows.get(r, ()):
+        if c0 <= c <= c1:
+            return surface
+    return None
+
+
+def is_water(map_name, x, z):
+    """True over water: the sea (ground at or below 0 m) or water above sea level (inland_water_at). False outside the terrain data."""
+    h = height_at(map_name, x, z)
+    return h is not None and (h <= 0 or inland_water_at(map_name, x, z) is not None)
+
+
+def inland_water_within(map_name, x, z, radius, step=30.0):
+    """True if water above sea level lies within `radius` metres of (x, z) (a lattice of at most `step` m)."""
+    import math
+    if not _water_rows(map_name):
+        return False
+    n = max(1, math.ceil(radius / step))
+    sp = radius / n
+    return any(inland_water_at(map_name, x + i * sp, z + j * sp) is not None for i in range(-n, n + 1) for j in range(-n, n + 1)
+               if (i * i + j * j) * sp * sp <= radius * radius * (1 + 1e-9))
+
+
 # ---- derived helpers (one definition for the validator, the builder and any generator) ---------------------------------------------
 
 def max_within(map_name, x, z, radius, step=20.0):
@@ -108,7 +159,8 @@ def is_flat_land(map_name, x, z, radius=60.0, min_height=15.0, max_relief=6.0):
     if not in_bounds(map_name, x, z):
         return False
     r = relief(map_name, x, z, radius)
-    return r is not None and r <= max_relief and height_at(map_name, x, z) > min_height and max_within(map_name, x, z, radius) > min_height
+    return (r is not None and r <= max_relief and height_at(map_name, x, z) > min_height and max_within(map_name, x, z, radius) > min_height
+            and not inland_water_within(map_name, x, z, radius))
 
 
 def why_not_flat(map_name, x, z, radius=60.0, min_height=15.0, max_relief=6.0):
@@ -120,6 +172,10 @@ def why_not_flat(map_name, x, z, radius=60.0, min_height=15.0, max_relief=6.0):
         return "no terrain data there"
     if h <= min_height:
         return f"ground at {h:.0f} m, not above the {min_height:g} m a vehicle needs (water or a coast)"
+    if inland_water_at(map_name, x, z) is not None:
+        return f"water above sea level (a lake, the reservoir or a river; surface {inland_water_at(map_name, x, z):.0f} m)"
+    if inland_water_within(map_name, x, z, radius):
+        return f"water above sea level (a lake, the reservoir or a river) within {radius:g} m"
     if max_within(map_name, x, z, radius) <= min_height:
         return f"land within {radius:g} m dips to {min_height:g} m or less (a coast)"
     if r > max_relief:
@@ -143,15 +199,16 @@ def nearest_flat_land(map_name, x, z, max_r=6000.0, step=200.0, **kw):
 
 
 def distance_to_water(map_name, x, z, max_r=300.0, step=25.0):
-    """Distance in metres from (x, z) to the nearest grid point at or below 0 m (sea), in growing rings up to max_r; None if none within max_r."""
+    """Distance in metres from (x, z) to the nearest water (ground at or below 0 m, or water above sea level), in growing rings up to max_r; None if none within max_r."""
     import math
     r = 0.0
     while r <= max_r:
         n = max(1, int(2 * math.pi * r / step)) if r else 1
         for k in range(n):
             a = 2 * math.pi * k / n
-            v = height_at(map_name, x + r * math.cos(a), z + r * math.sin(a))
-            if v is not None and v <= 0:
+            px, pz = x + r * math.cos(a), z + r * math.sin(a)
+            v = height_at(map_name, px, pz)
+            if v is not None and (v <= 0 or inland_water_at(map_name, px, pz) is not None):
                 return r
         r += step
     return None

@@ -87,9 +87,10 @@ def _data_init():
 
 
 def map_name_of(mission):
-    """Terrain1 / Terrain_naval for a mission's MapKey, or None if the MapKey is not one of the known map keys."""
+    """The canonical map key (Terrain1, Terrain_naval, Terrain_inland1) for a mission's MapKey, matched as the game does (tools/maps.py),
+    or None if the MapKey names no known map."""
     key = mission.get("MapKey") if isinstance(mission, dict) else None
-    if not isinstance(key, dict) or not isinstance(key.get("Type"), str) or not isinstance(key.get("Path"), str):
+    if not isinstance(key, dict) or not isinstance(key.get("Path", ""), str):
         return None
     return maps.canonical(key)
 
@@ -103,6 +104,11 @@ def terrain_known(map_name, x, z):
 def terrain_height(map_name, x, z):
     h = terrain.height_at(map_name, x, z)
     return OUTSIDE if h is None else h
+
+
+def terrain_water(map_name, x, z):
+    """True over water: the sea (ground at or below 0 m) or water above sea level (a lake, the reservoir, a river; terrain.is_water)."""
+    return terrain.is_water(map_name, x, z)
 
 
 def max_terrain_height_within(map_name, x, z, radius, step=20.0):
@@ -549,7 +555,7 @@ def supply_in_other_category(mission):
 
 
 _HELPERS = {f.__name__: f for f in (
-    terrain_known, terrain_height, max_terrain_height_within, in_grid, station_count, station_options, mount_flag,
+    terrain_known, terrain_height, terrain_water, max_terrain_height_within, in_grid, station_count, station_options, mount_flag,
     aircraft_requires_event_content, known_type, known_supply, all_units, unknown_types, selected, waypoints_without_label, duplicate_names, duplicate_names_across_lists, unknown_fields,
     exclusive_station_conflicts, known_airbase, factions_with_airbase, airbase_entry_factions, known_mount, missing_outcomes,
     supply_in_other_category, ai_landing_unobserved, ai_without_place, ai_at_refusing_airbase, player_spawn_possible, dangling_references, empty_unit_names,

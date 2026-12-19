@@ -28,18 +28,36 @@
       "const": 6
     },
     "MapKey": {
-      "description": "Heartland is {GameWorldPrefab, Terrain1}; Ignus Archipelago is {GameWorldPrefab, Terrain_naval}; {None, \"\"} loads Heartland (world/maps.json).",
-      "oneOf": [
-        {
-          "$ref": "#/$defs/mapKeyHeartland"
+      "description": "Which map the mission loads (world/maps.json). The game matches the Path alone, case-insensitively, against each map's keys, and does not compare the Type (the editor writes a name or a number, sometimes with a TypeName): Heartland is Terrain1 or Heartland, Ignus Archipelago is Terrain_naval, Ignus or Ignus Archipelago, Inverno is Terrain_inland1 or Inland; an empty Path loads Heartland. The compiler writes {GameWorldPrefab, Terrain1 | Terrain_naval | Terrain_inland1}.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "Type",
+        "Path"
+      ],
+      "properties": {
+        "Type": {
+          "type": [
+            "string",
+            "integer"
+          ]
         },
-        {
-          "$ref": "#/$defs/mapKeyIgnus"
+        "TypeName": {
+          "type": "string"
         },
-        {
-          "$ref": "#/$defs/mapKeyDefault"
+        "Path": {
+          "enum": [
+            "",
+            "Terrain1",
+            "Heartland",
+            "Terrain_naval",
+            "Ignus",
+            "Ignus Archipelago",
+            "Terrain_inland1",
+            "Inland"
+          ]
         }
-      ]
+      }
     },
     "missionSettings": {
       "$ref": "mission-settings.schema.json"
@@ -127,54 +145,6 @@
     }
   },
   "$defs": {
-    "mapKeyHeartland": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "Type",
-        "Path"
-      ],
-      "properties": {
-        "Type": {
-          "const": "GameWorldPrefab"
-        },
-        "Path": {
-          "const": "Terrain1"
-        }
-      }
-    },
-    "mapKeyIgnus": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "Type",
-        "Path"
-      ],
-      "properties": {
-        "Type": {
-          "const": "GameWorldPrefab"
-        },
-        "Path": {
-          "const": "Terrain_naval"
-        }
-      }
-    },
-    "mapKeyDefault": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "Type",
-        "Path"
-      ],
-      "properties": {
-        "Type": {
-          "const": "None"
-        },
-        "Path": {
-          "const": ""
-        }
-      }
-    },
     "vector3": {
       "type": "object",
       "additionalProperties": false,
@@ -404,12 +374,24 @@
                 "additionalProperties": false,
                 "description": "A saved mount. The game writes {\"Type\": \"Weapon\", \"Key\": KEY}, {\"Type\": \"Empty\"} or {\"Type\": \"Cargo\", \"Cargo\": [UNIT KEYS]}; without Type it reads Key: \"\" as empty, \"UnitCargo\" as an empty cargo bay, anything else as a weapon.",
                 "anyOf": [
-                  {"required": ["Key"]},
-                  {"required": ["Type"]}
+                  {
+                    "required": [
+                      "Key"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "Type"
+                    ]
+                  }
                 ],
                 "properties": {
                   "Type": {
-                    "enum": ["Empty", "Weapon", "Cargo"]
+                    "enum": [
+                      "Empty",
+                      "Weapon",
+                      "Cargo"
+                    ]
                   },
                   "Key": {
                     "type": "string",
@@ -417,7 +399,9 @@
                   },
                   "Cargo": {
                     "type": "array",
-                    "items": {"type": "string"},
+                    "items": {
+                      "type": "string"
+                    },
                     "description": "The unit keys loaded into a cargo bay, in loading order."
                   }
                 }

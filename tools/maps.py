@@ -1,8 +1,8 @@
 """The one place that knows the maps' names: world/maps.json lists each map's key (the MapKey Path), display name and extra spellings; everything else asks here.
 
 Usage: python tools/maps.py [NAME ...]      # print the canonical key and display name of each NAME (every map when none is given); exit 1 for an unknown name
-The canonical key is the game's own string (Terrain1, Terrain_naval); it is what files, registries, terrain data and tool options use.
-Display names (Heartland, Ignus Archipelago) and aliases (Ignus) are accepted on input and resolved to the key; match is case-insensitive.
+The canonical key is the prefab name the game also accepts as a key (Terrain1, Terrain_naval, Terrain_inland1); it is what files, registries, terrain data and tool options use.
+Display names (Heartland, Ignus Archipelago, Inverno) and aliases (Ignus, Inland, Inverno Highlands) are accepted on input and resolved to the key; match is case-insensitive.
 """
 import json
 import os
@@ -39,13 +39,15 @@ def display_name(key):
 
 
 def canonical(value):
-    """The canonical key for a key, display name, alias or MapKey dict ({"Type": "GameWorldPrefab", "Path": "Terrain1"}, or the default {"Type": "None", "Path": ""} which loads Heartland); None when unknown."""
+    """The canonical key for a key, display name, alias or MapKey dict ({"Type": "GameWorldPrefab", "Path": "Terrain1"}); None when unknown.
+    A MapKey matches as in the game: by its Path alone, case-insensitively (the Type, a name or a number in editor files, is not compared),
+    and an empty Path loads the default map (Heartland)."""
     d = _data()
     if isinstance(value, dict):
-        t, p = value.get("Type"), value.get("Path")
-        if (t, p) == d["default_map_key"]:
+        p = value.get("Path")
+        if p is None or p == "":
             return d["default_key"]
-        return d["names"].get(p.lower()) if t == "GameWorldPrefab" and isinstance(p, str) else None
+        return d["names"].get(p.strip().lower()) if isinstance(p, str) else None
     if isinstance(value, str):
         return d["names"].get(value.strip().lower())
     return None

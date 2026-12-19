@@ -88,6 +88,12 @@ def place_vehicle(key, name, x, z, map_name="Terrain1", faction="Boscali", clear
         raise ValueError(f"the ground at ({x}, {z}) is {h:.1f} m, not above {min_height:g} m (water)"
                          + (f"; the nearest flat land is at ({near[0]}, {near[1]}), {near[2]} m away" if near else "; no flat land within 6 km")
                          + ", or place it with {\"auto\": \"land\", \"near\": {...}}")
+    w = terrain.inland_water_at(map_name, x, z)
+    if w is not None:
+        near = terrain.nearest_flat_land(map_name, x, z)
+        raise ValueError(f"({x}, {z}) is in water above sea level (a lake, the reservoir or a river; surface {w:.0f} m)"
+                         + (f"; the nearest flat land is at ({near[0]}, {near[1]}), {near[2]} m away" if near else "; no flat land within 6 km")
+                         + ", or place it with {\"auto\": \"land\", \"near\": {...}}")
     return vehicle_unit(key, name, x, h + clearance, z, faction, **kw)
 
 

@@ -7,7 +7,7 @@ Maintainer tool, like tools/extract/terrain.py. It never runs in CI or in the te
 Inputs, all from the game:
 - world/terrain (the ground grids) and world/features.json (roads, bridges, built-up areas, native airbases),
   both written by tools/extract/terrain.py;
-- the game's 39 built-in missions: a folder of their JSON (--missions), or read from resources.assets
+- the game's 45 built-in missions: a folder of their JSON (--missions), or read from resources.assets
   with UnityPy when no folder is given.
 
 What it writes, per map:
@@ -40,12 +40,12 @@ except ImportError as e:  # pragma: no cover - maintainer tool
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
+import maps  # noqa: E402
 import terrain  # noqa: E402  (the product's grid reader)
 
 DEFAULT_GAME = r"C:/Program Files (x86)/Steam/steamapps/common/Nuclear Option"
-UNITY_VERSION = "2022.3.62f2"
-MAPS = ("Terrain1", "Terrain_naval")
-STEP = 10            # analyse every 10th grid point: 200 m
+UNITY_VERSION = "6000.3.28f1"
+MAPS = ("Terrain1", "Terrain_naval", "Terrain_inland1")
 CELL = 0.2           # km per analysed cell
 LAYER_SUB = 2        # the lookup layers: every 2nd analysed cell, 400 m
 NECK_CELLS = 10      # erosion of 10 cells (2 km) cuts necks under 4 km wide into lobes
@@ -55,19 +55,19 @@ LABEL = "repository label"
 
 # Places named in mission text whose position follows from an anchor the game also names.
 MENTIONS = [
-    {"name": "Boscali Island", "map": "Terrain1", "kind": "island", "mission": "06_ Bridge Defense",
+    {"name": "Boscali Island", "map": "Terrain1", "kind": "island", "mission": "06. Bridge Defense",
      "quote": "the bridge to Boscali Island", "anchor": "South Boscali General Aviation",
      "how": "the land the mission's civilian airstrip (South Boscali General Aviation) stands on; the same message names the bridge to it"},
     {"name": "Vigil Cay", "map": "Terrain1", "kind": "island", "mission": "Breakout",
      "quote": "surrendering Vigil Cay", "anchor": "Vigil Cay Naval Airbase",
      "how": "the land Vigil Cay Naval Airbase stands on"},
-    {"name": "Broken Atoll", "map": "Terrain_naval", "kind": "island", "mission": "15_ Breaking the Atoll",
+    {"name": "Broken Atoll", "map": "Terrain_naval", "kind": "island", "mission": "15. Breaking the Atoll",
      "quote": "fortified Broken Atoll", "anchor": "Broken Atoll Airbase", "aliases": ["The Atoll"],
      "how": "the land Broken Atoll Airbase stands on"},
-    {"name": "Central Inlet", "map": "Terrain_naval", "kind": "inlet", "mission": "15_ Breaking the Atoll",
+    {"name": "Central Inlet", "map": "Terrain_naval", "kind": "inlet", "mission": "15. Breaking the Atoll",
      "quote": "Central Inlet", "anchor_units": "Priority Target Inlet Base",
      "how": "the mission's 'Priority Target Inlet Base' units (its naval garrison 'near the central inlet'); centre = their mean"},
-    {"name": "Agrapol City", "map": "Terrain1", "kind": "town", "mission": "11_ Expedition",
+    {"name": "Agrapol City", "map": "Terrain1", "kind": "town", "mission": "11. Expedition",
      "quote": "Agrapol City Supply Point", "anchor": "Agrapol City Supply Point",
      "how": "the built-up area nearest the game's 'Agrapol City Supply Point' (within 3 km)"},
 ]
@@ -96,7 +96,8 @@ def missions(folder, game):
 
 
 def map_of(m):
-    return (m.get("MapKey") or {}).get("Path") or "Terrain1"
+    """The canonical key of a mission's map, matched as the game does (tools/maps.py): Path alone, an empty Path is Heartland."""
+    return maps.canonical(m.get("MapKey") or {"Path": ""})
 
 
 def mission_text(m):
@@ -155,9 +156,15 @@ class Grid:
     def __init__(self, mp):
         data, e, scale = terrain._load(mp)
         full = np.frombuffer(data.tobytes(), dtype="<i2").reshape(e["rows"], e["columns"]).astype(np.float32) * scale
-        self.h = full[::STEP, ::STEP]
+        self.step = CELL * 1000   # every analysed cell is 200 m on every map
+        k = self.step / e["step_m"]
+        if k == int(k):
+            self.h = full[::int(k), ::int(k)]
+        else:   # a grid whose step does not divide 200 m (Inverno, 30 m): read it at 200 m by bilinear interpolation
+            rows, cols = int((e["rows"] - 1) / k) + 1, int((e["columns"] - 1) / k) + 1
+            rr, cc = np.meshgrid(np.arange(rows) * k, np.arange(cols) * k, indexing="ij")
+            self.h = ndimage.map_coordinates(full, [rr, cc], order=1).astype(np.float32)
         self.e = e
-        self.step = e["step_m"] * STEP
         self.ext = (e["x_min"], e["x_max"], e["z_min"], e["z_max"])
 
     def xz(self, r, c):
@@ -486,8 +493,8 @@ def main(argv=None):
     with open(os.path.join(ROOT, "world", "features.json"), encoding="utf-8") as f:
         feats = json.load(f)
     ms = missions(a.missions, a.game)
-    if len(ms) < 39:
-        print(f"warning: {len(ms)} missions read, expected the 39 built-in ones")
+    if len(ms) < 45:
+        print(f"warning: {len(ms)} missions read, expected the 45 built-in ones")
     text = {k: mission_text(v) for k, v in ms.items()}
     for mm in MENTIONS:
         if mm["quote"] not in text.get(mm["mission"], ""):
@@ -495,7 +502,7 @@ def main(argv=None):
     mab = mission_airbases(ms)
     out = {"description": "Regions and named places of each map. 'source': 'game' marks a name the game itself uses (its map prefab or its built-in missions); "
                           "'repository label' marks a descriptive label of this repository, never the game's name. Written by tools/extract/places.py from "
-                          "world/terrain, world/features.json and the game's 39 built-in missions.",
+                          "world/terrain, world/features.json and the game's 45 built-in missions.",
            "source": {"tool": "tools/extract/places.py", "missions": len(ms), "terrain": "world/terrain/terrain.json", "features": "world/features.json",
                       "map_labels": "The game's map assets name only the airbases (byte search of sharedassets1.assets); other game names come from the built-in missions."},
            "kinds": {"landmass": "land over 300 km2", "lobe": "part of a landmass joined by necks under 4 km wide",

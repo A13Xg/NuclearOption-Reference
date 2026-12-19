@@ -5,17 +5,18 @@
     "map",
     "terrain"
   ],
-  "summary": "Which map: MapKey {Type, Path}. Terrain1 = Heartland (160 x 160 km grid), Terrain_naval = Ignus Archipelago (240 x 160 km grid); Path '' loads Heartland. Coordinates x east, z north, metres; world/ holds the grid, the ground heights, the game's roads and runways, and native airbases.",
+  "summary": "Which map: MapKey {Type, Path}. Terrain1 = Heartland (160 x 160 km grid), Terrain_naval = Ignus Archipelago (240 x 160 km grid), Terrain_inland1 = Inverno (160 x 160 km grid, ground to +/-81.9 km); the game matches the Path alone (its own keys Heartland, Ignus Archipelago and Inland load the same maps) and Path '' loads Heartland. Coordinates x east, z north, metres; world/ holds the grid, the ground heights, the game's roads and runways, water above sea level, and native airbases.",
   "status": "verified",
   "path": "$.MapKey",
   "fields": [],
   "lifecycle": "",
   "requires": [
-    "a MapKey whose Path is Terrain1 or Terrain_naval"
+    "a MapKey whose Path is Terrain1, Terrain_naval or Terrain_inland1 (or the game's Heartland, Ignus Archipelago, Ignus, Inland)"
   ],
   "pitfalls": [
-    "The terrain data is smaller than the grid; units outside it get no placement checks.",
-    "The ground grid is sampled every 20 m from the game's meshes: within 1.2 m of the mesh for 99 % of Heartland land, up to about 5 m at sharp crests; it holds no buildings, bridges or piers."
+    "The terrain data is smaller than the grid on Heartland and Ignus; units outside it get no placement checks. On Inverno the ground runs 1.9 km past the grid, where units may not stand.",
+    "The ground grid is sampled every 20 m (Inverno 30 m) from the game's meshes: within about 1 m of the mesh for 99 % of Heartland land and 2 m on Ignus and Inverno, up to about 5 m at sharp crests; it holds no buildings, bridges or piers.",
+    "Inverno has water above sea level (lakes, a reservoir, rivers) that the ground heights do not show; the tools refuse vehicles and buildings there (world/features.json water)."
   ],
   "refers_to": [],
   "referred_to_by": [],

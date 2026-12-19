@@ -57,13 +57,14 @@ For an LLM agent, give it `skills/nuclear-option-missions/SKILL.md`; it is the c
 
 ## THE MAPS
 
-The tools know the ground of both maps: heights sampled from the game's own terrain, its roads, towns, bridges and runways, and named places. `catalogUse.py map MAP` gives the same in text for an agent.
+The tools know the ground of all three maps: heights sampled from the game's own terrain, its roads, towns, bridges and runways, and named places. `catalogUse.py map MAP` gives the same in text for an agent.
 
 <p align="center">
   <img src="world/maps/Terrain1.png" alt="Heartland" height="300">
   <img src="world/maps/Terrain_naval.png" alt="Ignus Archipelago" height="300">
+  <img src="world/maps/Terrain_inland1.png" alt="Inverno" height="300">
 </p>
-<p align="center"><sub>Heartland (left) and the Ignus Archipelago (right), drawn by <code>tools/extract/render_maps.py</code> from the repository's ground grid.</sub></p>
+<p align="center"><sub>Heartland (left), the Ignus Archipelago (centre) and Inverno (right), drawn by <code>tools/extract/render_maps.py</code> from the repository's ground grid.</sub></p>
 
 ## WHAT IS HERE
 

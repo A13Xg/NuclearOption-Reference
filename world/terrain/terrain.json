@@ -34,21 +34,29 @@
         ]
       },
       "meshes": {
-        "terrain#_tile#": {
-          "meshes": 256,
-          "triangles": 5362160
-        },
         "airbase_boscali_north": {
           "meshes": 1,
-          "triangles": 1736
+          "triangles": 1738
+        },
+        "airbase#": {
+          "meshes": 1,
+          "triangles": 459
+        },
+        "terrain#_quadrant#": {
+          "meshes": 4,
+          "triangles": 5374816
+        },
+        "terrain#_fields_x#y#": {
+          "meshes": 2,
+          "triangles": 7299
         },
         "airbase_city": {
           "meshes": 1,
           "triangles": 6135
         },
-        "field": {
-          "meshes": 2,
-          "triangles": 5967
+        "airbase_mountains": {
+          "meshes": 1,
+          "triangles": 5622
         },
         "airstrip_city#": {
           "meshes": 1,
@@ -58,21 +66,13 @@
           "meshes": 1,
           "triangles": 430
         },
-        "airbase_mountains": {
-          "meshes": 1,
-          "triangles": 5622
-        },
-        "airbase#": {
-          "meshes": 1,
-          "triangles": 459
-        },
         "fields#": {
           "meshes": 1,
           "triangles": 573
         },
         "terrain#_city#_base": {
           "meshes": 2,
-          "triangles": 5362
+          "triangles": 5282
         },
         "terrain#_city#_roads": {
           "meshes": 1,
@@ -100,8 +100,20 @@
         }
       },
       "sea_level_m": 0.0,
-      "holes_filled_points": 103,
-      "below_sea_level": "The tiles model the sea floor; values below 0 m are its real depth (down to about -200 m).",
+      "holes_filled_points": 98,
+      "source": [
+        {
+          "file": "NuclearOption_Data/level6",
+          "sha256": "46957a5025ae49b64ffaa42ce0f50b430a0e8be210d9fab07662a3dd85356389",
+          "modified": "2026-12-19"
+        },
+        {
+          "file": "NuclearOption_Data/sharedassets6.assets",
+          "sha256": "180ce0f381e760102bd7dfe1cf2d241fef3733dca82bd6b2d4718060f94a0772",
+          "modified": "2026-12-19"
+        }
+      ],
+      "below_sea_level": "Where a ground mesh models the sea floor, values below 0 m are its real depth (down to -200 m).",
       "grid": {
         "offset_x": 80000,
         "offset_y": 80000,
@@ -111,12 +123,12 @@
       "grid_error": {
         "windows": 12,
         "window_m": 1280,
-        "points": 12119783,
+        "points": 19691523,
         "reference": "the same triangles sampled every 1 m, on land",
-        "median_m": 0.12,
-        "p95_m": 0.75,
-        "p99_m": 1.2,
-        "max_m": 5.17
+        "median_m": 0.08,
+        "p95_m": 0.55,
+        "p99_m": 0.9,
+        "max_m": 2.79
       }
     },
     "Terrain_naval": {
@@ -146,7 +158,7 @@
       "meshes": {
         "terrain_naval_island#": {
           "meshes": 18,
-          "triangles": 2224043
+          "triangles": 2224018
         },
         "terrain_naval_island#_cityblocks": {
           "meshes": 4,
@@ -154,7 +166,7 @@
         },
         "terrain_naval_island#_roads": {
           "meshes": 10,
-          "triangles": 132211
+          "triangles": 132391
         },
         "terrain_naval_island#_cityBlocks": {
           "meshes": 1,
@@ -166,13 +178,26 @@
         }
       },
       "sea_level_m": 0.0,
-      "holes_filled_points": 6559,
+      "holes_filled_points": 6557,
+      "source": [
+        {
+          "file": "NuclearOption_Data/level7",
+          "sha256": "28ba00d8c30bcbf023e6a63e826ba9d187a76ee1db0885df756d695ac21ac4fa",
+          "modified": "2026-12-19"
+        },
+        {
+          "file": "NuclearOption_Data/sharedassets7.assets",
+          "sha256": "bd4ef12749cf48873fda848b5cc50f14f687718717aec2be85aff4539111d0d4",
+          "modified": "2026-12-19"
+        }
+      ],
       "sea_no_mesh": {
         "stored_dm": -1600,
         "reads_m": -160.0,
         "points": 30840170,
-        "meaning": "Open sea with no ground mesh: the game models no sea floor away from the islands. A marker below every island vertex, not a depth."
+        "meaning": "Open sea with no ground mesh: the game models no sea floor there. A marker below every ground vertex, not a depth."
       },
+      "below_sea_level": "Where a ground mesh models the sea floor, values below 0 m are its real depth (down to -153 m).",
       "grid": {
         "offset_x": 120000,
         "offset_y": 80000,
@@ -189,33 +214,144 @@
         "p99_m": 1.77,
         "max_m": 9.61
       }
+    },
+    "Terrain_inland1": {
+      "file": "Terrain_inland1.grid.i16.gz",
+      "x_min": -81920.0,
+      "x_max": 81920.0,
+      "z_min": -81920.0,
+      "z_max": 81920.0,
+      "step_m": 30.0,
+      "columns": 5462,
+      "rows": 5462,
+      "extent_from": "MapSettings.MapSize 163840 x 163840 m, centred on (0, 0)",
+      "mesh_bounds": {
+        "x": [
+          -86887.6,
+          122846.9
+        ],
+        "z": [
+          -91932.9,
+          77740.8
+        ],
+        "y": [
+          -105.6,
+          2473.9
+        ]
+      },
+      "meshes": {
+        "industrial": {
+          "meshes": 1,
+          "triangles": 67844
+        },
+        "mine": {
+          "meshes": 1,
+          "triangles": 52031
+        },
+        "mineFacilities": {
+          "meshes": 1,
+          "triangles": 41800
+        },
+        "roads": {
+          "meshes": 1,
+          "triangles": 1800
+        },
+        "x#y#": {
+          "meshes": 16,
+          "triangles": 6050233
+        },
+        "airbase#_roads": {
+          "meshes": 9,
+          "triangles": 20130
+        },
+        "farlands_x#y#": {
+          "meshes": 9,
+          "triangles": 29205
+        },
+        "roads_x#y#": {
+          "meshes": 1,
+          "triangles": 425080
+        },
+        "airbase#": {
+          "meshes": 3,
+          "triangles": 6643
+        },
+        "airport#_roads": {
+          "meshes": 1,
+          "triangles": 4606
+        },
+        "blocks_city#": {
+          "meshes": 1,
+          "triangles": 31404
+        },
+        "fields#": {
+          "meshes": 1,
+          "triangles": 158858
+        },
+        "airport#": {
+          "meshes": 2,
+          "triangles": 15554
+        },
+        "habitats_blockout": {
+          "meshes": 1,
+          "triangles": 52880
+        }
+      },
+      "sea_level_m": 0.0,
+      "holes_filled_points": 548,
+      "source": [
+        {
+          "file": "NuclearOption_Data/level8",
+          "sha256": "8434ccba34848c672a12cf3f28fa011cc3203c17f574be9cc32c60ae6bdbaeee",
+          "modified": "2026-12-19"
+        },
+        {
+          "file": "NuclearOption_Data/sharedassets8.assets",
+          "sha256": "32db38707164a042d5f9680a3adbe0a173e15b389166fa9d0071478bd22d6658",
+          "modified": "2026-12-19"
+        }
+      ],
+      "sea_no_mesh": {
+        "stored_dm": -1600,
+        "reads_m": -160.0,
+        "points": 3066029,
+        "meaning": "Open sea with no ground mesh: the game models no sea floor there. A marker below every ground vertex, not a depth."
+      },
+      "below_sea_level": "Where a ground mesh models the sea floor, values below 0 m are its real depth (down to -101 m).",
+      "grid": {
+        "offset_x": 80000,
+        "offset_y": 80000,
+        "grid_size_x": 16,
+        "grid_size_y": 16
+      },
+      "grid_error": {
+        "windows": 12,
+        "window_m": 1280,
+        "points": 19670832,
+        "reference": "the same triangles sampled every 1 m, on land",
+        "median_m": 0.04,
+        "p95_m": 0.63,
+        "p99_m": 1.41,
+        "max_m": 7.06
+      }
     }
   },
   "source": {
-    "game_files": "NuclearOption_Data/sharedassets1.assets",
-    "asset_sha256": "831115136f54cc29ecbeda187a5a971655754ae999dbe6e0890429286574f2ec",
-    "asset_modified": "2026-10-31",
-    "game_version": "0.34.6",
-    "unity_version": "2022.3.62f2",
-    "extracted": "2026-12-09",
+    "game_files": "per map, under maps.MAP.source: the scene file that holds the map prefab and the files that hold its ground meshes",
+    "game_version": null,
+    "unity_version": "6000.3.28f1",
+    "extracted": "2026-12-19",
     "tool": "tools/extract/terrain.py",
-    "method": "World-space MeshCollider triangles of each map prefab (local transforms multiplied down the parent chain), top surface sampled at each grid point by exact barycentric interpolation. Base meshes (Heartland tiles, Ignus islands) win where present; airbase pads, fields, city bases, city blocks and roads fill the holes cut in them. Bridges, tunnels, exclusion volumes and buildings are not ground. Holes left inside land (cut for dug-in buildings) take the nearest ground value.",
+    "method": "World-space MeshCollider triangles of each map prefab (local transforms multiplied down the parent chain), top surface sampled at each grid point by exact barycentric interpolation. Base meshes (Heartland quadrants, Ignus islands, Inverno tiles) win where present; airbase pads, fields, city bases, city blocks and roads fill the holes cut in them. Bridges, tunnels, exclusion volumes and buildings are not ground. Holes left inside land (cut for dug-in buildings) take the nearest ground value.",
     "sea_level": {
       "y_m": 0.0,
-      "from": "the oceanPlane GameObject in level1 (world y)"
+      "from": "the oceanPlane GameObject in level2 (world y)"
     }
   },
   "accuracy": {
-    "summary": "Checked on 2026-12-09 against data the grids were not built from. Error = observed height minus grid height. The grids follow the game's ground to about a metre where the observation is the ground itself (vehicles the developers and workshop authors placed, the map's own buildings); replay radar altitudes add the aircraft's own reference height (about 2 m) and read the tops of buildings in towns.",
+    "summary": "Ignus checked on 2026-12-09 against data the grids were not built from (error = observed height minus grid height); its ground did not change in the game update of December 2026 (198 grid points moved, by at most 5 m), so those checks stand. Heartland's ground was reshaped in that update in about 90 patches (up to about 10 m around Sandrift, North Boscali, Maris and Agrapol, and a city base lowered by up to 53 m near (9500, 8100)); its checks against replays, workshop missions and the map's buildings were made on the earlier ground and are dropped. Inverno (new in that update) has no replays yet. built_in_missions_2026_12 is the one check run on all three current grids.",
     "vehicles_in_missions": {
-      "what": "saved y of ground vehicles in the game's built-in missions and the workshop missions, on land, not on bridges, within 25 m of the ground",
-      "Terrain1": {
-        "n": 8402,
-        "median_m": 1.49,
-        "p5_m": 0.88,
-        "p95_m": 2.86,
-        "p99_m": 14.95
-      },
+      "what": "saved y of ground vehicles in the game's built-in missions and the workshop missions, on land, not on bridges, within 25 m of the ground (Ignus only: measured before the December 2026 game update)",
       "Terrain_naval": {
         "n": 1747,
         "median_m": 1.37,
@@ -224,13 +360,6 @@
         "p99_m": 16.58
       },
       "built_in_only": {
-        "Terrain1": {
-          "n": 1277,
-          "median_m": 1.4,
-          "p5_m": 0.85,
-          "p95_m": 2.23,
-          "p99_m": 3.46
-        },
         "Terrain_naval": {
           "n": 331,
           "median_m": 1.28,
@@ -241,12 +370,7 @@
       }
     },
     "map_buildings": {
-      "what": "y of the 227 buildings in the map prefabs (121 Heartland, 106 Ignus), less each model's own pivot height (the median per building type)",
-      "Terrain1": {
-        "n": 121,
-        "abs_p95_m": 1.38,
-        "max_m": 4.42
-      },
+      "what": "y of the 106 buildings in the Ignus map prefab, less each model's own pivot height (the median per building type); measured before the December 2026 game update",
       "Terrain_naval": {
         "n": 106,
         "abs_p95_m": 0.68,
@@ -254,15 +378,7 @@
       }
     },
     "replay_radar_altitude": {
-      "what": "altitude minus AGL of AI aircraft between 2 and 300 m above the ground, over land, one sample per aircraft per 2 s (72 Heartland and 2 Ignus recordings)",
-      "Terrain1": {
-        "n": 155862,
-        "median_m": 2.08,
-        "p5_m": -3.22,
-        "p95_m": 5.95,
-        "p99_m": 12.52,
-        "within_5_m_pct": 86.5
-      },
+      "what": "altitude minus AGL of AI aircraft between 2 and 300 m above the ground, over land, one sample per aircraft per 2 s (2 Ignus recordings)",
       "Terrain_naval": {
         "n": 2192,
         "median_m": 2.16,
@@ -272,9 +388,31 @@
         "within_5_m_pct": 63.2,
         "note": "Ignus samples are mostly over towns, where the radar altitude reads roofs"
       },
-      "parked_aircraft": "Aircraft standing still (AGL 0) sit 2.3 m (Heartland, n 4360) and 2.4 m (Ignus, n 128) above the grid: their reference point is that far above the wheels."
+      "parked_aircraft": "Aircraft standing still (AGL 0) sit 2.4 m (Ignus, n 128) above the grid: their reference point is that far above the wheels."
     },
-    "maris_airport_sample": "At (13045, 19568) the grid reads 140.0 m; 11 aircraft parked within 400 m in replays stood at a median altitude of 141.7 m, 1.25 m above the grid.",
-    "against_the_removed_heightmap": "The previous world/terrain files (no recorded source) read the same sources with a spread several times wider: replay radar altitude within 5 m for 45.5 % of Heartland samples (86.5 % now), built-in vehicles p5 -3.3 m to p95 9.7 m (0.85 to 2.23 m now). Most of their error was a scale error: they spanned 82,067 m instead of the game's 81,920 m. On Ignus the replay radar comparison is close (within 5 m 54 % then, 63 % now; the 95th percentile 17.1 m then, 20.2 m now), because the old file included building tops, which the radar also sees."
+    "built_in_missions_2026_12": {
+      "what": "saved y of ground vehicles in the game's 45 built-in missions (Unity 6 build, December 2026), on land (not the sea, not water above sea level), within 25 m of the ground, against the current grids",
+      "Terrain1": {
+        "n": 3140,
+        "median_m": 1.44,
+        "p5_m": 0.86,
+        "p95_m": 2.3,
+        "p99_m": 3.25
+      },
+      "Terrain_naval": {
+        "n": 914,
+        "median_m": 1.29,
+        "p5_m": 0.88,
+        "p95_m": 2.0,
+        "p99_m": 2.69
+      },
+      "Terrain_inland1": {
+        "n": 935,
+        "median_m": 1.37,
+        "p5_m": 0.19,
+        "p95_m": 3.65,
+        "p99_m": 6.34
+      }
+    }
   }
 }

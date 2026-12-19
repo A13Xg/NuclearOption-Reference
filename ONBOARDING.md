@@ -68,7 +68,7 @@ Every variable the tools read, in one place. None is needed for ordinary use; th
 | Loadout stations | `catalog/catalog.json`, aircraft entries (`stats.stations`) |
 | Native airbases, AI landing observations, which side uses each unit type in the game's own files | `registries/` |
 | Map keys, grid, ground heights, roads and runways | `world/` (`tools/grid.py`, `tools/terrain.py`, `tools/maps.py`) |
-| Named places and regions, map pictures | `world/places.json` (`tools/places.py`; rebuilt by `tools/extract/places.py --missions DIR` from the terrain, the features and the 39 built-in missions), `world/maps/*.png` (`tools/extract/render_maps.py`) |
+| Named places and regions, map pictures | `world/places.json` (`tools/places.py`; rebuilt by `tools/extract/places.py --missions DIR` from the terrain, the features and the 45 built-in missions), `world/maps/*.png` (`tools/extract/render_maps.py`) |
 | The spec vocabulary (triggers, actions, units) | `library/components/` |
 | What each mission field means | `library/entities/` |
 | Behaviour seen in the game | `library/facts.json` |

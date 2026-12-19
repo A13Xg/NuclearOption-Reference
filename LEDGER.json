@@ -1,4 +1,10 @@
 {
- "next_id": 76,
- "entries": []
+ "next_id": 77,
+ "entries": [
+  {
+   "id": 76,
+   "text": "N+9: Inverno map (terrain grid 30 m, features with water and flood, places, airbases, map picture); Heartland and Ignus re-read from the Unity 6 build; MapKey matched as the game does",
+   "added": "2026-12-19T17:59:37Z"
+  }
+ ]
 }

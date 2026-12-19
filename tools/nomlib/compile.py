@@ -370,7 +370,7 @@ class Compiler:
             for x, z, _h in sorted(pts, key=lambda p: math.hypot(p[0] - cx, p[1] - cz)):
                 if math.hypot(x - cx, z - cz) > radius:
                     break
-                if (terrain.height_at(self.map, x, z) or 0) <= 0:
+                if (terrain.height_at(self.map, x, z) or 0) <= 0 or terrain.inland_water_at(self.map, x, z) is not None:
                     continue
                 if want == "town" and places.in_town(self.map, x, z) is None:
                     continue
@@ -637,6 +637,9 @@ class Compiler:
             if kind != "ship" and (h is None or h <= 0.0):
                 self.err(where, f"route point ({x:.0f}, {z:.0f}) is not on land (ground {h if h is None else round(h, 1)} m); a vehicle cannot drive over water", "not-on-land",
                          "move the point onto land, or plan the route with route.py / compose.py column")
+            elif kind != "ship" and terrain.inland_water_at(self.map, x, z) is not None:
+                self.err(where, f"route point ({x:.0f}, {z:.0f}) is in water above sea level (a lake, the reservoir or a river); a vehicle cannot drive through it", "not-on-land",
+                         "move the point onto land, or plan the route with route.py / compose.py column")
             elif kind != "ship" and h < self.LOW_GROUND_M:
                 self.warnings.append(f"{where}: route point ({x:.0f}, {z:.0f}) is on ground {h:.1f} m above the sea, below the lowest ground played ({self.LOW_GROUND_M:g} m; facts ground.shore-hold, ground.low-ground-hold)")
             if kind == "ship":
@@ -731,6 +734,8 @@ class Compiler:
                     raise ValueError(f"({x:.0f}, {z:.0f}) is outside the {mp} terrain data")
                 if h <= 0 and kind in ("building", "container"):
                     raise ValueError(f"{uid} at ({x:.0f}, {z:.0f}) is over water (ground {h:.0f} m): it would be placed on the sea bed")
+                if kind in ("building", "container") and terrain.inland_water_at(mp, x, z) is not None:
+                    raise ValueError(f"{uid} at ({x:.0f}, {z:.0f}) is in water above sea level (a lake, the reservoir or a river): it would be placed on its bed")
                 if h <= 0:
                     self.warnings.append(f"{where}: {uid} is scenery over water (ground {h:.0f} m); it is placed on the sea bed")
                 elif h <= 5 and kind in ("building", "container"):
@@ -1026,6 +1031,8 @@ class Compiler:
                     self.warnings.append(f"{w}: the ground varies by {max(hs) - min(hs):.0f} m along and beside this runway; the tested strip varied by under 6 m")
                 if min(hs) <= 0.0:
                     self.warnings.append(f"{w}: part of the runway or the 40 m beside it is over water (ground at or below 0 m)")
+                elif any(terrain.inland_water_at(self.map, s[0] + (e[0] - s[0]) * k / 20, s[1] + (e[1] - s[1]) * k / 20) is not None for k in range(21)):
+                    self.warnings.append(f"{w}: part of the runway crosses water above sea level (a lake, the reservoir or a river)")
                 if length < 1600:
                     self.warnings.append(f"{w}: the runway is under 1,600 m long; Fighter1 and Multirole1 were destroyed on 600-1,200 m runways and came to rest on 1,600 m and 2,400 m ones (CAS1 came to rest from 600 m)")
                 m["airbases"].append(mb.custom_airbase(a["name"], FACTIONS[a["owner"]], s, e, y, a.get("width", 40.0), capturable=a.get("capturable", True)))

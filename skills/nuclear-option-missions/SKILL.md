@@ -37,7 +37,7 @@ Five tools, run from the repository root (`pip install -r requirements.txt` once
 ## Defaults for what the request leaves out
 | Missing | Default |
 |---|---|
-| Map | Heartland (`Terrain1`); Ignus Archipelago (`Terrain_naval`) for a naval or island mission |
+| Map | Heartland (`Terrain1`); Ignus Archipelago (`Terrain_naval`) for a naval or island mission; Inverno (`Terrain_inland1`) when the request names it or its places (mountains, a reservoir and dam, a northern coast) |
 | Player side | Boscali (BLUFOR) against Primeva (OPFOR) |
 | Player aircraft | One that fits the job and has an air-start fact: Fighter1 (air), CAS1 (ground attack), AttackHelo1 (helicopter); another type is allowed but lands in RELIES ON |
 | Start | In the air, 15-30 km from the first objective, heading towards it (fixed wing 150-250 m/s) |
