@@ -549,7 +549,14 @@ class Compiler:
                              f"load fewer or smaller units (catalogUse.py use {typ} gives each bay's size and mass limit)")
                     return None
             if uid == "Player" and any(flat):
-                self.player_carries = f"the player's {typ} carries {loadouts.carried_text(typ, flat)} (a station of 2 pylons carries its mount on each: fact loadout.paired-pylons)"
+                weapons = loadouts.carried(typ, flat)
+                text = ", ".join(f"{n:g} {w}" for w, n in weapons)
+                loads = [", ".join(k["cargo"]) for _, k in cargo if k["cargo"]]
+                if loads:
+                    text = (text + "; " if text else "") + "in its cargo bay: " + "; ".join(loads)
+                elif not text and cargo:
+                    text = "an empty cargo bay"
+                self.player_carries = f"the player's {typ} carries {text or 'nothing'}" + (" (a station of 2 pylons carries its mount on each: fact loadout.paired-pylons)" if weapons else "")
             return keys
         except loadouts.LoadoutError as e:
             can = loadouts.fillable(typ) if typ in vm._data_init()["stations"] else []

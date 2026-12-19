@@ -1,5 +1,5 @@
 {
- "next_id": 78,
+ "next_id": 79,
  "entries": [
   {
    "id": 76,
@@ -10,6 +10,11 @@
    "id": 77,
    "text": "Play test s5 on Inverno built and installed (playtest_s5a cargo bay, playtest_s5b Q-4D drop bays and AI Q-4Ds; one TESTS.html); ROADMAP next steps",
    "added": "2026-12-19T18:25:30Z"
+  },
+  {
+   "id": 78,
+   "text": "Build note names a cargo load instead of 'carries nothing' (compile.py, test in test_cargo.py)",
+   "added": "2026-12-19T22:40:11Z"
   }
  ]
 }

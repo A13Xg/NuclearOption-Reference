@@ -31,6 +31,12 @@ def test_a_cargo_load_compiles_to_the_games_saved_form_and_is_relied_on():
     assert "unk.cargo-load" in str(r["report"])
 
 
+def test_the_build_note_names_the_cargo_not_nothing():
+    notes = compile_spec(cargo_spec(["HLT-M", "LCV45"]))["report"]["notes"]
+    note = next(n for n in notes if n.startswith("the player's CargoJet1 carries"))
+    assert "in its cargo bay: HLT-M, LCV45" in note and "nothing" not in note
+
+
 @pytest.mark.parametrize("load,why", [(["MBT1"] * 3, "no room on the bay floor"), (["NoSuchUnit"], "not unit keys")])
 def test_a_load_that_does_not_fit_is_refused(load, why):
     with pytest.raises(SpecError) as e:
