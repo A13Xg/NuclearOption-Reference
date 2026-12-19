@@ -21,7 +21,9 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
 ## Open work, in priority order
 
 ### Next session: start here
-The game updated to Unity 6 (Done N+8) and its new map Inverno is in the tools (Done N+9). Next: the play test of the C-75, the Q-4D and cargo loading on Inverno (`unk.cargo-load`), which also exercises Inverno's ground grid, water and native airbases in play.
+The game updated to Unity 6 (Done N+8) and its new map Inverno is in the tools (Done N+9). The play test of the C-75, the Q-4D and cargo loading on Inverno is built and installed (December 2026, `playtest_s5a` and `playtest_s5b`, one task sheet); next: read its replays.
+- [ ] **needs owner:** play `playtest_s5a` (a player C-75 with four vehicles in its cargo bay drops them over a flat zone, then lands and stops by Kramenka Airport's munitions bunker; trucks 30, 60 and 120 m from a lake's water layer; trucks on flat, high and sloping ground) and `playtest_s5b` (a player C-75 releases two Q-4D (A2A) and two Q-4D (A2G) from its drop bays over four soft trucks while an enemy Revoker arrives; apart, two AI Q-4Ds with the air and strike presets against their own Revoker and trucks). They settle `unk.cargo-load`, the C-75 player air start (`unk.player-aircraft-types`), the Q-4D released from the drop bays (no unknown records it yet) and the AI Q-4D in the air, and whether an Inverno airbase entry works: Inverno is not yet in `ownership_entries_supported` (`registries/airbases.json`), so the build warns `ai-aircraft-need-friendly-airbase` although Kramenka Airport is given to Boscali. Then record the facts and close or narrow the unknowns.
+- [ ] Small tool fix seen while building s5: for a player aircraft whose only load is cargo, `build` notes "carries nothing"; the note should name the cargo.
 
 ### 0. Owner play tests and reviews (needs owner)
 Everything below is built and waits on play or review; until then the default written beside each holds.

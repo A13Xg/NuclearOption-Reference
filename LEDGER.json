@@ -1,10 +1,15 @@
 {
- "next_id": 77,
+ "next_id": 78,
  "entries": [
   {
    "id": 76,
    "text": "N+9: Inverno map (terrain grid 30 m, features with water and flood, places, airbases, map picture); Heartland and Ignus re-read from the Unity 6 build; MapKey matched as the game does",
    "added": "2026-12-19T17:59:37Z"
+  },
+  {
+   "id": 77,
+   "text": "Play test s5 on Inverno built and installed (playtest_s5a cargo bay, playtest_s5b Q-4D drop bays and AI Q-4Ds; one TESTS.html); ROADMAP next steps",
+   "added": "2026-12-19T18:25:30Z"
   }
  ]
 }
