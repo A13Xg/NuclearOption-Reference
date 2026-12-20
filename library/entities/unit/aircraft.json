@@ -1,8 +1,8 @@
 {
-  "id": "unit.aircraft",
+  "id": "file.unit.aircraft",
   "category": "unit",
   "aliases": [
-    "aircraft"
+    "file.aircraft"
   ],
   "summary": "An aircraft: the player's start aircraft or an AI aircraft, with a loadout, fuel, skill and starting speed.",
   "status": "verified",

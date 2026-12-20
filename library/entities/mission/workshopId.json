@@ -1,8 +1,8 @@
 {
-  "id": "mission.workshopId",
+  "id": "file.mission.workshopId",
   "category": "mission",
   "aliases": [
-    "WorkshopId"
+    "file.WorkshopId"
   ],
   "summary": "Steam Workshop item id written into a published mission (optional integer).",
   "status": "verified",

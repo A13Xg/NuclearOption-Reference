@@ -1,9 +1,7 @@
 {
-  "id": "outcome.RemoveUnit",
+  "id": "file.outcome.RemoveUnit",
   "category": "outcome",
-  "aliases": [
-    "outcome.RemoveUnit"
-  ],
+  "aliases": [],
   "summary": "Removes units at once without a destroyed message.",
   "status": "verified",
   "path": "$.outcomes[]",

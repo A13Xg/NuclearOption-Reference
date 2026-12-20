@@ -5,7 +5,7 @@
                 'Mono path[0]' line at the top of Player.log, then the Steam default.
   REPO          this repository.
   WORK          where missionEngine.py keeps missions being built (<WORK>/<name>/spec.json). Override: NO_WORK.
-  OUT           exportedMissions/: the local copy install writes (always, unless --export game finds the game). Override: NO_OUT.
+  OUT           exportedMissions/: the local copy install writes (always, unless --to game finds the game). Override: NO_OUT.
   VERSION_FILE  this repo's own major.minor.incremental version file (tools/version.py). Override: NO_VERSION_FILE.
   LEDGER_FILE   this repo's own running ledger of unpushed work (tools/ledger.py). Override: NO_LEDGER_FILE.
 

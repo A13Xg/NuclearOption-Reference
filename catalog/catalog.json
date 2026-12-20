@@ -1,5 +1,5 @@
 {
- "description": "Built from the game's own files only: keys, names, descriptions (a mount the game gives no description, such as the ECM pod and the tail hooks, has one composed from its prefab components), class enums (game_type) and codes (game_code), speed, rank, stats, stations (each with its pylon count: the mount goes on every pylon), fuel, radar range and flares, each weapon mount's WeaponInfo and mount flags (game_flags) and seeker class, what each vehicle, ship and building shoots, with each weapon's range, target altitude and speed limits, roles, damage and armour-tier effectiveness; the missile, bomb and shell unit types a mission's missiles list names (missiles; use.fired_by lists the mounts and units whose WeaponInfo fires each) and the pilot type of its pilots list (pilots); registries/airbases.json gives the native airbases. Maintainers rebuild its unit, mount, missile and pilot sections after a game update with tools/extract/catalog_extract.py and compare it with a local game install with tools/extract/catalog_check.py (both read the game read-only; never in CI). Each aircraft station with a cargo bay has cargo_bay (width, height, length, mass limit). This is the one source of unit, weapon and airbase keys for the validator, the compiler and catalogUse.py. The file is grouped by section (aircraft, groundVehicles, ships, buildings, containers, scenery, missiles, pilots, weapons, airbases); each thing is an object named by its key, with its fields as properties. A class (category) and search keywords are derived at load by tools/nomlib/catalog.py from these fields and catalog/catalog-rules.json; they are not stored. None of it was seen in play. Search it with python tools/catalogUse.py find TEXT.",
+ "description": "Built from the game's own files only: keys, names, descriptions (a mount the game gives no description, such as the ECM pod and the tail hooks, has one composed from its prefab components), class enums (game_type) and codes (game_code), speed, rank, stats, stations (each with its pylon count: the mount goes on every pylon), fuel, radar range and flares, each weapon mount's WeaponInfo and mount flags (game_flags) and seeker class, what each vehicle, ship and building shoots, with each weapon's range, target altitude and speed limits, roles, damage and armour-tier effectiveness; the missile, bomb and shell unit types a mission's missiles list names (missiles; use.fired_by lists the mounts and units whose WeaponInfo fires each) and the pilot type of its pilots list (pilots); registries/airbases.json gives the native airbases. Maintainers rebuild its unit, mount, missile and pilot sections after a game update with tools/extract/catalog_extract.py and compare it with a local game install with tools/extract/catalog_check.py (both read the game read-only; never in CI). Each aircraft station with a cargo bay has cargo_bay (width, height, length, mass limit). This is the one source of unit and weapon keys for the validator, the compiler and catalogUse.py; the airbases are composed at load from registries/airbases.json (tools/nomlib/catalog.py airbase_section). The file is grouped by section (aircraft, groundVehicles, ships, buildings, containers, scenery, missiles, pilots, weapons); each thing is an object named by its key, with its fields as properties. A class (category) and search keywords are derived at load by tools/nomlib/catalog.py from these fields and catalog/catalog-rules.json; they are not stored. None of it was seen in play. Search it with python tools/catalogUse.py find TEXT.",
  "counts": {
   "aircraft": 16,
   "vehicle": 47,
@@ -9,8 +9,7 @@
   "scenery": 49,
   "missile": 40,
   "pilot": 1,
-  "mount": 197,
-  "airbase": 33
+  "mount": 197
  },
  "aircraft": {
   "AttackHelo1": {
@@ -21,7 +20,6 @@
    "speed_kmh": 360.0,
    "sight_range_km": 2.0,
    "summary": "The SAH-46 Chicane retains a traditional attack helicopter configuation while incorporating upgrades that keep it a formidable presence on the battlefield of the late 21st Century. Cutting edge stealth technology allows the Chicane to conduct pop-up attacks from behind terrain and disappear from radar without a trace.",
-   "description": "SAH-46 Chicane: SAH-46. $31m, rank 1. Max speed 360 km/h, no onboard radar, RCS 0.02. Sees 2 km. Carries: Anti-air missile, Anti-surface missile, Gun, Nuclear missile. Longest weapon range: air 15 km, surface 15 km. Tail hook: none. Fuel 1050 kg, 72 flares.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -174,7 +172,6 @@
    "speed_kmh": 740.0,
    "sight_range_km": 3.5,
    "summary": "The Brawler is a reliable and rugged platform built to carry large quantities of precision weapons. Advanced propfan engines combine endurance with respectable speed, while redundant control surfaces, isolated engines, and heavy cockpit armor provide excellent survivability. The A-19 is in its element when attacking convoys of vehicles, distributed short-range air defenses, or vessels operating in coastal waters.",
-   "description": "A-19 Brawler: A-19. $36m, rank 2. Max speed 740 km/h, no onboard radar, RCS 0.6. Sees 3.5 km. Carries: Anti-air missile, Anti-surface missile, Bomb, Glide bomb, Gun. Longest weapon range: air 10 km, surface 15 km. Tail hook: none. Fuel 4800 kg, 120 flares.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -394,7 +391,6 @@
    "speed_kmh": 510.0,
    "sight_range_km": 2.0,
    "summary": "Designed for counter insurgency operations and low-intensity battlefields, the CI-22 Cricket features robust landing gear and short takeoff and landing capability, allowing it to operate from unprepared fields. While lacking in speed and survivability, the CI-22 possesses remarkable agility and the ability to mount an array of weapon types",
-   "description": "CI-22 Cricket: CI-22. $11.5m, rank 0. Max speed 510 km/h, no onboard radar, RCS 0.5. Sees 2 km. Carries: Anti-air missile, Anti-surface missile, Bomb, Countermeasure, Gun, Nuclear missile. Longest weapon range: air 10 km, surface 15 km. Tail hook: none. Fuel 500 kg, 48 flares.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -545,7 +541,6 @@
    "speed_kmh": 950.0,
    "sight_range_km": 10.0,
    "summary": "The C-75 Mercator is a versatile heavy-lift transport capable of performing tactical missions in challenging environments. A twin-boom based fuselage design provides abundant cargo volume, while long blended wings with externally blown flaps achieve enough lift to carry even the heaviest armored vehicles. Variants of the Mercator have been adapted for AWACS and other specialized uses, or modified with rockets for extreme STOL performance.",
-   "description": "C-75 Mercator: C-75. $280m, rank 4. Max speed 950 km/h, no onboard radar, RCS 20. Sees 10 km. Carries: Bomb, Cargo, Countermeasure, Laser, Radar. Longest weapon range: surface 5 km. Tail hook: none. Fuel 150000 kg, 120 flares.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.5,
@@ -688,7 +683,6 @@
    "speed_kmh": 1005.0,
    "sight_range_km": 5.0,
    "summary": "Featuring powerful engines, a stealthy silhouette, and 4 large internal weapon bays, the SFB-81 Darkreach is a formidable bomber capable of deploying both conventional and nuclear weapons. Its blended wing design allows the Darkreach to conduct operations in a variety of flight regimes, from low-altitude penetrating strikes to standoff strategic bombardment.",
-   "description": "SFB-81 Darkreach: SFB-81. $225m, rank 5. Max speed 1005 km/h, onboard radar 50 km, RCS 0.01. Sees 5 km. Carries: Anti-surface missile, Ballistic missile, Bomb, Cruise missile, Glide bomb, Nuclear bomb. Nuclear weapons available. Longest weapon range: surface 1000 km. Tail hook: none. Fuel 24997.9 kg, 86 flares.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.5,
@@ -839,7 +833,6 @@
    "speed_kmh": 1030.0,
    "sight_range_km": 3.5,
    "summary": "The EW-25 is a short take-off, vertical landing (STOVL) support aircraft with a variety of powerful electronic warfare systems. Able to triangulate radar positions, jam enemy radar installations, suppress air defences, and even shoot down missiles with a high energy laser, a single Medusa can easily turn the tide of a battle.",
-   "description": "EW-25 Medusa: EW-25. $145m, rank 4. Max speed 1030 km/h, onboard radar 50 km, RCS 0.006. Sees 3.5 km. Carries: Anti-air missile, Anti-radiation missile, Cruise missile, Glide bomb, Jammer, Laser, Nuclear missile, Radar. Longest weapon range: air 15 km, radar 60 km, surface 100 km. Tail hook: none. Fuel 5500 kg, 86 flares.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -968,7 +961,6 @@
    "speed_kmh": 1725.0,
    "sight_range_km": 5.0,
    "summary": "The Alkyon AB-4 is an advanced supersonic bomber with electronic warfare capabilities, designed to stealthily deliver nuclear or conventional payloads onto high value targets. 4 afterburning engines combined with variable geometry wings provide incredible top speed and enough maneuverability to evade aerial threats. If critically damaged, a crew escape capsule allows for safe ejection at any altitude or airspeed. ",
-   "description": "Alkyon AB-4: AB-4. $390m, rank 6. Max speed 1725 km/h, onboard radar 50 km, RCS 0.0025. Sees 5 km. Carries: Anti-air missile, Anti-radiation missile, Anti-surface missile, Ballistic missile, Bomb, Cruise missile, Glide bomb, Jammer, Nuclear bomb. Nuclear weapons available. Longest weapon range: air 100 km, radar 60 km, surface 250 km. Tail hook: none. Fuel 18200 kg, 90 flares.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.5,
@@ -1119,7 +1111,6 @@
    "speed_kmh": 1445.0,
    "sight_range_km": 3.0,
    "summary": "The FS-12 Revoker is built for agility above all else, capable of extreme maneuvers at almost any speed. Internal weapon bays help reduce drag, allowing supersonic speeds even at low altitudes and with heavy payloads. While less stealthy than newer fighters, the Revoker remains a cost-effective means of establishing air superiority.",
-   "description": "FS-12 Revoker: FS-12. $65m, rank 3. Max speed 1445 km/h, onboard radar 40 km, RCS 0.08. Sees 3 km. Carries: Anti-air missile, Anti-radiation missile, Anti-surface missile, Bomb, Cruise missile, Glide bomb, Gun, Nuclear bomb, Nuclear missile. Nuclear weapons available. Longest weapon range: air 100 km, radar 60 km, surface 100 km. Tail hook: none. Fuel 3200 kg, 64 flares.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -1254,7 +1245,6 @@
    "speed_kmh": 1500.0,
    "sight_range_km": 3.5,
    "summary": "A large, carrier capable, twin engine multirole fighter, the Ifrit is equally suited to air superiority and ground attack missions. It features excellent thrust and maneuverability alongside reduced radar signature and powerful sensors. Two internal weapon bays plus two additional side bays for heat-seeking missiles allow the Ifrit to carry a significant internal payload without impacting stealth or top speed.",
-   "description": "KR-67 Ifrit: KR-67. $126m, rank 4. Max speed 1500 km/h, onboard radar 50 km, RCS 0.0015. Sees 3.5 km. Carries: Anti-air missile, Anti-radiation missile, Anti-surface missile, Bomb, Cruise missile, Glide bomb, Gun, Nuclear bomb, Nuclear missile, Tail hook. Nuclear weapons available. Longest weapon range: air 100 km, radar 60 km, surface 250 km. Tail hook: available (carrier landings). Fuel 8200 kg, 72 flares.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -1450,7 +1440,6 @@
    "speed_kmh": 535.0,
    "sight_range_km": 4.5,
    "summary": "Combining vertical lift capability with a 20 ton cargo capacity, this large quad tiltwing can deliver crucial supplies to forward positions or serve as a versatile gunship. Its 4 proprotors are linked by internal driveshafts, allowing the Tarantula to continue flying after absorbing significant damage. ",
-   "description": "VL-49 Tarantula: VL-49. $118m, rank 2. Max speed 535 km/h, no onboard radar, RCS 3. Sees 4.5 km. Carries: Anti-air missile, Anti-surface missile, Cargo, Countermeasure, Gun, Nuclear missile, Sling hook. Longest weapon range: air 5 km, surface 10 km. Tail hook: none. Fuel 8600 kg, 144 flares.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -1614,7 +1603,6 @@
    "speed_kmh": 1495.0,
    "sight_range_km": 2.5,
    "summary": "A compact and advanced multirole fighter, the Vortex is capable of operating vertically from small carriers and remaining undetected thanks to outstanding stealth characteristics. While fast, agile, and stealthy when lightly loaded, these characteristics can suffer when carrying a heavy payload of weapons.",
-   "description": "FS-20 Vortex: FS-20. $90m, rank 3. Max speed 1495 km/h, onboard radar 50 km, RCS 0.001. Sees 2.5 km. Carries: Anti-air missile, Anti-radiation missile, Anti-surface missile, Bomb, Cruise missile, Glide bomb, Gun, Nuclear bomb, Nuclear missile. Nuclear weapons available. Longest weapon range: air 100 km, radar 60 km, surface 100 km. Tail hook: none. Fuel 2800 kg, 72 flares.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -1773,7 +1761,6 @@
    "speed_kmh": 1445.0,
    "sight_range_km": 3.0,
    "summary": "Designed to autonomously complement crewed aircraft, the Q-4D Hammerhead is frequently employed in numbers that offset its limited armament and defensive capabilities. Developed with a compact form-factor allowing rapid air deployment, this nimble fighter drone can sustain g-loads beyond the abilities of any human pilot. Ideal for high-risk missions requiring stealth, the Q-4D can often appear where you least expect it.",
-   "description": "Q-4D Hammerhead: Q-4D. $18m, rank 1. Max speed 1445 km/h, no onboard radar, RCS 0.001. Sees 3 km. Carries: Anti-air missile, Anti-surface missile. Longest weapon range: air 35 km, surface 10 km. Tail hook: none. Fuel 500 kg, 30 flares.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -1851,7 +1838,6 @@
    "speed_kmh": 1445.0,
    "sight_range_km": 3.0,
    "summary": "?????",
-   "description": "???: ???. $1996m, rank 6. Max speed 1445 km/h, no onboard radar, RCS 0.08. Sees 3 km. Tail hook: none. Needs event content. Fuel 1500 kg.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -1942,7 +1928,6 @@
    "speed_kmh": 482.0,
    "sight_range_km": 3.0,
    "summary": "Designed for a PALA fast vertical lift program in the 2050s, the UH-90 was conceptualized as a medium-sized compound utility helicopter, but has since been fitted with numerous weapon stations allowing it to occupy a gunship role. Featuring a coaxial rigid rotor system and two reversible turbine-electric ducted fans in pusher configuration, the Ibis can rapidly reach high cruising speeds before decelerating to a vertical landing in less than 30 seconds.",
-   "description": "UH-90 Ibis: UH-90. $29.5m, rank 1. Max speed 482 km/h, no onboard radar, RCS 0.03. Sees 3 km. Carries: Anti-air missile, Anti-surface missile, Cargo, Countermeasure, Gun, Sling hook, Troops. Longest weapon range: air 5 km, surface 10 km. Tail hook: none. Fuel 1400 kg, 64 flares.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -2112,7 +2097,6 @@
    "speed_kmh": 1060.0,
    "sight_range_km": 2.5,
    "summary": "Featuring a unique 3-post ducted thrust system, this trainer doubles as an affordable attack aircraft with VTOL capability. The Vagrant is highly maneuverable and capable of transonic speeds, while also featuring a radar to allow engagement of air targets at beyond visual range. Although lacking advanced stealth features, the VT-7 continues to serve as the backbone of BDF naval aviation.",
-   "description": "VT-7 Vagrant: VT-7. $28.9m, rank 1. Max speed 1060 km/h, onboard radar 35 km, RCS 0.12. Sees 2.5 km. Carries: Anti-air missile, Anti-surface missile, Bomb, Glide bomb, Gun, Nuclear bomb. Nuclear weapons available. Longest weapon range: air 35 km, surface 15 km. Tail hook: none. Fuel 3650.3 kg, 64 flares.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -2277,7 +2261,6 @@
    "speed_kmh": 1060.0,
    "sight_range_km": 2.5,
    "summary": "An advanced jet trainer which is well suited for light combat duty, the T/A-30 is highly maneuverable at low to medium speeds and possesses forgiving flight characteristics. Particularly adept at low-altitude strike missions, the Compass features redundant control surfaces and twin engines to improve survivability. ",
-   "description": "T/A-30 Compass: T/A-30. $21.8m, rank 1. Max speed 1060 km/h, no onboard radar, RCS 0.12. Sees 2.5 km. Carries: Anti-air missile, Anti-surface missile, Bomb, Glide bomb, Gun, Nuclear bomb, Nuclear missile, Tail hook. Nuclear weapons available. Longest weapon range: air 35 km, surface 15 km. Tail hook: available (carrier landings). Fuel 2071.4 kg, 64 flares.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -2437,7 +2420,6 @@
    "speed_kmh": 80.0,
    "sight_range_km": 5.0,
    "summary": "The AFV6 is a fast, lightweight multipurpose armoured vehicle. This is a short range air-defence variant, with a potent 20mm rotary cannon and an IRM-S1 launcher.",
-   "description": "AFV6 AA: IR_SAM. $1.8m. Armor tier 3. Sees 5 km. Weapons: 20mm Rotary Cannon (2400 rounds), IRM-S1 (16 rounds). Speed 80 km/h.",
    "stats": {
     "armor_tier": 3.0,
     "damage_tolerance": 1.0,
@@ -2528,7 +2510,6 @@
    "speed_kmh": 90.0,
    "sight_range_km": 5.0,
    "summary": "The AFV6 is a fast, lightweight multipurpose armoured vehicle. This is the default variant, an armoured personnel carrier. The increased seating capacity allows it to capture locations faster than other variants.",
-   "description": "AFV6 APC: AFV. $1.3m. Armor tier 3. Sees 5 km. Weapons: 12.7mm Machine Gun (800 rounds). Speed 90 km/h.",
    "stats": {
     "armor_tier": 3.0,
     "damage_tolerance": 1.0,
@@ -2594,7 +2575,6 @@
    "speed_kmh": 90.0,
    "sight_range_km": 5.0,
    "summary": "The AFV6 is a fast, lightweight multipurpose armoured vehicle. This is an anti-armour variant, equipped with a large, long range multiple ATGM launcher. Internal stores of extra missiles reduce seating capacity substantially.",
-   "description": "AFV6 AT: AFV. $2.1m. Armor tier 3. Sees 5 km. Weapons: 12.7mm Machine Gun (4000 rounds), AGM-48 (16 rounds). Speed 90 km/h.",
    "stats": {
     "armor_tier": 3.0,
     "damage_tolerance": 1.0,
@@ -2685,7 +2665,6 @@
    "speed_kmh": 90.0,
    "sight_range_km": 5.0,
    "summary": "The AFV6 is a fast, lightweight multipurpose armoured vehicle. This variant is an infantry fighting vehicle with a 25mm cannon.",
-   "description": "AFV6 IFV: AFV. $1.5m. Armor tier 3. Sees 5 km. Weapons: 25mm Autocannon (630 rounds). Speed 90 km/h.",
    "stats": {
     "armor_tier": 3.0,
     "damage_tolerance": 1.0,
@@ -2751,7 +2730,6 @@
    "speed_kmh": 80.0,
    "sight_range_km": 5.5,
    "summary": "The AFV8 Armored Personnel Carrier is a fast troop transport with a roof mounted machine gun to counter low-flying aerial threats and soft ground targets",
-   "description": "AFV8 APC: AFV. $5.2m. Armor tier 3. Sees 5.5 km. Weapons: 12.7mm Machine Gun (800 rounds). Speed 80 km/h.",
    "stats": {
     "armor_tier": 3.0,
     "damage_tolerance": 1.0,
@@ -2817,7 +2795,6 @@
    "speed_kmh": 80.0,
    "sight_range_km": 5.5,
    "summary": "This upfit for the AFV8 chassis features a 25mm cannon and anti-armor missile launcher, turning it into a fast infantry fighting vehicle.",
-   "description": "AFV8 IFV: AFV. $6.1m. Armor tier 3. Sees 5.5 km. Weapons: 25mm Autocannon (630 rounds), AT-145 (6 rounds). Speed 80 km/h.",
    "stats": {
     "armor_tier": 3.0,
     "damage_tolerance": 1.0,
@@ -2908,7 +2885,6 @@
    "speed_kmh": 80.0,
    "sight_range_km": 5.5,
    "summary": "Featuring 8 IR missile launchers, this air defense system is capable of intercepting missiles and aircraft at a range of up to 5km",
-   "description": "AFV8 Mobile Air Defense: IR_SAM. $7.5m. Armor tier 3. Sees 5.5 km. Weapons: IRM-S2 (24 rounds). Speed 80 km/h.",
    "stats": {
     "armor_tier": 3.0,
     "damage_tolerance": 1.0,
@@ -2974,7 +2950,6 @@
    "speed_kmh": 0.0,
    "sight_range_km": 6.0,
    "summary": "This trailer is equipped with a 20mm rotary gun to provide point defence against shells, missiles, bombs, and low flying aircraft within a range of approximately 3km.",
-   "description": "HLT-CRAM: AAA. $10.5m. Armor tier 1. Sees 6 km. Weapons: 20mm Rotary Cannon (3000 rounds). Speed 0 km/h. Stationary.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.0,
@@ -3040,7 +3015,6 @@
    "speed_kmh": 100.0,
    "sight_range_km": 6.0,
    "summary": "Logistics vehicle with a loading system capable of handling a variety of tasks",
-   "description": "HLT CEV: TRUCK. $0.9m. Armor tier 1. Sees 6 km. Speed 100 km/h.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.5,
@@ -3079,7 +3053,6 @@
    "speed_kmh": 100.0,
    "sight_range_km": 6.0,
    "summary": "Command vehicle capable of distributing targets from a radar to individual SAM launchers in a battery",
-   "description": "HLT Fire Control: TRUCK. $2.3m. Armor tier 1. Sees 6 km. Speed 100 km/h.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.5,
@@ -3118,7 +3091,6 @@
    "speed_kmh": 100.0,
    "sight_range_km": 6.0,
    "summary": "Airbase support vehicle capable of refueling aircraft parked within 300m",
-   "description": "HLT Fuel Tanker: TRUCK. $0.51m. Armor tier 1. Sees 6 km. Speed 100 km/h. Refuels units nearby.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.5,
@@ -3165,7 +3137,6 @@
    "speed_kmh": 100.0,
    "sight_range_km": 6.0,
    "summary": "Logistics vehicle with a loading system capable of handling a variety of tasks",
-   "description": "HLT Flatbed: TRUCK. $0.46m. Armor tier 1. Sees 6 km. Speed 100 km/h.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.5,
@@ -3204,7 +3175,6 @@
    "speed_kmh": 100.0,
    "sight_range_km": 6.0,
    "summary": "Support vehicle capable of rearming friendly units within 300m",
-   "description": "HLT Munitions Truck: TRUCK. $2.49m. Armor tier 1. Sees 6 km. Speed 100 km/h. Rearms units nearby.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.5,
@@ -3252,7 +3222,6 @@
    "speed_kmh": 100.0,
    "sight_range_km": 6.0,
    "summary": "This advanced and highly mobile long-range artillery system fires 155mm laser guided shells. Capable of bombarding targets 40km away at a sustained 5 rounds per minute, the HLT Mobile Artillery will frequently relocate to avoid return fire. ",
-   "description": "HLT Mobile Artillery: ART. $14m. Armor tier 1. Sees 6 km. Weapons: 155mm Cannon (48 rounds). Speed 100 km/h.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.5,
@@ -3318,7 +3287,6 @@
    "speed_kmh": 100.0,
    "sight_range_km": 6.0,
    "summary": "Capable of tracking multiple aerial units at ranges of up to 100km (60m).",
-   "description": "HLT Radar Truck: RDR. $20m. Armor tier 1. Sees 6 km. Speed 100 km/h.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.5,
@@ -3357,7 +3325,6 @@
    "speed_kmh": 100.0,
    "sight_range_km": 6.0,
    "summary": "Heavy duty tractor cab for hauling large trailer systems",
-   "description": "HLT Tractor: TRUCK. $0.45m. Armor tier 1. Sees 6 km. Speed 100 km/h.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.5,
@@ -3396,7 +3363,6 @@
    "speed_kmh": 100.0,
    "sight_range_km": 6.0,
    "summary": "Long range launcher armed with a pair of HE Piledrivers. Will deploy and fire automatically on known datalinked targets once the strategic escalation threshold is met.",
-   "description": "HLT TBM Launcher: ART. $16.1m. Armor tier 1. Sees 6 km. Weapons: Piledriver TBM (2 rounds). Speed 100 km/h.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.5,
@@ -3462,7 +3428,6 @@
    "speed_kmh": 100.0,
    "sight_range_km": 6.0,
    "summary": "Long range launcher armed with a pair of 20kt Nuclear Piledrivers. Will deploy and fire automatically on known datalinked targets once the strategic escalation threshold is met.",
-   "description": "HLT Nuclear TBM Launcher: ART. $16.1m. Armor tier 1. Sees 6 km. Weapons: Piledriver TBM (20kt) (2 rounds). Speed 100 km/h.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.5,
@@ -3528,7 +3493,6 @@
    "speed_kmh": 100.0,
    "sight_range_km": 4.5,
    "summary": "Though lightly armed and armored, the LCV45 is a fast vehicle ideal for forward scouting",
-   "description": "LCV45 Recon Truck: LCV. $0.65m. Armor tier 3. Sees 4.5 km. Weapons: 12.7mm Machine Gun (800 rounds). Speed 100 km/h.",
    "stats": {
     "armor_tier": 3.0,
     "damage_tolerance": 0.5,
@@ -3594,7 +3558,6 @@
    "speed_kmh": 0.0,
    "sight_range_km": 6.0,
    "summary": "A Laser Air Defence System capable of destroying small calibre aerial munitions.",
-   "description": "HLT-HEL: AAA. $18.5m. Armor tier 1. Sees 6 km. Weapons: 80kw Laser. Speed 0 km/h. Stationary.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.0,
@@ -3660,7 +3623,6 @@
    "speed_kmh": 100.0,
    "sight_range_km": 4.0,
    "summary": "The LCV25 is a 4x4 all terrain vehicle, offered in AA or AT configurations, combining the agility of a light recon vehicle with the firepower of heavier fighting vehicles. It is air transportable, with 2 units fitting inside the cargo bay of a VL-49 Tarantula.",
-   "description": "LCV25 AA: IR_SAM. $0.44m. Armor tier 2. Sees 4 km. Weapons: 12.7mm Rotary Machine Gun (1200 rounds), IRM-S1 (8 rounds). Speed 100 km/h.",
    "stats": {
     "armor_tier": 2.0,
     "damage_tolerance": 0.3,
@@ -3751,7 +3713,6 @@
    "speed_kmh": 100.0,
    "sight_range_km": 4.0,
    "summary": "The LCV25 is a 4x4 all terrain vehicle, offered in AA or AT configurations, combining the agility of a light recon vehicle with the firepower of heavier fighting vehicles. It is air transportable, with 2 units fitting inside the cargo bay of a VL-49 Tarantula.",
-   "description": "LCV25 AT: AFV. $0.55m. Armor tier 2. Sees 4 km. Weapons: 25mm Autocannon (210 rounds), AT-145 (8 rounds). Speed 100 km/h.",
    "stats": {
     "armor_tier": 2.0,
     "damage_tolerance": 0.3,
@@ -3842,7 +3803,6 @@
    "speed_kmh": 70.0,
    "sight_range_km": 5.5,
    "summary": "An armored personnel carrier upfit for the Linebreaker chassis, this troop transport is well protected with good off-road mobility",
-   "description": "Linebreaker APC: AFV. $7.2m. Armor tier 4. Sees 5.5 km. Weapons: 12.7mm Machine Gun (800 rounds). Speed 70 km/h.",
    "stats": {
     "armor_tier": 4.0,
     "damage_tolerance": 1.5,
@@ -3908,7 +3868,6 @@
    "speed_kmh": 70.0,
    "sight_range_km": 5.5,
    "summary": "Sporting a powerful autocannon and anti-armor missiles, the Linebreaker Infantry Fighting Vehicle is a versatile unit capable of engaging both air and ground threats",
-   "description": "Linebreaker IFV: AFV. $8.1m. Armor tier 4. Sees 5.5 km. Weapons: 25mm Autocannon (630 rounds), AT-145 (6 rounds). Speed 70 km/h.",
    "stats": {
     "armor_tier": 4.0,
     "damage_tolerance": 1.5,
@@ -3999,7 +3958,6 @@
    "speed_kmh": 70.0,
    "sight_range_km": 5.5,
    "summary": "This armored air defense vehicle combines off-road mobility with 12 short-range IR missiles capable of engaging low-flying aircraft",
-   "description": "Linebreaker SAM: IR_SAM. $9.5m. Armor tier 4. Sees 5.5 km. Weapons: IRM-S2 (24 rounds). Speed 70 km/h.",
    "stats": {
     "armor_tier": 4.0,
     "damage_tolerance": 1.5,
@@ -4065,7 +4023,6 @@
    "speed_kmh": 76.0,
    "sight_range_km": 6.0,
    "summary": "While the Type 12 may be a legacy design, it still remains a formidable presence on the battlefield. It offers better protection per unit weight than its contemporaries, owing to its novel monocoque composite hull & turret that give the Type-12 its signature shape. Its armament consists of a 130mm cannon firing hypervelocity SABOT rounds and a turreted 12.7mm machine gun.",
-   "description": "Type-12 MBT: MBT. $11.2m. Armor tier 6. Sees 6 km. Weapons: 12.7mm Machine Gun (2100 rounds), 130mm Cannon (51 rounds). Speed 76 km/h.",
    "stats": {
     "armor_tier": 6.0,
     "damage_tolerance": 3.0,
@@ -4156,7 +4113,6 @@
    "speed_kmh": 67.0,
    "sight_range_km": 6.5,
    "summary": "With a liberal application of armour and weapon modules, the latest iterations of the Spearhead are as protected as they are powerful. The combination of 130mm main gun and ATGM launcher allow it to hold its own against larger numbers of enemy armoured units, while the roof mounted 20kw pulse laser can protect the relatively thinner top armour against missiles. Its ever-growing list of capabilities has come with a diminished top speed and a total weight far exceeding its original design specifications.",
-   "description": "Spearhead MBT: MBT. $15.3m. Armor tier 6. Sees 6.5 km. Weapons: 12.7mm Machine Gun (1500 rounds), 130mm Cannon (46 rounds), 20kw Laser, AT-145 (2 rounds). Speed 67 km/h.",
    "stats": {
     "armor_tier": 6.0,
     "damage_tolerance": 3.0,
@@ -4297,7 +4253,6 @@
    "speed_kmh": 70.0,
    "sight_range_km": 6.0,
    "summary": "This formidable anti-air unit incorporates a radar capable of tracking multiple aerial targets at a range of up to 15km, and carries 16 vertical-launch missiles which can be fired in rapid succession",
-   "description": "T9K41 Boltstrike: R_SAM. $12.5m. Armor tier 4. Sees 6 km. Weapons: RAM-45 (16 rounds). Speed 70 km/h.",
    "stats": {
     "armor_tier": 4.0,
     "damage_tolerance": 1.5,
@@ -4363,7 +4318,6 @@
    "speed_kmh": 0.0,
    "sight_range_km": 6.0,
    "summary": "Long range air defense trailer capable of engaging aerial targets detected by nearby radar trucks",
-   "description": "StratoLance R9 Launcher: R_SAM. $12.5m. Armor tier 1. Sees 6 km. Weapons: StratoLance R9 (7 rounds). Speed 0 km/h. Stationary.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.0,
@@ -4429,7 +4383,6 @@
    "speed_kmh": 70.0,
    "sight_range_km": 6.0,
    "summary": "This self-propelled anti-aircraft gun sports twin 30mm autocannons firing proximity-fused shells, capable of accurately striking fast-moving targets at ranges of over 4000m",
-   "description": "AeroSentry SPAAG: AAA. $8m. Armor tier 4. Sees 6 km. Weapons: 30mm Cannon (1025 rounds). Speed 70 km/h.",
    "stats": {
     "armor_tier": 4.0,
     "damage_tolerance": 5.0,
@@ -4495,7 +4448,6 @@
    "speed_kmh": 70.0,
    "sight_range_km": 6.0,
    "summary": "Firing 57mm proximity fused explosive shells, the Anvil is capable of dealing devastating volleys against both air and land targets",
-   "description": "FGA-57 Anvil: AAA. $9m. Armor tier 4. Sees 6 km. Weapons: 57mm Cannon (250 rounds). Speed 70 km/h.",
    "stats": {
     "armor_tier": 4.0,
     "damage_tolerance": 5.0,
@@ -4561,7 +4513,6 @@
    "speed_kmh": 100.0,
    "sight_range_km": 6.0,
    "summary": "A Modular Support Vehicle equipped with a 20mm rotary gun to provide point defence against shells, missiles, bombs, and low flying aircraft within a range of approximately 3km.",
-   "description": "MSV CRAM: AAA. $20m. Armor tier 1. Sees 6 km. Weapons: 20mm Rotary Cannon (3000 rounds). Speed 100 km/h.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.5,
@@ -4627,7 +4578,6 @@
    "speed_kmh": 100.0,
    "sight_range_km": 6.0,
    "summary": "Command vehicle capable of distributing targets from a radar to individual SAM launchers in a battery",
-   "description": "MSV Fire Control: TRUCK. $2.3m. Armor tier 1. Sees 6 km. Speed 100 km/h.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.5,
@@ -4666,7 +4616,6 @@
    "speed_kmh": 100.0,
    "sight_range_km": 6.0,
    "summary": "Airbase support vehicle capable of refueling aircraft parked within 300m",
-   "description": "MSV Fuel Tanker: TRUCK. $0.51m. Armor tier 1. Sees 6 km. Speed 100 km/h. Refuels units nearby.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.5,
@@ -4713,7 +4662,6 @@
    "speed_kmh": 100.0,
    "sight_range_km": 6.0,
    "summary": "Logistics vehicle with a loading system capable of handling a variety of tasks",
-   "description": "MSV Flatbed: TRUCK. $0.46m. Armor tier 1. Sees 6 km. Speed 100 km/h.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.5,
@@ -4752,7 +4700,6 @@
    "speed_kmh": 100.0,
    "sight_range_km": 6.0,
    "summary": "Modular Support Vehicle carrying a Laser Air Defence System capable of destroying small calibre aerial munitions.",
-   "description": "MSV LADS: AAA. $20m. Armor tier 1. Sees 6 km. Weapons: 80kw Laser. Speed 100 km/h.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.5,
@@ -4818,7 +4765,6 @@
    "speed_kmh": 100.0,
    "sight_range_km": 6.0,
    "summary": "Support vehicle capable of rearming friendly units within 300m",
-   "description": "MSV Munitions: TRUCK. $2.49m. Armor tier 1. Sees 6 km. Speed 100 km/h. Rearms units nearby.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.5,
@@ -4866,7 +4812,6 @@
    "speed_kmh": 100.0,
    "sight_range_km": 6.0,
    "summary": "18-tube Multiple Launch Rocket System installed on an MSV chassis, providing mobile rocket artillery.",
-   "description": "MSV MLRS: ART. $11m. Armor tier 1. Sees 6 km. Weapons: MLRS Rocket (18 rounds). Speed 100 km/h.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.5,
@@ -4932,7 +4877,6 @@
    "speed_kmh": 100.0,
    "sight_range_km": 4.5,
    "summary": "A lightly armed and armored personnel carrier built on the Modular Support Vehicle chassis",
-   "description": "MSV MRAP: LCV. $0.65m. Armor tier 3. Sees 4.5 km. Weapons: 12.7mm Machine Gun (800 rounds). Speed 100 km/h.",
    "stats": {
     "armor_tier": 3.0,
     "damage_tolerance": 0.5,
@@ -4998,7 +4942,6 @@
    "speed_kmh": 100.0,
    "sight_range_km": 6.0,
    "summary": "Capable of tracking multiple aerial units at ranges of up to 100km (60m).",
-   "description": "MSV Radar: RDR. $20m. Armor tier 1. Sees 6 km. Speed 100 km/h.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.5,
@@ -5037,7 +4980,6 @@
    "speed_kmh": 100.0,
    "sight_range_km": 6.0,
    "summary": "Long range air defense unit capable of engaging aerial targets detected by nearby radar trucks",
-   "description": "MSV R9 Stratolance Launcher: R_SAM. $13.4m. Armor tier 1. Sees 6 km. Weapons: StratoLance R9 (6 rounds). Speed 100 km/h.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.5,
@@ -5103,7 +5045,6 @@
    "speed_kmh": 100.0,
    "sight_range_km": 6.0,
    "summary": "Tractor unit for hauling trailer systems",
-   "description": "MSV Tractor: TRUCK. $0.45m. Armor tier 1. Sees 6 km. Speed 100 km/h.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.5,
@@ -5142,7 +5083,6 @@
    "speed_kmh": 100.0,
    "sight_range_km": 6.0,
    "summary": "Long range launcher armed with a pair of HE Piledrivers. Will deploy and fire automatically on known datalinked targets once the strategic escalation threshold is met.",
-   "description": "MSV Ballistic Missile Launcher: ART. $15.7m. Armor tier 1. Sees 6 km. Weapons: Piledriver TBM (2 rounds). Speed 100 km/h.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.5,
@@ -5208,7 +5148,6 @@
    "speed_kmh": 100.0,
    "sight_range_km": 6.0,
    "summary": "Long range launcher armed with a pair of 20kt Nuclear Piledrivers. Will deploy and fire automatically on known datalinked targets once the strategic escalation threshold is met.",
-   "description": "MSV Nuclear Ballistic Missile Launcher: ART. $15.7m. Armor tier 1. Sees 6 km. Weapons: Piledriver TBM (20kt) (2 rounds). Speed 100 km/h.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.5,
@@ -5274,7 +5213,6 @@
    "speed_kmh": 100.0,
    "sight_range_km": 1.2,
    "summary": "A Hexhound equipped with a four-shot IRM-S1 launcher. Its small profile makes it hard to detect, allowing it to ambush low flying air targets.",
-   "description": "Hexhound SAM: UGV. $1.5m. Armor tier 1. Sees 1.2 km. Weapons: IRM-S1 (4 rounds). Speed 100 km/h.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.2,
@@ -5340,7 +5278,6 @@
    "speed_kmh": 100.0,
    "sight_range_km": 1.2,
    "summary": "A Hexhound equipped with an automatic grenade launcher. The grenade launcher is able to rain indirect fire on datalink targets within 2km.",
-   "description": "Hexhound GMG: UGV. $0.8m. Armor tier 1. Sees 1.2 km. Weapons: 40mm GMG (192 rounds). Speed 100 km/h.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.2,
@@ -5406,7 +5343,6 @@
    "speed_kmh": 45.0,
    "sight_range_km": 1.2,
    "summary": "A small, remote-controlled, air-transportable combat engineering unit designed for light role forces. Combat engineering units are able to facilitate the repair and reconstruction of destroyed hangars, helipads and vehicle depots.",
-   "description": "M12 Jackknife: UGV. $2m. Armor tier 1. Sees 1.2 km. Speed 45 km/h.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.2,
@@ -5448,7 +5384,6 @@
    "speed_kmh": 60.0,
    "sight_range_km": 50.0,
    "summary": "An amphibious assault ship which can support rotary wing and V/STOL aircraft operations. It has a well deck from which it can launch landing craft, and it can perform shore bombardment with its 76mm cannon and dual-purpose 40mm point defence guns.",
-   "description": "Annex Class Carrier: LHA. $3500m. Armor tier 5. Sees 50 km. Weapons: 2x 40mm Cannon (7500 rounds), 76mm Cannon (903 rounds), 2x IRM-S2 (66 rounds), RAM-45 (36 rounds). Speed 60 km/h. Rearms units nearby. Refuels units nearby. Registers as an airbase of its faction.",
    "stats": {
     "armor_tier": 5.0,
     "damage_tolerance": 35.0,
@@ -5620,7 +5555,6 @@
    "speed_kmh": 70.0,
    "sight_range_km": 15.0,
    "summary": "This compact warship is well equipped for defending coastal areas, armed with a 57mm cannon, 20mm point defense system, and battery of vertically launched RAM-45 missiles. A small landing pad at the stern allows it to serve as a mobile re-arming and refueling point for helicopters.",
-   "description": "Shard Class Corvette: FFL. $190m. Armor tier 4. Sees 15 km. Weapons: 20mm Rotary Cannon (7500 rounds), 57mm Cannon (1206 rounds), AGM-48 (40 rounds), RAM-45 (40 rounds). Speed 70 km/h. Rearms units nearby. Refuels units nearby.",
    "stats": {
     "armor_tier": 4.0,
     "damage_tolerance": 8.0,
@@ -5777,7 +5711,6 @@
    "speed_kmh": 59.0,
    "sight_range_km": 30.0,
    "summary": "This guided missile destroyer is armed with a battery of vertically launched cruise missiles and a 155mm railgun in its forward turret. Its powerful defensive armament of two MMR-S3 batteries, three R9 vertical launchers and four 30mm CIWS turrets, makes the Dynamo class a powerful warship, able to defend a fleet from any threat.",
-   "description": "Dynamo Class Destroyer: DDG. $1350m. Armor tier 5. Sees 30 km. Weapons: 155mm Railgun (1200 rounds), 4x 30mm Cannon (24000 rounds), 3x AShM-300 (48 rounds), 2x MMR-S3 (72 rounds), StratoLance R9 (128 rounds). Speed 59 km/h. Rearms units nearby. Refuels units nearby. Registers as an airbase of its faction.",
    "stats": {
     "armor_tier": 5.0,
     "damage_tolerance": 30.0,
@@ -5959,7 +5892,6 @@
    "speed_kmh": 58.0,
    "sight_range_km": 50.0,
    "summary": "The Hyperion class features a short take-off ramp and arrestor gear on its landing runway, and can accommodate a variety of aircraft types. Defended by two MMR-S3 batteries, one RAM-45 launcher, and two 30mm CIWS turrets, this fleet carrier is capable of countering most aerial threats.",
-   "description": "Hyperion Class Carrier: CV. $3500m. Armor tier 5. Sees 50 km. Weapons: 2x 30mm Cannon (12000 rounds), 2x MMR-S3 (72 rounds), RAM-45 (36 rounds). Speed 58 km/h. Rearms units nearby. Refuels units nearby. Registers as an airbase of its faction.",
    "stats": {
     "armor_tier": 5.0,
     "damage_tolerance": 40.0,
@@ -6106,7 +6038,6 @@
    "speed_kmh": 61.0,
    "sight_range_km": 15.0,
    "summary": "Bristling with air defense weapons, the Argus class is a missile frigate designed to protect valuable assets from air attack. Capable of locking down airspace in a wide radius, it is an essential component of BDF naval doctrine. The Argus class is fitted with the NL-98 active radar homing missile, capable of engaging datalinked targets at beyond visual ranges.",
-   "description": "Argus Class Frigate: FFG. $750m. Armor tier 4. Sees 15 km. Weapons: 127mm Cannon (505 rounds), 3x 20mm Rotary Cannon (22500 rounds), 2x AGM-99 (32 rounds), 2x IRM-S2 (72 rounds), NL-98 (160 rounds). Speed 61 km/h. Rearms units nearby. Refuels units nearby. Registers as an airbase of its faction.",
    "stats": {
     "armor_tier": 4.0,
     "damage_tolerance": 40.0,
@@ -6288,7 +6219,6 @@
    "speed_kmh": 125.0,
    "sight_range_km": 6.0,
    "summary": "Designed for rapidly delivering vehicles from Annex class assault carriers to landing points, this fast hovercraft can carry up to 80 tons of cargo and is equipped with an IRM-S1 launcher and heavy machine gun for self defense.",
-   "description": "OTB-31 landing craft: LC. $90m. Armor tier 1. Sees 6 km. Weapons: 12.7mm Machine Gun (800 rounds), IRM-S1 (4 rounds). Speed 125 km/h.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 2.0,
@@ -6392,7 +6322,6 @@
    "speed_kmh": 100.0,
    "sight_range_km": 5.0,
    "summary": "The Surf Class is an inshore patrol vessel, nominally used for border protection and anti-piracy duties. While it lacks the staying power of larger ships, its speed and complement of vertically launched AGM-48s can make it a credible threat to them. The 30mm main gun has proximity fused shells and provides some amount of self-protection against missile attack.",
-   "description": "Surf Class Patrol Boat: PB. $26m. Armor tier 2. Sees 5 km. Weapons: 12.7mm Rotary Machine Gun (1200 rounds), 30mm Cannon (900 rounds), AGM-48 (12 rounds), IRM-S1 (8 rounds). Speed 100 km/h.",
    "stats": {
     "armor_tier": 2.0,
     "damage_tolerance": 4.0,
@@ -6534,7 +6463,6 @@
    "speed_kmh": 70.0,
    "sight_range_km": 15.0,
    "summary": "The Cursor class represents the vanguard of the BDF fleet. This littoral flight deck (LFD) is designed to rapidly deploy light VTOL aircraft from shallow waterways. It employs a small waterplane area twin hull for stability and speed, and mounts a variety of short-range defensive weapons including a laser air defense system. ",
-   "description": "Cursor Class LFD: LFD. $800m. Armor tier 4. Sees 15 km. Weapons: 2x 20mm Rotary Cannon (15000 rounds), 80kw Laser, RAM-45 (40 rounds). Speed 70 km/h. Rearms units nearby. Refuels units nearby. Registers as an airbase of its faction.",
    "stats": {
     "armor_tier": 4.0,
     "damage_tolerance": 22.0,
@@ -6664,7 +6592,6 @@
    "cost_musd": 0.05,
    "armor_tier": 1.0,
    "summary": "A single use, air transportable 1,500L fuel tank, commonly deployed at Forward Operating Bases.",
-   "description": "Fuel Container 1500L: FUEL. $0.05m. Armor tier 1. Refuels units nearby.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.5,
@@ -6707,7 +6634,6 @@
    "cost_musd": 0.15,
    "armor_tier": 1.0,
    "summary": "An air transportable 6,000L fuel tank, commonly deployed at Forward Operating Bases.",
-   "description": "Fuel Container 6000L: FUEL. $0.15m. Armor tier 1. Refuels units nearby.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.5,
@@ -6750,7 +6676,6 @@
    "cost_musd": 0.25,
    "armor_tier": 1.0,
    "summary": "An air transportable 10,000L fuel tank, commonly deployed at Forward Operating Bases.",
-   "description": "Fuel Container 10000L: FUEL. $0.25m. Armor tier 1. Refuels units nearby.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.5,
@@ -6793,7 +6718,6 @@
    "cost_musd": 2.0,
    "armor_tier": 2.0,
    "summary": "Allows continuous weapon rearmament for ground vehicles and aircraft within 100m. Avoid subjecting the container to large impact forces, as it may detonate.",
-   "description": "Munitions Container: CTNR. $2m. Armor tier 2. Rearms units nearby.",
    "stats": {
     "armor_tier": 2.0,
     "damage_tolerance": 0.5,
@@ -6837,7 +6761,6 @@
    "cost_musd": 1.2,
    "armor_tier": 2.0,
    "summary": "Allows continuous weapon rearmament for ground vehicles and aircraft within 100m. Avoid subjecting the container to large impact forces, as it may detonate.",
-   "description": "Munitions Pallet: CTNR. $1.2m. Armor tier 2. Rearms units nearby.",
    "stats": {
     "armor_tier": 2.0,
     "damage_tolerance": 0.5,
@@ -6881,7 +6804,6 @@
    "cost_musd": 0.3,
    "armor_tier": 1.0,
    "summary": "Allows continuous weapon rearmament for ground vehicles and aircraft within 100m. Avoid subjecting the container to large impact forces, as it may detonate.",
-   "description": "Small Munitions Pallet: CTNR. $0.3m. Armor tier 1. Rearms units nearby.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.5,
@@ -6925,7 +6847,6 @@
    "cost_musd": 1.2,
    "armor_tier": 2.0,
    "summary": "Single-use pallet for replenishing a warship's ammunition stores. Has floatation devices and can be picked up by ships within 200m after being placed in the water.",
-   "description": "Naval Supply Pallet: CTNR. $1.2m. Armor tier 2. Rearms units nearby.",
    "stats": {
     "armor_tier": 2.0,
     "damage_tolerance": 0.5,
@@ -6969,7 +6890,6 @@
    "cost_musd": 2.0,
    "armor_tier": 2.0,
    "summary": "Single-use container for replenishing a warship's ammunition stores. Has floatation devices and can be picked up by ships within 200m after being placed in the water.",
-   "description": "Naval Container: CTNR. $2m. Armor tier 2. Rearms units nearby.",
    "stats": {
     "armor_tier": 2.0,
     "damage_tolerance": 0.5,
@@ -7016,7 +6936,6 @@
    "cost_musd": 60.0,
    "armor_tier": 1.0,
    "summary": "",
-   "description": "Baftan Dam: FAC. $60m. Armor tier 1.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 8.0,
@@ -7052,7 +6971,6 @@
    "cost_musd": 0.25,
    "armor_tier": 2.0,
    "summary": "This manually aimed static air defense position is a simple and low-cost means of defending point targets from helicopters and other low-flying aircraft. Its small size and low profile make it difficult to spot from a distance.",
-   "description": "23mm AAA Emplacement: DEF. $0.25m. Armor tier 2. Weapons: 23mm Autocannon (1230 rounds).",
    "stats": {
     "armor_tier": 2.0,
     "damage_tolerance": 1.0,
@@ -7115,7 +7033,6 @@
    "cost_musd": 0.25,
    "armor_tier": 2.0,
    "summary": "The AT-145 is a short-range anti-tank guided missile designed for knocking out vehicles, emplacements and small buildings.",
-   "description": "AT-145 Emplacement: DEF. $0.25m. Armor tier 2. Weapons: AT-145 (4 rounds).",
    "stats": {
     "armor_tier": 2.0,
     "damage_tolerance": 1.0,
@@ -7178,7 +7095,6 @@
    "cost_musd": 0.25,
    "armor_tier": 2.0,
    "summary": "The IRM-S1 is a man-portable air defense system (MANPADS) effective at countering air threats within 5km. An infrared homing seeker allows the missile to lock onto any aerial target with a heat signature.",
-   "description": "IRM-S1 Emplacement: DEF. $0.25m. Armor tier 2. Weapons: IRM-S1 (5 rounds).",
    "stats": {
     "armor_tier": 2.0,
     "damage_tolerance": 1.0,
@@ -7241,7 +7157,6 @@
    "cost_musd": 0.1,
    "armor_tier": 2.0,
    "summary": "This heavy machine gun mounted on a tripod is low-cost means of defending point targets from light vehicles and low flying helicopters. Its small size and low profile make it difficult to spot from a distance.",
-   "description": "12.7mm MG Emplacement: DEF. $0.1m. Armor tier 2. Weapons: 12.7mm Machine Gun (1200 rounds).",
    "stats": {
     "armor_tier": 2.0,
     "damage_tolerance": 1.0,
@@ -7304,7 +7219,6 @@
    "cost_musd": 1.0,
    "armor_tier": 3.0,
    "summary": "Takeoff point for VTOL aircraft",
-   "description": "Helipad: HGR. $1m. Armor tier 3.",
    "stats": {
     "armor_tier": 3.0,
     "damage_tolerance": 4.0,
@@ -7340,7 +7254,6 @@
    "cost_musd": 12.0,
    "armor_tier": 1.0,
    "summary": "Vehicle deployment facility. Can defend itself with small arms fire.",
-   "description": "Vehicle Depot: DEP. $12m. Armor tier 1. Weapons: 3x 40mm Grenade (24 rounds), 3x 70mm Light AT (9 rounds), 3x Light Machine Gun (2000 rounds).",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 4.0,
@@ -7453,7 +7366,6 @@
    "cost_musd": 5.0,
    "armor_tier": 1.0,
    "summary": "An open stockpile for storing conventional ammunition. Can resupply units within 300m.",
-   "description": "Ammo Dump: AMMO. $5m. Armor tier 1. Rearms units nearby.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.1,
@@ -7498,7 +7410,6 @@
    "cost_musd": 12.0,
    "armor_tier": 8.0,
    "summary": "Reinforced bunker for storing ammunition and nuclear warheads. Can resupply units within 300m. It is resistant to bombs and missiles, often requiring multiple direct hits or large/penetrating munitions to destroy it.",
-   "description": "Munitions Bunker: AMMO. $12m. Armor tier 8. Rearms units nearby.",
    "stats": {
     "armor_tier": 8.0,
     "damage_tolerance": 3.0,
@@ -7548,7 +7459,6 @@
    "cost_musd": 60.0,
    "armor_tier": 1.0,
    "summary": "Airbase traffic control tower",
-   "description": "Control Tower: CIV. $60m. Armor tier 1.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 2.0,
@@ -7584,7 +7494,6 @@
    "cost_musd": 4000.0,
    "armor_tier": 1.0,
    "summary": "Supplies fissile material for nuclear weapons. Having an enrichment plant ensures a steady supply of nuclear warheads.",
-   "description": "Enrichment Plant: FAC. $4000m. Armor tier 1.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 8.0,
@@ -7620,7 +7529,6 @@
    "cost_musd": 60.0,
    "armor_tier": 1.0,
    "summary": "A vehicle manufacturing facility, housing a production line and its associated machinery. Factory buildings supply a specific type of vehicle to a faction's inventory.",
-   "description": "Large Factory: FAC. $60m. Armor tier 1.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 8.0,
@@ -7656,7 +7564,6 @@
    "cost_musd": 60.0,
    "armor_tier": 1.0,
    "summary": "A low-footprint vehicle manufacturing facility, housing an entirely automated production chain. Lighting, heating, and floorspace requirements are only considered for the handful of quality assurance workers overseeing the facility. Factory buildings supply a specific type of vehicle to a faction's inventory.",
-   "description": "Vertical Factory: FAC. $60m. Armor tier 1.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 6.0,
@@ -7692,7 +7599,6 @@
    "cost_musd": 1.5,
    "armor_tier": 1.0,
    "summary": "Aviation fuel depot that can fill empty aircraft tanks within 300m.",
-   "description": "Fuel Depot: CIV. $1.5m. Armor tier 1. Refuels units nearby.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -7736,7 +7642,6 @@
    "cost_musd": 0.1,
    "armor_tier": 2.0,
    "summary": "A concealed front line fighting position of an infantry team armed with light machine guns, grenades, and rocket launchers. Capable of ambushing unsuspecting vehicles that enter its field of fire.",
-   "description": "Infantry Bunker: DEF. $0.1m. Armor tier 2. Weapons: 40mm Grenade (32 rounds), 70mm Light AT (6 rounds), Light Machine Gun (750 rounds).",
    "stats": {
     "armor_tier": 2.0,
     "damage_tolerance": 3.0,
@@ -7849,7 +7754,6 @@
    "cost_musd": 0.25,
    "armor_tier": 1.0,
    "summary": "An elevated, air conditioned chair for a human sentry. Reveals targets within a 5km radius, and will defend itself with small arms fire within a 1km radius.",
-   "description": "Guard Tower: DEF. $0.25m. Armor tier 1. Weapons: 40mm Grenade (8 rounds), 70mm Light AT (3 rounds), Light Machine Gun (750 rounds).",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 2.0,
@@ -7962,7 +7866,6 @@
    "cost_musd": 10.0,
    "armor_tier": 6.0,
    "summary": "Hangar for storing large aircraft",
-   "description": "Large Aircraft Hangar: HGR. $10m. Armor tier 6.",
    "stats": {
     "armor_tier": 6.0,
     "damage_tolerance": 2.0,
@@ -7998,7 +7901,6 @@
    "cost_musd": 5.0,
    "armor_tier": 6.0,
    "summary": "Hangar for storing medium-sized aircraft",
-   "description": "Medium Aircraft Hangar: HGR. $5m. Armor tier 6.",
    "stats": {
     "armor_tier": 6.0,
     "damage_tolerance": 2.0,
@@ -8034,7 +7936,6 @@
    "cost_musd": 20.0,
    "armor_tier": 8.0,
    "summary": "Reinforced hangar for storing small aircraft, resistant to bombs and missiles",
-   "description": "Medium Underground Hangar: HGR. $20m. Armor tier 8.",
    "stats": {
     "armor_tier": 8.0,
     "damage_tolerance": 0.0,
@@ -8077,7 +7978,6 @@
    "cost_musd": 15.0,
    "armor_tier": 8.0,
    "summary": "Reinforced hangar for storing small aircraft, resistant to bombs and missiles",
-   "description": "Small Underground Hangar: HGR. $15m. Armor tier 8.",
    "stats": {
     "armor_tier": 8.0,
     "damage_tolerance": 0.0,
@@ -8120,7 +8020,6 @@
    "cost_musd": 100.0,
    "armor_tier": 1.0,
    "summary": "",
-   "description": "Orbital Rocket: CIV. $100m. Armor tier 1.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 2.0,
@@ -8156,7 +8055,6 @@
    "cost_musd": 0.25,
    "armor_tier": 3.0,
    "summary": "Designed to supplement and eventually replace human sentries, the pillbox represents part of a networked perimeter monitoring system. The hardened structure houses a pair of autonomous 12.7mm machine gun turrets.",
-   "description": "Pillbox: DEF. $0.25m. Armor tier 3. Weapons: 2x 12.7mm Machine Gun (10200 rounds).",
    "stats": {
     "armor_tier": 3.0,
     "damage_tolerance": 5.0,
@@ -8219,7 +8117,6 @@
    "cost_musd": 25.0,
    "armor_tier": 1.0,
    "summary": "Long-range sky scanning radar",
-   "description": "Radar Station: RDR. $25m. Armor tier 1.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 2.0,
@@ -8255,7 +8152,6 @@
    "cost_musd": 2500.0,
    "armor_tier": 1.0,
    "summary": "Synthetic fuel production unit capable of converting a large variety of organic feedstocks into fertilizer and combustible fuels.",
-   "description": "Refinery Structure: CIV. $2500m. Armor tier 1.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 4.0,
@@ -8291,7 +8187,6 @@
    "cost_musd": 1.0,
    "armor_tier": 3.0,
    "summary": "Protected parking area for aircraft, shielded from shrapnel",
-   "description": "Aircraft Revetment: HGR. $1m. Armor tier 3.",
    "stats": {
     "armor_tier": 3.0,
     "damage_tolerance": 4.0,
@@ -8327,7 +8222,6 @@
    "cost_musd": 6.0,
    "armor_tier": 8.0,
    "summary": "A reinforced hangar which stores fighter aircraft and a small complement of nuclear warheads. It is resistant to bombs and missiles, often requiring multiple direct hits or large/penetrating munitions to destroy it.",
-   "description": "Hardened Aircraft Shelter: HGR. $6m. Armor tier 8.",
    "stats": {
     "armor_tier": 8.0,
     "damage_tolerance": 1.0,
@@ -8370,7 +8264,6 @@
    "cost_musd": 30.0,
    "armor_tier": 4.0,
    "summary": "Refrigerated, in-ground bulk liquid gas storage. Thick concrete for insulation makes it difficult to damage with weapons fire.",
-   "description": "Storage Tank: CIV. $30m. Armor tier 4.",
    "stats": {
     "armor_tier": 4.0,
     "damage_tolerance": 1.0,
@@ -8405,7 +8298,6 @@
    "name": "Aircraft_APU",
    "game_code": "OBJ",
    "summary": "Auxiliary Power Unit",
-   "description": "Aircraft_APU: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -8438,7 +8330,6 @@
    "name": "Aircraft_BombLift",
    "game_code": "OBJ",
    "summary": "Bomb Lift",
-   "description": "Aircraft_BombLift: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -8471,7 +8362,6 @@
    "name": "Aircraft_LALS",
    "game_code": "OBJ",
    "summary": "Gun Ammo Loading System",
-   "description": "Aircraft_LALS: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -8504,7 +8394,6 @@
    "name": "Aircraft_Ladder",
    "game_code": "OBJ",
    "summary": "Aircraft Ladder",
-   "description": "Aircraft_Ladder: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -8537,7 +8426,6 @@
    "name": "Aircraft_BombCart",
    "game_code": "OBJ",
    "summary": "Bomb Cart",
-   "description": "Aircraft_BombCart: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -8570,7 +8458,6 @@
    "name": "Bend D25x45deg 2D",
    "game_code": "OBJ",
    "summary": "Structural element",
-   "description": "Bend D25x45deg 2D: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -8603,7 +8490,6 @@
    "name": "Bend D25x45deg 4D",
    "game_code": "OBJ",
    "summary": "Structural element",
-   "description": "Bend D25x45deg 4D: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -8636,7 +8522,6 @@
    "name": "Column 50m",
    "game_code": "OBJ",
    "summary": "Structural element",
-   "description": "Column 50m: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -8669,7 +8554,6 @@
    "name": "Concrete barrier",
    "game_code": "OBJ",
    "summary": "Single Concrete barrier",
-   "description": "Concrete barrier: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -8702,7 +8586,6 @@
    "name": "Concrete Pad",
    "game_code": "OBJ",
    "summary": "Structural element",
-   "description": "Concrete Pad: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -8735,7 +8618,6 @@
    "name": "Concrete Wall",
    "game_code": "OBJ",
    "summary": "Single Concrete wall",
-   "description": "Concrete Wall: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -8768,7 +8650,6 @@
    "name": "Concrete Wall 10m",
    "game_code": "OBJ",
    "summary": "A 10m section of concrete wall",
-   "description": "Concrete Wall 10m: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -8801,7 +8682,6 @@
    "name": "Cone D40x20m",
    "game_code": "OBJ",
    "summary": "Structural element",
-   "description": "Cone D40x20m: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -8834,7 +8714,6 @@
    "name": "Cone D25x20m",
    "game_code": "OBJ",
    "summary": "Structural element",
-   "description": "Cone D25x20m: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -8867,7 +8746,6 @@
    "name": "Cone D40x25m",
    "game_code": "OBJ",
    "summary": "Structural element",
-   "description": "Cone D40x25m: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -8900,7 +8778,6 @@
    "name": "Container orange",
    "game_code": "OBJ",
    "summary": "Single Container",
-   "description": "Container orange: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -8933,7 +8810,6 @@
    "name": "Container blue",
    "game_code": "OBJ",
    "summary": "Single Container",
-   "description": "Container blue: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -8966,7 +8842,6 @@
    "name": "Container red",
    "game_code": "OBJ",
    "summary": "Single Container",
-   "description": "Container red: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -8999,7 +8874,6 @@
    "name": "Container white",
    "game_code": "OBJ",
    "summary": "Single Container",
-   "description": "Container white: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -9032,7 +8906,6 @@
    "name": "Container stack",
    "game_code": "OBJ",
    "summary": "Stacked Containers",
-   "description": "Container stack: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -9065,7 +8938,6 @@
    "name": "Cylinder D20x50m",
    "game_code": "OBJ",
    "summary": "Structural element",
-   "description": "Cylinder D20x50m: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -9098,7 +8970,6 @@
    "name": "Cylinder D25x50m",
    "game_code": "OBJ",
    "summary": "Structural element",
-   "description": "Cylinder D25x50m: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -9131,7 +9002,6 @@
    "name": "Flare Stack",
    "game_code": "OBJ",
    "summary": "Structural element",
-   "description": "Flare Stack: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -9164,7 +9034,6 @@
    "name": "Harbor Crane",
    "game_code": "OBJ",
    "summary": "Structural element",
-   "description": "Harbor Crane: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -9197,7 +9066,6 @@
    "name": "Hull down square",
    "game_code": "OBJ",
    "summary": "Square rampart to provide cover for vehicles",
-   "description": "Hull down square: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -9230,7 +9098,6 @@
    "name": "Hull down circular",
    "game_code": "OBJ",
    "summary": "Round rampart to provide cover for vehicles",
-   "description": "Hull down circular: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -9263,7 +9130,6 @@
    "name": "Flat Platform",
    "game_code": "OBJ",
    "summary": "Structural element",
-   "description": "Flat Platform: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -9296,7 +9162,6 @@
    "name": "Large Platform",
    "game_code": "OBJ",
    "summary": "Structural element",
-   "description": "Large Platform: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -9329,7 +9194,6 @@
    "name": "Large Platform No Markings",
    "game_code": "OBJ",
    "summary": "Structural element",
-   "description": "Large Platform No Markings: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -9362,7 +9226,6 @@
    "name": "Sloped Platform",
    "game_code": "OBJ",
    "summary": "Structural element",
-   "description": "Sloped Platform: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -9395,7 +9258,6 @@
    "name": "Small Platform",
    "game_code": "OBJ",
    "summary": "Structural element",
-   "description": "Small Platform: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -9428,7 +9290,6 @@
    "name": "Small Platform Columns",
    "game_code": "OBJ",
    "summary": "Structural element",
-   "description": "Small Platform Columns: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -9461,7 +9322,6 @@
    "name": "Small Platform No Markings",
    "game_code": "OBJ",
    "summary": "Structural element",
-   "description": "Small Platform No Markings: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -9494,7 +9354,6 @@
    "name": "Ring D50m",
    "game_code": "OBJ",
    "summary": "Structural element",
-   "description": "Ring D50m: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -9527,7 +9386,6 @@
    "name": "Ruin Building",
    "game_code": "RUIN",
    "summary": "Ruin",
-   "description": "Ruin Building: RUIN. ",
    "stats": {
     "armor_tier": 0.0,
     "damage_tolerance": 0.0,
@@ -9560,7 +9418,6 @@
    "name": "SolarFarm1",
    "game_code": "OBJ",
    "summary": "Solar Farm",
-   "description": "SolarFarm1: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -9593,7 +9450,6 @@
    "name": "Solar Panels",
    "game_code": "OBJ",
    "summary": "Solar Panels",
-   "description": "Solar Panels: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -9626,7 +9482,6 @@
    "name": "Substation",
    "game_code": "OBJ",
    "summary": "Structural element",
-   "description": "Substation: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -9659,7 +9514,6 @@
    "name": "Tower Crane",
    "game_code": "OBJ",
    "summary": "Structural element",
-   "description": "Tower Crane: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -9692,7 +9546,6 @@
    "name": "Truss 50m",
    "game_code": "OBJ",
    "summary": "Structural element",
-   "description": "Truss 50m: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -9725,7 +9578,6 @@
    "name": "Tunnel large",
    "game_code": "OBJ",
    "summary": "Underground airbase tunnel",
-   "description": "Tunnel large: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -9758,7 +9610,6 @@
    "name": "Tunnel small",
    "game_code": "OBJ",
    "summary": "Underground airbase tunnel",
-   "description": "Tunnel small: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -9791,7 +9642,6 @@
    "name": "Wreck HLT",
    "game_code": "WRECK",
    "summary": "Wreck",
-   "description": "Wreck HLT: WRECK. ",
    "stats": {
     "armor_tier": 0.0,
     "damage_tolerance": 0.0,
@@ -9824,7 +9674,6 @@
    "name": "Wreck MBT",
    "game_code": "WRECK",
    "summary": "Wreck",
-   "description": "Wreck MBT: WRECK. ",
    "stats": {
     "armor_tier": 0.0,
     "damage_tolerance": 0.0,
@@ -9857,7 +9706,6 @@
    "name": "Camo Net 1",
    "game_code": "OBJ",
    "summary": "Entrenchment",
-   "description": "Camo Net 1: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -9890,7 +9738,6 @@
    "name": "Cooling Tower",
    "game_code": "OBJ",
    "summary": "Structural element",
-   "description": "Cooling Tower: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -9923,7 +9770,6 @@
    "name": "Gabion Wall 20x3x3",
    "game_code": "OBJ",
    "summary": "Entrenchment",
-   "description": "Gabion Wall 20x3x3: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -9956,7 +9802,6 @@
    "name": "Gabion Wall 10x1.5x1.5",
    "game_code": "OBJ",
    "summary": "Entrenchment",
-   "description": "Gabion Wall 10x1.5x1.5: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -9989,7 +9834,6 @@
    "name": "Pipeline",
    "game_code": "OBJ",
    "summary": "Structural element",
-   "description": "Pipeline: OBJ. ",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -10026,7 +9870,6 @@
    "cost_musd": 0.36,
    "armor_tier": 1.0,
    "summary": "Medium-range heat seeking missile ideal for attacking fast and maneuverable aircraft",
-   "description": "MMR-S3: MSL. $0.36m. Mass 100 kg. Fired from mounts: AAM1_double, AAM1_double_internal, AAM1_internalx3, AAM1_single, AAM1_single_internal, AAM1_triple. Fired by units: Destroyer1, FleetCarrier1.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.0,
@@ -10074,7 +9917,6 @@
    "cost_musd": 0.89,
    "armor_tier": 1.0,
    "summary": "Using a combination of inertial guidance and terminal radar homing, the Scythe can engage aerial targets at beyond visual range",
-   "description": "AAM-29 Scythe: MSL. $0.89m. Mass 160 kg. Fired from mounts: AAM2_double, AAM2_double_internal, AAM2_single, AAM2_single_internal, AAM2_triple, AAM2_triple_internal, AAM2x8.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.0,
@@ -10120,7 +9962,6 @@
    "cost_musd": 0.18,
    "armor_tier": 1.0,
    "summary": "Short-range heat seeking missile ideal for attacking fast and maneuverable aircraft",
-   "description": "IRM-S2: MSL. $0.18m. Mass 60 kg. Fired from mounts: AAM3_double, AAM3_double_internal, AAM3_quad_internal, AAM3_single, AAM3_single_internal, AAM3_triple_internal_compact, AAM3_triple_internal_flat. Fired by units: AFV8_SAM, Linebreaker_SAM, AssaultCarrier1, Frigate1.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.0,
@@ -10171,7 +10012,6 @@
    "cost_musd": 2.1,
    "armor_tier": 1.0,
    "summary": "An active radar guided, beyond-visual-range air-to-air missile. The Scimitar maintains constant thrust and mid-course acceleration thanks to its ramjet engine, which can burn for up to a minute and gives the scimitar excellent speed and range.",
-   "description": "AAM-36 Scimitar: MSL. $2.1m. Mass 200 kg. Fired from mounts: AAM4_double, AAM4_double_internal, AAM4_double_internal_compact, AAM4_single, AAM4_single_internal, AAM4_triple_internal, AAM4x8.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.0,
@@ -10217,7 +10057,6 @@
    "cost_musd": 0.09,
    "armor_tier": 0.1,
    "summary": "Effective against ground targets or slow-flying aircraft at ranges of up to 8km, the AGM-48 can maneuver erratically to make interception difficult.",
-   "description": "AGM-48: MSL. $0.09m. Mass 50 kg. Fired from mounts: AGM1_double, AGM1_double_compact, AGM1_floorLauncher_QuadVTOL1, AGM1_quad, AGM1_quad_internal, AGM1_single, AGM1_triple, AGM1_rotaryLauncher_UtilityHelo1, AGM1_double_line, AGM1_single_internal, AGM1_double_internal_inline. Fired by units: 6x6_1_AT, Corvette1, PatrolBoat1.",
    "stats": {
     "armor_tier": 0.1,
     "damage_tolerance": 0.0,
@@ -10271,7 +10110,6 @@
    "cost_musd": 0.1,
    "armor_tier": 0.1,
    "summary": "Designed specifically for anti-armor applications, this short range fire-and-forget missile is ideal for penetrating well protected tanks from any angle.",
-   "description": "ATP-1: MSL. $0.1m. Fired from mounts: AGM2_6Pod, AGM2_internalx4.",
    "stats": {
     "armor_tier": 0.1,
     "damage_tolerance": 0.0,
@@ -10312,7 +10150,6 @@
    "cost_musd": 0.12,
    "armor_tier": 0.1,
    "summary": "The AGM-68 is a large, optically guided missile capable of destroying structures and heavily armored vehicles. It follows an unpredictable trajectory to avoid interception.",
-   "description": "AGM-68: MSL. $0.12m. Mass 250 kg. Fired from mounts: AGM_heavyx2, AGM_heavy_internal, AGM_heavy_internalx2, AGM_heavy_internalx4, AGM_heavy_internalx6, AGM_heavy_internalx8, AGM_heavy_single, AGM_heavy_triple.",
    "stats": {
     "armor_tier": 0.1,
     "damage_tolerance": 0.0,
@@ -10359,7 +10196,6 @@
    "cost_musd": 0.09,
    "armor_tier": 0.1,
    "summary": "This modified AGM-48 replaces the missile's usual warhead with a panoramic optical sensor suite capable of detecting enemy targets and registering them as contacts on faction datalink",
-   "description": "Eyeball Mk.II: MSL. $0.09m. Mass 50 kg. Fired from mounts: AGM_scanner1_double_compact, AGM_scanner1_double_line.",
    "stats": {
     "armor_tier": 0.1,
     "damage_tolerance": 0.0,
@@ -10400,7 +10236,6 @@
    "cost_musd": 15.0,
    "armor_tier": 0.1,
    "summary": "Unguided air-to-air rocket with a 1.5kt nuclear warhead and a 12-second time delay fuse. Why is this still in the inventory?",
-   "description": "AIR-2 Genie: MSL. $15m. Mass 373 kg. Fired from mounts: AIR-2_Genie_single. Needs event content.",
    "stats": {
     "armor_tier": 0.1,
     "damage_tolerance": 0.0,
@@ -10440,7 +10275,6 @@
    "cost_musd": 0.89,
    "armor_tier": 1.0,
    "summary": "A surface-launched active radar homing missile. Uses a combination of inertial guidance and terminal radar homing, and can be fired at aerial targets on datalink from beyond visual range.",
-   "description": "NL-98: MSL. $0.89m. Mass 210 kg. Fired by units: Frigate1.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.0,
@@ -10480,7 +10314,6 @@
    "cost_musd": 0.68,
    "armor_tier": 0.1,
    "summary": "Ideal for attacking SAM sites at beyond visual range, this anti-radiation missile is capable of high range and speed and specifically targets radar emission sources. If not provided a target, it will identify its own from incoming radar signals.",
-   "description": "ARAD-116: MSL. $0.68m. Mass 400 kg. Fired from mounts: ARM1_double, ARM1_internalx2, ARM1_single, ARM1_internalx4.",
    "stats": {
     "armor_tier": 0.1,
     "damage_tolerance": 0.0,
@@ -10523,7 +10356,6 @@
    "cost_musd": 2.0,
    "armor_tier": 0.1,
    "summary": "This anti-ship cruise missile can be launched from aircraft or vertically by the Dynamo class Destroyer. It uses a low altitude sea-skimming flight profile and supersonic speeds to penetrate enemy air defense systems.",
-   "description": "AShM-300: MSL. $2m. Mass 600 kg. Fired from mounts: AShM1_internal, AShM1_internalx2, AShM1_internalx4_flat, AShM1_internalx4_stack, AShM1_internalx6, AShM1_single, AShM1x2. Fired by units: Destroyer1.",
    "stats": {
     "armor_tier": 0.1,
     "damage_tolerance": 0.0,
@@ -10571,7 +10403,6 @@
    "cost_musd": 1.25,
    "armor_tier": 0.1,
    "summary": "A subsonic anti-ship missile with a very low altitude cruise profile and pop-up terminal attack mode designed to penetrate ship defenses. Can be deployed from aircraft or launched from an Argus Class Frigate.",
-   "description": "AGM-99: MSL. $1.25m. Mass 450 kg. Fired from mounts: AShM2_double, AShM2_single, AShM2_internalx4, AShM2_internalx8, AShM2_internalx2_stack, AShM2_internal_single. Fired by units: Frigate1.",
    "stats": {
     "armor_tier": 0.1,
     "damage_tolerance": 0.0,
@@ -10618,7 +10449,6 @@
    "cost_musd": 1.65,
    "armor_tier": 0.1,
    "summary": "Long-range anti-surface missile employing a quasi-ballistic trajectory, allowing it to reach distant targets at supersonic speeds.",
-   "description": "Tusko-B (HE): MSL. $1.65m. Mass 650 kg. Fired from mounts: AShM3_internalx2, AShM3_internalx4_flat, AShM3_internalx4_stack, AShM3_single.",
    "stats": {
     "armor_tier": 0.1,
     "damage_tolerance": 0.0,
@@ -10661,7 +10491,6 @@
    "cost_musd": 1.5,
    "armor_tier": 0.1,
    "summary": "Flying at subsonic speeds along a terrain-hugging flight path, this cruise missile is difficult to detect and can overwhelm defenses in large numbers.",
-   "description": "ALM-C450: MSL. $1.5m. Mass 900 kg. Fired from mounts: CruiseMissile1_internal, CruiseMissile1_internalx2, CruiseMissile1_internalx3, CruiseMissile1_internalx4, CruiseMissile1_internalx6.",
    "stats": {
     "armor_tier": 0.1,
     "damage_tolerance": 0.0,
@@ -10705,7 +10534,6 @@
    "cost_musd": 32.0,
    "armor_tier": 0.1,
    "summary": "The ALND-4 (Air Launched Nuclear Deterrent) is a long range subsonic cruise missile carrying a tactical nuclear warhead.",
-   "description": "ALND-4 (20kt): MSL. $32m. Mass 1280 kg. Fired from mounts: CruiseMissile20kt_internalx2.",
    "stats": {
     "armor_tier": 0.1,
     "damage_tolerance": 0.0,
@@ -10745,7 +10573,6 @@
    "cost_musd": 0.08,
    "armor_tier": 0.1,
    "summary": "Short-range anti-tank guided missile designed for knocking out vehicles, emplacements,  and small buildings",
-   "description": "AT-145: MSL. $0.08m. Mass 20 kg. Fired from mounts: ATGM1_quad. Fired by units: LightTruck1_AT, AFV8_IFV, Linebreaker_IFV, MBT1, Emplacement1_ATGM.",
    "stats": {
     "armor_tier": 0.1,
     "damage_tolerance": 0.0,
@@ -10791,7 +10618,6 @@
    "cost_musd": 0.04,
    "armor_tier": 0.1,
    "summary": "Short range 70mm rocket with a laser guidance package providing limited maneuverability. Launching aircraft must aim at the target and keep it selected to provide guidance.",
-   "description": "AGR-18 Lynchpin: MSL. $0.04m. Mass 11 kg. Fired from mounts: RocketPod1_single, RocketPod1_triple.",
    "stats": {
     "armor_tier": 0.1,
     "damage_tolerance": 0.0,
@@ -10832,7 +10658,6 @@
    "cost_musd": 0.09,
    "armor_tier": 0.1,
    "summary": "Medium range 127mm rocket with a laser guidance package providing limited maneuverability. Launching aircraft must aim at the target and keep it selected to provide guidance.",
-   "description": "AGR-24 Kingpin: MSL. $0.09m. Mass 58 kg. Fired from mounts: Rocket2_4Pod, Rocket2_4Podx3.",
    "stats": {
     "armor_tier": 0.1,
     "damage_tolerance": 0.0,
@@ -10873,7 +10698,6 @@
    "cost_musd": 0.2,
    "armor_tier": 0.1,
    "summary": "Long range artillery rocket with inertial navigation and terminal laser guidance to improve accuracy. A thermobaric warhead provides enhanced blast effects, ideal for demolishing buildings and defensive structures.",
-   "description": "MLRS rocket: MSL. $0.2m. Mass 300 kg. Fired by units: Truck2-MLRS.",
    "stats": {
     "armor_tier": 0.1,
     "damage_tolerance": 0.0,
@@ -10913,7 +10737,6 @@
    "cost_musd": 0.04,
    "armor_tier": 0.1,
    "summary": "Carried by air defense vehicles and light aircraft, this heat-seeking missile is effective against air targets at a range up to 5km",
-   "description": "IRM-S1: MSL. $0.04m. Mass 10 kg. Fired from mounts: IRMS1_double, IRMS1_internalx2, IRMS1_single, IRMS1_triple. Fired by units: LightTruck1_AA, UGV1_SAM, 6x6_1_AA, LandingCraft1, PatrolBoat1, Emplacement1_MANPADS.",
    "stats": {
     "armor_tier": 0.1,
     "damage_tolerance": 0.0,
@@ -10963,7 +10786,6 @@
    "cost_musd": 0.2,
    "armor_tier": 0.1,
    "summary": "Vertically launched missile effective against aerial radar returns at a range up to 15km",
-   "description": "RAM-45: MSL. $0.2m. Mass 170 kg. Fired by units: RadarSAM1, AssaultCarrier1, Corvette1, FleetCarrier1, SmallCarrier1.",
    "stats": {
     "armor_tier": 0.1,
     "damage_tolerance": 0.0,
@@ -11007,7 +10829,6 @@
    "cost_musd": 4.0,
    "armor_tier": 0.1,
    "summary": "Long range ground launched semi-active radar homing missile",
-   "description": "StratoLance R9: MSL. $4m. Fired by units: SAMTrailer1, Truck2-RSAM, Destroyer1.",
    "stats": {
     "armor_tier": 0.1,
     "damage_tolerance": 0.0,
@@ -11049,7 +10870,6 @@
    "cost_musd": 0.04,
    "armor_tier": 0.1,
    "summary": "A 10kg HE warhead housed in a fin-stabilised airframe. Uses canard control for terminal guidance that is provided by an electro-optical seeker head.",
-   "description": "127mm Guided Shell: SHL. $0.04m. Mass 30 kg.",
    "stats": {
     "armor_tier": 0.1,
     "damage_tolerance": 0.0,
@@ -11087,7 +10907,6 @@
    "cost_musd": 0.05,
    "armor_tier": 0.1,
    "summary": "An extended range guided artillery shell, using a combination of inertial navigation and terminal laser guidance to improve its accuracy.",
-   "description": "155mm Guided Shell: SHL. $0.05m. Mass 45 kg.",
    "stats": {
     "armor_tier": 0.1,
     "damage_tolerance": 0.0,
@@ -11125,7 +10944,6 @@
    "cost_musd": 0.015,
    "armor_tier": 0.1,
    "summary": "A 3kg HE warhead housed in a fin-stabilised airframe. Uses canard control for terminal guidance that is provided by an electro-optical seeker head.",
-   "description": "76mm Guided Shell: SHL. $0.015m. Mass 6.5 kg.",
    "stats": {
     "armor_tier": 0.1,
     "damage_tolerance": 0.0,
@@ -11163,7 +10981,6 @@
    "cost_musd": 8.35,
    "armor_tier": 0.1,
    "summary": "Designed for long-range precision strikes against high value targets, this tactical ballistic missile leaves the atmosphere before reentering on a steep trajectory, exceeding Mach 4 on impact. The Piledriver is virtually impossible to intercept without long range missile defenses in the vicinity of the target.",
-   "description": "Piledriver TBM (HE): MSL. $8.35m. Mass 2500 kg. Fired from mounts: BallisticMissile1_internalx2, BallisticMissile1_single. Fired by units: Truck2-TBM, HLT-TBM.",
    "stats": {
     "armor_tier": 0.1,
     "damage_tolerance": 0.0,
@@ -11207,7 +11024,6 @@
    "cost_musd": 36.35,
    "armor_tier": 0.1,
    "summary": "Designed for long-range precision strikes against high value targets, this tactical ballistic missile leaves the atmosphere before reentering on a steep trajectory, exceeding Mach 4 on impact. The Piledriver is virtually impossible to intercept without long range missile defenses in the vicinity of the target.",
-   "description": "Piledriver TBM (20kt): MSL. $36.35m. Mass 2500 kg. Fired from mounts: BallisticMissile1_tacNuke_internalx2, BallisticMissile1_tacNuke_single. Fired by units: Truck2-TBM-N, HLT-TBM-N.",
    "stats": {
     "armor_tier": 0.1,
     "damage_tolerance": 0.0,
@@ -11251,7 +11067,6 @@
    "cost_musd": 0.02,
    "armor_tier": 1.0,
    "summary": "Optically guided 500kg bomb, ideal for attacking convoys and large buildings.",
-   "description": "GPO-500: BOMB. $0.02m. Mass 500 kg. Fired from mounts: bomb_500_double, bomb_500_internal, bomb_500_internalx2, bomb_500_internalx4_flat, bomb_500_internalx4_stack, bomb_500_internalx6, bomb_500_internalx8, bomb_500_internalx12, bomb_500_single, bomb_500_rotaryx6.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -11300,7 +11115,6 @@
    "cost_musd": 0.01,
    "armor_tier": 1.0,
    "summary": "A small optically guided 125kg bomb, ideal for destroying vehicles and small buildings in low level attacks.",
-   "description": "PAB-125: BOMB. $0.01m. Mass 125 kg. Fired from mounts: bomb_125_double, bomb_125_internalx2, bomb_125_internalx2_line, bomb_125_internalx4, bomb_125_internalx6, bomb_125_quad, bomb_125_single, bomb_125_triple, bomb_125_double_line.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -11348,7 +11162,6 @@
    "cost_musd": 0.015,
    "armor_tier": 1.0,
    "summary": "Optically guided 250kg bomb capable of destroying heavily armored vehicles and small buildings.",
-   "description": "PAB-250: BOMB. $0.015m. Mass 250 kg. Fired from mounts: bomb_250_internal, bomb_250_internalx2, bomb_250_internalx3, bomb_250_internalx8, bomb_250_rotaryx30, bomb_250_single, bomb_250_triple, bomb_250_rotaryx10, bomb_250_internalx18.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -11396,7 +11209,6 @@
    "cost_musd": 0.105,
    "armor_tier": 1.0,
    "summary": "Optically guided 250kg bomb, fitted with range extension kit to allow it to glide over long distances.",
-   "description": "PAB-250LR: BOMB. $0.105m. Mass 270 kg. Fired from mounts: bomb_250_glide_single, bomb_250_glide_double, bomb_250_glide_internal, bomb_250_glide_internalx2, bomb_250_glide_internalx3, bomb_250_glide_internalx8, bomb_250_glide_rotaryx30, bomb_250_glide_rotaryx10, bomb_250_glide_internalx18.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -11444,7 +11256,6 @@
    "cost_musd": 2.5,
    "armor_tier": 1.0,
    "summary": "Upon arrival within 2.5km (1.6mi) of the designated target, this 500kg glide bomb dispenses 12 GS25 submunitions capable of independently finding and targeting hostile units in the vicinity.",
-   "description": "GBM-500LR: BOMB. $2.5m. Mass 500 kg. Fired from mounts: bomb_500_glide_single, bomb_500_glide_internalx1, bomb_500_glide_internalx4_flat, bomb_500_glide_internalx6.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -11487,7 +11298,6 @@
    "cost_musd": 0.15,
    "armor_tier": 1.0,
    "summary": "Heavy thermobaric guided bomb capable of devastating soft targets over a wide area. Best used against buildings or lightly defended groups of vehicles.",
-   "description": "Demolition Bomb: BOMB. $0.15m. Mass 10000 kg. Fired from mounts: bomb_demolition_internal, bomb_demolition_internalx1, bomb_demolition_internalx2, bomb_demolition_bayx2.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -11530,7 +11340,6 @@
    "cost_musd": 0.06,
    "armor_tier": 1.0,
    "summary": "This glide bomb deploys folding wings, giving it an extended range from altitude. Guided by an optical seeker during the terminal phase, the PAB-80LR features a small radar cross-section and no IR signature.",
-   "description": "PAB-80LR: BOMB. $0.06m. Mass 125 kg. Fired from mounts: bomb_glide1_double, bomb_glide1_single, bomb_glide1_triple, bomb_glide1_quad, bomb_glide1_quad_inernal, bomb_glide1_double_inernal, bomb_glide1_six_inernal, bomb_glide1_double_line.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -11577,7 +11386,6 @@
    "cost_musd": 0.15,
    "armor_tier": 1.0,
    "summary": "The Auger is a bunker busting gravity bomb with a precision guidance kit. It is capable of penetrating hardened structures before its large warhead detonates.",
-   "description": "GPO-2P Auger: BOMB. $0.15m. Mass 1000 kg. Fired from mounts: bomb_penetrator1_mount, bomb_penetrator1_internalx2, bomb_penetrator1_internalx3, bomb_penetrator1_internalx4.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -11620,7 +11428,6 @@
    "cost_musd": 0.0,
    "armor_tier": 1.0,
    "summary": "?????",
-   "description": "???: ???. $0m. Mass 10 kg. Fired from mounts: bomb_ufo_internal. Needs event content.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -11660,7 +11467,6 @@
    "cost_musd": 28.0,
    "armor_tier": 1.0,
    "summary": "Guided thermonuclear bomb, set to tactical yield. Detonates after a minimum time delay of 8 seconds, and when below 150m (500ft) altitude. For laydown delivery, it will deploy a parachute to allow the bomb to survive impact with the ground when dropped below 300m(1000ft).",
-   "description": "GPO-N (1.5kt): BOMB. $28m. Mass 400 kg. Fired from mounts: nuclearBomb1_internal, nuclearBomb1_internalx2, nuclearBomb1_internalx4, nuclearBomb1_internalx4_stack, nuclearBomb1_external.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.0,
@@ -11704,7 +11510,6 @@
    "cost_musd": 28.0,
    "armor_tier": 1.0,
    "summary": "Guided thermonuclear bomb, set to strategic yield. Detonates after a minimum time delay of 16 seconds, when below 500m (1650ft) altitude. Unless being lofted, level bombing should be carried out at a minimum of 1300m(4300ft).",
-   "description": "GPO-N (250kt): BOMB. $28m. Mass 400 kg. Fired from mounts: nuclearBomb1_strategic_internal, nuclearBomb1_strategic_internalx2, nuclearBomb1_strategic_internalx4, nuclearBomb1_strategic_internalx4_stack, nuclearBomb1_strategic_external.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 0.0,
@@ -11748,7 +11553,6 @@
    "cost_musd": 0.04,
    "armor_tier": 1.0,
    "summary": "25kg optically guided submunition packing a shaped charge warhead",
-   "description": "GS25: MSL. $0.04m. Mass 25 kg.",
    "stats": {
     "armor_tier": 1.0,
     "damage_tolerance": 1.0,
@@ -11788,7 +11592,6 @@
    "cost_musd": 10.0,
    "armor_tier": 0.0,
    "summary": "",
-   "description": "Pilot: PILOT. $10m.",
    "stats": {
     "armor_tier": 0.0,
     "damage_tolerance": 0.0,
@@ -11829,7 +11632,6 @@
     2.5
    ],
    "summary": "Firing .50 caliber ammunition, the 12.7mm machine gun is effective against aircraft and lightly armored surface targets at ranges of up to 1km (0.61 miles).",
-   "description": "12.7mm Rotary Turret: Gun. Range 0-2.5 km. Pierce 160, blast 0. Rounds: 1000.",
    "stats": {
     "ammo": 1000,
     "mass": 300.0,
@@ -11885,7 +11687,6 @@
     1.8
    ],
    "summary": "Firing .50 caliber ammunition, the 12.7mm machine gun is effective against aircraft and lightly armored surface targets at ranges of up to 1km (0.61 miles).",
-   "description": "12.7mm Ammunition: Gun. Range 0-1.8 km. Pierce 160, blast 0. Rounds: 500.",
    "stats": {
     "ammo": 500,
     "mass": 100.0,
@@ -11942,7 +11743,6 @@
     25.0
    ],
    "summary": "An autoloaded 76mm gun, firing fin-stabilised guided projectiles. The gun requires airflow for cooling. It has a maximum firerate of 60RPM for 10 seconds, and can sustain a constant firerate of at least 40 RPM while moving at 500kph",
-   "description": "76mm Cannon (500 rounds): Gun. Range 0-25 km. Best against surface targets. Pierce 700, blast 0.7. Rounds: 500.",
    "stats": {
     "ammo": 500,
     "mass": 5000.0,
@@ -11999,7 +11799,6 @@
     15.0
    ],
    "summary": "Medium-range heat seeking missile ideal for attacking fast and maneuverable aircraft",
-   "description": "MMR-S3 x2: Anti-air missile. Seeker: IRSeeker. Range 1-15 km. Best against air targets. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 240.0,
@@ -12080,7 +11879,6 @@
     15.0
    ],
    "summary": "Medium-range heat seeking missile ideal for attacking fast and maneuverable aircraft",
-   "description": "MMR-S3 x2: Anti-air missile. Seeker: IRSeeker. Range 1-15 km. Best against air targets. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 200.0,
@@ -12152,7 +11950,6 @@
     15.0
    ],
    "summary": "Medium-range heat seeking missile ideal for attacking fast and maneuverable aircraft",
-   "description": "MMR-S3 x3: Anti-air missile. Seeker: IRSeeker. Range 1-15 km. Best against air targets. Rounds: 3.",
    "stats": {
     "ammo": 3,
     "mass": 300.0,
@@ -12213,7 +12010,6 @@
     15.0
    ],
    "summary": "Medium-range heat seeking missile ideal for attacking fast and maneuverable aircraft",
-   "description": "MMR-S3: Anti-air missile. Seeker: IRSeeker. Range 1-15 km. Best against air targets.",
    "stats": {
     "ammo": 1,
     "mass": 120.0,
@@ -12340,7 +12136,6 @@
     15.0
    ],
    "summary": "Medium-range heat seeking missile ideal for attacking fast and maneuverable aircraft",
-   "description": "MMR-S3: Anti-air missile. Seeker: IRSeeker. Range 1-15 km. Best against air targets.",
    "stats": {
     "ammo": 1,
     "mass": 100.0,
@@ -12397,7 +12192,6 @@
     15.0
    ],
    "summary": "Medium-range heat seeking missile ideal for attacking fast and maneuverable aircraft",
-   "description": "MMR-S3 x3: Anti-air missile. Seeker: IRSeeker. Range 1-15 km. Best against air targets. Rounds: 3.",
    "stats": {
     "ammo": 3,
     "mass": 360.0,
@@ -12454,7 +12248,6 @@
     35.0
    ],
    "summary": "Using a combination of inertial guidance and terminal radar homing, the Scythe can engage aerial targets at beyond visual range",
-   "description": "AAM-29 Scythe x2: Anti-air missile. Seeker: ARHSeeker. Range 2-35 km. Best against air targets. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 370.0,
@@ -12525,7 +12318,6 @@
     35.0
    ],
    "summary": "Using a combination of inertial guidance and terminal radar homing, the Scythe can engage aerial targets at beyond visual range",
-   "description": "AAM-29 Scythe x2: Anti-air missile. Seeker: ARHSeeker. Range 2-35 km. Best against air targets. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 320.0,
@@ -12582,7 +12374,6 @@
     35.0
    ],
    "summary": "Using a combination of inertial guidance and terminal radar homing, the Scythe can engage aerial targets at beyond visual range",
-   "description": "AAM-29 Scythe: Anti-air missile. Seeker: ARHSeeker. Range 2-35 km. Best against air targets.",
    "stats": {
     "ammo": 1,
     "mass": 185.0,
@@ -12683,7 +12474,6 @@
     35.0
    ],
    "summary": "Using a combination of inertial guidance and terminal radar homing, the Scythe can engage aerial targets at beyond visual range",
-   "description": "AAM-29 Scythe: Anti-air missile. Seeker: ARHSeeker. Range 2-35 km. Best against air targets.",
    "stats": {
     "ammo": 1,
     "mass": 160.0,
@@ -12749,7 +12539,6 @@
     35.0
    ],
    "summary": "Using a combination of inertial guidance and terminal radar homing, the Scythe can engage aerial targets at beyond visual range",
-   "description": "AAM-29 Scythe x3: Anti-air missile. Seeker: ARHSeeker. Range 2-35 km. Best against air targets. Rounds: 3.",
    "stats": {
     "ammo": 3,
     "mass": 555.0,
@@ -12806,7 +12595,6 @@
     35.0
    ],
    "summary": "Using a combination of inertial guidance and terminal radar homing, the Scythe can engage aerial targets at beyond visual range",
-   "description": "AAM-29 Scythe x3: Anti-air missile. Seeker: ARHSeeker. Range 2-35 km. Best against air targets. Rounds: 3.",
    "stats": {
     "ammo": 3,
     "mass": 480.0,
@@ -12867,7 +12655,6 @@
     35.0
    ],
    "summary": "Using a combination of inertial guidance and terminal radar homing, the Scythe can engage aerial targets at beyond visual range",
-   "description": "AAM-29 Scythe x8: Anti-air missile. Seeker: ARHSeeker. Range 2-35 km. Best against air targets. Rounds: 8.",
    "stats": {
     "ammo": 8,
     "mass": 1280.0,
@@ -12928,7 +12715,6 @@
     10.0
    ],
    "summary": "Compact and maneuverable short-range heat seeking missile, ideal for defensive anti-air use",
-   "description": "IRM-S2 x2: Anti-air missile. Seeker: IRSeeker. Range 0.5-10 km. Best against air targets. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 150.0,
@@ -12998,7 +12784,6 @@
     10.0
    ],
    "summary": "Compact and maneuverable short-range heat seeking missile, ideal for defensive anti-air use",
-   "description": "IRM-S2 x2: Anti-air missile. Seeker: IRSeeker. Range 0.5-10 km. Best against air targets. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 120.0,
@@ -13048,7 +12833,6 @@
     10.0
    ],
    "summary": "Compact and maneuverable short-range heat seeking missile, ideal for defensive anti-air use",
-   "description": "IRM-S2 x4: Anti-air missile. Seeker: IRSeeker. Range 0.5-10 km. Best against air targets. Rounds: 4.",
    "stats": {
     "ammo": 4,
     "mass": 240.0,
@@ -13109,7 +12893,6 @@
     10.0
    ],
    "summary": "Compact and maneuverable short-range heat seeking missile, ideal for defensive anti-air use",
-   "description": "IRM-S2: Anti-air missile. Seeker: IRSeeker. Range 0.5-10 km. Best against air targets.",
    "stats": {
     "ammo": 1,
     "mass": 75.0,
@@ -13178,7 +12961,6 @@
     10.0
    ],
    "summary": "Compact and maneuverable short-range heat seeking missile, ideal for defensive anti-air use",
-   "description": "IRM-S2: Anti-air missile. Seeker: IRSeeker. Range 0.5-10 km. Best against air targets.",
    "stats": {
     "ammo": 1,
     "mass": 60.0,
@@ -13250,7 +13032,6 @@
     10.0
    ],
    "summary": "Compact and maneuverable short-range heat seeking missile, ideal for defensive anti-air use",
-   "description": "IRM-S2 x3: Anti-air missile. Seeker: IRSeeker. Range 0.5-10 km. Best against air targets. Rounds: 3.",
    "stats": {
     "ammo": 3,
     "mass": 180.0,
@@ -13307,7 +13088,6 @@
     10.0
    ],
    "summary": "Compact and maneuverable short-range heat seeking missile, ideal for defensive anti-air use",
-   "description": "IRM-S2 x3: Anti-air missile. Seeker: IRSeeker. Range 0.5-10 km. Best against air targets. Rounds: 3.",
    "stats": {
     "ammo": 3,
     "mass": 180.0,
@@ -13374,7 +13154,6 @@
     100.0
    ],
    "summary": "Long-range air-to-air missile using a ramjet sustainer motor for beyond visual range (BVR) engagements. The AAM-36 takes approximately 20 seconds to reach a top speed of Mach 4.",
-   "description": "AAM-36 Scimitar x2: Anti-air missile. Seeker: ARHSeeker. Range 5-100 km. Best against air targets. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 480.0,
@@ -13445,7 +13224,6 @@
     100.0
    ],
    "summary": "Long-range air-to-air missile using a ramjet sustainer motor for beyond visual range (BVR) engagements. The AAM-36 takes approximately 20 seconds to reach a top speed of Mach 4.",
-   "description": "AAM-36 Scimitar x2: Anti-air missile. Seeker: ARHSeeker. Range 5-100 km. Best against air targets. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 400.0,
@@ -13495,7 +13273,6 @@
     100.0
    ],
    "summary": "Long-range air-to-air missile using a ramjet sustainer motor for beyond visual range (BVR) engagements. The AAM-36 takes approximately 20 seconds to reach a top speed of Mach 4.",
-   "description": "AAM-36 Scimitar x2: Anti-air missile. Seeker: ARHSeeker. Range 5-100 km. Best against air targets. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 400.0,
@@ -13552,7 +13329,6 @@
     100.0
    ],
    "summary": "Long-range air-to-air missile using a ramjet sustainer motor for beyond visual range (BVR) engagements. The AAM-36 takes approximately 20 seconds to reach a top speed of Mach 4.",
-   "description": "AAM-36 Scimitar: Anti-air missile. Seeker: ARHSeeker. Range 5-100 km. Best against air targets.",
    "stats": {
     "ammo": 1,
     "mass": 240.0,
@@ -13631,7 +13407,6 @@
     100.0
    ],
    "summary": "Long-range air-to-air missile using a ramjet sustainer motor for beyond visual range (BVR) engagements. The AAM-36 takes approximately 20 seconds to reach a top speed of Mach 4.",
-   "description": "AAM-36 Scimitar: Anti-air missile. Seeker: ARHSeeker. Range 5-100 km. Best against air targets.",
    "stats": {
     "ammo": 1,
     "mass": 200.0,
@@ -13692,7 +13467,6 @@
     100.0
    ],
    "summary": "Long-range air-to-air missile using a ramjet sustainer motor for beyond visual range (BVR) engagements. The AAM-36 takes approximately 20 seconds to reach a top speed of Mach 4.",
-   "description": "AAM-36 Scimitar x3: Anti-air missile. Seeker: ARHSeeker. Range 5-100 km. Best against air targets. Rounds: 3.",
    "stats": {
     "ammo": 3,
     "mass": 600.0,
@@ -13753,7 +13527,6 @@
     100.0
    ],
    "summary": "Long-range air-to-air missile using a ramjet sustainer motor for beyond visual range (BVR) engagements. The AAM-36 takes approximately 20 seconds to reach a top speed of Mach 4.",
-   "description": "AAM-36 Scimitar x8: Anti-air missile. Seeker: ARHSeeker. Range 5-100 km. Best against air targets. Rounds: 8.",
    "stats": {
     "ammo": 8,
     "mass": 1600.0,
@@ -13814,7 +13587,6 @@
     10.0
    ],
    "summary": "Effective against ground targets or slow-flying aircraft at ranges of up to 8km, the AGM-48 can maneuver erratically to make interception difficult.",
-   "description": "AGM-48 x2: Anti-surface missile. Seeker: OpticalSeeker. Range 1-10 km. Best against surface targets. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 150.0,
@@ -13902,7 +13674,6 @@
     10.0
    ],
    "summary": "Effective against ground targets or slow-flying aircraft at ranges of up to 8km, the AGM-48 can maneuver erratically to make interception difficult.",
-   "description": "AGM-48 x2: Anti-surface missile. Seeker: OpticalSeeker. Range 1-10 km. Best against surface targets. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 100.0,
@@ -13981,7 +13752,6 @@
     10.0
    ],
    "summary": "Effective against ground targets or slow-flying aircraft at ranges of up to 8km, the AGM-48 can maneuver erratically to make interception difficult.",
-   "description": "AGM-48 x2: Anti-surface missile. Seeker: OpticalSeeker. Range 1-10 km. Best against surface targets. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 50.0,
@@ -14038,7 +13808,6 @@
     10.0
    ],
    "summary": "Effective against ground targets or slow-flying aircraft at ranges of up to 8km, the AGM-48 can maneuver erratically to make interception difficult.",
-   "description": "AGM-48 x2: Anti-surface missile. Seeker: OpticalSeeker. Range 1-10 km. Best against surface targets. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 115.0,
@@ -14099,7 +13868,6 @@
     10.0
    ],
    "summary": "Effective against ground targets or slow-flying aircraft at ranges of up to 8km, the AGM-48 can maneuver erratically to make interception difficult.",
-   "description": "AGM-48 x20: Anti-surface missile. Seeker: OpticalSeeker. Range 1-10 km. Best against surface targets. Rounds: 20.",
    "stats": {
     "ammo": 20,
     "mass": 1250.0,
@@ -14156,7 +13924,6 @@
     10.0
    ],
    "summary": "Effective against ground targets or slow-flying aircraft at ranges of up to 8km, the AGM-48 can maneuver erratically to make interception difficult.",
-   "description": "AGM-48 x4: Anti-surface missile. Seeker: OpticalSeeker. Range 1-10 km. Best against surface targets. Rounds: 4.",
    "stats": {
     "ammo": 4,
     "mass": 200.0,
@@ -14213,7 +13980,6 @@
     10.0
    ],
    "summary": "Effective against ground targets or slow-flying aircraft at ranges of up to 8km, the AGM-48 can maneuver erratically to make interception difficult.",
-   "description": "AGM-48 x4: Anti-surface missile. Seeker: OpticalSeeker. Range 1-10 km. Best against surface targets. Rounds: 4.",
    "stats": {
     "ammo": 4,
     "mass": 200.0,
@@ -14270,7 +14036,6 @@
     10.0
    ],
    "summary": "Effective against ground targets or slow-flying aircraft at ranges of up to 8km, the AGM-48 can maneuver erratically to make interception difficult.",
-   "description": "AGM-48 x12: Anti-surface missile. Seeker: OpticalSeeker. Range 1-10 km. Best against surface targets. Rounds: 12.",
    "stats": {
     "ammo": 12,
     "mass": 750.0,
@@ -14327,7 +14092,6 @@
     10.0
    ],
    "summary": "Effective against ground targets or slow-flying aircraft at ranges of up to 8km, the AGM-48 can maneuver erratically to make interception difficult.",
-   "description": "AGM-48: Anti-surface missile. Seeker: OpticalSeeker. Range 1-10 km. Best against surface targets.",
    "stats": {
     "ammo": 1,
     "mass": 50.0,
@@ -14418,7 +14182,6 @@
     10.0
    ],
    "summary": "Effective against ground targets or slow-flying aircraft at ranges of up to 8km, the AGM-48 can maneuver erratically to make interception difficult.",
-   "description": "AGM-48: Anti-surface missile. Seeker: OpticalSeeker. Range 1-10 km. Best against surface targets.",
    "stats": {
     "ammo": 1,
     "mass": 50.0,
@@ -14475,7 +14238,6 @@
     10.0
    ],
    "summary": "Effective against ground targets or slow-flying aircraft at ranges of up to 8km, the AGM-48 can maneuver erratically to make interception difficult.",
-   "description": "AGM-48 x3: Anti-surface missile. Seeker: OpticalSeeker. Range 1-10 km. Best against surface targets. Rounds: 3.",
    "stats": {
     "ammo": 3,
     "mass": 150.0,
@@ -14558,7 +14320,6 @@
     8.0
    ],
    "summary": "Designed specifically for anti-armor applications, this short range fire-and-forget missile is ideal for penetrating well protected tanks from any angle.",
-   "description": "ATP-1 x6: Anti-surface missile. Seeker: OpticalSeeker. Range 1-8 km. Best against surface targets. Rounds: 6.",
    "stats": {
     "ammo": 6,
     "mass": 420.0,
@@ -14615,7 +14376,6 @@
     8.0
    ],
    "summary": "Designed specifically for anti-armor applications, this short range fire-and-forget missile is ideal for penetrating well protected tanks from any angle.",
-   "description": "ATP-1 x4: Anti-surface missile. Seeker: OpticalSeeker. Range 1-8 km. Best against surface targets. Rounds: 4.",
    "stats": {
     "ammo": 4,
     "mass": 180.0,
@@ -14672,7 +14432,6 @@
     15.0
    ],
    "summary": "The AGM-68 is a large, optically guided missile capable of destroying structures and heavily armored vehicles. It follows an unpredictable trajectory to avoid interception.",
-   "description": "AGM-68: Anti-surface missile. Seeker: OpticalSeeker. Range 1-15 km. Best against surface targets. Pierce 700, blast 120.",
    "stats": {
     "ammo": 1,
     "mass": 250.0,
@@ -14734,7 +14493,6 @@
     15.0
    ],
    "summary": "The AGM-68 is a large, optically guided missile capable of destroying structures and heavily armored vehicles. It follows an unpredictable trajectory to avoid interception.",
-   "description": "AGM-68 x2: Anti-surface missile. Seeker: OpticalSeeker. Range 1-15 km. Best against surface targets. Pierce 700, blast 120. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 500.0,
@@ -14800,7 +14558,6 @@
     15.0
    ],
    "summary": "The AGM-68 is a large, optically guided missile capable of destroying structures and heavily armored vehicles. It follows an unpredictable trajectory to avoid interception.",
-   "description": "AGM-68 x4: Anti-surface missile. Seeker: OpticalSeeker. Range 1-15 km. Best against surface targets. Pierce 700, blast 120. Rounds: 4.",
    "stats": {
     "ammo": 4,
     "mass": 1000.0,
@@ -14850,7 +14607,6 @@
     15.0
    ],
    "summary": "The AGM-68 is a large, optically guided missile capable of destroying structures and heavily armored vehicles. It follows an unpredictable trajectory to avoid interception.",
-   "description": "AGM-68 x6: Anti-surface missile. Seeker: OpticalSeeker. Range 1-15 km. Best against surface targets. Pierce 700, blast 120. Rounds: 6.",
    "stats": {
     "ammo": 6,
     "mass": 1500.0,
@@ -14900,7 +14656,6 @@
     15.0
    ],
    "summary": "The AGM-68 is a large, optically guided missile capable of destroying structures and heavily armored vehicles. It follows an unpredictable trajectory to avoid interception.",
-   "description": "AGM-68 x8: Anti-surface missile. Seeker: OpticalSeeker. Range 1-15 km. Best against surface targets. Pierce 700, blast 120. Rounds: 8.",
    "stats": {
     "ammo": 8,
     "mass": 2000.0,
@@ -14950,7 +14705,6 @@
     15.0
    ],
    "summary": "The AGM-68 is a large, optically guided missile capable of destroying structures and heavily armored vehicles. It follows an unpredictable trajectory to avoid interception.",
-   "description": "AGM-68: Anti-surface missile. Seeker: OpticalSeeker. Range 1-15 km. Best against surface targets. Pierce 700, blast 120.",
    "stats": {
     "ammo": 1,
     "mass": 250.0,
@@ -15052,7 +14806,6 @@
     15.0
    ],
    "summary": "The AGM-68 is a large, optically guided missile capable of destroying structures and heavily armored vehicles. It follows an unpredictable trajectory to avoid interception.",
-   "description": "AGM-68 x3: Anti-surface missile. Seeker: OpticalSeeker. Range 1-15 km. Best against surface targets. Pierce 700, blast 120. Rounds: 3.",
    "stats": {
     "ammo": 3,
     "mass": 750.0,
@@ -15109,7 +14862,6 @@
     15.0
    ],
    "summary": "The AGM-68 is a large, optically guided missile capable of destroying structures and heavily armored vehicles. It follows an unpredictable trajectory to avoid interception.",
-   "description": "AGM-68 x2: Anti-surface missile. Seeker: OpticalSeeker. Range 1-15 km. Best against surface targets. Pierce 700, blast 120. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 500.0,
@@ -15198,7 +14950,6 @@
     10.0
    ],
    "summary": "This modified AGM-48 replaces the missile's usual warhead with a panoramic optical sensor suite capable of detecting enemy targets and registering them as contacts on faction datalink",
-   "description": "Eyeball Mk.II x2: Anti-surface missile. Seeker: OpticalSeeker. Range 1-10 km. Best against surface targets. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 100.0,
@@ -15295,7 +15046,6 @@
     10.0
    ],
    "summary": "This modified AGM-48 replaces the missile's usual warhead with a panoramic optical sensor suite capable of detecting enemy targets and registering them as contacts on faction datalink",
-   "description": "Eyeball Mk.II x2: Anti-surface missile. Seeker: OpticalSeeker. Range 1-10 km. Best against surface targets. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 150.0,
@@ -15346,7 +15096,6 @@
     11.0
    ],
    "summary": "Unguided air-to-air rocket with a 1.5kt nuclear warhead and a 12-second time delay fuse. Why is this still in the inventory?",
-   "description": "AIR-2 Genie: Nuclear missile. Seeker: OpticalSeeker. Range 10-11 km. Best against air targets. Pierce 700, blast 120. Needs event content.",
    "stats": {
     "ammo": 1,
     "mass": 413.0,
@@ -15442,7 +15191,6 @@
     60.0
    ],
    "summary": "This anti-radiation missile will lock on to radar emissions after launch, making it ideal for attacking SAM sites at beyond visual range.",
-   "description": "ARAD-116 x2: Anti-radiation missile. Seeker: ARMSeeker. Range 1-60 km. Best against radar emitters. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 850.0,
@@ -15504,7 +15252,6 @@
     60.0
    ],
    "summary": "This anti-radiation missile will lock on to radar emissions after launch, making it ideal for attacking SAM sites at beyond visual range.",
-   "description": "ARAD-116 x2: Anti-radiation missile. Seeker: ARMSeeker. Range 1-60 km. Best against radar emitters. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 800.0,
@@ -15561,7 +15308,6 @@
     60.0
    ],
    "summary": "This anti-radiation missile will lock on to radar emissions after launch, making it ideal for attacking SAM sites at beyond visual range.",
-   "description": "ARAD-116 x4: Anti-radiation missile. Seeker: ARMSeeker. Range 1-60 km. Best against radar emitters. Rounds: 4.",
    "stats": {
     "ammo": 4,
     "mass": 800.0,
@@ -15622,7 +15368,6 @@
     60.0
    ],
    "summary": "This anti-radiation missile will lock on to radar emissions after launch, making it ideal for attacking SAM sites at beyond visual range.",
-   "description": "ARAD-116: Anti-radiation missile. Seeker: ARMSeeker. Range 1-60 km. Best against radar emitters.",
    "stats": {
     "ammo": 1,
     "mass": 425.0,
@@ -15707,7 +15452,6 @@
     250.0
    ],
    "summary": "This anti-ship cruise missile can be launched from aircraft or vertically by the Dynamo class Destroyer, using sea-skimming technique and supersonic speeds to penetrate the enemy's air defense systems.",
-   "description": "AShM-300: Cruise missile. Seeker: OpticalSeekerCruiseMissile. Range 5-250 km. Targets below 50 m. Best against surface targets. Pierce 700, blast 120.",
    "stats": {
     "ammo": 1,
     "mass": 600.0,
@@ -15758,7 +15502,6 @@
     250.0
    ],
    "summary": "This anti-ship cruise missile can be launched from aircraft or vertically by the Dynamo class Destroyer, using sea-skimming technique and supersonic speeds to penetrate the enemy's air defense systems.",
-   "description": "AShM-300 x2: Cruise missile. Seeker: OpticalSeekerCruiseMissile. Range 5-250 km. Targets below 50 m. Best against surface targets. Pierce 700, blast 120. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 1200.0,
@@ -15824,7 +15567,6 @@
     250.0
    ],
    "summary": "This anti-ship cruise missile can be launched from aircraft or vertically by the Dynamo class Destroyer, using sea-skimming technique and supersonic speeds to penetrate the enemy's air defense systems.",
-   "description": "AShM-300 x4: Cruise missile. Seeker: OpticalSeekerCruiseMissile. Range 5-250 km. Targets below 50 m. Best against surface targets. Pierce 700, blast 120. Rounds: 4.",
    "stats": {
     "ammo": 4,
     "mass": 2400.0,
@@ -15875,7 +15617,6 @@
     250.0
    ],
    "summary": "This anti-ship cruise missile can be launched from aircraft or vertically by the Dynamo class Destroyer, using sea-skimming technique and supersonic speeds to penetrate the enemy's air defense systems.",
-   "description": "AShM-300 x4: Cruise missile. Seeker: OpticalSeekerCruiseMissile. Range 5-250 km. Targets below 50 m. Best against surface targets. Pierce 700, blast 120. Rounds: 4.",
    "stats": {
     "ammo": 4,
     "mass": 2400.0,
@@ -15946,7 +15687,6 @@
     250.0
    ],
    "summary": "This anti-ship cruise missile can be launched from aircraft or vertically by the Dynamo class Destroyer, using sea-skimming technique and supersonic speeds to penetrate the enemy's air defense systems.",
-   "description": "AShM-300 x6: Cruise missile. Seeker: OpticalSeekerCruiseMissile. Range 5-250 km. Targets below 50 m. Best against surface targets. Pierce 700, blast 120. Rounds: 6.",
    "stats": {
     "ammo": 6,
     "mass": 3600.0,
@@ -15997,7 +15737,6 @@
     250.0
    ],
    "summary": "This anti-ship cruise missile can be launched from aircraft or vertically by the Dynamo class Destroyer, using sea-skimming technique and supersonic speeds to penetrate the enemy's air defense systems.",
-   "description": "AShM-300: Cruise missile. Seeker: OpticalSeekerCruiseMissile. Range 5-250 km. Targets below 50 m. Best against surface targets. Pierce 700, blast 120.",
    "stats": {
     "ammo": 1,
     "mass": 630.0,
@@ -16059,7 +15798,6 @@
     250.0
    ],
    "summary": "This anti-ship cruise missile can be launched from aircraft or vertically by the Dynamo class Destroyer, using sea-skimming technique and supersonic speeds to penetrate the enemy's air defense systems.",
-   "description": "AShM-300: Cruise missile. Seeker: OpticalSeekerCruiseMissile. Range 5-250 km. Targets below 50 m. Best against surface targets. Pierce 700, blast 120. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 630.0,
@@ -16117,7 +15855,6 @@
     100.0
    ],
    "summary": "This anti-ship missile has a very low altitude cruise profile with a pop-up terminal attack mode designed to penetrate ship defenses. Can be deployed from aircraft or launched from an Argus Class Frigate.",
-   "description": "AGM-99 x2: Cruise missile. Seeker: OpticalSeekerCruiseMissile. Range 1-100 km. Targets below 50 m. Best against surface targets. Pierce 150, blast 200. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 960.0,
@@ -16189,7 +15926,6 @@
     100.0
    ],
    "summary": "This anti-ship missile has a very low altitude cruise profile with a pop-up terminal attack mode designed to penetrate ship defenses. Can be deployed from aircraft or launched from an Argus Class Frigate.",
-   "description": "AGM-99: Cruise missile. Seeker: OpticalSeekerCruiseMissile. Range 1-100 km. Targets below 50 m. Best against surface targets. Pierce 150, blast 200.",
    "stats": {
     "ammo": 1,
     "mass": 480.0,
@@ -16247,7 +15983,6 @@
     100.0
    ],
    "summary": "This anti-ship missile has a very low altitude cruise profile with a pop-up terminal attack mode designed to penetrate ship defenses. Can be deployed from aircraft or launched from an Argus Class Frigate.",
-   "description": "AGM-99 x2: Cruise missile. Seeker: OpticalSeekerCruiseMissile. Range 1-100 km. Targets below 50 m. Best against surface targets. Pierce 150, blast 200. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 480.0,
@@ -16305,7 +16040,6 @@
     100.0
    ],
    "summary": "This anti-ship missile has a very low altitude cruise profile with a pop-up terminal attack mode designed to penetrate ship defenses. Can be deployed from aircraft or launched from an Argus Class Frigate.",
-   "description": "AGM-99 x4: Cruise missile. Seeker: OpticalSeekerCruiseMissile. Range 1-100 km. Targets below 50 m. Best against surface targets. Pierce 150, blast 200. Rounds: 4.",
    "stats": {
     "ammo": 4,
     "mass": 1830.0,
@@ -16363,7 +16097,6 @@
     100.0
    ],
    "summary": "This anti-ship missile has a very low altitude cruise profile with a pop-up terminal attack mode designed to penetrate ship defenses. Can be deployed from aircraft or launched from an Argus Class Frigate.",
-   "description": "AGM-99 x6: Cruise missile. Seeker: OpticalSeekerCruiseMissile. Range 1-100 km. Targets below 50 m. Best against surface targets. Pierce 150, blast 200. Rounds: 6.",
    "stats": {
     "ammo": 6,
     "mass": 2730.0,
@@ -16425,7 +16158,6 @@
     100.0
    ],
    "summary": "This anti-ship missile has a very low altitude cruise profile with a pop-up terminal attack mode designed to penetrate ship defenses. Can be deployed from aircraft or launched from an Argus Class Frigate.",
-   "description": "AGM-99: Cruise missile. Seeker: OpticalSeekerCruiseMissile. Range 1-100 km. Targets below 50 m. Best against surface targets. Pierce 150, blast 200.",
    "stats": {
     "ammo": 1,
     "mass": 480.0,
@@ -16500,7 +16232,6 @@
     60.0
    ],
    "summary": "Long-range anti-surface missile employing a quasi-ballistic trajectory, allowing it to reach distant targets at supersonic speeds.",
-   "description": "Tusko-B (HE) x2: Anti-surface missile. Seeker: OpticalSeeker. Range 3-60 km. Best against surface targets. Pierce 1500, blast 200. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 1300.0,
@@ -16550,7 +16281,6 @@
     60.0
    ],
    "summary": "Long-range anti-surface missile employing a quasi-ballistic trajectory, allowing it to reach distant targets at supersonic speeds.",
-   "description": "Tusko-B (HE) x4: Anti-surface missile. Seeker: OpticalSeeker. Range 3-60 km. Best against surface targets. Pierce 1500, blast 200. Rounds: 4.",
    "stats": {
     "ammo": 4,
     "mass": 2600.0,
@@ -16607,7 +16337,6 @@
     60.0
    ],
    "summary": "Long-range anti-surface missile employing a quasi-ballistic trajectory, allowing it to reach distant targets at supersonic speeds.",
-   "description": "Tusko-B (HE) x4: Anti-surface missile. Seeker: OpticalSeeker. Range 3-60 km. Best against surface targets. Pierce 1500, blast 200. Rounds: 4.",
    "stats": {
     "ammo": 4,
     "mass": 2600.0,
@@ -16677,7 +16406,6 @@
     60.0
    ],
    "summary": "Long-range anti-surface missile employing a quasi-ballistic trajectory, allowing it to reach distant targets at supersonic speeds.",
-   "description": "Tusko-B (HE): Anti-surface missile. Seeker: OpticalSeeker. Range 3-60 km. Best against surface targets. Pierce 1500, blast 200.",
    "stats": {
     "ammo": 1,
     "mass": 685.0,
@@ -16752,7 +16480,6 @@
     4.0
    ],
    "summary": "Short-range anti-tank guided missile designed for knocking out vehicles, emplacements,  and small buildings",
-   "description": "AT-145 x4: Anti-surface missile. Seeker: OpticalSeeker. Range 0.5-4 km. Targets below 200 m. Best against surface targets. Rounds: 4.",
    "stats": {
     "ammo": 4,
     "mass": 200.0,
@@ -16814,7 +16541,6 @@
     250.0
    ],
    "summary": "Designed for long-range precision strikes against high value targets, this tactical ballistic missile leaves the atmosphere before reentering on a steep trajectory, exceeding Mach 4 on impact. The Piledriver is virtually impossible to intercept without long range missile defenses in the vicinity of the target.",
-   "description": "Piledriver TBM x2: Ballistic missile. Seeker: BallisticMissileGuidance. Range 20-250 km. Best against surface targets. Pierce 2500, blast 200. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 5000.0,
@@ -16881,7 +16607,6 @@
     250.0
    ],
    "summary": "Designed for long-range precision strikes against high value targets, this tactical ballistic missile leaves the atmosphere before reentering on a steep trajectory, exceeding Mach 4 on impact. The Piledriver is virtually impossible to intercept without long range missile defenses in the vicinity of the target.",
-   "description": "Piledriver TBM: Ballistic missile. Seeker: BallisticMissileGuidance. Range 20-250 km. Best against surface targets. Pierce 2500, blast 200.",
    "stats": {
     "ammo": 1,
     "mass": 2500.0,
@@ -16940,7 +16665,6 @@
     250.0
    ],
    "summary": "Designed for long-range precision strikes against high value targets, this tactical ballistic missile leaves the atmosphere before reentering on a steep trajectory, exceeding Mach 4 on impact. The Piledriver is virtually impossible to intercept without long range missile defenses in the vicinity of the target.",
-   "description": "Piledriver TBM (20kt) x2: Ballistic missile. Seeker: BallisticMissileGuidance. Range 20-250 km. Best against surface targets. Pierce 1500, blast 200. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 5000.0,
@@ -17008,7 +16732,6 @@
     250.0
    ],
    "summary": "Designed for long-range precision strikes against high value targets, this tactical ballistic missile leaves the atmosphere before reentering on a steep trajectory, exceeding Mach 4 on impact. The Piledriver is virtually impossible to intercept without long range missile defenses in the vicinity of the target.",
-   "description": "Piledriver TBM (20kt): Ballistic missile. Seeker: BallisticMissileGuidance. Range 20-250 km. Best against surface targets. Pierce 1500, blast 200.",
    "stats": {
     "ammo": 1,
     "mass": 2500.0,
@@ -17060,7 +16783,6 @@
     "countermeasure"
    ],
    "summary": "GX-5 Power Module: RadarJammer",
-   "description": "GX-5 Power Module: Countermeasure.",
    "stats": {
     "ammo": 1,
     "mass": 200.0,
@@ -17095,7 +16817,6 @@
     "slingloadHook"
    ],
    "summary": "A cargo hook with a 20m (65ft) line for slinging external loads and recovering downed pilots.",
-   "description": "Cargo Hook: Sling hook.",
    "stats": {
     "ammo": 2,
     "mass": 20000.0,
@@ -17150,7 +16871,6 @@
     1000.0
    ],
    "summary": "Flying at subsonic speeds along a terrain-hugging flight path, this cruise missile is difficult to detect and can overwhelm defenses in large numbers.",
-   "description": "ALM-C450: Cruise missile. Seeker: OpticalSeekerCruiseMissile. Range 2-1000 km. Targets below 100 m. Best against surface targets. Pierce 700, blast 120.",
    "stats": {
     "ammo": 1,
     "mass": 900.0,
@@ -17201,7 +16921,6 @@
     1000.0
    ],
    "summary": "Flying at subsonic speeds along a terrain-hugging flight path, this cruise missile is difficult to detect and can overwhelm defenses in large numbers.",
-   "description": "ALM-C450 x2: Cruise missile. Seeker: OpticalSeekerCruiseMissile. Range 2-1000 km. Targets below 100 m. Best against surface targets. Pierce 700, blast 120. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 1800.0,
@@ -17267,7 +16986,6 @@
     1000.0
    ],
    "summary": "Flying at subsonic speeds along a terrain-hugging flight path, this cruise missile is difficult to detect and can overwhelm defenses in large numbers.",
-   "description": "ALM-C450 x3: Cruise missile. Seeker: OpticalSeekerCruiseMissile. Range 2-1000 km. Targets below 100 m. Best against surface targets. Pierce 700, blast 120. Rounds: 3.",
    "stats": {
     "ammo": 3,
     "mass": 2700.0,
@@ -17318,7 +17036,6 @@
     1000.0
    ],
    "summary": "Flying at subsonic speeds along a terrain-hugging flight path, this cruise missile is difficult to detect and can overwhelm defenses in large numbers.",
-   "description": "ALM-C450 x4: Cruise missile. Seeker: OpticalSeekerCruiseMissile. Range 2-1000 km. Targets below 100 m. Best against surface targets. Pierce 700, blast 120. Rounds: 4.",
    "stats": {
     "ammo": 4,
     "mass": 3600.0,
@@ -17380,7 +17097,6 @@
     1000.0
    ],
    "summary": "Flying at subsonic speeds along a terrain-hugging flight path, this cruise missile is difficult to detect and can overwhelm defenses in large numbers.",
-   "description": "ALM-C450 x6: Cruise missile. Seeker: OpticalSeekerCruiseMissile. Range 2-1000 km. Targets below 100 m. Best against surface targets. Pierce 700, blast 120. Rounds: 6.",
    "stats": {
     "ammo": 6,
     "mass": 5400.0,
@@ -17432,7 +17148,6 @@
     1000.0
    ],
    "summary": "The ALND-4 (Air Launched Nuclear Deterrent) is a long range subsonic cruise missile carrying a tactical nuclear warhead.",
-   "description": "ALND-4 (20kt) x2: Cruise missile. Seeker: OpticalSeekerCruiseMissile. Range 5-1000 km. Targets below 100 m. Best against surface targets. Pierce 700, blast 120. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 2560.0,
@@ -17488,7 +17203,6 @@
     "countermeasure"
    ],
    "summary": "Radar ECM pod: a RadarJammer named Radar ECM (jamming intensity 4, power use 25).",
-   "description": "ECM Pod: Countermeasure. Rounds: 1000.",
    "stats": {
     "ammo": 1000,
     "mass": 200.0,
@@ -17544,7 +17258,6 @@
     1.8
    ],
    "summary": "Firing .50 caliber ammunition, the 12.7mm machine gun is effective against aircraft and lightly armored surface targets at ranges of up to 1km (0.61 miles).",
-   "description": "12.7mm Gunpod: Gun. Range 0-1.8 km. Pierce 160, blast 0. Rounds: 500.",
    "stats": {
     "ammo": 500,
     "mass": 100.0,
@@ -17613,7 +17326,6 @@
     2.2
    ],
    "summary": "Allowing a traverse range from -10 to +10 degrees and an elevation range from -20 to +5 degrees, this aimable cannon pod is effective against light armor or aircraft at distances of up to 2000m.",
-   "description": "25mm Flex Mount Gunpod: Gun. Range 0-2.2 km. Pierce 420, blast 0.04. Rounds: 250.",
    "stats": {
     "ammo": 250,
     "mass": 400.0,
@@ -17688,7 +17400,6 @@
     5.0
    ],
    "summary": "Carried by air defense vehicles and light aircraft, this heat-seeking missile is effective against air targets at a range up to 5km",
-   "description": "IRM-S1 x2: Anti-air missile. Seeker: IRSeeker. Range 0.2-5 km. Targets below 10000 m. Best against air targets. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 40.0,
@@ -17767,7 +17478,6 @@
     5.0
    ],
    "summary": "Carried by air defense vehicles and light aircraft, this heat-seeking missile is effective against air targets at a range up to 5km",
-   "description": "IRM-S1 x2: Anti-air missile. Seeker: IRSeeker. Range 0.2-5 km. Targets below 10000 m. Best against air targets. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 20.0,
@@ -17824,7 +17534,6 @@
     5.0
    ],
    "summary": "Carried by air defense vehicles and light aircraft, this heat-seeking missile is effective against air targets at a range up to 5km",
-   "description": "IRM-S1: Anti-air missile. Seeker: IRSeeker. Range 0.2-5 km. Targets below 10000 m. Best against air targets.",
    "stats": {
     "ammo": 1,
     "mass": 20.0,
@@ -17874,7 +17583,6 @@
     5.0
    ],
    "summary": "Carried by air defense vehicles and light aircraft, this heat-seeking missile is effective against air targets at a range up to 5km",
-   "description": "IRM-S1 x3: Anti-air missile. Seeker: IRSeeker. Range 0.2-5 km. Targets below 10000 m. Best against air targets. Rounds: 3.",
    "stats": {
     "ammo": 3,
     "mass": 60.0,
@@ -17930,7 +17638,6 @@
     0.05
    ],
    "summary": "Solid rocket booster pair for assisted short landings",
-   "description": "JAL Rockets: Other. Range 0-0.05 km. Targets below 50 m.",
    "stats": {
     "ammo": 1,
     "mass": 20000.0,
@@ -17986,7 +17693,6 @@
     0.05
    ],
    "summary": "Solid rocket booster pair for assisted short takeoffs",
-   "description": "JATO Rockets: Other. Range 0-0.05 km. Targets below 50 m.",
    "stats": {
     "ammo": 1,
     "mass": 20000.0,
@@ -18043,7 +17749,6 @@
     50.0
    ],
    "summary": "Directional offensive jammer, capable of blinding one targeted radar per pod at ranges of up to 50km.",
-   "description": "Radar Jamming Pod: Jammer. Range 0-50 km.",
    "stats": {
     "ammo": 1,
     "mass": 420.0,
@@ -18109,7 +17814,6 @@
     150.0
    ],
    "summary": "Powerful long-range all-aspect radar, optimized for spotting high-altitude threats. Due to high power usage, this system cannot function without a dedicated onboard power module.",
-   "description": "AESA Radar: Radar. Range 0-150 km.",
    "stats": {
     "ammo": 1,
     "mass": 3600.0,
@@ -18162,7 +17866,6 @@
     100.0
    ],
    "summary": "Powerful long-range all-aspect radar, capable of spotting aircraft even at altitudes as low as 5m (16ft)",
-   "description": "Radome: Radar. Range 0-100 km.",
    "stats": {
     "ammo": 0,
     "mass": 3600.0,
@@ -18215,7 +17918,6 @@
     8.0
    ],
    "summary": "Medium range 127mm rocket with a laser guidance package providing limited maneuverability. Launching aircraft must aim at the target and keep it selected to provide guidance.",
-   "description": "AGR-24 Kingpin x4: Anti-surface missile. Seeker: LaserSeeker. Range 0.5-8 km. Targets below 1000 m. Best against air targets, surface targets. Rounds: 4.",
    "stats": {
     "ammo": 4,
     "mass": 292.0,
@@ -18360,7 +18062,6 @@
     8.0
    ],
    "summary": "Medium range 127mm rocket with a laser guidance package providing limited maneuverability. Launching aircraft must aim at the target and keep it selected to provide guidance.",
-   "description": "AGR-24 Kingpin x12: Anti-surface missile. Seeker: LaserSeeker. Range 0.5-8 km. Targets below 1000 m. Best against air targets, surface targets. Rounds: 12.",
    "stats": {
     "ammo": 12,
     "mass": 876.0,
@@ -18422,7 +18123,6 @@
     6.0
    ],
    "summary": "Short range 70mm rocket with a laser guidance package providing limited maneuverability. Launching aircraft must aim at the target and keep it selected to provide guidance.",
-   "description": "AGR-18 Lynchpin x7: Anti-surface missile. Seeker: LaserSeeker. Range 0.5-6 km. Targets below 1000 m. Best against air targets, surface targets. Rounds: 7.",
    "stats": {
     "ammo": 7,
     "mass": 127.0,
@@ -18527,7 +18227,6 @@
     6.0
    ],
    "summary": "Short range 70mm rocket with a laser guidance package providing limited maneuverability. Launching aircraft must aim at the target and keep it selected to provide guidance.",
-   "description": "AGR-18 Lynchpin x21: Anti-surface missile. Seeker: LaserSeeker. Range 0.5-6 km. Targets below 1000 m. Best against air targets, surface targets. Rounds: 21.",
    "stats": {
     "ammo": 21,
     "mass": 381.0,
@@ -18579,7 +18278,6 @@
     "tailHook"
    ],
    "summary": "Arrestor tail hook: a hooked aircraft can land on a carrier deck.",
-   "description": "Tail Hook: Tail hook.",
    "stats": {
     "ammo": 0,
     "mass": 75.0,
@@ -18609,7 +18307,6 @@
     "tailHook"
    ],
    "summary": "Arrestor tail hook: a hooked aircraft can land on a carrier deck.",
-   "description": "Tail Hook: Tail hook.",
    "stats": {
     "ammo": 0,
     "mass": 50.0,
@@ -18639,7 +18336,6 @@
     "troops"
    ],
    "summary": "Group of 8 troops which stay with the aircraft, providing the ability to capture buildings and airbases when landed nearby",
-   "description": "Infantry Squad: Troops.",
    "stats": {
     "ammo": 1,
     "mass": 20000.0,
@@ -18683,7 +18379,6 @@
     "troops"
    ],
    "summary": "Group of 8 troops which stay with the aircraft, providing the ability to capture buildings and airbases when landed nearby",
-   "description": "Infantry Squad: Troops.",
    "stats": {
     "ammo": 1,
     "mass": 20000.0,
@@ -18732,7 +18427,6 @@
     1.8
    ],
    "summary": "Firing .50 caliber ammunition, the 12.7mm machine gun is effective against aircraft and lightly armored surface targets at ranges of up to 1km (0.61 miles).",
-   "description": "12.7mm Machine Gun (600 rounds): Gun. Range 0-1.8 km. Pierce 160, blast 0. Rounds: 600.",
    "stats": {
     "ammo": 600,
     "mass": 400.0,
@@ -18789,7 +18483,6 @@
     2.2
    ],
    "summary": "Automatic grenade launcher firing low-velocity 40mm explosive rounds, ideal for destroying small buildings or groups of lightly-armored targets",
-   "description": "40mm GMG (192 rounds): Gun. Range 0.03-2.2 km. Targets below 100 m. Pierce 650, blast 0.3. Rounds: 192.",
    "stats": {
     "ammo": 192,
     "mass": 400.0,
@@ -18841,7 +18534,6 @@
     "mountedUnit"
    ],
    "summary": "Small combat drone in airdrop configuration, with an air-to-air loadout.",
-   "description": "Q-4D (A2A): Other. Best against air targets, surface targets.",
    "stats": {
     "ammo": 1,
     "mass": 10000.0,
@@ -18889,7 +18581,6 @@
     "mountedUnit"
    ],
    "summary": "Small combat drone in airdrop configuration, with an air-to-ground loadout",
-   "description": "Q-4D (A2G): Other. Best against air targets, surface targets.",
    "stats": {
     "ammo": 1,
     "mass": 10000.0,
@@ -18937,7 +18628,6 @@
     "cargo"
    ],
    "summary": "Cargo",
-   "description": "Custom Cargo: Cargo.",
    "stats": {
     "ammo": 0,
     "mass": 20000.0,
@@ -19011,7 +18701,6 @@
     2.0
    ],
    "summary": "Slower firing than its rotary counterparts, the 27mm Autocannon packs a heavier punch and is effective against both aircraft and moderately armored surface targets.",
-   "description": "27mm DP Ammunition: Gun. Range 0-2 km. Pierce 500, blast 0.05. Rounds: 540.",
    "stats": {
     "ammo": 540,
     "mass": 278.0,
@@ -19068,7 +18757,6 @@
     4.0
    ],
    "summary": "A small optically guided 125kg bomb, ideal for destroying vehicles and small buildings in low level attacks.",
-   "description": "PAB-125 x2: Bomb. Seeker: OpticalSeekerBomb. Range 0-4 km. Targets below 100 m. Pierce 250, blast 150. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 250.0,
@@ -19160,7 +18848,6 @@
     4.0
    ],
    "summary": "A small optically guided 125kg bomb, ideal for destroying vehicles and small buildings in low level attacks.",
-   "description": "PAB-125 x2: Bomb. Seeker: OpticalSeekerBomb. Range 0-4 km. Targets below 100 m. Pierce 250, blast 150. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 250.0,
@@ -19221,7 +18908,6 @@
     4.0
    ],
    "summary": "A small optically guided 125kg bomb, ideal for destroying vehicles and small buildings in low level attacks.",
-   "description": "PAB-125 x2: Bomb. Seeker: OpticalSeekerBomb. Range 0-4 km. Targets below 100 m. Pierce 250, blast 150. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 250.0,
@@ -19271,7 +18957,6 @@
     4.0
    ],
    "summary": "A small optically guided 125kg bomb, ideal for destroying vehicles and small buildings in low level attacks.",
-   "description": "PAB-125 x2: Bomb. Seeker: OpticalSeekerBomb. Range 0-4 km. Targets below 100 m. Pierce 250, blast 150. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 250.0,
@@ -19328,7 +19013,6 @@
     4.0
    ],
    "summary": "A small optically guided 125kg bomb, ideal for destroying vehicles and small buildings in low level attacks.",
-   "description": "PAB-125 x4: Bomb. Seeker: OpticalSeekerBomb. Range 0-4 km. Targets below 100 m. Pierce 250, blast 150. Rounds: 4.",
    "stats": {
     "ammo": 4,
     "mass": 500.0,
@@ -19395,7 +19079,6 @@
     4.0
    ],
    "summary": "A small optically guided 125kg bomb, ideal for destroying vehicles and small buildings in low level attacks.",
-   "description": "PAB-125 x6: Bomb. Seeker: OpticalSeekerBomb. Range 0-4 km. Targets below 100 m. Pierce 250, blast 150. Rounds: 6.",
    "stats": {
     "ammo": 6,
     "mass": 750.0,
@@ -19456,7 +19139,6 @@
     4.0
    ],
    "summary": "A small optically guided 125kg bomb, ideal for destroying vehicles and small buildings in low level attacks.",
-   "description": "PAB-125 x4: Bomb. Seeker: OpticalSeekerBomb. Range 0-4 km. Targets below 100 m. Pierce 250, blast 150. Rounds: 4.",
    "stats": {
     "ammo": 4,
     "mass": 500.0,
@@ -19506,7 +19188,6 @@
     4.0
    ],
    "summary": "A small optically guided 125kg bomb, ideal for destroying vehicles and small buildings in low level attacks.",
-   "description": "PAB-125: Bomb. Seeker: OpticalSeekerBomb. Range 0-4 km. Targets below 100 m. Pierce 250, blast 150.",
    "stats": {
     "ammo": 1,
     "mass": 125.0,
@@ -19567,7 +19248,6 @@
     4.0
    ],
    "summary": "A small optically guided 125kg bomb, ideal for destroying vehicles and small buildings in low level attacks.",
-   "description": "PAB-125 x3: Bomb. Seeker: OpticalSeekerBomb. Range 0-4 km. Targets below 100 m. Pierce 250, blast 150. Rounds: 3.",
    "stats": {
     "ammo": 3,
     "mass": 375.0,
@@ -19637,7 +19317,6 @@
     10.0
    ],
    "summary": "Optically guided 250kg bomb, fitted with range extension kit to allow it to glide over long distances.",
-   "description": "PAB-250LR x2: Glide bomb. Seeker: OpticalSeeker. Range 1-10 km. Targets below 100 m. Best against surface targets. Pierce 350, blast 250. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 540.0,
@@ -19727,7 +19406,6 @@
     10.0
    ],
    "summary": "Optically guided 250kg bomb, fitted with range extension kit to allow it to glide over long distances.",
-   "description": "PAB-250LR: Glide bomb. Seeker: OpticalSeeker. Range 1-10 km. Targets below 100 m. Best against surface targets. Pierce 350, blast 250.",
    "stats": {
     "ammo": 1,
     "mass": 270.0,
@@ -19777,7 +19455,6 @@
     10.0
    ],
    "summary": "Optically guided 250kg bomb, fitted with range extension kit to allow it to glide over long distances.",
-   "description": "PAB-250LR x18: Glide bomb. Seeker: OpticalSeeker. Range 1-10 km. Targets below 100 m. Best against surface targets. Pierce 350, blast 250. Rounds: 18.",
    "stats": {
     "ammo": 18,
     "mass": 2160.0,
@@ -19834,7 +19511,6 @@
     10.0
    ],
    "summary": "Optically guided 250kg bomb, fitted with range extension kit to allow it to glide over long distances.",
-   "description": "PAB-250LR x2: Glide bomb. Seeker: OpticalSeeker. Range 1-10 km. Targets below 100 m. Best against surface targets. Pierce 350, blast 250. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 540.0,
@@ -19906,7 +19582,6 @@
     10.0
    ],
    "summary": "Optically guided 250kg bomb, fitted with range extension kit to allow it to glide over long distances.",
-   "description": "PAB-250LR x3: Glide bomb. Seeker: OpticalSeeker. Range 1-10 km. Targets below 100 m. Best against surface targets. Pierce 350, blast 250. Rounds: 3.",
    "stats": {
     "ammo": 3,
     "mass": 810.0,
@@ -19967,7 +19642,6 @@
     10.0
    ],
    "summary": "Optically guided 250kg bomb, fitted with range extension kit to allow it to glide over long distances.",
-   "description": "PAB-250LR x8: Glide bomb. Seeker: OpticalSeeker. Range 1-10 km. Targets below 100 m. Best against surface targets. Pierce 350, blast 250. Rounds: 8.",
    "stats": {
     "ammo": 8,
     "mass": 2160.0,
@@ -20028,7 +19702,6 @@
     10.0
    ],
    "summary": "Optically guided 250kg bomb, fitted with range extension kit to allow it to glide over long distances.",
-   "description": "PAB-250LR x10: Glide bomb. Seeker: OpticalSeeker. Range 1-10 km. Targets below 100 m. Best against surface targets. Pierce 350, blast 250. Rounds: 30.",
    "stats": {
     "ammo": 30,
     "mass": 8100.0,
@@ -20089,7 +19762,6 @@
     10.0
    ],
    "summary": "Optically guided 250kg bomb, fitted with range extension kit to allow it to glide over long distances.",
-   "description": "PAB-250LR x30: Glide bomb. Seeker: OpticalSeeker. Range 1-10 km. Targets below 100 m. Best against surface targets. Pierce 350, blast 250. Rounds: 30.",
    "stats": {
     "ammo": 30,
     "mass": 8100.0,
@@ -20146,7 +19818,6 @@
     10.0
    ],
    "summary": "Optically guided 250kg bomb, fitted with range extension kit to allow it to glide over long distances.",
-   "description": "PAB-250LR: Glide bomb. Seeker: OpticalSeeker. Range 1-10 km. Targets below 100 m. Best against surface targets. Pierce 350, blast 250.",
    "stats": {
     "ammo": 1,
     "mass": 270.0,
@@ -20246,7 +19917,6 @@
     5.0
    ],
    "summary": "Optically guided 250kg bomb capable of destroying heavily armored vehicles and small buildings.",
-   "description": "PAB-250: Bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Best against surface targets. Pierce 350, blast 250.",
    "stats": {
     "ammo": 1,
     "mass": 250.0,
@@ -20296,7 +19966,6 @@
     5.0
    ],
    "summary": "Optically guided 250kg bomb capable of destroying heavily armored vehicles and small buildings.",
-   "description": "PAB-250 x18: Bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Best against surface targets. Pierce 350, blast 250. Rounds: 18.",
    "stats": {
     "ammo": 18,
     "mass": 2000.0,
@@ -20353,7 +20022,6 @@
     5.0
    ],
    "summary": "Optically guided 250kg bomb capable of destroying heavily armored vehicles and small buildings.",
-   "description": "PAB-250 x2: Bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Best against surface targets. Pierce 350, blast 250. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 500.0,
@@ -20420,7 +20088,6 @@
     5.0
    ],
    "summary": "Optically guided 250kg bomb capable of destroying heavily armored vehicles and small buildings.",
-   "description": "PAB-250 x3: Bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Best against surface targets. Pierce 350, blast 250. Rounds: 3.",
    "stats": {
     "ammo": 3,
     "mass": 750.0,
@@ -20481,7 +20148,6 @@
     5.0
    ],
    "summary": "Optically guided 250kg bomb capable of destroying heavily armored vehicles and small buildings.",
-   "description": "PAB-250 x8: Bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Best against surface targets. Pierce 350, blast 250. Rounds: 8.",
    "stats": {
     "ammo": 8,
     "mass": 2000.0,
@@ -20542,7 +20208,6 @@
     5.0
    ],
    "summary": "Optically guided 250kg bomb capable of destroying heavily armored vehicles and small buildings.",
-   "description": "PAB-250 x10: Bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Best against surface targets. Pierce 350, blast 250. Rounds: 10.",
    "stats": {
     "ammo": 10,
     "mass": 7500.0,
@@ -20603,7 +20268,6 @@
     5.0
    ],
    "summary": "Optically guided 250kg bomb capable of destroying heavily armored vehicles and small buildings.",
-   "description": "PAB-250 x30: Bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Best against surface targets. Pierce 350, blast 250. Rounds: 30.",
    "stats": {
     "ammo": 30,
     "mass": 7500.0,
@@ -20660,7 +20324,6 @@
     5.0
    ],
    "summary": "Optically guided 250kg bomb capable of destroying heavily armored vehicles and small buildings.",
-   "description": "PAB-250: Bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Best against surface targets. Pierce 350, blast 250.",
    "stats": {
     "ammo": 1,
     "mass": 250.0,
@@ -20773,7 +20436,6 @@
     5.0
    ],
    "summary": "Optically guided 250kg bomb capable of destroying heavily armored vehicles and small buildings.",
-   "description": "PAB-250 x3: Bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Best against surface targets. Pierce 350, blast 250. Rounds: 3.",
    "stats": {
     "ammo": 3,
     "mass": 750.0,
@@ -20858,7 +20520,6 @@
     5.0
    ],
    "summary": "Optically guided 500kg bomb, ideal for attacking convoys and large buildings.",
-   "description": "GPO-500 x2: Bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Best against surface targets. Pierce 700, blast 500. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 1000.0,
@@ -20938,7 +20599,6 @@
     10.0
    ],
    "summary": "Upon arrival within 2.5km (1.6mi) of the designated target, this 500kg glide bomb dispenses 12 GS25 submunitions capable of independently finding and targeting hostile units in the vicinity.",
-   "description": "GBM-500LR: Glide bomb. Seeker: OpticalSeeker. Range 1-10 km. Targets below 100 m. Best against surface targets. Pierce 700, blast 500.",
    "stats": {
     "ammo": 1,
     "mass": 500.0,
@@ -20995,7 +20655,6 @@
     10.0
    ],
    "summary": "Upon arrival within 2.5km (1.6mi) of the designated target, this 500kg glide bomb dispenses 12 GS25 submunitions capable of independently finding and targeting hostile units in the vicinity.",
-   "description": "GBM-500LR x4: Glide bomb. Seeker: OpticalSeeker. Range 1-10 km. Targets below 100 m. Best against surface targets. Pierce 700, blast 500. Rounds: 4.",
    "stats": {
     "ammo": 4,
     "mass": 2000.0,
@@ -21052,7 +20711,6 @@
     10.0
    ],
    "summary": "Upon arrival within 2.5km (1.6mi) of the designated target, this 500kg glide bomb dispenses 12 GS25 submunitions capable of independently finding and targeting hostile units in the vicinity.",
-   "description": "GBM-500LR x6: Glide bomb. Seeker: OpticalSeeker. Range 1-10 km. Targets below 100 m. Best against surface targets. Pierce 700, blast 500. Rounds: 6.",
    "stats": {
     "ammo": 6,
     "mass": 3000.0,
@@ -21122,7 +20780,6 @@
     10.0
    ],
    "summary": "Upon arrival within 2.5km (1.6mi) of the designated target, this 500kg glide bomb dispenses 12 GS25 submunitions capable of independently finding and targeting hostile units in the vicinity.",
-   "description": "GBM-500LR: Glide bomb. Seeker: OpticalSeeker. Range 1-10 km. Targets below 100 m. Best against surface targets. Pierce 700, blast 500.",
    "stats": {
     "ammo": 1,
     "mass": 500.0,
@@ -21206,7 +20863,6 @@
     5.0
    ],
    "summary": "Optically guided 500kg bomb, ideal for attacking convoys and large buildings.",
-   "description": "GPO-500: Bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Best against surface targets. Pierce 700, blast 500.",
    "stats": {
     "ammo": 1,
     "mass": 500.0,
@@ -21273,7 +20929,6 @@
     5.0
    ],
    "summary": "Optically guided 500kg bomb, ideal for attacking convoys and large buildings.",
-   "description": "GPO-500 x12: Bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Best against surface targets. Pierce 700, blast 500. Rounds: 12.",
    "stats": {
     "ammo": 12,
     "mass": 6000.0,
@@ -21323,7 +20978,6 @@
     5.0
    ],
    "summary": "Optically guided 500kg bomb, ideal for attacking convoys and large buildings.",
-   "description": "GPO-500 x2: Bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Best against surface targets. Pierce 700, blast 500. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 1000.0,
@@ -21384,7 +21038,6 @@
     5.0
    ],
    "summary": "Optically guided 500kg bomb, ideal for attacking convoys and large buildings.",
-   "description": "GPO-500 x4: Bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Best against surface targets. Pierce 700, blast 500. Rounds: 4.",
    "stats": {
     "ammo": 4,
     "mass": 2000.0,
@@ -21441,7 +21094,6 @@
     5.0
    ],
    "summary": "Optically guided 500kg bomb, ideal for attacking convoys and large buildings.",
-   "description": "GPO-500 x4: Bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Best against surface targets. Pierce 700, blast 500. Rounds: 4.",
    "stats": {
     "ammo": 4,
     "mass": 2000.0,
@@ -21491,7 +21143,6 @@
     5.0
    ],
    "summary": "Optically guided 500kg bomb, ideal for attacking convoys and large buildings.",
-   "description": "GPO-500 x6: Bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Best against surface targets. Pierce 700, blast 500. Rounds: 6.",
    "stats": {
     "ammo": 6,
     "mass": 3000.0,
@@ -21552,7 +21203,6 @@
     5.0
    ],
    "summary": "Optically guided 500kg bomb, ideal for attacking convoys and large buildings.",
-   "description": "GPO-500 x8: Bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Best against surface targets. Pierce 700, blast 500. Rounds: 8.",
    "stats": {
     "ammo": 8,
     "mass": 4000.0,
@@ -21609,7 +21259,6 @@
     5.0
    ],
    "summary": "Optically guided 500kg bomb, ideal for attacking convoys and large buildings.",
-   "description": "GPO-500 x6: Bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Best against surface targets. Pierce 700, blast 500. Rounds: 6.",
    "stats": {
     "ammo": 6,
     "mass": 3120.0,
@@ -21670,7 +21319,6 @@
     5.0
    ],
    "summary": "Optically guided 500kg bomb, ideal for attacking convoys and large buildings.",
-   "description": "GPO-500: Bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Best against surface targets. Pierce 700, blast 500.",
    "stats": {
     "ammo": 1,
     "mass": 500.0,
@@ -21788,7 +21436,6 @@
     5.0
    ],
    "summary": "Heavy thermobaric guided bomb capable of devastating soft targets over a wide area. Best used against buildings or lightly defended groups of vehicles.",
-   "description": "Demolition Bomb x2: Bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Pierce 700, blast 500. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 20000.0,
@@ -21849,7 +21496,6 @@
     5.0
    ],
    "summary": "Heavy thermobaric guided bomb capable of devastating soft targets over a wide area. Best used against buildings or lightly defended groups of vehicles.",
-   "description": "Demolition Bomb: Bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Pierce 700, blast 500.",
    "stats": {
     "ammo": 1,
     "mass": 10000.0,
@@ -21911,7 +21557,6 @@
     5.0
    ],
    "summary": "Heavy thermobaric guided bomb capable of devastating soft targets over a wide area. Best used against buildings or lightly defended groups of vehicles.",
-   "description": "Demolition Bomb: Bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Pierce 700, blast 500.",
    "stats": {
     "ammo": 1,
     "mass": 10000.0,
@@ -21961,7 +21606,6 @@
     5.0
    ],
    "summary": "Heavy thermobaric guided bomb capable of devastating soft targets over a wide area. Best used against buildings or lightly defended groups of vehicles.",
-   "description": "Demolition Bomb x2: Bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Pierce 700, blast 500. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 20000.0,
@@ -22011,7 +21655,6 @@
     10.0
    ],
    "summary": "This glide bomb deploys folding wings, giving it an extended range from altitude. Guided by an optical seeker during the terminal phase, the PAB-80LR features a small radar cross-section and no IR signature.",
-   "description": "PAB-80LR x2: Glide bomb. Seeker: OpticalSeeker. Range 1-10 km. Best against surface targets. Pierce 350, blast 250. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 250.0,
@@ -22086,7 +21729,6 @@
     10.0
    ],
    "summary": "This glide bomb deploys folding wings, giving it an extended range from altitude. Guided by an optical seeker during the terminal phase, the PAB-80LR features a small radar cross-section and no IR signature.",
-   "description": "PAB-80LR x2: Glide bomb. Seeker: OpticalSeeker. Range 1-10 km. Best against surface targets. Pierce 350, blast 250. Rounds: 3.",
    "stats": {
     "ammo": 3,
     "mass": 375.0,
@@ -22143,7 +21785,6 @@
     10.0
    ],
    "summary": "This glide bomb deploys folding wings, giving it an extended range from altitude. Guided by an optical seeker during the terminal phase, the PAB-80LR features a small radar cross-section and no IR signature.",
-   "description": "PAB-80LR x2: Glide bomb. Seeker: OpticalSeeker. Range 1-10 km. Best against surface targets. Pierce 350, blast 250. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 250.0,
@@ -22204,7 +21845,6 @@
     10.0
    ],
    "summary": "This glide bomb deploys folding wings, giving it an extended range from altitude. Guided by an optical seeker during the terminal phase, the PAB-80LR features a small radar cross-section and no IR signature.",
-   "description": "PAB-80LR x4: Glide bomb. Seeker: OpticalSeeker. Range 1-10 km. Best against surface targets. Pierce 350, blast 250. Rounds: 4.",
    "stats": {
     "ammo": 4,
     "mass": 375.0,
@@ -22254,7 +21894,6 @@
     10.0
    ],
    "summary": "This glide bomb deploys folding wings, giving it an extended range from altitude. Guided by an optical seeker during the terminal phase, the PAB-80LR features a small radar cross-section and no IR signature.",
-   "description": "PAB-80LR x4: Glide bomb. Seeker: OpticalSeeker. Range 1-10 km. Best against surface targets. Pierce 350, blast 250. Rounds: 4.",
    "stats": {
     "ammo": 4,
     "mass": 375.0,
@@ -22326,7 +21965,6 @@
     10.0
    ],
    "summary": "This glide bomb deploys folding wings, giving it an extended range from altitude. Guided by an optical seeker during the terminal phase, the PAB-80LR features a small radar cross-section and no IR signature.",
-   "description": "PAB-80LR: Glide bomb. Seeker: OpticalSeeker. Range 1-10 km. Best against surface targets. Pierce 350, blast 250.",
    "stats": {
     "ammo": 1,
     "mass": 125.0,
@@ -22396,7 +22034,6 @@
     10.0
    ],
    "summary": "This glide bomb deploys folding wings, giving it an extended range from altitude. Guided by an optical seeker during the terminal phase, the PAB-80LR features a small radar cross-section and no IR signature.",
-   "description": "PAB-80LR x6: Glide bomb. Seeker: OpticalSeeker. Range 1-10 km. Best against surface targets. Pierce 350, blast 250. Rounds: 3.",
    "stats": {
     "ammo": 3,
     "mass": 375.0,
@@ -22457,7 +22094,6 @@
     10.0
    ],
    "summary": "This glide bomb deploys folding wings, giving it an extended range from altitude. Guided by an optical seeker during the terminal phase, the PAB-80LR features a small radar cross-section and no IR signature.",
-   "description": "PAB-80LR x3: Glide bomb. Seeker: OpticalSeeker. Range 1-10 km. Best against surface targets. Pierce 350, blast 250. Rounds: 3.",
    "stats": {
     "ammo": 3,
     "mass": 375.0,
@@ -22551,7 +22187,6 @@
     5.0
    ],
    "summary": "The Auger is a bunker busting gravity bomb with a precision guidance kit. It is capable of penetrating hardened structures before its large warhead detonates.",
-   "description": "GPO-2P Auger x2: Bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Pierce 700, blast 500. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 2000.0,
@@ -22608,7 +22243,6 @@
     5.0
    ],
    "summary": "The Auger is a bunker busting gravity bomb with a precision guidance kit. It is capable of penetrating hardened structures before its large warhead detonates.",
-   "description": "GPO-2P Auger x3: Bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Pierce 700, blast 500. Rounds: 3.",
    "stats": {
     "ammo": 3,
     "mass": 3000.0,
@@ -22665,7 +22299,6 @@
     5.0
    ],
    "summary": "The Auger is a bunker busting gravity bomb with a precision guidance kit. It is capable of penetrating hardened structures before its large warhead detonates.",
-   "description": "GPO-2P Auger x4: Bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Pierce 700, blast 500. Rounds: 4.",
    "stats": {
     "ammo": 4,
     "mass": 3000.0,
@@ -22726,7 +22359,6 @@
     5.0
    ],
    "summary": "The Auger is a bunker busting gravity bomb with a precision guidance kit. It is capable of penetrating hardened structures before its large warhead detonates.",
-   "description": "GPO-2P Auger: Bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Pierce 700, blast 500.",
    "stats": {
     "ammo": 1,
     "mass": 1000.0,
@@ -22810,7 +22442,6 @@
     10.0
    ],
    "summary": "?????",
-   "description": "??? x3: Bomb. Seeker: OpticalSeekerBomb. Range 0-10 km. Targets below 10000 m. Pierce 700, blast 500. Rounds: 3. Needs event content.",
    "stats": {
     "ammo": 3,
     "mass": 30.0,
@@ -22866,7 +22497,6 @@
     1.8
    ],
    "summary": "This rotary cannon fires 20mm explosive shells at 6000 rounds per minute, making it highly effective against aerial targets.",
-   "description": "20mm Rotary Cannon (460 rounds): Gun. Range 0-1.8 km. Pierce 400, blast 0.015. Rounds: 680.",
    "stats": {
     "ammo": 680,
     "mass": 400.0,
@@ -22922,7 +22552,6 @@
     1.8
    ],
    "summary": "This rotary cannon fires 20mm explosive shells at 6000 rounds per minute, making it highly effective against aerial targets.",
-   "description": "20mm HE ammunition: Gun. Range 0-1.8 km. Pierce 400, blast 0.015. Rounds: 750.",
    "stats": {
     "ammo": 750,
     "mass": 100.0,
@@ -22978,7 +22607,6 @@
     1.8
    ],
    "summary": "This rotary cannon fires 20mm explosive shells at 6000 rounds per minute, making it highly effective against aerial targets.",
-   "description": "20mm HE ammunition: Gun. Range 0-1.8 km. Pierce 400, blast 0.015. Rounds: 500.",
    "stats": {
     "ammo": 500,
     "mass": 100.0,
@@ -23034,7 +22662,6 @@
     3.0
    ],
    "summary": "Occupying three structural hardpoints and weighing in at 1.6 tons loaded, this seven-barrelled, twin motor behemoth fires a mixed belt of 30mm armour piercing incendiary & HE rounds at 3000rpm. Can be made effective against the majority of enemy vehicles, buildings, and slow moving aircraft.",
-   "description": "30mm Rotary Cannon (1200 rounds): Gun. Range 0-3 km. Pierce 650, blast 0.03. Rounds: 1200.",
    "stats": {
     "ammo": 1200,
     "mass": 400.0,
@@ -23090,7 +22717,6 @@
     6.0
    ],
    "summary": "A heavy forward fixed cannon, firing 57mm multi-purpose warheads at 250rpm. Automatically adjusts fuzing type and timing according to target parameters.",
-   "description": "57mm Cannon (50 rounds): Gun. Range 0-6 km. Best against surface targets. Pierce 750, blast 0.5. Rounds: 150.",
    "stats": {
     "ammo": 150,
     "mass": 400.0,
@@ -23146,7 +22772,6 @@
     3.0
    ],
    "summary": "The 35mm Autocannon packs a heavier punch than other aerial guns and is effective against many armored surface targets. Its superior ballistics allow it to remain effective at ranges exceeding 3000m.",
-   "description": "35mm AP x720: Gun. Range 0-3 km. Pierce 800, blast 0.15. Rounds: 720.",
    "stats": {
     "ammo": 720,
     "mass": 300.0,
@@ -23202,7 +22827,6 @@
     2.0
    ],
    "summary": "20mm cannon firing explosive shells at a lower rate of fire than its rotary counterpart.",
-   "description": "20mm Autocannon (250 rounds): Gun. Range 0-2 km. Pierce 400, blast 0.015. Rounds: 250.",
    "stats": {
     "ammo": 250,
     "mass": 200.0,
@@ -23293,7 +22917,6 @@
     1.8
    ],
    "summary": "The 25mm rotary cannon fires dual purpose explosive shells, effective against aircraft or moderately armored surface targets.",
-   "description": "25mm Rotary Cannon (460 rounds): Gun. Range 0-1.8 km. Pierce 500, blast 0.04. Rounds: 460.",
    "stats": {
     "ammo": 460,
     "mass": 400.0,
@@ -23350,7 +22973,6 @@
     150.0
    ],
    "summary": "High energy laser weapon designed to intercept missiles and bombs at ranges of up to 150km. Due to high power usage, this system cannot function without a dedicated onboard power module.",
-   "description": "1.1MW High Energy Laser: Laser. Range 0-150 km.",
    "stats": {
     "ammo": 1,
     "mass": 300.0,
@@ -23406,7 +23028,6 @@
     15.0
    ],
    "summary": "High energy laser weapon designed to intercept missiles and bombs at ranges of up to 15km.",
-   "description": "120kw High Energy Laser: Laser. Range 0-15 km.",
    "stats": {
     "ammo": 1,
     "mass": 300.0,
@@ -23461,7 +23082,6 @@
     7.0
    ],
    "summary": "?????",
-   "description": "??? x19: Anti-air missile. Seeker: OpticalSeeker. Range 0-7 km. Targets below 10000 m. Pierce 1000, blast 2. Rounds: 19. Needs event content.",
    "stats": {
     "ammo": 19,
     "mass": 30.0,
@@ -23519,7 +23139,6 @@
     5.0
    ],
    "summary": "Guided thermonuclear bomb, set to tactical yield. Detonates after a minimum time delay of 8 seconds, and when below 150m (500ft) altitude. For laydown delivery, it will deploy a parachute to allow the bomb to survive impact with the ground when dropped below 300m (1000ft).",
-   "description": "GPO-N (1.5kt): Nuclear bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Best against surface targets. Pierce 700, blast 500.",
    "stats": {
     "ammo": 1,
     "mass": 400.0,
@@ -23577,7 +23196,6 @@
     5.0
    ],
    "summary": "Guided thermonuclear bomb, set to tactical yield. Detonates after a minimum time delay of 8 seconds, and when below 150m (500ft) altitude. For laydown delivery, it will deploy a parachute to allow the bomb to survive impact with the ground when dropped below 300m (1000ft).",
-   "description": "GPO-N (1.5kt): Nuclear bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Best against surface targets. Pierce 700, blast 500.",
    "stats": {
     "ammo": 1,
     "mass": 400.0,
@@ -23667,7 +23285,6 @@
     5.0
    ],
    "summary": "Guided thermonuclear bomb, set to tactical yield. Detonates after a minimum time delay of 8 seconds, and when below 150m (500ft) altitude. For laydown delivery, it will deploy a parachute to allow the bomb to survive impact with the ground when dropped below 300m (1000ft).",
-   "description": "GPO-N (1.5kt) x2: Nuclear bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Best against surface targets. Pierce 700, blast 500. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 800.0,
@@ -23751,7 +23368,6 @@
     5.0
    ],
    "summary": "Guided thermonuclear bomb, set to tactical yield. Detonates after a minimum time delay of 8 seconds, and when below 150m (500ft) altitude. For laydown delivery, it will deploy a parachute to allow the bomb to survive impact with the ground when dropped below 300m (1000ft).",
-   "description": "GPO-N (1.5kt) x4: Nuclear bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Best against surface targets. Pierce 700, blast 500. Rounds: 4.",
    "stats": {
     "ammo": 4,
     "mass": 1600.0,
@@ -23809,7 +23425,6 @@
     5.0
    ],
    "summary": "Guided thermonuclear bomb, set to tactical yield. Detonates after a minimum time delay of 8 seconds, and when below 150m (500ft) altitude. For laydown delivery, it will deploy a parachute to allow the bomb to survive impact with the ground when dropped below 300m (1000ft).",
-   "description": "GPO-N (1.5kt) x4: Nuclear bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Best against surface targets. Pierce 700, blast 500. Rounds: 4.",
    "stats": {
     "ammo": 4,
     "mass": 1600.0,
@@ -23872,7 +23487,6 @@
     5.0
    ],
    "summary": "Guided thermonuclear bomb, set to strategic yield. Detonates after a minimum time delay of 16 seconds, when below 500m (1650ft) altitude. Unless being lofted, level bombing should be carried out at a minimum of 1300m(4300ft).",
-   "description": "GPO-N (250kt): Nuclear bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Best against surface targets. Pierce 700, blast 500.",
    "stats": {
     "ammo": 1,
     "mass": 400.0,
@@ -23931,7 +23545,6 @@
     5.0
    ],
    "summary": "Guided thermonuclear bomb, set to strategic yield. Detonates after a minimum time delay of 16 seconds, when below 500m (1650ft) altitude. Unless being lofted, level bombing should be carried out at a minimum of 1300m(4300ft).",
-   "description": "GPO-N (250kt): Nuclear bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Best against surface targets. Pierce 700, blast 500.",
    "stats": {
     "ammo": 1,
     "mass": 400.0,
@@ -24022,7 +23635,6 @@
     5.0
    ],
    "summary": "Guided thermonuclear bomb, set to strategic yield. Detonates after a minimum time delay of 16 seconds, when below 500m (1650ft) altitude. Unless being lofted, level bombing should be carried out at a minimum of 1300m(4300ft).",
-   "description": "GPO-N (250kt) x2: Nuclear bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Best against surface targets. Pierce 700, blast 500. Rounds: 2.",
    "stats": {
     "ammo": 2,
     "mass": 800.0,
@@ -24107,7 +23719,6 @@
     5.0
    ],
    "summary": "Guided thermonuclear bomb, set to strategic yield. Detonates after a minimum time delay of 16 seconds, when below 500m (1650ft) altitude. Unless being lofted, level bombing should be carried out at a minimum of 1300m(4300ft).",
-   "description": "GPO-N (250kt) x4: Nuclear bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Best against surface targets. Pierce 700, blast 500. Rounds: 4.",
    "stats": {
     "ammo": 4,
     "mass": 1600.0,
@@ -24166,7 +23777,6 @@
     5.0
    ],
    "summary": "Guided thermonuclear bomb, set to strategic yield. Detonates after a minimum time delay of 16 seconds, when below 500m (1650ft) altitude. Unless being lofted, level bombing should be carried out at a minimum of 1300m(4300ft).",
-   "description": "GPO-N (250kt) x4: Nuclear bomb. Seeker: OpticalSeekerBomb. Range 0-5 km. Targets below 100 m. Best against surface targets. Pierce 700, blast 500. Rounds: 4.",
    "stats": {
     "ammo": 4,
     "mass": 1600.0,
@@ -24227,7 +23837,6 @@
     1.6
    ],
    "summary": "This computer stabilized turret fires dual purpose 20mm rounds, effective against aircraft or lighly armored surface targets at relatively short ranges",
-   "description": "20mm Rotary Cannon (500 rounds): Gun. Range 0-1.6 km. Pierce 400, blast 0.015. Rounds: 500.",
    "stats": {
     "ammo": 500,
     "mass": 250.0,
@@ -24283,7 +23892,6 @@
     2.0
    ],
    "summary": "The 30mm rotary cannon fires advanced multi-purpose explosive ammunition, effective against air targets as well as moderately armoured surface targets ",
-   "description": "30mm HE x750: Gun. Range 0-2 km. Pierce 500, blast 0.1. Rounds: 750.",
    "stats": {
     "ammo": 750,
     "mass": 300.0,
@@ -24340,7 +23948,6 @@
     1.5
    ],
    "summary": "?????",
-   "description": "??? (210 rounds): Gun. Range 0-1.5 km. Pierce 700, blast 1. Rounds: 210. Needs event content.",
    "stats": {
     "ammo": 210,
     "mass": 300.0,
@@ -24397,7 +24004,6 @@
     1.0
    ],
    "summary": "?????",
-   "description": "??? (42 rounds): Gun. Range 0-1 km. Best against missiles. Pierce 100, blast 2. Rounds: 42. Needs event content.",
    "stats": {
     "ammo": 42,
     "mass": 300.0,
@@ -24441,787 +24047,6 @@
       "station": 2
      }
     ]
-   }
-  }
- },
- "airbases": {
-  "Agrapol Airbase": {
-   "name": "Agrapol Airbase",
-   "summary": "Native airbase on Terrain1 (Heartland). AI aircraft seen at rest here: 6 types.",
-   "description": "Agrapol Airbase: Native airbase on Terrain1 (Heartland). AI aircraft seen at rest here: 6 types.",
-   "stats": {
-    "center": {
-     "x": -989.0,
-     "y": 155.299988,
-     "z": -26894.0
-    },
-    "ai_types_seen_at_rest": [
-     "AttackHelo1",
-     "COIN",
-     "EW1",
-     "Fighter1",
-     "VTOLTrainer1",
-     "trainer"
-    ]
-   },
-   "flags": {
-    "event_content": false
-   },
-   "use": {
-    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
-    "map": "Terrain1",
-    "lookup": "python tools/catalogUse.py use \"Agrapol Airbase\"",
-    "can": "python tools/catalogUse.py can \"Agrapol Airbase\" TYPE --map Terrain1"
-   }
-  },
-  "Airbase1": {
-   "name": "Baftan Airbase",
-   "summary": "Shown in the game as Baftan Airbase. Native airbase on Terrain_inland1 (Inverno).",
-   "description": "Baftan Airbase (Airbase1): Native airbase on Terrain_inland1 (Inverno).",
-   "stats": {
-    "center": {
-     "x": -11267.0,
-     "y": 583.5,
-     "z": -30358.0
-    }
-   },
-   "flags": {
-    "event_content": false
-   },
-   "use": {
-    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
-    "map": "Terrain_inland1",
-    "lookup": "python tools/catalogUse.py use \"Airbase1\"",
-    "can": "python tools/catalogUse.py can \"Airbase1\" TYPE --map Terrain_inland1"
-   }
-  },
-  "Airbase10": {
-   "name": "Turowicz Spaceport",
-   "summary": "Shown in the game as Turowicz Spaceport. Native airbase on Terrain_inland1 (Inverno).",
-   "description": "Turowicz Spaceport (Airbase10): Native airbase on Terrain_inland1 (Inverno).",
-   "stats": {
-    "center": {
-     "x": -52089.0,
-     "y": 697.9,
-     "z": -64254.0
-    }
-   },
-   "flags": {
-    "event_content": false
-   },
-   "use": {
-    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
-    "map": "Terrain_inland1",
-    "lookup": "python tools/catalogUse.py use \"Airbase10\"",
-    "can": "python tools/catalogUse.py can \"Airbase10\" TYPE --map Terrain_inland1"
-   }
-  },
-  "Airbase11": {
-   "name": "Lahar Airbase",
-   "summary": "Shown in the game as Lahar Airbase. Native airbase on Terrain_inland1 (Inverno).",
-   "description": "Lahar Airbase (Airbase11): Native airbase on Terrain_inland1 (Inverno).",
-   "stats": {
-    "center": {
-     "x": 57441.0,
-     "y": 512.0,
-     "z": 63596.0
-    }
-   },
-   "flags": {
-    "event_content": false
-   },
-   "use": {
-    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
-    "map": "Terrain_inland1",
-    "lookup": "python tools/catalogUse.py use \"Airbase11\"",
-    "can": "python tools/catalogUse.py can \"Airbase11\" TYPE --map Terrain_inland1"
-   }
-  },
-  "Airbase12": {
-   "name": "Larix Airbase",
-   "summary": "Shown in the game as Larix Airbase. Native airbase on Terrain_inland1 (Inverno).",
-   "description": "Larix Airbase (Airbase12): Native airbase on Terrain_inland1 (Inverno).",
-   "stats": {
-    "center": {
-     "x": -36117.0,
-     "y": 112.0,
-     "z": 62250.0
-    }
-   },
-   "flags": {
-    "event_content": false
-   },
-   "use": {
-    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
-    "map": "Terrain_inland1",
-    "lookup": "python tools/catalogUse.py use \"Airbase12\"",
-    "can": "python tools/catalogUse.py can \"Airbase12\" TYPE --map Terrain_inland1"
-   }
-  },
-  "Airbase13": {
-   "name": "Olis Airbase",
-   "summary": "Shown in the game as Olis Airbase. Native airbase on Terrain_inland1 (Inverno).",
-   "description": "Olis Airbase (Airbase13): Native airbase on Terrain_inland1 (Inverno).",
-   "stats": {
-    "center": {
-     "x": 49574.0,
-     "y": 385.2,
-     "z": 2830.0
-    }
-   },
-   "flags": {
-    "event_content": false
-   },
-   "use": {
-    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
-    "map": "Terrain_inland1",
-    "lookup": "python tools/catalogUse.py use \"Airbase13\"",
-    "can": "python tools/catalogUse.py can \"Airbase13\" TYPE --map Terrain_inland1"
-   }
-  },
-  "Airbase2": {
-   "name": "Karst Airbase",
-   "summary": "Shown in the game as Karst Airbase. Native airbase on Terrain_inland1 (Inverno).",
-   "description": "Karst Airbase (Airbase2): Native airbase on Terrain_inland1 (Inverno).",
-   "stats": {
-    "center": {
-     "x": -37870.8,
-     "y": 337.7,
-     "z": 17986.0
-    }
-   },
-   "flags": {
-    "event_content": false
-   },
-   "use": {
-    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
-    "map": "Terrain_inland1",
-    "lookup": "python tools/catalogUse.py use \"Airbase2\"",
-    "can": "python tools/catalogUse.py can \"Airbase2\" TYPE --map Terrain_inland1"
-   }
-  },
-  "Airbase3": {
-   "name": "Red Belt Airstrip",
-   "summary": "Shown in the game as Red Belt Airstrip. Native airbase on Terrain_inland1 (Inverno).",
-   "description": "Red Belt Airstrip (Airbase3): Native airbase on Terrain_inland1 (Inverno).",
-   "stats": {
-    "center": {
-     "x": -29634.0,
-     "y": 1355.0,
-     "z": -27806.0
-    }
-   },
-   "flags": {
-    "event_content": false
-   },
-   "use": {
-    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
-    "map": "Terrain_inland1",
-    "lookup": "python tools/catalogUse.py use \"Airbase3\"",
-    "can": "python tools/catalogUse.py can \"Airbase3\" TYPE --map Terrain_inland1"
-   }
-  },
-  "Airbase4": {
-   "name": "Kuria Airbase",
-   "summary": "Shown in the game as Kuria Airbase. Native airbase on Terrain_inland1 (Inverno).",
-   "description": "Kuria Airbase (Airbase4): Native airbase on Terrain_inland1 (Inverno).",
-   "stats": {
-    "center": {
-     "x": 66087.0,
-     "y": 548.2,
-     "z": -22457.0
-    }
-   },
-   "flags": {
-    "event_content": false
-   },
-   "use": {
-    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
-    "map": "Terrain_inland1",
-    "lookup": "python tools/catalogUse.py use \"Airbase4\"",
-    "can": "python tools/catalogUse.py can \"Airbase4\" TYPE --map Terrain_inland1"
-   }
-  },
-  "Airbase5": {
-   "name": "Durgha Mountain Complex",
-   "summary": "Shown in the game as Durgha Mountain Complex. Native airbase on Terrain_inland1 (Inverno).",
-   "description": "Durgha Mountain Complex (Airbase5): Native airbase on Terrain_inland1 (Inverno).",
-   "stats": {
-    "center": {
-     "x": 40392.0,
-     "y": 1085.0,
-     "z": -66836.0
-    }
-   },
-   "flags": {
-    "event_content": false
-   },
-   "use": {
-    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
-    "map": "Terrain_inland1",
-    "lookup": "python tools/catalogUse.py use \"Airbase5\"",
-    "can": "python tools/catalogUse.py can \"Airbase5\" TYPE --map Terrain_inland1"
-   }
-  },
-  "Airbase6": {
-   "name": "Murani Airbase",
-   "summary": "Shown in the game as Murani Airbase. Native airbase on Terrain_inland1 (Inverno).",
-   "description": "Murani Airbase (Airbase6): Native airbase on Terrain_inland1 (Inverno).",
-   "stats": {
-    "center": {
-     "x": -48724.0,
-     "y": 1683.0,
-     "z": 5622.0
-    }
-   },
-   "flags": {
-    "event_content": false
-   },
-   "use": {
-    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
-    "map": "Terrain_inland1",
-    "lookup": "python tools/catalogUse.py use \"Airbase6\"",
-    "can": "python tools/catalogUse.py can \"Airbase6\" TYPE --map Terrain_inland1"
-   }
-  },
-  "Airbase7": {
-   "name": "Badlands Airbase",
-   "summary": "Shown in the game as Badlands Airbase. Native airbase on Terrain_inland1 (Inverno).",
-   "description": "Badlands Airbase (Airbase7): Native airbase on Terrain_inland1 (Inverno).",
-   "stats": {
-    "center": {
-     "x": 15374.0,
-     "y": 849.7,
-     "z": -15775.0
-    }
-   },
-   "flags": {
-    "event_content": false
-   },
-   "use": {
-    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
-    "map": "Terrain_inland1",
-    "lookup": "python tools/catalogUse.py use \"Airbase7\"",
-    "can": "python tools/catalogUse.py can \"Airbase7\" TYPE --map Terrain_inland1"
-   }
-  },
-  "Airbase8": {
-   "name": "Tyrzo Airbase",
-   "summary": "Shown in the game as Tyrzo Airbase. Native airbase on Terrain_inland1 (Inverno).",
-   "description": "Tyrzo Airbase (Airbase8): Native airbase on Terrain_inland1 (Inverno).",
-   "stats": {
-    "center": {
-     "x": -3029.0,
-     "y": 1251.1,
-     "z": 6879.0
-    }
-   },
-   "flags": {
-    "event_content": false
-   },
-   "use": {
-    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
-    "map": "Terrain_inland1",
-    "lookup": "python tools/catalogUse.py use \"Airbase8\"",
-    "can": "python tools/catalogUse.py can \"Airbase8\" TYPE --map Terrain_inland1"
-   }
-  },
-  "Airbase9": {
-   "name": "Bayer Airbase",
-   "summary": "Shown in the game as Bayer Airbase. Native airbase on Terrain_inland1 (Inverno).",
-   "description": "Bayer Airbase (Airbase9): Native airbase on Terrain_inland1 (Inverno).",
-   "stats": {
-    "center": {
-     "x": 23083.0,
-     "y": 341.8,
-     "z": 11047.0
-    }
-   },
-   "flags": {
-    "event_content": false
-   },
-   "use": {
-    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
-    "map": "Terrain_inland1",
-    "lookup": "python tools/catalogUse.py use \"Airbase9\"",
-    "can": "python tools/catalogUse.py can \"Airbase9\" TYPE --map Terrain_inland1"
-   }
-  },
-  "Airport1": {
-   "name": "Pathara Airport",
-   "summary": "Shown in the game as Pathara Airport. Native airbase on Terrain_inland1 (Inverno).",
-   "description": "Pathara Airport (Airport1): Native airbase on Terrain_inland1 (Inverno).",
-   "stats": {
-    "center": {
-     "x": 50994.0,
-     "y": 601.5,
-     "z": -51544.0
-    }
-   },
-   "flags": {
-    "event_content": false
-   },
-   "use": {
-    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
-    "map": "Terrain_inland1",
-    "lookup": "python tools/catalogUse.py use \"Airport1\"",
-    "can": "python tools/catalogUse.py can \"Airport1\" TYPE --map Terrain_inland1"
-   }
-  },
-  "Airport2": {
-   "name": "Borealis International Airport",
-   "summary": "Shown in the game as Borealis International Airport. Native airbase on Terrain_inland1 (Inverno).",
-   "description": "Borealis International Airport (Airport2): Native airbase on Terrain_inland1 (Inverno).",
-   "stats": {
-    "center": {
-     "x": -15673.0,
-     "y": 99.0,
-     "z": 50629.0
-    }
-   },
-   "flags": {
-    "event_content": false
-   },
-   "use": {
-    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
-    "map": "Terrain_inland1",
-    "lookup": "python tools/catalogUse.py use \"Airport2\"",
-    "can": "python tools/catalogUse.py can \"Airport2\" TYPE --map Terrain_inland1"
-   }
-  },
-  "Airport3": {
-   "name": "Kramenka Airport",
-   "summary": "Shown in the game as Kramenka Airport. Native airbase on Terrain_inland1 (Inverno).",
-   "description": "Kramenka Airport (Airport3): Native airbase on Terrain_inland1 (Inverno).",
-   "stats": {
-    "center": {
-     "x": 2853.0,
-     "y": 634.8,
-     "z": -50393.0
-    }
-   },
-   "flags": {
-    "event_content": false
-   },
-   "use": {
-    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
-    "map": "Terrain_inland1",
-    "lookup": "python tools/catalogUse.py use \"Airport3\"",
-    "can": "python tools/catalogUse.py can \"Airport3\" TYPE --map Terrain_inland1"
-   }
-  },
-  "City Airport": {
-   "name": "Feldspar International Airport",
-   "summary": "Shown in the game as Feldspar International Airport. Native airbase on Terrain_naval (Ignus Archipelago). AI aircraft seen at rest here: 1 types.",
-   "description": "Feldspar International Airport (City Airport): Native airbase on Terrain_naval (Ignus Archipelago). AI aircraft seen at rest here: 1 types.",
-   "stats": {
-    "center": {
-     "x": 2206.0,
-     "y": 8.08,
-     "z": 4153.0
-    },
-    "ai_types_seen_at_rest": [
-     "Fighter1"
-    ]
-   },
-   "flags": {
-    "event_content": false
-   },
-   "use": {
-    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
-    "map": "Terrain_naval",
-    "lookup": "python tools/catalogUse.py use \"City Airport\"",
-    "can": "python tools/catalogUse.py can \"City Airport\" TYPE --map Terrain_naval"
-   }
-  },
-  "Dustbowl Highway Strip": {
-   "name": "Dustbowl Highway Strip",
-   "summary": "Native airbase on Terrain1 (Heartland). AI aircraft seen at rest here: 7 types.",
-   "description": "Dustbowl Highway Strip: Native airbase on Terrain1 (Heartland). AI aircraft seen at rest here: 7 types.",
-   "stats": {
-    "center": {
-     "x": 13326.0,
-     "y": 146.120056,
-     "z": -7450.0
-    },
-    "ai_types_seen_at_rest": [
-     "AttackHelo1",
-     "CAS1",
-     "EW1",
-     "QuadVTOL1",
-     "SmallFighter1",
-     "VTOLTrainer1",
-     "trainer"
-    ]
-   },
-   "flags": {
-    "event_content": false
-   },
-   "use": {
-    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
-    "map": "Terrain1",
-    "lookup": "python tools/catalogUse.py use \"Dustbowl Highway Strip\"",
-    "can": "python tools/catalogUse.py can \"Dustbowl Highway Strip\" TYPE --map Terrain1"
-   }
-  },
-  "Island14 Airstrip": {
-   "name": "Ashwood Auxiliary Airstrip",
-   "summary": "Shown in the game as Ashwood Auxiliary Airstrip. Native airbase on Terrain_naval (Ignus Archipelago).",
-   "description": "Ashwood Auxiliary Airstrip (Island14 Airstrip): Native airbase on Terrain_naval (Ignus Archipelago).",
-   "stats": {
-    "center": {
-     "x": 55365.0,
-     "y": 10.0,
-     "z": -27038.0
-    },
-    "ai_types_seen_at_rest": []
-   },
-   "flags": {
-    "event_content": false
-   },
-   "use": {
-    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
-    "map": "Terrain_naval",
-    "lookup": "python tools/catalogUse.py use \"Island14 Airstrip\"",
-    "can": "python tools/catalogUse.py can \"Island14 Airstrip\" TYPE --map Terrain_naval"
-   }
-  },
-  "Island5 Airstrip": {
-   "name": "Opal Airport",
-   "summary": "Shown in the game as Opal Airport. Native airbase on Terrain_naval (Ignus Archipelago).",
-   "description": "Opal Airport (Island5 Airstrip): Native airbase on Terrain_naval (Ignus Archipelago).",
-   "stats": {
-    "center": {
-     "x": 42140.1,
-     "y": 9.64,
-     "z": -213.2
-    },
-    "ai_types_seen_at_rest": []
-   },
-   "flags": {
-    "event_content": false
-   },
-   "use": {
-    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
-    "map": "Terrain_naval",
-    "lookup": "python tools/catalogUse.py use \"Island5 Airstrip\"",
-    "can": "python tools/catalogUse.py can \"Island5 Airstrip\" TYPE --map Terrain_naval"
-   }
-  },
-  "Island7 Airstrip": {
-   "name": "Bifurca Airport",
-   "summary": "Shown in the game as Bifurca Airport. Native airbase on Terrain_naval (Ignus Archipelago).",
-   "description": "Bifurca Airport (Island7 Airstrip): Native airbase on Terrain_naval (Ignus Archipelago).",
-   "stats": {
-    "center": {
-     "x": -37929.875,
-     "y": 14.6,
-     "z": 11240.9443
-    },
-    "ai_types_seen_at_rest": []
-   },
-   "flags": {
-    "event_content": false
-   },
-   "use": {
-    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
-    "map": "Terrain_naval",
-    "lookup": "python tools/catalogUse.py use \"Island7 Airstrip\"",
-    "can": "python tools/catalogUse.py can \"Island7 Airstrip\" TYPE --map Terrain_naval"
-   }
-  },
-  "Island9 Airstrip": {
-   "name": "Hogshead Airbase",
-   "summary": "Shown in the game as Hogshead Airbase. Native airbase on Terrain_naval (Ignus Archipelago).",
-   "description": "Hogshead Airbase (Island9 Airstrip): Native airbase on Terrain_naval (Ignus Archipelago).",
-   "stats": {
-    "center": {
-     "x": -13454.6,
-     "y": 11.0,
-     "z": 30503.2
-    },
-    "ai_types_seen_at_rest": []
-   },
-   "flags": {
-    "event_content": false
-   },
-   "use": {
-    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
-    "map": "Terrain_naval",
-    "lookup": "python tools/catalogUse.py use \"Island9 Airstrip\"",
-    "can": "python tools/catalogUse.py can \"Island9 Airstrip\" TYPE --map Terrain_naval"
-   }
-  },
-  "K92 Highway Strip": {
-   "name": "K92 Highway Strip",
-   "summary": "Native airbase on Terrain1 (Heartland). AI aircraft seen at rest here: 5 types.",
-   "description": "K92 Highway Strip: Native airbase on Terrain1 (Heartland). AI aircraft seen at rest here: 5 types.",
-   "stats": {
-    "center": {
-     "x": 18983.6133,
-     "y": 134.234192,
-     "z": 12573.53
-    },
-    "ai_types_seen_at_rest": [
-     "AttackHelo1",
-     "CAS1",
-     "EW1",
-     "SmallFighter1",
-     "trainer"
-    ]
-   },
-   "flags": {
-    "event_content": false
-   },
-   "use": {
-    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
-    "map": "Terrain1",
-    "lookup": "python tools/catalogUse.py use \"K92 Highway Strip\"",
-    "can": "python tools/catalogUse.py can \"K92 Highway Strip\" TYPE --map Terrain1"
-   }
-  },
-  "Maris Airport": {
-   "name": "Maris Airport",
-   "summary": "Native airbase on Terrain1 (Heartland). AI aircraft seen at rest here: 12 types. Player spawn verified.",
-   "description": "Maris Airport: Native airbase on Terrain1 (Heartland). AI aircraft seen at rest here: 12 types. Player spawn verified.",
-   "stats": {
-    "center": {
-     "x": 13045.3,
-     "y": 136.400757,
-     "z": 19568.5
-    },
-    "ai_types_seen_at_rest": [
-     "AttackHelo1",
-     "CAS1",
-     "COIN",
-     "Darkreach",
-     "EW1",
-     "FastBomber1",
-     "Fighter1",
-     "Multirole1",
-     "QuadVTOL1",
-     "SmallFighter1",
-     "VTOLTrainer1",
-     "trainer"
-    ]
-   },
-   "flags": {
-    "event_content": false
-   },
-   "use": {
-    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
-    "map": "Terrain1",
-    "lookup": "python tools/catalogUse.py use \"Maris Airport\"",
-    "can": "python tools/catalogUse.py can \"Maris Airport\" TYPE --map Terrain1"
-   }
-  },
-  "NE Airbase": {
-   "name": "Cliffline Airbase",
-   "summary": "Shown in the game as Cliffline Airbase. Native airbase on Terrain_naval (Ignus Archipelago).",
-   "description": "Cliffline Airbase (NE Airbase): Native airbase on Terrain_naval (Ignus Archipelago).",
-   "stats": {
-    "center": {
-     "x": 69687.6,
-     "y": 11.58,
-     "z": 26056.8
-    },
-    "ai_types_seen_at_rest": []
-   },
-   "flags": {
-    "event_content": false
-   },
-   "use": {
-    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
-    "map": "Terrain_naval",
-    "lookup": "python tools/catalogUse.py use \"NE Airbase\"",
-    "can": "python tools/catalogUse.py can \"NE Airbase\" TYPE --map Terrain_naval"
-   }
-  },
-  "NW Airbase": {
-   "name": "Harmony Sands Airstrip",
-   "summary": "Shown in the game as Harmony Sands Airstrip. Native airbase on Terrain_naval (Ignus Archipelago).",
-   "description": "Harmony Sands Airstrip (NW Airbase): Native airbase on Terrain_naval (Ignus Archipelago).",
-   "stats": {
-    "center": {
-     "x": -75861.8359,
-     "y": 13.6,
-     "z": 33605.4922
-    },
-    "ai_types_seen_at_rest": []
-   },
-   "flags": {
-    "event_content": false
-   },
-   "use": {
-    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
-    "map": "Terrain_naval",
-    "lookup": "python tools/catalogUse.py use \"NW Airbase\"",
-    "can": "python tools/catalogUse.py can \"NW Airbase\" TYPE --map Terrain_naval"
-   }
-  },
-  "North Boscali Airbase": {
-   "name": "North Boscali Airbase",
-   "summary": "Native airbase on Terrain1 (Heartland). AI aircraft seen at rest here: 4 types.",
-   "description": "North Boscali Airbase: Native airbase on Terrain1 (Heartland). AI aircraft seen at rest here: 4 types.",
-   "stats": {
-    "center": {
-     "x": -18632.0,
-     "y": 138.76001,
-     "z": 32049.0
-    },
-    "ai_types_seen_at_rest": [
-     "AttackHelo1",
-     "EW1",
-     "FastBomber1",
-     "QuadVTOL1"
-    ]
-   },
-   "flags": {
-    "event_content": false
-   },
-   "use": {
-    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
-    "map": "Terrain1",
-    "lookup": "python tools/catalogUse.py use \"North Boscali Airbase\"",
-    "can": "python tools/catalogUse.py can \"North Boscali Airbase\" TYPE --map Terrain1"
-   }
-  },
-  "SE Airbase": {
-   "name": "Ashwood Airbase",
-   "summary": "Shown in the game as Ashwood Airbase. Native airbase on Terrain_naval (Ignus Archipelago).",
-   "description": "Ashwood Airbase (SE Airbase): Native airbase on Terrain_naval (Ignus Archipelago).",
-   "stats": {
-    "center": {
-     "x": 74648.0,
-     "y": 0.0,
-     "z": -28520.0
-    },
-    "ai_types_seen_at_rest": []
-   },
-   "flags": {
-    "event_content": false
-   },
-   "use": {
-    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
-    "map": "Terrain_naval",
-    "lookup": "python tools/catalogUse.py use \"SE Airbase\"",
-    "can": "python tools/catalogUse.py can \"SE Airbase\" TYPE --map Terrain_naval"
-   }
-  },
-  "SW Airbase": {
-   "name": "Broken Atoll Airbase",
-   "summary": "Shown in the game as Broken Atoll Airbase. Native airbase on Terrain_naval (Ignus Archipelago).",
-   "description": "Broken Atoll Airbase (SW Airbase): Native airbase on Terrain_naval (Ignus Archipelago).",
-   "stats": {
-    "center": {
-     "x": -74591.8,
-     "y": 12.5,
-     "z": -28639.36
-    },
-    "ai_types_seen_at_rest": []
-   },
-   "flags": {
-    "event_content": false
-   },
-   "use": {
-    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
-    "map": "Terrain_naval",
-    "lookup": "python tools/catalogUse.py use \"SW Airbase\"",
-    "can": "python tools/catalogUse.py can \"SW Airbase\" TYPE --map Terrain_naval"
-   }
-  },
-  "Sandrift Airbase": {
-   "name": "Sandrift Airbase",
-   "summary": "Native airbase on Terrain1 (Heartland). AI aircraft seen at rest here: 10 types.",
-   "description": "Sandrift Airbase: Native airbase on Terrain1 (Heartland). AI aircraft seen at rest here: 10 types.",
-   "stats": {
-    "center": {
-     "x": 27810.69,
-     "y": 138.233459,
-     "z": -19056.1543
-    },
-    "ai_types_seen_at_rest": [
-     "AttackHelo1",
-     "CAS1",
-     "EW1",
-     "FastBomber1",
-     "Fighter1",
-     "Multirole1",
-     "QuadVTOL1",
-     "SmallFighter1",
-     "VTOLTrainer1",
-     "trainer"
-    ]
-   },
-   "flags": {
-    "event_content": false
-   },
-   "use": {
-    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
-    "map": "Terrain1",
-    "lookup": "python tools/catalogUse.py use \"Sandrift Airbase\"",
-    "can": "python tools/catalogUse.py can \"Sandrift Airbase\" TYPE --map Terrain1"
-   }
-  },
-  "South Boscali General Aviation": {
-   "name": "South Boscali General Aviation",
-   "summary": "Native airbase on Terrain1 (Heartland). AI aircraft seen at rest here: 6 types.",
-   "description": "South Boscali General Aviation: Native airbase on Terrain1 (Heartland). AI aircraft seen at rest here: 6 types.",
-   "stats": {
-    "center": {
-     "x": -10054.9023,
-     "y": 142.727966,
-     "z": -6505.8
-    },
-    "ai_types_seen_at_rest": [
-     "CAS1",
-     "COIN",
-     "EW1",
-     "QuadVTOL1",
-     "VTOLTrainer1",
-     "trainer"
-    ]
-   },
-   "flags": {
-    "event_content": false
-   },
-   "use": {
-    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
-    "map": "Terrain1",
-    "lookup": "python tools/catalogUse.py use \"South Boscali General Aviation\"",
-    "can": "python tools/catalogUse.py can \"South Boscali General Aviation\" TYPE --map Terrain1"
-   }
-  },
-  "Vigil Cay Naval Airbase": {
-   "name": "Vigil Cay Naval Airbase",
-   "summary": "Native airbase on Terrain1 (Heartland). AI aircraft seen at rest here: 9 types.",
-   "description": "Vigil Cay Naval Airbase: Native airbase on Terrain1 (Heartland). AI aircraft seen at rest here: 9 types.",
-   "stats": {
-    "center": {
-     "x": -33990.832,
-     "y": 19.3207855,
-     "z": -12086.584
-    },
-    "ai_types_seen_at_rest": [
-     "AttackHelo1",
-     "CAS1",
-     "COIN",
-     "EW1",
-     "FastBomber1",
-     "Fighter1",
-     "Multirole1",
-     "VTOLTrainer1",
-     "trainer"
-    ]
-   },
-   "flags": {
-    "event_content": false
-   },
-   "use": {
-    "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
-    "map": "Terrain1",
-    "lookup": "python tools/catalogUse.py use \"Vigil Cay Naval Airbase\"",
-    "can": "python tools/catalogUse.py can \"Vigil Cay Naval Airbase\" TYPE --map Terrain1"
    }
   }
  }

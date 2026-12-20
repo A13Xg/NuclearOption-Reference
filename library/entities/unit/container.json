@@ -1,8 +1,8 @@
 {
-  "id": "unit.container",
+  "id": "file.unit.container",
   "category": "unit",
   "aliases": [
-    "container"
+    "file.container"
   ],
   "summary": "A cargo container.",
   "status": "verified",

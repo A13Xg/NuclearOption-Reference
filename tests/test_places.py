@@ -4,6 +4,7 @@ import math
 
 import places
 import pytest
+import validate_mission as vm
 from helpers import build, spec_with
 from nomlib.compile import SpecError, check_entry, compile_spec
 
@@ -127,7 +128,7 @@ TRUCK = {"kind": "vehicle", "type": "Truck2-M", "faction": "Boscali"}
 @pytest.mark.parametrize("mp", ["Terrain1", "Terrain_naval", "Terrain_inland1"])
 def test_auto_apron_at_every_native_airbase_is_off_runways_and_near_the_field(mp):
     for f in places.features(mp)["airbases"]:
-        s = spec_with(units=[{**TRUCK, "id": f"T{i}", "at": {"auto": "apron", "near": {"airbase": f["unique_name"]}}} for i in range(2)])
+        s = spec_with(units=[{**TRUCK, "id": f"T{i}", "at": {"auto": "apron", "near": {"airbase": vm.airbase_display_name(mp, f["unique_name"])}}} for i in range(2)])
         s["map"] = mp
         pos = list(positions(s).values())
         cx, cz = f["center"][:2]
@@ -142,7 +143,7 @@ def test_auto_apron_sites_at_one_airbase_share_one_stop(mp):
     """Play put Maris's index-0 and index-1 sites 628 m apart, across the runway (fact placement.auto-apron-played): the player had to
     stop twice. Every apron site at one airfield now stays beside the first, within the 300 m rearm and refuel range of one stop."""
     for f in places.features(mp)["airbases"]:
-        ab = f["unique_name"]
+        ab = vm.airbase_display_name(mp, f["unique_name"])
         s = spec_with(units=[{**TRUCK, "id": "M", "at": {"auto": "apron", "near": {"airbase": ab}}},
                              {**TRUCK, "id": "F", "type": "Truck2-FT", "at": {"auto": "apron", "near": {"airbase": ab}, "index": 1}},
                              {**TRUCK, "id": "G", "type": "Truck2-FT", "at": {"auto": "apron", "near": {"airbase": ab}}}])
@@ -166,7 +167,7 @@ def test_auto_apron_is_beside_maris_service_points_and_relies_on_the_unknown():
 def test_auto_apron_ignores_a_service_point_far_from_its_field():
     f = places.airfield("Terrain_naval", "Island5 Airstrip")   # its one service point lies 33 km away, at Ashwood Airbase
     assert f["service_points"] and not places.field_points(f)
-    s = spec_with(units=[{**TRUCK, "id": "T", "at": {"auto": "apron", "near": {"airbase": "Island5 Airstrip"}}}])
+    s = spec_with(units=[{**TRUCK, "id": "T", "at": {"auto": "apron", "near": {"airbase": "Opal Airport"}}}])
     s["map"] = "Terrain_naval"
     x, z = positions(s)["T"]
     assert math.hypot(x - f["center"][0], z - f["center"][1]) < 1000

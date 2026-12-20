@@ -9,7 +9,7 @@ Usage: python tools/catalogUse.py <command> ...      (from the repo root; most c
   use WHAT                      everything about one thing and how to put it in a mission. WHAT is a unit, weapon or airbase key or name
                                 (Fighter1, MBT1, AAM1_single, "Maris Airport"), a weapon a unit carries ("RAM-45", "StratoLance R9"), a missile or
                                 pilot type (AAM1, pilotDismounted), a component (trigger.destroyed, unit.vehicle, action.spawn),
-                                an entity card (objective.DestroyUnits), a pattern, a fact, an unknown or a rule id. Prints the facts, then
+                                a mission-file card (file.objective.DestroyUnits; every card id starts with file.), a pattern, a fact, an unknown or a rule id. Prints the facts, then
                                 the exact missionEngine.py command that adds it. A name several things share lists their keys
                                 A unit shows each weapon's envelope and the sides and platoons the game gives its type (registries/faction-use.json).
   list WHAT                     units | mounts | armament | missiles | pilots | airbases | components | patterns | cards | facts | unknowns | rules | tags
@@ -55,7 +55,8 @@ KIND_WORDS = {"unit": catalog_mod.UNIT_KINDS, "units": catalog_mod.UNIT_KINDS, "
               "missiles": ["missile"], "pilots": ["pilot"], "unit-weapon": ["armament"], "unit-weapons": ["armament"],
               "ground": ["vehicle"], "vehicles": ["vehicle"], "ships": ["ship"], "containers": ["container"], "buildings": ["building"], "airbases": ["airbase"],
               "airplane": ["aircraft"], "airplanes": ["aircraft"], "plane": ["aircraft"], "planes": ["aircraft"]}
-KIND_PREFIX = {"card": "card", "entity": "card", "component": "component", "pattern": "pattern", "fact": "fact", "unknown": "unknown", "rule": "rule"}
+CARD = "file."   # every mission-file card id starts with it, so that no card shares an id with a spec component
+KIND_PREFIX = {"card": "card", "component": "component", "pattern": "pattern", "fact": "fact", "unknown": "unknown", "rule": "rule"}
 PLACEHOLDER = {"string": "Name", "array": ["Name"], "object": {}, "number": 0, "integer": 1, "boolean": True, "position": {"x": 0, "z": 0},
                "route": [{"x": 0, "z": 0}, {"x": 500, "z": 0}], "loadout": "strike"}
 
@@ -150,7 +151,7 @@ def examples():
     if _EX:
         return _EX
     comps = library.components()
-    for p in library.patterns().values():
+    for p in library.patterns(include_hidden=True).values():
         for u in p.get("units", []):
             for cid in (f"unit.{u.get('kind')}", f"group.{u.get('kind')}"):
                 if cid in comps:
@@ -591,23 +592,23 @@ def use_mount(e):
 def use_airbase(e, map_hint=None):
     d, name = vm._data_init(), e["key"]
     shown = e.get("name") or name
-    print(f"# airbase {name}" + (f" (the game shows it as {shown!r}; either name works in a spec)" if shown != name else ""))
+    print(f"# airbase {name}" + (f" (the game shows it as {shown!r}; a spec names it {shown!r}, the mission file {name!r})" if shown != name else ""))
     print_catalog_entry(e)
     for mp, names in d["airbases"].items():
         if name in names:
             print(f"  on {mp}, centre {vm.airbase_center(mp, name)}")
     print("  AI types seen at rest:", d["airbase_landings"].get(name, "none recorded"))
     print("\nUSE")
-    print("  " + engine_line("airbases", {"name": name, "owner": "Boscali"}, "gives the faction a place for its aircraft to land and spawn"))
-    print(f"  placed relative to it: \"at\": {{\"airbase\": \"{name}\", \"range\": 500, \"bearing\": 90}}")
-    print(f"  what an aircraft type can do there: python tools/catalogUse.py can \"{name}\" Fighter1")
+    print("  " + engine_line("airbases", {"name": shown, "owner": "Boscali"}, "gives the faction a place for its aircraft to land and spawn"))
+    print(f"  placed relative to it: \"at\": {{\"airbase\": \"{shown}\", \"range\": 500, \"bearing\": 90}}")
+    print(f"  what an aircraft type can do there: python tools/catalogUse.py can \"{shown}\" Fighter1")
 
 
 def use_component(c):
     cid = c["id"]
     print(f"# component {cid} [{c['status']}]: {c['summary']}")
-    if cid in library.cards():
-        print(f"  (this is the spec form; the mission file's form of the same name: catalogUse.py use card:{cid})")
+    if CARD + cid in library.cards():
+        print(f"  (this is the spec form; the mission file's form: catalogUse.py use {CARD}{cid})")
     print("  compiles to:", c.get("compiles_to", ""))
     print("  parameters:")
     for p in c["params"]:
@@ -641,8 +642,8 @@ def use_component(c):
 
 def use_card(c):
     print(f"# entity card {c['id']} [{c['status']}]: {c['summary']}")
-    if c["id"] in library.components():
-        print(f"  (this is the mission file's form; a spec writes it as the component: catalogUse.py use component:{c['id']})")
+    if c["id"][len(CARD):] in library.components():
+        print(f"  (this is the mission file's form; a spec writes it as the component: catalogUse.py use {c['id'][len(CARD):]})")
     print("  fields:")
     for f in c["fields"]:
         extra = ", ".join(f"{k}={f[k]}" for k in ("enum", "const", "default", "items") if k in f)
@@ -701,7 +702,11 @@ def cmd_use(a):
                 break
     elif only:
         entry = cat.get(only[0], text)
+    if a.what.startswith("entity:"):
+        die(f"'entity:' was removed: a card's id starts with '{CARD}' (catalogUse.py use {CARD}{a.what[len('entity:'):]})")
     kind, item = (None, None) if entry else find_library(a.what)
+    if item is None and entry is None and "." in text and not text.startswith(CARD) and find_library(CARD + text)[0] == "card":
+        die(f"{text!r} is a card id without its prefix: card ids start with '{CARD}'. Use catalogUse.py use {CARD}{text}")
     if entry is None and item is None:
         entry, cands = cat.resolve(only or catalog_mod.KINDS, text)
         if entry:

@@ -1,8 +1,8 @@
 {
-  "id": "mission.settings",
+  "id": "file.mission.settings",
   "category": "mission",
   "aliases": [
-    "missionSettings"
+    "file.missionSettings"
   ],
   "summary": "Rules of the mission: description, tags, player mode, ranks, escalation thresholds, roads and sea lanes.",
   "status": "verified",

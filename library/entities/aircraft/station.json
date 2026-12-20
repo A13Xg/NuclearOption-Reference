@@ -1,8 +1,8 @@
 {
-  "id": "aircraft.station",
+  "id": "file.aircraft.station",
   "category": "aircraft",
   "aliases": [
-    "station"
+    "file.station"
   ],
   "summary": "A hardpoint set of an aircraft type: index, name, option list, stations it excludes.",
   "status": "verified",

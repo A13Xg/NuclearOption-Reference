@@ -1,9 +1,7 @@
 {
-  "id": "objective.WaitSeconds",
+  "id": "file.objective.WaitSeconds",
   "category": "objective",
-  "aliases": [
-    "objective.WaitSeconds"
-  ],
+  "aliases": [],
   "summary": "Completes a number of seconds after it is started.",
   "status": "verified",
   "path": "$.objectives[]",

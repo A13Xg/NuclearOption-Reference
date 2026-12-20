@@ -1,9 +1,7 @@
 {
-  "id": "outcome.SpawnUnit",
+  "id": "file.outcome.SpawnUnit",
   "category": "outcome",
-  "aliases": [
-    "outcome.SpawnUnit"
-  ],
+  "aliases": [],
   "summary": "Spawns units that are held back from the start.",
   "status": "verified",
   "path": "$.outcomes[]",

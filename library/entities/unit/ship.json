@@ -1,8 +1,8 @@
 {
-  "id": "unit.ship",
+  "id": "file.unit.ship",
   "category": "unit",
   "aliases": [
-    "ship"
+    "file.ship"
   ],
   "summary": "A ship (same fields as a vehicle).",
   "status": "verified",

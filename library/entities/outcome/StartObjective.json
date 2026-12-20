@@ -1,9 +1,7 @@
 {
-  "id": "outcome.StartObjective",
+  "id": "file.outcome.StartObjective",
   "category": "outcome",
-  "aliases": [
-    "outcome.StartObjective"
-  ],
+  "aliases": [],
   "summary": "Activates the named objectives.",
   "status": "verified",
   "path": "$.outcomes[]",

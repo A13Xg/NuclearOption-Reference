@@ -1,8 +1,8 @@
 {
-  "id": "faction.restrictions",
+  "id": "file.faction.restrictions",
   "category": "mission",
   "aliases": [
-    "restrictions"
+    "file.restrictions"
   ],
   "summary": "Aircraft and weapon mounts a faction is restricted from (present only when set).",
   "status": "verified",

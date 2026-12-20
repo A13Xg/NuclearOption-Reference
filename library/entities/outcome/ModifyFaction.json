@@ -1,9 +1,7 @@
 {
-  "id": "outcome.ModifyFaction",
+  "id": "file.outcome.ModifyFaction",
   "category": "outcome",
-  "aliases": [
-    "outcome.ModifyFaction"
-  ],
+  "aliases": [],
   "summary": "Changes faction settings mid-mission.",
   "status": "not tested",
   "path": "$.outcomes[]",

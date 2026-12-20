@@ -1,8 +1,8 @@
 {
-  "id": "mission.root",
+  "id": "file.mission.root",
   "category": "mission",
   "aliases": [
-    "mission",
+    "file.mission",
     "file.names"
   ],
   "summary": "The whole file: JsonVersion 6, MapKey, settings, environment, two factions, the unit lists, airbases, objectives, outcomes.",

@@ -36,6 +36,7 @@ RULES = {
     "cargo-fit": ("referential", "load units that fit the bay: its mass limit, height and floor (catalogUse.py use AIRCRAFT gives each bay)"),
     "compiler": ("schema", "check each section against library/components/"),
     "agl-in-at": ("schema", "move alt or agl out of 'at' onto the unit itself"),
+    "name-form": ("schema", "write a map by its key (Terrain1, Terrain_naval, Terrain_inland1) and a native airbase by the name the game shows (catalogUse.py list airbases)"),
     "old-spelling": ("schema", "use the spec's spelling the message names (snake_case: weather, time_of_day, wind_speed, cloud_altitude, ...)"),
     "stale-event": ("intent", "stop the event when what it is about is over, or start it earlier"),
     # references: a name that points at nothing

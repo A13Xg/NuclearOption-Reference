@@ -1,9 +1,7 @@
 {
-  "id": "outcome.StopOrCompleteObjective",
+  "id": "file.outcome.StopOrCompleteObjective",
   "category": "outcome",
-  "aliases": [
-    "outcome.StopOrCompleteObjective"
-  ],
+  "aliases": [],
   "summary": "Stops the named objectives (their outcomes never fire) or completes them now.",
   "status": "verified",
   "path": "$.outcomes[]",

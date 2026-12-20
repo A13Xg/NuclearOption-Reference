@@ -1,8 +1,8 @@
 {
-  "id": "mission.environment",
+  "id": "file.mission.environment",
   "category": "mission",
   "aliases": [
-    "environment"
+    "file.environment"
   ],
   "summary": "Time of day, time factor, weather, wind, moon.",
   "status": "verified",

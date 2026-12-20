@@ -1,9 +1,7 @@
 {
-  "id": "outcome.RevealUnit",
+  "id": "file.outcome.RevealUnit",
   "category": "outcome",
-  "aliases": [
-    "outcome.RevealUnit"
-  ],
+  "aliases": [],
   "summary": "Reveals units to the players.",
   "status": "verified",
   "path": "$.outcomes[]",

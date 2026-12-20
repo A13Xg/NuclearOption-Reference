@@ -1,8 +1,8 @@
 {
-  "id": "aircraft.mount",
+  "id": "file.aircraft.mount",
   "category": "aircraft",
   "aliases": [
-    "mount"
+    "file.mount"
   ],
   "summary": "A weapon mount key: display name, requires_event_content, on_station.",
   "status": "verified",

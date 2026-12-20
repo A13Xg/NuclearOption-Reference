@@ -1,8 +1,8 @@
 {
-  "id": "unit.scenery",
+  "id": "file.unit.scenery",
   "category": "unit",
   "aliases": [
-    "scenery"
+    "file.scenery"
   ],
   "summary": "A scenery object (needs only type, UniqueName, position, rotation).",
   "status": "verified",

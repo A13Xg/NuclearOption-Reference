@@ -63,7 +63,7 @@ def test_show_reports_a_damaged_build(cli):
     write(os.path.join(work("bad_build"), "bad_build.json"), "{ truncated")
     r = no_traceback(cli("missionEngine", "show", "bad_build"))
     assert "damaged" in r.stdout
-    r = no_traceback(cli("missionEngine", "install", "bad_build", "--export", "local"))
+    r = no_traceback(cli("missionEngine", "install", "bad_build", "--to", "local"))
     assert r.returncode != 0
 
 

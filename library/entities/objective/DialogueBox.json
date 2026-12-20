@@ -1,9 +1,7 @@
 {
-  "id": "objective.DialogueBox",
+  "id": "file.objective.DialogueBox",
   "category": "objective",
-  "aliases": [
-    "objective.DialogueBox"
-  ],
+  "aliases": [],
   "summary": "Shows a box; completes when the player clicks the button.",
   "status": "verified",
   "path": "$.objectives[]",

@@ -1,8 +1,8 @@
 {
-  "id": "mission.unitInventories",
+  "id": "file.mission.unitInventories",
   "category": "mission",
   "aliases": [
-    "unitInventories"
+    "file.unitInventories"
   ],
   "summary": "Cargo lists attached to units (an optional array; one Workshop mission had an inventory that matched no unit and only logged a warning).",
   "status": "not tested",

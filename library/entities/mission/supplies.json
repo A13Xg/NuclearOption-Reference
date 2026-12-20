@@ -1,8 +1,8 @@
 {
-  "id": "faction.supplies",
+  "id": "file.faction.supplies",
   "category": "mission",
   "aliases": [
-    "supplies"
+    "file.supplies"
   ],
   "summary": "A faction's starting supply: rows {UnitType, Count} of aircraft and ground vehicle keys.",
   "status": "verified",

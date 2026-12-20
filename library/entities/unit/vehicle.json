@@ -1,8 +1,8 @@
 {
-  "id": "unit.vehicle",
+  "id": "file.unit.vehicle",
   "category": "unit",
   "aliases": [
-    "vehicle"
+    "file.vehicle"
   ],
   "summary": "A ground vehicle with holdPosition, skill and optional waypoints.",
   "status": "verified",

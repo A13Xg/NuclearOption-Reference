@@ -8,7 +8,7 @@
       "name": "name",
       "type": "ref:airbase",
       "required": true,
-      "doc": "Native airbase name from registries/airbases.json."
+      "doc": "A native airbase, named exactly as the game shows it (catalogUse.py list airbases), such as \"Feldspar International Airport\"; its key (City Airport) or another spelling is refused (name-form)."
     },
     {
       "name": "owner",

@@ -1,8 +1,8 @@
 {
-  "id": "order.sea_lane",
+  "id": "file.order.sea_lane",
   "category": "order",
   "aliases": [
-    "sea_lane"
+    "file.sea_lane"
   ],
   "summary": "Sea lanes drawn in the editor (same shape as roads).",
   "status": "verified",

@@ -1,8 +1,8 @@
 {
-  "id": "unit.missile",
+  "id": "file.unit.missile",
   "category": "unit",
   "aliases": [
-    "missile"
+    "file.missile"
   ],
   "summary": "A missile placed in the mission (list present in every file; contents not run).",
   "status": "not tested",

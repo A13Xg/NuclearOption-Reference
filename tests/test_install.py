@@ -33,7 +33,7 @@ def test_install_refuses_a_build_older_than_the_spec(cli):
     work = built(cli, "stale_after_set")
     age(os.path.join(work, "stale_after_set.json"), 60)
     assert cli("missionEngine", "set", "stale_after_set", "description", '"changed after the build"').returncode == 0
-    r = cli("missionEngine", "install", "stale_after_set", "--export", "local")
+    r = cli("missionEngine", "install", "stale_after_set", "--to", "local")
     assert r.returncode != 0 and "changed after the last build" in r.stderr
     assert "OUT OF DATE" in cli("missionEngine", "show", "stale_after_set").stdout
     assert "out of date" in cli("missionEngine", "list").stdout
@@ -48,7 +48,7 @@ def test_new_force_removes_the_old_build_brief_and_briefing(cli):
     left = set(os.listdir(work))
     assert left == {"spec.json", "my_notes.txt"}, left   # the engine's own outputs go; a file of the user's stays
     assert "last build: none" in cli("missionEngine", "show", "fresh_start").stdout
-    r = cli("missionEngine", "install", "fresh_start", "--export", "local")
+    r = cli("missionEngine", "install", "fresh_start", "--to", "local")
     assert r.returncode != 0 and "is not built" in r.stderr
 
 
@@ -62,9 +62,9 @@ def test_allow_fail_installs_a_failing_mission_and_says_so(cli):
     with open(spec_file, "w", encoding="utf-8") as f:
         json.dump(spec, f)
     assert cli("missionEngine", "build", name).returncode != 0          # builds the file, fails verification
-    r = cli("missionEngine", "install", name, "--export", "local")
+    r = cli("missionEngine", "install", name, "--to", "local")
     assert r.returncode != 0 and "--allow-fail" in r.stderr
-    r = cli("missionEngine", "install", name, "--export", "local", "--allow-fail")
+    r = cli("missionEngine", "install", name, "--to", "local", "--allow-fail")
     assert r.returncode == 0, r.stderr
     assert "WARNING: installing a mission that fails verification" in r.stderr
 
@@ -77,7 +77,7 @@ def test_install_never_replaces_or_moves_a_folder_it_did_not_write(cli):
     with open(os.path.join(folder, "mine.json"), "w") as f:
         f.write("{}")
     for extra in ([], ["--allow-fail"]):
-        r = cli("missionEngine", "install", name, "--export", "game", *extra)
+        r = cli("missionEngine", "install", name, "--to", "game", *extra)
         assert r.returncode != 0 and "not generated here" in r.stderr and "--as" in r.stderr
     assert os.listdir(folder) == ["mine.json"]
     assert cli("missionEngine", "install", name, "--force").returncode == 2   # the flag is gone: argparse refuses it
@@ -86,11 +86,11 @@ def test_install_never_replaces_or_moves_a_folder_it_did_not_write(cli):
 def test_install_refuses_a_folder_it_wrote_that_was_edited_since(cli, tmp_path):
     name = "edited_since"
     built(cli, name)
-    assert cli("missionEngine", "install", name, "--export", "local").returncode == 0
+    assert cli("missionEngine", "install", name, "--to", "local").returncode == 0
     mission_file = os.path.join(os.environ["NO_OUT"], name, name + ".json")
     with open(mission_file, "a") as f:
         f.write(" ")                                                     # what a re-save in the editor does to the hash
-    r = cli("missionEngine", "install", name, "--export", "local")
+    r = cli("missionEngine", "install", name, "--to", "local")
     assert r.returncode != 0 and "edited since" in r.stderr
     with pytest.raises(install.RefusedOverwrite):
         install.install_mission(name, {"objectives": []}, os.environ["NO_OUT"])
@@ -100,7 +100,7 @@ def test_reinstalling_an_unchanged_mission_replaces_its_own_folder(cli):
     name = "reinstall"
     built(cli, name)
     for _ in range(2):
-        r = cli("missionEngine", "install", name, "--export", "local")
+        r = cli("missionEngine", "install", name, "--to", "local")
         assert r.returncode == 0, r.stderr
 
 
@@ -128,14 +128,14 @@ def test_atomic_write_leaves_no_temporary_file_and_replaces_whole(tmp_path):
 @pytest.mark.parametrize("bad", ["con", "CON", "con.txt", "lpt1", "ab.", "ab ", "meta", "../up", "-dash"])
 def test_install_as_refuses_names_windows_or_the_game_mishandle(cli, bad):
     built(cli, "as_names")
-    r = cli("missionEngine", "install", "as_names", "--export", "local", f"--as={bad}")
+    r = cli("missionEngine", "install", "as_names", "--to", "local", f"--as={bad}")
     assert r.returncode != 0 and "not installed" in r.stderr
     assert not os.path.exists(os.path.join(os.environ["NO_OUT"], bad.strip(". ")))
 
 
 def test_install_as_takes_a_display_name_with_spaces(cli):
     built(cli, "as_spaces")
-    r = cli("missionEngine", "install", "as_spaces", "--export", "local", "--as", "Island Strike (v2)")
+    r = cli("missionEngine", "install", "as_spaces", "--to", "local", "--as", "Island Strike (v2)")
     assert r.returncode == 0, r.stderr
     assert os.path.isfile(os.path.join(os.environ["NO_OUT"], "Island Strike (v2)", "Island Strike (v2).json"))
 
@@ -149,11 +149,11 @@ def test_briefing_is_copied_when_current_and_removed_when_not(cli):
         f.write("<html>current</html>")
     age(os.path.join(work, name + ".json"), 30)                         # the page is newer than the build: it is current
     age(os.path.join(work, "spec.json"), 60)
-    r = cli("missionEngine", "install", name, "--export", "local")
+    r = cli("missionEngine", "install", name, "--to", "local")
     exported = os.path.join(os.environ["NO_OUT"], name, "briefing.html")
     assert r.returncode == 0 and "briefing copied" in r.stdout and os.path.isfile(exported)
     age(page, 120)                                                       # now older than the build: it describes another mission
-    r = cli("missionEngine", "install", name, "--export", "local")
+    r = cli("missionEngine", "install", name, "--to", "local")
     assert r.returncode == 0 and "briefing not copied" in r.stdout
     assert not os.path.exists(exported) and "removed the earlier briefing" in r.stdout
 
@@ -167,11 +167,11 @@ def test_briefing_with_brief_json_newer_or_overflowing_is_not_copied(cli):
     age(os.path.join(work, name + ".json"), 60)
     age(os.path.join(work, "spec.json"), 90)
     age(os.path.join(work, "briefing.html"), 30)                        # brief.json changed after the page was rendered
-    assert "brief.json changed" in cli("missionEngine", "install", name, "--export", "local").stdout
+    assert "brief.json changed" in cli("missionEngine", "install", name, "--to", "local").stdout
     age(os.path.join(work, "brief.json"), 60)
     with open(os.path.join(work, "briefing.fit.json"), "w") as f:
         json.dump({"status": "overflow", "detail": "2 pages"}, f)
-    assert "does not fit one sheet" in cli("missionEngine", "install", name, "--export", "local").stdout
+    assert "does not fit one sheet" in cli("missionEngine", "install", name, "--to", "local").stdout
 
 
 # ---- no game folder (item 15) ---------------------------------------------------------------------------------------------------------------
