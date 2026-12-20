@@ -31,6 +31,14 @@
   "ends": [
    "Victory",
    "Defeat"
-  ]
+  ],
+  "loadouts": {
+   "Primeva": {
+    "antiship": {
+     "min": 1
+    }
+   }
+  },
+  "note": "the jets are checked by their loadouts: one or more enemy AI aircraft whose loadout fills the antiship role; whether a carrier defends itself is not known (unk.carrier-air-defence)"
  }
 }

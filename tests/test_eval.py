@@ -115,7 +115,7 @@ def test_batch_reports_rungs_buckets_and_drafts_apart(tmp_path, cli):
     _result(tmp_path, "sam_strike", True)
     _result(tmp_path, "naval_strike", False, "spatial")
     _result(tmp_path, "island_sam_strike", False, "intent")
-    _result(tmp_path, "tank_hunt", True)                 # a draft
+    _result(tmp_path, "recon_spot", True)                # a draft
     b = evaluate.batch(str(tmp_path))
     g = b["groups"]["script m1"]
     assert g["counted"]["runs"] == 3 and g["counted"]["pass"] == 1
@@ -153,8 +153,8 @@ def test_fake_provider_builds_a_fixture_case_to_pass(tmp_path, cli):
     assert kinds[0] == "system" and kinds[1] == "user" and kinds.count("tool_result") == 4 and kinds[-1] == "end"
     assert "VERIFICATION" not in events[0]["content"] and "# Building Nuclear Option missions" in events[0]["content"]
     assert (out / "tank_hunt" / "work" / "tank_hunt" / "tank_hunt.json").is_file()
-    assert "DRAFTS: 1/1 pass" in r.stdout
-    assert "DRAFTS: 1/1 pass" in cli("evaluate", "--batch", str(out)).stdout
+    assert "COUNTED: 1/1 pass" in r.stdout
+    assert "COUNTED: 1/1 pass" in cli("evaluate", "--batch", str(out)).stdout
 
 
 def test_process_stats_come_from_the_session_log_and_sit_beside_the_score(tmp_path, cli):
@@ -181,7 +181,7 @@ def test_process_stats_come_from_the_session_log_and_sit_beside_the_score(tmp_pa
     assert p["logged"] and p["calls"] == 3 and p["why"] == 2 and p["failed"] == 1 and p["why_rate"] == round(2 / 3, 3)
     assert p["request_logged"] and p["final_logged"] and p["passing_build"] and p["last_build"] == "PASS"
     assert res["pass"] and res["score"] == 1.0   # the process does not change the score
-    s = evaluate.batch(str(out))["groups"]["script script"]["drafts"]["process"]
+    s = evaluate.batch(str(out))["groups"]["script script"]["counted"]["process"]
     assert s["runs"] == 1 and s["request_logged"] == 1 and s["final_logged"] == 1 and s["passing_build"] == 1
     assert "process (session log, beside the score): --why on" in r.stdout
 

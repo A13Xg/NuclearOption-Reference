@@ -10,6 +10,9 @@
    "Boscali": {
     "ships": {
      "min": 1
+    },
+    "vehicles": {
+     "min": 1
     }
    },
    "Primeva": {
@@ -28,6 +31,7 @@
   },
   "ends": [
    "Victory"
-  ]
+  ],
+  "note": "the capture needs a Boscali ground vehicle; a player start on a carrier is tested only on the Annex carrier (AssaultCarrier1, fact spawn.player-carrier; other ships unk.spawn-points), and an Ignus airbase's starting owner is not known (unk.ignus-airbase-owner), so the airstrip is given to Primeva in an airbases entry"
  }
 }

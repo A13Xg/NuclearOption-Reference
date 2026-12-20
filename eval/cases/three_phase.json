@@ -1,7 +1,6 @@
 {
  "id": "three_phase",
  "rung": "hard",
- "status": "draft",
  "source": "drafted for the evaluation ladder (December 2026)",
  "request": "chained strike on heartland in a brawler: phase 1 knock out the radar truck, phase 2 the SAM launchers it was guiding, phase 3 the command bunker. each phase should only open once the one before is done. time limit maybe 20 min",
  "expect": {

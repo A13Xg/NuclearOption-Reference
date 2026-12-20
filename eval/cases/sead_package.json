@@ -18,11 +18,9 @@
      "SAMTrailer1": {
       "min": 2
      }
-    }
-   },
-   "Boscali": {
-    "aircraft": {
-     "min": 2
+    },
+    "vehicles": {
+     "min": 3
     }
    }
   },
@@ -43,6 +41,14 @@
   "difficulty": [
    "normal",
    "hard"
-  ]
+  ],
+  "loadouts": {
+   "Boscali": {
+    "strike": {
+     "min": 2
+    }
+   }
+  },
+  "note": "the bombers are checked by their loadouts: two or more friendly AI aircraft whose loadout fills the strike role; the vehicles count the launchers and a radar truck (a StratoLance fires with a radar truck within 275 m: fact sam.stratolance-radar-275)"
  }
 }

@@ -34,6 +34,7 @@
    "normal",
    "hard",
    "very hard"
-  ]
+  ],
+  "note": "the player's anti-ship loadout is not checked: loadouts covers AI aircraft only"
  }
 }

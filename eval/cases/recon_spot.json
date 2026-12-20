@@ -8,8 +8,7 @@
   "map": "Terrain1",
   "player": {
    "aircraft": [
-    "AttackHelo1",
-    "UtilityHelo1"
+    "AttackHelo1"
    ]
   },
   "units": {
@@ -26,6 +25,7 @@
   },
   "ends": [
    "Victory"
-  ]
+  ],
+  "note": "leaving the area is not checked; UtilityHelo1 is left out: the game gives it to Primeva only and its air start is not tested (unk.helo-air-start-speed)"
  }
 }
