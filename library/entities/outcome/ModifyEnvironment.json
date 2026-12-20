@@ -1,9 +1,7 @@
 {
-  "id": "outcome.ModifyEnvironment",
+  "id": "file.outcome.ModifyEnvironment",
   "category": "outcome",
-  "aliases": [
-    "outcome.ModifyEnvironment"
-  ],
+  "aliases": [],
   "summary": "Changes weather, time of day or wind.",
   "status": "verified",
   "path": "$.outcomes[]",

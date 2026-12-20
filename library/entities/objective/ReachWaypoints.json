@@ -1,9 +1,7 @@
 {
-  "id": "objective.ReachWaypoints",
+  "id": "file.objective.ReachWaypoints",
   "category": "objective",
-  "aliases": [
-    "objective.ReachWaypoints"
-  ],
+  "aliases": [],
   "summary": "Completes when a player aircraft of the faction flies through the waypoints.",
   "status": "verified",
   "path": "$.objectives[]",

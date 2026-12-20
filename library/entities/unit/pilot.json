@@ -1,8 +1,8 @@
 {
-  "id": "unit.pilot",
+  "id": "file.unit.pilot",
   "category": "unit",
   "aliases": [
-    "pilot"
+    "file.pilot"
   ],
   "summary": "A pilot placed in the mission (list present in every file; contents not run).",
   "status": "not tested",

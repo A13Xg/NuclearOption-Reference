@@ -1,8 +1,8 @@
 {
-  "id": "order.waypoint",
+  "id": "file.order.waypoint",
   "category": "order",
   "aliases": [
-    "waypoint"
+    "file.waypoint"
   ],
   "summary": "A point a vehicle or ship drives to: {position, objective}.",
   "status": "verified",

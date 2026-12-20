@@ -136,7 +136,7 @@ def test_export_flag_picks_one_destination(cli, flag, game, local):
     name = f"exp_{flag.lower()}"
     _built(cli, name)
     os.makedirs(os.environ["NO_GAME_DATA"], exist_ok=True)
-    r = cli("missionEngine", "install", name, "--export", flag)
+    r = cli("missionEngine", "install", name, "--to", flag)
     assert r.returncode == 0, r.stdout + r.stderr
     assert os.path.isfile(os.path.join(os.environ["NO_GAME_DATA"], "Missions", name, name + ".json")) == game
     assert os.path.isfile(os.path.join(os.environ["NO_OUT"], name, name + ".json")) == local
@@ -149,7 +149,7 @@ def test_export_without_the_game_falls_back_to_the_local_folder(cli, tmp_path):
     name = "exp_nogame"
     _built(cli, name)
     env = dict(os.environ, NO_GAME_DATA=str(tmp_path / "no-game-here"))
-    r = subprocess.run([sys.executable, os.path.join(TOOLS, "missionEngine.py"), "install", name, "--export", "game"], cwd=ROOT, env=env,
+    r = subprocess.run([sys.executable, os.path.join(TOOLS, "missionEngine.py"), "install", name, "--to", "game"], cwd=ROOT, env=env,
                        capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stderr
     assert "Missions folder was not found" in r.stdout
@@ -157,8 +157,14 @@ def test_export_without_the_game_falls_back_to_the_local_folder(cli, tmp_path):
 
 
 def test_export_rejects_an_unknown_destination(cli):
-    r = cli("missionEngine", "install", "anything", "--export", "cloud")
+    r = cli("missionEngine", "install", "anything", "--to", "cloud")
     assert r.returncode == 2 and "use game" in r.stderr
+
+
+@pytest.mark.parametrize("old", [["--export", "local"], ["--export=game"]])
+def test_the_old_export_flag_names_its_new_name(cli, old):
+    r = cli("missionEngine", "install", "anything", *old)
+    assert r.returncode != 0 and "--to game|local" in r.stdout + r.stderr
 
 
 def test_skill_md_spec_example_builds_and_meets_its_intent(cli, tmp_path):
@@ -198,4 +204,22 @@ def test_where_needs_its_map_and_reads_inland_water_and_can_finds_the_airbase_ma
     r = cli("catalogUse", "can", "Kramenka Airport", "Fighter1")
     assert r.returncode == 0 and r.stdout.startswith("Fighter1 at Kramenka Airport (Airport3) on Terrain_inland1:")
     r = cli("catalogUse", "use", "unit.ship")
-    assert "catalogUse.py use card:unit.ship" in r.stdout
+    assert "catalogUse.py use file.unit.ship" in r.stdout
+
+
+def test_cards_and_components_never_share_an_id(cli):
+    """R3: every mission-file card id starts with file., so an id names one thing."""
+    from nomlib import library
+    cards = library.cards()
+    assert len(cards) == 48 and all(c.startswith("file.") for c in cards)
+    assert not set(cards) & set(library.components())
+    assert all(a.startswith("file.") for c in cards.values() for a in c.get("aliases", []))
+    r = cli("catalogUse", "use", "unit.ship")
+    assert r.stdout.startswith("# component unit.ship") and "fields:" not in r.stdout
+    r = cli("catalogUse", "use", "file.unit.ship")
+    assert r.stdout.startswith("# entity card file.unit.ship") and "use unit.ship" in r.stdout
+    listed = [ln.split()[0] for ln in cli("catalogUse", "list", "cards").stdout.splitlines() if ln.strip()]
+    assert len(listed) == 48 and all(x.startswith("file.") for x in listed)
+    for old in ("objective.DestroyUnits", "entity:objective.DestroyUnits"):
+        r = cli("catalogUse", "use", old)
+        assert r.returncode != 0 and "file.objective.DestroyUnits" in r.stdout + r.stderr

@@ -1,8 +1,8 @@
 {
-  "id": "order.road",
+  "id": "file.order.road",
   "category": "order",
   "aliases": [
-    "road"
+    "file.road"
   ],
   "summary": "Roads drawn in the editor: points, length, bounds, bridge.",
   "status": "verified",

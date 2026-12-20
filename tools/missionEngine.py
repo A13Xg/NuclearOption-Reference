@@ -16,9 +16,9 @@ Usage: python tools/missionEngine.py <command> NAME ...      (from the repo root
   build NAME [--spec FILE|-] [--timeline] [--waive CODE] [--json]
                                           --spec first replaces work/NAME/spec.json with the file (or stdin). Then compile the spec to work/NAME/NAME.json and verify it (verification.py): PASS or FAIL with metrics.
                                           --json: one object; its "problems" are {path, id, rule, message, fix, bucket} (new, add and set take --json too)
-  install NAME [--export game|local] [--as GAMENAME] [--allow-fail]
+  install NAME [--to game|local] [--as GAMENAME] [--allow-fail]
                                           copy a built, passing mission to the game's Missions folder and to
-                                          exportedMissions/ in this repo (both by default; --export picks one). When the game's folder
+                                          exportedMissions/ in this repo (both by default; --to picks one). When the game's folder
                                           is not found the mission still goes to exportedMissions/, and the output says so. Refuses a build
                                           older than spec.json, and never replaces a folder it did not write; --allow-fail installs a mission
                                           that fails verification
@@ -707,7 +707,7 @@ def cmd_install(a):
     problem = install.name_problem(game_name)
     if problem:
         die(f"not installed: --as {problem.split(': ', 1)[1]}")
-    want = EXPORT_TARGETS[a.export.lower()] if a.export else {"game", "local"}
+    want = EXPORT_TARGETS[a.to.lower()] if a.to else {"game", "local"}
     missions = install.game_missions_dir()
     if "game" in want and not missions:
         only = "only " if "local" in want else ""
@@ -820,7 +820,7 @@ def cmd_brief(a):
         sys.exit(1)
 
 
-# --export values: the two destinations, with the longer spellings accepted too
+# --to values: the two destinations, with the longer spellings accepted too
 EXPORT_TARGETS = {"game": {"game"}, "gamedir": {"game"}, "local": {"local"}, "localfolder": {"local"}}
 
 
@@ -986,7 +986,7 @@ def main(argv=None):
     s = sp.add_parser("build"); s.add_argument("name"); s.add_argument("--timeline", action="store_true"); s.add_argument("--spec", metavar="FILE", help="replace the spec with this JSON file (or - for stdin), then build"); s.add_argument("--json", action="store_true", help="one JSON object: build report, verification, intent"); s.add_argument("--waive", action="append", default=[], choices=verification.WAIVABLE, help="accept a mission with no units, nobody to fly or no ending"); s.set_defaults(f=cmd_build)
     s = sp.add_parser("install"); s.add_argument("name"); s.add_argument("--as", dest="as_name"); s.add_argument("--waive", action="append", default=[], choices=verification.WAIVABLE)
     s.add_argument("--allow-fail", action="store_true", help="install even though verification fails (say so in the handover); a folder this tool did not write is never replaced")
-    s.add_argument("--export", type=export_target, metavar="game|local", help="only this destination (default: both the game's Missions folder and exportedMissions/)")
+    s.add_argument("--to", type=export_target, metavar="game|local", help="only this destination (default: both the game's Missions folder and exportedMissions/)")
     s.add_argument("--logs", choices=["all", "latest", "none"], default="all", help="session logs copied into the local export (default all runs)")
     s.set_defaults(f=cmd_install)
     s = sp.add_parser("brief"); s.add_argument("name"); s.add_argument("--draft", action="store_true"); s.add_argument("--force", action="store_true")
@@ -1007,6 +1007,8 @@ def main(argv=None):
     argv = sys.argv[1:] if argv is None else list(argv)
     if argv and argv[0] == "export":
         die("'export' was removed: use missionEngine.py install")
+    if any(x == "--export" or x.startswith("--export=") for x in argv):
+        die("--export was renamed: use --to game|local")
     if "--no-logs" in argv:
         die("--no-logs was removed: use --logs none")
     a = ap.parse_args(argv)

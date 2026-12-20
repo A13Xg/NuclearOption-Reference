@@ -1,9 +1,9 @@
 {
-  "id": "mission.map",
+  "id": "file.mission.map",
   "category": "mission",
   "aliases": [
-    "map",
-    "terrain"
+    "file.map",
+    "file.terrain"
   ],
   "summary": "Which map: MapKey {Type, Path}. Terrain1 = Heartland (160 x 160 km grid), Terrain_naval = Ignus Archipelago (240 x 160 km grid), Terrain_inland1 = Inverno (160 x 160 km grid, ground to +/-81.9 km); the game matches the Path alone (its own keys Heartland, Ignus Archipelago and Inland load the same maps) and Path '' loads Heartland. Coordinates x east, z north, metres; world/ holds the grid, the ground heights, the game's roads and runways, water above sea level, and native airbases.",
   "status": "verified",

@@ -272,7 +272,7 @@ def test_cli_draft_render_and_install(cli, tmp_path):
     r = cli("missionEngine", "brief", name, "--no-check")
     assert r.returncode == 0 and "briefing: basic" in r.stdout, r.stdout + r.stderr
     assert os.path.isfile(os.path.join(work, "briefing.html"))
-    r = cli("missionEngine", "install", name, "--export", "local", "--logs", "none")
+    r = cli("missionEngine", "install", name, "--to", "local", "--logs", "none")
     assert r.returncode == 0, r.stdout + r.stderr
     assert os.path.isfile(os.path.join(os.environ["NO_OUT"], name, "briefing.html"))
 
@@ -493,27 +493,27 @@ def test_install_copies_the_briefing_only_into_its_own_folder(cli, tmp_path):
     os.makedirs(foreign, exist_ok=True)
     with open(os.path.join(foreign, "mine.json"), "w") as f:
         f.write("{}")
-    r = cli("missionEngine", "install", name, "--export", "local", "--logs", "none")
+    r = cli("missionEngine", "install", name, "--to", "local", "--logs", "none")
     assert r.returncode == 1 and not os.path.exists(os.path.join(foreign, "briefing.html")), r.stdout + r.stderr
     shutil.rmtree(foreign)
     page = os.path.join(work, "briefing.html")                 # a briefing older than the build is not copied either
     old = os.path.getmtime(os.path.join(work, name + ".json")) - 100
     os.utime(page, (old, old))
-    r = cli("missionEngine", "install", name, "--export", "local", "--logs", "none")
+    r = cli("missionEngine", "install", name, "--to", "local", "--logs", "none")
     assert r.returncode == 0 and "older than the build" in r.stdout
     assert not os.path.exists(os.path.join(os.environ["NO_OUT"], name, "briefing.html"))
     assert cli("missionEngine", "brief", name, "--no-check").returncode == 0   # rendered again: copied
     with open(os.path.join(work, "briefing.fit.json"), "w", encoding="utf-8") as f:   # a page that failed its fit check is not shipped
         json.dump({"status": "overflow", "detail": "2 px over"}, f)
-    r = cli("missionEngine", "install", name, "--export", "local", "--logs", "none")
+    r = cli("missionEngine", "install", name, "--to", "local", "--logs", "none")
     assert r.returncode == 0 and "does not fit one sheet" in r.stdout and not os.path.exists(os.path.join(os.environ["NO_OUT"], name, "briefing.html"))
     os.remove(os.path.join(work, "briefing.fit.json"))
     new = os.path.getmtime(page) + 100                         # the brief edited after the page was rendered: not shipped
     os.utime(os.path.join(work, "brief.json"), (new, new))
-    r = cli("missionEngine", "install", name, "--export", "local", "--logs", "none")
+    r = cli("missionEngine", "install", name, "--to", "local", "--logs", "none")
     assert r.returncode == 0 and "brief.json changed" in r.stdout
     os.utime(os.path.join(work, "brief.json"), (new - 200, new - 200))
-    r = cli("missionEngine", "install", name, "--export", "local", "--logs", "none")
+    r = cli("missionEngine", "install", name, "--to", "local", "--logs", "none")
     assert r.returncode == 0 and "briefing copied" in r.stdout
 
 
@@ -633,7 +633,7 @@ def test_build_and_install_remind_the_agent_to_write_the_briefing(cli, tmp_path)
     sp.write_text(json.dumps(dict(copy.deepcopy(SMALL), name=name)), encoding="utf-8")
     r = cli("missionEngine", "build", name, "--spec", str(sp))
     assert r.returncode == 0 and "REMINDER: the player's briefing has not been written" in r.stdout and "quick or simple" in r.stdout
-    r = cli("missionEngine", "install", name, "--export", "local", "--logs", "none")
+    r = cli("missionEngine", "install", name, "--to", "local", "--logs", "none")
     assert r.returncode == 0 and "REMINDER" in r.stdout
 
 

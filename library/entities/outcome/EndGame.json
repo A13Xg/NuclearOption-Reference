@@ -1,9 +1,7 @@
 {
-  "id": "outcome.EndGame",
+  "id": "file.outcome.EndGame",
   "category": "outcome",
-  "aliases": [
-    "outcome.EndGame"
-  ],
+  "aliases": [],
   "summary": "Ends the mission (Victory or Defeat) after a delay.",
   "status": "verified",
   "path": "$.outcomes[]",

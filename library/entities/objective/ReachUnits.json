@@ -1,9 +1,7 @@
 {
-  "id": "objective.ReachUnits",
+  "id": "file.objective.ReachUnits",
   "category": "objective",
-  "aliases": [
-    "objective.ReachUnits"
-  ],
+  "aliases": [],
   "summary": "Completes when the player gets within a range of target units.",
   "status": "verified",
   "path": "$.objectives[]",

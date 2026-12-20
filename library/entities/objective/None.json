@@ -1,9 +1,7 @@
 {
-  "id": "objective.None",
+  "id": "file.objective.None",
   "category": "objective",
-  "aliases": [
-    "objective.None"
-  ],
+  "aliases": [],
   "summary": "Mission Start: always present, fires at the start.",
   "status": "verified",
   "path": "$.objectives[]",

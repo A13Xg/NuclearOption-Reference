@@ -1,9 +1,7 @@
 {
-  "id": "outcome.ShowMessage",
+  "id": "file.outcome.ShowMessage",
   "category": "outcome",
-  "aliases": [
-    "outcome.ShowMessage"
-  ],
+  "aliases": [],
   "summary": "Shows text to the players.",
   "status": "verified",
   "path": "$.outcomes[]",

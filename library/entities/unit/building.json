@@ -1,8 +1,8 @@
 {
-  "id": "unit.building",
+  "id": "file.unit.building",
   "category": "unit",
   "aliases": [
-    "building"
+    "file.building"
   ],
   "summary": "A building (storage tank, bunker, tower, ...).",
   "status": "verified",

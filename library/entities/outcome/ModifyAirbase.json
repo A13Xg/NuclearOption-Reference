@@ -1,9 +1,7 @@
 {
-  "id": "outcome.ModifyAirbase",
+  "id": "file.outcome.ModifyAirbase",
   "category": "outcome",
-  "aliases": [
-    "outcome.ModifyAirbase"
-  ],
+  "aliases": [],
   "summary": "Changes an airbase's owner, disabled flag, capturable flag or capture defense.",
   "status": "verified",
   "path": "$.outcomes[]",

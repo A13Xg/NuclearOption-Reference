@@ -226,6 +226,22 @@ def test_sandbox_confines_reads_writes_and_commands(tmp_path):
     assert len(runner.clip("x" * 10000, 300)) < 400 and "characters cut" in runner.clip("x" * 10000, 300)
 
 
+def test_a_case_cannot_read_the_pattern_of_its_own_name(tmp_path):
+    case = evaluate.load_case("branch_recover")
+    box = runner.Sandbox(str(tmp_path / "case"), timeout=120, max_output=20000, hide_patterns=[case["id"]])
+    listed = box.call("catalogUse", {"command": "list", "args": ["patterns"]})
+    assert "timed_waves" in listed and "branch_recover" not in listed
+    assert box.call("catalogUse", {"command": "use", "args": ["branch_recover"]}).startswith("[exit 1]")
+    assert "hidden in this evaluation run" in box.call("read_file", {"path": "library/patterns/branch_recover.json"})
+    assert "pattern branch_recover" not in box.call("catalogUse", {"command": "guide", "args": []})
+    out = box.call("missionEngine", {"command": "new", "args": ["x", "--pattern", "branch_recover"]})
+    assert "no pattern 'branch_recover'" in out
+    # the other case's pattern stays open, and an unhidden box sees both
+    assert "timed_waves" in box.call("catalogUse", {"command": "use", "args": ["timed_waves"]})
+    open_box = runner.Sandbox(str(tmp_path / "open"), timeout=120, max_output=20000)
+    assert "branch_recover" in open_box.call("catalogUse", {"command": "list", "args": ["patterns"]})
+
+
 def test_sandbox_offers_the_map_in_text_and_refuses_image_bytes(tmp_path):
     box = runner.Sandbox(str(tmp_path / "case"), timeout=120, max_output=20000)
     for cmd in ("map", "places"):

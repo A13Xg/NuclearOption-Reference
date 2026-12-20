@@ -1,9 +1,7 @@
 {
-  "id": "objective.CompleteOtherObjective",
+  "id": "file.objective.CompleteOtherObjective",
   "category": "objective",
-  "aliases": [
-    "objective.CompleteOtherObjective"
-  ],
+  "aliases": [],
   "summary": "Completes when its target objectives complete.",
   "status": "verified",
   "path": "$.objectives[]",

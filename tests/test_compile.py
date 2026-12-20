@@ -1,4 +1,5 @@
 """Compiler checks that guard against mistakes an agent is likely to make."""
+import pytest
 from helpers import END, build, spec_with
 
 TANK = {"kind": "vehicle", "id": "Tank", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land", "near": {"x": -30000, "z": 25000}}}
@@ -102,12 +103,37 @@ def test_an_airbase_named_as_the_game_shows_it_resolves_to_its_key():
     # the game shows City Airport as "Feldspar International Airport" and Island5 Airstrip as "Opal Airport"
     from nomlib.compile import compile_spec
     spec = spec_with(map_name="Terrain_naval", airbases=[{"name": "Feldspar International Airport", "owner": "Boscali"}])
-    spec["player"]["aircraft"]["at"] = {"airbase": "opal airport", "range": 0}
+    spec["player"]["aircraft"]["at"] = {"airbase": "Opal Airport", "range": 0}
     spec["player"]["aircraft"]["alt"] = 3000
     m = compile_spec(spec)["mission"]
     assert [a["UniqueName"] for a in m["airbases"]] == ["City Airport"]
     p = next(a for a in m["aircraft"] if a.get("UniqueName") == "Player")["globalPosition"]
     assert (round(p["x"]), round(p["z"])) == (42140, -213)  # Island5 Airstrip's centre
+
+
+def test_a_spec_has_one_spelling_for_a_map_and_an_airbase():
+    """R1: a map by its key, a native airbase exactly as the game shows it; every other form is refused, naming the accepted one."""
+    from nomlib.compile import SpecError, check_entry, compile_spec
+
+    def refused(spec):
+        with pytest.raises(SpecError) as e:
+            compile_spec(spec)
+        return [p for p in e.value.problems if p.rule == "name-form"]
+    for alias in ("Ignus Archipelago", "Ignus", "terrain_naval"):
+        [p] = refused(spec_with(map_name=alias))
+        assert p.path == "map" and "'Terrain_naval'" in p
+    spec = spec_with(map_name="Terrain_naval", airbases=[{"name": "City Airport", "owner": "Boscali"}])
+    spec["player"]["aircraft"]["at"] = {"airbase": "opal airport", "range": 0}
+    spec["player"]["aircraft"]["alt"] = 3000
+    spec["units"].append({"kind": "vehicle", "id": "V", "type": "Truck2-M", "faction": "Boscali", "at": {"from": "Island5 Airstrip", "bearing": 90, "km": 1}})
+    got = {p.path: str(p) for p in refused(spec)}
+    assert "game's key for 'Feldspar International Airport'" in got["airbases[0].name"]
+    assert "spelt differently from 'Opal Airport'" in got["player.aircraft.at.airbase"]
+    assert "'Opal Airport'" in got["units[0].at.from"]
+    custom = spec_with(airbases=[{"name": "Forward Strip", "owner": "Boscali", "start": {"x": 5000, "z": 20000}, "end": {"x": 5000, "z": 21800}}])
+    assert compile_spec(custom)["mission"]
+    assert [p.rule for p in check_entry("map", "Inverno")] == ["name-form"]
+    assert check_entry("map", "Terrain_inland1") == []
 
 
 # ---- warnings from the December 2026 play tests ------------------------------------------------------------------------------------------

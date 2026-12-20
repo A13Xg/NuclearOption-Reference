@@ -1,9 +1,7 @@
 {
-  "id": "objective.SuccessfulSortie",
+  "id": "file.objective.SuccessfulSortie",
   "category": "objective",
-  "aliases": [
-    "objective.SuccessfulSortie"
-  ],
+  "aliases": [],
   "summary": "Completes when the player completes a sortie (lands, stops and leaves the aircraft).",
   "status": "verified",
   "path": "$.objectives[]",

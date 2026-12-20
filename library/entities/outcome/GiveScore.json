@@ -1,9 +1,7 @@
 {
-  "id": "outcome.GiveScore",
+  "id": "file.outcome.GiveScore",
   "category": "outcome",
-  "aliases": [
-    "outcome.GiveScore"
-  ],
+  "aliases": [],
   "summary": "Gives score, funds or rank.",
   "status": "verified",
   "path": "$.outcomes[]",

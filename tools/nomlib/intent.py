@@ -4,7 +4,7 @@
     rows = compare(expect, mission, verification_report)   # [{"item", "expected", "got", "ok"}]
 
 The format (every key optional):
-    map            "Terrain1" | "Terrain_naval" | "Terrain_inland1" (or a display name)
+    map            "Terrain1" | "Terrain_naval" | "Terrain_inland1" (the key; a display name is refused)
     player         {"faction": "Boscali", "aircraft": ["CAS1", ...] (any of), "air_start": true|false}
     units          {"<faction or side>": {"total": RANGE, "vehicles": RANGE, ..., "types": {"MBT1": RANGE}}}   the player aircraft is not counted
     triggers       {"DestroyUnits": RANGE, ...}       objectives by game type (destroyed -> DestroyUnits, reached -> ReachWaypoints, ...)
@@ -71,6 +71,10 @@ def check_shape(expect):
         for t in (expect.get(k) or {}):
             if t not in names and t not in (TRIGGER_OF if k == "triggers" else ACTION_OF):
                 out.append(f"intent.{k}: {t!r} is not a {k[:-1]} type ({', '.join(sorted(set(names)))})")
+    if "map" in expect and expect["map"] not in maps.keys():
+        key = maps.canonical(expect["map"])
+        out.append(f"intent.map: {expect['map']!r} names {maps.display_name(key)}; write its key, {key!r}" if key
+                   else f"intent.map must be a map key ({', '.join(maps.keys())})")
     if "ends" in expect and not (isinstance(expect["ends"], list) and set(expect["ends"]) <= {"Victory", "Defeat"}):
         out.append("intent.ends must be a list of Victory / Defeat")
     for side, want in (expect.get("loadouts") or {}).items():

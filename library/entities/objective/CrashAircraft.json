@@ -1,9 +1,7 @@
 {
-  "id": "objective.CrashAircraft",
+  "id": "file.objective.CrashAircraft",
   "category": "objective",
-  "aliases": [
-    "objective.CrashAircraft"
-  ],
+  "aliases": [],
   "summary": "Completes when the player's aircraft crashes.",
   "status": "verified",
   "path": "$.objectives[]",

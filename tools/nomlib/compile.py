@@ -979,7 +979,12 @@ class Compiler:
         if map_key is None:
             self.err("map", "must be " + " or ".join(f"{k} ({maps.display_name(k)})" for k in maps.keys()), "bad-value")
             raise SpecError(self.problems)
-        self.spec = spec = dict(spec, map=map_key)  # a display name or alias in the spec is the canonical key from here on
+        if spec.get("map", map_key) != map_key:   # one spelling: the key; a display name or alias is refused, naming the key
+            self.err("map", map_form_message(spec["map"], map_key), "name-form", f"write \"map\": \"{map_key}\"")
+        for where, given, shown in airbase_form_problems(spec, map_key):
+            what = "is the game's key for" if vm.airbase_key(map_key, given).lower() == given.lower() else "is spelt differently from"
+            self.err(where, f"{given!r} {what} {shown!r}; a spec names a native airbase exactly as the game shows it", "name-form", f"write {shown!r}")
+        self.spec = spec = dict(spec, map=map_key)
         self.spec = spec = _canon_airbases(spec, map_key)  # an airbase named as the game shows it ("Feldspar International Airport") is its key from here on
         for k in spec:
             if k not in ("spec", "name", "description", "map", "settings", "player", "airbases", "units", "events", "notes", "intent"):
@@ -1688,9 +1693,61 @@ def check_entry(section, entry, map_name="Terrain1", where=None):
         for p in intent.check_shape(entry):
             c.err(w, p, "intent-shape")
     elif section == "map":
-        if maps.canonical(entry) is None:
+        key = maps.canonical(entry)
+        if key is None:
             c.err(w, "must be " + " or ".join(f"{k} ({maps.display_name(k)})" for k in maps.keys()), "bad-value")
+        elif entry != key:
+            c.err(w, map_form_message(entry, key), "name-form", f"write \"map\": \"{key}\"")
     return c.problems
+
+
+def map_form_message(given, key):
+    """The message for a map named in a spec by anything but its key."""
+    return f"{given!r} names {maps.display_name(key)}; a spec names a map by its key, {key!r}"
+
+
+def airbase_form_problems(spec, map_key):
+    """[(path, name given, name the game shows)] for every native airbase a spec names by anything but the name the game shows: its key
+    (Airport3) or another case. Places airbases are named in: airbases[].name, at/near {airbase}, from, the airbase action's name, captured lists.
+    A custom airbase (one with a start) and a ship's airbase keep their own names."""
+    out = []
+
+    def check(where, n):
+        if not isinstance(n, str):
+            return
+        key = vm.airbase_key(map_key, n)
+        if key == n and not vm.known_airbase(map_key, n):
+            return   # not a native airbase name: a custom airbase, a place, a unit, or a typo the other checks report
+        shown = vm.airbase_display_name(map_key, key)
+        if vm.known_airbase(map_key, key) and n != shown and not n.startswith("<UNIT_AIRBASE>++"):
+            out.append((where, n, shown))
+
+    def walk(o, where):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k in ("airbase", "from") and isinstance(v, str):
+                    check(f"{where}.{k}", v)
+                elif k == "airbase" and isinstance(v, dict):
+                    check(f"{where}.{k}.name", v.get("name"))
+                    walk(v, f"{where}.{k}")
+                elif k == "captured" and isinstance(v, list):
+                    for i, n in enumerate(v):
+                        check(f"{where}.{k}[{i}]", n)
+                else:
+                    walk(v, f"{where}.{k}")
+        elif isinstance(o, list):
+            for i, v in enumerate(o):
+                walk(v, f"{where}[{i}]")
+    custom = set()
+    for i, a in enumerate(spec.get("airbases") or []):
+        if isinstance(a, dict) and isinstance(a.get("name"), str):
+            if "start" in a:
+                custom.add(a["name"])
+            else:
+                check(f"airbases[{i}].name", a["name"])
+    for sect in ("player", "units", "events"):
+        walk(spec.get(sect), sect)
+    return [p for p in out if p[1] not in custom]
 
 
 def _airbase_names(spec):

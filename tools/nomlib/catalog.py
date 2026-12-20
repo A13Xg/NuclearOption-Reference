@@ -1,13 +1,16 @@
 """The catalog: every unit, weapon mount and native airbase of the game with the facts the game's own files give, searchable by word and by property.
 
 catalog/catalog.json is a finished file holding only what the game's own files give; nothing here regenerates it. A property that applies but has no value is UNK.
+Nor is an entry's `description`, the sentence that restates its values (cost, rank, speed, weapons, ranges): `describe` composes it at
+load from the entry's own fields, so no value appears twice in the file. The native airbases are not stored in it either: `airbase_section` composes them at load from registries/airbases.json (key, the name the game
+shows, centre, map) and registries/ai-airbase-landings.json (the AI types seen at rest), the one place those live.
 Two things are derived here at load, never stored: an entry's `category` (a unit's class enum or code; a weapon's form from its WeaponInfo flags, seeker class and
 role scores: weapon_label) and its `keywords` (catalog/catalog-rules.json's vocabulary applied to the key and name, plus words of the game's own fields: keywords_of).
 
-Catalog(path)    -> load catalog/catalog.json: find(), get(), resolve(), tags(), kinds(), values().
+Catalog(path)    -> load catalog/catalog.json (load_doc: the file plus the composed airbases): find(), get(), resolve(), tags(), kinds(), values().
 
 The file is grouped by section: aircraft, groundVehicles, ships, buildings, containers, scenery, missiles (the missile, bomb and shell unit types of a mission's
-missiles list), pilots (the pilot type of its pilots list), weapons (every weapon mount and munition) and airbases. Inside a section each thing is an object
+missiles list), pilots (the pilot type of its pilots list), weapons (every weapon mount and munition); load_doc adds airbases. Inside a section each thing is an object
 named by its key (the value a mission uses), and its fields are properties of that object. Faction is left out on purpose. The words of type, spec, game_type,
 game_code and seeker are searched like keywords, the words of summary like the description, and find() filters on type, spec and any property (--where).
 Catalog loads the sections back into one flat list of entries (kind, key, id and group added) so that the callers do not depend on the layout. It adds one derived
@@ -21,6 +24,7 @@ import difflib
 import json
 import os
 import re
+import struct
 
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -54,6 +58,179 @@ def _load(root, rel):
         raise CatalogUnreadable(f"{rel} cannot be read ({e.strerror or e})")
     except ValueError as e:
         raise CatalogUnreadable(f"{rel} is not valid JSON ({e})")
+
+
+def airbase_section(root=ROOT):
+    """{airbase key: entry} for every native airbase, composed from registries/airbases.json and registries/ai-airbase-landings.json, in key order."""
+    import maps
+    reg = _load(root, os.path.join("registries", "airbases.json"))
+    rest = _load(root, os.path.join("registries", "ai-airbase-landings.json")).get("seen_at_rest", {})
+    spawn = reg.get("player_spawn_seen", {}).get("airbases", {})
+    out = {}
+    for mp, bases in reg["maps"].items():
+        for a in bases:
+            key, shown = a["key"], a.get("display_name") or a["key"]
+            where = f"Native airbase on {mp} ({maps.display_name(mp)})."
+            seen = rest.get(key) or []
+            if seen:
+                where += f" AI aircraft seen at rest here: {len(seen)} types."
+            if key in spawn.get(mp, []):
+                where += " Player spawn verified."
+            out[key] = {"name": shown,
+                        "summary": (f"Shown in the game as {shown}. " if shown != key else "") + where,
+                        "description": f"{shown}{f' ({key})' if shown != key else ''}: {where}",
+                        "stats": {"center": dict(a["center"]), **({"ai_types_seen_at_rest": list(seen)} if seen else {})},
+                        "flags": {"event_content": False},
+                        "use": {"spec": "airbases[].name with an owner (a native airbase is given to a faction)", "map": mp,
+                                "lookup": f'python tools/catalogUse.py use "{key}"', "can": f'python tools/catalogUse.py can "{key}" TYPE --map {mp}'}}
+    return {k: out[k] for k in sorted(out)}
+
+
+# ---- descriptions: one sentence per entry restating its own values, composed at load (never stored) ---------------------------------------
+def f32(x):
+    """A float the game stores as float32, written with the fewest digits that read back as the same float32."""
+    if isinstance(x, bool) or not isinstance(x, float):
+        return x
+    try:
+        want = struct.pack("<f", x)
+    except (OverflowError, struct.error):
+        return x
+    for n in range(1, 10):
+        y = float(f"{x:.{n}g}")
+        if struct.pack("<f", y) == want:
+            return y
+    return x
+
+
+def txt(x):
+    """A number for a description: whole numbers bare, others with their own digits."""
+    v = float(f32(float(x)))
+    return str(int(v)) if v == int(v) else f"{v:g}"
+
+
+def _km_txt(m):
+    return txt(m / 1000)
+
+
+BEST = (("antiAir", "air targets"), ("antiSurface", "surface targets"), ("antiMissile", "missiles"), ("antiRadar", "radar emitters"))
+
+
+def best_against(roles):
+    top = max(roles.values() or [0])
+    return [w for r, w in BEST if roles.get(r, 0) >= 0.5 and roles.get(r, 0) >= top - 0.1]
+
+
+def mount_description(e, label):
+    st, parts = e["stats"], [f"{e['name']}: {label}."]
+    if e.get("seeker"):
+        parts.append(f"Seeker: {e['seeker']}.")
+    if e.get("range_km"):
+        parts.append(f"Range {txt(e['range_km'][0])}-{txt(e['range_km'][1])} km.")
+    alt = st.get("target_altitude_m")
+    if alt and alt[1] < 100000:
+        parts.append(f"Targets below {txt(alt[1])} m.")
+    best = best_against(st.get("roles") or {})
+    if best:
+        parts.append("Best against " + ", ".join(best) + ".")
+    if st.get("pierce_damage") or st.get("blast_damage"):
+        parts.append(f"Pierce {txt(st.get('pierce_damage', 0))}, blast {txt(st.get('blast_damage', 0))}.")
+    if (st.get("ammo") or 0) > 1 and not {"cargo", "troops", "sling", "slingloadHook", "mountedUnit"} & set(e.get("game_flags") or ()):
+        parts.append(f"Rounds: {st['ammo']}.")
+    if e["flags"]["event_content"]:
+        parts.append("Needs event content.")
+    return " ".join(parts)
+
+
+def weapons_text(ws):
+    return ", ".join((f"{w['count']}x " if w["count"] > 1 else "") + w["name"] + (f" ({w['rounds']} rounds)" if w.get("rounds") is not None else "") for w in ws)
+
+
+def unit_description(sec, e):
+    st = e["stats"]
+    head = e.get("game_type") or e.get("game_code")
+    if sec == "scenery":
+        return f"{e['name']}: {head}. "
+    parts = [f"{e['name'].strip()}: {head}.", f"${txt(e['cost_musd'])}m."]
+    if sec == "missiles":
+        if st.get("mass"):
+            parts.append(f"Mass {txt(st['mass'])} kg.")
+        fb = e["use"]["fired_by"]
+        if fb["mounts"]:
+            parts.append("Fired from mounts: " + ", ".join(fb["mounts"]) + ".")
+        if fb["units"]:
+            parts.append("Fired by units: " + ", ".join(fb["units"]) + ".")
+        if e["flags"]["event_content"]:
+            parts.append("Needs event content.")
+        return " ".join(parts)
+    if sec == "pilots":
+        return " ".join(parts)
+    parts.append(f"Armor tier {txt(e['armor_tier'])}.")
+    if sec in ("groundVehicles", "ships"):
+        parts.append(f"Sees {txt(e['sight_range_km'])} km.")
+    if st.get("weapons"):
+        parts.append("Weapons: " + weapons_text(st["weapons"]) + ".")
+    if sec in ("groundVehicles", "ships") and e.get("speed_kmh") is not None:
+        parts.append(f"Speed {txt(e['speed_kmh'])} km/h.")
+        if not e["speed_kmh"]:
+            parts.append("Stationary.")
+    sv = st.get("services") or {}
+    if sv.get("rearmer"):
+        parts.append("Rearms units nearby.")
+    if sv.get("refueler"):
+        parts.append("Refuels units nearby.")
+    if e.get("airbase"):
+        parts.append("Registers as an airbase of its faction.")
+    return " ".join(parts)
+
+
+def aircraft_description(e, mounts, label):
+    st = e["stats"]
+    event = e["flags"]["event_content"]   # an event aircraft lists nothing it carries; the others list every mount
+    opts = [mounts[k] for s in st["stations"] for k in s["options"] if k in mounts and not event]
+    labels = sorted({label(m) for m in opts} - {"Other"})
+    radar = f"onboard radar {_km_txt(st['radar_range_m'])} km" if st.get("radar_range_m") else "no onboard radar"
+    parts = [f"{e['name']}: {e['game_code']}.", f"${txt(e['cost_musd'])}m, rank {e['rank']}.",
+             f"Max speed {txt(e['speed_kmh'])} km/h, {radar}, RCS {txt(st['radar_signature'])}.", f"Sees {txt(e['sight_range_km'])} km."]
+    if labels:
+        parts.append("Carries: " + ", ".join(labels) + ".")
+    if "Nuclear bomb" in labels:
+        parts.append("Nuclear weapons available.")
+    lr = st.get("longest_weapon_range_m")
+    if lr:
+        parts.append("Longest weapon range: " + ", ".join(f"{k} {_km_txt(lr[k])} km" for k in sorted(lr)) + ".")
+    parts.append("Tail hook: available (carrier landings)." if "Tail hook" in labels else "Tail hook: none.")
+    if e["flags"]["event_content"]:
+        parts.append("Needs event content.")
+    parts.append(f"Fuel {txt(st['fuel_kg'])} kg" + (f", {st['flares']} flares." if st.get("flares") else "."))
+    return " ".join(parts)
+
+
+DESCRIBED = ("aircraft", "groundVehicles", "ships", "containers", "buildings", "scenery", "missiles", "pilots", "weapons")
+
+
+def describe(doc):
+    """Give every unit, missile, pilot and mount entry of a catalog document its composed `description`, placed after its summary."""
+    mounts = doc.get("weapons", {})
+    for sec in DESCRIBED:
+        for key, e in list(doc.get(sec, {}).items()):
+            text = (mount_description(e, weapon_label(e)) if sec == "weapons" else aircraft_description(e, mounts, weapon_label) if sec == "aircraft"
+                    else unit_description(sec, e))
+            out = {}
+            for k, v in e.items():
+                if k != "description":
+                    out[k] = v
+                if k == "summary":
+                    out["description"] = text
+            out.setdefault("description", text)
+            doc[sec][key] = out
+    return doc
+
+
+def load_doc(root=ROOT, path=None):
+    """catalog/catalog.json with each entry's `description` composed (describe) and its `airbases` section composed from the registries (airbase_section)."""
+    doc = describe(_load(root, path or FILE))
+    doc["airbases"] = airbase_section(root)
+    return doc
 
 
 def words(text):
@@ -279,7 +456,7 @@ def prop_matches(e, filters):
 class Catalog:
     def __init__(self, path=None, doc=None):
         if doc is None:
-            doc = _load(ROOT, path or FILE)
+            doc = load_doc(ROOT, path)
         self.doc = doc
         self.entries = entries_of(doc) + armament_entries(doc)
         rules = _load(ROOT, RULES)   # without it aliases and kind labels would silently come back empty

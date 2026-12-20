@@ -123,8 +123,9 @@ class Sandbox:
     """Runs the model's tool calls for one case: the repository's tools in subprocesses, with every folder they write
     (work/, exportedMissions/, logs/, the game's folder, backups) moved into the case folder."""
 
-    def __init__(self, case_dir, timeout=120, max_output=12000):
+    def __init__(self, case_dir, timeout=120, max_output=12000, hide_patterns=()):
         self.dir = os.path.abspath(case_dir)
+        self.hide = tuple(hide_patterns)   # patterns named like the case: hidden from list/use/search/new and from read_file
         self.files = os.path.join(self.dir, "files")
         self.work = os.path.join(self.dir, "work")
         os.makedirs(self.files, exist_ok=True)
@@ -132,7 +133,7 @@ class Sandbox:
         self.timeout, self.max_output = timeout, max_output
         self.env = dict(os.environ, NO_WORK=self.work, NO_OUT=os.path.join(self.dir, "out"), NO_LOGS=os.path.join(self.dir, "logs"),
                         NO_GAME_DATA=os.path.join(self.dir, "game-data"),
-                        NO_RUN=os.path.basename(self.dir), PYTHONIOENCODING="utf-8")
+                        NO_RUN=os.path.basename(self.dir), NO_HIDE_PATTERNS=",".join(self.hide), PYTHONIOENCODING="utf-8")
         self.env.pop("NO_LOG", None)   # the session log is part of what a run is scored on (process_stats)
 
     # -- paths --
@@ -149,6 +150,8 @@ class Sandbox:
         rel = os.path.relpath(os.path.realpath(p), os.path.realpath(REPO)).replace(os.sep, "/")
         if rel.split("/")[0] in READ_DENY:
             return None, f"{rel.split('/')[0]}/ is not part of the toolkit"
+        if any(rel.lower() == f"library/patterns/{n}.json".lower() for n in self.hide):
+            return None, "this pattern is hidden in this evaluation run"
         return p, None
 
     def _arg_path_ok(self, value):
@@ -406,7 +409,7 @@ def mission_name(case_id, work):
 
 def run_loop(case, provider, case_dir, opts):
     """The sequential tool loop for one case; returns the run statistics."""
-    box = Sandbox(case_dir, opts.tool_timeout, opts.max_output)
+    box = Sandbox(case_dir, opts.tool_timeout, opts.max_output, hide_patterns=[case["id"]])
     log = Log(os.path.join(case_dir, "transcript.jsonl"))
     system = system_prompt(case["id"])
     log("system", content=system, tools=TOOLS)
@@ -460,7 +463,7 @@ def run_claude_cli(case, case_dir, opts):
     exe = shutil.which("claude")
     if not exe:
         raise SystemExit("claude-cli: the `claude` command is not on PATH")
-    box = Sandbox(case_dir, opts.tool_timeout, opts.max_output)   # for its environment: the tools write into the case folder
+    box = Sandbox(case_dir, opts.tool_timeout, opts.max_output, hide_patterns=[case["id"]])   # for its environment: the tools write into the case folder
     files = box.files.replace(os.sep, "/")
     note = (f"\n\n## This session (an evaluation run)\nName the mission `{case['id']}`. Write spec files only in {files}/ and pass their full "
             "path to --spec. Nobody answers questions: choose, and say so in your final message. Keep the session log (log start, log user, "
@@ -472,7 +475,7 @@ def run_claude_cli(case, case_dir, opts):
            "--append-system-prompt", system,
            "--allowedTools", "Bash(python tools/catalogUse.py:*)", "Bash(python tools/missionEngine.py:*)", "Read", "Glob", "Grep",
            f"Write(//{files.lstrip('/')}/**)", f"Edit(//{files.lstrip('/')}/**)",
-           "--disallowedTools", "Read(./eval/**)", "WebFetch", "WebSearch", "Task", "Agent"]
+           "--disallowedTools", "Read(./eval/**)", f"Read(./library/patterns/{case['id']}.json)", "WebFetch", "WebSearch", "Task", "Agent"]
     log = Log(os.path.join(case_dir, "transcript.jsonl"))
     log("command", argv=cmd[:2] + ["<request>"] + cmd[3:cmd.index("--append-system-prompt") + 1] + ["<SKILL.md + note>"] + cmd[cmd.index("--append-system-prompt") + 2:])
     t0, last, stopped = time.time(), {}, "done"

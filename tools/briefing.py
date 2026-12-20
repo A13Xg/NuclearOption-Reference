@@ -28,12 +28,11 @@ import tempfile
 
 import atomicio
 import paths
-from nomlib.catalog import weapon_label
+from nomlib.catalog import load_doc, weapon_label
 
 BRIEF_DIR = os.path.join(paths.REPO, "templates", "briefings")
 TEMPLATES = os.path.join(BRIEF_DIR, "examples")
 SCHEMA = os.path.join(BRIEF_DIR, "brief.schema.json")
-CATALOG = os.path.join(paths.REPO, "catalog", "catalog.json")
 VARIANTS = ("basic", "standard", "full")
 FILES = {"basic": "Basic.html", "standard": "Standard.html", "full": "Full.html"}
 TODO = "TODO"   # the old bare marker, still refused when found
@@ -157,8 +156,7 @@ _CAT = None
 def catalog():
     global _CAT
     if _CAT is None:
-        with open(CATALOG, encoding="utf-8") as f:
-            _CAT = json.load(f)
+        _CAT = load_doc()
     return _CAT
 
 

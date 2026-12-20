@@ -1,8 +1,8 @@
 {
-  "id": "airbase.native",
+  "id": "file.airbase.native",
   "category": "airbase",
   "aliases": [
-    "airbase"
+    "file.airbase"
   ],
   "summary": "A native airbase of the map given to a faction by an entry {UniqueName, faction, IsOverride true}.",
   "status": "verified",

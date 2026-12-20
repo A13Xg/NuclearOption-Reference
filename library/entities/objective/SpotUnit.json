@@ -1,9 +1,7 @@
 {
-  "id": "objective.SpotUnit",
+  "id": "file.objective.SpotUnit",
   "category": "objective",
-  "aliases": [
-    "objective.SpotUnit"
-  ],
+  "aliases": [],
   "summary": "Completes when the player sees the target units.",
   "status": "verified",
   "path": "$.objectives[]",

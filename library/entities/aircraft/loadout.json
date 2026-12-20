@@ -1,8 +1,8 @@
 {
-  "id": "aircraft.loadout",
+  "id": "file.aircraft.loadout",
   "category": "aircraft",
   "aliases": [
-    "loadout"
+    "file.loadout"
   ],
   "summary": "The mounts on an aircraft's stations: Selected, one {Key} per station in registry order.",
   "status": "verified",

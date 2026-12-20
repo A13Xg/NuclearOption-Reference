@@ -11,12 +11,12 @@ repository: it is game data); `build` turns a snapshot into catalog sections, a 
 
 --compare (the default) prints, field by field, how the built entries differ from the catalog's;
 --write replaces the catalog's aircraft, groundVehicles, ships, containers, buildings, scenery, missiles, pilots
-and weapons sections and its counts with the built ones. Airbases come from the maps (tools/extract/places.py and
-registries/airbases.json) and are kept as they are.
+and weapons sections and its counts with the built ones. The catalog holds no airbases: tools/nomlib/catalog.py composes
+them at load from registries/airbases.json.
 
 What it writes follows the catalog's rules: only values the game's files give; a field the game does not give is
-left out (no placeholder); the game's disabled content is left out entirely. Each entry's composed `description`
-line restates the values beside it.
+left out (no placeholder); the game's disabled content is left out entirely. An entry's `description` sentence, which
+restates its values, is not written: tools/nomlib/catalog.py composes it at load.
 """
 import argparse
 import gzip
@@ -78,12 +78,6 @@ def f32(x):
 def num(x):
     """A game float as the catalog stores it (always a float: 31.0, not 31)."""
     return float(f32(float(x)))
-
-
-def txt(x):
-    """A number for a description line: whole numbers bare, others with their own digits."""
-    v = num(x)
-    return str(int(v)) if v == int(v) else f"{v:g}"
 
 
 # ---------------------------------------------------------------- reading the game
@@ -230,7 +224,6 @@ class Builder:
             st["needs_radar_signature"] = bool(tr.get("minRadar"))
             st["armor_tier_effectiveness"] = num(info.get("armorTierEffectiveness", 0.0))
             st["target_max_speed_ms"] = num(tr.get("maxSpeed", 0.0))
-        e["description"] = ""
         e["stats"] = floats(st)
         e["flags"] = {"event_content": bool(m.get("isEventContent"))}
         return e
@@ -274,7 +267,6 @@ class Builder:
             e["speed_kmh"] = speed
             e["sight_range_km"] = num(t["visibleRange"] / 1000)
         e["summary"] = t.get("description") or ""
-        e["description"] = ""
         st = {"armor_tier": num(t["armorTier"]), "damage_tolerance": num(t["damageTolerance"]),
               "sight_range_m": num(t["visibleRange"]), "radar_signature": num(t["radarSize"]), "cost": round(float(t["value"]), 2) if sec == "scenery" else num(t["value"]),
               "mass": round(float(t["mass"]), 1) if lst == "aircraft" else num(t["mass"]), "size_m": [round(t["length"], 1), round(t["width"], 1), round(t["height"], 1)]}
@@ -402,7 +394,7 @@ def floats(v):
 
 
 def build(snap, old=None):
-    """Catalog sections built from a snapshot: {section: {key: entry}}, with the composed fields (description, use,
+    """Catalog sections built from a snapshot: {section: {key: entry}}, with the composed fields (use,
     the links between mounts, aircraft and missiles) filled in. `old` is the current catalog: a mount the game gives no
     description keeps the summary composed for it there."""
     b = Builder(snap)
@@ -411,103 +403,6 @@ def build(snap, old=None):
     out["weapons"] = mounts
     compose(out, b, prefab_of, old or {})
     return out
-
-
-BEST = (("antiAir", "air targets"), ("antiSurface", "surface targets"), ("antiMissile", "missiles"), ("antiRadar", "radar emitters"))
-
-
-def best_against(roles):
-    top = max(roles.values() or [0])
-    return [w for r, w in BEST if roles.get(r, 0) >= 0.5 and roles.get(r, 0) >= top - 0.1]
-
-
-def km(m):
-    return txt(m / 1000)
-
-
-def mount_description(e, label):
-    st, parts = e["stats"], [f"{e['name']}: {label}."]
-    if e.get("seeker"):
-        parts.append(f"Seeker: {e['seeker']}.")
-    if e.get("range_km"):
-        parts.append(f"Range {txt(e['range_km'][0])}-{txt(e['range_km'][1])} km.")
-    alt = st.get("target_altitude_m")
-    if alt and alt[1] < 100000:
-        parts.append(f"Targets below {txt(alt[1])} m.")
-    best = best_against(st.get("roles") or {})
-    if best:
-        parts.append("Best against " + ", ".join(best) + ".")
-    if st.get("pierce_damage") or st.get("blast_damage"):
-        parts.append(f"Pierce {txt(st.get('pierce_damage', 0))}, blast {txt(st.get('blast_damage', 0))}.")
-    if (st.get("ammo") or 0) > 1 and not {"cargo", "troops", "sling", "slingloadHook", "mountedUnit"} & set(e.get("game_flags") or ()):
-        parts.append(f"Rounds: {st['ammo']}.")
-    if e["flags"]["event_content"]:
-        parts.append("Needs event content.")
-    return " ".join(parts)
-
-
-def weapons_text(ws):
-    return ", ".join((f"{w['count']}x " if w["count"] > 1 else "") + w["name"] + (f" ({w['rounds']} rounds)" if w.get("rounds") is not None else "") for w in ws)
-
-
-def unit_description(sec, e):
-    st = e["stats"]
-    head = e.get("game_type") or e.get("game_code")
-    if sec == "scenery":
-        return f"{e['name']}: {head}. "
-    parts = [f"{e['name'].strip()}: {head}.", f"${txt(e['cost_musd'])}m."]
-    if sec == "missiles":
-        if st.get("mass"):
-            parts.append(f"Mass {txt(st['mass'])} kg.")
-        fb = e["use"]["fired_by"]
-        if fb["mounts"]:
-            parts.append("Fired from mounts: " + ", ".join(fb["mounts"]) + ".")
-        if fb["units"]:
-            parts.append("Fired by units: " + ", ".join(fb["units"]) + ".")
-        if e["flags"]["event_content"]:
-            parts.append("Needs event content.")
-        return " ".join(parts)
-    if sec == "pilots":
-        return " ".join(parts)
-    parts.append(f"Armor tier {txt(e['armor_tier'])}.")
-    if sec in ("groundVehicles", "ships"):
-        parts.append(f"Sees {txt(e['sight_range_km'])} km.")
-    if st.get("weapons"):
-        parts.append("Weapons: " + weapons_text(st["weapons"]) + ".")
-    if sec in ("groundVehicles", "ships") and e.get("speed_kmh") is not None:
-        parts.append(f"Speed {txt(e['speed_kmh'])} km/h.")
-        if not e["speed_kmh"]:
-            parts.append("Stationary.")
-    sv = st.get("services") or {}
-    if sv.get("rearmer"):
-        parts.append("Rearms units nearby.")
-    if sv.get("refueler"):
-        parts.append("Refuels units nearby.")
-    if e.get("airbase"):
-        parts.append("Registers as an airbase of its faction.")
-    return " ".join(parts)
-
-
-def aircraft_description(e, mounts, label):
-    st = e["stats"]
-    event = e["flags"]["event_content"]   # an event aircraft lists nothing it carries; the others list every mount
-    opts = [mounts[k] for s in st["stations"] for k in s["options"] if k in mounts and not event]
-    labels = sorted({label(m) for m in opts} - {"Other"})
-    radar = f"onboard radar {km(st['radar_range_m'])} km" if st.get("radar_range_m") else "no onboard radar"
-    parts = [f"{e['name']}: {e['game_code']}.", f"${txt(e['cost_musd'])}m, rank {e['rank']}.",
-             f"Max speed {txt(e['speed_kmh'])} km/h, {radar}, RCS {txt(st['radar_signature'])}.", f"Sees {txt(e['sight_range_km'])} km."]
-    if labels:
-        parts.append("Carries: " + ", ".join(labels) + ".")
-    if "Nuclear bomb" in labels:
-        parts.append("Nuclear weapons available.")
-    lr = st.get("longest_weapon_range_m")
-    if lr:
-        parts.append("Longest weapon range: " + ", ".join(f"{k} {km(lr[k])} km" for k in sorted(lr)) + ".")
-    parts.append("Tail hook: available (carrier landings)." if "Tail hook" in labels else "Tail hook: none.")
-    if e["flags"]["event_content"]:
-        parts.append("Needs event content.")
-    parts.append(f"Fuel {txt(st['fuel_kg'])} kg" + (f", {st['flares']} flares." if st.get("flares") else "."))
-    return " ".join(parts)
 
 
 def longest_ranges(stations, mounts, label):
@@ -563,7 +458,6 @@ def compose(out, b, prefab_of, old):
                 if k in carried:
                     carried[k].append({"aircraft": ak, "station": s["index"]})
     for k, m in mounts.items():
-        m["description"] = mount_description(m, label(m))
         m["use"] = {"mission_field": "aircraft[].savedLoadout.Selected[].Key",
                     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
                     "lookup": f"python tools/catalogUse.py use {k}",
@@ -586,9 +480,6 @@ def compose(out, b, prefab_of, old):
                         if kk == "stations":
                             e["stats"]["longest_weapon_range_m"] = lr
                         e["stats"][kk] = vv
-                e["description"] = aircraft_description(e, mounts, label)
-            else:
-                e["description"] = unit_description(sec, e)
     presets(out)
 
 
@@ -673,12 +564,11 @@ def main():
 
 
 def write(cat, built):
-    """Replace the built sections and the counts in catalog/catalog.json; airbases and the description stay."""
+    """Replace the built sections and the counts in catalog/catalog.json; the description stays."""
     out = {}
     for k, v in cat.items():
         out[k] = {key: built[k][key] for key in sorted(built[k])} if k in built else v
     out["counts"] = {COUNT_KEY[s]: len(built[s]) for s in UNIT_SECTIONS[:6] + ("missiles", "pilots", "weapons")}
-    out["counts"]["airbase"] = len(cat.get("airbases", {}))
     tmp = CATALOG + ".tmp"
     with open(tmp, "w", encoding="utf-8", newline="\n") as f:
         json.dump(out, f, indent=1, ensure_ascii=False)

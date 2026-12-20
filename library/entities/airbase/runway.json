@@ -1,8 +1,8 @@
 {
-  "id": "airbase.runway",
+  "id": "file.airbase.runway",
   "category": "airbase",
   "aliases": [
-    "runway"
+    "file.runway"
   ],
   "summary": "One runway of a custom airbase: Start, End, Width, Landing, Takeoff, Arrestor, Reversable, SkiJump.",
   "status": "verified",

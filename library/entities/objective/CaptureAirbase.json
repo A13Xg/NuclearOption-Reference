@@ -1,9 +1,7 @@
 {
-  "id": "objective.CaptureAirbase",
+  "id": "file.objective.CaptureAirbase",
   "category": "objective",
-  "aliases": [
-    "objective.CaptureAirbase"
-  ],
+  "aliases": [],
   "summary": "Completes when ground vehicles capture the target airbases.",
   "status": "verified",
   "path": "$.objectives[]",

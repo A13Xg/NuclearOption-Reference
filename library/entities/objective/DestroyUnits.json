@@ -1,9 +1,7 @@
 {
-  "id": "objective.DestroyUnits",
+  "id": "file.objective.DestroyUnits",
   "category": "objective",
-  "aliases": [
-    "objective.DestroyUnits"
-  ],
+  "aliases": [],
   "summary": "Completes when its target units no longer exist (destroyed or removed).",
   "status": "verified",
   "path": "$.objectives[]",

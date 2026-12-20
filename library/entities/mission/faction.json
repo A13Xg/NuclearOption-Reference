@@ -1,8 +1,8 @@
 {
-  "id": "mission.faction",
+  "id": "file.mission.faction",
   "category": "mission",
   "aliases": [
-    "faction"
+    "file.faction"
   ],
   "summary": "One of the two factions (Boscali, Primeva): economy, AI limits, starting supply, restrictions.",
   "status": "verified",

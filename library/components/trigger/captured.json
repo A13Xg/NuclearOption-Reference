@@ -8,7 +8,7 @@
       "name": "captured",
       "type": "array",
       "required": true,
-      "doc": "Airbase names (native or custom)."
+      "doc": "Airbase names: a native airbase exactly as the game shows it (its key is refused), a custom airbase by its own name."
     },
     {
       "name": "order",

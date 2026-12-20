@@ -8,7 +8,7 @@
       "name": "airbase",
       "type": "object",
       "required": true,
-      "doc": "{name, disabled, owner, capturable, capture_defense}; leave out what should not change.",
+      "doc": "{name, disabled, owner, capturable, capture_defense}; leave out what should not change. A native airbase's name is the one the game shows (its key is refused).",
       "keys": [
         "name",
         "disabled",

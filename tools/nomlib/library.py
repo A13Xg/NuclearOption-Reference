@@ -38,15 +38,25 @@ def unknowns():
     return _cache["unknowns"]
 
 
-def patterns():
-    """{pattern name: spec dict} for every file in library/patterns."""
+def hidden_patterns():
+    """Pattern names an evaluation run hides from the agent (`NO_HIDE_PATTERNS`, comma-separated): a case must not be met by copying the
+    pattern of the same name (eval/run.py sets it to the case being run)."""
+    return {n.strip() for n in os.environ.get("NO_HIDE_PATTERNS", "").split(",") if n.strip()}
+
+
+def patterns(include_hidden=False):
+    """{pattern name: spec dict} for every file in library/patterns, less those an evaluation run hides (`hidden_patterns`) unless
+    `include_hidden` (the component examples mined from the patterns use them all: a fragment is not the answer to a case)."""
     if "patterns" not in _cache:
         out = {}
         for p in sorted(glob.glob(os.path.join(LIB, "patterns", "*.json"))):
             with open(p, encoding="utf-8") as f:
                 out[os.path.splitext(os.path.basename(p))[0]] = json.load(f)
         _cache["patterns"] = out
-    return _cache["patterns"]
+    if include_hidden:
+        return _cache["patterns"]
+    hide = hidden_patterns()
+    return {k: v for k, v in _cache["patterns"].items() if k not in hide} if hide else _cache["patterns"]
 
 
 def cards():
