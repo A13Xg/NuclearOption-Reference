@@ -117,7 +117,7 @@ Two sessions in one repository stay apart when each passes `--run NAME` (or sets
 Keeping, exporting and listing:
 - Runs are never overwritten, and `new --force` and `delete` leave them alone.
 - `missionEngine.py logs [NAME]` lists runs with their stats. `--keep N` or `--older-than DAYS`, with `--yes`, prunes old runs (the current run is never removed).
-- A local export copies the logs (`--logs all` by default, `latest`, or `none` / `--no-logs`) and keeps them current; the game's folder never gets them.
+- A local export copies the logs (`--logs all` by default, `latest`, or `none`) and keeps them current; the game's folder never gets them.
 - Recorded command lines use Windows quoting on Windows.
 - `NO_LOG=1` turns logging off.
 

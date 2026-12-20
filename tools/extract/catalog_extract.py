@@ -233,9 +233,6 @@ class Builder:
         e["description"] = ""
         e["stats"] = floats(st)
         e["flags"] = {"event_content": bool(m.get("isEventContent"))}
-        e["reference"] = {}
-        if m.get("isEventContent"):
-            e["status"] = "Event"
         return e
 
     def composed_summary(self, m, row):
@@ -296,9 +293,6 @@ class Builder:
             st["services"] = services
         e["stats"] = floats(st)
         e["flags"] = {"event_content": bool(t.get("isEventContent"))}
-        e["reference"] = {}
-        if t.get("isEventContent") and sec == "aircraft":
-            e["status"] = "Event"
         return e
 
     @staticmethod
@@ -447,7 +441,7 @@ def mount_description(e, label):
         parts.append(f"Pierce {txt(st.get('pierce_damage', 0))}, blast {txt(st.get('blast_damage', 0))}.")
     if (st.get("ammo") or 0) > 1 and not {"cargo", "troops", "sling", "slingloadHook", "mountedUnit"} & set(e.get("game_flags") or ()):
         parts.append(f"Rounds: {st['ammo']}.")
-    if e.get("status") == "Event":
+    if e["flags"]["event_content"]:
         parts.append("Needs event content.")
     return " ".join(parts)
 
@@ -496,7 +490,7 @@ def unit_description(sec, e):
 
 def aircraft_description(e, mounts, label):
     st = e["stats"]
-    event = e.get("status") == "Event"   # an event aircraft lists nothing it carries; the others list every mount
+    event = e["flags"]["event_content"]   # an event aircraft lists nothing it carries; the others list every mount
     opts = [mounts[k] for s in st["stations"] for k in s["options"] if k in mounts and not event]
     labels = sorted({label(m) for m in opts} - {"Other"})
     radar = f"onboard radar {km(st['radar_range_m'])} km" if st.get("radar_range_m") else "no onboard radar"
@@ -510,7 +504,7 @@ def aircraft_description(e, mounts, label):
     if lr:
         parts.append("Longest weapon range: " + ", ".join(f"{k} {km(lr[k])} km" for k in sorted(lr)) + ".")
     parts.append("Tail hook: available (carrier landings)." if "Tail hook" in labels else "Tail hook: none.")
-    if e.get("status") == "Event":
+    if e["flags"]["event_content"]:
         parts.append("Needs event content.")
     parts.append(f"Fuel {txt(st['fuel_kg'])} kg" + (f", {st['flares']} flares." if st.get("flares") else "."))
     return " ".join(parts)
@@ -521,7 +515,7 @@ def longest_ranges(stations, mounts, label):
     for s in stations:
         for k in s["options"]:
             m = mounts.get(k)
-            if not m or m.get("status") == "Event" or not (m["stats"].get("range_m") or [0, 0])[1]:
+            if not m or m["flags"]["event_content"] or not (m["stats"].get("range_m") or [0, 0])[1]:
                 continue
             lab = label(m)
             cat = "radar" if lab == "Anti-radiation missile" else "air" if lab == "Anti-air missile" else \

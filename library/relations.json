@@ -1,15 +1,5 @@
 {
-  "description": "Every place in a mission file where one object names another. 'owner' is the list that holds the referring object (and 'where' narrows it by field values), 'field' is the field with the name(s), 'item' is the key inside each list entry when the entries are objects, 'to' is the list(s) that must hold the named object. Tools use this table to rename, remove and check references; the cards and the graph analysis read it too. 'level' is what happens when the target is missing, as seen in the game.",
-  "unit_lists": [
-    "aircraft",
-    "vehicles",
-    "ships",
-    "containers",
-    "buildings",
-    "scenery",
-    "missiles",
-    "pilots"
-  ],
+  "description": "Every place in a mission file where one object names another. 'owner' is the list that holds the referring object (and 'where' narrows it by field values), 'field' is the field with the name(s), 'item' is the key inside each list entry when the entries are objects, 'to' is the list(s) that must hold the named object. `missionEngine.py ops` uses this table to rename, remove and check references; registry_relations says where each kind of key must be listed (documentation; the validator holds the checks). 'level' is what happens when the target is missing, as seen in the game.",
   "relations": [
     {
       "id": "objective-outcomes",
@@ -227,8 +217,8 @@
       "id": "unit-type",
       "owner": "each unit list",
       "field": "type",
-      "registry": "registries/<list>.json (aircraft, vehicles, ships, buildings, scenery, containers)",
-      "rule": "unit-type-in-registry",
+      "registry": "catalog/catalog.json, the section of the unit's list (aircraft, groundVehicles, ships, buildings, scenery, containers, missiles, pilots)",
+      "rule": "unit-type-in-registry / missile-type-known / pilot-type-known",
       "level": "error"
     },
     {
@@ -243,7 +233,7 @@
       "id": "supply-type",
       "owner": "factions[].supplies[]",
       "field": "UnitType",
-      "registry": "catalog/catalog.json (aircraft and groundVehicles) (aircraft and ground vehicles only)",
+      "registry": "catalog/catalog.json (aircraft and groundVehicles only)",
       "rule": "faction-supply-types-known / faction-supply-aircraft-or-vehicle",
       "level": "warning"
     },

@@ -6,7 +6,7 @@ Needs:   Python 3.10+, jsonschema 4.18+ (it installs `referencing`). Reads only 
 validate() never raises. It returns a dict:
   ok             no schema error, no error-level rule failure, no rule that could not run
   clean          ok, and no warnings, range warnings or unverified notes
-  map            Terrain1 or Terrain_naval (None if MapKey is not a known map key)
+  map            Terrain1, Terrain_naval or Terrain_inland1 (None if MapKey is not a known map key)
   schema_errors  structure that does not match schema/mission.schema.json (and non-finite numbers)
   rule_failures  error-level rules from rules.json that the mission breaks: {"id", "description", "offenders"}
   rule_warnings  warning-level rules that the mission breaks, same shape

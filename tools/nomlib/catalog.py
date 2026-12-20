@@ -157,7 +157,7 @@ OPERATORS = ("<=", ">=", "!=", "=", "<", ">")
 
 
 def parse_where(text):
-    """(property, operator, value) from 'armor_tier>=6', 'cost_musd<10', 'status=Event'. Raises ValueError on text that has no operator."""
+    """(property, operator, value) from 'armor_tier>=6', 'cost_musd<10', 'event_content=true'. Raises ValueError on text that has no operator."""
     for op in OPERATORS:
         if op in text:
             k, _, v = text.partition(op)
@@ -174,12 +174,12 @@ def _num_of(x):
 
 
 def where_ok(e, conds):
-    """True when the entry meets every (property, operator, value). A property of the entry, or of its stats, reference or use; text is compared without case and without the markers; a list
+    """True when the entry meets every (property, operator, value). A property of the entry, or of its stats, flags or use; text is compared without case and without the markers; a list
     property (keywords, range_km) matches when the value is a member."""
     for k, op, want in conds:
         have = e.get(k)
         if have is None:
-            for sub in ("stats", "reference", "use"):
+            for sub in ("stats", "flags", "use"):
                 if isinstance(e.get(sub), dict) and k in e[sub]:
                     have = e[sub][k]
                     break
@@ -251,7 +251,7 @@ def armament_entries(doc):
                 + (f" Fires the missile unit type {mk}." if fires else ""))
         out.append({"id": f"armament:{name}", "kind": "armament", "key": name, "group": "unit-weapons", "name": name,
                     "summary": f"A {form} the game mounts on {len(cs)} unit type(s); each carrier's envelope is the game's WeaponInfo target requirements for it.",
-                    "description": desc, "stats": {"form": form, "carriers": cs}, "flags": {"event_content": False}, "reference": {},
+                    "description": desc, "stats": {"form": form, "carriers": cs}, "flags": {"event_content": False},
                     "use": {"lookup": f'python tools/catalogUse.py use "{name}"', **({"missile": fires} if fires else {})}})
     return out
 

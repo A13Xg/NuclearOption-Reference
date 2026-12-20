@@ -116,7 +116,7 @@ def text(mp, width=None):
     L = [f"{maps.display_name(mp)} ({mp}): {(x1 - x0) / 1000:.2f} x {(z1 - z0) / 1000:.2f} km, x {x0:g} to {x1:g} m, z {z0:g} to {z1:g} m; "
          f"land about {land:,.0f} km2 (sea level 0 m).",
          f"Grid: 1 km cells named like {_g(mp, 0, 0)} (row letters A-P in 10 km bands, then a-j per km; then the km column); "
-         f"python tools/catalogUse.py where X Z gives any point's cell and place.",
+         f"python tools/catalogUse.py where X Z --map {maps.display_name(mp)} gives any point's cell and place.",
          f"{len(ps)} places: {game} named by the game, the rest our labels (marked [our label]; not names a player will see in the game).", ""]
     L.append("LAND")
     for p in by("landmass", "island", "lobe", "part"):

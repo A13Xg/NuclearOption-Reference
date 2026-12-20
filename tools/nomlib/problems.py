@@ -47,7 +47,7 @@ RULES = {
     "event-graph": ("referential", "fix the event chain: every event must be startable and every after/start/stop must name an event with an objective"),
     "unknown-mount": ("referential", "use mount keys from the aircraft's station options (catalogUse.py use AIRCRAFT)"),
     # places: terrain, water, the map
-    "off-map": ("spatial", "move it inside the map's terrain data (catalogUse.py where X Z)"),
+    "off-map": ("spatial", "move it inside the map's terrain data (catalogUse.py where X Z --map MAP)"),
     "not-on-land": ("spatial", "place it on land: at: {auto: 'land', near: {...}}"),
     "not-open-water": ("spatial", "place it in open water: at: {auto: 'water', near: {...}}"),
     "no-site": ("spatial", "raise radius, move 'near', or relax relief/spacing/avoid"),

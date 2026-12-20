@@ -228,8 +228,9 @@ def test_sandbox_confines_reads_writes_and_commands(tmp_path):
 
 def test_sandbox_offers_the_map_in_text_and_refuses_image_bytes(tmp_path):
     box = runner.Sandbox(str(tmp_path / "case"), timeout=120, max_output=20000)
-    for cmd in ("map", "overview", "places"):
+    for cmd in ("map", "places"):
         assert cmd in runner.CATALOG_COMMANDS
+    assert "overview" not in runner.CATALOG_COMMANDS
     desc = next(t for t in runner.TOOLS if t["name"] == "catalogUse")["description"]
     assert "map MAP" in desc and "places MAP" in desc
     out = box.call("catalogUse", {"command": "map", "args": ["Heartland"]})

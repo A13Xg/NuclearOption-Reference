@@ -13,7 +13,7 @@ EVENTS = ('[{"id":"Destroy the SAM truck","when":{"destroyed":["SAM Truck"]},"do
 DOCUMENTED = [
     ("catalogUse", "guide"), ("catalogUse", "find", "fighter"), ("catalogUse", "find", "sam truck"), ("catalogUse", "use", "MBT1"),
     ("catalogUse", "use", "trigger.destroyed"), ("catalogUse", "use", "load.dup-names"), ("catalogUse", "list", "patterns"),
-    ("catalogUse", "list", "unknowns"), ("catalogUse", "list", "types"), ("catalogUse", "where", "-30000", "25000"),
+    ("catalogUse", "list", "unknowns"), ("catalogUse", "list", "types"), ("catalogUse", "where", "-30000", "25000", "--map", "Heartland"),
     ("catalogUse", "can", "Maris Airport", "Fighter1"), ("catalogUse", "find", "tank", "--where", "cost_musd<20"),
     ("verification", "--list-rules"), ("verification", "--explain", "unique-names"),
     ("missionEngine", "--help"), ("verification", "--help"), ("catalogUse", "--help"),
@@ -136,7 +136,7 @@ def test_export_flag_picks_one_destination(cli, flag, game, local):
     name = f"exp_{flag.lower()}"
     _built(cli, name)
     os.makedirs(os.environ["NO_GAME_DATA"], exist_ok=True)
-    r = cli("missionEngine", "export", name, "--export", flag)
+    r = cli("missionEngine", "install", name, "--export", flag)
     assert r.returncode == 0, r.stdout + r.stderr
     assert os.path.isfile(os.path.join(os.environ["NO_GAME_DATA"], "Missions", name, name + ".json")) == game
     assert os.path.isfile(os.path.join(os.environ["NO_OUT"], name, name + ".json")) == local
@@ -175,5 +175,27 @@ def test_skill_md_spec_example_builds_and_meets_its_intent(cli, tmp_path):
 def test_list_airbases_shows_where_and_where_names_the_reason(cli):
     r = cli("catalogUse", "list", "airbases")
     assert r.returncode == 0 and "Maris Airport" in r.stdout and re.search(r"\[-?\d+, -?\d+, [A-Z][a-z]\d+; \d+ aircraft types seen\]", r.stdout)
-    r = cli("catalogUse", "where", "-20000", "0")
+    r = cli("catalogUse", "where", "-20000", "0", "--map", "Heartland")
     assert "not flat land:" in r.stdout and "nearest flat land" in r.stdout
+
+
+def test_a_shared_name_lists_its_keys_and_removed_commands_name_their_replacement(cli):
+    r = cli("catalogUse", "use", "GPO-500")
+    assert r.returncode != 0 and "is the name of 3 things" in r.stderr + r.stdout and "bomb_500_single (mount)" in r.stderr + r.stdout
+    r = cli("catalogUse", "use", "AGM-48")
+    assert r.returncode == 0 and "ALSO NAMED 'AGM-48': AGM1_single (mount)" in r.stdout
+    for old, new in (("show", "use"), ("overview", "map")):
+        r = cli("catalogUse", old, "Heartland")
+        assert r.returncode != 0 and f"use catalogUse.py {new}" in r.stderr + r.stdout
+    r = cli("missionEngine", "export", "x")
+    assert r.returncode != 0 and "missionEngine.py install" in r.stderr + r.stdout
+
+
+def test_where_needs_its_map_and_reads_inland_water_and_can_finds_the_airbase_map(cli):
+    assert cli("catalogUse", "where", "0", "0").returncode != 0
+    r = cli("catalogUse", "where", "21921", "-13486", "--map", "Inverno")
+    assert r.returncode == 0 and "water above sea level: none here; nearest water" in r.stdout
+    r = cli("catalogUse", "can", "Kramenka Airport", "Fighter1")
+    assert r.returncode == 0 and r.stdout.startswith("Fighter1 at Kramenka Airport (Airport3) on Terrain_inland1:")
+    r = cli("catalogUse", "use", "unit.ship")
+    assert "catalogUse.py use card:unit.ship" in r.stdout

@@ -1,6 +1,6 @@
 """Design numbers: the values the tools assume where the game's files give none. Each says what it is and where it comes from.
 
-    game fact     a value read from the game's own files (none here: those live in catalog/catalog.json and registries/)
+    game fact     a value read from the game's own files (none here: those live in catalog/catalog.json and registries/airbases.json)
     measurement   a value measured in play or in replays, with where it was measured
     design default   a choice made for this repository; change it here and the tools follow
 

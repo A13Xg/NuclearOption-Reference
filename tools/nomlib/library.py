@@ -1,4 +1,4 @@
-"""Loads the framework library (library/): components, facts, unknowns, relations, entity cards, patterns."""
+"""Loads the framework library (library/): components, facts, unknowns, entity cards, patterns (relations.json is read by ops.py)."""
 import glob
 import json
 import os

@@ -12,7 +12,7 @@
       "name": "type",
       "type": "string",
       "required": true,
-      "doc": "A key from the registry for the unit's category (registries/)."
+      "doc": "A key from the unit's section of catalog/catalog.json (catalogUse.py find, use)."
     },
     {
       "name": "faction",

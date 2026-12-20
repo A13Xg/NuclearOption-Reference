@@ -150,7 +150,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "aircraft",
     "type_field": "type",
@@ -371,7 +370,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "aircraft",
     "type_field": "type",
@@ -523,7 +521,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "aircraft",
     "type_field": "type",
@@ -669,7 +666,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "aircraft",
     "type_field": "type",
@@ -820,7 +816,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "aircraft",
     "type_field": "type",
@@ -948,7 +943,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "aircraft",
     "type_field": "type",
@@ -1100,7 +1094,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "aircraft",
     "type_field": "type",
@@ -1236,7 +1229,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "aircraft",
     "type_field": "type",
@@ -1427,7 +1419,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "aircraft",
     "type_field": "type",
@@ -1599,7 +1590,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "aircraft",
     "type_field": "type",
@@ -1758,7 +1748,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "aircraft",
     "type_field": "type",
@@ -1839,7 +1828,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "aircraft",
     "type_field": "type",
@@ -1931,8 +1919,6 @@
    "flags": {
     "event_content": true
    },
-   "reference": {},
-   "status": "Event",
    "use": {
     "mission_list": "aircraft",
     "type_field": "type",
@@ -2102,7 +2088,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "aircraft",
     "type_field": "type",
@@ -2269,7 +2254,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "aircraft",
     "type_field": "type",
@@ -2423,7 +2407,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "aircraft",
     "type_field": "type",
@@ -2528,7 +2511,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -2595,7 +2577,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -2687,7 +2668,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -2754,7 +2734,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -2821,7 +2800,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -2913,7 +2891,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -2980,7 +2957,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -3047,7 +3023,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -3087,7 +3062,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -3127,7 +3101,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -3175,7 +3148,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -3215,7 +3187,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -3264,7 +3235,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -3331,7 +3301,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -3371,7 +3340,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -3411,7 +3379,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -3478,7 +3445,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -3545,7 +3511,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -3612,7 +3577,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -3679,7 +3643,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -3771,7 +3734,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -3863,7 +3825,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -3930,7 +3891,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -4022,7 +3982,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -4089,7 +4048,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -4181,7 +4139,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -4323,7 +4280,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -4390,7 +4346,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -4457,7 +4412,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -4524,7 +4478,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -4591,7 +4544,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -4658,7 +4610,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -4698,7 +4649,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -4746,7 +4696,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -4786,7 +4735,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -4853,7 +4801,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -4902,7 +4849,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -4969,7 +4915,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -5036,7 +4981,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -5076,7 +5020,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -5143,7 +5086,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -5183,7 +5125,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -5250,7 +5191,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -5317,7 +5257,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -5384,7 +5323,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -5451,7 +5389,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -5491,7 +5428,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "vehicles",
     "type_field": "type",
@@ -5666,7 +5602,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "ships",
     "type_field": "type",
@@ -5824,7 +5759,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "ships",
     "type_field": "type",
@@ -6007,7 +5941,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "ships",
     "type_field": "type",
@@ -6155,7 +6088,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "ships",
     "type_field": "type",
@@ -6338,7 +6270,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "ships",
     "type_field": "type",
@@ -6443,7 +6374,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "ships",
     "type_field": "type",
@@ -6586,7 +6516,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "ships",
     "type_field": "type",
@@ -6719,7 +6648,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "ships",
     "type_field": "type",
@@ -6765,7 +6693,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "containers",
     "type_field": "type",
@@ -6809,7 +6736,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "containers",
     "type_field": "type",
@@ -6853,7 +6779,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "containers",
     "type_field": "type",
@@ -6898,7 +6823,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "containers",
     "type_field": "type",
@@ -6943,7 +6867,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "containers",
     "type_field": "type",
@@ -6988,7 +6911,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "containers",
     "type_field": "type",
@@ -7033,7 +6955,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "containers",
     "type_field": "type",
@@ -7078,7 +6999,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "containers",
     "type_field": "type",
@@ -7117,7 +7037,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "buildings",
     "type_field": "type",
@@ -7181,7 +7100,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "buildings",
     "type_field": "type",
@@ -7245,7 +7163,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "buildings",
     "type_field": "type",
@@ -7309,7 +7226,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "buildings",
     "type_field": "type",
@@ -7373,7 +7289,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "buildings",
     "type_field": "type",
@@ -7410,7 +7325,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "buildings",
     "type_field": "type",
@@ -7524,7 +7438,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "buildings",
     "type_field": "type",
@@ -7570,7 +7483,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "buildings",
     "type_field": "type",
@@ -7621,7 +7533,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "buildings",
     "type_field": "type",
@@ -7658,7 +7569,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "buildings",
     "type_field": "type",
@@ -7695,7 +7605,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "buildings",
     "type_field": "type",
@@ -7732,7 +7641,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "buildings",
     "type_field": "type",
@@ -7769,7 +7677,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "buildings",
     "type_field": "type",
@@ -7814,7 +7721,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "buildings",
     "type_field": "type",
@@ -7928,7 +7834,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "buildings",
     "type_field": "type",
@@ -8042,7 +7947,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "buildings",
     "type_field": "type",
@@ -8079,7 +7983,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "buildings",
     "type_field": "type",
@@ -8116,7 +8019,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "buildings",
     "type_field": "type",
@@ -8160,7 +8062,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "buildings",
     "type_field": "type",
@@ -8204,7 +8105,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "buildings",
     "type_field": "type",
@@ -8241,7 +8141,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "buildings",
     "type_field": "type",
@@ -8305,7 +8204,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "buildings",
     "type_field": "type",
@@ -8342,7 +8240,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "buildings",
     "type_field": "type",
@@ -8379,7 +8276,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "buildings",
     "type_field": "type",
@@ -8416,7 +8312,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "buildings",
     "type_field": "type",
@@ -8460,7 +8355,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "buildings",
     "type_field": "type",
@@ -8497,7 +8391,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "buildings",
     "type_field": "type",
@@ -8533,7 +8426,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -8567,7 +8459,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -8601,7 +8492,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -8635,7 +8525,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -8669,7 +8558,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -8703,7 +8591,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -8737,7 +8624,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -8771,7 +8657,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -8805,7 +8690,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -8839,7 +8723,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -8873,7 +8756,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -8907,7 +8789,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -8941,7 +8822,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -8975,7 +8855,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -9009,7 +8888,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -9043,7 +8921,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -9077,7 +8954,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -9111,7 +8987,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -9145,7 +9020,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -9179,7 +9053,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -9213,7 +9086,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -9247,7 +9119,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -9281,7 +9152,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -9315,7 +9185,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -9349,7 +9218,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -9383,7 +9251,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -9417,7 +9284,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -9451,7 +9317,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -9485,7 +9350,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -9519,7 +9383,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -9553,7 +9416,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -9587,7 +9449,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -9621,7 +9482,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -9655,7 +9515,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -9689,7 +9548,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -9723,7 +9581,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -9757,7 +9614,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -9791,7 +9647,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -9825,7 +9680,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -9859,7 +9713,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -9893,7 +9746,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -9927,7 +9779,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -9961,7 +9812,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -9995,7 +9845,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -10029,7 +9878,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -10063,7 +9911,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -10097,7 +9944,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -10131,7 +9977,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -10165,7 +10010,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "scenery",
     "type_field": "type",
@@ -10203,7 +10047,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -10252,7 +10095,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -10299,7 +10141,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -10351,7 +10192,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -10398,7 +10238,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -10453,7 +10292,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -10495,7 +10333,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -10543,7 +10380,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -10585,7 +10421,6 @@
    "flags": {
     "event_content": true
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -10626,7 +10461,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -10667,7 +10501,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -10711,7 +10544,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -10760,7 +10592,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -10808,7 +10639,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -10852,7 +10682,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -10897,7 +10726,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -10938,7 +10766,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -10985,7 +10812,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -11027,7 +10853,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -11069,7 +10894,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -11110,7 +10934,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -11161,7 +10984,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -11206,7 +11028,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -11249,7 +11070,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -11288,7 +11108,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -11327,7 +11146,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -11366,7 +11184,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -11411,7 +11228,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -11456,7 +11272,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -11506,7 +11321,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -11555,7 +11369,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -11604,7 +11417,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -11653,7 +11465,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -11697,7 +11508,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -11741,7 +11551,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -11789,7 +11598,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -11833,7 +11641,6 @@
    "flags": {
     "event_content": true
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -11874,7 +11681,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -11919,7 +11725,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -11964,7 +11769,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "missiles",
     "type_field": "type",
@@ -12005,7 +11809,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_list": "pilots",
     "type_field": "type",
@@ -12057,7 +11860,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -12114,7 +11916,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -12172,7 +11973,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -12230,7 +12030,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -12312,7 +12111,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -12385,7 +12183,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -12447,7 +12244,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -12575,7 +12371,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -12633,7 +12428,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -12691,7 +12485,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -12763,7 +12556,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -12821,7 +12613,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -12923,7 +12714,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -12990,7 +12780,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -13048,7 +12837,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -13110,7 +12898,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -13172,7 +12959,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -13243,7 +13029,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -13294,7 +13079,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -13356,7 +13140,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -13426,7 +13209,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -13499,7 +13281,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -13557,7 +13338,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -13625,7 +13405,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -13697,7 +13476,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -13748,7 +13526,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -13806,7 +13583,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -13886,7 +13662,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -13948,7 +13723,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -14010,7 +13784,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -14072,7 +13845,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -14161,7 +13933,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -14241,7 +14012,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -14299,7 +14069,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -14361,7 +14130,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -14419,7 +14187,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -14477,7 +14244,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -14535,7 +14301,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -14593,7 +14358,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -14685,7 +14449,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -14743,7 +14506,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -14827,7 +14589,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -14885,7 +14646,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -14943,7 +14703,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -15006,7 +14765,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -15073,7 +14831,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -15124,7 +14881,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -15175,7 +14931,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -15226,7 +14981,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -15329,7 +15083,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -15387,7 +15140,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -15477,7 +15229,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -15575,7 +15326,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -15627,8 +15377,6 @@
    "flags": {
     "event_content": true
    },
-   "reference": {},
-   "status": "Event",
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -15725,7 +15473,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -15788,7 +15535,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -15846,7 +15592,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -15908,7 +15653,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -15994,7 +15738,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -16046,7 +15789,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -16113,7 +15855,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -16165,7 +15906,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -16237,7 +15977,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -16289,7 +16028,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -16352,7 +16090,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -16411,7 +16148,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -16484,7 +16220,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -16543,7 +16278,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -16602,7 +16336,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -16661,7 +16394,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -16724,7 +16456,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -16800,7 +16531,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -16851,7 +16581,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -16909,7 +16638,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -16980,7 +16708,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -17056,7 +16783,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -17119,7 +16845,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -17187,7 +16912,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -17247,7 +16971,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -17316,7 +17039,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -17347,7 +17069,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -17397,7 +17118,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -17461,7 +17181,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -17513,7 +17232,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -17580,7 +17298,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -17632,7 +17349,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -17695,7 +17411,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -17748,7 +17463,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -17783,7 +17497,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -17862,7 +17575,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -17932,7 +17644,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -18008,7 +17719,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -18088,7 +17798,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -18146,7 +17855,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -18197,7 +17905,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -18254,7 +17961,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -18311,7 +18017,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -18369,7 +18074,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -18432,7 +18136,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -18486,7 +18189,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -18544,7 +18246,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -18690,7 +18391,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -18753,7 +18453,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -18859,7 +18558,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -18890,7 +18588,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -18921,7 +18618,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -18966,7 +18662,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -19011,7 +18706,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -19069,7 +18763,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -19127,7 +18820,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -19172,7 +18864,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -19221,7 +18912,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -19270,7 +18960,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -19353,7 +19042,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -19411,7 +19099,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -19504,7 +19191,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -19566,7 +19252,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -19617,7 +19302,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -19675,7 +19359,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -19743,7 +19426,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -19805,7 +19487,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -19856,7 +19537,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -19918,7 +19598,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -19989,7 +19668,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -20080,7 +19758,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -20131,7 +19808,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -20189,7 +19865,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -20262,7 +19937,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -20324,7 +19998,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -20386,7 +20059,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -20448,7 +20120,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -20506,7 +20177,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -20607,7 +20277,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -20658,7 +20327,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -20716,7 +20384,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -20784,7 +20451,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -20846,7 +20512,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -20908,7 +20573,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -20970,7 +20634,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -21028,7 +20691,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -21142,7 +20804,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -21228,7 +20889,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -21309,7 +20969,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -21367,7 +21026,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -21425,7 +21083,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -21496,7 +21153,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -21581,7 +21237,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -21649,7 +21304,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -21700,7 +21354,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -21762,7 +21415,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -21820,7 +21472,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -21871,7 +21522,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -21933,7 +21583,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -21991,7 +21640,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -22053,7 +21701,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -22172,7 +21819,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -22234,7 +21880,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -22297,7 +21942,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -22348,7 +21992,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -22399,7 +22042,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -22475,7 +22117,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -22533,7 +22174,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -22595,7 +22235,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -22646,7 +22285,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -22719,7 +22357,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -22790,7 +22427,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -22852,7 +22488,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -22947,7 +22582,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -23005,7 +22639,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -23063,7 +22696,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -23125,7 +22757,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -23210,8 +22841,6 @@
    "flags": {
     "event_content": true
    },
-   "reference": {},
-   "status": "Event",
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -23268,7 +22897,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -23325,7 +22953,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -23382,7 +23009,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -23439,7 +23065,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -23496,7 +23121,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -23553,7 +23177,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -23610,7 +23233,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -23702,7 +23324,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -23760,7 +23381,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -23817,7 +23437,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -23873,8 +23492,6 @@
    "flags": {
     "event_content": true
    },
-   "reference": {},
-   "status": "Event",
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -23933,7 +23550,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -23992,7 +23608,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -24083,7 +23698,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -24168,7 +23782,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -24227,7 +23840,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -24291,7 +23903,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -24351,7 +23962,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -24443,7 +24053,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -24529,7 +24138,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -24589,7 +24197,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -24651,7 +24258,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -24708,7 +24314,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -24766,8 +24371,6 @@
    "flags": {
     "event_content": true
    },
-   "reference": {},
-   "status": "Event",
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -24825,8 +24428,6 @@
    "flags": {
     "event_content": true
    },
-   "reference": {},
-   "status": "Event",
    "use": {
     "mission_field": "aircraft[].savedLoadout.Selected[].Key",
     "spec": "a key on a station of the aircraft's loadout list (one key per station), or a loadout preset",
@@ -24866,7 +24467,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
     "map": "Terrain1",
@@ -24888,7 +24488,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
     "map": "Terrain_inland1",
@@ -24910,7 +24509,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
     "map": "Terrain_inland1",
@@ -24932,7 +24530,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
     "map": "Terrain_inland1",
@@ -24954,7 +24551,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
     "map": "Terrain_inland1",
@@ -24976,7 +24572,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
     "map": "Terrain_inland1",
@@ -24998,7 +24593,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
     "map": "Terrain_inland1",
@@ -25020,7 +24614,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
     "map": "Terrain_inland1",
@@ -25042,7 +24635,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
     "map": "Terrain_inland1",
@@ -25064,7 +24656,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
     "map": "Terrain_inland1",
@@ -25086,7 +24677,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
     "map": "Terrain_inland1",
@@ -25108,7 +24698,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
     "map": "Terrain_inland1",
@@ -25130,7 +24719,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
     "map": "Terrain_inland1",
@@ -25152,7 +24740,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
     "map": "Terrain_inland1",
@@ -25174,7 +24761,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
     "map": "Terrain_inland1",
@@ -25196,7 +24782,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
     "map": "Terrain_inland1",
@@ -25218,7 +24803,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
     "map": "Terrain_inland1",
@@ -25243,7 +24827,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
     "map": "Terrain_naval",
@@ -25274,7 +24857,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
     "map": "Terrain1",
@@ -25297,7 +24879,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
     "map": "Terrain_naval",
@@ -25320,7 +24901,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
     "map": "Terrain_naval",
@@ -25343,7 +24923,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
     "map": "Terrain_naval",
@@ -25366,7 +24945,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
     "map": "Terrain_naval",
@@ -25395,7 +24973,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
     "map": "Terrain1",
@@ -25431,7 +25008,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
     "map": "Terrain1",
@@ -25454,7 +25030,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
     "map": "Terrain_naval",
@@ -25477,7 +25052,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
     "map": "Terrain_naval",
@@ -25505,7 +25079,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
     "map": "Terrain1",
@@ -25528,7 +25101,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
     "map": "Terrain_naval",
@@ -25551,7 +25123,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
     "map": "Terrain_naval",
@@ -25585,7 +25156,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
     "map": "Terrain1",
@@ -25615,7 +25185,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
     "map": "Terrain1",
@@ -25648,7 +25217,6 @@
    "flags": {
     "event_content": false
    },
-   "reference": {},
    "use": {
     "spec": "airbases[].name with an owner (a native airbase is given to a faction)",
     "map": "Terrain1",

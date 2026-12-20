@@ -17,7 +17,7 @@ Usage: python tools/missionEngine.py <command> NAME ...      (from the repo root
                                           --spec first replaces work/NAME/spec.json with the file (or stdin). Then compile the spec to work/NAME/NAME.json and verify it (verification.py): PASS or FAIL with metrics.
                                           --json: one object; its "problems" are {path, id, rule, message, fix, bucket} (new, add and set take --json too)
   install NAME [--export game|local] [--as GAMENAME] [--allow-fail]
-                                          (alias: export) copy a built, passing mission to the game's Missions folder and to
+                                          copy a built, passing mission to the game's Missions folder and to
                                           exportedMissions/ in this repo (both by default; --export picks one). When the game's folder
                                           is not found the mission still goes to exportedMissions/, and the output says so. Refuses a build
                                           older than spec.json, and never replaces a folder it did not write; --allow-fail installs a mission
@@ -753,10 +753,10 @@ def cmd_install(a):
         print(briefing_reminder(a.name))
     if "local" in want:
         import sessionlog
-        mode = "none" if a.no_logs else a.logs
+        mode = a.logs
         if sessionlog.enabled() and mode != "none":
             print(f"session logs ({'all runs' if mode == 'all' else 'the latest run'}) go along in logs/ and stay current; "
-                  "they hold the conversation, so use --logs none (or --no-logs) before sharing the folder")
+                  "they hold the conversation, so use --logs none before sharing the folder")
         elif sessionlog.enabled():
             print("session logs left out of the exported folder (--logs none)")
     if failed:
@@ -984,11 +984,10 @@ def main(argv=None):
     s = sp.add_parser("remove"); s.add_argument("name"); s.add_argument("section"); s.add_argument("id"); s.set_defaults(f=cmd_remove)
     s = sp.add_parser("show"); s.add_argument("name"); s.add_argument("--spec", action="store_true"); s.set_defaults(f=cmd_show)
     s = sp.add_parser("build"); s.add_argument("name"); s.add_argument("--timeline", action="store_true"); s.add_argument("--spec", metavar="FILE", help="replace the spec with this JSON file (or - for stdin), then build"); s.add_argument("--json", action="store_true", help="one JSON object: build report, verification, intent"); s.add_argument("--waive", action="append", default=[], choices=verification.WAIVABLE, help="accept a mission with no units, nobody to fly or no ending"); s.set_defaults(f=cmd_build)
-    s = sp.add_parser("install", aliases=["export"]); s.add_argument("name"); s.add_argument("--as", dest="as_name"); s.add_argument("--waive", action="append", default=[], choices=verification.WAIVABLE)
+    s = sp.add_parser("install"); s.add_argument("name"); s.add_argument("--as", dest="as_name"); s.add_argument("--waive", action="append", default=[], choices=verification.WAIVABLE)
     s.add_argument("--allow-fail", action="store_true", help="install even though verification fails (say so in the handover); a folder this tool did not write is never replaced")
     s.add_argument("--export", type=export_target, metavar="game|local", help="only this destination (default: both the game's Missions folder and exportedMissions/)")
     s.add_argument("--logs", choices=["all", "latest", "none"], default="all", help="session logs copied into the local export (default all runs)")
-    s.add_argument("--no-logs", action="store_true", help="same as --logs none: leave the conversation out of the exported folder")
     s.set_defaults(f=cmd_install)
     s = sp.add_parser("brief"); s.add_argument("name"); s.add_argument("--draft", action="store_true"); s.add_argument("--force", action="store_true")
     s.add_argument("--variant", choices=["auto", "basic", "standard", "full"]); s.add_argument("--brief", metavar="FILE", help="read the brief from this file instead of work/NAME/brief.json")
@@ -1005,6 +1004,11 @@ def main(argv=None):
     s = sp.add_parser("log", epilog="--why \"one line\" records the reason for the call (every command takes it); --run NAME pins the session"); s.add_argument("kind", choices=["start", "user", "agent", "question", "answer", "final"]); s.add_argument("text", nargs="?")
     s.add_argument("--mission", help="file the run under this mission (default: the first mission a command names)")
     s.set_defaults(f=cmd_log)
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if argv and argv[0] == "export":
+        die("'export' was removed: use missionEngine.py install")
+    if "--no-logs" in argv:
+        die("--no-logs was removed: use --logs none")
     a = ap.parse_args(argv)
     a.f(a)
 

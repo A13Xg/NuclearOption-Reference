@@ -10,22 +10,22 @@ Usage: python tools/catalogUse.py <command> ...      (from the repo root; most c
                                 (Fighter1, MBT1, AAM1_single, "Maris Airport"), a weapon a unit carries ("RAM-45", "StratoLance R9"), a missile or
                                 pilot type (AAM1, pilotDismounted), a component (trigger.destroyed, unit.vehicle, action.spawn),
                                 an entity card (objective.DestroyUnits), a pattern, a fact, an unknown or a rule id. Prints the facts, then
-                                the exact missionEngine.py command that adds it. (show, unit, mount and airbase are other names for use)
+                                the exact missionEngine.py command that adds it. A name several things share lists their keys
                                 A unit shows each weapon's envelope and the sides and platoons the game gives its type (registries/faction-use.json).
   list WHAT                     units | mounts | armament | missiles | pilots | airbases | components | patterns | cards | facts | unknowns | rules | tags
                                 | kinds | categories | types | specs
   search TEXT                   look in everything (catalog, components, cards, patterns, facts, unknowns, rules)
-  where X Z [--map M]           grid reference, ground height, land or water at a position, and the places it is in or near
+  where X Z --map M             grid reference, ground height, land or water at a position, and the places it is in or near
                                 (X Z may also be a grid reference or a place name: where "Agrapol City" --map Heartland)
   map MAP [--width N]           the map in text: size, regions, airbases with coordinates and grid, named sites, towns, roads,
-                                bridges and a small ASCII map (overview is another name). Read it while planning.
+                                bridges and a small ASCII map. Read it while planning.
   places MAP [--kind K] [--near X Z | --near PLACE] [--km N] [--source game|label]
                                 the map's named places and regions (world/places.json); 'game' names are the game's own,
                                 the rest are our labels. With --near, those within N km (default 10), nearest first
   threats X Z ALT --spec FILE [--asl] [--radius R] [--faction F]
                                 the units of a spec whose weapons can reach a point (or any point within R metres) ALT metres above the ground
                                 (above sea level with --asl): range, target altitude band and line of sight over the ground grid
-  can AIRBASE TYPE [--map M]    what is known about an aircraft type at a native airbase (landing, spawn, launch, servicing)
+  can AIRBASE TYPE              what is known about an aircraft type at a native airbase (landing, spawn, launch, servicing)
 
 Every command takes --why "one line" (the reason, recorded in the session log) and --run NAME (log to that run).
 The session log is described in tools/sessionlog.py; NO_LOG=1 turns it off.
@@ -275,7 +275,7 @@ SUBSTITUTES = {
     ("escort", "decoy", "decoys", "cap", "sead", "wingman", "wingmen"): "not scriptable: AI aircraft cannot be given orders; placed beside the player they flew along for about 90 s and then home",
     ("rain", "night", "storm", "weather", "fog"): "settings.environment (catalogUse.py use settings)",
     ("drone", "drones", "uav", "ucav", "predator", "reaper", "coordinated", "strike-package"): "no drone or scripted strike package: AI aircraft cannot be given orders. Stand in with a small aircraft group placed on its own (find trainer, find fighter; it flies its own way), or tell the story with timed 'message' events and a timed 'remove' of the target",
-    ("lake", "river", "mountain", "mountains", "valley", "city", "town"): "not in the catalog: catalogUse.py where X Z says what is at a point (land or water, height)",
+    ("lake", "river", "mountain", "mountains", "valley", "city", "town"): "not in the catalog: catalogUse.py where X Z --map MAP says what is at a point (land or water, height)",
 }
 
 
@@ -436,7 +436,7 @@ def print_catalog_entry(e):
     extra = [f"category: {e['category']}"] + ([f"flags: {', '.join(e['game_flags'])}"] if e.get("game_flags") else [])
     print("  " + "; ".join(extra))
     print(f"  keywords: {', '.join(e['keywords'])}")
-    fields = [f"{k}={json.dumps(e[k], ensure_ascii=False) if not isinstance(e[k], str) else e[k]}" for k in ("seeker", "game_type", "game_code", "rank", "cost_musd", "range_km", "airbase", "armor_tier", "speed_kmh", "sight_range_km", "status") if e.get(k) is not None]
+    fields = [f"{k}={json.dumps(e[k], ensure_ascii=False) if not isinstance(e[k], str) else e[k]}" for k in ("seeker", "game_type", "game_code", "rank", "cost_musd", "range_km", "airbase", "armor_tier", "speed_kmh", "sight_range_km") if e.get(k) is not None]
     print("  " + "; ".join(fields))
     print("  summary: " + e["summary"])
     st = e.get("stats", {})
@@ -606,6 +606,8 @@ def use_airbase(e, map_hint=None):
 def use_component(c):
     cid = c["id"]
     print(f"# component {cid} [{c['status']}]: {c['summary']}")
+    if cid in library.cards():
+        print(f"  (this is the spec form; the mission file's form of the same name: catalogUse.py use card:{cid})")
     print("  compiles to:", c.get("compiles_to", ""))
     print("  parameters:")
     for p in c["params"]:
@@ -639,6 +641,8 @@ def use_component(c):
 
 def use_card(c):
     print(f"# entity card {c['id']} [{c['status']}]: {c['summary']}")
+    if c["id"] in library.components():
+        print(f"  (this is the mission file's form; a spec writes it as the component: catalogUse.py use component:{c['id']})")
     print("  fields:")
     for f in c["fields"]:
         extra = ", ".join(f"{k}={f[k]}" for k in ("enum", "const", "default", "items") if k in f)
@@ -703,6 +707,10 @@ def cmd_use(a):
         if entry:
             print(f"({text!r} matched by name: {entry['kind']} {entry['key']})")
         else:
+            same = [e for e in cat.entries if e["kind"] in (only or catalog_mod.KINDS) and e["name"].lower() == text.lower()]
+            if len(same) > 1:
+                die(f"{a.what!r} is the name of {len(same)} things: " + "; ".join(f"{e['key']} ({e['kind']})" for e in same)
+                    + ". Give the key: catalogUse.py use KEY")
             names = list(library.components()) + list(library.cards()) + list(library.patterns()) + list(library.facts()) + list(library.unknowns())
             close = [f"{c['key']} ({c['kind']})" for c in (cands or [])[:6]] + difflib.get_close_matches(text, names, 4)
             die(f"nothing named {a.what!r}." + (" Closest: " + "; ".join(close) + "." if close else "") + " Search by word: catalogUse.py find WORD | search WORD")
@@ -711,6 +719,9 @@ def cmd_use(a):
                    else {"kind": kind, "item": item})
     if entry:
         {"mount": use_mount, "airbase": use_airbase, "missile": use_missile, "pilot": use_missile, "armament": use_armament}.get(entry["kind"], use_unit)(entry)
+        twins = [e for e in cat.entries if e is not entry and e["name"].lower() == text.lower()]
+        if twins:
+            print(f"\nALSO NAMED {text!r}: " + ", ".join(f"{e['key']} ({e['kind']})" for e in twins) + " (catalogUse.py use KEY for one of those)")
     elif kind == "component":
         use_component(item)
     elif kind == "card":
@@ -771,6 +782,10 @@ def cmd_where(a):
     print(f"  ground height: {h if h is None else round(h, 1)} m;  in terrain data: {terrain.in_bounds(mp, a.x, a.z)}")
     if h is not None:
         print(f"  open water (300 m clear): {terrain.is_open_water(mp, a.x, a.z, 300.0)};  flat land: {terrain.is_flat_land(mp, a.x, a.z)};  distance to land: {terrain.distance_to_land(mp, a.x, a.z)}")
+        if terrain.has_water_layer(mp):
+            surf, near = terrain.inland_water_at(mp, a.x, a.z), terrain.distance_to_water(mp, a.x, a.z, max_r=1000.0)
+            print("  water above sea level: " + (f"here, surface {surf:g} m (vehicles, buildings and route points are refused)" if surf is not None
+                  else f"none here; nearest water {near:g} m away" if near is not None else "none within 1 km"))
         if not terrain.is_flat_land(mp, a.x, a.z):
             near = terrain.nearest_flat_land(mp, a.x, a.z)
             print(f"  not flat land: {terrain.why_not_flat(mp, a.x, a.z) or 'no reason found'}"
@@ -869,14 +884,27 @@ def cmd_threats(a):
     print(f"  every unit of the spec counts from the start, also one an event spawns later; aircraft ({skipped}) are not counted: they move")
 
 
+REMOVED_COMMANDS = {"show": "use", "unit": "use", "mount": "use", "airbase": "use", "overview": "map"}
+
+
 def cmd_can(a):
+    if a.map is None:
+        e = catalog().get("airbase", a.airbase)
+        if e is None:
+            hit, _ = catalog().resolve(["airbase"], a.airbase)
+            e = hit
+        if e is None:
+            die(f"no airbase named {a.airbase!r}: catalogUse.py list airbases")
+        a.airbase, a.map = e["key"], e["use"]["map"]
     try:
         res = capability.airbase_capabilities(a.map, a.airbase, a.type)
     except ValueError as e:
         die(str(e))
     if a.json:
         return out({"map": a.map, "airbase": a.airbase, "type": a.type, "capabilities": res})
-    print(f"{a.type} at {a.airbase} ({a.map}):")
+    e = catalog().get("airbase", a.airbase)
+    shown = f"{e['name']} ({a.airbase})" if e and e["name"] != a.airbase else a.airbase
+    print(f"{a.type} at {shown} on {a.map}:")
     for k, v in res.items():
         print(f"  {k:17} {v['answer']:8} {v['basis']}  [{v['evidence']}]")
 
@@ -894,23 +922,26 @@ def main(argv=None):
         s.add_argument("--category", help="the class shown for a thing: a unit's game class ('MBT', 'R_SAM') or a weapon's form ('Glide bomb') (list categories)")
         s.add_argument("--type", dest="prop_type", help="a unit's game class enum: 'MBT', 'IR_SAM', 'DDG' (list types)")
         s.add_argument("--spec", dest="prop_spec", help="a weapon's game seeker class: 'IRSeeker', 'ARHSeeker' (list specs)")
-        s.add_argument("--where", action="append", default=[], metavar="P=V", help="a property test: armor_tier>=6, 'cost_musd<10', 'rank>=4', 'status=Event' (repeat to combine)")
+        s.add_argument("--where", action="append", default=[], metavar="P=V", help="a property test: armor_tier>=6, 'cost_musd<10', 'rank>=4', 'event_content=true' (repeat to combine)")
         s.add_argument("--json", action="store_true")
 
     s = sp.add_parser("find", help="search units, mounts and airbases"); s.add_argument("terms", nargs="*"); filters(s); s.add_argument("--limit", type=int, help="results to print (default 30; 0 = all)"); s.set_defaults(f=cmd_find)
     s = sp.add_parser("list", help="list a kind of thing"); s.add_argument("what"); filters(s); s.set_defaults(f=cmd_list)
-    s = sp.add_parser("use", aliases=["show", "unit", "mount", "airbase"], help="everything about one thing and how to add it"); s.add_argument("what"); s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_use)
+    s = sp.add_parser("use", help="everything about one thing and how to add it"); s.add_argument("what"); s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_use)
     s = sp.add_parser("search", help="search everything"); s.add_argument("text"); s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_search)
     s = sp.add_parser("guide", help="the whole vocabulary with examples"); s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_guide)
-    s = sp.add_parser("where", help="a position"); s.add_argument("point", nargs="+", help="X Z, a grid reference or a place name"); s.add_argument("--map", default="Terrain1", type=maps.resolve); s.set_defaults(f=cmd_where)
-    s = sp.add_parser("map", aliases=["overview"], help="the map in text with an ASCII map"); s.add_argument("map", type=maps.resolve); s.add_argument("--width", type=int, help="ASCII map columns (default 72 or 80)"); s.set_defaults(f=cmd_map)
+    s = sp.add_parser("where", help="a position"); s.add_argument("point", nargs="+", help="X Z, a grid reference or a place name"); s.add_argument("--map", required=True, type=maps.resolve, help="the map (Heartland, Ignus, Inverno or a key)"); s.set_defaults(f=cmd_where)
+    s = sp.add_parser("map", help="the map in text with an ASCII map"); s.add_argument("map", type=maps.resolve); s.add_argument("--width", type=int, help="ASCII map columns (default 72 or 80)"); s.set_defaults(f=cmd_map)
     s = sp.add_parser("places", help="the map's named places and regions"); s.add_argument("map", type=maps.resolve); s.add_argument("--kind")
     s.add_argument("--near", nargs="+", metavar="X Z | GRID | PLACE"); s.add_argument("--km", type=float, default=10.0); s.add_argument("--source", choices=("game", "label"))
     s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_places)
     s = sp.add_parser("threats", help="what in a spec can reach a point at an altitude"); s.add_argument("x", type=float); s.add_argument("z", type=float); s.add_argument("alt", type=float, help="metres above the ground (above sea level with --asl)")
     s.add_argument("--spec", required=True, help="a spec file (or - for stdin); its map is used"); s.add_argument("--asl", action="store_true"); s.add_argument("--radius", type=float, default=0.0, help="an area: any point within this many metres")
     s.add_argument("--faction", help="only units of this faction (Boscali, Primeva)"); s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_threats)
-    s = sp.add_parser("can", help="what an aircraft type can do at an airbase"); s.add_argument("airbase"); s.add_argument("type"); s.add_argument("--map", default="Terrain1", type=maps.resolve); s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_can)
+    s = sp.add_parser("can", help="what an aircraft type can do at an airbase"); s.add_argument("airbase"); s.add_argument("type"); s.add_argument("--map", type=maps.resolve, help="the airbase's map (default: the map the airbase is on)"); s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_can)
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if argv and argv[0] in REMOVED_COMMANDS:
+        die(f"'{argv[0]}' was removed: use catalogUse.py {REMOVED_COMMANDS[argv[0]]}")
     a = ap.parse_args(argv)
     a.f(a)
 

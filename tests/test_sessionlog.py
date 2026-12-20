@@ -31,7 +31,7 @@ def build_session(env, title, request, final):
     assert run(env, "catalogUse", "find", "tank", "--why", "look for a tank").returncode == 0  # before the mission is named
     for step in [("new", "m", "--force"), ("set", "m", "player", PLAYER), ("add", "m", "events", EVENT, "--replace"), ("build", "m")]:
         assert run(env, "missionEngine", *step, "--why", f"step {step[0]}").returncode == 0
-    assert run(env, "missionEngine", "export", "m").returncode == 0
+    assert run(env, "missionEngine", "install", "m").returncode == 0
     assert run(env, "missionEngine", "log", "final", final).returncode == 0
 
 
@@ -44,7 +44,7 @@ def test_a_run_is_filed_under_its_mission_and_exported_locally(tmp_path):
     folder = tmp_path / "logs" / "m" / run_dir
     conv, calls = (folder / "conversation.md").read_text(), (folder / "tool_calls.md").read_text()
     assert conv.index("please make me a tiny mission") < conv.index("Here is your mission.")
-    assert calls.index("catalogUse find") < calls.index("missionEngine new") < calls.index("missionEngine export")
+    assert calls.index("catalogUse find") < calls.index("missionEngine new") < calls.index("missionEngine install")
     assert "why: look for a tank" in calls and "why: step new" in calls and "why: (not given)" in calls
     assert "--why" not in calls  # the reason is recorded, not passed to the tool
     assert not runs(tmp_path, "_unassigned")  # the run moved under the mission
@@ -147,10 +147,10 @@ def test_export_log_modes(tmp_path):
     build_session(env, "two", "second", "done two")
     exported = tmp_path / "exported" / "m" / "logs"
     assert len([d for d in os.listdir(exported) if (exported / d).is_dir()]) == 2  # all runs by default
-    r = run(env, "missionEngine", "export", "m", "--logs", "latest")
+    r = run(env, "missionEngine", "install", "m", "--logs", "latest")
     assert r.returncode == 0 and "the latest run" in r.stdout
     assert [d for d in os.listdir(exported) if (exported / d).is_dir()] == [runs(tmp_path, "m")[-1]]
-    r = run(env, "missionEngine", "export", "m", "--no-logs")
+    r = run(env, "missionEngine", "install", "m", "--logs", "none")
     assert r.returncode == 0 and "left out" in r.stdout
     assert not exported.exists()
     assert run(env, "missionEngine", "log", "agent", "later note").returncode == 0

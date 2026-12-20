@@ -4,7 +4,7 @@
     rows = compare(expect, mission, verification_report)   # [{"item", "expected", "got", "ok"}]
 
 The format (every key optional):
-    map            "Terrain1" | "Terrain_naval" (or a display name)
+    map            "Terrain1" | "Terrain_naval" | "Terrain_inland1" (or a display name)
     player         {"faction": "Boscali", "aircraft": ["CAS1", ...] (any of), "air_start": true|false}
     units          {"<faction or side>": {"total": RANGE, "vehicles": RANGE, ..., "types": {"MBT1": RANGE}}}   the player aircraft is not counted
     triggers       {"DestroyUnits": RANGE, ...}       objectives by game type (destroyed -> DestroyUnits, reached -> ReachWaypoints, ...)

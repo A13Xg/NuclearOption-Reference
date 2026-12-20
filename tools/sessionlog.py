@@ -465,7 +465,7 @@ def run(main, tool):
             record_tool(tool, argv, why, code, output, time.monotonic() - start, mission, _result(tool, argv, output, mission))
             m = re.search(r"^exported to the local folder: (.+)$", output, re.M)
             if m and mission:
-                mode = _take(argv, "--logs")[1] or ("none" if "--no-logs" in argv else "all")
+                mode = _take(argv, "--logs")[1] or "all"
                 mark_export(mission, m.group(1).strip(), mode if mode in LOG_MODES else "all")
         except OSError:
             pass  # a log that cannot be written never fails the tool

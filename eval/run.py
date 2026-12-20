@@ -45,7 +45,7 @@ sys.path.insert(0, TOOLS_DIR)
 import evaluate  # noqa: E402
 import sessionlog  # noqa: E402
 
-CATALOG_COMMANDS = ("guide", "find", "use", "where", "map", "overview", "places", "can", "threats", "list")
+CATALOG_COMMANDS = ("guide", "find", "use", "where", "map", "places", "can", "threats", "list")
 IMAGE_EXT = (".png", ".jpg", ".jpeg", ".gif", ".webp")
 ENGINE_COMMANDS = ("new", "plan", "show", "build", "log")
 JSON_COMMANDS = ("plan", "build")   # the harness asks these for JSON and feeds their structured problems back first
@@ -92,7 +92,7 @@ HARNESS_NOTE = """
 
 ## This session (an evaluation run)
 There is no shell. Four tools stand in for the commands above:
-- catalogUse: `python tools/catalogUse.py COMMAND ARGS...` (guide, find, use, where, map, overview, places, can, threats, list);
+- catalogUse: `python tools/catalogUse.py COMMAND ARGS...` (guide, find, use, where, map, places, can, threats, list);
   `map MAP` is the map in text (read it while planning); the PNGs under world/maps are not available here;
 - missionEngine: `python tools/missionEngine.py COMMAND ARGS...` (new, plan, show, build, log; plan and build report as JSON, their problems first:
   path, rule, message and the one-line fix; fix the entry each path names and build again);

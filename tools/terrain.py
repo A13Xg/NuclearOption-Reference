@@ -83,6 +83,11 @@ def _water_rows(map_name):
     return _water[map_name]
 
 
+def has_water_layer(map_name):
+    """True for a map with a layer of water above sea level (world/features.json; only Inverno has one)."""
+    return bool(_water_rows(map_name))
+
+
 def inland_water_at(map_name, x, z):
     """The surface height in metres of water above sea level (a lake, the reservoir, a river) at (x, z), or None where there is none.
     Read at the nearest point of the map's water layer (world/features.json; only Inverno has one)."""

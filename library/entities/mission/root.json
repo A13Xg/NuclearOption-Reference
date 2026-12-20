@@ -19,7 +19,7 @@
       "name": "MapKey",
       "type": "any",
       "required": true,
-      "doc": "Heartland is {GameWorldPrefab, Terrain1}; Ignus Archipelago is {GameWorldPrefab, Terrain_naval}; {None, \"\"} loads Heartland (world/maps.json)."
+      "doc": "Heartland is {GameWorldPrefab, Terrain1}; Ignus Archipelago is {GameWorldPrefab, Terrain_naval}; Inverno is {GameWorldPrefab, Terrain_inland1}; {None, \"\"} loads Heartland (world/maps.json)."
     },
     {
       "name": "missionSettings",
