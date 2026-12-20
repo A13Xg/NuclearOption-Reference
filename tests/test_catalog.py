@@ -101,3 +101,17 @@ def test_descriptions_are_composed_at_load_not_stored():
     for q, top in (("anti-air", ["RadarSAM1", "AAM1_double", "AAM1_double_internal"]), ("rearm", ["HLT-M", "Truck2-M", "AssaultCarrier1"]),
                    ("stationary", ["CRAMTrailer1", "LaserTrailer1", "SAMTrailer1"]), ("tail hook", ["TailHook_Multirole1", "TailHook_Trainer"])):
         assert [e["key"] for _, e in cat.find(q)[:len(top)]] == top, q
+
+
+def test_use_airbase_prints_the_spelling_a_spec_accepts():
+    """R1 follow-up: `use AIRBASE` gives its spec lines with the name the game shows, the only form a spec accepts."""
+    from nomlib.compile import airbase_form_problems
+    cat = catalog.Catalog()
+    for e in (x for x in cat.entries if x["kind"] == "airbase"):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            catalogUse.use_airbase(e)
+        line = next(ln for ln in buf.getvalue().splitlines() if "add NAME airbases" in ln)
+        frag = json.loads(re.search(r"'(\{.*\})'", line).group(1))
+        assert frag["name"] == e["name"], e["key"]
+        assert not airbase_form_problems({"airbases": [frag]}, e["use"]["map"]), e["key"]

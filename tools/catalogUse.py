@@ -592,16 +592,16 @@ def use_mount(e):
 def use_airbase(e, map_hint=None):
     d, name = vm._data_init(), e["key"]
     shown = e.get("name") or name
-    print(f"# airbase {name}" + (f" (the game shows it as {shown!r}; either name works in a spec)" if shown != name else ""))
+    print(f"# airbase {name}" + (f" (the game shows it as {shown!r}; a spec names it {shown!r}, the mission file {name!r})" if shown != name else ""))
     print_catalog_entry(e)
     for mp, names in d["airbases"].items():
         if name in names:
             print(f"  on {mp}, centre {vm.airbase_center(mp, name)}")
     print("  AI types seen at rest:", d["airbase_landings"].get(name, "none recorded"))
     print("\nUSE")
-    print("  " + engine_line("airbases", {"name": name, "owner": "Boscali"}, "gives the faction a place for its aircraft to land and spawn"))
-    print(f"  placed relative to it: \"at\": {{\"airbase\": \"{name}\", \"range\": 500, \"bearing\": 90}}")
-    print(f"  what an aircraft type can do there: python tools/catalogUse.py can \"{name}\" Fighter1")
+    print("  " + engine_line("airbases", {"name": shown, "owner": "Boscali"}, "gives the faction a place for its aircraft to land and spawn"))
+    print(f"  placed relative to it: \"at\": {{\"airbase\": \"{shown}\", \"range\": 500, \"bearing\": 90}}")
+    print(f"  what an aircraft type can do there: python tools/catalogUse.py can \"{shown}\" Fighter1")
 
 
 def use_component(c):
