@@ -1803,6 +1803,16 @@
    ],
    "status": "observed",
    "runs": "one played run on Inverno (Midnight Hammer control test, December 2026)"
+  },
+  {
+   "id": "weapon.auger-low-release",
+   "text": "Eleven GPO-2P Auger dropped by a player's Darkreach over two flights at tier-8 munitions bunkers: all four released less than about 600 m above the target sank into the ground without exploding (two of them within about 20 m of the bunker, which stood); of the seven released about 750 m or more above it, six exploded. A pattern, not a measured limit: drop from about 800 m or more above the target.",
+   "entities": [
+    "aircraft",
+    "building"
+   ],
+   "status": "observed",
+   "runs": "two played runs on Inverno (Midnight Hammer control test and its second version, December 2026)"
   }
  ]
 }
