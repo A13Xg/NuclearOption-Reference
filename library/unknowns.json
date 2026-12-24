@@ -77,13 +77,13 @@
   },
   {
    "id": "unk.spawn-ships",
-   "text": "Whether SpawnUnit works for containers (a ship spawned: out.spawn-ship; replays do not record containers)",
+   "text": "Whether SpawnUnit works for containers (a ship spawned: out.spawn-ship; the NOBlackBox recorder did not record containers; the game's own recorder, by its code, does)",
    "entities": [
     "file.outcome.SpawnUnit"
    ],
    "test": "headless",
    "value": "medium",
-   "how": "Observe the container by something other than the replay: a unit that reacts to it, or the log."
+   "how": "Spawn a container by SpawnUnit and look for it in a replay of the game's own recorder (replay.builtin-recorder), or observe a unit that reacts to it."
   },
   {
    "id": "unk.restrictions-purchase",
@@ -253,7 +253,7 @@
   },
   {
    "id": "unk.container-height",
-   "text": "A container placed well above the ground (it sat on the ground when 8 m above the measured terrain; placements below buried it). A test run could not observe it: replays do not record supply containers.",
+   "text": "A container placed well above the ground (it sat on the ground when 8 m above the measured terrain; placements below buried it). A test run could not observe it: the NOBlackBox recorder did not record supply containers; the game's own recorder, by its code, does.",
    "entities": [
     "unit.container"
    ],
@@ -364,7 +364,7 @@
   },
   {
    "id": "unk.player-aircraft-types",
-   "text": "An air start of the player in aircraft types other than Fighter1, CAS1, AttackHelo1 and trainer (ai.player-trainer-air-start).",
+   "text": "An air start of the player in aircraft types other than Fighter1, CAS1, AttackHelo1, trainer (ai.player-trainer-air-start) and CargoJet1 (ai.player-cargojet-air-start).",
    "entities": [
     "aircraft"
    ],
@@ -458,13 +458,23 @@
   },
   {
    "id": "unk.cargo-load",
-   "text": "Whether a cargo bay loaded in the mission file ({\"Type\": \"Cargo\", \"Cargo\": [UNIT KEYS]}, game update of December 2026) spawns with those units aboard and can drop them; the format, the bay sizes and the fit rules are read from the game's files and code, never seen in play.",
+   "text": "What a cargo bay loaded in the mission file ({\"Type\": \"Cargo\", \"Cargo\": [UNIT KEYS]}, game update of December 2026) does beyond one C-75 drop (cargo.c75-bay-drop: the four units were aboard and dropped in order). Open: why the HLT Munitions Truck fell without a parachute (its type, or chance), the VL-49 and UH-90 bays, unloading on the ground, whether a stop by a munitions bunker reloads the bay, and whether a load beyond the fit rules is left out as the game's code says.",
    "entities": [
     "component.aircraft"
    ],
    "test": "player",
    "value": "high",
-   "how": "Fly a C-75, VL-49 or UH-90 whose bay holds a known load; check the cargo display and drop the units, then read the replay for them."
+   "how": "Drop a load with two HLT-M and another type from a C-75, and fly a VL-49 or UH-90 with a known load; unload one on the ground; read the replay for the units."
+  },
+  {
+   "id": "unk.recorder-clock",
+   "text": "How the clock of the game's own recorder (replay.builtin-recorder) maps to mission time: units placed in the mission appear in its first frame, but the delay of a timer and any drift against mission time (with NOBlackBox: time.recorder-offset) are not measured.",
+   "entities": [
+    "file.objective.WaitSeconds"
+   ],
+   "test": "player",
+   "value": "medium",
+   "how": "A timer-spawned marker at a known time (playtest_s5b's TEST U at 30 s, and later ones); compare its first frame with the recording's first frame."
   }
  ]
 }

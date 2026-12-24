@@ -680,6 +680,7 @@
   },
   "ownership_entries_supported": [
     "Terrain1",
+    "Terrain_inland1",
     "Terrain_naval"
   ],
   "player_spawn_seen": {

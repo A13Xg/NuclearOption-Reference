@@ -21,20 +21,17 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
 ## Open work, in priority order
 
 ### R. Catalog and tool review follow-ups (December 2026)
-The December 2026 review left eight changes. R1-R5 and R7 are done (Done, "R items"); the two below wait on data.
+The December 2026 review left eight changes. R1-R5, R7 and R8 are done (Done, "R items" and "playtest_s5a"); R6 waits on data.
 
 - [ ] **R6. `find`, `search` and `list` overlap** (after the first baseline).
   - Now: `find` searches the catalog with filters, `search` the catalog and the library (components, cards, patterns, facts, unknowns, rules), `list` prints a whole kind. SKILL.md teaches `find`, `use` and `list patterns`.
   - Steps: read the baseline's session logs for which commands agents call and where they fail; if `search` is rarely useful, fold it into `find --all`; keep `list`.
   - Done when: the decision is recorded here with the numbers behind it.
-- [ ] **R8. An Inverno airbase entry is relied on silently** (after `playtest_s5`).
-  - Now: Inverno is not in `ownership_entries_supported`, so `build` warns `ai-aircraft-need-friendly-airbase`, but RELIES ON names no unknown (Ignus has `unk.ignus-airbase-owner`).
-  - Steps: if `playtest_s5b` shows Kramenka Airport given to Boscali, add `Terrain_inland1` to `ownership_entries_supported` with the fact; if not, add `unk.inverno-airbase-owner` and have `build` name it as it does for Ignus.
-  - Done when: an Inverno airbase entry either has a fact behind it or is listed under RELIES ON.
 
 ### Next session: start here
-The game updated to Unity 6 (Done N+8) and its new map Inverno is in the tools (Done N+9). The play test of the C-75, the Q-4D and cargo loading on Inverno is built and installed (December 2026, `playtest_s5a` and `playtest_s5b`, one task sheet); next: read its replays.
-- [ ] **needs owner:** play `playtest_s5a` (a player C-75 with four vehicles in its cargo bay drops them over a flat zone, then lands and stops by Kramenka Airport's munitions bunker; trucks 30, 60 and 120 m from a lake's water layer; trucks on flat, high and sloping ground) and `playtest_s5b` (a player C-75 releases two Q-4D (A2A) and two Q-4D (A2G) from its drop bays over four soft trucks while an enemy Revoker arrives; apart, two AI Q-4Ds with the air and strike presets against their own Revoker and trucks). They settle `unk.cargo-load`, the C-75 player air start (`unk.player-aircraft-types`), the Q-4D released from the drop bays (no unknown records it yet) and the AI Q-4D in the air, and whether an Inverno airbase entry works: Inverno is not yet in `ownership_entries_supported` (`registries/airbases.json`), so the build warns `ai-aircraft-need-friendly-airbase` although Kramenka Airport is given to Boscali. Then record the facts and close or narrow the unknowns.
+The game updated to Unity 6 (Done N+8), its new map Inverno is in the tools (Done N+9), and since 0.35 the game records replays itself (Done, "playtest_s5a"). `playtest_s5a` is played and recorded; `playtest_s5b` is built and installed.
+- [ ] **needs owner:** play `playtest_s5b` (a player C-75 releases two Q-4D (A2A) and two Q-4D (A2G) from its drop bays over four soft trucks while an enemy Revoker arrives; apart, two AI Q-4Ds with the air and strike presets against their own Revoker and trucks). It settles the Q-4D released from the drop bays (no unknown records it yet) and the AI Q-4D in the air, and its 30 s "TEST U" timer measures the new recorder's clock (`unk.recorder-clock`). Then record the facts and close or narrow the unknowns.
+- [ ] Left from `playtest_s5a` for a later cargo test (`unk.cargo-load`): why the HLT Munitions Truck fell without a parachute, the VL-49 and UH-90 bays, unloading on the ground, and whether a stop by a munitions bunker reloads the bay (the player stopped 2.3 km from Kramenka's bunker).
 
 ### 0. Owner play tests and reviews (needs owner)
 Everything below is built and waits on play or review; until then the default written beside each holds.
@@ -68,6 +65,7 @@ The play tests the tools depend on are in section 0. Also open:
 - [ ] `ops` edits the built file only; editing a built or editor-saved mission back into a spec is not supported. There is no `undo` for `add`/`set`/`remove` (`spec.json` can be kept in git).
 
 ## Done
+- **December 2026: playtest_s5a, and the game's own replay recorder.** One played run on Inverno: the C-75's cargo bay carried its four listed vehicles and dropped them in order, three under parachutes and intact, the HLT Munitions Truck without one and destroyed; the cargo screen showed the first type four times; two landed vehicles drove off on their own (`cargo.c75-bay-drop`, `unk.cargo-load` narrowed). The C-75 player air start flew (`ai.player-cargojet-air-start`; `build` no longer lists `unk.player-aircraft-types` for it). Kramenka Airport given to Boscali showed as friendly and the player landed there (`airbase.entry-inverno`), so Inverno joins `ownership_entries_supported` (R8). Trucks 30-120 m from a lake and on flat, high and sloping ground stood on dry ground (`place.inverno-ground-played`). The NOBlackBox recorder mod is archived: since 0.35 the game records Tacview replays into `Documents\Tacview`, with unit keys for names, colours for factions and "destroyed" messages for buildings only (`replay.builtin-recorder`, checked against the game's Area 88 over 67 minutes); the facts that named the mod's behaviour now say so, and its clock is `unk.recorder-clock`.
 - **December 2026: R items (catalog and tool review follow-ups), owner's decisions of 2026-12-20.**
   - R1: a spec names a map by its key (`Terrain_inland1`) and a native airbase exactly as the game shows it (`Kramenka Airport`); a display name, alias, airbase key or another case in `map`, `intent.map`, `airbases[].name`, `{airbase}`, `from`, the `airbase` action and `captured` is refused (rule `name-form`) naming the accepted form. The command line keeps every form for lookups. Not every repository spec was in that form: the `iraqi_freedom` and `patrol_boat` fixtures and the `naval_transit` pattern named Ignus airbases by key, and now use the shown names.
   - R2: `eval/run.py` hides the pattern named like the case it runs (`NO_HIDE_PATTERNS`: `list`, `use`, `search`, `guide`, `new --pattern`; `read_file` and the `claude -p` adapter refuse its file). The component examples mined from the patterns still use them all.
