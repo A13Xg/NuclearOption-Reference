@@ -22,8 +22,14 @@
     {
       "name": "type",
       "type": "ref:vehicle",
-      "required": true,
-      "doc": "Vehicle type."
+      "required": false,
+      "doc": "Vehicle type of every vehicle. Give type or types."
+    },
+    {
+      "name": "types",
+      "type": "array",
+      "required": false,
+      "doc": "Vehicle types, lead vehicle first, used in turn over count (escorts in the column: [\"MBT1\", \"MBT1\", \"Linebreaker_SAM\"]). With pace, the slowest type sets the pace."
     },
     {
       "name": "faction",
@@ -54,21 +60,21 @@
     {
       "name": "count",
       "type": "integer",
-      "required": true,
-      "doc": "How many."
+      "required": false,
+      "doc": "How many. Default with types: one per entry."
     },
     {
       "name": "spacing",
       "type": "number",
       "required": false,
-      "doc": "Metres between vehicles along the first leg.",
+      "doc": "Metres between vehicles, along the road behind the first when it starts on one, else in a straight line along the first leg.",
       "default": 40.0
     },
     {
       "name": "for",
-      "type": "string",
+      "type": "plan-link",
       "required": false,
-      "doc": "The id of the intent.plan entry this unit fulfils (the plan, REFERENCE.md). INTENT counts the units of each entry, PLACEMENT lists the entry, and an aircraft with no loadout takes its entry's loadout."
+      "doc": "The id of the intent.plan entry this group fulfils (the plan, REFERENCE.md), or for a group of several types {TYPE: plan id}, one entry per type. INTENT counts the units of each entry and PLACEMENT lists the entry."
     }
   ],
   "compiles_to": "count vehicles <id>_1 .. <id>_n, holdPosition false, waypoints from the second point of the route on",

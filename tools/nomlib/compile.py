@@ -17,6 +17,7 @@ import re
 import grid
 import maps
 import places
+import roads
 import terrain
 import validate_mission as vm
 from nomlib import analysis, factions, graph, intent, library, loadouts, ops
@@ -32,6 +33,7 @@ ACTIONS = ("spawn", "remove", "message", "score", "airbase", "environment", "fac
 ORDER = {"all": "CompleteAll", "any": "CompleteAny", "some": "CompleteSome", "in_order": "InOrder"}
 UNIT_KINDS = ("aircraft", "vehicle", "ship", "building", "scenery", "container")
 GROUP_KINDS = ("formation", "convoy", "fleet", "cluster")
+SECTION_WORD = {"building": "buildings", "vehicle": "vehicle", "scenery": "scenery"}   # what a group's unknown type is told it is not
 LIST_OF = {"aircraft": "aircraft", "vehicle": "vehicles", "ship": "ships", "building": "buildings", "scenery": "scenery", "container": "containers"}
 POSITION_TRIGGERS = ("destroyed", "captured", "reached", "near_units")
 AGL_IN_AT = ("alt and agl go on the unit beside 'at', not inside it: {\"at\": {\"x\": X, \"z\": Z}, \"agl\": 300}; "
@@ -74,6 +76,7 @@ class Compiler:
         self.airbase_pos = {}    # airbase name -> (x, z)
         self.custom_airbases = set()
         self.auto_used = []
+        self.leg_warned = set()  # (where, leg end, what) already warned about
         self.routes = {}         # unit id -> [{to, length_m, max_grade, arrives_s, after?}]
         self.route_waits = []    # (where, unit id, waypoint dict, event id) for every route point with `after`, resolved before the events compile
         self.route_paces = []    # (where, owner id, unit id, waypoint dicts, leg seconds) for every route with pace 'drive' (pace_events)
@@ -284,6 +287,7 @@ class Compiler:
         return base[0] + fwd * math.sin(h) + side * math.cos(h), base[1] + fwd * math.cos(h) - side * math.sin(h)
 
     AUTO_KEYS = ("auto", "near", "place", "radius", "clear", "index", "spacing", "max_move", "airbase_clear", "prefer", "relief", "avoid", "avoid_m", "bridges")
+    ROUGH_M = 25.0   # relief within 60 m over which a vehicle's ground is reported as rough
     AUTO_SITES = ("land", "water", "road", "town", "apron")
 
     def avoid_points(self, ids):
@@ -367,6 +371,7 @@ class Compiler:
             return not fits or fits(x, z)
         if want in ("road", "town"):
             pts = places.road_points(self.map, bridges=bool(at.get("bridges", False)))
+            steep = []   # sites on rough ground (the unit warning's own limit), used only when no other is free
             for x, z, _h in sorted(pts, key=lambda p: math.hypot(p[0] - cx, p[1] - cz)):
                 if math.hypot(x - cx, z - cz) > radius:
                     break
@@ -375,9 +380,14 @@ class Compiler:
                 if want == "town" and places.in_town(self.map, x, z) is None:
                     continue
                 if free(x, z):
+                    if (terrain.relief(self.map, x, z, 60.0) or 0.0) > self.ROUGH_M:
+                        steep.append((x, z))
+                        continue
                     found.append((x, z))
                     if at.get("prefer", "near") == "near" and len(found) > index:
                         break
+            if len(found) <= index:
+                found += [p for p in steep if all(math.hypot(p[0] - a, p[1] - b) >= spacing for a, b in found)]
         if field is not None:   # flat dry ground near the airfield's service points, off its runways and taxi lines
             # Every apron site at one airfield is kept beside the first one placed there, so a munitions truck and a fuel tanker
             # share one stop (in play the first two Maris sites were 628 m apart, across the runway: fact placement.auto-apron-played).
@@ -592,29 +602,59 @@ class Compiler:
         return out
 
     STEEP = 0.4   # a grade over 40 % across 100 m is reported
+    WET_LEG_M = 100.0     # a leg over this much water is reported (the ground grid is 20-30 m, so a shore clipped by a sample or two is not)
     LOW_GROUND_M = 2.0    # vehicles on ground below this height are warned about, not refused: the lowest ground played (HLT-L trucks held at 2 and 5 m,
                           # 100 m from the water, and at 6-7 m for 21 minutes: facts ground.shore-hold, ground.low-ground-hold; owner's decision, December 2026)
 
+    def straight(self, a, b):
+        """(steepest grade over 100 m, metres over water) of the straight line a-b on the ground grid, sampled every 25 m."""
+        d = math.hypot(b[0] - a[0], b[1] - a[1])
+        if d <= 0:
+            return 0.0, 0
+        n = max(2, int(d / 25))
+        pts = [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for i in range(n + 1)]
+        hs = [terrain.height_at(self.map, x, z) for x, z in pts]
+        w = max(1, int(round(100 / (d / n))))
+        grade = max((abs(hs[i + w] - hs[i]) / (w * d / n) for i in range(len(hs) - w) if hs[i] is not None and hs[i + w] is not None), default=0.0)
+        wet = sum(1 for (x, z), h in zip(pts, hs) if h is None or h <= 0.0 or terrain.inland_water_at(self.map, x, z) is not None)
+        return grade, round(wet * d / n)
+
+    def drive(self, a, b):
+        """How a ground vehicle gets from a to b: (metres, steepest grade, metres over water, metres on bridges, by road). Vehicles path-find over the
+        map's road network (fact ai.vehicle-roads), so a leg whose ends a road joins is measured along the road; any other leg as a straight line."""
+        d = math.hypot(b[0] - a[0], b[1] - a[1])
+        r = roads.path(self.map, a, b) if d >= roads.MIN_LEG_M else None
+        if r is None:
+            return (d, *self.straight(a, b), 0, False)
+        ends = [self.straight(a, r["points"][0]), self.straight(r["points"][-1], b)]   # to the road and from it
+        return r["length_m"], max(r["max_grade"], *(g for g, _ in ends)), sum(w for _, w in ends), round(r["bridge_m"]), True
+
+    def leg_warning(self, where, to, uid, text):
+        """One warning per leg: the vehicles of a convoy share their route."""
+        if (where, to, text[:6]) not in self.leg_warned:
+            self.leg_warned.add((where, to, text[:6]))
+            self.warnings.append(f"{where}: {uid}'s route leg to ({to[0]:.0f}, {to[1]:.0f}) {text}")
+
     def route_legs(self, start, pts, kind, speed_ms, uid, where, afters=None):
-        """Length, steepest grade and travel time of each leg; a steep leg is a warning. Recorded in self.routes for the report. Travel time stops
-        counting at the first leg that waits for an event (`after`), since the wait is not known here."""
+        """Length, steepest grade and travel time of each leg (a vehicle's by road where a road joins its ends: drive); a steep leg and one over water are
+        warnings. Recorded in self.routes for the report. Travel time stops counting at the first leg that waits for an event (`after`), since the wait
+        is not known here."""
         legs, prev, t = [], start, 0.0
         afters = afters or [None] * len(pts)
         for (x, z), a in zip(pts, afters):
-            d = math.hypot(x - prev[0], z - prev[1])
-            grade = 0.0
-            if kind != "ship" and d > 0:
-                n = max(2, int(d / 25))
-                hs = [terrain.height_at(self.map, prev[0] + (x - prev[0]) * i / n, prev[1] + (z - prev[1]) * i / n) for i in range(n + 1)]
-                w = max(1, int(round(100 / (d / n))))
-                grade = max((abs(hs[i + w] - hs[i]) / (w * d / n) for i in range(len(hs) - w) if hs[i] is not None and hs[i + w] is not None), default=0.0)
+            d, grade, wet, bridge, by_road = (math.hypot(x - prev[0], z - prev[1]), 0.0, 0, 0, False) if kind == "ship" else self.drive(prev, (x, z))
             if a is not None:
                 speed_ms = 0.0   # the departure time is the event's start: no arrival times from here on
             t += d / speed_ms if speed_ms > 0 else 0.0
             legs.append({"to": (round(x), round(z)), "length_m": round(d), "max_grade": round(grade, 2), "arrives_s": round(t) if speed_ms > 0 else None,
-                         **({"after": a} if a is not None else {})})
+                         **({"road": True} if by_road else {}), **({"bridge_m": bridge} if bridge else {}), **({"after": a} if a is not None else {})})
+            if bridge:
+                self.rely(None, f"{where} ({uid})", "unk.vehicle-bridges")
             if grade > self.STEEP:
-                self.warnings.append(f"{where}: {uid}'s route leg to ({x:.0f}, {z:.0f}) climbs {grade * 100:.0f} % over 100 m; vehicles on steep ground fell or never moved. Add a point around it")
+                self.leg_warning(where, (x, z), uid, f"climbs {grade * 100:.0f} % over 100 m; vehicles on steep ground fell or never moved. Add a point around it")
+            if wet >= self.WET_LEG_M:
+                self.leg_warning(where, (x, z), uid, f"crosses {wet / 1000:.1f} km of water" + (" on the way to or from the road" if by_road else " and no road joins its ends")
+                                 + ": vehicles cannot drive over water. Move an end, or plan the way with route.py")
             prev = (x, z)
         self.routes[uid] = legs
 
@@ -713,10 +753,10 @@ class Compiler:
                 u["holdPosition"] = bool(d.get("hold", True))
                 u["skill"] = float(d.get("skill", 0.7))
                 rough = terrain.relief(mp, x, z, 60.0)
-                if rough is not None and rough > 25.0:
+                if rough is not None and rough > self.ROUGH_M:
                     self.warnings.append(f"{where}: {uid} stands on rough ground ({rough:.0f} m of relief within 60 m); in one run a tank on 43 m was lost within 4 s and one on 37 m never moved. Use at: {{auto: 'land', near: {{x, z}}}} for a flat site")
                 pace = d.get("pace")
-                speed = self._speed("vehicle", d["type"]) * (ROUTE_PACE if pace else 1.0)
+                speed = d.get("_speed", self._speed("vehicle", d["type"])) * (ROUTE_PACE if pace else 1.0)
                 u["waypoints"] = self.route_points(d.get("route"), "vehicle", where, uid, (x, z), speed)
                 if pace and u["waypoints"]:
                     if any(isinstance(p, dict) and p.get("after") is not None for p in d.get("route") or []):
@@ -796,11 +836,31 @@ class Compiler:
             self.warnings.append(w)
         self.plan = {e["id"]: e for e in spec["intent"]["plan"] if isinstance(e, dict) and isinstance(e.get("id"), str)}
 
+    @staticmethod
+    def group_types(d):
+        """The type of each member of a group: `types` used in turn over `count` (default: each once), or `type` for all; None without either."""
+        types = d.get("types") if isinstance(d.get("types"), list) and d.get("types") else [d["type"]] if "type" in d else None
+        if not types or not all(isinstance(t, str) for t in types):
+            return None
+        n = d.get("count", len(types or []))
+        return [types[i % len(types)] for i in range(n)] if isinstance(n, int) and not isinstance(n, bool) and 0 < n <= 60 else None
+
+    def group_size(self, d):
+        """The number of members of a group (count, else one per entry of `types`), or 0 when it cannot be told."""
+        n = d.get("count", len(d["types"]) if isinstance(d.get("types"), list) else 1)
+        return n if isinstance(n, int) and not isinstance(n, bool) else 0
+
     def link(self, d, where, ids):
         """Record the plan entry a unit, group or the player names with `for`; False after a problem."""
         if "for" not in d:
             return True
         pid = d["for"]
+        if isinstance(pid, dict):   # a group of several types: {TYPE: plan id}, one entry per type
+            types = self.group_types(d)
+            if not types or set(pid) != set(types):
+                self.err(where, f"for={pid!r} must name one intent.plan id for each type of the group: {', '.join(dict.fromkeys(types or [])) or 'give the group types'}", "unknown-plan-entry")
+                return False
+            return all([self.link({"for": pid[t]}, where, [u for u, ut in zip(ids, types) if ut == t]) for t in dict.fromkeys(types)])
         if not isinstance(pid, str) or pid not in self.plan:
             self.err(where, f"for={pid!r} is not an id of intent.plan" + (f".{_near(pid, list(self.plan))} Plan ids: {', '.join(self.plan)}" if self.plan else " (the spec has no intent.plan)"),
                      "unknown-plan-entry")
@@ -832,12 +892,36 @@ class Compiler:
             self.warnings.append(f"faction fit: {', '.join(ids[:4])}" + (f" and {len(ids) - 4} more" if len(ids) > 4 else "") + f" ({fac} {typ}): {factions.misfit(lst, typ, fac)}. "
                                  f"Fine if intended; otherwise give it to the other side or pick a {fac} type (catalogUse.py use {typ} shows the sides and platoons)")
 
+    def convoy_types(self, d, where):
+        """The vehicle type of each member of a convoy, lead first (`type` for all, or `types` in turn); None after a problem."""
+        if ("type" in d) == ("types" in d):
+            self.err(where, "a convoy takes either type (one vehicle type for all) or types (a list, lead vehicle first, used in turn over count)", "missing-field",
+                     "give type, or types such as [\"MBT1\", \"MBT1\", \"Linebreaker_SAM\"]")
+            return None
+        return self.group_types(d) if self.known_types(d.get("types", [d.get("type")]), "vehicle", where) else None
+
+    def known_types(self, types, reg, where):
+        ok = True
+        for key in types:
+            if key not in self._registry(reg):
+                self.err(where, f"{key!r} is not a {SECTION_WORD[reg]} key.{_near(key, self._registry(reg))}", "unknown-key")
+                ok = False
+        return ok
+
+    def cluster_kind(self, d):
+        """The unit kind of a cluster: its `category`, else the kind its first type belongs to (building before vehicle and scenery)."""
+        kinds = {"buildings": "building", "vehicles": "vehicle", "scenery": "scenery"}
+        if d.get("category") in kinds:
+            return kinds[d["category"]]
+        first = (d.get("types") or [None])[0]
+        return next((k for k in ("building", "vehicle") if first in self._registry(k)), "building")
+
     def add_group(self, kind, d, where):
         gid = d["id"]
         comp_ok = self.check(d, f"group.{kind}", where)
         if not comp_ok:
             return
-        n = int(d.get("count", 1))
+        n = int(self.group_size(d))
         if n < 1 or n > 60:
             self.err(where, "count must be 1-60", "bad-value")
             return
@@ -877,14 +961,21 @@ class Compiler:
                 return
             afters = self.route_afters(d["route"], where)
             route = [{"x": x, "z": z, **({"after": a} if a is not None else {})} for (x, z), a in zip(xy, afters)]
-            dx, dz = route[1]["x"] - route[0]["x"], route[1]["z"] - route[0]["z"]
-            ln = math.hypot(dx, dz) or 1.0
-            ux, uz = dx / ln, dz / ln
-            hd = math.degrees(math.atan2(ux, uz)) % 360
-            for i, uid in enumerate(ids):
-                x, z = route[0]["x"] - ux * d.get("spacing", 40.0) * i, route[0]["z"] - uz * d.get("spacing", 40.0) * i
-                self.add_unit("vehicle", {"type": d["type"], "faction": fac, "heading": hd, "hold": False, "route": route[1:],
-                                         **({"pace": d["pace"], "_owner": gid} if d.get("pace") else {})}, where, uid, (x, z))
+            types = self.convoy_types(d, where)
+            if types is None:
+                return
+            spacing = float(d.get("spacing", 40.0))
+            start, goal = (route[0]["x"], route[0]["z"]), (route[1]["x"], route[1]["z"])
+            line = roads.trail(self.map, start, goal, spacing, n)   # on a road, the column stands along it
+            if line is None or any((terrain.height_at(self.map, x, z) or 0.0) <= 0.0 for x, z, _ in line):
+                ln = math.hypot(goal[0] - start[0], goal[1] - start[1]) or 1.0
+                ux, uz = (goal[0] - start[0]) / ln, (goal[1] - start[1]) / ln
+                hd = math.degrees(math.atan2(ux, uz)) % 360
+                line = [(start[0] - ux * spacing * i, start[1] - uz * spacing * i, hd) for i in range(n)]
+            slowest = min(self._speed("vehicle", t) for t in types)
+            for uid, typ, (x, z, hd) in zip(ids, types, line):
+                self.add_unit("vehicle", {"type": typ, "faction": fac, "heading": hd, "hold": False, "route": route[1:],
+                                         **({"pace": d["pace"], "_owner": gid, "_speed": slowest} if d.get("pace") else {})}, where, uid, (x, z))
         elif kind == "cluster":
             rad = d.get("radius", 150.0)
             ring = [(rad * math.cos(2 * math.pi * i / n), rad * math.sin(2 * math.pi * i / n)) for i in range(n)]
@@ -902,15 +993,11 @@ class Compiler:
                 pos = self.resolve(at, where + ".at")
             if pos is None:
                 return
-            cat = d.get("category", "buildings")
-            for i, uid in enumerate(ids):
-                a = 2 * math.pi * i / n
-                x, z = pos[0] + ring[i][0], pos[1] + ring[i][1]
-                key = d["types"][i % len(d["types"])]
-                if key not in self._registry("building" if cat == "buildings" else "scenery"):
-                    self.err(where, f"{key!r} is not a {cat} key.{_near(key, self._registry('building' if cat == 'buildings' else 'scenery'))}", "unknown-key")
-                    return
-                self.add_unit("building" if cat == "buildings" else "scenery", {"type": key, "faction": fac, "heading": math.degrees(a) % 360}, where, uid, (x, z))
+            reg = self.cluster_kind(d)
+            if not self.known_types(d["types"], reg, where):
+                return
+            for i, (uid, key) in enumerate(zip(ids, self.group_types(d))):
+                self.add_unit(reg, {"type": key, "faction": fac, "heading": math.degrees(2 * math.pi * i / n) % 360}, where, uid, (pos[0] + ring[i][0], pos[1] + ring[i][1]))
 
     # ---- environment: one snake_case spelling in the spec (weather, time_of_day, wind_speed, ...), the game's names in the file ----------------------------------------
     # every field snake_case in the spec (settings and the action alike); the game's names (schema/environment.schema.json) are refused as old-spelling
@@ -1081,12 +1168,12 @@ class Compiler:
             if not isinstance(d, dict) or "kind" not in d:
                 self.err(w, f"needs a 'kind': {', '.join(UNIT_KINDS + GROUP_KINDS)}", "missing-field")
                 continue
-            if isinstance(d.get("id"), str) and not self.link(d, w, [d["id"]] if d.get("kind") in UNIT_KINDS else [f"{d['id']}_{n + 1}" for n in range(int(d.get("count", 1)) if isinstance(d.get("count", 1), int) else 0)]):
+            if isinstance(d.get("id"), str) and not self.link(d, w, [d["id"]] if d.get("kind") in UNIT_KINDS else [f"{d['id']}_{n + 1}" for n in range(self.group_size(d))]):
                 continue
             k = d["kind"]
             if k in UNIT_KINDS + GROUP_KINDS:
                 self.rely(f"{'unit' if k in UNIT_KINDS else 'group'}.{k}", w)
-            if d.get("type") in ("SAMTrailer1", "Truck2-RSAM"):
+            if {"SAMTrailer1", "Truck2-RSAM"} & set(self.group_types(d) or []):
                 self.rely(None, f"{w} ({d.get('id')})", "unk.sam-network")
             if k in UNIT_KINDS:
                 if self.check(d, f"unit.{k}", w) and self.name_ok(d["id"], w):
@@ -1461,6 +1548,7 @@ class Compiler:
             elif trig == "near_units":
                 nu = wh["near_units"]
                 ob = mb.reach_units(eid, fac, self.expand(nu.get("units", []), w), nu.get("range", 4000.0), outs)
+                self.arrival_check(e, nu, w)
             elif trig == "crash":
                 ob = mb.crash_aircraft(eid, fac, outs)
             elif trig == "spot":
@@ -1513,6 +1601,17 @@ class Compiler:
         if unreachable:
             self.err("events", f"not compiled: {unreachable}", "event-graph")
         self.stale_checks(by, started_by, ep)
+
+    def arrival_check(self, e, nu, w):
+        """A win on near_units of moving vehicles: it completes when the player is near them wherever they are, so it cannot stand for "the convoy arrives"."""
+        moving = [u for u in self.expand(nu.get("units", []), w) if self.routes.get(u) and self.unit_kind.get(u) == "vehicles"]
+        if not moving or not any(isinstance(a, dict) and isinstance(a.get("end"), dict) and a["end"].get("result") == "Victory" for a in e.get("do") or []):
+            return
+        due = self.routes[moving[0]][-1]["arrives_s"]
+        self.warnings.append(Problem(w, f"{e['id']} ends the mission in Victory when the player is within {nu.get('range', 4000.0):g} m of {moving[0]}, wherever it is on its route, not when it arrives: "
+                                        f"no trigger fires on an AI vehicle's arrival", "near-units-arrival",
+                                     "for an arrival use a timer: {\"seconds\": N}" + (f", N about {due} (the planned arrival, counted from its spawn) plus a margin" if due else " past its planned arrival")
+                                     + "; its loss ends in Defeat and stops the timer"))
 
     def stale_checks(self, by, started_by, ep):
         """`about: ID` on an event names the unit, group or event its message refers to. Warn when the message can fire after that unit is destroyed
@@ -1639,11 +1738,9 @@ def check_entry(section, entry, map_name="Terrain1", where=None):
                 if k == "formation" and "loadout" in entry:
                     c.loadout(entry["type"], entry["loadout"], w, entry.get("id"))
                 if k == "cluster":
-                    cat = entry.get("category", "buildings")
-                    reg = c._registry("building" if cat == "buildings" else "scenery")
-                    for key in entry.get("types") or []:
-                        if key not in reg:
-                            c.err(w, f"{key!r} is not a {cat} key.{_near(key, reg)}", "unknown-key")
+                    c.known_types(entry["types"], c.cluster_kind(entry), w)
+                if k == "convoy":
+                    c.convoy_types(entry, w)
             if "at" in entry:
                 _position_problems(c, entry["at"], w + ".at")
         else:

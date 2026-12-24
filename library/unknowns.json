@@ -416,6 +416,17 @@
    "how": "The same route with no enemies, with an enemy in sight of the route, and with one out of sight; compare the tracks."
   },
   {
+   "id": "unk.vehicle-bridges",
+   "text": "Whether AI ground vehicles cross the map's bridges. The game's road network has bridge sections joined to the roads on both sides, and its code path-finds every vehicle destination over that network (ai.vehicle-roads), so a convoy from Boscali Island to the mainland of Heartland should cross; no recorded vehicle has crossed one.",
+   "entities": [
+    "vehicle",
+    "vehicle.route"
+   ],
+   "test": "headless",
+   "value": "medium",
+   "how": "Send a convoy with one route point from one end of a bridge to the other and read its track in a replay."
+  },
+  {
    "id": "unk.helo-air-start-speed",
    "text": "The speed a helicopter needs when it starts in the air: AttackHelo1 at 200 m/s (the compiler default) and at 60 m/s both slowed to about 25 m/s and flew (ai.helo-air-start, one run). Open: other helicopter types.",
    "entities": [

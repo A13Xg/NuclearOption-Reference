@@ -285,6 +285,12 @@ def substitutes_for(query):
     return [(w, text) for keys, text in SUBSTITUTES.items() for w in keys if w in words]
 
 
+def one_side(e):
+    """"[Primeva only] " for a unit type the game's own missions give to one side alone (the build's faction fit warning), else ''."""
+    given = factions.given_to(catalog_mod.REGISTRY.get(e["kind"], ""), e["key"])
+    return f"[{given[0]} only] " if len(given) == 1 else ""
+
+
 def cmd_find(a):
     cat = catalog()
     kinds, query, props, where = kinds_of(a.kind), " ".join(a.terms), prop_filters(a), where_of(a)
@@ -334,7 +340,7 @@ def cmd_find(a):
         if e["kind"] != last:
             last = e["kind"]
             print(f"\n{cat.kind_labels.get(last, last)} ({counts[last]})   {use_line(e)}")
-        print(f"  {e['key']:30} {short(e['description'], 230)}")
+        print(f"  {e['key']:30} {one_side(e)}{short(e['description'], 230)}")
     if len(shown) < total:
         print(f"\n... {total - len(shown)} more: --limit 0 shows all, --kind / --tag narrow")
     if related:

@@ -1,7 +1,7 @@
 {
   "id": "group.cluster",
   "kind": "group",
-  "summary": "A ring or block of buildings / scenery around a point.",
+  "summary": "A ring or block of buildings, parked vehicles or scenery around a point.",
   "status": "verified",
   "params": [
     {
@@ -23,16 +23,16 @@
       "name": "types",
       "type": "array",
       "required": true,
-      "doc": "Building keys, used in turn."
+      "doc": "Building, vehicle or scenery keys of one category, used in turn."
     },
     {
       "name": "category",
       "type": "enum",
       "required": false,
-      "doc": "buildings or scenery.",
-      "default": "buildings",
+      "doc": "buildings, vehicles (parked: they hold) or scenery. Default: the category the first type belongs to; scenery must be named.",
       "enum": [
         "buildings",
+        "vehicles",
         "scenery"
       ]
     },
@@ -69,12 +69,12 @@
     },
     {
       "name": "for",
-      "type": "string",
+      "type": "plan-link",
       "required": false,
-      "doc": "The id of the intent.plan entry this unit fulfils (the plan, REFERENCE.md). INTENT counts the units of each entry, PLACEMENT lists the entry, and an aircraft with no loadout takes its entry's loadout."
+      "doc": "The id of the intent.plan entry this group fulfils (the plan, REFERENCE.md), or for a group of several types {TYPE: plan id}, one entry per type. INTENT counts the units of each entry and PLACEMENT lists the entry."
     }
   ],
-  "compiles_to": "count buildings (or scenery) named <id>_1 .. <id>_n at ground + 2",
+  "compiles_to": "count buildings (or scenery) named <id>_1 .. <id>_n at ground + 2, or as many vehicles with holdPosition true",
   "requires": [],
   "pitfalls": [],
   "facts": [

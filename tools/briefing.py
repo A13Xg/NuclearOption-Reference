@@ -398,7 +398,7 @@ class Facts:
     def members(self, uid):
         u = self.units.get(uid)
         if u and u.get("kind") in GROUP_KINDS:
-            return [f"{uid}_{i}" for i in range(1, int(u.get("count", 1)) + 1)]
+            return [f"{uid}_{i}" for i in range(1, int(u.get("count", len(u.get("types") or [1]) if u["kind"] == "convoy" else 1)) + 1)]
         return [uid]
 
     def position(self, uid):
@@ -409,7 +409,7 @@ class Facts:
 
     def unit_type(self, uid):
         u = self.units.get(uid)
-        return u.get("type") if u else None
+        return (u.get("type") or (u["types"][0] if u.get("kind") == "convoy" and u.get("types") else None)) if u else None
 
     def count(self, uid):
         return len(self.members(uid))

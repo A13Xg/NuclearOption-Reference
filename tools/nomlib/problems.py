@@ -38,6 +38,7 @@ RULES = {
     "agl-in-at": ("schema", "move alt or agl out of 'at' onto the unit itself"),
     "name-form": ("schema", "write a map by its key (Terrain1, Terrain_naval, Terrain_inland1) and a native airbase by the name the game shows (catalogUse.py list airbases)"),
     "old-spelling": ("schema", "use the spec's spelling the message names (snake_case: weather, time_of_day, wind_speed, cloud_altitude, ...)"),
+    "near-units-arrival": ("intent", "end on a timer past the planned arrival: near_units completes when the player is near the units, wherever they are"),
     "stale-event": ("intent", "stop the event when what it is about is over, or start it earlier"),
     # references: a name that points at nothing
     "unknown-key": ("referential", "use a catalog key (catalogUse.py find WORDS, catalogUse.py use KEY)"),
