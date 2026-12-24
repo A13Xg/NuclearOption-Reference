@@ -1,7 +1,7 @@
 # Mission briefing: design spec
 
 The player-facing briefing that is built alongside every mission: one printable page that tells a pilot why the
-mission is flown, what to hit and in what order, what to carry, what the clock and the scripted events do, and
+mission is flown, what to hit and in what order, what to carry, what the clock does, and
 what counts as mission success and mission failure. This file is the contract for the three templates in
 `examples/`, the engine (`tools/briefing.py`, run as `missionEngine.py brief`) and the skill step that uses them.
 
@@ -40,7 +40,7 @@ identical.
 ## 2. What a briefing is (and is not)
 
 **Reader:** a player about to fly the mission. They want to know: why they are going, what to hit and in what
-order, what to carry, what the clock does and when scripted things happen, what mission success and mission
+order, what to carry, what the clock does, what mission success and mission
 failure are, and how it should turn out. Light guidance only: the expected targets, a suggested loadout and a
 general approach ("come in low from the west"). No walkthrough.
 
@@ -61,11 +61,14 @@ fill-ins for an observation that must be noted for later.
 | C7 | Professional section titles (section 4), not Why / When / How | fixed vocabulary in every template |
 | C8 | Kill timestamps | ticking a target stamps `T+mm:ss` (the clock's elapsed time) beside it; unticking clears it; stamps persist |
 | C9 | Phase completion | when every target a phase needs is ticked, the whole phase is crossed out, stamped with the time of its last kill and marked on the time bar; when every required phase is done the success card is stamped `MISSION SUCCESS T+mm:ss` |
-| C10 | Time bar | a horizontal bar from 0 to the time limit with scale ticks above it; a mark on the bar for each pacing mark, scripted timed event and the limit or hold, each in its own colour (limit red, hold green); labels under the bar, never overlapping, as near their marks as the room allows and evenly spaced when crowded, each joined to its mark by a leader that drops, runs across and drops to the label (leaders never cross); on screen the whole bar slides left as the clock runs, with now pinned at the edge of a green strip on the left; printed, the whole span with no strip; markers for completed phases |
-| C11 | Print button | a round glyph fixed at the right edge of the window, outside the sheet, never printed. A click switches the page to print mode (section 5.2) and opens the print dialog; portrait is forced by `@page`. Print mode stays on screen until the dialog closes. `Ctrl+P` gets the same print mode (`@media print`) |
+| C10 | Time bar | a horizontal bar from 0 to the time limit with scale ticks above it; a mark on the bar for each pacing mark and the limit or hold, each in its own colour (limit red, hold green); labels under the bar, never overlapping, as near their marks as the room allows and evenly spaced when crowded, each joined to its mark by a leader that drops, runs across and drops to the label (leaders never cross); on screen the whole bar slides left as the clock runs, with now pinned at the edge of a green strip on the left; printed, the whole span with no strip; markers for completed phases |
+| C11 | Print button | a round glyph fixed at the right edge of the window, outside the sheet (under the sheet in a window too narrow for both), never printed. A click switches the page to print mode (section 5.2) and opens the print dialog; portrait is forced by `@page`. Print mode stays on screen until the dialog closes. `Ctrl+P` gets the same print mode (`@media print`) |
 | C12 | Player input only for critical things | target checkboxes; at most two fill-ins (`fills`), only for observations that must be noted; a `clear marks` button (hidden in print) |
 | C13 | Self-contained file | inline CSS and JS, no external requests, system monospace fonts |
-| C14 | Placeholder map | a grid with plotted points (start, numbered targets, optional targets, air-defence rings), labelled `PLACEHOLDER`, with a scale bar and north arrow. To be replaced by real map generation later |
+| C14 | Map | the real ground of the area (relief, coast, lakes, from `world/terrain`), roads, towns, the game's own place names and its grid (`world/`), drawn by `tools/briefmap.py` with the standard library; over it the start, numbered targets, optional targets, assets to protect (`PROTECT`), every other armed enemy (hollow dots), airbases in their side's colour and air-defence rings; a scale bar and north arrow. The start, the targets and the protected assets set the frame. Labels keep clear of one another; place names are dropped where there is no room. In print the ground is inverted to light tones |
+| C15 | Positions the player can use | the game's own grid reference (`Hi93`: row, then column), never raw coordinates |
+| C16 | Nothing internal | an event the player does not see is described by what sets it off (`2x Boltstrike destroyed`), never by its id |
+| C17 | No surprises given away | the page shows the calls of the mission's first 10 seconds, the time limit, the ways to fail and the enemies there from the start. Later waves, arrivals and radio calls are left out of the page, the map and the time bar (the owner's choice, December 2026); a required target that arrives later is listed as `arrives later`, with no time or place, and an optional phase whose targets all arrive later is left out |
 
 ## 4. Section vocabulary
 
@@ -73,11 +76,11 @@ fill-ins for an observation that must be noted for later.
 |---|---|---|
 | `SITREP` | why | headline, story paragraphs, `//` tip (C5) |
 | `TASKING` | what | targets in priority order, grouped by phase; checkboxes and kill stamps |
-| `EXECUTION & LIMFACS` | when, failure | timeline: start, phases, scripted messages and timed events, time limit; the limiting factors (time limit, rearm, no-go areas) |
+| `EXECUTION & LIMFACS` | when, failure | timeline: start, opening calls, phases, time limit; the limiting factors (time limit, rearm, no-go areas) |
 | `SUGGESTED LOADOUT` | how (what to carry) | suggested aircraft, its reason, an alternative; each weapon with its catalog range and one line of use |
 | `SUGGESTED ROE` | how (how to fly it) | 1-5 short rules: a bold lead and one line |
 | `THREATS` | what shoots back | enemy air defence and guns by type: count, weapon, range |
-| `OPERATING AREA` | where | the placeholder map |
+| `OPERATING AREA` | where | the map |
 | `MISSION SUCCESS` / `MISSION FAILURE` | outcome | one sentence each, from the brief, plus the derived limit |
 
 Variants use these titles. Standard puts the targets inside its `EXECUTION & LIMFACS` timeline (as its source
@@ -96,7 +99,7 @@ targets on a kill board; Full numbers its sections (1 · SITREP ... 5 · SUGGEST
 | `--head` | `#7aa2f7` (Basic, Full) / `#ffffff` (Standard) | headings; monospace |
 | `--blue` | `#7aa2f7` | section labels, accents, checkbox outlines |
 | `--ok` | `#9ece6a` | strings: quoted calls, weapon names, success |
-| `--mute` | `#565f89` | comments: notes, captions, `//` tips |
+| `--mute` | `#8c95bd` | comments: notes, captions, `//` tips (lighter than Tokyo Night's own `#565f89`, which is unreadable on a card at this size) |
 | `--acc` | `#bb9af7` | accent: phase labels, list markers |
 | `--btn` | `#3b4261` | button background (text `--blue`) |
 | `--txt` | `#c0caf5` | body text (Tokyo Night foreground) |
@@ -137,17 +140,17 @@ behaviour in section 8. They differ in layout and density, each following its so
 | | Basic | Standard | Full |
 |---|---|---|---|
 | Source | `examples/Basic_source.html` | `examples/Standard_source.html` | `examples/Full_source.html` |
-| Shape | SITREP under the masthead; a storyline spine (each phase a beat with story, a boxed ROE line and the call it triggers); a right rail with map, threats, success/failure, kill board | run sheet: left column SITREP + vertical timeline with the targets inside each phase; right column map, loadout, ROE, success, failure | card grid: key-facts strip, SITREP + map, a target table, the time bar with every scripted call and the limits, loadout + ROE, success + failure |
+| Shape | SITREP under the masthead; a storyline spine (each phase a beat with story, a boxed ROE line); a right rail with map, threats, success/failure, kill board | run sheet: left column SITREP + vertical timeline with the targets inside each phase; right column map, loadout, ROE, success, failure | card grid: key-facts strip, SITREP + map, a target table, the time bar with the opening calls and the limits, loadout + ROE, success + failure |
 | Headings | blue, square markers | white headings, blue section labels, round markers | blue, uppercase section rules |
-| Targets | kill board in the rail | checkboxes inside each phase | table: #, target, near (km), why it matters, defended by, kill time |
-| Best for | up to 2 phases and 5 required targets, nothing timed | the default | 3+ required phases, 7+ target rows, timed scripted events (waves) or more than one way to fail |
+| Targets | kill board in the rail | checkboxes inside each phase | table: #, target, grid, why it matters, defended by, time done |
+| Best for | up to 2 phases and 5 required targets | the default | 3+ required phases, 7+ target rows or more than one way to fail |
 
 `variant: "auto"` (the default) follows how unique or specialised the instructions of each task are, not the failure conditions alone.
 A task is *specialised* when it is a spotting, capture, reach, close-approach or landing task, when only some of its targets are needed,
 when it starts only after something else, or when it has its own deadline (a Defeat timer the task stops or starts). The ways to fail are
 the clock, the return to base (a required landing or place at the player's start or a friendly airbase), a deadline on one task, and the
 loss of a protected asset (a unit or an area); the clock alone does not count. The choice:
-- **Full** when any Full condition holds: 3+ required phases, 7+ target rows, a timed scripted event, two or more specialised tasks, one task with two reasons to be specialised, or two or more ways to fail that are not just the clock;
+- **Full** when any Full condition holds: 3+ required phases, 7+ target rows, 5+ other types of armed enemy there from the start (only Full lists them), two or more specialised tasks, one task with two reasons to be specialised, or two or more ways to fail that are not just the clock;
 - **Standard** at least when one task is specialised or one protected asset, task deadline or return to base is a way to fail (a single complex task favours the fuller layout);
 - **Basic** when none of that holds and the mission has at most 2 phases and 5 required targets.
 
@@ -161,12 +164,12 @@ Two sources, merged by the engine:
 
 1. **Derived** (the engine computes it from `work/NAME/spec.json` and the built `work/NAME/NAME.json`, so it
    cannot drift from the mission): mission name, map, player faction, start (air start, or a carrier or airbase
-   of the player's faction), time limit (a `seconds` event that ends the mission in failure), the delay before
+   of the player's faction), time limit (the earliest `seconds` event that ends the mission in failure, a timer that follows another timer included), the delay before
    success, phases (events with a `destroyed`, `reached`, `near_units`, `captured`, `spot` or `sortie` trigger
-   that are not hidden), which phases are required (those the success ending depends on through
-   `events_done`, `after` and `start`), each target's catalog name and position, scripted messages and when
-   they fire, timed events (`seconds`) with what they spawn, failure conditions (every ending in failure),
-   threats (enemy units with weapons, from the catalog), weapon ranges for the loadout, the distance and
+   that are not hidden; one that only ends the mission in failure is a thing to prevent, not a phase), which phases are required (those the success ending depends on through
+   `events_done`, `after` and `start`), each target's catalog name and position, the opening calls, failure conditions (every ending in failure),
+   threats (every enemy unit with weapons that is there from the start, one row per type), what an
+   air-start aircraft carries (`LOADOUT ON BOARD`, with rounds), weapon ranges for the loadout, the distance and
    bearing from the start to the first required target, and the map.
 2. **Written** by the agent in `work/NAME/brief.json` (schema: `brief.schema.json`; `missionEngine.py brief
    NAME --draft` writes a prefilled draft with every field the mission needs):
@@ -191,7 +194,7 @@ Two sources, merged by the engine:
 | `fills` | 0-2 `{key, label}` | label 30 |
 
 Every id in `phases` and `targets` must exist in the mission. Every text field is checked for the banned words
-(C6) and a `sitrep.note` that starts with a label (`Intel:`, `Hint:`, `Note:` ...). The limits are a guide, not a guarantee: a mission with many rows, calls or timed events can overflow with short text, and the browser check (section 9) is the final word.
+(C6) and a `sitrep.note` that starts with a label (`Intel:`, `Hint:`, `Note:` ...). The limits are a guide, not a guarantee: a mission with many rows can overflow with short text, and the browser check (section 9) is the final word.
 
 ## 8. Behaviour (shared script `examples/partials/shared.js`)
 
@@ -208,7 +211,7 @@ Every id in `phases` and `targets` must exist in the mission. Every text field i
   timed event plus 10 %. The engine places the labels (`timebar.labels`, `timebar.legs`, `timebar.band`): each label
   as near its mark as the room allows, pushed apart so none overlap (evenly spaced when crowded), and a three-segment
   leader from each mark; runs to the right are stacked earliest-deepest and runs to the left latest-deepest, so no two
-  leaders cross. With more than five timed events only the markers are drawn (the call list names them). Every second
+  leaders cross. Every second
   `.tb-slide` is translated left by elapsed / scale of its width, so the present stays at the edge of the green
   `.tb-now` strip; print mode and `@media print` show the whole span without the strip.
 - **Print**: `#print-btn` adds `print-mode` to `<html>`, calls `window.print()`, and removes it on
@@ -218,7 +221,6 @@ Every id in `phases` and `targets` must exist in the mission. Every text field i
   Overflow is an in-flow element extending past the sheet, a box that hides its overflow with content clipped
   (one-line cells cut with an ellipsis are allowed), or a child running past the bottom of its parent (a block
   squeezed shorter than its content), or text cut off with an ellipsis (a one-line cell too narrow for it).
-  The scripted-call lists are shortened on purpose and marked `data-clip` (the whole call is its hover text).
   Absolutely placed labels (the time bar's) do not count. Fonts differ between machines, so before reporting an
   overflow the page tightens itself a step or two (`fit-1`: letter spacing, `fit-2`: also line height). On overflow a red
   notice (hidden in print) names the element and the pixels over. A skeleton template opened as it is sets

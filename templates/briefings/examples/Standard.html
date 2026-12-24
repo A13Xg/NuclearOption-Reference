@@ -95,7 +95,7 @@
   </header>
 
   <!-- BEGIN timebar (identical in every template): 0 to the time limit [derived]. Scale ticks above the bar; a mark on
-       the bar for each pacing mark, scripted timed event and the limit, each with its own colour; labels under the bar, spaced
+       the bar for each pacing mark and the limit, each with its own colour; labels under the bar, spaced
        out, joined to their marks by leaders [derived]. On screen the bar slides left as the clock runs, with "now" pinned at
        the edge of the green strip on the left; printed, it shows the whole span. Finished phases are marked by shared.js -->
   <div class="timebar" data-timebar style="--band:{{timebar.band}}px">
@@ -147,25 +147,14 @@
           <div class="tg">
             <!--#rows--><label class="t" data-row="{{key}}"><input type="checkbox" data-target="{{key}}" data-req><b>{{label}}</b><span class="d" title="{{detail}}">{{detail}}</span><span class="stamp" data-stamp="{{key}}"></span></label><!--/rows-->
           </div>
-          <!--#calls--><div class="msg" title="{{text}}">&ldquo;{{short}}&rdquo;</div><!--/calls-->  <!-- [derived] the phase's own messages -->
         </div>
         <!--/required_phases-->
-
-        <!-- timed scripted events [derived]: anything the mission does on the clock, so the player can match it -->
-        <!--#timed-->
-        <div class="ph">
-          <div class="tm">{{at_text}}<i>scheduled</i></div>
-          <h3>{{title}}</h3>
-          <!--#has_spawns--><p>Arrives: {{spawns}}</p><!--/has_spawns-->
-          <!--#messages--><div class="msg" title="{{text}}">&ldquo;{{short}}&rdquo; <span>(scheduled)</span></div><!--/messages-->
-        </div>
-        <!--/timed-->
 
         <!-- mission success: the delay before the end [derived], the brief's sentence [brief: success] -->
         <div class="ph go">
           <div class="tm">{{success_when}}<i>mission ends</i></div>
           <h3 class="ok">Mission success <span class="success-stamp" data-success-stamp></span></h3>
-          <!--#success_calls--><div class="msg" title="{{text}}">&ldquo;{{short}}&rdquo;</div><!--/success_calls-->
+          <p>{{success_ends}}</p>
         </div>
 
         <!-- optional phases: not needed for mission success -->
@@ -177,7 +166,6 @@
           <div class="tg">
             <!--#rows--><label class="t" data-row="{{key}}"><input type="checkbox" data-target="{{key}}"><b>{{label}}</b><span class="d" title="{{detail}}">{{detail}}</span><span class="stamp" data-stamp="{{key}}"></span></label><!--/rows-->
           </div>
-          <!--#calls--><div class="msg" title="{{text}}">&ldquo;{{short}}&rdquo;</div><!--/calls-->
         </div>
         <!--/optional_phases-->
 
@@ -196,23 +184,22 @@
           <div class="tm {{limit.tone}}">T+{{limit.text}}<i>{{limit.note}}</i></div>
           <h3 class="{{limit.tone}}">{{limit.title}}</h3>
           <p>{{limit.line}}</p>
-          <!--#limit_calls--><div class="msg" title="{{text}}">&ldquo;{{short}}&rdquo;</div><!--/limit_calls-->
         </div>
         <!--/limit.has-->
       </div>
     </div>
 
     <div class="right">
-      <!-- ==== OPERATING AREA: placeholder map [derived] ==== -->
+      <!-- ==== OPERATING AREA: the map [derived] ==== -->
       <section class="card map">
-        <h2>Operating area <span class="ph-tag">PLACEHOLDER</span></h2>
-        {{{map_svg}}}  <!-- [derived] SVG: grid, start, numbered targets (as in the phases), air-defence rings -->
+        <h2>Operating area</h2>
+        {{{map_svg}}}  <!-- [derived] SVG: the ground, the game's grid, start, numbered targets (as in the phases), assets to protect, other enemies, air-defence rings -->
         <div class="map-cap"><span>{{map_grid}}</span><span><!--#map_legend--><span class="{{cls}}">- -</span> {{weapon}} {{range}} &nbsp;<!--/map_legend--></span></div>
       </section>
 
       <!-- ==== SUGGESTED LOADOUT: aircraft [brief: aircraft], weapons with catalog ranges [brief: loadout + derived range] ==== -->
       <section class="card">
-        <h2>Suggested loadout</h2>
+        <h2><!--#fixed_loadout-->Loadout on board<!--/fixed_loadout--><!--^fixed_loadout-->Suggested loadout<!--/fixed_loadout--></h2>
         <ul>
           <li><b>{{aircraft.name}}</b><!--#aircraft.why--> &mdash; {{aircraft.why}}<!--/aircraft.why--></li>
           <!--#loadout--><li><b class="ok">{{weapon}}</b> <span class="mute">{{range}}</span> &mdash; {{use}}</li><!--/loadout-->
