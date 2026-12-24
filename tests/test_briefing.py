@@ -786,3 +786,18 @@ def test_the_ring_legend_names_only_rings_on_the_map():
     spec["units"][-1]["at"]["near"] = {"x": -27000, "z": 22000}
     mission, _f = _facts(spec)
     assert any(x["weapon"] == "IRM-S2" for x in briefing.view(spec, mission, brief)["map_legend"])
+
+
+def test_a_launcher_without_radar_is_no_live_threat():
+    spec = copy.deepcopy(SMALL)
+    sam = {"kind": "vehicle", "id": "Long SAM", "type": "SAMTrailer1", "faction": "Primeva", "at": {"auto": "land", "near": {"x": -27000, "z": 22000}}}
+    spec["units"].append(sam)
+    mission, _f = _facts(spec)
+    data = briefing.view(spec, mission, small_brief(spec, mission))
+    assert "StratoLance R9" not in [x["weapon"] for x in data["map_legend"]]
+    assert any(x["note"] == "no radar: should not fire" for x in data["extras"])
+    spec["units"].append({"kind": "vehicle", "id": "Radar", "type": "HLT-R", "faction": "Primeva", "at": {"unit": "Long SAM", "range": 40, "bearing": 90}})
+    mission, _f = _facts(spec)
+    data = briefing.view(spec, mission, small_brief(spec, mission))
+    assert "StratoLance R9" in [x["weapon"] for x in data["map_legend"]]
+    assert not any("no radar" in x["note"] for x in data["extras"])

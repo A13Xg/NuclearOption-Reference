@@ -452,7 +452,7 @@ class Compiler:
                                  f"check it still fits the plan (max_move limits it)")
         return site
 
-    PLAYER_AIR_START_SEEN = ("Fighter1", "CAS1", "AttackHelo1", "CargoJet1")
+    PLAYER_AIR_START_SEEN = ("Fighter1", "CAS1", "AttackHelo1", "CargoJet1", "Darkreach")
 
     # unknowns that apply only in a case the build checks for itself (an aircraft on the ground, an Ignus airbase, ...): not listed for every use of the component
     CONDITIONAL_UNKNOWNS = ("unk.ground-start", "unk.player-aircraft-types", "unk.spawn-points", "unk.ignus-airbase-owner", "unk.sam-network", "unk.auto-town", "unk.auto-apron",

@@ -223,3 +223,20 @@ def test_cards_and_components_never_share_an_id(cli):
     for old in ("objective.DestroyUnits", "entity:objective.DestroyUnits"):
         r = cli("catalogUse", "use", old)
         assert r.returncode != 0 and "file.objective.DestroyUnits" in r.stdout + r.stderr
+
+
+def test_threats_takes_a_spec_without_a_name_and_marks_a_launcher_without_radar(cli, tmp_path):
+    import json
+
+    from helpers import spec_with
+    s = spec_with(units=[{"kind": "vehicle", "id": "Blind", "type": "SAMTrailer1", "faction": "Primeva", "at": {"auto": "land", "near": {"x": -30000, "z": 25000}}}])
+    del s["name"]
+    p = tmp_path / "s.json"
+    p.write_text(json.dumps(s), encoding="utf-8")
+    r = cli("catalogUse", "threats", "-30000", "20000", "4000", "--spec", str(p))
+    assert r.returncode == 0 and "Blind" in r.stdout and "NO RADAR" in r.stdout, r.stdout + r.stderr
+
+
+def test_use_prints_a_bombs_armour_rating(cli):
+    assert "armour rating: 7 " in cli("catalogUse", "use", "bomb_demolition_internal").stdout
+    assert "armour rating: 10 " in cli("catalogUse", "use", "bomb_penetrator1_mount").stdout

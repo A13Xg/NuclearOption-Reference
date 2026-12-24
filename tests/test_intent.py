@@ -98,3 +98,12 @@ def test_air_start_means_airborne_not_has_a_player():   # ew_medusa: a ground st
         assert [r["ok"] for r in rows if r["item"] == "player.air_start"] == [True]
         rows = intent.compare({"player": {"air_start": not want}}, mission, verify(mission))
         assert [r["ok"] for r in rows if r["item"] == "player.air_start"] == [False]
+
+
+def test_a_miss_says_the_players_aircraft_is_not_counted():
+    from helpers import spec_with
+    from nomlib.compile import compile_spec
+    from verification import verify
+    mission = compile_spec(spec_with(units=[]))["mission"]
+    rows = intent.compare({"units": {"Boscali": {"types": {"Fighter1": 1}}}}, mission, verify(mission))
+    assert not rows[0]["ok"] and "player's own aircraft is not counted" in rows[0]["got"]

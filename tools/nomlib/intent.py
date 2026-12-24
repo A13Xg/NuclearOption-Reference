@@ -134,7 +134,9 @@ def compare(expect, mission, rep, build_report=None):
                 row(f"units.{who}.{ln}", _show(want[ln]), n, _fits(want[ln], n))
         for t, rng in (want.get("types") or {}).items():
             n = sum(1 for _, u in mine if u.get("type") == t)
-            row(f"units.{who}.types.{t}", _show(rng), n, _fits(rng, n))
+            mine_too = sum(1 for a in players if a.get("type") == t and (a.get("faction") or "") == fac)
+            ok = _fits(rng, n)
+            row(f"units.{who}.types.{t}", _show(rng), f"{n} (the player's own aircraft is not counted: it belongs in player.aircraft)" if mine_too and not ok else n, ok)
     objectives = [o for o in mission.get("objectives", []) if isinstance(o, dict)]
     outcomes = [o for o in mission.get("outcomes", []) if isinstance(o, dict)]
     for t, rng in (expect.get("triggers") or {}).items():

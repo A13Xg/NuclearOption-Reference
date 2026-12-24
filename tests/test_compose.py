@@ -209,3 +209,13 @@ def test_site_cli_takes_targets_from_a_spec(cli, tmp_path):
     assert out["extent_m"] > 1000 and len([u for u in out["units"] if " core gun " in u["id"]]) == 3
     r = cli("compose", "site", "--id", "S", "--faction", "Primeva", "--from", "180", "--targets", "Depot 0")
     assert r.returncode == 1 and "--spec" in r.stderr
+
+
+def test_sites_can_keep_to_high_ground():
+    import terrain
+    low = compose.sites("S", "Primeva", "ammunitionBunker", 2, (-14000, 400), 8000, 800, map_name="Terrain_inland1")
+    top = max(terrain.height_at("Terrain_inland1", s["x"], s["z"]) for s in low["sites"])
+    high = compose.sites("S", "Primeva", "ammunitionBunker", 2, (-14000, 400), 8000, 800, map_name="Terrain_inland1", min_height=1500)
+    assert high["placed"] and all(terrain.height_at("Terrain_inland1", s["x"], s["z"]) >= 1500 for s in high["sites"]), top
+    none = compose.sites("S", "Primeva", "ammunitionBunker", 2, (-14000, 400), 8000, 800, map_name="Terrain_inland1", min_height=9000)
+    assert none["placed"] == 0 and "at 9000 m or higher" in none["report"]

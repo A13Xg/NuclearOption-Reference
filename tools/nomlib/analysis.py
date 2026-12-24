@@ -198,6 +198,11 @@ def radar_too_far(u, us):
     return d is None or d > RADAR_NEAR_M
 
 
+def blind_launchers(us):
+    """Ids of the StratoLance launchers without a radar truck of their faction within RADAR_NEAR_M: none like it ever fired."""
+    return {u["id"] for u in us if u["type"] in STRATOLANCE and radar_too_far(u, us)}
+
+
 def sam_sites(us):
     """StratoLance launchers that, by the test runs, will not fire: no radar truck of their faction within RADAR_NEAR_M (275 m)."""
     out = []
@@ -945,8 +950,9 @@ def strike_reports(mission, us):
             late, sid, tid, left, reach = best
             need = math.ceil((_num(o.get("seconds")) + late) / 5) * 5
             out.append({"check": "strike-report", "text": f"{o['UniqueName']!r} removes {tid} and reports the strike about {when[0]:.0f} s into the mission, but the nearest aircraft it names, {sid}, "
-                                                          f"is then still about {left / 1000:.0f} km away with a reach of {reach / 1000:g} km (everyone flying straight at the start speed). Give it `seconds` of at least "
-                                                          f"{need}, start the aircraft nearer, or word the report so that it credits something else"})
+                                                          f"is then still about {left / 1000:.0f} km away with a reach of {reach / 1000:g} km (everyone flying straight at the start speed). Word the report so that it "
+                                                          f"credits something off the map (missiles, another package). `seconds` of at least {need} only makes it possible, not true: in play six AI bombers sent at such "
+                                                          f"targets turned for home without a drop (fact ai.bombers-turned-home)"})
     return out
 
 

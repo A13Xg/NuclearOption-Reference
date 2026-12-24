@@ -306,7 +306,7 @@ def _wingman_strike(seconds, message="Hammer Trail. Two weapons on the depot, go
 def test_a_strike_report_before_its_aircraft_can_be_in_range():   # control test: "ten more weapons" while the bombers were 11 km short
     out = _wingman_strike(45)
     assert len(out) == 1 and "'Depot strike'" in out[0] and "Hammer Trail" in out[0]
-    need = int(out[0].split("at least ")[1].split(",")[0])
+    need = int(out[0].split("at least ")[1].split()[0])
     assert 160 <= need <= 200   # 40 km more than the player flew, less the bomb's 5 km, at 200 m/s
     assert _wingman_strike(need) == []
 

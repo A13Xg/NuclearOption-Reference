@@ -1765,6 +1765,44 @@
    ],
    "status": "observed",
    "runs": "two played runs on Inverno (playtest_s5b and playtest_01, December 2026)"
+  },
+  {
+   "id": "ai.player-darkreach-air-start",
+   "text": "The player's Darkreach spawned in the air at 5,500 m and 230 m/s with six GPO-2P Auger and flew normally.",
+   "entities": [
+    "aircraft"
+   ],
+   "status": "observed",
+   "runs": "one played run on Inverno (Midnight Hammer control test, December 2026)"
+  },
+  {
+   "id": "ai.bombers-turned-home",
+   "text": "Six Boscali AI Darkreach with six GPO-2P Auger each, spawned at 60 s and 60 km from two tier-8 bunkers the player had to destroy, flew towards them for about 145 s, turned back about 19 km short at about 205 s (one bunker still stood) and flew to Murani Airbase without dropping a bomb. A scripted report that credits AI aircraft with a strike is therefore not to be relied on, whatever its delay. Why they turned is not known.",
+   "entities": [
+    "aircraft"
+   ],
+   "status": "observed",
+   "runs": "one played run on Inverno (Midnight Hammer control test, December 2026)"
+  },
+  {
+   "id": "ai.sead-boltstrike",
+   "text": "Of four AI SmallFighter1 and two AI Multirole1 with the sead loadout, starting 57-59 km from a Boltstrike, one of each fired one anti-radiation missile at 32 s from about 48 km; the Boltstrike shot one down and the other destroyed it at 84 s.",
+   "entities": [
+    "aircraft",
+    "vehicle"
+   ],
+   "status": "observed",
+   "runs": "one played run on Inverno (Midnight Hammer control test, December 2026)"
+  },
+  {
+   "id": "weapon.auger-darkreach-release",
+   "text": "A player's Darkreach (six GPO-2P Auger on one station of two pylons) released two at the same moment and then four one at a time: the bombs do not always fall in pairs. A tier-8 munitions bunker was destroyed by three Augers that came down within 31 m, a second by one within 4 m; two that landed about 690 m and 1,140 m past it did nothing.",
+   "entities": [
+    "aircraft",
+    "building"
+   ],
+   "status": "observed",
+   "runs": "one played run on Inverno (Midnight Hammer control test, December 2026)"
   }
  ]
 }

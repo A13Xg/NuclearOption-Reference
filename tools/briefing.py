@@ -491,6 +491,11 @@ class Facts:
             return (float(q["x"]), float(q["z"])) if q else None
         return None
 
+    def blind_launchers(self):
+        """Placed StratoLance launchers with no radar truck near: none like it ever fired, so the map draws no range for them."""
+        from nomlib import analysis
+        return analysis.blind_launchers(analysis.units(self.mission))
+
     def late(self, uid):
         """True for a unit an event brings in after the opening: the brief does not give it away."""
         e = self.arrivals.get(uid)
@@ -907,8 +912,9 @@ def _map(f, rows, others, start, size, names):
             marks.append({"x": p[0], "z": p[1], "cls": "other", "text": "", "name": label, "frame": True})
     # air-defence rings, one per type and site
     rings, seen = [], []
+    blind = f.blind_launchers()
     for name, typ, fac, kind, u in f.placed:
-        if fac == f.faction or f.late(name) or f.late(re.sub(r"_\d+$", "", name)):
+        if fac == f.faction or name in blind or f.late(name) or f.late(re.sub(r"_\d+$", "", name)):
             continue
         launchers = [w for w in f.aa_weapons(typ) if w.get("kind") == "launcher"] if kind != "aircraft" else []
         if not launchers:
@@ -1101,7 +1107,7 @@ def view(spec, mission, brief, variant=None, small_map=False):
                        "rows": prow, "need": f.need_of(e, len(prow)),
                        "need_text": "" if f.need_of(e, len(prow)) == len(prow) else f"any {f.need_of(e, len(prow))} of {len(prow)}"})
     # every other armed enemy, one row per type (and per name the brief gives), the longest reach first
-    kept = {}
+    kept, blind = {}, f.blind_launchers()
     for uid in guards:
         armed = f.armed_types(uid)
         for typ in armed:   # a mixed group gets a row per type, so that its air defence is not taken for another tank
@@ -1113,7 +1119,8 @@ def view(spec, mission, brief, variant=None, small_map=False):
         w = max(aa, key=lambda w: w["range_m"][1]) if aa else None
         n_units = sum(f.armed_types(u)[typ] for u in uids)
         spots = list(dict.fromkeys(here(f.position(u)) for u in uids if f.position(u)))
-        note = next((b["targets"][u]["note"] for u in uids if b["targets"].get(u, {}).get("note")), "") or (f"{w['name']} {range_text(w['range_m'])}" if w else "")
+        silent = all(m in blind for u in uids for m in f.members(u))
+        note = next((b["targets"][u]["note"] for u in uids if b["targets"].get(u, {}).get("note")), "") or ("no radar: should not fire" if silent else f"{w['name']} {range_text(w['range_m'])}" if w else "")
         extras.append({"reach": w["range_m"][1] if w else 0, "n": "", "req": False, "label": f"{n_units}x {label}" if n_units > 1 else label, "unit": ", ".join(uids),
                        "near": ", ".join(spots[:2]) + (f" +{len(spots) - 2}" if len(spots) > 2 else ""), "spots": ", ".join(spots),
                        "note": note, "has_note": True})
