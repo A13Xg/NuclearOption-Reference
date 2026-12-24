@@ -1690,12 +1690,51 @@
   },
   {
    "id": "air.q4d-air-no-shots",
-   "text": "No Q-4D fired at an enemy aircraft. An AI UCAV1 with the air preset passed about 1.4 km from an enemy AI Fighter1 (Revoker), had it as its locked target for 10 s from then until about 4 km, fired nothing, and flew to its faction's airbase; a Q-4D (A2A) from a C-75 locked the same Fighter1 at over 40 km for the same 10 s and did the same. A second Fighter1 that appeared later was never locked by any of them.",
+   "text": "No Q-4D fired at an enemy aircraft in this run (with a friendly radar truck one does: air.q4d-radar-lock). An AI UCAV1 with the air preset passed about 1.4 km from an enemy AI Fighter1 (Revoker), had it as its locked target for 10 s from then until about 4 km, fired nothing, and flew to its faction's airbase; a Q-4D (A2A) from a C-75 locked the same Fighter1 at over 40 km for the same 10 s and did the same. A second Fighter1 that appeared later was never locked by any of them.",
    "entities": [
     "aircraft"
    ],
    "status": "observed",
    "runs": "one played run (playtest_01, December 2026)"
+  },
+  {
+   "id": "air.q4d-radar-lock",
+   "text": "An air-preset AI UCAV1 (it has no radar of its own) met one Primeva Fighter1 10 km head-on at 3,500 m, nothing else flying but a distant player, in two missions that differed only in the Boscali truck below the drone's start. With an HLT Radar Truck (HLT-R) it locked the Fighter1 6.5 s after appearing at 7.4 km and fired an AAM-29 at 6.7 km and an IRM-S2 at 4.8 km at it (and an IRM-S2 at the AGM-68 the Fighter1 had fired at the truck, which missed); the Fighter1's pilot ejected and it was lost 19 s after it appeared. With an HLT Flatbed (HLT-L) instead it had no lock until the two passed 0.2 km apart, held the Fighter1 as its target for less than 20 s out to about 5 km, fired nothing and flew towards its airbase.",
+   "entities": [
+    "aircraft",
+    "UCAV1"
+   ],
+   "status": "observed",
+   "runs": "one played run each way on Inverno (playtest_03a without and playtest_03b with the radar truck, December 2026)"
+  },
+  {
+   "id": "air.q4d-radar-lanes",
+   "text": "Four air-preset AI UCAV1 flew head-on at a Fighter1 each, in lanes 50 km or more apart, with one friendly HLT-R beside the fourth. The fourth fired two AAM-29 at about 11 km and an IRM-S2 at about 9 km, at its Fighter1 and at the AGM-68 that had fired; one AAM-29 and the AGM-68 left the recording together, and the Fighter1 survived. The three far from the truck (starting 5, 10 and 20 km from their Fighter1) fired nothing, although two of them took their own Fighter1 as target from 0.9 and 1.7 km, just after passing it.",
+   "entities": [
+    "aircraft",
+    "UCAV1"
+   ],
+   "status": "observed",
+   "runs": "one played run on Inverno (playtest_02, December 2026)"
+  },
+  {
+   "id": "ai.air-targets-mapwide",
+   "text": "AI aircraft take targets across the map, so lanes 50 km apart in one mission are not separate: UCAV1 locked Fighter1 of other lanes up to 136 km away, and five Primeva Fighter1, each with a DestroyUnits objective on a flatbed truck of its own, all chose one HLT-R 17 to 135 km away instead. Test one matchup per mission.",
+   "entities": [
+    "aircraft",
+    "file.objective.DestroyUnits"
+   ],
+   "status": "observed",
+   "runs": "one played run on Inverno (playtest_02, December 2026)"
+  },
+  {
+   "id": "ai.revoker-air-kill",
+   "text": "A Boscali AI Fighter1 with the air preset, 20 km head-on from a Primeva Fighter1, locked it at 18.0 km, fired one AAM-36 at about 17 km 7 s after both appeared, and the Primeva Fighter1 was lost 40 s after it appeared. It fired a second AAM-36 at another Fighter1 75 km away, which left the recording after 10 s without a hit.",
+   "entities": [
+    "aircraft"
+   ],
+   "status": "observed",
+   "runs": "one played run on Inverno (playtest_02, December 2026)"
   },
   {
    "id": "ai.revoker-base-and-objective",

@@ -503,6 +503,9 @@ def use_unit(e):
         print(f"  loadout: one mount key per station (LOADOUT above), or a preset: {', '.join(loadouts.fillable(key))} (roles it can fill), 'empty', 'hook', ROLE_hook (with the tail hook); 'armed' is retired")
         print(f"  as the player: {ENGINE} set NAME player '{{\"faction\":\"Boscali\",\"aircraft\":{{\"type\":\"{key}\",\"at\":{{\"x\":0,\"z\":0}},\"alt\":5000}}}}'")
         print("  AI aircraft need an airbase of their faction to land at, or they eject within about 20 s")
+    for f in library.facts().values():   # what play showed of this type itself
+        if key in f["entities"]:
+            print(f"  SEEN IN PLAY {f['id']}: {f['text']}")
     cid = f"unit.{kind}"
     if cid in library.components():
         print_pitfalls(cid)

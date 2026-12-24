@@ -210,6 +210,27 @@ def sam_sites(us):
     return out
 
 
+DRONE_RADAR_M = 50000.0   # a UCAV1 fired with a radar truck a few km away; those 60 km or more from one, or without one, never fired (facts air.q4d-radar-lock, air.q4d-radar-lanes)
+
+
+def drone_radar(mission, us):
+    """AI Q-4Ds (UCAV1, no radar of their own) with only air-to-air missiles that, by the test runs, will not fire at aircraft: no radar truck of their faction near."""
+    from nomlib import loadouts
+    keys = {a.get("UniqueName"): [s.get("Key", "") for s in (a.get("savedLoadout") or {}).get("Selected", []) if isinstance(s, dict)]
+            for a in mission.get("aircraft", []) if not a.get("playerControlled")}
+    out = []
+    for u in us:
+        roles = loadouts.roles_of_keys(keys.get(u["id"], [])) if u["type"] == "UCAV1" else ()
+        if "air" not in roles or "strike" in roles:   # with AGM-48 too it still has its ground task
+            continue
+        d = radar_near(u, us)
+        if d is None or d > DRONE_RADAR_M:
+            out.append({"check": "drones", "text": f"{u['id']} ({u['info']['name']}) carries only air-to-air missiles and has " + ("no radar truck of its faction" if d is None else f"its nearest radar truck {d / 1000:.0f} km away")
+                                                   + ": it has no radar, and in play such a Q-4D saw an enemy aircraft only when passing it and never fired. Put an HLT-R or Truck2-R of its faction near where it "
+                                                   "fights, give the air task to a Fighter1 (it has its own radar), or give the Q-4D its strike loadout"})
+    return out
+
+
 def _is_sam(u):
     """A vehicle or ship with a missile launcher the game scores anti-air (0.3 or more): SAMs, not guns."""
     return u["list"] != "aircraft" and any(w["kind"] == "launcher" and w["anti_air"] >= 0.3 for w in u["info"]["weapons"])
@@ -838,7 +859,7 @@ def playability(mission, g, ends=()):
         else:
             u["earliest"] = r.get("at") if r.get("at") is not None else r.get("earliest", 0.0)
     return (feasibility(mission, g, us, mp) + threats(mission, g, us, list(ends), mp) + start_exposure(mission, g, us, mp) + allies(mission, g, us, mp)
-            + events(mission, g, list(ends)) + sam_sites(us) + turnaround(mission, g, us, mp) + support(mission, g, us, mp) + difficulty(mission, g, us, mp)
+            + events(mission, g, list(ends)) + sam_sites(us) + drone_radar(mission, us) + turnaround(mission, g, us, mp) + support(mission, g, us, mp) + difficulty(mission, g, us, mp)
             + sam_density(mission, g, us, mp) + _depth(mission, g, us, mp))
 
 
