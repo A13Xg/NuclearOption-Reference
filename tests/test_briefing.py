@@ -755,3 +755,34 @@ def test_many_types_of_enemy_get_the_variant_that_lists_them():
     for i, typ in enumerate(("MBT1", "RadarSAM1", "SAMTrailer1", "SPAAG2", "Linebreaker_IFV")):
         spec["units"].append({"kind": "vehicle", "id": f"E{i}", "type": typ, "faction": "Primeva", "at": {"auto": "land", "near": {"x": -28000 + 500 * i, "z": 22000}}})
     assert _variant(spec) == "full"
+
+
+def _with_struck_site():
+    """SMALL with a depot 60 km from the truck that the script removes, and no other word of it."""
+    spec = copy.deepcopy(SMALL)
+    spec["units"].append({"kind": "building", "id": "Depot", "type": "factory_large", "faction": "Primeva", "at": {"auto": "land", "near": {"x": 15000, "z": -15000}}})
+    spec["events"].append({"id": "Depot strike", "when": {"seconds": 240}, "do": [{"remove": ["Depot"]}, {"message": "Depot is gone."}]})
+    mission, _f = _facts(spec)
+    return spec, mission, small_brief(spec, mission)
+
+
+def test_a_named_site_that_is_no_target_is_on_the_map():   # control test: two of three struck sites were missing
+    spec, mission, brief = _with_struck_site()
+    assert any(w.startswith("sites:") and "Depot" in w for w in briefing.warnings(spec, mission, brief))
+    assert "DEPOT" not in briefing.view(spec, mission, brief)["map_svg"]
+    brief["sites"] = [{"label": "DEPOT", "at": "Depot"}]
+    assert briefing.problems(spec, mission, brief) == []
+    assert not any(w.startswith("sites:") for w in briefing.warnings(spec, mission, brief))
+    assert "DEPOT" in briefing.view(spec, mission, brief)["map_svg"]
+
+
+def test_the_ring_legend_names_only_rings_on_the_map():
+    spec = copy.deepcopy(SMALL)
+    spec["units"].append({"kind": "vehicle", "id": "Far SAM", "type": "Linebreaker_SAM", "faction": "Primeva", "at": {"auto": "land", "near": {"x": 25000, "z": -25000}}})
+    mission, _f = _facts(spec)
+    brief = small_brief(spec, mission)
+    assert not any(x["weapon"] == "IRM-S2" for x in briefing.view(spec, mission, brief)["map_legend"])
+    brief["sites"] = [{"label": "FAR", "at": "Far SAM"}]
+    spec["units"][-1]["at"]["near"] = {"x": -27000, "z": 22000}
+    mission, _f = _facts(spec)
+    assert any(x["weapon"] == "IRM-S2" for x in briefing.view(spec, mission, brief)["map_legend"])

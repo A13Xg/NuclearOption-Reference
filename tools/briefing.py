@@ -599,7 +599,7 @@ HELP = {
               "pace (optional pacing mark such as ~15:00, or ''), steps (2-4 sub-tasks of a specialised task, needed only when a smaller "
               "variant than the mission calls for is forced: they share the task's time)",
     "targets": "per target unit or group id: label (what the player calls it) and note (why it matters, 30 characters at most; '' to leave it out)",
-    "sites": "optional names for places on the map: [{label: SITE A, at: a target or enemy unit id}]; the dot holding that unit gets the name",
+    "sites": "optional names for places on the map: [{label: SITE A, at: a target or enemy unit id}]; the dot holding that unit gets the name, and a unit with no dot of its own (a site others strike) gets one",
     "rearm": "where and how to rearm, or '' when the player cannot",
     "surprises": "the page keeps later waves, arrivals and radio calls to itself: do not give them away in your words either",
     "success": "one sentence: what Mission Success takes",
@@ -807,6 +807,11 @@ def warnings(spec, mission, brief, variant=None):
     for e in f.failure_events:
         if e["id"] in brief.get("phases", {}) and e not in f.phases:
             out.append(f"phases.{e['id']}: this event ends the mission in failure, so it is shown under the ways to fail and not as a phase: its text is not used")
+    shown = {r for e in f.phases for r in f.rows_of(e)} | set(f.protected()) | {x["at"] for x in brief.get("sites", [])}
+    struck = {str(x) for e in f.events for a in _list(e.get("do")) if isinstance(a, dict) for x in _list(a.get("remove"))}
+    unseen = [uid for uid in f.enemy_ids() if uid in struck and uid not in shown and not f.armed_types(uid) and not f.late(uid)]
+    if unseen:
+        out.append(f"sites: the mission strikes {', '.join(unseen)} by event, but the map does not show it: if the briefing speaks of the place, name it in sites")
     on_board = f.carried()
     if on_board:
         for item in brief.get("loadout", []):
@@ -895,8 +900,13 @@ def _map(f, rows, others, start, size, names):
         p = f.position(uid)
         if p:
             marks.append({"x": p[0], "z": p[1], "cls": "other", "text": "", "name": names.get(uid, "")})
+    drawn = {r["unit"] for r in rows} | set(f.protected()) | set(others)
+    for uid, label in names.items():   # a site the brief names that is no target of the player's: on the map all the same
+        p = f.position(uid)
+        if p and uid not in drawn and not f.late(uid):
+            marks.append({"x": p[0], "z": p[1], "cls": "other", "text": "", "name": label, "frame": True})
     # air-defence rings, one per type and site
-    rings, seen, legend = [], [], []
+    rings, seen = [], []
     for name, typ, fac, kind, u in f.placed:
         if fac == f.faction or f.late(name) or f.late(re.sub(r"_\d+$", "", name)):
             continue
@@ -904,20 +914,17 @@ def _map(f, rows, others, start, size, names):
         if not launchers:
             continue
         w = max(launchers, key=lambda w: w["range_m"][1])
-        item = (w["range_m"][1], w["name"], f.is_ir(typ))
-        if item not in legend:
-            legend.append(item)
         p = f.pos[name]
         if not any(t == typ and math.dist(p, q) < 1500 for t, q in seen):
             seen.append((typ, p))
-            rings.append({"x": p[0], "z": p[1], "r": w["range_m"][1], "ir": f.is_ir(typ)})
+            rings.append({"x": p[0], "z": p[1], "r": w["range_m"][1], "ir": f.is_ir(typ), "weapon": w["name"]})
     bases = {}
     for ab in f.spec.get("airbases", []):
         e = native_airbase(ab.get("name")) if isinstance(ab, dict) else None
         if e and ab.get("owner"):
             bases[e["name"]] = "own" if ab["owner"] == f.faction else "enemy"
-    svg, grid_text = briefmap.draw(f.spec.get("map", ""), size, marks, start, rings, bases)
-    return svg, grid_text, [{"weapon": n, "range": f"{km(r)} km", "cls": "warn" if ir else "bad"} for r, n, ir in sorted(legend)]
+    svg, grid_text, shown = briefmap.draw(f.spec.get("map", ""), size, marks, start, rings, bases)
+    return svg, grid_text, [{"weapon": n, "range": f"{km(r)} km", "cls": "warn" if ir else "bad"} for r, n, ir in sorted({(r["r"], r["weapon"], r["ir"]) for r in shown})]
 
 
 def _full_map_height(b, n_rows, n_groups, calls, n_limfacs):

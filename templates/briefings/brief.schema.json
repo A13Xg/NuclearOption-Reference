@@ -80,7 +80,7 @@
         "type": "object", "required": ["label", "at"], "additionalProperties": false,
         "properties": {
           "label": {"type": "string", "minLength": 1, "maxLength": 10},
-          "at": {"type": "string", "minLength": 1, "description": "a target or enemy unit id; the map dot holding it gets the name"}
+          "at": {"type": "string", "minLength": 1, "description": "a target or enemy unit id; the map dot holding it gets the name, and a unit with no dot gets one"}
         }
       }
     },
