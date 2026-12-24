@@ -300,7 +300,7 @@ def support_points(mission, us, faction, map_name):
     owned = {a.get("UniqueName") for a in mission.get("airbases", []) if isinstance(a, dict) and a.get("faction") == faction}
     for a in vm.airbase_registry().get(map_name, []):
         if a["key"] in owned:
-            out += [{"kind": "rearm", "where": f"a Munitions Bunker of {a['key']}", "x": p["x"], "z": p["z"], "range_m": 300.0} for p in a.get("rearm_points", [])]
+            out += [{"kind": "rearm", "where": f"a Munitions Bunker of {a.get('display') or a['key']}", "x": p["x"], "z": p["z"], "range_m": 300.0} for p in a.get("rearm_points", [])]
     for u in us:
         if u["faction"] == faction and not u.get("stand_in"):
             for kind in ("rearm", "refuel"):
@@ -365,6 +365,23 @@ def relies_of(findings):
     return list(out.values())
 
 
+def strikers(mission, us, faction, targets):
+    """Ids of the faction's AI aircraft that carry an anti-surface weapon rated for the armour of every target and exist at the same time as one."""
+    if not targets:
+        return []
+    need = max(t["info"]["armor"] for t in targets)
+    by_id = {u["id"]: u for u in us}
+    out = []
+    for a in mission.get("aircraft", []):
+        u = by_id.get(a.get("UniqueName")) if isinstance(a, dict) else None
+        if not u or u["player"] or u["faction"] != faction or not any(overlaps(u, t) for t in targets):
+            continue
+        keys = [s.get("Key", "") for s in (a.get("savedLoadout") or {}).get("Selected", []) if isinstance(s, dict)]
+        if any(p["anti_surface"] >= 0.3 and (p["armour"] or 0.0) >= need for p in loadout_profiles(u["type"], keys)):
+            out.append(u["id"])
+    return sorted(out)
+
+
 def feasibility(mission, g, us, map_name=None):
     """Count check: the player's guided rounds against the targets the player's DestroyUnits objectives need. A target that point defence covers
     is counted as needing up to two more rounds (one per defending unit)."""
@@ -402,7 +419,12 @@ def feasibility(mission, g, us, map_name=None):
             out.append({"check": "feasibility", "text": f"{name!r} needs {n_air} aircraft destroyed, but the player's {pl['type']} carries no air-to-air missiles (guns only at best)"})
     best = max((p["armour"] for p in profs if p["anti_surface"] >= 0.3 and p["armour"] is not None), default=None)
     targets = {t for o in mission.get("objectives", []) if o.get("UniqueName") in names for t in o.get("targetUnits", []) if t in by_id and by_id[t]["list"] != "aircraft"}
-    if cannot:
+    helpers = strikers(mission, us, pf, [by_id[t] for t in cannot])
+    if cannot and helpers:   # the story's bombers carry what the player does not: AI aircraft choose their own targets
+        out.append({"check": "allies", "text": f"{len(cannot)} required target(s) ({', '.join(sorted(cannot)[:4])}{' ...' if len(cannot) > 4 else ''}) have armour tier {HARD_TIER:g} or more, beyond the player's weapons, and are left to "
+                                               f"friendly {', '.join(helpers[:4])}{' ...' if len(helpers) > 4 else ''}, which carry a weapon rated for them. AI aircraft choose their own targets and cannot be ordered to these: "
+                                               f"do not end the mission only on their hits (give another way to win, or the player a weapon rated {HARD_TIER:g} or more)"})
+    elif cannot:
         out.append({"check": "feasibility", "text": f"{len(cannot)} required target(s) ({', '.join(sorted(cannot)[:4])}{' ...' if len(cannot) > 4 else ''}) have armour tier {HARD_TIER:g} or more and the player's best "
                                                     f"air-to-ground weapon is rated {max(p['armour'] for p in ag if p['armour'] is not None):g}: a weapon rated below tier {HARD_TIER:g} never destroyed a tier-8 bunker in three tries (AGM-48, AGM-68, PAB-250; "
                                                     f"facts combat.armour-pairs-2, combat.armour-pairs-3), so the objective likely cannot be completed. Give the player a weapon rated {HARD_TIER:g} or more "
@@ -670,6 +692,22 @@ def _player_targets(mission, g, us, pf, surface_only=True):
     return out
 
 
+def raids(us, faction):
+    """The difficulty of a mission in which the player has nothing to destroy (an escort, a defence): one point per enemy aircraft of the largest raid,
+    the aircraft that appear at the same time (earlier raids are taken as dealt with). Nothing without enemy aircraft."""
+    waves = {}
+    for u in us:
+        if u["list"] == "aircraft" and u["faction"] not in ("", faction) and (u.get("earliest") or 0.0) < math.inf:
+            waves.setdefault(u.get("earliest") or 0.0, []).append(u["id"])
+    if not waves:
+        return []
+    ids = max(waves.values(), key=len)
+    rating = next(r for lim, r in DIFFICULTY if len(ids) < lim)
+    return [{"check": "difficulty", "rating": rating, "score": len(ids),
+             "text": f"about {rating.upper()} (score {len(ids)}; below 2 easy, 4 normal, 7 hard): the player has nothing to destroy, so the rating counts the enemy aircraft of the largest of {len(waves)} raid(s) "
+                     f"({', '.join(sorted(ids)[:5])}{' ...' if len(ids) > 5 else ''}). It does not count how hard the protected units are to keep alive"}]
+
+
 def difficulty(mission, g, us, map_name):
     """A rough rating of the hardest player DestroyUnits objective: one point per enemy air-defence unit that can engage an aircraft at the approach
     height above a target (approach_agl: the player's declared start height, else ATTACK_AGL_M; the weapon's target altitude band from the catalog, so a
@@ -712,7 +750,7 @@ def difficulty(mission, g, us, map_name):
         if worst is None or score > worst[0]:
             worst = (score, name, sams, air, pds)
     if worst is None:
-        return []
+        return [] if groups else raids(us, pf)
     score, name, sams, air, pds = worst
     rating = next(r for lim, r in DIFFICULTY if score < lim)
 

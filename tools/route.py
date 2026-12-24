@@ -1,7 +1,9 @@
-"""Plan a ground route over drivable terrain: python tools/route.py X0 Z0 X1 Z1 [--map Terrain1] [--max-slope 0.25] [--json]
+"""Plan a ground route: python tools/route.py X0 Z0 X1 Z1 [--map Terrain1] [--off-road] [--max-slope 0.25] [--json]
 
-Searches the ground grid (world/terrain) on a 200 m grid for the shortest path that stays on land above 15 m and never climbs more than
---max-slope between neighbouring cells, then thins it to waypoints (a spec route: [{"x", "z"}, ...]).
+By road first: vehicles path-find over the map's road network (fact ai.vehicle-roads), so when a road joins the two ends (tools/roads.py) the route is
+those two points, and the game finds the way between them, bridges included (no bridge crossing was played: unk.vehicle-bridges). A road way steeper than
+--max-slope is not used. Without a road, or with --off-road, it searches the ground grid (world/terrain) on a 200 m grid for the shortest path that stays
+on land above 15 m and never climbs more than --max-slope between neighbouring cells, then thins it to waypoints (a spec route: [{"x", "z"}, ...]).
 15 m is a design margin that keeps routes clear of the coast (the compiler warns only below 2 m, compile.LOW_GROUND_M); check the build's route-leg warnings.
 """
 import argparse
@@ -10,6 +12,7 @@ import json
 import math
 import sys
 
+import roads
 import terrain
 
 STEP = 200.0
@@ -68,6 +71,18 @@ def plan(map_name, start, goal, max_slope=0.25, step=STEP):
     return _thin(map_name, pts, max_slope)
 
 
+def by_road(map_name, start, goal, max_slope=0.25):
+    """The road way (roads.path) between two points, or None when no road joins them, it is steeper than max_slope, or the way from an end to the road
+    is not drivable straight (on the sea, or too steep)."""
+    r = roads.path(map_name, start, goal)
+    if r is None or r["max_grade"] > max_slope:
+        return None
+    for a, b in ((start, r["points"][0]), (r["points"][-1], goal)):
+        if math.dist(a, b) > roads.ON_ROAD_M and not _clear(map_name, a, b, max_slope):
+            return None
+    return r
+
+
 def grade(map_name, a, b):
     """Steepest grade across any 100 m of the straight leg a-b, sampled every 25 m (the measure missionEngine's route legs report); None when the leg leaves the land."""
     d = math.dist(a, b)
@@ -106,18 +121,21 @@ def main(argv=None):
     ap.add_argument("z1", type=float)
     ap.add_argument("--map", default="Terrain1")
     ap.add_argument("--max-slope", type=float, default=0.25)
+    ap.add_argument("--off-road", action="store_true", help="search the ground grid even when a road joins the two ends")
     ap.add_argument("--json", action="store_true", help="print the spec route only")
     a = ap.parse_args(argv)
-    path = plan(a.map, (a.x0, a.z0), (a.x1, a.z1), a.max_slope)
+    road = None if a.off_road else by_road(a.map, (a.x0, a.z0), (a.x1, a.z1), a.max_slope)
+    path = [(a.x0, a.z0), (a.x1, a.z1)] if road else plan(a.map, (a.x0, a.z0), (a.x1, a.z1), a.max_slope)
     if path is None:
-        print("no route stays under the slope limit; raise --max-slope or move an end", file=sys.stderr)
+        print("no road joins the two ends and no route stays under the slope limit; raise --max-slope or move an end", file=sys.stderr)
         return 1
     route = [{"x": int(p[0]), "z": int(p[1])} for p in path]
     if a.json:
         print(json.dumps(route))
     else:
         km = sum(math.dist(path[i], path[i + 1]) for i in range(len(path) - 1)) / 1000
-        print(f"{len(route)} waypoints, {km:.1f} km:")
+        print(f"by road: {road['length_m'] / 1000:.1f} km, steepest {road['max_grade'] * 100:.0f} %" + (f", {road['bridge_m'] / 1000:.1f} km on bridges (not played: unk.vehicle-bridges)" if road["bridge_m"] else "") + ":"
+              if road else f"{len(route)} waypoints, {km:.1f} km off the roads:")
         for p in route:
             print(f"  ({p['x']}, {p['z']})  ground {terrain.height_at(a.map, p['x'], p['z']):.0f} m")
         print("spec route:", json.dumps(route))

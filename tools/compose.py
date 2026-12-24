@@ -11,7 +11,7 @@
               and reports placed against asked (exit 1 when fewer fit); it never widens the area or the spacing by itself. A StratoLance launcher (SAMTrailer1,
               Truck2-RSAM) gets the faction's radar truck 40 m away. --avoid keeps every site avoid-m from those units, groups or events of the spec FILE.
   column  --id ID --faction F --type T --count N X0 Z0 X1 Z1 [--map M]
-              A convoy whose route is planned over drivable ground (tools/route.py), so it arrives instead of stopping at a coast.
+              A convoy whose route is planned by tools/route.py: by road (bridges included) when one joins the ends, else over drivable ground.
   patrol  --id ID --faction F --type T --leg X Z HEADING [--leg ...] [--agl M] [--speed MS] [--every S] [--loadout L]
               A "patrol" of AI aircraft is only a set of spawns: the game gives an AI aircraft no waypoints, only a spawn position and a heading, so
               each --leg is one aircraft spawned at X Z flying HEADING (compass degrees); where it flies after that is the game's AI. --every S holds
@@ -241,7 +241,8 @@ def sites(id, faction, type, count, centre, radius, spacing, map_name="Terrain1"
 
 def column(id, faction, type, count, start, goal, map_name="Terrain1", spacing=70, max_slope=0.25):
     """A convoy unit with a planned route; ValueError when no drivable route exists between the two points."""
-    path = _route.plan(map_name, tuple(start), tuple(goal), max_slope)
+    by_road = _route.by_road(map_name, tuple(start), tuple(goal), max_slope)
+    path = [tuple(start), tuple(goal)] if by_road else _route.plan(map_name, tuple(start), tuple(goal), max_slope)
     if path is None:
         raise ValueError(f"no route from {tuple(start)} to {tuple(goal)} stays under a slope of {max_slope}")
     return {"kind": "convoy", "id": id, "type": type, "faction": faction, "count": count, "spacing": spacing,

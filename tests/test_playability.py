@@ -268,3 +268,12 @@ def test_a_radar_at_zero_metres_is_near():   # review: `radar_near(...) or 1e9` 
 def test_a_weapon_missing_from_the_catalog_has_no_seeker_crash():   # review: .get on None for a unit weapon with no range data and no catalog entry
     from nomlib import analysis
     assert analysis.weapon_profile({"name": "Not A Real Missile"})["seeker"] is None
+
+
+def test_an_escort_is_rated_by_its_largest_raid():
+    from nomlib import analysis
+    ac = {"list": "aircraft", "faction": "Primeva"}
+    us = [{**ac, "id": "A", "earliest": 60.0}, {**ac, "id": "B", "earliest": 60.0}, {**ac, "id": "C", "earliest": 600.0}, {**ac, "id": "P", "faction": "Boscali"}]
+    (row,) = analysis.raids(us, "Boscali")
+    assert row["score"] == 2 and row["rating"] == "normal"
+    assert analysis.raids(us[3:], "Boscali") == []

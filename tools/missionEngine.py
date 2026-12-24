@@ -597,7 +597,9 @@ def print_relies_and_placement(report):
     for uid, legs in report.get("routes", {}).items():
         km = sum(l["length_m"] for l in legs) / 1000
         last = legs[-1]["arrives_s"] if legs else None
-        print(f"  route {uid}: {len(legs)} leg(s), {km:.1f} km, steepest {max(l['max_grade'] for l in legs) * 100:.0f} % over 100 m"
+        roadm, bridge = sum(l["length_m"] for l in legs if l.get("road")), sum(l.get("bridge_m", 0) for l in legs)
+        print(f"  route {uid}: {len(legs)} leg(s), {km:.1f} km" + (" by road" if legs and roadm == sum(l["length_m"] for l in legs) else f" ({roadm / 1000:.1f} km by road)" if roadm else "")
+              + (f", {bridge / 1000:.1f} km on bridges" if bridge else "") + f", steepest {max(l['max_grade'] for l in legs) * 100:.0f} % over 100 m"
               + (f", at {'the planned pace (pace: drive)' if legs[-1].get('paced') else 'top speed'} reaches the end at {last} s after it exists" if last is not None else "")
               + "".join(f"; leg {i + 1} starts when {l['after']} completes" for i, l in enumerate(legs) if l.get("after")))
     for mv in report.get("auto_moves", []):
