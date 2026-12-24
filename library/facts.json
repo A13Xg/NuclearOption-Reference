@@ -1889,6 +1889,34 @@
    "runs": "read in the game's code and data, version 0.35.4; not flown"
   },
   {
+   "id": "econ.ai-launch-choice",
+   "text": "At each 5 s look the faction AI goes through the aircraft types of its supplies in random order and launches the first one that one of its airbases has a fitting hangar for: cost and stock size do not weigh, so fewer types in the supplies means more of each. A launch lowers that type's supply count by 1 and charges the faction's funds nothing.",
+   "entities": [
+    "faction",
+    "aircraft"
+   ],
+   "status": "code",
+   "runs": "read in the game's code and data, version 0.35.4; not flown"
+  },
+  {
+   "id": "ai.tarantula-cargo",
+   "text": "A QuadVTOL1 the faction AI launches draws one of six loadouts evenly: gunship, LightTruck1_AT with LightTruck1_AA, 6x6_1_AA, 6x6_1_AT, repair or naval rearming. The vehicles come with the loadout and are not taken from the vehicle supplies. With combat vehicles aboard it drops them short of the nearest known enemy ground unit, or at the closest objective position when that is nearer.",
+   "entities": [
+    "QuadVTOL1"
+   ],
+   "status": "code",
+   "runs": "read in the game's code and data, version 0.35.4; not flown"
+  },
+  {
+   "id": "ai.medusa-loadout",
+   "text": "An EW1 the faction AI launches gets a random allowed weapon on each station, so only about one in four carries JammingPod1. One placed in the mission with its own loadout keeps that loadout. An AI EW1 with a jammer and ARM1 mounts uses both, on radiating targets its side knows of.",
+   "entities": [
+    "EW1"
+   ],
+   "status": "code",
+   "runs": "read in the game's code and data, version 0.35.4; not flown"
+  },
+  {
    "id": "econ.reserve-vehicles",
    "text": "A faction's vehicle supplies leave its depots only while a type's count is above reserveVehicles, a faction field of the current format that is 2 when omitted: a supply of 1 or 2 of a vehicle never deploys unless the mission sets reserveVehicles lower.",
    "entities": [
