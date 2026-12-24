@@ -43,6 +43,12 @@ def _counter(items):
     return dict(sorted(collections.Counter(items).items(), key=lambda x: (-x[1], x[0])))
 
 
+def _joinable_side(m):
+    """The faction a player joins when no player aircraft is placed: the only joinable one, else None."""
+    fs = [f.get("factionName") for f in m.get("factions", []) if isinstance(f, dict) and not f.get("preventJoin")]
+    return fs[0] if len(fs) == 1 else None
+
+
 def metrics_of(m, g):
     """The numbers describing a mission. g is the graph analysis (or None when it could not be made)."""
     units = {k: [u for u in m.get(k, []) if isinstance(u, dict)] for k in LISTS}
@@ -65,7 +71,7 @@ def metrics_of(m, g):
     for o in objectives:
         for n in o.get("Outcomes", []) or []:
             listed_by[n].append(o)
-    player_faction = players[0].get("faction") if players else None
+    player_faction = players[0].get("faction") if players else _joinable_side(m)
     ends = []
     for o in outcomes:
         if o.get("Type") != "EndGame":
@@ -83,7 +89,8 @@ def metrics_of(m, g):
         "units": {"total": len(everything), "by_list": {k: len(us) for k, us in units.items() if us}, "by_type": _counter(u.get("type") for _, u in everything)},
         "sides": sides_out,
         "BLUFOR_count": sides_out["BLUFOR"]["total"], "OPFOR_count": sides_out["OPFOR"]["total"], "Neutral_count": sides_out["Neutral"]["total"],
-        "player": {"count": len(players), "aircraft": [u.get("type") for u in players], "faction": player_faction, "side": side_of(player_faction) if players else None},
+        "player": {"count": len(players), "aircraft": [u.get("type") for u in players], "faction": player_faction, "side": side_of(player_faction) if player_faction else None,
+                   "spawn": not players and vm.player_spawn_status(m) in ("verified", "potential")},
         "airbases": {"total": len(airbases), "by_owner": _counter(a.get("faction") or "(none)" for a in airbases)},
         "objectives": {"total": len(objectives), "hidden": sum(1 for o in objectives if o.get("Hidden"))},
         "triggers": {"total": len(triggers), "by_type": _counter(o.get("Type") for o in triggers), "by_side": _counter(side_of(o.get("Faction")) for o in triggers)},
@@ -106,7 +113,9 @@ def metrics_of(m, g):
             e["conditional"] = e["objective"] is not None and certain.get(e["objective"]) is False
         wins = [e for e in ends if (e["player_sees"] or e["end_type"]) == "Victory"]
         res["success"] = ("conditional" if all(e["conditional"] for e in wins) else "certain") if wins else None
-        res["timeline_summary"] = {"events": len(tl), "last_certain_s": max(certain_ends) if certain_ends else None,
+        fired = {r["objective"]: r.get("fires_at") for r in tl if r.get("certain")}
+        over = [fired[e["objective"]] + (e["delay_s"] or 0) for e in ends if fired.get(e["objective"]) is not None]   # the mission is over by then: a later timer never matters
+        res["timeline_summary"] = {"events": len(tl), "last_certain_s": min(max(certain_ends), *over) if certain_ends and over else max(certain_ends) if certain_ends else None,
                                    "event_dependent": sum(1 for r in tl if not r.get("certain"))}
     return res
 
@@ -242,7 +251,7 @@ def to_text(rep, source=None, timeline=False, metrics_only=False):
         lines.append(f"  {side:<11} {v['total']}" + (f" ({v['faction']})" if v["faction"] else "") + (f": {_fmt_dict(v['by_list'])}" if v["total"] else ""))
     if u.get("max_simultaneous_by_faction"):
         lines.append(f"  most at once by faction  {_fmt_dict(u['max_simultaneous_by_faction'])}")
-    lines.append(f"  player      {p['count']} aircraft" + (f": {', '.join(p['aircraft'])} ({p['faction']}, {p['side']})" if p["count"] else " (nobody to fly: add a player aircraft or an airbase to spawn at)"))
+    lines.append(f"  player      {p['count']} aircraft" + (f": {', '.join(p['aircraft'])} ({p['faction']}, {p['side']})" if p["count"] else " placed: the player picks one at a spawn of their faction" if p.get("spawn") else " (nobody to fly: add a player aircraft or an airbase to spawn at)"))
     lines.append(f"  airbases    {m['airbases']['total']}" + (f" ({_fmt_dict(m['airbases']['by_owner'])})" if m["airbases"]["total"] else ""))
     lines.append(f"  triggers    {m['triggers']['total']}: {_fmt_dict(m['triggers']['by_type'])}   (by side: {_fmt_dict(m['triggers']['by_side'])}; hidden {m['objectives']['hidden']})")
     lines.append(f"  outcomes    {m['outcomes']['total']}: {_fmt_dict(m['outcomes']['by_type'])}")

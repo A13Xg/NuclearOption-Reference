@@ -143,3 +143,10 @@ def test_vehicle_on_low_ground_is_warned_and_over_water_refused():   # December 
     wet = dict(low, id="Wet", at=SEA)
     ok, detail = build(spec_with(units=[wet]))
     assert not ok and "water" in detail
+
+
+def test_auto_land_keeps_off_taxiways():
+    import places
+    units = [{"kind": "vehicle", "id": f"T{i}", "type": "MBT1", "faction": "Boscali", "at": {"auto": "land", "near": {"airbase": "Maris Airport"}, "spacing": 200}} for i in range(6)]
+    rows = report(spec_with(units=units))["placement"]
+    assert not any(places.on_any_taxiway("Terrain1", r["x"], r["z"]) for r in rows if r["list"] == "vehicles")

@@ -107,3 +107,30 @@ def test_a_miss_says_the_players_aircraft_is_not_counted():
     mission = compile_spec(spec_with(units=[]))["mission"]
     rows = intent.compare({"units": {"Boscali": {"types": {"Fighter1": 1}}}}, mission, verify(mission))
     assert not rows[0]["ok"] and "player's own aircraft is not counted" in rows[0]["got"]
+
+
+def _pick_at_maris():
+    """No player aircraft placed, one side joinable, faction money set, a base to capture and a convoy whose last pace timer outlives the mission."""
+    from helpers import spec_with
+    s = spec_with(units=[{"kind": "vehicle", "id": "Truck", "type": "Truck2-T", "faction": "Primeva", "pace": "drive", "at": {"auto": "land", "near": {"x": 12000, "z": 25000}},
+                          "route": [{"x": 12500, "z": 25500}, {"x": 13000, "z": 26000}]}],
+                  airbases=[{"name": "Maris Airport", "owner": "Boscali"}, {"name": "Sandrift Airbase", "owner": "Primeva"}],
+                  events=[{"id": "Base", "when": {"captured": ["Sandrift Airbase"]}, "do": [{"end": {"result": "Victory"}}]},
+                          {"id": "Clock", "when": {"seconds": 1200}, "do": [{"end": {"result": "Defeat"}}]}],
+                  settings={"factions": {"Boscali": {"startingBalance": 100, "preventJoin": False}, "Primeva": {"preventJoin": True, "restrictions": {"aircraft": ["Darkreach"], "weapons": []}}}})
+    s["player"] = {"faction": "Boscali"}
+    return s
+
+
+def test_a_player_who_picks_an_aircraft_has_a_side_and_an_end():
+    from verification import to_text, verify
+    out = compile_spec(_pick_at_maris())
+    rep = verify(out["mission"])
+    rows = {r["item"]: r for r in intent.compare({"player": {"faction": "Boscali"}, "time_s": {"max": 1300}}, out["mission"], rep)}
+    assert rows["player.faction"]["ok"] and rows["time_s"]["ok"], rows
+    assert "the player picks one at a spawn" in to_text(rep) and "nobody to fly" not in to_text(rep)
+
+
+def test_the_economy_and_the_shop_are_relied_on():
+    ids = {r["id"] for r in compile_spec(_pick_at_maris())["report"]["relies_on"]}
+    assert {"unk.economy", "unk.restrictions-purchase", "unk.player-aircraft-choice", "unk.spawn-points"} <= ids, ids
