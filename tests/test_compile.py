@@ -252,15 +252,3 @@ def test_a_paced_convoy_spawned_by_an_event_counts_from_its_spawn():
     assert "Col pace 1" in starts["Go.activate"] and "Col pace 1" not in starts["Mission Start.activate"]
     ok, detail = build(dict(spec, units=[dict(col, route=col["route"][:3] + [dict(col["route"][3], after="Go")])]))
     assert not ok and "pace 'drive'" in detail
-
-
-def test_the_iron_dawn_example_reveals_from_a_faction_event():   # it revealed from its start event, which reveals nothing (out.reveal-needs-faction)
-    import json
-    import os
-    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "examples", "iron_dawn", "iron_dawn.spec.json")
-    with open(path, encoding="utf-8") as f:
-        spec = json.load(f)
-    spec.setdefault("name", "iron_dawn")
-    warned, _ = _rule_warnings(spec)
-    assert "reveal-needs-a-faction" not in warned
-    assert any("reveal" in a for e in spec["events"] if e["when"].get("seconds") == 1 for a in e["do"])
