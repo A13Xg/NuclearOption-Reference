@@ -554,12 +554,30 @@ def supply_in_other_category(mission):
             for s in f.get("supplies", []) if isinstance(s, dict) and s.get("UnitType") in other]
 
 
+def supplies_held_back(mission):
+    """Starting supplies the faction AI never uses because their count does not exceed what it holds back (facts econ.reserve-vehicles, econ.ai-aircraft)."""
+    types, out = _data_init()["types"], []
+    for f in mission.get("factions", []):
+        if not isinstance(f, dict):
+            continue
+        air = (f.get("reserveAirframes") or 0) + (0 if f.get("preventJoin") else f.get("extraReservesPerPlayer", 1))
+        for s in f.get("supplies") or []:
+            key, n = (s.get("UnitType"), s.get("Count")) if isinstance(s, dict) else (None, None)
+            if not isinstance(n, int):
+                continue
+            if key in types["vehicles"] and n <= f.get("reserveVehicles", 2):
+                out.append(f"{f.get('factionName')}: {key} x{n} (holds back {f.get('reserveVehicles', 2)})")
+            elif key in types["aircraft"] and f.get("AIAircraftLimit", 6) > 0 and n <= air:
+                out.append(f"{f.get('factionName')}: {key} x{n} (holds back {air})")
+    return out
+
+
 _HELPERS = {f.__name__: f for f in (
     terrain_known, terrain_height, terrain_water, max_terrain_height_within, in_grid, station_count, station_options, mount_flag,
     aircraft_requires_event_content, known_type, known_supply, all_units, unknown_types, selected, waypoints_without_label, duplicate_names, duplicate_names_across_lists, unknown_fields,
     exclusive_station_conflicts, known_airbase, factions_with_airbase, airbase_entry_factions, known_mount, missing_outcomes,
     supply_in_other_category, ai_landing_unobserved, ai_without_place, ai_at_refusing_airbase, player_spawn_possible, dangling_references, empty_unit_names,
-    unknown_other_types, reveal_without_faction, routes_past_first_point)}
+    unknown_other_types, reveal_without_faction, routes_past_first_point, supplies_held_back)}
 
 
 # ---- rule evaluation ---------------------------------------------------------------------------------------------

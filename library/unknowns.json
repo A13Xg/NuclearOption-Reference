@@ -24,7 +24,7 @@
   },
   {
    "id": "unk.effects",
-   "text": "What ModifyFaction does (kill reward 2000 and income 500 showed nothing on the funds; ModifyEnvironment, RevealUnit and GiveScore were seen)",
+   "text": "What ModifyFaction does (kill reward 2000 and income 500 showed nothing on the funds; ModifyEnvironment, RevealUnit and GiveScore were seen). By the game's code income is paid only from the faction's own funds (econ.income) and playerJoinAllowance affects only players who join later",
    "entities": [
     "file.outcome.ModifyFaction"
    ],
@@ -56,7 +56,7 @@
   },
   {
    "id": "unk.spawn-points",
-   "text": "Player spawn at a ship other than the Annex carrier (spawn.player-carrier), at an airbase with no runway, or at any native airbase except Maris",
+   "text": "Player spawn at a ship other than the Annex carrier (spawn.player-carrier), at an airbase with no runway, or at any native airbase except Maris By the game's code a captured airbase works as a spawn (player.captured-base-spawn).",
    "entities": [
     "airbase.native",
     "ship"
@@ -87,7 +87,7 @@
   },
   {
    "id": "unk.restrictions-purchase",
-   "text": "What weapon and aircraft restrictions do to purchases and to AI aircraft",
+   "text": "What restrictions do in play. By the game's code a restricted aircraft is missing from the player's selection (player.shop) and the AI ignores the aircraft restriction (econ.ai-aircraft); weapons were not read.",
    "entities": [
     "faction"
    ],
@@ -118,7 +118,7 @@
   },
   {
    "id": "unk.economy",
-   "text": "Faction economy (startingBalance, income, AIAircraftLimit, reserves, starting supply) and AI limits in play",
+   "text": "Whether income and AI launches play as the game's code has them (econ.income, econ.ai-aircraft, econ.reserve-vehicles): income stops when the faction's funds run out, and vehicle supplies of reserveVehicles (default 2) or fewer stay in the depot.",
    "entities": [
     "faction"
    ],
@@ -263,13 +263,13 @@
   },
   {
    "id": "unk.hold-false-drive",
-   "text": "What makes a vehicle with holdPosition false and no waypoints move: it stayed put in three test runs, but in Altercation all 38 such vehicles advanced 3.5-12 km towards the enemy (fact ai.vehicle-hold-false-advance). Candidates: enemy ground forces or an enemy airbase within some distance, the faction's objectives, or hidden never-started DestroyUnits objectives listing enemy targets (Altercation has one per side). Three more stayed put for 21 minutes near an enemy airbase, near enemy tanks and alone (ai.hold-false-still-3), so neither an enemy airbase at 4 km nor enemy armour at 2.7 km is the trigger.",
+   "text": "Whether combat vehicles without a route advance as the game's code has it (ai.vehicle-without-route: to their side's nearest active objective, else the nearest known enemy ground unit). It fits both the 38 that advanced (ai.vehicle-hold-false-advance) and the ones that stayed (ai.hold-false-still-3).",
    "entities": [
     "unit.vehicle"
    ],
    "test": "headless",
    "value": "low",
-   "how": "Vehicles with holdPosition false, no waypoints, dropped from 60 m and placed on the ground; read their paths."
+   "how": "The same enemy group near a holdPosition false tank twice: once revealed at 1 s, once not; read which tank moves."
   },
   {
    "id": "unk.double-spawn",
@@ -374,7 +374,7 @@
   },
   {
    "id": "unk.hidden-objectives",
-   "text": "Whether a hidden DestroyUnits objective that nothing starts changes what the AI does. Hidden objectives that are started run and fire their outcomes (fact obj.hidden-started); the never-started kind has no effect on other objectives. The AI question is open: 18 of the 19 never-started objectives in the game's own missions are of this kind.",
+   "text": "Whether a hidden DestroyUnits objective that nothing starts changes what the AI does. Hidden objectives that are started run and fire their outcomes (fact obj.hidden-started); the never-started kind has no effect on other objectives. The AI question is open: 18 of the 19 never-started objectives in the game's own missions are of this kind. By the game's code an objective that is not running gives AI units no destination (ai.vehicle-without-route).",
    "entities": [
     "file.objective.DestroyUnits"
    ],
@@ -396,13 +396,13 @@
   },
   {
    "id": "unk.sam-network",
-   "text": "A StratoLance launcher fires with a radar truck (HLT-R or Truck2-R) of its faction 40-275 m away and not with one 300 m or more away or none (facts sam.stratolance-radar-distance, sam.stratolance-radar-near, sam.stratolance-radar-275, sam.stratolance-radar-300). One radar served two launchers (sam.shared-radar) and three (sam.shared-radar-3), and two sites engaged one target at once (sam.multi-site-engage). Open: the exact limit between 275 and 300 m, whether one radar serves more than three launchers, and how a full network plays.",
+   "text": "How a full StratoLance network plays. By the game's code a launcher takes the nearest friendly radar within 300 m and one radar serves any number of launchers (sam.radar-300-code), which fits the runs (sam.stratolance-radar-275, sam.stratolance-radar-300, sam.shared-radar-3).",
    "entities": [
     "vehicle"
    ],
    "test": "mixed",
    "value": "high",
-   "how": "Radar at 290 m; one radar with five launchers."
+   "how": "One radar with five launchers."
   },
   {
    "id": "unk.vehicle-route-following",
@@ -417,7 +417,7 @@
   },
   {
    "id": "unk.vehicle-bridges",
-   "text": "Whether AI ground vehicles cross the map's bridges. The game's road network has bridge sections joined to the roads on both sides, and its code path-finds every vehicle destination over that network (ai.vehicle-roads), so a convoy from Boscali Island to the mainland of Heartland should cross; no recorded vehicle has crossed one.",
+   "text": "Whether AI ground vehicles really cross the map's bridges. The game's code routes them over bridges and handles being on one (ai.vehicle-bridge-code); no recorded vehicle has crossed one.",
    "entities": [
     "vehicle",
     "vehicle.route"
@@ -438,14 +438,14 @@
   },
   {
    "id": "unk.player-aircraft-choice",
-   "text": "Which aircraft the player can buy at a spawn: the catalog gives each aircraft's rank and cost (cost_musd) from the game's files, and the settings give the starting rank (missionSettings.playerStartingRank) and the funds (faction playerJoinAllowance, startingBalance), but how the game compares them was not played; one run let the player buy an EW-25 Medusa at a carrier (fact spawn.player-carrier).",
+   "text": "Whether choosing and buying an aircraft plays as the game's code has it (player.shop, player.base-hangars, player.respawn): funds decide, not rank. One run let the player buy an EW-25 Medusa at a carrier (spawn.player-carrier).",
    "entities": [
     "shell.player",
     "shell.settings"
    ],
    "test": "player",
    "value": "high",
-   "how": "Spawn with no player aircraft at a faction airbase with playerStartingRank below and at an aircraft's rank, and join allowance below and above its cost; note which aircraft are offered."
+   "how": "Spawn with no player aircraft at a faction airbase with playerStartingRank below an affordable aircraft's rank; buy it, lose it, and buy again."
   },
   {
    "id": "unk.auto-town",
@@ -489,7 +489,7 @@
   },
   {
    "id": "unk.q4d-air-combat",
-   "text": "How dependable a Q-4D (UCAV1) with air-to-air missiles is against aircraft: with a friendly radar truck near it, it fired in both runs and shot down one of two Fighter1; without one near it never fired (air.q4d-radar-lock, air.q4d-radar-lanes). Not known: whether another radar carrier (a friendly fighter, ship or airbase) serves as well, how far away the truck may be, and whether a Q-4D fires at an aircraft it sees by itself when it is behind it.",
+   "text": "How dependable a Q-4D (UCAV1) with air-to-air missiles is against aircraft: with a friendly radar truck near it, it fired in both runs and shot down one of two Fighter1; without one it never fired (air.q4d-radar-lock, air.q4d-radar-lanes). By the game's code any friendly radar that sees the target serves (air.q4d-shared-picture); not flown.",
    "entities": [
     "aircraft"
    ],

@@ -158,6 +158,20 @@
       "type": "object",
       "required": false,
       "doc": "Editor: Restrictions. Present only when a restriction is set. Aircraft and weapons the faction is restricted from."
+    },
+    {
+      "name": "reserveVehicles",
+      "type": "integer",
+      "required": false,
+      "default": 2,
+      "doc": "Vehicles of each supply type the faction keeps in its depots: a type deploys only while its count is above this. The game uses 2 when the field is missing (fact econ.reserve-vehicles)."
+    },
+    {
+      "name": "ignoreCargoSupply",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "doc": "Loading vehicles as cargo does not draw on the faction's vehicle supply."
     }
   ],
   "lifecycle": "",
