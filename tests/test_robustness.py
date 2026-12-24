@@ -159,13 +159,13 @@ def test_a_crash_in_the_playability_analysis_is_a_warning_with_its_reason(monkey
     assert not verification.verify(mission, strict=True)["ok"]
 
 
-def test_the_playability_analysis_runs_cleanly_on_every_pattern_example_and_fixture():
+def test_the_playability_analysis_runs_cleanly_on_every_pattern_and_fixture():
     import glob
     import verification
     from nomlib import library
     from nomlib.compile import SpecError, compile_spec
     specs = [(f"pattern {k}", v) for k, v in library.patterns().items()]
-    for f in glob.glob(os.path.join(ROOT, "examples", "*", "*.spec.json")) + glob.glob(os.path.join(ROOT, "eval", "fixtures", "*.json")):
+    for f in glob.glob(os.path.join(ROOT, "eval", "fixtures", "*.json")):
         specs.append((os.path.relpath(f, ROOT), json.load(open(f, encoding="utf-8"))))
     assert len(specs) >= 15
     ran = 0

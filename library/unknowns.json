@@ -396,13 +396,13 @@
   },
   {
    "id": "unk.sam-network",
-   "text": "A StratoLance launcher fires with a radar truck (HLT-R or Truck2-R) of its faction 40-275 m away and not with one 300 m or more away or none (facts sam.stratolance-radar-distance, sam.stratolance-radar-near, sam.stratolance-radar-275, sam.stratolance-radar-300). One radar served two launchers (sam.shared-radar) and three (sam.shared-radar-3), and two sites engaged one target at once (sam.multi-site-engage). Open: the exact limit between 275 and 300 m, whether one radar serves more than three launchers, and how a full network (examples/deep_strike) plays.",
+   "text": "A StratoLance launcher fires with a radar truck (HLT-R or Truck2-R) of its faction 40-275 m away and not with one 300 m or more away or none (facts sam.stratolance-radar-distance, sam.stratolance-radar-near, sam.stratolance-radar-275, sam.stratolance-radar-300). One radar served two launchers (sam.shared-radar) and three (sam.shared-radar-3), and two sites engaged one target at once (sam.multi-site-engage). Open: the exact limit between 275 and 300 m, whether one radar serves more than three launchers, and how a full network plays.",
    "entities": [
     "vehicle"
    ],
    "test": "mixed",
    "value": "high",
-   "how": "Radar at 290 m; one radar with five launchers; play examples/deep_strike."
+   "how": "Radar at 290 m; one radar with five launchers."
   },
   {
    "id": "unk.vehicle-route-following",

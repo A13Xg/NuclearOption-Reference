@@ -1612,7 +1612,7 @@
     "weapon"
    ],
    "status": "observed",
-   "runs": "one played run (examples/deep_strike, December 2026)"
+   "runs": "one played run (deep_strike, an example mission since removed, December 2026)"
   },
   {
    "id": "ai.faction-fighter-replacement",
@@ -1622,7 +1622,7 @@
     "faction"
    ],
    "status": "observed",
-   "runs": "one played run (examples/deep_strike, December 2026)"
+   "runs": "one played run (deep_strike, an example mission since removed, December 2026)"
   },
   {
    "id": "replay.builtin-recorder",
