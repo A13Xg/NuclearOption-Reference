@@ -272,7 +272,7 @@ class Facts:
         self.by_id = {e["id"]: e for e in self.events}
         intent_ = spec.get("intent") if isinstance(spec.get("intent"), dict) else {}
         self.plan = {e["id"]: e for e in intent_.get("plan") or [] if isinstance(e, dict) and isinstance(e.get("id"), str)}   # the threat list (nomlib/plan.py)
-        self.unit_for = {uid: u["for"] for uid, u in self.units.items() if isinstance(u.get("for"), str) and u["for"] in self.plan}
+        self.unit_for = {uid: u["for"] for uid, u in self.units.items() if isinstance(u.get("for"), (str, dict))}   # a plan id, or {type: plan id} for a mixed group
         self.pos = {}
         self.placed = []   # (unique name, type, faction, list, unit) of every unit in the built file
         for k in UNIT_LISTS:
@@ -281,6 +281,7 @@ class Facts:
                 if "UniqueName" in u and "x" in p and "z" in p:
                     self.pos[u["UniqueName"]] = (float(p["x"]), float(p["z"]))
                     self.placed.append((u["UniqueName"], u.get("type"), u.get("faction"), k, u))
+        self.type_of = {name: typ for name, typ, *_ in self.placed}
         self._required = self._required_events()
         self.failure_events = [e for e in self.events if _ends(e, "Defeat")]
         # an event that only ends the mission in failure is something to prevent, never a phase the player ticks off
@@ -430,7 +431,7 @@ class Facts:
     def members(self, uid):
         u = self.units.get(uid)
         if u and u.get("kind") in GROUP_KINDS:
-            return [f"{uid}_{i}" for i in range(1, int(u.get("count", len(u.get("types") or [1]) if u["kind"] == "convoy" else 1)) + 1)]
+            return [f"{uid}_{i}" for i in range(1, int(u.get("count", len(u.get("types") or [1]))) + 1)]
         return [uid]
 
     def position(self, uid):
@@ -447,8 +448,24 @@ class Facts:
     def count(self, uid):
         return len(self.members(uid))
 
+    def types_in(self, uid):
+        """{type key: how many} of a unit or group as built: a convoy or cluster can mix types (tanks with their air defence)."""
+        out = {}
+        for m in self.members(uid):
+            t = self.type_of.get(m)
+            if t:
+                out[t] = out.get(t, 0) + 1
+        return out
+
+    def armed_types(self, uid):
+        """The types of a unit or group that carry a weapon, as types_in."""
+        return {t: n for t, n in self.types_in(uid).items() if self.weapons_of(t)}
+
     def type_label(self, uid):
         t = self.unit_type(uid)
+        mixed = self.types_in(uid) if t else {}
+        if len(mixed) > 1:
+            return " + ".join(f"{n}x {short_name(k)}" if n > 1 else short_name(k) for k, n in mixed.items())
         name = unit_name(t) if t else uid
         n = self.count(uid)
         return f"{n}x {name}" if n > 1 else name
@@ -512,7 +529,8 @@ class Facts:
     def plan_of(self, name):
         """The plan entry a placed unit answers (its spec unit, or the group it is a member of, names it with for), or None."""
         uid = name if name in self.unit_for else re.sub(r"_\d+$", "", name)
-        return self.plan.get(self.unit_for.get(uid))
+        pid = self.unit_for.get(uid)
+        return self.plan.get(pid.get(self.type_of.get(name)) if isinstance(pid, dict) else pid)
 
     def plan_rows(self):
         """Each plan entry's id, type, where and why, for the writer of the brief: why each threat is there."""
@@ -666,7 +684,7 @@ def pick_variant(f):
     rows = sum(len(f.rows_of(e)) for e in f.shown_phases())
     req_rows = sum(len(f.rows_of(e)) for e in req)
     targets = {r for e in f.phases for r in f.rows_of(e)}
-    armed = {f.unit_type(u) for u in f.enemy_ids() if u not in targets and not f.late(u) and f.weapons_of(f.unit_type(u))}
+    armed = {t for u in f.enemy_ids() if u not in targets and not f.late(u) for t in f.armed_types(u)}
     kinds = f.failure_kinds()
     # the clock alone is what the clock shows; a protected asset, a deadline on one task or a return to base is an instruction
     fails = [k for k in kinds if k["kind"] in ("asset", "task", "return")]
@@ -1019,7 +1037,7 @@ def view(spec, mission, brief, variant=None, small_map=False):
 
     # targets in phase order; required phases are numbered 1, 2 ...
     phase_ids = {r for e in f.phases for r in f.rows_of(e)}
-    guards = [uid for uid in f.enemy_ids() if uid not in phase_ids and f.weapons_of(f.unit_type(uid)) and not f.late(uid)]
+    guards = [uid for uid in f.enemy_ids() if uid not in phase_ids and f.armed_types(uid) and not f.late(uid)]
     phases, rows, n, pn = [], [], 0, 0
     for i, e in enumerate(f.shown_phases(), 1):
         req = f.required(e)
@@ -1039,9 +1057,7 @@ def view(spec, mission, brief, variant=None, small_map=False):
                 for g in guards:
                     q = f.position(g)
                     if q and math.dist(p, q) < 3000:
-                        name = short_name(f.unit_type(g))
-                        if name not in defended:
-                            defended.append(name)
+                        defended += [name for name in dict.fromkeys(short_name(t) for t in f.armed_types(g)) if name not in defended]
             defenders = " + ".join(defended)
             if len(defenders) > 28:   # the Defended cell is narrow: the first names and how many more kinds
                 fit = next(i for i in range(len(defended) - 1, 0, -1) if i == 1 or len(" + ".join(defended[:i])) <= 25)
@@ -1080,12 +1096,15 @@ def view(spec, mission, brief, variant=None, small_map=False):
     # every other armed enemy, one row per type (and per name the brief gives), the longest reach first
     kept = {}
     for uid in guards:
-        kept.setdefault((labels.get(uid) or short_name(f.unit_type(uid)), f.unit_type(uid)), []).append(uid)
+        armed = f.armed_types(uid)
+        for typ in armed:   # a mixed group gets a row per type, so that its air defence is not taken for another tank
+            label = labels.get(uid)
+            kept.setdefault((f"{label}: {short_name(typ)}" if label and len(armed) > 1 else label or short_name(typ), typ), []).append(uid)
     extras = []
     for (label, typ), uids in kept.items():
         aa = f.aa_weapons(typ) or f.weapons_of(typ)
         w = max(aa, key=lambda w: w["range_m"][1]) if aa else None
-        n_units = sum(f.count(u) for u in uids)
+        n_units = sum(f.armed_types(u)[typ] for u in uids)
         spots = list(dict.fromkeys(here(f.position(u)) for u in uids if f.position(u)))
         note = next((b["targets"][u]["note"] for u in uids if b["targets"].get(u, {}).get("note")), "") or (f"{w['name']} {range_text(w['range_m'])}" if w else "")
         extras.append({"reach": w["range_m"][1] if w else 0, "n": "", "req": False, "label": f"{n_units}x {label}" if n_units > 1 else label, "unit": ", ".join(uids),

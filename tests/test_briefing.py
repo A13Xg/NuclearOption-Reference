@@ -693,6 +693,21 @@ def test_every_armed_enemy_there_from_the_start_is_listed():
     assert [x["label"] for x in data["extras"]] == ["6x Spearhead MBT"]
 
 
+def test_a_mixed_group_lists_each_armed_type_in_it():   # its air defence is not taken for another tank, and an armed cluster is not left out
+    spec = copy.deepcopy(SMALL)
+    spec["units"] += [{"kind": "convoy", "id": "Column", "types": ["MBT1", "MBT1", "Linebreaker_SAM"], "faction": "Primeva", "for": {"MBT1": "tanks", "Linebreaker_SAM": "cover"},
+                       "route": [{"auto": "land", "near": {"x": -28000, "z": 22000}}, {"auto": "land", "near": {"x": -27000, "z": 22000}}]},
+                      {"kind": "cluster", "id": "Park", "types": ["RadarSAM1", "MBT1"], "count": 4, "faction": "Primeva", "radius": 60, "at": {"auto": "land", "near": {"x": -24000, "z": 25000}}}]
+    spec["intent"] = {"request": "tanks with air defence", "plan": [
+        {"id": "tanks", "side": "Primeva", "type": "MBT1", "where": "north", "why": "tanks"},
+        {"id": "cover", "side": "Primeva", "type": "Linebreaker_SAM", "where": "north", "why": "with air defence"}]}
+    mission, f = _facts(spec)
+    data = briefing.view(spec, mission, small_brief(spec, mission))
+    assert {x["label"] for x in data["extras"]} == {"2x Boltstrike", "Linebreaker SAM", "4x Spearhead MBT"}
+    assert f.type_label("Column") == "2x Spearhead MBT + Linebreaker SAM"
+    assert [f.plan_of(f"Column_{i}")["id"] for i in (1, 2, 3)] == ["tanks", "tanks", "cover"]
+
+
 def test_positions_are_the_games_grid_references(island):
     import grid
     data = briefing.view(*island)
