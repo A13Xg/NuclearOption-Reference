@@ -1,10 +1,8 @@
-"""Playability checks (December 2026): stale events (about), one spelling for weather and time, RELIES ON flags, the agl-inside-at error,
-and the briefing warning for timed calls a forced variant hides."""
+"""Playability checks (December 2026): stale events (about), one spelling for weather and time, RELIES ON flags, and the agl-inside-at error."""
 import copy
 
 import pytest
 
-import briefing
 from helpers import END, spec_with
 from nomlib.compile import SpecError, check_entry, compile_spec
 
@@ -111,17 +109,6 @@ def test_a_town_site_relies_on_the_untested_placement():
     except SpecError as e:   # no town near: the placement problem, not the flag, is the test's subject then
         pytest.skip(str(e))
 
-
-# ---- G8: forced variants and relative timed calls ------------------------------------------------------------------------------------------
-def test_a_forced_variant_warns_when_it_hides_a_relative_wave():
-    from test_briefing import SMALL, small_brief
-    spec = copy.deepcopy(SMALL)
-    spec["units"].append({"kind": "vehicle", "id": "Tank", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land", "near": {"x": -28000, "z": 22000}}})
-    spec["events"].append({"id": "Counterattack", "after": spec["events"][0]["id"], "when": {"seconds": 90}, "do": [{"spawn": ["Tank"]}]})
-    mission = compile_spec(copy.deepcopy(spec))["mission"]
-    b = small_brief(spec, mission)
-    assert any("Counterattack" in w for w in briefing.warnings(spec, mission, b, "basic"))
-    assert not any("Counterattack" in w for w in briefing.warnings(spec, mission, b, "full"))
 
 
 # ---- follow-up: unk.spawn-ships only when a container is spawned -------------------------------------------------------------------------------

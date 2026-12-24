@@ -237,19 +237,33 @@ def test_air_start_fixes_the_aircraft():
     assert any("flies the A-19 Brawler" in p for p in briefing.problems(SMALL, mission, b))
 
 
-def test_timed_arrivals_make_it_full_and_show_on_the_time_bar():
+def test_a_later_wave_is_never_given_away():
     spec = copy.deepcopy(SMALL)
-    spec["units"].append({"kind": "vehicle", "id": "Tank", "type": "MBT1", "faction": "Primeva",   # absent until the event spawns it
-                          "at": {"auto": "land", "near": {"x": -28000, "z": 22000}}})
-    spec["events"].insert(1, {"id": "Armour arrives", "when": {"seconds": 240}, "do": [{"spawn": ["Tank"]}, {"message": "Armour on the road"}]})
+    for name in ("Tank", "Wave SAM"):   # absent until the event spawns them
+        spec["units"].append({"kind": "vehicle", "id": name, "type": "MBT1" if name == "Tank" else "RadarSAM1", "faction": "Primeva",
+                              "at": {"auto": "land", "near": {"x": -28000, "z": 22000}}})
+    spec["events"] += [{"id": "Opening", "when": {"seconds": 3}, "do": [{"message": "Hog 1, cleared in."}]},
+                       {"id": "Armour arrives", "when": {"seconds": 240}, "do": [{"spawn": ["Tank", "Wave SAM"]}, {"message": "Armour on the road"}]},
+                       {"id": "Stop the armour", "when": {"destroyed": ["Tank"]}, "do": [{"message": "Armour stopped"}]}]
     mission = compile_spec(copy.deepcopy(spec))["mission"]
-    data = briefing.view(spec, mission, small_brief(spec, mission))
-    assert data["variant"] == "full"
-    assert any(e["label"] == "04:00 Armour arrives" for e in data["timebar"]["events"])
-    assert any(lb["label"] == "04:00 Armour arrives" for lb in data["timebar"]["labels"])
-    assert data["timed"][0]["at_text"] == "T+04:00"
-    assert data["timed"][0]["spawns"] == "enemy " + briefing.unit_name("MBT1")
-    briefing.render(data)
+    b = small_brief(spec, mission)
+    b["phases"]["Stop the armour"].update(title="Stop the armour")
+    for variant in briefing.VARIANTS:
+        data = briefing.view(spec, mission, b, variant)
+        page = briefing.render(data)
+        assert "Hog 1, cleared in." in page
+        for secret in ("rmour", "Spearhead", "Boltstrike", "04:00", "RAM-45", "SAM destroyed"):
+            assert secret not in page, (variant, secret)
+
+
+def test_a_required_target_that_arrives_later_is_listed_without_time_or_place():
+    with open(os.path.join(ROOT, "eval", "fixtures", "cap_waves.spec.json"), encoding="utf-8") as fh:
+        spec = json.load(fh)
+    mission = compile_spec(copy.deepcopy(spec))["mission"]
+    b = briefing.draft(spec, mission)
+    b["loadout"] = [dict(x, use="x") for x in b["loadout"]]
+    rows = briefing.view(spec, mission, b)["rows"]
+    assert [(r["defended"], bool(r["near"])) for r in rows] == [("\u2014", True), ("arrives later", False), ("arrives later", False)]
 
 
 # ---- the command line --------------------------------------------------------------------------------------------------------------------
@@ -303,20 +317,11 @@ def _variant(spec):
     return briefing.pick_variant(briefing.Facts(spec, mission))[0]
 
 
-def test_one_timed_warning_does_not_make_it_full_but_a_wave_does():
-    spec = copy.deepcopy(SMALL)
-    spec["events"].insert(1, {"id": "Two minutes", "when": {"seconds": 240}, "do": [{"message": "Two minutes left"}]})
-    assert _variant(spec) == "basic"                           # one warning message
-    spec["events"].insert(1, {"id": "One minute", "when": {"seconds": 300}, "do": [{"message": "One minute left"}]})
-    assert _variant(spec) == "full"                            # two timed calls: a scripted timeline
-
-
-def test_a_wave_started_after_a_phase_makes_it_full():
+def test_later_waves_do_not_change_the_variant():
     spec = copy.deepcopy(SMALL)
     spec["units"].append({"kind": "vehicle", "id": "Tank", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land", "near": {"x": -28000, "z": 22000}}})
-    first = spec["events"][0]["id"]
-    spec["events"].append({"id": "Counterattack", "after": first, "when": {"seconds": 90}, "do": [{"spawn": ["Tank"]}, {"message": "Armour inbound"}]})
-    assert _variant(spec) == "full"
+    spec["events"].append({"id": "Counterattack", "after": spec["events"][0]["id"], "when": {"seconds": 90}, "do": [{"spawn": ["Tank"]}, {"message": "Armour inbound"}]})
+    assert _variant(spec) == "basic"                           # the page does not show them, so it needs no more room
 
 
 def test_a_hold_timer_alone_does_not_make_the_briefing_full():
@@ -333,7 +338,6 @@ def test_success_timer_is_a_hold_not_a_limit():
     cfg = json.loads(data["data_json"])
     assert cfg["kind"] == "hold" and cfg["limit"] == 300
     assert any("hold" in e["cls"] for e in data["timebar"]["events"])
-    assert [c["text"] for c in data["success_calls"]] == ["Relief has arrived."]
     page = briefing.render(data)
     assert "HOLD 05:00" in page and "NO TIME LIMIT" not in page
 
@@ -679,27 +683,14 @@ def test_the_limit_is_the_earliest_clock_a_chain_of_timers_included():
     assert data["limit"]["text"] == "07:00" and not any("Out of time" in x["text"] for x in data["limfacs"])
 
 
-def test_a_hidden_event_is_described_by_what_sets_it_off():
-    spec = copy.deepcopy(SMALL)
-    spec["units"].append({"kind": "vehicle", "id": "Tank", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land", "near": {"x": -28000, "z": 22000}}})
-    spec["events"] += [{"id": "Internal kill check", "hidden": True, "when": {"destroyed": ["Tank"]}, "do": [{"message": "Tank down"}]},
-                       {"id": "Internal chain", "hidden": True, "when": {"events_done": ["Internal kill check"]}, "do": [{"message": "Road open"}]}]
-    mission, _f = _facts(spec)
-    data = briefing.view(spec, mission, small_brief(spec, mission), "full")
-    when = {c["text"]: c["when"] for c in data["calls"]}
-    assert when["Tank down"] == when["Road open"] == "Spearhead MBT destroyed"
-    assert "Internal" not in briefing.render(data)
-
-
-def test_every_armed_enemy_is_listed_and_a_late_one_says_when():
+def test_every_armed_enemy_there_from_the_start_is_listed():
     spec = copy.deepcopy(SMALL)
     for i in range(8):
         spec["units"].append({"kind": "vehicle", "id": f"Tank {i}", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land", "near": {"x": -28000 + 400 * i, "z": 22000}}})
     spec["events"].append({"id": "Armour arrives", "when": {"seconds": 240}, "do": [{"spawn": ["Tank 6", "Tank 7"]}, {"message": "Armour"}]})
     mission, _f = _facts(spec)
     data = briefing.view(spec, mission, small_brief(spec, mission))
-    assert [(x["label"], x["late"]) for x in data["extras"]] == [("6x Spearhead MBT", "\u2014"), ("2x Spearhead MBT", "arrives T+04:00")]
-    assert data["timed"][0]["spawns"] == "enemy 2x Spearhead MBT"
+    assert [x["label"] for x in data["extras"]] == ["6x Spearhead MBT"]
 
 
 def test_positions_are_the_games_grid_references(island):
@@ -742,3 +733,10 @@ def test_the_ground_is_drawn_for_every_map(name):
     import briefmap
     png = briefmap.ground(name, -20000, 20000, 200, 200, 200)
     assert png.startswith(b"\x89PNG") and 1000 < len(png) < 60000
+
+
+def test_many_types_of_enemy_get_the_variant_that_lists_them():
+    spec = copy.deepcopy(SMALL)
+    for i, typ in enumerate(("MBT1", "RadarSAM1", "SAMTrailer1", "SPAAG2", "Linebreaker_IFV")):
+        spec["units"].append({"kind": "vehicle", "id": f"E{i}", "type": typ, "faction": "Primeva", "at": {"auto": "land", "near": {"x": -28000 + 500 * i, "z": 22000}}})
+    assert _variant(spec) == "full"

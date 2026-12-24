@@ -121,7 +121,7 @@
   </section>
 
   <!-- BEGIN timebar (identical in every template): 0 to the time limit [derived]. Scale ticks above the bar; a mark on
-       the bar for each pacing mark, scripted timed event and the limit, each with its own colour; labels under the bar, spaced
+       the bar for each pacing mark and the limit, each with its own colour; labels under the bar, spaced
        out, joined to their marks by leaders [derived]. On screen the bar slides left as the clock runs, with "now" pinned at
        the edge of the green strip on the left; printed, it shows the whole span. Finished phases are marked by shared.js -->
   <div class="timebar" data-timebar style="--band:{{timebar.band}}px">
@@ -145,7 +145,7 @@
 
     <!-- ==== EXECUTION: the storyline. Each beat: when, title, story, a plan box with ROE and the call it triggers ==== -->
     <section class="spine">
-      <h2 class="sect">Execution &amp; LimFacs</h2>  <!-- the section title shared by every variant: the mission in order, its limits and its scripted calls -->
+      <h2 class="sect">Execution &amp; LimFacs</h2>  <!-- the section title shared by every variant: the mission in order, and its limits -->
       <!-- launch: start [derived], the start messages [derived], aircraft and weapons with catalog ranges [brief + derived range],
            the suggested rules of engagement [brief: roe] -->
       <div class="beat go">
@@ -161,18 +161,9 @@
         <div class="when"><b><!--#has_pace-->{{pace}}<!--/has_pace--><!--^has_pace-->{{label}}<!--/has_pace--></b><span><!--#has_pace-->{{label}}<!--/has_pace--><!--^has_pace-->in order<!--/has_pace--></span></div>
         <h3>{{title}} <span class="phase-stamp" data-phase-stamp="{{id}}"></span></h3>
         <div>{{story}}</div>
-        <div class="plan"><span class="k">ROE</span>{{how}}<!--#calls--><br><span class="k">CALL</span><span class="call" title="{{text}}">&ldquo;{{short}}&rdquo;</span><!--/calls--></div>
+        <div class="plan"><span class="k">ROE</span>{{how}}</div>
       </div>
       <!--/required_phases-->
-
-      <!-- timed scripted events [derived] -->
-      <!--#timed-->
-      <div class="beat">
-        <div class="when"><b>{{at_text}}</b><span>scheduled</span></div>
-        <h3>{{title}}</h3>
-        <div><!--#has_spawns-->Arrives: {{spawns}}. <!--/has_spawns--><!--#messages--><span class="call" title="{{text}}">&ldquo;{{short}}&rdquo;</span> <!--/messages--></div>
-      </div>
-      <!--/timed-->
 
       <!-- optional phases: not needed for mission success -->
       <!--#optional_phases-->
@@ -180,7 +171,7 @@
         <div class="when"><b>ANY</b><span>optional</span></div>
         <h3>{{title}} <span class="phase-stamp" data-phase-stamp="{{id}}"></span></h3>
         <div>{{story}}</div>
-        <div class="plan"><span class="k">ROE</span>{{how}}<!--#calls--> <span class="k">CALL</span><span class="call" title="{{text}}">&ldquo;{{short}}&rdquo;</span><!--/calls--></div>
+        <div class="plan"><span class="k">ROE</span>{{how}}</div>
       </div>
       <!--/optional_phases-->
 
@@ -188,7 +179,7 @@
       <div class="beat go">
         <div class="when"><b>{{success_when}}</b><span>mission ends</span></div>
         <h3 class="ok">Mission success <span class="success-stamp" data-success-stamp></span></h3>
-        <div><!--#success_calls--><span class="call" title="{{text}}">&ldquo;{{short}}&rdquo;</span> <!--/success_calls--><!--^success_calls-->{{success_ends}}<!--/success_calls--></div>
+        <div>{{success_ends}}</div>
       </div>
 
       <!-- the time limit [derived] and rearming [brief: rearm] -->
@@ -196,7 +187,6 @@
       <div class="beat {{limit.beat}}">
         <div class="when"><b class="{{limit.btone}}">{{limit.text}}</b><span>{{limit.note}}</span></div>
         <h3 class="{{limit.btone}}">{{limit.btitle}}</h3>
-        <div><!--#limit_calls--><span class="call" title="{{text}}">&ldquo;{{short}}&rdquo;</span> <!--/limit_calls--></div>
       </div>
       <!--/limit.has-->
       <!--^limit.has--><!--#has_rearm-->
