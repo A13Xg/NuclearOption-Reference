@@ -62,10 +62,12 @@ fill-ins for an observation that must be noted for later.
 | C8 | Kill timestamps | ticking a target stamps `T+mm:ss` (the clock's elapsed time) beside it; unticking clears it; stamps persist |
 | C9 | Phase completion | when every target a phase needs is ticked, the whole phase is crossed out, stamped with the time of its last kill and marked on the time bar; when every required phase is done the success card is stamped `MISSION SUCCESS T+mm:ss` |
 | C10 | Time bar | a horizontal bar from 0 to the time limit with scale ticks above it; a mark on the bar for each pacing mark, scripted timed event and the limit or hold, each in its own colour (limit red, hold green); labels under the bar, never overlapping, as near their marks as the room allows and evenly spaced when crowded, each joined to its mark by a leader that drops, runs across and drops to the label (leaders never cross); on screen the whole bar slides left as the clock runs, with now pinned at the edge of a green strip on the left; printed, the whole span with no strip; markers for completed phases |
-| C11 | Print button | a round glyph fixed at the right edge of the window, outside the sheet, never printed. A click switches the page to print mode (section 5.2) and opens the print dialog; portrait is forced by `@page`. Print mode stays on screen until the dialog closes. `Ctrl+P` gets the same print mode (`@media print`) |
+| C11 | Print button | a round glyph fixed at the right edge of the window, outside the sheet (under the sheet in a window too narrow for both), never printed. A click switches the page to print mode (section 5.2) and opens the print dialog; portrait is forced by `@page`. Print mode stays on screen until the dialog closes. `Ctrl+P` gets the same print mode (`@media print`) |
 | C12 | Player input only for critical things | target checkboxes; at most two fill-ins (`fills`), only for observations that must be noted; a `clear marks` button (hidden in print) |
 | C13 | Self-contained file | inline CSS and JS, no external requests, system monospace fonts |
-| C14 | Placeholder map | a grid with plotted points (start, numbered targets, optional targets, air-defence rings), labelled `PLACEHOLDER`, with a scale bar and north arrow. To be replaced by real map generation later |
+| C14 | Map | the real ground of the area (relief, coast, lakes, from `world/terrain`), roads, towns, the game's own place names and its grid (`world/`), drawn by `tools/briefmap.py` with the standard library; over it the start, numbered targets, optional targets, assets to protect (`PROTECT`), every other armed enemy (hollow dots), airbases in their side's colour and air-defence rings; a scale bar and north arrow. The start, the targets and the protected assets set the frame. Labels keep clear of one another; place names are dropped where there is no room. In print the ground is inverted to light tones |
+| C15 | Positions the player can use | the game's own grid reference (`Hi93`: row, then column), never raw coordinates |
+| C16 | Nothing internal | an event the player does not see is described by what sets it off (`2x Boltstrike destroyed`, `T+07:45`), never by its id |
 
 ## 4. Section vocabulary
 
@@ -77,7 +79,7 @@ fill-ins for an observation that must be noted for later.
 | `SUGGESTED LOADOUT` | how (what to carry) | suggested aircraft, its reason, an alternative; each weapon with its catalog range and one line of use |
 | `SUGGESTED ROE` | how (how to fly it) | 1-5 short rules: a bold lead and one line |
 | `THREATS` | what shoots back | enemy air defence and guns by type: count, weapon, range |
-| `OPERATING AREA` | where | the placeholder map |
+| `OPERATING AREA` | where | the map |
 | `MISSION SUCCESS` / `MISSION FAILURE` | outcome | one sentence each, from the brief, plus the derived limit |
 
 Variants use these titles. Standard puts the targets inside its `EXECUTION & LIMFACS` timeline (as its source
@@ -96,7 +98,7 @@ targets on a kill board; Full numbers its sections (1 · SITREP ... 5 · SUGGEST
 | `--head` | `#7aa2f7` (Basic, Full) / `#ffffff` (Standard) | headings; monospace |
 | `--blue` | `#7aa2f7` | section labels, accents, checkbox outlines |
 | `--ok` | `#9ece6a` | strings: quoted calls, weapon names, success |
-| `--mute` | `#565f89` | comments: notes, captions, `//` tips |
+| `--mute` | `#8c95bd` | comments: notes, captions, `//` tips (lighter than Tokyo Night's own `#565f89`, which is unreadable on a card at this size) |
 | `--acc` | `#bb9af7` | accent: phase labels, list markers |
 | `--btn` | `#3b4261` | button background (text `--blue`) |
 | `--txt` | `#c0caf5` | body text (Tokyo Night foreground) |
@@ -139,7 +141,7 @@ behaviour in section 8. They differ in layout and density, each following its so
 | Source | `examples/Basic_source.html` | `examples/Standard_source.html` | `examples/Full_source.html` |
 | Shape | SITREP under the masthead; a storyline spine (each phase a beat with story, a boxed ROE line and the call it triggers); a right rail with map, threats, success/failure, kill board | run sheet: left column SITREP + vertical timeline with the targets inside each phase; right column map, loadout, ROE, success, failure | card grid: key-facts strip, SITREP + map, a target table, the time bar with every scripted call and the limits, loadout + ROE, success + failure |
 | Headings | blue, square markers | white headings, blue section labels, round markers | blue, uppercase section rules |
-| Targets | kill board in the rail | checkboxes inside each phase | table: #, target, near (km), why it matters, defended by, kill time |
+| Targets | kill board in the rail | checkboxes inside each phase | table: #, target, grid, why it matters, defended by (or when it arrives), time done |
 | Best for | up to 2 phases and 5 required targets, nothing timed | the default | 3+ required phases, 7+ target rows, timed scripted events (waves) or more than one way to fail |
 
 `variant: "auto"` (the default) follows how unique or specialised the instructions of each task are, not the failure conditions alone.
@@ -161,12 +163,13 @@ Two sources, merged by the engine:
 
 1. **Derived** (the engine computes it from `work/NAME/spec.json` and the built `work/NAME/NAME.json`, so it
    cannot drift from the mission): mission name, map, player faction, start (air start, or a carrier or airbase
-   of the player's faction), time limit (a `seconds` event that ends the mission in failure), the delay before
+   of the player's faction), time limit (the earliest `seconds` event that ends the mission in failure, a timer that follows another timer included), the delay before
    success, phases (events with a `destroyed`, `reached`, `near_units`, `captured`, `spot` or `sortie` trigger
-   that are not hidden), which phases are required (those the success ending depends on through
+   that are not hidden; one that only ends the mission in failure is a thing to prevent, not a phase), which phases are required (those the success ending depends on through
    `events_done`, `after` and `start`), each target's catalog name and position, scripted messages and when
    they fire, timed events (`seconds`) with what they spawn, failure conditions (every ending in failure),
-   threats (enemy units with weapons, from the catalog), weapon ranges for the loadout, the distance and
+   threats (every enemy unit with weapons, one row per type, and when it arrives if an event brings it in), what an
+   air-start aircraft carries (`LOADOUT ON BOARD`, with rounds), weapon ranges for the loadout, the distance and
    bearing from the start to the first required target, and the map.
 2. **Written** by the agent in `work/NAME/brief.json` (schema: `brief.schema.json`; `missionEngine.py brief
    NAME --draft` writes a prefilled draft with every field the mission needs):

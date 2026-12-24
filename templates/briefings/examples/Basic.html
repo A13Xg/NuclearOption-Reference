@@ -210,10 +210,10 @@
 
     <!-- ==== RAIL ==== -->
     <aside class="rail">
-      <!-- OPERATING AREA: placeholder map [derived] -->
+      <!-- OPERATING AREA: map [derived] -->
       <div class="card">
-        <div class="hd"><h2>Operating area</h2><span class="ph-tag">PLACEHOLDER</span></div>
-        {{{map_svg}}}  <!-- [derived] SVG: grid, start, numbered targets (as on the kill board), air-defence rings -->
+        <div class="hd"><h2>Operating area</h2></div>
+        {{{map_svg}}}  <!-- [derived] SVG: the ground, the game's grid, start, numbered targets (as on the kill board), assets to protect, other enemies, air-defence rings -->
         <div class="map-cap"><span>{{map_grid}}</span><span><!--#map_legend--><span class="{{cls}}">- -</span> {{weapon}} {{range}} <!--/map_legend--></span></div>
       </div>
 
@@ -243,7 +243,7 @@
   </div>
 
   <footer class="foot">
-    <span>{{faction}} &middot; {{map_name}} &middot; start {{start.where}} (km)</span>
+    <span>{{faction}} &middot; {{map_name}} &middot; start {{start.where}}</span>
     <span><!--#has_rearm-->Rearm: {{rearm}}<!--/has_rearm--></span>
   </footer>
 </main>

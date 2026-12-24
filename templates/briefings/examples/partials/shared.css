@@ -2,14 +2,14 @@
    shared.css: linked by Basic.html, Standard.html and Full.html from partials/; the engine inlines it.
    Holds what every variant has in common: the colour tokens (screen and print mode), the page sheet, the
    header (operation, callsign, tags), the mission clock, checkboxes and kill stamps, finished-phase styling,
-   the time bar, the placeholder map, the print button and the overflow notice. Layout lives in each template.
+   the time bar, the map, the print button and the overflow notice. Layout lives in each template.
    DESIGN_SPEC.md sections 3, 5 and 8.
    ========================================================================================================== */
 
 /* ---- colour tokens: Tokyo Night on screen ---- */
 :root {
   --bg:#1a1b26; --card:#24283b; --line:#2f3450; --head:#7aa2f7; --blue:#7aa2f7; --ok:#9ece6a;
-  --mute:#565f89; --acc:#bb9af7; --btn:#3b4261; --txt:#c0caf5; --strong:#dfe5ff; --bad:#f7768e; --warn:#e0af68;
+  --mute:#8c95bd; --acc:#bb9af7; --btn:#3b4261; --txt:#c0caf5; --strong:#dfe5ff; --bad:#f7768e; --warn:#e0af68;
   --tint:#1f2335;   /* a row band between --bg and --card (table group rows) */
   --cyan:#7dcfff; --orange:#ff9e64;   /* extra time-bar colours */
 }
@@ -133,25 +133,32 @@ input[type=checkbox]:checked::after { content:'\2713'; color:var(--bg); font-wei
 html.print-mode .tb-slide { left:0; transform:none !important; transition:none; }
 html.print-mode .tb-fill, html.print-mode .tb-now { display:none; }
 
-/* ---- placeholder map (SVG drawn by the engine; colours follow the tokens, so print mode works) ---- */
+/* ---- the map (SVG drawn by the engine; colours follow the tokens, so print mode works) ---- */
 .map-svg { display:block; width:100%; height:auto; }
 .map-svg text { font-family:monospace; }
-.m-bg { fill:var(--bg); } .m-grid { stroke:var(--line); fill:none; } .m-axis { fill:var(--mute); }
+.m-bg { fill:var(--bg); } .m-grid { stroke:var(--txt); stroke-width:.6; opacity:.22; fill:none; } .m-axis { fill:var(--mute); }
 .m-start { fill:var(--blue); } .m-start-t { fill:var(--blue); }
 .m-tgt { fill:var(--bad); } .m-tgt-t { fill:var(--bad); font-weight:700; }
 .m-opt { fill:var(--acc); } .m-opt-t { fill:var(--acc); }
-.m-other { fill:var(--mute); }
+.m-other { fill:var(--bg); stroke:var(--bad); stroke-width:1.5; } .m-other-t { fill:var(--bad); }
+.m-prot { fill:var(--ok); stroke:var(--bg); } .m-prot-t { fill:var(--ok); font-weight:700; }
+.m-road { fill:none; stroke:var(--txt); stroke-width:.8; opacity:.28; } .m-town { fill:var(--warn); opacity:.28; }
+.m-base { fill:none; stroke:var(--txt); stroke-width:1.5; } .m-base.own { stroke:var(--blue); } .m-base.enemy { stroke:var(--bad); }
+.m-place { fill:var(--txt); } .m-place.own { fill:var(--blue); } .m-place.enemy { fill:var(--bad); }
+.map-svg text { paint-order:stroke; stroke:var(--bg); stroke-width:3px; stroke-linejoin:round; }   /* a halo: readable over any ground */
+@media print { .m-ground { filter:invert(1) hue-rotate(180deg) brightness(1.12); } }
+html.print-mode .m-ground { filter:invert(1) hue-rotate(180deg) brightness(1.12); }
 .m-ring { fill:none; stroke:var(--bad); stroke-dasharray:5 4; } .m-ring.ir { stroke:var(--warn); }
 .m-ring.long { stroke-dasharray:2 5; opacity:.6; }   /* long-range rings (over 25 km) stay faint so they do not hide the rest */
 .m-route { stroke:var(--ok); stroke-width:1.5; stroke-dasharray:7 5; fill:none; }
 .m-ink { fill:var(--txt); stroke:none; } .m-inkline { stroke:var(--txt); stroke-width:1.5; fill:none; }
-.m-ph { fill:var(--mute); opacity:.45; }
 .map-cap { color:var(--mute); font-size:8.5px; margin-top:2px; display:flex; justify-content:space-between; gap:6px; }
 .map-cap > span:first-child { white-space:nowrap; }
-.ph-tag { color:var(--acc); font-size:8px; letter-spacing:.1em; border:1px solid var(--acc); padding:0 4px; }
 
 /* ---- print button: a glyph at the right edge of the window, outside the sheet, never printed ---- */
 #print-btn { position:fixed; right:14px; top:50%; transform:translateY(-50%); width:38px; height:38px; border-radius:50%; padding:0; display:grid; place-content:center; z-index:10; }
+/* a window narrower than the sheet and the button: under the sheet, so that it never covers the text */
+@media screen and (max-width:1080px) { #print-btn { position:static; transform:none; margin:0 auto 14px; } }
 #print-btn svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.6; }
 
 /* ---- overflow notice: shown by the fit check when something is clipped (never printed) ---- */

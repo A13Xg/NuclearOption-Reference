@@ -248,7 +248,7 @@ def test_timed_arrivals_make_it_full_and_show_on_the_time_bar():
     assert any(e["label"] == "04:00 Armour arrives" for e in data["timebar"]["events"])
     assert any(lb["label"] == "04:00 Armour arrives" for lb in data["timebar"]["labels"])
     assert data["timed"][0]["at_text"] == "T+04:00"
-    assert data["timed"][0]["spawns"] == briefing.unit_name("MBT1")
+    assert data["timed"][0]["spawns"] == "enemy " + briefing.unit_name("MBT1")
     briefing.render(data)
 
 
@@ -642,3 +642,103 @@ def test_the_page_zooms_to_fill_the_window_but_never_in_print():
     css = open(os.path.join(briefing.TEMPLATES, "partials", "shared.css"), encoding="utf-8").read()
     assert "window.innerHeight" in js and "Math.min(" in js          # both the width and the height limit the zoom, up as well as down
     assert "zoom:1 !important" in css                                 # a printed page is never zoomed, whatever the script left on the sheet
+
+
+# ---- what the page says matches the mission ----------------------------------------------------------------------------------------------------
+def _facts(spec):
+    mission = compile_spec(copy.deepcopy(spec))["mission"]
+    return mission, briefing.Facts(spec, mission)
+
+
+def test_every_write_placeholder_is_refused():
+    for text in ("<WRITE callsign>", "<WRITE: the situation>", "TODO", "TODO: write"):
+        assert briefing.TODO_RE.match(text), text
+
+
+def test_an_asset_to_protect_is_never_a_target():
+    spec = _protect(SMALL)
+    mission, f = _facts(spec)
+    assert "Convoy lost" not in [e["id"] for e in f.phases] and f.protected() == ["Convoy Truck"]
+    b = small_brief(spec, mission)
+    b["phases"]["Convoy lost"] = {"title": "Convoy"}                 # an older brief still renders, with a warning
+    b["targets"]["Convoy Truck"] = {"label": "Supply truck", "note": ""}
+    assert briefing.problems(spec, mission, b) == []
+    assert any("Convoy lost" in w for w in briefing.warnings(spec, mission, b))
+    data = briefing.view(spec, mission, b)
+    assert "Convoy Truck" not in [r["unit"] for r in data["rows"]] and "PROTECT" in data["map_svg"]
+    assert {"lead": "PROTECT", "text": "Supply truck destroyed: Mission Failure"} in data["limfacs"]
+
+
+def test_the_limit_is_the_earliest_clock_a_chain_of_timers_included():
+    spec = copy.deepcopy(SMALL)
+    spec["events"] += [{"id": "Column sets out", "hidden": True, "when": {"seconds": 120}, "do": [{"message": "Column moving"}]},
+                       {"id": "Column arrives", "hidden": True, "after": "Column sets out", "when": {"seconds": 300}, "do": [{"end": {"result": "Defeat"}}]}]
+    mission, f = _facts(spec)
+    assert f.limit == 420
+    data = briefing.view(spec, mission, small_brief(spec, mission))
+    assert data["limit"]["text"] == "07:00" and not any("Out of time" in x["text"] for x in data["limfacs"])
+
+
+def test_a_hidden_event_is_described_by_what_sets_it_off():
+    spec = copy.deepcopy(SMALL)
+    spec["units"].append({"kind": "vehicle", "id": "Tank", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land", "near": {"x": -28000, "z": 22000}}})
+    spec["events"] += [{"id": "Internal kill check", "hidden": True, "when": {"destroyed": ["Tank"]}, "do": [{"message": "Tank down"}]},
+                       {"id": "Internal chain", "hidden": True, "when": {"events_done": ["Internal kill check"]}, "do": [{"message": "Road open"}]}]
+    mission, _f = _facts(spec)
+    data = briefing.view(spec, mission, small_brief(spec, mission), "full")
+    when = {c["text"]: c["when"] for c in data["calls"]}
+    assert when["Tank down"] == when["Road open"] == "Spearhead MBT destroyed"
+    assert "Internal" not in briefing.render(data)
+
+
+def test_every_armed_enemy_is_listed_and_a_late_one_says_when():
+    spec = copy.deepcopy(SMALL)
+    for i in range(8):
+        spec["units"].append({"kind": "vehicle", "id": f"Tank {i}", "type": "MBT1", "faction": "Primeva", "at": {"auto": "land", "near": {"x": -28000 + 400 * i, "z": 22000}}})
+    spec["events"].append({"id": "Armour arrives", "when": {"seconds": 240}, "do": [{"spawn": ["Tank 6", "Tank 7"]}, {"message": "Armour"}]})
+    mission, _f = _facts(spec)
+    data = briefing.view(spec, mission, small_brief(spec, mission))
+    assert [(x["label"], x["late"]) for x in data["extras"]] == [("6x Spearhead MBT", "\u2014"), ("2x Spearhead MBT", "arrives T+04:00")]
+    assert data["timed"][0]["spawns"] == "enemy 2x Spearhead MBT"
+
+
+def test_positions_are_the_games_grid_references(island):
+    import grid
+    data = briefing.view(*island)
+    for r in data["rows"]:
+        x, z = grid.decode(r["near"], "Terrain_naval")
+        assert abs(x - r["x"]) <= 500 and abs(z - r["z"]) <= 500
+
+
+def test_a_capture_has_a_place_and_is_not_a_kill():
+    with open(os.path.join(ROOT, "eval", "fixtures", "capture_airbase.spec.json"), encoding="utf-8") as fh:
+        spec = json.load(fh)
+    mission, _f = _facts(spec)
+    b = small_brief(spec, mission)
+    data = briefing.view(spec, mission, b)
+    assert data["rows"][-1]["near"] and data["kills_only"] is False and data["success_when"] == "at once"
+    page = briefing.render(data)
+    assert "REQUIRED DONE" in page and "REQUIRED DOWN" not in page
+
+
+def test_an_air_start_shows_what_is_on_board():
+    mission, f = _facts(SMALL)
+    on_board = f.carried()
+    assert on_board and [x["weapon"] for x in briefing.draft(SMALL, mission)["loadout"]] == list(on_board)[:5]
+    b = small_brief(SMALL, mission)
+    missing = next(n for _k, (n, _c, _r) in briefing.aircraft_weapons("CAS1").items() if n not in on_board and len(n) <= 40)
+    b["loadout"] = [{"weapon": missing, "use": "x"}]
+    assert any("does not carry" in w for w in briefing.warnings(SMALL, mission, b))
+
+
+def test_every_catalog_weapon_name_fits_the_brief():
+    with open(briefing.SCHEMA, encoding="utf-8") as fh:
+        room = json.load(fh)["properties"]["loadout"]["items"]["properties"]["weapon"]["maxLength"]
+    assert max(len(n) for k in briefing.catalog()["aircraft"] for n, _c, _r in briefing.aircraft_weapons(k).values()) <= room
+
+
+@pytest.mark.parametrize("name", ["Terrain1", "Terrain_naval", "Terrain_inland1"])
+def test_the_ground_is_drawn_for_every_map(name):
+    import briefmap
+    png = briefmap.ground(name, -20000, 20000, 200, 200, 200)
+    assert png.startswith(b"\x89PNG") and 1000 < len(png) < 60000

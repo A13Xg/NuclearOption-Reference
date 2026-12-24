@@ -203,16 +203,16 @@
     </div>
 
     <div class="right">
-      <!-- ==== OPERATING AREA: placeholder map [derived] ==== -->
+      <!-- ==== OPERATING AREA: the map [derived] ==== -->
       <section class="card map">
-        <h2>Operating area <span class="ph-tag">PLACEHOLDER</span></h2>
-        {{{map_svg}}}  <!-- [derived] SVG: grid, start, numbered targets (as in the phases), air-defence rings -->
+        <h2>Operating area</h2>
+        {{{map_svg}}}  <!-- [derived] SVG: the ground, the game's grid, start, numbered targets (as in the phases), assets to protect, other enemies, air-defence rings -->
         <div class="map-cap"><span>{{map_grid}}</span><span><!--#map_legend--><span class="{{cls}}">- -</span> {{weapon}} {{range}} &nbsp;<!--/map_legend--></span></div>
       </section>
 
       <!-- ==== SUGGESTED LOADOUT: aircraft [brief: aircraft], weapons with catalog ranges [brief: loadout + derived range] ==== -->
       <section class="card">
-        <h2>Suggested loadout</h2>
+        <h2><!--#fixed_loadout-->Loadout on board<!--/fixed_loadout--><!--^fixed_loadout-->Suggested loadout<!--/fixed_loadout--></h2>
         <ul>
           <li><b>{{aircraft.name}}</b><!--#aircraft.why--> &mdash; {{aircraft.why}}<!--/aircraft.why--></li>
           <!--#loadout--><li><b class="ok">{{weapon}}</b> <span class="mute">{{range}}</span> &mdash; {{use}}</li><!--/loadout-->

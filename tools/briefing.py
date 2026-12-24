@@ -27,8 +27,11 @@ import subprocess
 import tempfile
 
 import atomicio
+import briefmap
+import grid
 import paths
 from nomlib.catalog import load_doc, weapon_label
+from nomlib.loadouts import weapon_base
 
 BRIEF_DIR = os.path.join(paths.REPO, "templates", "briefings")
 TEMPLATES = os.path.join(BRIEF_DIR, "examples")
@@ -46,15 +49,16 @@ def W(hint):
 BANNED = re.compile(r"\b(win|wins|winning|won(?!['\u2019]t)|lose|loses|losing|victory|victories|victorious|defeat|defeats|defeated|"
                     r"winner|winners|loser|losers|succeed|succeeds|succeeded|succeeding)\b", re.I)
 LABELLED = re.compile(r"^\s*(intel|hint|hints|note|tip|fact|info)\s*[:\u2014-]", re.I)   # a sitrep note goes straight into the tip, with no label
-TODO_RE = re.compile(r"^(TODO(\W|$)|<WRITE)")
+TODO_RE = re.compile(r"^(TODO(\W|$)|<WRITE\b)")
 GROUP_KINDS = ("cluster", "convoy", "formation", "fleet")
 UNIT_LISTS = ("aircraft", "vehicles", "ships", "buildings", "containers", "scenery")
 # triggers that make an event a phase the player acts on, and how many of its rows finish it
 PHASE_TRIGGERS = ("destroyed", "spot", "captured", "reached", "near_units", "sortie")
 ROW_TRIGGERS = ("destroyed", "spot", "captured")   # one row per listed unit or airbase; the others are one row for the whole event
 TRIGGERS = ("start", "seconds", "events_done", "dialogue", "crash") + PHASE_TRIGGERS
-# the placeholder map's drawing size and font per variant (each fits the box its template gives the map)
-MAP_SIZE = {"basic": (300, 250, 9), "standard": (580, 330, 15), "full": (580, 255, 13)}
+# the map's drawing size and font per variant (each fits the box its template gives the map); Full's map grows into the room a
+# mission with few rows and calls leaves (_full_map_height)
+MAP_SIZE = {"basic": (580, 480, 17), "standard": (580, 330, 17), "full": (580, 255, 16)}
 
 
 class TemplateError(Exception):
@@ -186,7 +190,7 @@ def unit_name(type_key):
 def short_name(type_key):
     """A unit's name without its designation or the word Launcher: T9K41 Boltstrike -> Boltstrike, StratoLance R9 Launcher -> StratoLance R9."""
     words = unit_name(type_key).split()
-    if len(words) > 1 and re.search(r"\d", words[0]) and not re.search(r"[a-z]", words[0]):
+    if len(words) > 1 and re.search(r"\d", words[0]) and not re.search(r"[a-z]", words[0]) and len(" ".join(words[1:])) > 3:   # AFV6 AA keeps its designation: "AA" alone names nothing
         words = words[1:]
     if len(words) > 2 and words[-1] == "Launcher":
         words = words[:-1]
@@ -277,20 +281,37 @@ class Facts:
                     self.pos[u["UniqueName"]] = (float(p["x"]), float(p["z"]))
                     self.placed.append((u["UniqueName"], u.get("type"), u.get("faction"), k, u))
         self._required = self._required_events()
-        self.phases = [e for e in self.events if trigger_kind(e) in PHASE_TRIGGERS and not e.get("hidden") and e.get("for", self.faction) == self.faction]
         self.failure_events = [e for e in self.events if _ends(e, "Defeat")]
+        # an event that only ends the mission in failure is something to prevent, never a phase the player ticks off
+        self.phases = [e for e in self.events if trigger_kind(e) in PHASE_TRIGGERS and not e.get("hidden") and e.get("for", self.faction) == self.faction
+                       and (_ends(e, "Victory") or not _ends(e, "Defeat"))]
+        self.arrivals = {x: e for e in self.events for a in e.get("do", []) if isinstance(a, dict) and "spawn" in a for x in _list(a["spawn"])}   # unit id -> the event that brings it in
         # the mission's clock: the earliest Defeat timer that is not a deadline on one task (a phase starts or stops that one)
-        lim = [e for e in self.events if trigger_kind(e) == "seconds" and not e.get("after") and not e.get("dormant") and _ends(e, "Defeat")
-               and not any(self.task_deadline(p) is e for p in self.phases)]
-        self.limit_event = min(lim, key=lambda e: e["when"]["seconds"]) if lim else None
-        self.limit = float(self.limit_event["when"]["seconds"]) if self.limit_event else None
+        lim = [e for e in self.events if self.at(e) is not None and trigger_kind(e) == "seconds" and _ends(e, "Defeat")
+               and not any(self.task_deadline(p) is e for p in self.phases) and not (e.get("after") and self._acting("stop", e))]
+        self.limit_event = min(lim, key=self.at) if lim else None
+        self.limit = self.at(self.limit_event) if self.limit_event else None
         wins = [e for e in self.events if _ends(e, "Victory")]   # an end's result is what the player sees, whichever faction the event is for
         self.success_event = wins[0] if wins else None
         self.success_delay = float(_ends(self.success_event, "Victory")[0].get("delay", 0)) if wins else 0.0
         # a success timer: the mission is complete when the clock reaches it (hold out until relief arrives)
-        hold = [e for e in self.events if trigger_kind(e) == "seconds" and not e.get("after") and not e.get("dormant") and _ends(e, "Victory")]
-        self.hold_event = min(hold, key=lambda e: e["when"]["seconds"]) if hold else None
-        self.hold = float(self.hold_event["when"]["seconds"]) if self.hold_event else None
+        hold = [e for e in self.events if self.at(e) is not None and trigger_kind(e) == "seconds" and _ends(e, "Victory")]
+        self.hold_event = min(hold, key=self.at) if hold else None
+        self.hold = self.at(self.hold_event) if self.hold_event else None
+
+    def at(self, event):
+        """The mission time in seconds at which the event fires, when the clock alone decides it (a timer, or a timer after such a timer); else None."""
+        total, seen = 0.0, set()
+        while event is not None and event["id"] not in seen:
+            seen.add(event["id"])
+            k = trigger_kind(event)
+            if event.get("dormant") or k not in ("start", "seconds"):
+                return None
+            total += float(event["when"]["seconds"]) if k == "seconds" else 0.0
+            if not event.get("after"):
+                return total
+            event = self.by_id.get(event["after"])
+        return None
 
     # which events the mission's success depends on: the success event, what its events_done lists, what it waits for (after),
     # and for a dormant event whatever starts it; recursively
@@ -381,9 +402,9 @@ class Facts:
                 out.append({"kind": "task", "text": f"{owner['id']} not done by {mmss(w['seconds'])} after it starts" if e.get("after") or e.get("dormant") else f"{owner['id']} not done by T+{mmss(w['seconds'])}"})
             elif k == "seconds" and e is self.limit_event:
                 out.append({"kind": "return" if self.returns_to_base() else "clock",
-                            "text": f"not back at base by T+{mmss(w['seconds'])}" if self.returns_to_base() else f"time limit T+{mmss(w['seconds'])}"})
-            elif k == "seconds" and not (e.get("after") or e.get("dormant")):
-                out.append({"kind": "clock", "text": f"time limit T+{mmss(w['seconds'])}"})
+                            "text": f"not back at base by T+{mmss(self.limit)}" if self.returns_to_base() else f"time limit T+{mmss(self.limit)}"})
+            elif k == "seconds" and self.at(e) is not None:
+                out.append({"kind": "clock", "text": f"time limit T+{mmss(self.at(e))}"})
             elif k == "seconds":
                 out.append({"kind": "task", "text": f"{titles.get(e['id'])} at {_when_text(self, e, {})}"})
             elif k in ("destroyed", "captured"):
@@ -392,6 +413,15 @@ class Facts:
                 out.append({"kind": "asset", "area": area, "text": " + ".join(ids) + (" lost" if area else " destroyed")})
             else:
                 out.append({"kind": "other", "text": e["id"]})
+        return out
+
+    def protected(self):
+        """Ids of the player's side whose loss ends the mission in failure: units, groups and airbases."""
+        out = []
+        for e in self.failure_events:
+            for x in _list((e.get("when") or {}).get(trigger_kind(e))) if trigger_kind(e) in ("destroyed", "captured") else []:
+                if isinstance(x, str) and x not in out and (self.units.get(x, {}).get("faction", self.faction) == self.faction):
+                    out.append(x)
         return out
 
     # units -----------------------------------------------------------------------------------------------------------------------------------
@@ -404,7 +434,8 @@ class Facts:
     def position(self, uid):
         pts = [self.pos[m] for m in self.members(uid) if m in self.pos]
         if not pts:
-            return None
+            e = native_airbase(uid) if uid not in self.units else None
+            return (e["stats"]["center"]["x"], e["stats"]["center"]["z"]) if e else None
         return (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts))
 
     def unit_type(self, uid):
@@ -430,6 +461,23 @@ class Facts:
         if k in ROW_TRIGGERS:
             return [str(x) for x in _list(event["when"][k])]
         return [event["id"]]
+
+    def row_position(self, event, rid):
+        """Where a row's target is: the unit, the airbase to capture or the first point to reach; None when it has no fixed place."""
+        k = trigger_kind(event)
+        if k in ROW_TRIGGERS:
+            return self.position(rid)
+        if k == "reached":
+            q = next((q for q in _list(event["when"][k]) if isinstance(q, dict) and "x" in q and "z" in q), None)
+            return (float(q["x"]), float(q["z"])) if q else None
+        return None
+
+    def arrival(self, uid):
+        """'arrives T+04:00' ('arrives later' when no clock decides it) for a unit an event brings in, '' for one that is there from the start."""
+        e = self.arrivals.get(uid)
+        if e is None or self.at(e) == 0:
+            return ""
+        return f"arrives T+{mmss(self.at(e))}" if self.at(e) is not None else "arrives later"
 
     def need_of(self, event, n_rows):
         order = (event.get("when") or {}).get("order", "all")
@@ -471,6 +519,17 @@ class Facts:
         pa = (self.spec.get("player") or {}).get("aircraft")
         return pa.get("type") if isinstance(pa, dict) else None
 
+    def carried(self):
+        """{catalog weapon name: rounds in all} on the aircraft the player starts the mission in (an air start), from the built file; {} otherwise."""
+        from nomlib.loadouts import carried
+        for name, typ, fac, kind, u in self.placed:
+            if kind == "aircraft" and u.get("playerControlled"):
+                keys = [(s or {}).get("Key", "") for s in (u.get("savedLoadout") or {}).get("Selected", [])]
+                rounds = dict(carried(typ, keys))
+                return {n: rounds.get(weapon_base(n)) for n in dict.fromkeys(mount_base(catalog()["weapons"][k]["name"]) for k in keys if k in catalog()["weapons"])
+                        if weapon_base(n) in rounds}
+        return {}
+
     # threats ---------------------------------------------------------------------------------------------------------------------------------
     def weapons_of(self, type_key):
         e = unit_entry(type_key)
@@ -492,8 +551,14 @@ def compass(deg):
     return ("N", "NE", "E", "SE", "S", "SW", "W", "NW")[int((deg + 22.5) // 45) % 8]
 
 
-def where(p):
-    return f"x {p[0] / 1000:.1f}, z {p[1] / 1000:.1f}" if p else "unknown"
+def where(p, map_name="Terrain1"):
+    """The game's own grid reference (Hi93: row Hi, column 93), or the coordinates in km outside the grid."""
+    if not p:
+        return "unknown"
+    try:
+        return grid.encode(p[0], p[1], map_name)
+    except ValueError:
+        return f"x {p[0] / 1000:.1f}, z {p[1] / 1000:.1f}"
 
 
 # ---- the draft --------------------------------------------------------------------------------------------------------------------------------
@@ -543,7 +608,7 @@ def draft(spec, mission):
         "tags": [W(" tag"), W(" tag")],
         "sitrep": {"headline": W(": one-line situation headline"), "body": [W(": the situation in 2-3 sentences")], "note": W(": one tip or fact for the pilot")},
         "aircraft": {"name": unit_name(pa) if pa else W(" aircraft name"), "why": W(": why this aircraft"), "alt": ""},
-        "loadout": [{"weapon": W(" weapon"), "use": W(": when to use it")}],
+        "loadout": [{"weapon": w, "use": W(": when to use it")} for w in list(f.carried())[:5]] or [{"weapon": W(" weapon"), "use": W(": when to use it")}],
         "roe": [{"lead": W(" ROE lead-in"), "text": W(": the rule of engagement")}],
         "phases": {e["id"]: {"title": e["id"][:40], "story": W(": what this phase is for"), "how": W(": how the pilot does it"), "pace": ""} for e in f.phases},
         "targets": targets,
@@ -661,8 +726,9 @@ def problems(spec, mission, brief, variant=None):
     if body > 650:
         out.append(f"sitrep.body: {body} characters in all; keep the paragraphs to 650 together")
     phase_ids = [e["id"] for e in f.phases]
+    failing = {e["id"] for e in f.failure_events}   # briefs written when these were still shown as phases: said in warnings(), not refused
     for pid in brief.get("phases", {}):
-        if pid not in phase_ids:
+        if pid not in phase_ids and pid not in failing:
             out.append(f"phases.{pid}: the mission has no phase with that id (phases: {', '.join(phase_ids) or 'none'})")
     for pid in phase_ids:
         p = brief.get("phases", {}).get(pid)
@@ -680,7 +746,7 @@ def problems(spec, mission, brief, variant=None):
             m_, s_ = pace.lstrip("~").split(":")
             if int(m_) * 60 + int(s_) > (f.limit or f.hold):
                 out.append(f"phases.{pid}.pace: {pace} is later than the {'limit' if f.limit else 'hold'} (T+{mmss(f.limit or f.hold)}): the mark would fall off the time bar")
-    allowed = set(f.enemy_ids()) | {r for e in f.phases for r in f.rows_of(e)}
+    allowed = set(f.enemy_ids()) | {r for e in f.phases for r in f.rows_of(e)} | set(f.protected())
     for tid in brief.get("targets", {}):
         if tid not in allowed:
             out.append(f"targets.{tid}: not a target or enemy unit of this mission")
@@ -711,7 +777,7 @@ def problems(spec, mission, brief, variant=None):
 
 def relative_timed(f):
     """Timers started after a phase (after or dormant) that spawn units or show a message: the waves and calls whose clock starts mid-mission."""
-    return [e for e in f.events if trigger_kind(e) == "seconds" and (e.get("after") or e.get("dormant")) and e is not f.limit_event and e is not f.hold_event
+    return [e for e in f.events if trigger_kind(e) == "seconds" and f.at(e) is None and e is not f.limit_event and e is not f.hold_event
             and (_messages(e) or any("spawn" in a for a in e.get("do", []) if isinstance(a, dict)))]
 
 
@@ -724,6 +790,15 @@ def warnings(spec, mission, brief, variant=None):
         out.append(f"the {v} variant was asked for, but this mission is busy ({pick_variant(f)[1]}): it may not fit one sheet; full is the roomiest")
     elif v != "auto" and _smaller(v, pick_variant(f)[0]):
         out.append(f"the {v} variant was asked for, but this mission calls for {pick_variant(f)[0]} ({pick_variant(f)[1]}): its specialised tasks are shown as sub-tasks")
+    for e in f.failure_events:
+        if e["id"] in brief.get("phases", {}) and e not in f.phases:
+            out.append(f"phases.{e['id']}: this event ends the mission in failure, so it is shown under the ways to fail and not as a phase: its text is not used")
+    on_board = f.carried()
+    if on_board:
+        for item in brief.get("loadout", []):
+            if item["weapon"].strip().lower() not in {n.lower() for n in on_board}:
+                out.append(f"loadout: the player's aircraft does not carry {item['weapon']} at the start (it carries {', '.join(on_board)}): name what is on board, "
+                           f"or say in its use that it needs a rearm")
     rel = relative_timed(f)
     if v in ("basic", "standard") and rel:
         out.append(f"the {v} variant was asked for, but it does not show timed calls started after a phase ({', '.join(e['id'] for e in rel[:4])}): "
@@ -756,23 +831,38 @@ def _short(s, n):
     return cut.rstrip(" ,;:.\u2014-") + "\u2026"
 
 
-def _when_text(f, e, titles):
+def _names(f, ids, labels):
+    """Units as the player knows them: the brief's label, else the type; the same type twice is counted (2x Boltstrike)."""
+    out = {}
+    for x in ids:
+        base = labels.get(x) or (short_name(f.unit_type(x)) if f.unit_type(x) else unit_name(f.unit_type(re.sub(r"_\d+$", "", x)) or x))
+        out[base] = out.get(base, 0) + (1 if labels.get(x) else f.count(x))
+    return " + ".join(f"{n}x {b}" if n > 1 else b for b, n in out.items())
+
+
+def _when_text(f, e, titles, labels=None, depth=0):
+    """When an event fires, in the player's words: never the id of an event the player does not see."""
+    labels = labels or {}
     k = trigger_kind(e)
     w = e.get("when") or {}
     if k == "start":
         return "On start"
+    if f.at(e) is not None:
+        return f"T+{mmss(f.at(e))}"
     if k == "seconds":
-        if e.get("after"):
-            return f"+{mmss(w['seconds'])} after {titles.get(_list(e['after'])[0], _list(e['after'])[0])}"
-        return f"T+{mmss(w['seconds'])}"
-    if k in PHASE_TRIGGERS:
-        return f"{titles.get(e['id'], e['id'])} done"
+        prev = f.by_id.get(e.get("after"))
+        return f"+{mmss(w['seconds'])} after {_when_text(f, prev, titles, labels, depth + 1)}" if prev and depth < 3 else f"+{mmss(w['seconds'])} after its cue"
+    if e["id"] in titles:
+        return f"{titles[e['id']]} done"
     if f.success_event is e:
         return "Mission success"
     if k == "events_done":
-        return "After " + " + ".join(titles.get(x, x) for x in _list(w["events_done"]))
-    if k == "captured":
-        return " + ".join(str(x) for x in _list(w["captured"])) + " captured"
+        parts = [f.by_id[x] for x in _list(w["events_done"]) if x in f.by_id]
+        if parts and all(trigger_kind(p) == "destroyed" and p["id"] not in titles for p in parts):
+            return _names(f, [str(x) for p in parts for x in _list(p["when"]["destroyed"])], labels) + " destroyed"
+        return " + ".join(_when_text(f, p, titles, labels, depth + 1) for p in parts) if depth < 3 else "later"
+    if k in ROW_TRIGGERS:
+        return _names(f, [str(x) for x in _list(w[k])], labels) + {"destroyed": " destroyed", "spot": " spotted", "captured": " captured"}[k]
     return e["id"]
 
 
@@ -785,98 +875,56 @@ def _call(text, n=150):
 
 def _spawn_text(f, e):
     ids = [x for a in e.get("do", []) if isinstance(a, dict) and "spawn" in a for x in _list(a["spawn"])]
-    return ", ".join(f.type_label(x) for x in ids)
+    sides = (("enemy", [x for x in ids if x in f.enemy_ids()]), ("friendly", [x for x in ids if x not in f.enemy_ids()]))
+    return "; ".join(f"{side} {_names(f, xs, {}).replace(' + ', ', ')}" for side, xs in sides if xs)
 
 
-def _map(f, rows, extras, start, size, names):
-    """The placeholder map: an SVG grid with the start, the targets (numbered as in the target list) and air-defence rings."""
-    W, H, fs = size
-    pts = [(r["x"], r["z"]) for r in rows + extras if r["x"] is not None]
-    if start:
-        pts.append((start["x"], start["z"]))
-    if not pts:
-        pts = [(0.0, 0.0)]
-    x0, x1 = min(p[0] for p in pts), max(p[0] for p in pts)
-    z0, z1 = min(p[1] for p in pts), max(p[1] for p in pts)
-    span = max(x1 - x0, z1 - z0, 10000.0)
-    cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
-    margin = fs * 2.2
-    k = min((W - 2 * margin) / max(x1 - x0, span * 0.3), (H - 2 * margin) / max(z1 - z0, span * 0.3)) / 1.08
-    sx = lambda x: W / 2 + (x - cx) * k
-    sy = lambda z: H / 2 - (z - cz) * k
-    step = next((s for s in (1, 2, 5, 10, 20, 25, 50, 100) if W / (s * 1000 * k) <= 8), 100) * 1000
-    el = [f'<svg class="map-svg" viewBox="0 0 {W} {H}" role="img" aria-label="Placeholder map">',
-          f'<defs><clipPath id="mclip"><rect width="{W}" height="{H}"/></clipPath></defs>',
-          f'<rect class="m-bg" width="{W}" height="{H}"/>', '<g clip-path="url(#mclip)">']
-    gx = math.floor((cx - W / 2 / k) / step) * step
-    while sx(gx) <= W:
-        el.append(f'<path class="m-grid" d="M{sx(gx):.1f} 0V{H}"/><text class="m-axis" x="{sx(gx) + 2:.1f}" y="{H - 3}" font-size="{fs * .75:.1f}">{km(gx)}</text>')
-        gx += step
-    gz = math.floor((cz - H / 2 / k) / step) * step
-    while sy(gz) >= 0:
-        if sy(gz) <= H:
-            el.append(f'<path class="m-grid" d="M0 {sy(gz):.1f}H{W}"/><text class="m-axis" x="2" y="{sy(gz) - 2:.1f}" font-size="{fs * .75:.1f}">{km(gz)}</text>')
-        gz += step
+def _map(f, rows, others, start, size, names):
+    """The map (briefmap.draw) with the start, the targets (numbered as in the target list), the assets to protect, every other armed enemy
+    and the air-defence rings. Returns (svg, grid text, ring legend)."""
+    marks = [{"x": r["x"], "z": r["z"], "cls": "tgt" if r["req"] else "opt", "text": str(r["n"]), "name": names.get(r["unit"], "")} for r in rows if r["x"] is not None]
+    for uid in f.protected():
+        p = f.position(uid)
+        if p:
+            marks.append({"x": p[0], "z": p[1], "cls": "prot", "text": "", "name": names.get(uid) or "PROTECT"})
+    for uid in others:
+        p = f.position(uid)
+        if p:
+            marks.append({"x": p[0], "z": p[1], "cls": "other", "text": "", "name": names.get(uid, "")})
     # air-defence rings, one per type and site
-    rings, seen = [], []
+    rings, seen, legend = [], [], []
     for name, typ, fac, kind, u in f.placed:
-        if fac == f.faction or not f.aa_weapons(typ):
+        if fac == f.faction:
             continue
-        launchers = [w for w in f.aa_weapons(typ) if w.get("kind") == "launcher"]
+        launchers = [w for w in f.aa_weapons(typ) if w.get("kind") == "launcher"] if kind != "aircraft" else []
         if not launchers:
             continue
         w = max(launchers, key=lambda w: w["range_m"][1])
-        p = f.pos[name]
-        if any(t == typ and math.dist(p, q) < 1500 for t, q in seen):
-            continue
-        seen.append((typ, p))
-        rings.append((p, w, f.is_ir(typ)))
-        el.append(f'<circle class="m-ring{" ir" if f.is_ir(typ) else ""}{" long" if w["range_m"][1] > 25000 else ""}" cx="{sx(p[0]):.1f}" cy="{sy(p[1]):.1f}" r="{w["range_m"][1] * k:.1f}"/>')
-    first = next((r for r in rows if r["req"] and r["x"] is not None), None)
-    if start and first:
-        el.append(f'<path class="m-route" d="M{sx(start["x"]):.1f} {sy(start["z"]):.1f}L{sx(first["x"]):.1f} {sy(first["z"]):.1f}"/>')
-    el.append("</g>")
-    # targets that stand together share one dot and list their numbers
-    sites = []
-    for r in rows + extras:
-        if r["x"] is None:
-            continue
-        cls = "m-tgt" if r["req"] else "m-opt" if r in rows else "m-other"
-        for s in sites:
-            if s["cls"] == cls and math.dist((s["x"], s["z"]), (r["x"], r["z"])) < 1500:
-                s["n"].append(r["n"])
-                s["names"] += [names[r["unit"]]] if r["unit"] in names and names[r["unit"]] not in s["names"] else []
-                break
-        else:
-            sites.append({"x": r["x"], "z": r["z"], "cls": cls, "n": [r["n"]], "names": [names[r["unit"]]] if r["unit"] in names else []})
-    for s in sites:
-        x, y = sx(s["x"]), sy(s["z"])
-        el.append(f'<circle class="{s["cls"]}" cx="{x:.1f}" cy="{y:.1f}" r="{fs * .38:.1f}"/>')
-        if s["cls"] != "m-other" or s["names"]:
-            nums = "\u00b7".join(str(n) for n in s["n"] if n)
-            label = html.escape(" ".join(s["names"] + ([nums] if nums else [])))
-            if x + fs * .55 + len(label) * fs * .62 > W - 3:   # a label that would run off the right edge ends at its dot instead
-                el.append(f'<text class="{s["cls"]}-t" x="{x - fs * .55:.1f}" y="{y - fs * .45:.1f}" font-size="{fs}" text-anchor="end">{label}</text>')
-            else:
-                el.append(f'<text class="{s["cls"]}-t" x="{x + fs * .55:.1f}" y="{y - fs * .45:.1f}" font-size="{fs}">{label}</text>')
-    if start:
-        x, y = sx(start["x"]), sy(start["z"])
-        el.append(f'<rect class="m-start" x="{x - fs * .6:.1f}" y="{y - fs * .35:.1f}" width="{fs * 1.2:.1f}" height="{fs * .7:.1f}"/>')
-        el.append(f'<text class="m-start-t" x="{x:.1f}" y="{y - fs * .7:.1f}" font-size="{fs * .85:.1f}" text-anchor="middle">{html.escape(start["short"])}</text>')
-    # scale bar, north arrow, the placeholder mark
-    bar = step * k
-    el.append(f'<g><path class="m-inkline" d="M{fs:.1f} {H - fs * 1.6:.1f}h{bar:.1f}M{fs:.1f} {H - fs * 1.9:.1f}v{fs * .6:.1f}M{fs + bar:.1f} {H - fs * 1.9:.1f}v{fs * .6:.1f}"/>'
-              f'<text class="m-ink" x="{fs + bar / 2:.1f}" y="{H - fs * 2.1:.1f}" font-size="{fs * .8:.1f}" text-anchor="middle">{km(step)} km</text></g>')
-    el.append(f'<g transform="translate({W - fs * 1.6:.1f} {fs * 2:.1f})"><path class="m-ink" d="M0 {-fs * 1.4:.1f}L{fs * .45:.1f} 0H{-fs * .45:.1f}Z"/>'
-              f'<text class="m-ink" x="0" y="{fs:.1f}" font-size="{fs * .85:.1f}" text-anchor="middle">N</text></g>')
-    el.append(f'<text class="m-ph" x="{W / 2:.1f}" y="{H / 2:.1f}" font-size="{fs * 1.6:.1f}" text-anchor="middle">PLACEHOLDER</text>')
-    el.append("</svg>")
-    legend = []
-    for p, w, ir in sorted(rings, key=lambda r: r[1]["range_m"][1]):   # the short, close-in rings first
-        item = (w["name"], f"{km(w['range_m'][1])} km", ir)
+        item = (w["range_m"][1], w["name"], f.is_ir(typ))
         if item not in legend:
             legend.append(item)
-    return "".join(el), f"grid {km(step)} km", [{"weapon": a, "range": b, "cls": "warn" if ir else "bad"} for a, b, ir in legend]
+        p = f.pos[name]
+        if not any(t == typ and math.dist(p, q) < 1500 for t, q in seen):
+            seen.append((typ, p))
+            rings.append({"x": p[0], "z": p[1], "r": w["range_m"][1], "ir": f.is_ir(typ)})
+    bases = {}
+    for ab in f.spec.get("airbases", []):
+        e = native_airbase(ab.get("name")) if isinstance(ab, dict) else None
+        if e and ab.get("owner"):
+            bases[e["name"]] = "own" if ab["owner"] == f.faction else "enemy"
+    svg, grid_text = briefmap.draw(f.spec.get("map", ""), size, marks, start, rings, bases)
+    return svg, grid_text, [{"weapon": n, "range": f"{km(r)} km", "cls": "warn" if ir else "bad"} for r, n, ir in sorted(legend)]
+
+
+def _full_map_height(b, n_rows, n_groups, n_calls, cols, n_limfacs):
+    """The height of Full's map drawing: it takes the room a mission with few rows and calls leaves on the sheet (an estimate, on the safe side;
+    missionEngine.py brief renders again at the smallest size if the page does not fit)."""
+    lines = lambda text, width: math.ceil(len(text) / width)
+    side = max(sum(lines(r["lead"] + r["text"], 56) for r in b.get("roe", [])),
+               lines(b["aircraft"]["name"] + b["aircraft"].get("why", "") + b["aircraft"].get("alt", ""), 48) + sum(lines(i["weapon"] + i["use"], 42) for i in b["loadout"]))
+    ends = max(lines(b["success"], 54), lines(b["failure"], 54))
+    used = 330 + 18.5 * n_rows + 15 * n_groups + 13.5 * math.ceil(n_calls / cols) + 13 * (side + ends + n_limfacs)
+    return round(max(MAP_SIZE["full"][1], min(480, (940 - used) * 580 / 328)))
 
 
 # the time bar's label layout: labels sit under the bar, as near their marks as the room allows and roughly evenly spaced when
@@ -971,8 +1019,8 @@ def _timebar(f, phases, timed):
     return {"ticks": ticks, "events": events, "labels": labels, "legs": legs, "band": band}, scale
 
 
-def view(spec, mission, brief, variant=None):
-    """The data the templates are filled with. Call problems() first: this assumes a brief that passed."""
+def view(spec, mission, brief, variant=None, small_map=False):
+    """The data the templates are filled with. Call problems() first: this assumes a brief that passed. small_map: Full's map at its smallest."""
     f = Facts(spec, mission)
     b = copy.deepcopy(brief)
     v = variant or b.get("variant", "auto")
@@ -982,6 +1030,9 @@ def view(spec, mission, brief, variant=None):
         reason = "auto: " + reason
     start = f.start()
     titles = {e["id"]: b["phases"].get(e["id"], {}).get("title", e["id"]) for e in f.phases}
+    labels = {uid: t["label"] for uid, t in b["targets"].items() if t.get("label") and t["label"] != f.type_label(uid)[:30]}   # what the player calls them
+    said = lambda e: _when_text(f, e, titles, labels)
+    here = lambda p: where(p, spec.get("map", ""))
     split = {e["id"] for e in needs_steps(f, v, variant or brief.get("variant", "auto"))}   # tasks shown as sub-tasks in a smaller layout
 
     # targets in phase order; required phases are numbered 1, 2 ...
@@ -996,7 +1047,8 @@ def view(spec, mission, brief, variant=None):
         for j, rid in enumerate(f.rows_of(e), 1):
             k = trigger_kind(e)
             unit_row = k in ("destroyed", "spot") and rid in f.units
-            p = f.position(rid) if unit_row else None
+            p = f.row_position(e, rid)
+            late = f.arrival(rid) if unit_row else ""
             bt = b["targets"].get(rid, {})
             if req:
                 n += 1
@@ -1004,19 +1056,21 @@ def view(spec, mission, brief, variant=None):
             if p:
                 for g in guards:
                     q = f.position(g)
-                    if q and math.dist(p, q) < 3000:
+                    if q and math.dist(p, q) < 3000 and not f.arrival(g):
                         name = short_name(f.unit_type(g))
                         if name not in defended:
                             defended.append(name)
-            if len(" + ".join(defended)) > 26:  # the Defended cell is narrow: first words only (StratoLance + Linebreaker)
-                defended = [d.split()[0] for d in defended]
+            defenders = " + ".join(defended)
+            if len(defenders) > 28:   # the Defended cell is narrow: the first names and how many more kinds
+                fit = next(i for i in range(len(defended) - 1, 0, -1) if i == 1 or len(" + ".join(defended[:i])) <= 25)
+                defenders = " + ".join(defended[:fit]) + f" +{len(defended) - fit}"
             prow.append({
                 "key": f"t{i}_{j}", "n": n if req else "", "req": req,
                 "label": bt.get("label") or (f.type_label(rid) if unit_row else titles[e["id"]] if k not in ROW_TRIGGERS else rid),
-                "unit": rid if unit_row else "", "near": where(p) if p else "", "x": p[0] if p else None, "z": p[1] if p else None,
+                "unit": rid if unit_row else "", "near": here(p) if p else "", "x": p[0] if p else None, "z": p[1] if p else None,
                 "note": bt.get("note", ""), "has_note": bool(bt.get("note")),
-                "defended": " + ".join(defended) or "\u2014", "has_defended": bool(defended),
-                "detail": "guard: " + " + ".join(defended) if defended else where(p) if p else ""})
+                "defended": late or defenders or "\u2014", "has_defended": bool(late or defended),
+                "detail": " \u00b7 ".join(t for t in (here(p) if p else "", late, "guard: " + defenders if defended else "") if t)})
         steps = bp.get("steps", []) if e["id"] in split else []
         if steps and len(prow) == 1:
             # one task, several sub-tasks in the same time envelope: each step is a row, and the task is done when all are
@@ -1042,16 +1096,25 @@ def view(spec, mission, brief, variant=None):
                        "pace": pace, "pace_s": pace_s, "has_pace": bool(pace),
                        "rows": prow, "need": f.need_of(e, len(prow)), "calls": calls, "has_calls": bool(calls),
                        "need_text": "" if f.need_of(e, len(prow)) == len(prow) else f"any {f.need_of(e, len(prow))} of {len(prow)}"})
+    # every other armed enemy, one row per type (and per name the brief gives, and per arrival), the longest reach first
+    kept = {}
+    for uid in guards:
+        kept.setdefault((labels.get(uid) or short_name(f.unit_type(uid)), f.unit_type(uid), f.arrival(uid)), []).append(uid)
     extras = []
-    for uid in guards[:6]:
-        p = f.position(uid)
-        aa = f.aa_weapons(f.unit_type(uid)) or f.weapons_of(f.unit_type(uid))
+    for (label, typ, late), uids in kept.items():
+        aa = f.aa_weapons(typ) or f.weapons_of(typ)
         w = max(aa, key=lambda w: w["range_m"][1]) if aa else None
-        bt = b["targets"].get(uid, {})
-        extras.append({"key": f"x{len(extras) + 1}", "n": "", "req": False, "label": bt.get("label") or (f"{f.count(uid)}x {short_name(f.unit_type(uid))}" if f.count(uid) > 1 else short_name(f.unit_type(uid))), "unit": uid,
-                       "near": where(p), "x": p[0] if p else None, "z": p[1] if p else None,
-                       "note": bt.get("note") or (f"{w['name']} {range_text(w['range_m'])}" if w else ""), "has_note": True,
-                       "defended": "\u2014", "has_defended": False, "detail": where(p)})
+        n_units = sum(f.count(u) for u in uids)
+        spots = list(dict.fromkeys(here(f.position(u)) for u in uids if f.position(u)))
+        note = next((b["targets"][u]["note"] for u in uids if b["targets"].get(u, {}).get("note")), "") or (f"{w['name']} {range_text(w['range_m'])}" if w else "")
+        extras.append({"reach": w["range_m"][1] if w else 0, "n": "", "req": False, "label": f"{n_units}x {label}" if n_units > 1 else label, "unit": ", ".join(uids),
+                       "near": ", ".join(spots[:2]) + (f" +{len(spots) - 2}" if len(spots) > 2 else ""), "spots": ", ".join(spots),
+                       "note": note, "has_note": True, "late": late or "\u2014"})
+    extras.sort(key=lambda x: -x["reach"])
+    extras = [dict(x, key=f"x{i}") for i, x in enumerate(extras, 1)]
+    if len(extras) > 9:   # the shortest reaches share the last row, so that nothing is left out unsaid
+        rest = extras[8:]
+        extras = extras[:8] + [dict(rest[0], label="Others", near="", spots="", unit=", ".join(x["unit"] for x in rest), note=_short(", ".join(dict.fromkeys(x["label"] for x in rest)), 32), late="\u2014")]
 
     # threats: enemy units with weapons, by type
     threats = {}
@@ -1079,27 +1142,32 @@ def view(spec, mission, brief, variant=None):
     for e in f.events:
         msgs = _messages(e)
         k = trigger_kind(e)
-        if k == "seconds" and not e.get("after") and not e.get("dormant") and e is not f.limit_event and e is not f.hold_event:
+        if k == "seconds" and f.at(e) is not None and e is not f.limit_event and e is not f.hold_event:
             spawns = _spawn_text(f, e)
             if msgs or spawns:
-                timed.append({"at": float(e["when"]["seconds"]), "at_text": f"T+{mmss(e['when']['seconds'])}", "title": e["id"],
+                timed.append({"at": f.at(e), "at_text": f"T+{mmss(f.at(e))}", "title": e["id"],
                               "messages": [_call(m) for m in msgs], "spawns": spawns, "has_spawns": bool(spawns)})
         for m in msgs:
-            rank = 0 if k == "start" else 1 if k == "seconds" and not e.get("after") else 3 if e is f.success_event or e is f.limit_event or e is f.hold_event else 2
-            calls_all.append(dict(_call(m), when=_when_text(f, e, titles), start=k == "start", order=(rank, float((e.get("when") or {}).get("seconds", 0))),
+            rank = 0 if k == "start" else 1 if f.at(e) is not None else 3 if e is f.success_event or e is f.limit_event or e is f.hold_event else 2
+            calls_all.append(dict(_call(m), when=said(e), start=k == "start", order=(rank, f.at(e) or 0),
                                   limit=e is f.limit_event, success=e is f.success_event or e is f.hold_event))
     calls_all.sort(key=lambda c: c["order"])
     start_calls = [c for c in calls_all if c["start"]]
+    timed.sort(key=lambda t: t["at"])
     success_calls = [c for c in calls_all if c["success"]]
+    if f.success_event in f.phases:   # the phase already quotes it
+        success_calls = []
     limit_calls = [c for c in calls_all if c["limit"]]
 
     # loadout with catalog ranges
     key, entry = find_aircraft(b["aircraft"]["name"])
     carried = aircraft_weapons(key)
+    on_board = f.carried()
     loadout = []
     for item in b["loadout"]:
         name, cat, rng = carried[item["weapon"].strip().lower()]
-        loadout.append({"weapon": name, "range": range_text(rng), "use": item["use"], "sep": "; "})
+        n_rounds = on_board.get(name)
+        loadout.append({"weapon": f"{n_rounds:g}x {name}" if n_rounds and not re.search(r"\d+ rounds|\d+mm", name) else name, "range": range_text(rng), "use": item["use"], "sep": "; "})
     if loadout:
         loadout[-1]["sep"] = ""   # for a template that runs the weapons together on one line
     alt_key, alt_entry = find_aircraft(b["aircraft"].get("alt", ""))
@@ -1123,7 +1191,7 @@ def view(spec, mission, brief, variant=None):
     elif f.hold:
         limfacs.append({"lead": f"T+{mmss(f.hold)}", "text": "hold: Mission Success if no failure condition has occurred by then"})
     for e, kind in zip(f.failure_events, kinds):
-        if e is f.limit_event:
+        if e is f.limit_event or (f.limit and (f.at(e) or 0) >= f.limit):   # a later clock never runs out
             continue
         if kind["kind"] == "task":
             limfacs.append({"lead": "TASK", "text": kind["text"] + ": Mission Failure"})
@@ -1131,7 +1199,7 @@ def view(spec, mission, brief, variant=None):
         k = trigger_kind(e)
         w = e.get("when") or {}
         if k == "destroyed":
-            text = " + ".join(f.type_label(x) for x in _list(w["destroyed"])) + " destroyed: Mission Failure"
+            text = " + ".join(labels.get(x) or f.type_label(x) for x in _list(w["destroyed"])) + " destroyed: Mission Failure"
         elif k == "captured":
             text = " + ".join(str(x) for x in _list(w["captured"])) + " captured: Mission Failure"
         else:
@@ -1139,12 +1207,18 @@ def view(spec, mission, brief, variant=None):
         limfacs.append({"lead": "PROTECT" if kind["kind"] == "asset" else "FAIL", "text": text})
     if b.get("rearm"):
         limfacs.append({"lead": "REARM", "text": b["rearm"]})
-    success_when = f"+{f.success_delay:g} s" if f.success_delay else "on the kill"
+    kills_only = all(trigger_kind(e) == "destroyed" for e in f.phases)   # else some tasks are captures, places to reach, landings ...
+    success_when = (f"at T+{mmss(f.hold)}" if f.success_event is f.hold_event and f.hold else f"+{f.success_delay:g} s" if f.success_delay
+                    else "on the kill" if kills_only else "at once")
     success_ends = f"The mission ends {f.success_delay:g} s later." if f.success_delay else "The mission ends at once."
     names = {x["at"]: x["label"] for x in b.get("sites", [])}
     dense = len(rows) + len(extras) > 12
     n_calls = len(calls_all) + sum(1 for t in timed if t["has_spawns"])
-    map_svg, grid_text, legend = _map(f, rows, extras, start, MAP_SIZE[v], names)
+    cols = 2 if n_calls <= (12 if dense else 16) else 3
+    size = MAP_SIZE[v]
+    if v == "full" and not small_map:
+        size = (size[0], _full_map_height(b, len(rows) + len(extras), len(phases) + bool(extras), n_calls, cols, len(limfacs)), size[2])
+    map_svg, grid_text, legend = _map(f, rows, guards, start, size, names)
     timebar, scale = _timebar(f, phases, timed)
     mission_name = spec.get("name", "mission")
     data = {"key": f"nobrief:{mission_name}:{v}", "limit": f.limit or f.hold, "kind": "limit" if f.limit else "hold" if f.hold else "", "scale": scale,
@@ -1156,12 +1230,13 @@ def view(spec, mission, brief, variant=None):
         "title": f"{string.capwords(b['operation'])} Briefing",
         "operation": b["operation"], "callsign": b["callsign"], "tags": tags,
         "sitrep": {"headline": b["sitrep"]["headline"], "body": b["sitrep"]["body"], "note": b["sitrep"]["note"]},
-        "start": {"label": start["label"] if start else "\u2014", "where": where((start["x"], start["z"])) if start else "", "has": bool(start),
+        "kills_only": kills_only, "fixed_loadout": bool(on_board), "grew": size[1] > MAP_SIZE[v][1],
+        "start": {"label": start["label"] if start else "\u2014", "where": here((start["x"], start["z"])) if start else "", "has": bool(start),
                   "airstart": bool(start and start.get("airstart"))},
         "to_target": to or {"km": "\u2014", "brg": "\u2014", "dir": ""}, "has_to_target": bool(to),
         "limit": _limit_view(f),
         "success_when": success_when, "success_ends": success_ends,
-        "dense": dense, "calls_cols": 2 if n_calls <= 12 else 3,
+        "dense": dense, "calls_cols": cols,
         "aircraft": {"name": entry["name"], "why": b["aircraft"].get("why", ""), "alt": alt_entry["name"] if alt_entry else "", "has_alt": bool(alt_entry),
                      "rank": entry.get("rank", "")},
         "loadout": loadout, "roe": b.get("roe", []),

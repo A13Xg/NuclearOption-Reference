@@ -809,6 +809,9 @@ def cmd_brief(a):
             briefing.write_text(fit_file, json.dumps({"status": "not checked", "detail": "--no-check"}))
         return
     status, detail = briefing.check_fit(out)
+    if status == "overflow" and data["grew"]:   # the map took more room than the text left: draw it at its smallest
+        briefing.write_text(out, briefing.render(briefing.view(spec, mission, brief, a.variant, small_map=True)))
+        status, detail = briefing.check_fit(out)
     print(f"fit: {status}: {detail}")
     if os.path.abspath(out) == os.path.abspath(os.path.join(folder(a.name), "briefing.html")):   # install reads it: an overflowing page is not shipped
         briefing.write_text(fit_file, json.dumps({"status": status, "detail": detail}))

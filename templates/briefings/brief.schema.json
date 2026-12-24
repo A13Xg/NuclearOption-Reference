@@ -35,7 +35,7 @@
       "items": {
         "type": "object", "required": ["weapon", "use"], "additionalProperties": false,
         "properties": {
-          "weapon": {"type": "string", "minLength": 1, "maxLength": 30, "description": "catalog weapon name, such as ARAD-116"},
+          "weapon": {"type": "string", "minLength": 1, "maxLength": 40, "description": "catalog weapon name, such as ARAD-116"},
           "use": {"type": "string", "minLength": 1, "maxLength": 70}
         }
       }

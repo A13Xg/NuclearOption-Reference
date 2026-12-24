@@ -38,7 +38,7 @@
   .strip strong { color:var(--ok); font-size:11.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; }
 
   /* SITREP beside the map */
-  .row2 { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:6px; }
+  .row2 { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:6px; }
   .sitrep .hl { color:var(--strong); font-size:12px; font-weight:700; line-height:1.25; margin-bottom:4px; }
   .sitrep p + p { margin-top:4px; }
   .sitrep .tip { margin-top:5px; padding-top:3px; border-top:1px dashed var(--line); }
@@ -65,8 +65,8 @@
   .limfacs b { color:var(--bad); margin-right:4px; }
   .limfacs span + span::before { content:'  \00b7  '; }
 
-  /* loadout beside ROE (takes the remaining height), then success / failure (and any fill-ins) in one row */
-  .row3 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6px; flex:1; min-height:0; }
+  /* loadout beside ROE (as high as their text), then success / failure (and any fill-ins) in one row */
+  .row3 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6px; }
   .row4 { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:6px; }
   ul { list-style:none; }
   li { padding-left:12px; position:relative; margin-top:1px; }
@@ -75,7 +75,7 @@
   .succ h3 { color:var(--ok); } .fail h3 { color:var(--bad); }
   h3 .mute { text-transform:none; font-weight:400; }
   .fill { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
-  .foot { display:flex; justify-content:space-between; color:var(--mute); font-size:9px; }
+  .foot { margin-top:auto; display:flex; justify-content:space-between; color:var(--mute); font-size:9px; }
 </style>
 </head>
 <body>
@@ -103,7 +103,7 @@
     <div><span>START</span><strong title="{{start.label}}">{{start.label}}</strong></div>
     <div><span>AIRCRAFT</span><strong title="{{aircraft.name}}">{{aircraft.name}}</strong></div>
     <div><span>FIRST TARGET</span><strong><!--#has_to_target-->{{to_target.km}} km {{to_target.dir}}<!--/has_to_target--><!--^has_to_target-->n/a<!--/has_to_target--></strong></div>
-    <div><span>REQUIRED DOWN</span><strong data-tally>0/{{n_required}}</strong></div>
+    <div><span>REQUIRED <!--#kills_only-->DOWN<!--/kills_only--><!--^kills_only-->DONE<!--/kills_only--></span><strong data-tally>0/{{n_required}}</strong></div>
     <div><span>{{limit.strip}}</span><strong><!--#limit.has-->{{limit.text}}<!--/limit.has--><!--^limit.has-->none<!--/limit.has--></strong></div>
   </div>
 
@@ -116,20 +116,20 @@
       <div class="tip">// {{sitrep.note}}</div>  <!-- [brief] sitrep.note: straight into the tip or fact -->
     </div>
 
-    <!-- ==== OPERATING AREA: placeholder map [derived] ==== -->
+    <!-- ==== OPERATING AREA: the map [derived] ==== -->
     <div class="card map">
-      {{{map_svg}}}  <!-- [derived] SVG: grid, start, numbered targets (as in the table), air-defence rings -->
-      <div class="map-cap"><span>PLACEHOLDER &middot; {{map_grid}}</span><span><!--#map_legend--><span class="{{cls}}">- -</span> {{weapon}} {{range}} &nbsp;<!--/map_legend--></span></div>
+      {{{map_svg}}}  <!-- [derived] SVG: the ground, the game's grid, start, numbered targets (as in the table), assets to protect, other enemies, air-defence rings -->
+      <div class="map-cap"><span>{{map_grid}}</span><span><!--#map_legend--><span class="{{cls}}">- -</span> {{weapon}} {{range}} &nbsp;<!--/map_legend--></span></div>
     </div>
   </section>
 
   <!-- ==== TASKING: targets in priority order, grouped by phase. Phase title [brief: phases.ID.title];
        rows [derived; label and note from brief: targets.ID]; a tick stamps the kill time (shared.js) ==== -->
   <section class="card">
-    <h2>2 &middot; Tasking <small>targets in priority order &middot; tick when destroyed &middot; <span data-tally>0/{{n_required}}</span> required down</small></h2>
+    <h2>2 &middot; Tasking <small>targets in priority order &middot; tick when <!--#kills_only-->destroyed<!--/kills_only--><!--^kills_only-->done<!--/kills_only--> &middot; <span data-tally>0/{{n_required}}</span> required</small></h2>
     <table>
       <colgroup><col style="width:24px"><col style="width:30px"><col style="width:24%"><col style="width:13%"><col><col style="width:23%"><col style="width:58px"></colgroup>
-      <thead><tr><th></th><th>#</th><th>TARGET</th><th>NEAR (KM)</th><th>WHY IT MATTERS</th><th>DEFENDED BY</th><th>KILL</th></tr></thead>
+      <thead><tr><th></th><th>#</th><th>TARGET</th><th>GRID</th><th>WHY IT MATTERS</th><th>DEFENDED BY</th><th>TIME</th></tr></thead>
       <tbody>
         <!--#phases-->
         <tr class="grp" data-phase-box="{{id}}"><td colspan="7">{{label}} &mdash; {{title}}<!--#has_pace--> <span class="mute">(aim {{pace}})</span><!--/has_pace--><!--#need_text--> <span class="mute">({{need_text}})</span><!--/need_text--><span class="phase-stamp" data-phase-stamp="{{id}}"></span></td></tr>
@@ -137,7 +137,7 @@
         <!--/phases-->
         <!--#has_extras-->
         <tr class="grp"><td colspan="7">NOT REQUIRED &mdash; KILL ONLY IF IT BLOCKS YOU</td></tr>
-        <!--#extras--><tr data-row="{{key}}"><td class="c"><input type="checkbox" data-target="{{key}}"></td><td class="n">&middot;</td><td title="{{unit}}">{{label}}</td><td>{{near}}</td><td title="{{note}}">{{note}}</td><td>&mdash;</td><td><span class="stamp" data-stamp="{{key}}"></span></td></tr><!--/extras-->
+        <!--#extras--><tr data-row="{{key}}"><td class="c"><input type="checkbox" data-target="{{key}}"></td><td class="n">&middot;</td><td title="{{unit}}">{{label}}</td><td title="{{spots}}">{{near}}</td><td title="{{note}}">{{note}}</td><td>{{late}}</td><td><span class="stamp" data-stamp="{{key}}"></span></td></tr><!--/extras-->
         <!--/has_extras-->
       </tbody>
     </table>
@@ -166,7 +166,7 @@
       </div>
     </div>
     <!-- END timebar -->
-    <div class="tl-note" style="grid-template-columns:repeat({{calls_cols}},minmax(0,1fr))">  <!-- calls_cols: 2, or 3 when there are more than 12 calls -->
+    <div class="tl-note" style="grid-template-columns:repeat({{calls_cols}},minmax(0,1fr))">  <!-- calls_cols: 2, or 3 when there are more than 16 calls (12 on a dense sheet) -->
       <!--#calls--><div data-clip title="{{when}}: {{text}}"><b>{{when}}</b> <span class="call">&ldquo;{{text}}&rdquo;</span></div><!--/calls-->  <!-- [derived] each scripted message -->
       <!--#timed--><!--#has_spawns--><div data-clip title="{{spawns}}"><b>{{at_text}}</b> <span class="mute">Arrives: {{spawns}}</span></div><!--/has_spawns--><!--/timed-->  <!-- [derived] timed arrivals -->
     </div>
@@ -176,7 +176,7 @@
   <!-- ==== SUGGESTED LOADOUT [brief: aircraft, loadout + derived range] beside SUGGESTED ROE [brief: roe] ==== -->
   <section class="row3">
     <div class="card">
-      <h2>4 &middot; Suggested loadout <small>catalog ranges</small></h2>
+      <h2>4 &middot; <!--#fixed_loadout-->Loadout on board<!--/fixed_loadout--><!--^fixed_loadout-->Suggested loadout<!--/fixed_loadout--> <small>catalog ranges</small></h2>
       <ul>
         <li><b>{{aircraft.name}}</b><!--#aircraft.why--> &mdash; {{aircraft.why}}<!--/aircraft.why--><!--#aircraft.has_alt--> <span class="mute">Alt: {{aircraft.alt}}.</span><!--/aircraft.has_alt--></li>
         <!--#loadout--><li><b class="ok">{{weapon}}</b> <span class="mute">{{range}}</span> &mdash; {{use}}</li><!--/loadout-->
