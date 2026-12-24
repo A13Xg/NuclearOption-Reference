@@ -103,6 +103,15 @@ def test_stratolance_needs_a_near_radar():   # facts sam.stratolance-radar-near,
     assert not findings(spec_with(units=[launcher, near]), "sites")
 
 
+def test_air_q4d_needs_a_radar_truck():   # facts air.q4d-radar-lock, air.q4d-radar-lanes
+    drone = {"kind": "aircraft", "id": "Drone", "type": "UCAV1", "faction": "Primeva", "loadout": "air", "at": NEAR, "agl": 3000}
+    truck = {"kind": "vehicle", "id": "Radar", "type": "HLT-R", "faction": "Primeva", "at": {"auto": "land", "near": NEAR}}
+    assert any("Drone" in t for t in findings(spec_with(units=[drone]), "drones"))
+    assert not findings(spec_with(units=[drone, truck]), "drones")
+    assert findings(spec_with(units=[drone, dict(truck, faction="Boscali")]), "drones")   # the other side's radar does not count
+    assert not findings(spec_with(units=[dict(drone, loadout="strike")]), "drones")
+
+
 def test_radar_must_exist_with_the_launcher():   # a radar removed before the launcher appears does not count
     launcher = {"kind": "vehicle", "id": "SAM", "type": "SAMTrailer1", "faction": "Primeva", "at": {"auto": "land", "near": NEAR}}
     radar = {"kind": "vehicle", "id": "Radar", "type": "HLT-R", "faction": "Primeva", "at": {"unit": "SAM", "range": 40, "bearing": 270}}

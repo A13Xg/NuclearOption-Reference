@@ -478,13 +478,13 @@
   },
   {
    "id": "unk.q4d-air-combat",
-   "text": "Whether a Q-4D (UCAV1) with air-to-air missiles attacks enemy aircraft at all, and at what range and angle: in one run neither the air preset nor a dropped Q-4D (A2A) fired (air.q4d-air-no-shots).",
+   "text": "How dependable a Q-4D (UCAV1) with air-to-air missiles is against aircraft: with a friendly radar truck near it, it fired in both runs and shot down one of two Fighter1; without one near it never fired (air.q4d-radar-lock, air.q4d-radar-lanes). Not known: whether another radar carrier (a friendly fighter, ship or airbase) serves as well, how far away the truck may be, and whether a Q-4D fires at an aircraft it sees by itself when it is behind it.",
    "entities": [
     "aircraft"
    ],
    "test": "player",
-   "value": "high",
-   "how": "Air-preset Q-4Ds against single Fighter1 flying head-on and away at a few set distances, each side with an airbase and an objective; read the replay for locks and missiles."
+   "value": "medium",
+   "how": "One Q-4D and one Fighter1 per mission, 10 km head-on: repeat with the radar truck, then with a radar-equipped friendly fighter instead, then with the truck 50 km away; once with the Q-4D 2 km behind the Fighter1 and no radar. Read the replay for locks and missiles."
   }
  ]
 }
