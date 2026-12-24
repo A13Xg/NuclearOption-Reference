@@ -4,11 +4,10 @@ Everything in `ROADMAP.md` that needs the owner, in one list, plus what the R-it
 
 ## 1. Play tests in the game
 
-Built, installed and ready (the tools still build them after PR #27):
-- [ ] **`playtest_s5a` and `playtest_s5b`** (Inverno). Task sheet: `exportedMissions/playtest_s5a/TESTS.html` (the same sheet sits beside s5b). About 25 and 30 minutes.
-  - s5a: a player C-75 with four vehicles in its cargo bay drops them over a flat zone, then lands and stops by Kramenka Airport's munitions bunker; trucks 30, 60 and 120 m from a lake; trucks on flat, high and sloping ground.
-  - s5b: a player C-75 releases two Q-4D (A2A) and two Q-4D (A2G) from its drop bays over four soft trucks while an enemy Revoker arrives; apart from that, two AI Q-4Ds with the air and strike presets.
-  - Settles: `unk.cargo-load`, the C-75 player air start (`unk.player-aircraft-types`), the Q-4D released from the drop bays, the AI Q-4D in the air, and whether an Inverno airbase entry works, which closes **R8**.
+Before any play test: in the game's settings, Tacview section, keep **auto-start recording** on (done 23 December, with advanced telemetry). Since game 0.35 the game records replays itself into `Documents\Tacview`; the NOBlackBox mod is retired and not needed (fact `replay.builtin-recorder`).
+
+- [x] **`playtest_s5a`** (Inverno), played 23 December. Recorded: the cargo bay held and dropped its four vehicles in order (three under parachutes, the HLT Munitions Truck without one, destroyed; the cargo screen showed 4x AFV6), the C-75 air start, Kramenka Airport friendly and landed at (closes **R8**), the shore and grid trucks on dry ground. Not reached: the stop by Kramenka's munitions bunker (the C-75 stopped 2.3 km away), so a cargo reload there stays open.
+- [ ] **`playtest_s5b`** (Inverno), built and installed. Task sheet: `exportedMissions/playtest_s5b/TESTS.html`, mission B. About 30 minutes. A player C-75 releases two Q-4D (A2A) and two Q-4D (A2G) from its drop bays over four soft trucks while an enemy Revoker arrives; apart from that, two AI Q-4Ds with the air and strike presets. Settles the Q-4D released from the drop bays and the AI Q-4D in the air; its 30 s "TEST U" timer measures the new recorder's clock (`unk.recorder-clock`).
 
 Played once already, still to play:
 - [ ] **`iron_dawn`** once (`examples/iron_dawn`): its paced convoys add 368 hidden timers to 409 objectives; does that many objectives cost anything in the game? (ROADMAP 3)

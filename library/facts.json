@@ -139,7 +139,7 @@
   },
   {
    "id": "time.recorder-offset",
-   "text": "Replays start about 1 s after mission time 0: units placed at the start are first recorded at 1.0 s. A timer of N seconds reads about 1.0 + 1.02 N s in the replay (5 s -> 6.1, 10 -> 11.2, 20 -> 21.4, 30 -> 31.6, 40 -> 41.8, 60 -> 62.2, 90 -> 92.8), so the offset grows about 0.02 s per second.",
+   "text": "With the NOBlackBox recorder, replays started about 1 s after mission time 0: units placed at the start are first recorded at 1.0 s. A timer of N seconds reads about 1.0 + 1.02 N s in the replay (5 s -> 6.1, 10 -> 11.2, 20 -> 21.4, 30 -> 31.6, 40 -> 41.8, 60 -> 62.2, 90 -> 92.8), so the offset grows about 0.02 s per second. The game's own recorder (0.35) has another clock: unk.recorder-clock.",
    "entities": [
     "file.objective.WaitSeconds"
    ],
@@ -380,7 +380,7 @@
   },
   {
    "id": "place.container",
-   "text": "Containers placed 51-312 m below the terrain were buried; placed 8 m above the terrain measured in a replay they sat on the ground. The heightmap used then read from 27 m low to 10 m high along the tested row. Containers are not recorded in replays.",
+   "text": "Containers placed 51-312 m below the terrain were buried; placed 8 m above the terrain measured in a replay they sat on the ground. The heightmap used then read from 27 m low to 10 m high along the tested row. The NOBlackBox recorder did not record containers.",
    "entities": [
     "container"
    ],
@@ -422,7 +422,7 @@
   },
   {
    "id": "ai.eject",
-   "text": "An AI aircraft (playerControlled false) with no target ejects its pilot (the replay shows 'destroyed') about 18-21 s after spawn (fixed wing) unless its faction owns a place it can land (an airbase owned by the opposing faction was circled for 210 s instead: ai.circles-enemy-airbase); helicopters and VTOLs 15 s to over 2 minutes.",
+   "text": "An AI aircraft (playerControlled false) with no target ejects its pilot (the NOBlackBox replay showed 'destroyed') about 18-21 s after spawn (fixed wing) unless its faction owns a place it can land (an airbase owned by the opposing faction was circled for 210 s instead: ai.circles-enemy-airbase); helicopters and VTOLs 15 s to over 2 minutes.",
    "entities": [
     "aircraft"
    ],
@@ -806,7 +806,7 @@
   },
   {
    "id": "out.spawn-ship",
-   "text": "A Destroyer1 named in a SpawnUnit outcome fired by a 20 s timer appeared at 21.4 s on the replay clock and stayed where it was placed. A FuelContainer1 named in the same outcome cannot be seen (replays do not record containers); the log showed no exception, which does not show that it spawned.",
+   "text": "A Destroyer1 named in a SpawnUnit outcome fired by a 20 s timer appeared at 21.4 s on the replay clock and stayed where it was placed. A FuelContainer1 named in the same outcome cannot be seen (the NOBlackBox recorder did not record containers); the log showed no exception, which does not show that it spawned.",
    "entities": [
     "file.outcome.SpawnUnit",
     "ship"
@@ -1455,7 +1455,7 @@
   },
   {
    "id": "replay.recorder-events",
-   "text": "The NOBlackBox 0.3.8.5 recorder writes only two event kinds, 'Has been destroyed' and 'Has been repaired' (90 recordings checked): no objectives, messages or mission end. Units removed by RemoveUnit got a 'destroyed' message; vehicles the player destroyed were only removed from the recording, without one. To see an objective complete in a replay, have it spawn a held-back marker unit.",
+   "text": "The NOBlackBox 0.3.8.5 recorder (used until game 0.35, December 2026) wrote only two event kinds, 'Has been destroyed' and 'Has been repaired' (90 recordings checked): no objectives, messages or mission end. Units removed by RemoveUnit got a 'destroyed' message; vehicles the player destroyed were only removed from the recording, without one. The game's own recorder writes these messages for buildings only (replay.builtin-recorder). To see an objective complete in a replay, have it spawn a held-back marker unit.",
    "entities": [
     "file.outcome.SpawnUnit"
    ],
@@ -1623,6 +1623,51 @@
    ],
    "status": "observed",
    "runs": "one played run (examples/deep_strike, December 2026)"
+  },
+  {
+   "id": "replay.builtin-recorder",
+   "text": "Since game 0.35 (December 2026) the game records Tacview replays itself (settings: Tacview; auto-start recording is off by default) into %USERPROFILE%\\Documents\\Tacview unless a custom path is set, one file per mission, 'Tacview-DATE-TIME-NuclearOption-<mission>.zip.acmi'. Against the NOBlackBox recordings: objects are named by their unit key (MBT, AAM3, CargoJet1, ammunitionBunker), map buildings by their model name; a faction is a colour only (Violet Boscali, Orange Primeva, Grey any other; no Coalition or CallSign), and a colour change marks a change of side (airbase buildings went from Grey to their owner's colour); every vehicle is Ground+Vehicle, every ship Sea+Watercraft+Warship, helicopters are Air+FixedWing. 'Has been destroyed' messages were written for buildings only: vehicles, aircraft and ships, destroyed or not, only left the recording. Ejected pilots are recorded (Parachutist, 'pilotDismounted') and leave the recording on reaching the ground. Aircraft and missiles are sampled every 0.5 s, vehicles and ships every 1 s (the settings' defaults). The replay clock did not start near 0 (234 s and 4,459 s at mission start): units placed in the mission were recorded in its first frame, so mission time is replay time minus the first frame (unk.recorder-clock). Positions and heights read as before: U is mission x, V mission z, and vehicles stood 1.49 m above world/terrain, as in the older recordings.",
+   "entities": [
+    "file.outcome.SpawnUnit"
+   ],
+   "status": "observed",
+   "runs": "two recordings: the game's Area 88 (67 minutes) and playtest_s5a, December 2026"
+  },
+  {
+   "id": "cargo.c75-bay-drop",
+   "text": "A player C-75 (CargoJet1) whose station 0 was {\"Type\": \"Cargo\", \"Cargo\": [\"6x6_1_APC\", \"HLT-M\", \"LCV45\", \"UGVDozer1\"]} carried all four. Released in flight 2,400-2,780 m above the ground at about 880 km/h, they left in the listed order, 4-7 s apart. The AFV6 APC, the LCV45 and the M12 Jackknife came down under parachutes at about 11 m/s and reached the ground intact; the HLT Munitions Truck fell without a parachute and was destroyed on impact. The cargo screen showed the first type four times (4x AFV6), not the four types. After landing, the AFV6 and the LCV45 drove off on their own (3.2 and 2.5 km); the Jackknife stayed.",
+   "entities": [
+    "component.aircraft"
+   ],
+   "status": "observed",
+   "runs": "one played run (playtest_s5a, December 2026)"
+  },
+  {
+   "id": "ai.player-cargojet-air-start",
+   "text": "The player's C-75 Mercator (CargoJet1) spawned in the air 600 m above the ground at 150 m/s and flew normally.",
+   "entities": [
+    "aircraft"
+   ],
+   "status": "observed",
+   "runs": "one played run (playtest_s5a, December 2026)"
+  },
+  {
+   "id": "airbase.entry-inverno",
+   "text": "An airbases entry giving Kramenka Airport (Inverno, Airport3) to Boscali: the airport showed as friendly to the Boscali player, who landed there.",
+   "entities": [
+    "airbase.native"
+   ],
+   "status": "observed",
+   "runs": "one played run (playtest_s5a, December 2026)"
+  },
+  {
+   "id": "place.inverno-ground-played",
+   "text": "On Inverno, three HLT Flatbed trucks placed 30, 60 and 120 m from a lake's edge (as world/terrain puts it) stood on dry ground, and the owner saw the edge where the line suggested; trucks on flat, high and sloping ground stood on the ground. All six were recorded 0.7-1.0 m above the 30 m grid.",
+   "entities": [
+    "terrain"
+   ],
+   "status": "observed",
+   "runs": "one played run (playtest_s5a, December 2026)"
   }
  ]
 }

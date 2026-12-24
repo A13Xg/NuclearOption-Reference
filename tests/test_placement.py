@@ -54,6 +54,15 @@ def test_untested_player_aircraft_is_reported_once():
     rel = {x["id"]: x for x in report(s)["relies_on"]}
     assert "unk.player-aircraft-types" in rel
     assert "unk.player-aircraft-types" not in {x["id"] for x in report(spec_with(units=[TANK]))["relies_on"]}
+    s["player"]["aircraft"]["type"] = "CargoJet1"   # seen in playtest_s5a (fact ai.player-cargojet-air-start)
+    assert "unk.player-aircraft-types" not in {x["id"] for x in report(s)["relies_on"]}
+
+
+def test_an_inverno_airbase_entry_counts_like_a_heartland_one():
+    """playtest_s5a showed Kramenka Airport given to Boscali (fact airbase.entry-inverno), so the entry is no longer listed as unverified."""
+    s = spec_with(map_name="Terrain_inland1", airbases=[{"name": "Kramenka Airport", "owner": "Boscali"}])
+    r = verify(compile_spec(s)["mission"])
+    assert r["ok"] and "giving an airbase to a faction was only run on" not in str(r)
 
 
 def test_hidden_events_and_bookkeeping_default():
