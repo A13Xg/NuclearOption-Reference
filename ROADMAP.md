@@ -7,16 +7,16 @@ The goal: an LLM agent takes a mission described in plain words and, using only 
 ## Where it stands (24 December 2026)
 - The tools build, verify, brief and install missions for all three maps (Heartland, Ignus Archipelago, Inverno) on the Unity 6 game. Every pattern and every catalog unit compiles and verifies in CI.
 - `build` also reports the plan check, RELIES ON (untested mechanics), PLACEMENT, PLAYABILITY estimates and INTENT, each problem with a path, a rule id and a fix.
-- Six test missions have been played (`playtest_s0` to `playtest_s5a`) and their results recorded.
+- Eight test missions have been played (`playtest_s0` to `playtest_s5b`, `playtest_01`) and their results recorded.
 - Never measured: no model has a baseline score yet, and 6 of the 25 evaluation cases are drafts.
 - The missions agents built as examples (`deep_strike`, `column_hunt`, `area88_probe`, `joint_probe`, `iron_dawn`) were removed on 24 December 2026, on the owner's request; the questions they were kept for are in step 3. Kept, because the tools and tests run on them: the blank mission, the patterns, the evaluation fixtures and the briefing example `island_strike`.
 
 ## The plan forward
 In order. Steps 1 and 2 do not depend on each other.
 
-### Step 1. Finish the test already built (needs owner, about 30 minutes)
-- [ ] **needs owner:** play `playtest_s5b` (Inverno; task sheet `exportedMissions/playtest_s5b/TESTS.html`, on the owner's computer). A player C-75 drops two Q-4D (A2A) and two Q-4D (A2G) over four soft trucks while an enemy Revoker arrives; apart, two AI Q-4Ds fly with the air and strike presets. It settles the Q-4D from the drop bays, the AI Q-4D in the air, and the replay recorder's clock (its 30 s "TEST U" timer, `unk.recorder-clock`). Keep auto-start recording on in the game's Tacview settings.
-- [ ] Then the agent reads the replay, records the facts and closes or narrows the unknowns.
+### Step 1. Q-4D against aircraft (the agent builds, the owner plays)
+- [x] `playtest_s5b`, and `playtest_01` (the same mission with airbases and objectives for the enemy Revokers), played 24 December 2026: the Q-4D from the drop bays, the AI Q-4D against trucks and the recorder's clock at 30 s are facts (`air.q4d-drop-bay-strike`, `air.q4d-drop-collision`, `ai.revoker-base-and-objective`, `obj.destroy-landed-aircraft`, `obj.reach-closest-approach`).
+- [ ] `playtest_02`: whether a Q-4D attacks aircraft at all (`unk.q4d-air-combat`). Test missions are numbered from `playtest_01` on; every AI aircraft in one gets an airbase and an objective for its side.
 
 ### Step 2. Get a baseline score (needs owner)
 - [ ] **needs owner:** review the six draft cases in `eval/cases/` (`"status": "draft"`): `carrier_defense`, `iraqi_freedom`, `island_hop`, `recon_spot`, `sead_package`, `sink_carrier`. A reviewed case drops the field and counts.
