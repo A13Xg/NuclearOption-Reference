@@ -468,13 +468,23 @@
   },
   {
    "id": "unk.recorder-clock",
-   "text": "How the clock of the game's own recorder (replay.builtin-recorder) maps to mission time: units placed in the mission appear in its first frame, but the delay of a timer and any drift against mission time (with NOBlackBox: time.recorder-offset) are not measured.",
+   "text": "Whether the clock of the game's own recorder (replay.builtin-recorder) drifts against mission time in a long run (with NOBlackBox: time.recorder-offset). At 30 s it does not: a timer's units first appeared 30.0 s after the first frame in two runs.",
    "entities": [
     "file.objective.WaitSeconds"
    ],
    "test": "player",
    "value": "medium",
-   "how": "A timer-spawned marker at a known time (playtest_s5b's TEST U at 30 s, and later ones); compare its first frame with the recording's first frame."
+   "how": "Timer-spawned markers at known later times (10 minutes and more); compare their first frame with the recording's first frame."
+  },
+  {
+   "id": "unk.q4d-air-combat",
+   "text": "Whether a Q-4D (UCAV1) with air-to-air missiles attacks enemy aircraft at all, and at what range and angle: in one run neither the air preset nor a dropped Q-4D (A2A) fired (air.q4d-air-no-shots).",
+   "entities": [
+    "aircraft"
+   ],
+   "test": "player",
+   "value": "high",
+   "how": "Air-preset Q-4Ds against single Fighter1 flying head-on and away at a few set distances, each side with an airbase and an objective; read the replay for locks and missiles."
   }
  ]
 }

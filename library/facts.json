@@ -1626,12 +1626,12 @@
   },
   {
    "id": "replay.builtin-recorder",
-   "text": "Since game 0.35 (December 2026) the game records Tacview replays itself (settings: Tacview; auto-start recording is off by default) into %USERPROFILE%\\Documents\\Tacview unless a custom path is set, one file per mission, 'Tacview-DATE-TIME-NuclearOption-<mission>.zip.acmi'. Against the NOBlackBox recordings: objects are named by their unit key (MBT, AAM3, CargoJet1, ammunitionBunker), map buildings by their model name; a faction is a colour only (Violet Boscali, Orange Primeva, Grey any other; no Coalition or CallSign), and a colour change marks a change of side (airbase buildings went from Grey to their owner's colour); every vehicle is Ground+Vehicle, every ship Sea+Watercraft+Warship, helicopters are Air+FixedWing. 'Has been destroyed' messages were written for buildings only: vehicles, aircraft and ships, destroyed or not, only left the recording. Ejected pilots are recorded (Parachutist, 'pilotDismounted') and leave the recording on reaching the ground. Aircraft and missiles are sampled every 0.5 s, vehicles and ships every 1 s (the settings' defaults). The replay clock did not start near 0 (234 s and 4,459 s at mission start): units placed in the mission were recorded in its first frame, so mission time is replay time minus the first frame (unk.recorder-clock). Positions and heights read as before: U is mission x, V mission z, and vehicles stood 1.49 m above world/terrain, as in the older recordings.",
+   "text": "Since game 0.35 (December 2026) the game records Tacview replays itself (settings: Tacview; auto-start recording is off by default) into %USERPROFILE%\\Documents\\Tacview unless a custom path is set, one file per mission, 'Tacview-DATE-TIME-NuclearOption-<mission>.zip.acmi'. Against the NOBlackBox recordings: objects are named by their unit key (MBT, AAM3, CargoJet1, ammunitionBunker), map buildings by their model name; a faction is a colour only (Violet Boscali, Orange Primeva, Grey any other; no Coalition or CallSign), and a colour change marks a change of side (airbase buildings went from Grey to their owner's colour); every vehicle is Ground+Vehicle, every ship Sea+Watercraft+Warship, helicopters are Air+FixedWing. 'Has been destroyed' messages were written for buildings only: vehicles, aircraft and ships, destroyed or not, only left the recording. Ejected pilots are recorded (Parachutist, 'pilotDismounted') and leave the recording on reaching the ground. Aircraft and missiles are sampled every 0.5 s, vehicles and ships every 1 s (the settings' defaults). The replay clock did not start near 0 (234 s and 4,459 s at mission start): units placed in the mission were recorded in its first frame, so mission time is replay time minus the first frame: a 30 s timer's units first appeared at 30.0 s in two runs (later drift: unk.recorder-clock). Positions and heights read as before: U is mission x, V mission z, and vehicles stood 1.49 m above world/terrain, as in the older recordings.",
    "entities": [
     "file.outcome.SpawnUnit"
    ],
    "status": "observed",
-   "runs": "two recordings: the game's Area 88 (67 minutes) and playtest_s5a, December 2026"
+   "runs": "four recordings: the game's Area 88 (67 minutes), playtest_s5a, playtest_s5b and playtest_01, December 2026"
   },
   {
    "id": "cargo.c75-bay-drop",
@@ -1668,6 +1668,64 @@
    ],
    "status": "observed",
    "runs": "one played run (playtest_s5a, December 2026)"
+  },
+  {
+   "id": "air.q4d-drop-bay-strike",
+   "text": "A player C-75 (CargoJet1) carrying two Q-4D (A2A) in its forward and two Q-4D (A2G) in its rear drop bays (UCAV1_internal_A2A, UCAV1_internal_A2G) released all four, first the A2A pair: each appeared as an AI UCAV1 of the player's faction, and seven of the eight flew off under their own power. The A2G ones attacked four MSV Flatbed trucks from about 8-10 km with AGM-48: in the first run one drone fired four and the other none, in the second both fired four at the same four trucks (two rounds each); all four trucks were destroyed in both runs. They then flew to Kramenka Airport, their faction's, and landed or circled it.",
+   "entities": [
+    "aircraft",
+    "component.aircraft"
+   ],
+   "status": "observed",
+   "runs": "two played runs on Inverno (playtest_s5b and playtest_01, December 2026)"
+  },
+  {
+   "id": "air.q4d-drop-collision",
+   "text": "One of four Q-4D (A2A) dropped in level flight at about 215 m/s, 1,100 m above the ground, sank about 35 m below the C-75, climbed back and hit its wingtip 6 s after release: the drone was lost, the C-75 flew on.",
+   "entities": [
+    "aircraft"
+   ],
+   "status": "observed",
+   "runs": "one of two played runs (playtest_01, December 2026); the player saw the hit"
+  },
+  {
+   "id": "air.q4d-air-no-shots",
+   "text": "No Q-4D fired at an enemy aircraft. An AI UCAV1 with the air preset passed about 1.4 km from an enemy AI Fighter1 (Revoker), had it as its locked target for 10 s from then until about 4 km, fired nothing, and flew to its faction's airbase; a Q-4D (A2A) from a C-75 locked the same Fighter1 at over 40 km for the same 10 s and did the same. A second Fighter1 that appeared later was never locked by any of them.",
+   "entities": [
+    "aircraft"
+   ],
+   "status": "observed",
+   "runs": "one played run (playtest_01, December 2026)"
+  },
+  {
+   "id": "ai.revoker-base-and-objective",
+   "text": "Two Primeva AI Fighter1 with one AGM-68 mount each and no Primeva airbase or objective ejected about 18 s after they appeared. In the same mission with two Primeva airbases (Pathara Airport, Turowicz Spaceport) and a Primeva DestroyUnits objective on a Boscali truck for each, both flew on, each destroyed its truck with one AGM-68, and turned for an airbase: one came to rest at Turowicz Spaceport and left the recording, the other was at Pathara Airport when the run ended. A new Fighter1 the mission did not place appeared at Pathara 5 s after the first had gone; a new UCAV1 appeared at Kramenka Airport 1 s after a Q-4D there had gone.",
+   "entities": [
+    "aircraft",
+    "airbase.native",
+    "file.objective.DestroyUnits"
+   ],
+   "status": "observed",
+   "runs": "two played runs on Inverno (playtest_s5b and playtest_01, December 2026)"
+  },
+  {
+   "id": "obj.destroy-landed-aircraft",
+   "text": "DestroyUnits on an AI aircraft completed when the aircraft landed at its faction's airbase and was removed there (three times: a Fighter1 and two UCAV1, the marker 0.1-0.2 s after it left the recording): the objective cannot tell a landing from a kill.",
+   "entities": [
+    "file.objective.DestroyUnits",
+    "aircraft"
+   ],
+   "status": "observed",
+   "runs": "one played run (playtest_01, December 2026)"
+  },
+  {
+   "id": "obj.reach-closest-approach",
+   "text": "A ReachWaypoints point with completeOnEnterRange false (what the compiler writes) and a range of 8,000 m did not complete when the player came within range, but just after the closest approach: 1.4 km at 132.2 s, completed by 132.4 s (within range since about 101 s); 1.5 km at about 148 s, completed by 148.7 s (within range since about 106 s).",
+   "entities": [
+    "file.objective.ReachWaypoints"
+   ],
+   "status": "observed",
+   "runs": "two played runs on Inverno (playtest_s5b and playtest_01, December 2026)"
   }
  ]
 }
