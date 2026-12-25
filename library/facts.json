@@ -1838,14 +1838,14 @@
   },
   {
    "id": "player.captured-base-spawn",
-   "text": "When an airbase changes hands its buildings, hangars and vehicle depot change with it and the buildings that can be repaired stand again 5 s later, and the player can then spawn there: the game asks only that the airbase belongs to the player's faction and has a working, free hangar for the type.",
+   "text": "When an airbase changes hands its buildings, hangars and vehicle depot change with it, and the player can spawn there while it has a working, free hangar for the type. Destroyed buildings are looked at once, 5 s after the capture: those first damaged more than 30 s earlier stand again, the others stay down (K92's five, destroyed 60 to 186 s before, stood again; Dustbowl's five, destroyed 7 to 9 s before, did not). An airbase action that gives the base to its present owner runs the same look again (code only); a repair vehicle (HLT-E, UGVDozer1) mends buildings within 300 m one at a time.",
    "entities": [
     "airbase.native",
     "shell.player",
     "file.objective.CaptureAirbase"
    ],
    "status": "code",
-   "runs": "read in the game's code and data, version 0.35.4; not flown"
+   "runs": "read in the game's code and data, version 0.35.4; both captures seen in one flight, the rest not flown"
   },
   {
    "id": "player.respawn",
