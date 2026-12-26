@@ -94,6 +94,9 @@ html.print-mode .clock .lim { font-size:12px; color:var(--bad); font-weight:700;
 input[type=checkbox] { appearance:none; -webkit-appearance:none; width:14px; height:14px; flex:none; border:1.5px solid var(--blue); border-radius:3px; background:var(--bg); display:inline-grid; place-content:center; cursor:pointer; vertical-align:middle; }
 input[type=checkbox]:checked { background:var(--ok); border-color:var(--ok); }
 input[type=checkbox]:checked::after { content:'\2713'; color:var(--bg); font-weight:700; font-size:11px; line-height:1; }
+input[type=checkbox].by-ai:checked { background:var(--blue); border-color:var(--blue); border-radius:50%; }      /* marked from the recording: friendly AI did it */
+input[type=checkbox].by-ai:checked::after { content:'AI'; font-size:8px; }
+input[type=checkbox].by-unknown:checked { background:var(--mute); border-color:var(--mute); }                    /* ... or no telling who */
 .stamp { color:var(--ok); font-size:9px; white-space:nowrap; }      /* T+mm:ss written when a target is ticked */
 .stamp:empty { display:none; }
 .fill input[type=text] { width:90px; background:var(--bg); color:var(--ok); border:0; border-bottom:1px solid var(--blue); font:inherit; padding:1px 3px; }
@@ -221,6 +224,16 @@ button:focus-visible, .mb-view:focus-visible { outline:2px solid var(--warn); ou
 /* a window narrower than the sheet and the button: under the sheet, so that it never covers the text */
 @media screen and (max-width:1080px) { #print-btn { position:static; transform:none; margin:0 auto 14px; } }
 #print-btn svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.6; }
+
+/* ---- marking from the game's recording: a button under the print button, and its panel (shared.js) ---- */
+#rec-btn { position:fixed; right:14px; top:calc(50% + 28px); width:38px; height:38px; border-radius:50%; padding:0; z-index:10; font-weight:700; }
+#rec-btn.live { background:var(--ok); color:var(--bg); } #rec-btn.wait { color:var(--warn); } #rec-btn.bad { background:var(--bad); color:var(--bg); } #rec-btn.read { color:var(--ok); }
+#rec-box { position:fixed; right:60px; top:calc(50% + 28px); width:300px; box-sizing:border-box; background:var(--card); color:var(--txt); border:1px solid var(--blue); border-radius:4px; padding:12px; z-index:10; font-size:12px; line-height:1.4; }
+#rec-box[hidden] { display:none; }
+#rec-box div { display:flex; gap:6px; margin-top:8px; } #rec-box button { font-size:12px; padding:5px 10px; } #rec-box p { margin:8px 0 0; }
+#live-box { position:fixed; right:14px; bottom:14px; width:190px; box-sizing:border-box; background:var(--card); border:1px solid var(--ok); border-radius:4px; padding:8px 10px; z-index:9; font-size:11px; }
+#live-box[hidden] { display:none; } #live-box div { display:flex; justify-content:space-between; gap:8px; color:var(--mute); } #live-box div span:last-child { color:var(--txt); }
+@media screen and (max-width:1080px) { #live-box { position:static; margin:0 auto 14px; } #rec-btn { position:static; display:block; margin:0 auto 14px; } #rec-box { position:static; margin:0 auto 14px; } }
 
 /* ---- overflow notice: shown by the fit check when something is clipped (never printed) ---- */
 #fit-warn { position:fixed; top:0; left:0; right:0; background:var(--bad); color:#000; font-size:11px; padding:4px 10px; z-index:11; display:none; }

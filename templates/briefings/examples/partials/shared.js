@@ -15,6 +15,7 @@
      fill-ins              input[data-fill=KEY]
      clear marks           [data-clear]
      print                 #print-btn
+     marking by itself     #rec-btn, #rec-box and #live-box (made here), from the game's recording read by recording.js
      the pop-out map       .map-svg opens #mapbox; its marks and names come from <script id="map-data"> (tools/briefmap.py, large)
    State lives in localStorage (inside try/catch: the page works without it). DESIGN_SPEC.md section 8.
    ========================================================================================================== */
@@ -25,12 +26,13 @@
   catch (e) { cfg = { key: 'nobrief:skeleton', limit: 2700, kind: 'limit', scale: 2700, phases: [], names: {}, skeleton: true }; }   // a skeleton template opened as it is
   var $ = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
 
-  // ---- state: {clock: {acc, since}, kills: {key: seconds}, fills: {key: text}} ----
-  var state = { clock: { acc: 0, since: null }, kills: {}, fills: {} };
+  // ---- state: {clock: {acc, since}, kills: {key: seconds}, fills: {key: text}, by: {key: who did it, from the recording}, rec: the recording read last} ----
+  var state = { clock: { acc: 0, since: null }, kills: {}, fills: {}, by: {}, rec: '' };
   try {
     var saved = JSON.parse(localStorage.getItem(cfg.key) || 'null');
     if (saved && typeof saved === 'object') {
       state.clock = saved.clock || state.clock; state.kills = saved.kills || {}; state.fills = saved.fills || {};
+      state.by = saved.by || {}; state.rec = saved.rec || '';
     }
   } catch (e) { /* storage blocked or corrupt: start fresh */ }
   function save() { try { localStorage.setItem(cfg.key, JSON.stringify(state)); } catch (e) {} }
@@ -78,17 +80,27 @@
   function isDown(k) { return k in state.kills || !!(phaseOf[k] && phaseDone(phaseOf[k]) !== null); }   // ticked, or no longer needed
   function isKilled(k) { return k in state.kills; }
   function mark(keys, on) {
-    keys.forEach(function (k) { if (!on) delete state.kills[k]; else if (!(k in state.kills)) state.kills[k] = elapsed(); });
+    keys.forEach(function (k) { if (!on || !(k in state.kills)) delete state.by[k]; if (!on) delete state.kills[k]; else if (!(k in state.kills)) state.kills[k] = elapsed(); });
     save(); drawMarks(); drawBar();
   }
   function markPhase(p) {   // the whole objective; one that needs only some of its targets is marked target by target
     if (p && p.need >= p.rows.length) mark(p.rows, phaseDone(p) === null);
   }
+  // who a mark is credited to when the recording made it: 'you' (or another player) for any part of it, 'ai', 'unknown'; '' for a mark by hand
+  var parts = {};   // row key -> "2/3" while the recording shows only some of its units gone
+  function who(k) { var b = state.by[k]; return !b ? '' : b.you || b.ally ? 'you' : b.ai ? 'ai' : b.unknown ? 'unknown' : ''; }
+  function byText(k) {
+    var b = state.by[k], names = { you: 'you', ally: 'other players', ai: 'friendly AI', unknown: 'not known' };
+    if (!b) return '';
+    var list = Object.keys(names).filter(function (n) { return b[n]; });
+    return list.length ? 'by (estimate): ' + list.map(function (n) { return names[n] + (list.length > 1 || b[n] > 1 ? ' ' + b[n] : ''); }).join(', ') : 'marked from the recording';
+  }
   function drawMarks() {
     $('input[data-target]').forEach(function (cb) {
       var k = cb.getAttribute('data-target');
       cb.checked = k in state.kills;
-      $('[data-stamp="' + k + '"]').forEach(function (el) { el.textContent = k in state.kills ? 'T+' + mmss(state.kills[k]) : ''; });
+      $('[data-stamp="' + k + '"]').forEach(function (el) { el.textContent = k in state.kills ? 'T+' + mmss(state.kills[k]) : parts[k] || ''; el.title = byText(k); });
+      cb.classList.toggle('by-ai', k in state.kills && who(k) === 'ai'); cb.classList.toggle('by-unknown', k in state.kills && who(k) === 'unknown');
       $('[data-row="' + k + '"]').forEach(function (el) { el.classList.toggle('killed', k in state.kills); });
     });
     var allRequired = true, lastRequired = 0, marks = [];
@@ -158,7 +170,7 @@
   // ---- clear marks: ticks, stamps and fill-ins (the clock has its own reset) ----
   $('[data-clear]').forEach(function (b) {
     b.addEventListener('click', function () {
-      state.kills = {}; state.fills = {}; save();
+      state.kills = {}; state.fills = {}; state.by = {}; parts = {}; save();
       $('input[data-fill]').forEach(function (el) { el.value = ''; });
       drawMarks();
     });
@@ -180,6 +192,115 @@
   if (pb) pb.addEventListener('click', function () { if (map) map.close(); printing = true; printMode(true); fitZoom(false); window.print(); });
   window.addEventListener('beforeprint', function () { if (map && map.isOpen()) map.toPaper(); printMode(true); fitZoom(false); });   // Ctrl+P with the map open prints the map
   window.addEventListener('afterprint', function () { printing = false; if (map) map.offPaper(); printMode(false); fitZoom(true); });
+
+  // ---- marking by itself: the running recording of the game, or a finished one (recording.js does the reading) ----
+  function recorder() {
+    var R = window.BriefRecording, track = cfg.track;
+    if (!R || !track || cfg.skeleton) return;
+    function make(tag, parent, text) { var e = document.createElement(tag); if (text) e.textContent = text; parent.appendChild(e); return e; }
+    var btn = make('button', document.body, 'REC'), box = make('div', document.body), live = null, run = 0;
+    btn.id = 'rec-btn'; btn.type = 'button'; btn.className = 'noprint'; btn.title = 'Mark from the game\'s recording';
+    btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'rec-box');
+    box.id = 'rec-box'; box.className = 'noprint'; box.hidden = true;
+    make('b', box, 'Mark from the game\'s recording');
+    var row = make('div', box), go = make('button', row, 'follow the flight'), load = make('button', row, 'load a finished one'), pick = make('input', box);
+    var say = make('p', box, window.showDirectoryPicker ? 'Follow the flight: choose the folder Documents\\Tacview, then start the mission. Turn on auto-start recording in the game\'s Tacview settings.'
+      : 'This browser can only load a finished recording. Chrome and Edge can also follow the flight.');
+    make('p', box, 'Green: you. Blue: friendly AI. Grey: not known who.' + (cfg.track.manual ? ' Tick by hand: ' + cfg.track.manual + '.' : ''));
+    say.setAttribute('role', 'status'); go.type = load.type = 'button'; go.hidden = !window.showDirectoryPicker;
+    pick.type = 'file'; pick.accept = '.acmi'; pick.hidden = true;
+    // the live status: how fresh the marks are (the mission time is the clock's)
+    var status = make('div', document.body), stats = {};
+    status.id = 'live-box'; status.className = 'noprint'; status.hidden = true;
+    make('b', status, 'Live status');
+    [['behind', 'behind the game'], ['since', 'since last update'], ['longest', 'longest wait']].forEach(function (d) {
+      var line = make('div', status); make('span', line, d[1]); stats[d[0]] = make('span', line, '--');
+    });
+    function fresh(v) { status.hidden = !v; if (v) for (var k in stats) stats[k].textContent = v[k] == null ? '--' : v[k].toFixed(1) + ' s'; }
+    function show(on) { box.hidden = !on; btn.setAttribute('aria-expanded', on); }
+    function tell(text, cls) { if (say.textContent !== text) say.textContent = text; btn.className = 'noprint ' + (cls || ''); }
+    btn.addEventListener('click', function () { show(box.hidden); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !box.hidden) { show(false); btn.focus(); } });
+
+    // one recording: a new one starts with a clean board, the same one read again keeps what was ticked by hand
+    function reading(name) {
+      var other = '', dirty = true, made = [];
+      var r = R.reader(track, {
+        begin: function (title, found) {
+          if (title !== track.title && !found) { other = title || name; return false; }
+          if (state.rec !== name) { state.kills = {}; state.by = {}; state.rec = name; }
+          parts = {}; dirty = true;
+        },
+        done: function (k, t) { state.kills[k] = t; delete parts[k]; made.push(k); dirty = true; },
+        part: function (k, n, of) { parts[k] = n + '/' + of; dirty = true; },
+        phase: function (id) { var p = cfg.phases.filter(function (q) { return q.id === id; })[0]; return p ? phaseDone(p) : null; }
+      });
+      return {
+        feed: r.feed, time: r.time, behind: r.behind, title: r.title, other: function () { return other; },
+        show: function () {
+          made = made.filter(function (k) {   // a weapon can outlast what it hit by a moment: look again for a few seconds
+            if (!(k in state.kills)) return false;
+            var b = r.credit(k); if (JSON.stringify(b) !== JSON.stringify(state.by[k])) { state.by[k] = b; dirty = true; }
+            return r.time() - state.kills[k] < 5;
+          });
+          if (dirty) { dirty = false; save(); drawMarks(); }
+        }
+      };
+    }
+    function setClock(t, running) { state.clock = { acc: t, since: running ? Date.now() : null }; save(); drawClock(); drawBar(); }
+    function wrong(r) { return 'This recording is of "' + r.other() + '", not of this mission.'; }
+    function stop() { run++; if (live) live.stop(); live = null; fresh(null); btn.textContent = 'REC'; }
+
+    function follow(dir) {
+      stop();
+      var last = null, grew = 0, lag = null;
+      tell('Waiting for the mission to start.', 'wait');
+      live = R.follow(dir, {
+        start: function (name) { last = null; return reading(name); },
+        more: function (r, s) {
+          if (r.other()) { fresh(null); tell(wrong(r) + ' Waiting for the next one.', 'wait'); return; }
+          var t = r.time();
+          if (t === null) return;
+          r.show();
+          if (t !== last) { last = t; grew = Date.now(); lag = r.behind(); setClock(t, true); }
+          else if (Date.now() - grew > 3000 && state.clock.since) setClock(t, false);   // the game is paused
+          s.behind = lag; fresh(s);
+          btn.textContent = 'LIVE'; tell('Following ' + r.title() + '.', 'live');
+        },
+        idle: function (ended) {
+          if (ended && state.clock.since && last !== null) setClock(last, false);
+          fresh(null); btn.textContent = 'REC'; tell(ended ? 'The recording has ended. The next flight starts a clean board.' : 'Waiting for the mission to start.', 'wait');
+        },
+        trouble: function (e) { tell('Can\'t read the recording right now (' + e.name + '). Trying again.', 'bad'); }
+      });
+    }
+    async function finished(file) {
+      stop();
+      var mine = run, r = reading(file.name.replace(/\.(zip|tmp)?\.?acmi$/i, '.tmp.acmi'));   // the name it had while it ran
+      tell('Reading ' + file.name + '.', 'wait');
+      try { await R.unpack(file, function (text) { return mine === run && r.feed(text); }); }
+      catch (e) { if (mine === run) tell('Can\'t read ' + file.name + ' (' + (e.message || e.name) + ').', 'bad'); return; }
+      if (mine !== run) return;
+      if (r.other() || r.time() === null) { tell(r.other() ? wrong(r) : file.name + ' holds no recording.', 'bad'); return; }
+      r.show(); setClock(r.time(), false);
+      tell('Marked from ' + file.name + '.', 'read');
+    }
+    go.addEventListener('click', function () {
+      window.showDirectoryPicker({ id: 'tacview', startIn: 'documents' }).then(follow, function (e) { if (e.name !== 'AbortError') tell('Can\'t open that folder (' + e.name + ').', 'bad'); });
+    });
+    load.addEventListener('click', function () { pick.click(); });
+    pick.addEventListener('change', function () { if (pick.files[0]) finished(pick.files[0]); pick.value = ''; });
+    // the folder or a recording dropped on the page does the same
+    window.addEventListener('dragover', function (e) { e.preventDefault(); });
+    window.addEventListener('drop', function (e) {
+      e.preventDefault();
+      var item = e.dataTransfer.items[0], file = e.dataTransfer.files[0];
+      if (!item || item.kind !== 'file') return;
+      show(true);
+      if (!item.getAsFileSystemHandle) { finished(file); return; }
+      item.getAsFileSystemHandle().then(function (h) { if (h.kind === 'directory') follow(h); else finished(file); });
+    });
+  }
 
   // ---- fit: zoom the sheet to the window, up or down, so it fills the window without scrolling (never while printing) ----
   // the sheet keeps its page proportions; the zoom is the smaller of what the width and the height allow. Its margins and outline scale with it.
@@ -627,6 +748,6 @@
   }
 
   map = largeMap();
-  drawClock(); drawMarks(); drawBar(); fitCheck(); fitZoom(true);
+  drawClock(); drawMarks(); drawBar(); recorder(); fitCheck(); fitZoom(true);
   setInterval(function () { drawClock(); drawBar(); }, 1000);    // the clock face and NOW on the time bar every second
 })();

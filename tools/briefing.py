@@ -1111,7 +1111,7 @@ def view(spec, mission, brief, variant=None, small_map=False):
             prow = []
             for j, step in enumerate(steps, 1):
                 n += 1 if req else 0
-                prow.append(dict(first, key=f"t{i}_{j}", n=n if req else "", label=step, note="", has_note=False, detail="",
+                prow.append(dict(first, step=True, key=f"t{i}_{j}", n=n if req else "", label=step, note="", has_note=False, detail="",
                                  x=first["x"] if j == 1 else None, z=first["z"] if j == 1 else None, near=first["near"] if j == 1 else ""))
         elif steps:
             bp = dict(bp, how=_short((bp.get("how", "") + " Sub-tasks: " + "; ".join(steps) + ".").strip(), 200))
@@ -1232,7 +1232,8 @@ def view(spec, mission, brief, variant=None, small_map=False):
     map_svg, grid_text, legend, map_world, map_data = _map(f, rows, guards, start, size, names, here, {i: x["key"] for x in extras for i in x["ids"]})
     timebar, scale = _timebar(f, phases)
     mission_name = spec.get("name", "mission")
-    data = {"key": f"nobrief:{mission_name}:{v}", "limit": f.limit or f.hold, "kind": "limit" if f.limit else "hold" if f.hold else "", "scale": scale,
+    ids = {p["event"]: p["id"] for p in phases}
+    data = {"track": track(f, mission_name, ids, phases, extras), "key": f"nobrief:{mission_name}:{v}", "limit": f.limit or f.hold, "kind": "limit" if f.limit else "hold" if f.hold else "", "scale": scale,
             "phases": [{"id": p["id"], "need": p["need"], "rows": [r["key"] for r in p["rows"]], "required": p["required"], "mark": p["mark"], "title": p["title"],
                         "color": p["color"], "due": p["due_s"]} for p in phases],
             "names": {r["key"]: f"{r['n']} {r['label']}".strip() for r in rows}}
@@ -1268,6 +1269,75 @@ def view(spec, mission, brief, variant=None, small_map=False):
     }
 
 
+# ---- marking from the game's recording ----------------------------------------------------------------------------------------------------------
+RECORDING_COLOUR = {"Boscali": "Violet", "Primeva": "Orange"}   # how the game's recorder shows a faction (fact replay.builtin-recorder)
+PLACED_M, FLYING_M, AIRBASE_M = 60, 400, 1500   # how far from its place a unit may first be seen (an aircraft is already moving), and how far an airbase's buildings stand
+
+
+def gate(f, event, ids, seen=()):
+    """When the event starts, for the page: {"p": objectives done first, "t": seconds after them}; None when the recording cannot tell."""
+    if event["id"] in seen:
+        return None
+    seen = seen + (event["id"],)
+    if event.get("dormant"):
+        by = f._acting("start", event)
+        return _ending(f, by[0], ids, seen) if len(by) == 1 else None
+    return _ending(f, f.by_id[event["after"]], ids, seen) if event.get("after") in f.by_id else None if event.get("after") else {"p": [], "t": 0}
+
+
+def _ending(f, event, ids, seen):
+    if event["id"] in ids:
+        return {"p": [ids[event["id"]]], "t": 0}
+    k, w = trigger_kind(event), event.get("when") or {}
+    if k == "events_done" and w.get("order", "all") == "all":
+        all_ = [_ending(f, f.by_id[x], ids, seen) if x in f.by_id else None for x in _list(w[k])]
+        return None if None in all_ else {"p": sorted({p for g in all_ for p in g["p"]}), "t": max((g["t"] for g in all_), default=0)}
+    if k in ("start", "seconds"):
+        g = gate(f, event, ids, seen)
+        return g and {"p": g["p"], "t": g["t"] + (float(w["seconds"]) if k == "seconds" else 0)}
+    return None
+
+
+def track(f, name, ids, phases, extras):
+    """What recording.js looks for in the game's recording, per row of the page (its header describes the format). A row it cannot see there
+    (spotting, a sortie, sub-tasks, a place whose start is not known) is left out and named in "manual"."""
+    kinds = {n: k for n, _, _, k, _ in f.placed}
+    member = lambda m: [f.type_of[m], round(f.pos[m][0], 1), round(f.pos[m][1], 1), FLYING_M if kinds[m] == "aircraft" else PLACED_M]
+    units = lambda uid, typ=None: [member(m) for m in f.members(uid) if m in f.pos and typ in (None, f.type_of[m])]
+    points = {o.get("UniqueName"): o.get("waypoints") or [] for o in f.mission.get("objectives", []) if o.get("Type") == "ReachWaypoints"}
+    rows, manual = {}, []
+    for p in phases:
+        e = f.by_id[p["event"]]
+        k, w = trigger_kind(e), e.get("when") or {}
+        got = {}
+        if not any(r.get("step") for r in p["rows"]):
+            for r, rid in zip(p["rows"], f.rows_of(e)):
+                if k == "destroyed" and units(rid) and len(units(rid)) == f.count(rid):
+                    got[r["key"]] = {"k": "gone", "m": units(rid)}
+                elif k == "captured" and f.position(rid):
+                    x, z = f.position(rid)
+                    got[r["key"]] = {"k": "own", "x": round(x), "z": round(z), "r": AIRBASE_M}
+                elif k in ("reached", "near_units"):
+                    g = gate(f, e, ids)
+                    if g is None:
+                        continue
+                    if k == "reached" and points.get(e["id"]):
+                        m = [[round(q["Position"][c], 1) for c in "xyz"] + [q["Range"]] for q in points[e["id"]]]
+                        got[r["key"]] = {"k": "reach", "m": m, "order": w.get("order", "in_order"), "need": f.need_of(e, len(m)), "gate": g}
+                    elif k == "near_units":
+                        m = [u for uid in _list(w[k].get("units")) for u in units(uid)]
+                        if m:
+                            got[r["key"]] = {"k": "near", "m": m, "r": float(w[k].get("range", 4000)), "need": 1, "gate": g}
+        if len(got) < len(p["rows"]):
+            manual.append(p["title"])
+        rows.update(got)
+    for x in extras:
+        m = [u for uid, typ in x["ids"] for u in units(uid, typ)]
+        if m:
+            rows[x["key"]] = {"k": "gone", "m": m}
+    return {"title": name, "ours": RECORDING_COLOUR.get(f.faction, "Grey"), "rows": rows, "manual": ", ".join(manual)}
+
+
 def _limit_view(f):
     """The clock's deadline: a time limit (mission failure at it) or a hold (mission success at it), and the words the templates use for it."""
     if f.limit:
@@ -1289,7 +1359,7 @@ def _map_name(key):
 
 # ---- render -----------------------------------------------------------------------------------------------------------------------------------
 LINK_CSS = '<link rel="stylesheet" href="partials/shared.css">'
-LINK_JS = '<script src="partials/shared.js"></script>'
+LINK_JS = '<script src="partials/shared.js"></script>'   # recording.js goes in before it: a skeleton opened as it is does without
 
 
 SECTION_COMMENT = re.compile(r"<!--([#^/])([\w.]+)-->")
@@ -1327,6 +1397,8 @@ def render(data, variant=None, folder=None):
         css = fh.read()
     with open(os.path.join(folder, "partials", "shared.js"), encoding="utf-8") as fh:
         js = fh.read()
+    with open(os.path.join(folder, "partials", "recording.js"), encoding="utf-8") as fh:
+        js = fh.read() + js
     page = page.replace(LINK_CSS, "<style>\n" + css + "</style>").replace(LINK_JS, "<script>\n" + js + "</script>")
     return page
 

@@ -224,6 +224,13 @@ Every id in `phases` and `targets` must exist in the mission. Every text field i
   as near its mark as the room allows, pushed apart so none overlap (evenly spaced when crowded), and a three-segment
   leader from each mark; runs to the right are stacked earliest-deepest and runs to the left latest-deepest, so no two
   leaders cross. The script fills `[data-seg=ID]` when the objective is done and moves `.tb-now` with the clock.
+- **Marking from the game's recording** (`examples/partials/recording.js`; the `REC` button): the page reads the game's own Tacview
+  recording. *Follow the flight* takes the folder `Documents\Tacview` and reads the running `.tmp.acmi` twice a second (Chrome and Edge);
+  *load a finished one* takes a `.zip.acmi` in any browser. The engine writes what to look for (`track` in `#brief-data`): units by type and
+  place, airbases, points to reach. The recording sets the clock. A destroyed unit has left the recording; a captured airbase's buildings
+  change colour; a point is reached just after the closest approach, once its task has started. Who did it is an estimate from the nearest
+  weapon and its shooter. Spotting, sorties and sub-tasks are not in a recording and stay with the player. A recording of another mission is
+  refused; a new recording starts a clean board. While it follows, `#live-box` shows how far the page is behind.
 - **Print**: `#print-btn` adds `print-mode` to `<html>`, calls `window.print()`, and removes it on
   `afterprint`.
 - **Pop-out map**: `#mapbox`, a layer outside the sheet, so it never changes the fit. The engine writes the ground, towns, roads and

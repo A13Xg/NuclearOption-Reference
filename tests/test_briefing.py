@@ -1,9 +1,11 @@
 """The player's briefing (tools/briefing.py, missionEngine.py brief): the template language, the three templates, the facts derived
 from a mission, the checks on a brief, the auto variant, and the command line. templates/briefings/DESIGN_SPEC.md is the contract."""
 import copy
+import html
 import json
 import os
 import re
+import subprocess
 
 import pytest
 
@@ -983,3 +985,80 @@ def test_a_click_on_a_row_marks_it_everywhere(island, tmp_path):
     out = json.loads(m.group(1).replace("&quot;", '"'))
     assert out["row"] and out["grey"] and not out["part"] and out["phase"] and out["filled"] and out["listed"] and out["undone"], out
     assert abs(out["now"] - out["want"]) < 0.1, out      # the time marker stays at the clock's time
+
+
+# ---- marking from the game's recording ------------------------------------------------------------------------------------------------------
+def test_the_page_knows_what_to_look_for_in_a_recording(island):
+    d = json.loads(briefing.view(*island, "full")["data_json"])
+    f = briefing.Facts(*island[:2])
+    assert d["track"]["ours"] == briefing.RECORDING_COLOUR[f.faction]
+    for p, e in zip(d["phases"], f.shown_phases()):
+        for key, rid in zip(p["rows"], f.rows_of(e)):
+            row = d["track"]["rows"][key]
+            assert row["k"] == "gone" and [m[0] for m in row["m"]] == [f.type_of[m] for m in f.members(rid)]
+
+
+def test_a_place_counts_only_once_its_task_has_started():
+    ev = [{"id": "Out", "when": {"reached": [{"x": 1, "z": 2, "alt": 3}]}, "do": []},
+          {"id": "Wait", "when": {"seconds": 30}, "after": "Out", "do": []},
+          {"id": "Back", "when": {"reached": [{"x": 1, "z": 2, "alt": 3}]}, "after": "Wait", "do": []},
+          {"id": "Talk", "when": {"dialogue": {}}, "do": []},
+          {"id": "Home", "when": {"reached": [{"x": 1, "z": 2, "alt": 3}]}, "after": "Talk", "do": []}]
+    f = briefing.Facts({"events": ev}, {})
+    ids = {"Out": "p1", "Back": "p2", "Home": "p3"}
+    assert briefing.gate(f, f.by_id["Out"], ids) == {"p": [], "t": 0}
+    assert briefing.gate(f, f.by_id["Back"], ids) == {"p": ["p1"], "t": 30}
+    assert briefing.gate(f, f.by_id["Home"], ids) is None   # a dialogue's click is not in the recording
+
+
+REC_PROBE = r"""<script>
+(function () {
+  var pick = document.querySelector('#rec-box input'), files = new DataTransfer();
+  files.items.add(new File([RECORDING], 'Tacview-1-x.acmi')); pick.files = files.files; pick.dispatchEvent(new Event('change'));
+  setTimeout(function () {
+    var cfg = JSON.parse(document.getElementById('brief-data').textContent), st = JSON.parse(localStorage.getItem(cfg.key)) || {}, pre = document.createElement('pre');
+    pre.id = 'probe-out'; pre.textContent = JSON.stringify({ kills: st.kills, by: st.by, clock: st.clock && st.clock.acc, says: document.querySelector('#rec-box p').textContent });
+    document.body.appendChild(pre);
+  }, 1500);
+})();
+</script>"""
+
+
+def _recording(track, title, hits):
+    """A made-up recording: every tracked unit in place from the start; hits: {row key: (seconds, the shooter's object id)}, the unit gone with a missile beside it."""
+    place = lambda x, z, h=100: f"T=0|0|{h}|0|0|0|{x}|{z}|0"
+    out = ["\ufeffFileType=text/acmi/tacview", "FileVersion=2.2", "0,Author=Tester", f"0,Title={title}", "#500",
+           f"A1,{place(90000, 90000)},Type=Air+FixedWing,Name=Fighter1,Color=Violet,Pilot=Tester", f"A2,{place(80000, 80000)},Type=Air+FixedWing,Name=CAS1,Color=Violet"]
+    units, n = {}, 0x100
+    for key, row in track["rows"].items():
+        for typ, x, z, _ in row.get("m", []) if row["k"] == "gone" else []:
+            n += 1
+            units.setdefault(key, []).append((f"{n:X}", x, z))
+            out.append(f"{n:X},{place(x, z)},Type=Ground+Vehicle,Name={typ},Color=Orange")
+    for key, (t, by) in sorted(hits.items(), key=lambda kv: kv[1][0]):
+        x0 = 90000 if by == "A1" else 80000
+        out += [f"#{500 + t - 5}", f"F{by},{place(x0, x0)},Type=Weapon+Missile,Name=AGM1,Color=Violet"]
+        for uid, x, z in units[key]:
+            out += [f"#{500 + t}", f"F{by},{place(x, z)}", f"-{uid}"]
+        out.append(f"-F{by}")
+    return "\n".join(out + ["#700", ""])
+
+
+@pytest.mark.skipif(not briefing.find_browser(), reason="no Chrome or Edge to load the page in")
+@pytest.mark.parametrize("title, found", [("x", True), ("another mission", False)])
+def test_a_finished_recording_marks_the_page(island, tmp_path, title, found):
+    data = briefing.view(*island, "full")
+    track = json.loads(data["data_json"])["track"]
+    keys = [k for k in track["rows"] if k.startswith("t")][:2]
+    text = _recording(track if found else {"rows": {}}, title, {keys[0]: (60, "A1"), keys[1]: (90, "A2")} if found else {})
+    page = briefing.render(data).replace("</body>", REC_PROBE.replace("RECORDING", json.dumps(text)) + "</body>")
+    f = tmp_path / "p.html"
+    f.write_text(page, encoding="utf-8")
+    dom = subprocess.run([briefing.find_browser(), "--headless=new", "--disable-gpu", "--no-first-run", f"--user-data-dir={tmp_path / 'u'}", "--window-size=1200,1700",
+                          "--virtual-time-budget=5000", "--dump-dom", f.resolve().as_uri()], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90).stdout
+    out = json.loads(html.unescape(re.search(r'<pre id="probe-out">(.*?)</pre>', dom, re.S).group(1)))
+    if not found:
+        assert not out.get("kills") and "not of this mission" in out["says"]
+        return
+    assert out["kills"] == {keys[0]: 60, keys[1]: 90} and out["clock"] == 200
+    assert out["by"][keys[0]]["you"] == len(track["rows"][keys[0]]["m"]) and out["by"][keys[1]]["ai"] == len(track["rows"][keys[1]]["m"])
