@@ -636,6 +636,16 @@ def analysis_relies(rep):
     return relies_of(rep.get("playability", []))
 
 
+def length_findings(spec, mission):
+    """The build's `length` line: it needs the spec (what is required, what is optional), which the verifier does not see."""
+    import timeplan
+    try:
+        found = timeplan.finding(spec, mission)
+    except Exception as e:  # an estimate must never stop a build, but its silence must not read as "no finding"
+        return [{"check": "length", "text": f"the length estimate crashed ({type(e).__name__}: {e}): judge the time limit by hand, and report it"}]
+    return [found] if found else []
+
+
 def cmd_build(a):
     if a.spec:   # the file is the source: it replaces work/NAME/spec.json (keep the file in git to undo)
         spec = spec_from_file(a.name, a.spec)
@@ -657,6 +667,8 @@ def cmd_build(a):
     mission = r["mission"]
     write_json(mission_path(a.name), mission)
     rep = verification.verify(mission, waive=a.waive)
+    if rep.get("playability") is not None:
+        rep["playability"] += length_findings(spec, mission)
     known = {x["id"] for x in r["report"].get("relies_on", [])}   # the playability estimates' own unknowns (an armour hit count, ...) join RELIES ON
     r["report"].setdefault("relies_on", []).extend(x for x in analysis_relies(rep) if x["id"] not in known)
     rows = intent.compare(spec["intent"], mission, rep, r["report"]) if rep["ok"] and spec.get("intent") else None

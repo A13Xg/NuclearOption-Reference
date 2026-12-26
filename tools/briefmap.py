@@ -96,8 +96,9 @@ class Labels:
     def block(self, x, y, r):
         self.boxes.append((x - r, y - r, x + r, y + r))
 
-    def put(self, text, x, y, fs, cls, gap, must=True):
-        """The <text> element for a label beside the mark at (x, y): the first free side, else (must) the least crowded one; '' when dropped."""
+    def put(self, text, x, y, fs, cls, gap, must=True, parts=None):
+        """The <text> element for a label beside the mark at (x, y): the first free side, else (must) the least crowded one; '' when dropped.
+        parts: [(text, class, data-keys)] to write the same text in pieces, each in its own colour."""
         w, h = len(text) * fs * 0.61, fs
         best = None
         for dx, dy in ((gap, -h - gap * .2), (-gap - w, -h - gap * .2), (gap, gap * .2), (-gap - w, gap * .2), (-w / 2, -h - gap), (-w / 2, gap), (gap, -h / 2), (-gap - w, -h / 2)):
@@ -117,7 +118,23 @@ class Labels:
             return ""
         _hit, a, b = best
         self.boxes.append((a, b, a + w, b + h))
-        return f'<text class="{cls}" x="{a:.1f}" y="{b + h * .82:.1f}" font-size="{fs:.1f}">{esc(text)}</text>'
+        return f'<text class="{cls}" x="{a:.1f}" y="{b + h * .82:.1f}" font-size="{fs:.1f}">' + (esc(text) if not parts else "".join(
+            f'<tspan class="{c}" data-keys="{esc(k)}">{esc(t)}</tspan>' if k else f'<tspan class="{c}">{esc(t)}</tspan>' for t, c, k in parts)) + "</text>"
+
+
+def _dot(x, y, r, parts):
+    """A target's mark: a dot in its objective's colour, or, where objectives share the spot, one slice for each. parts: [(classes, data-keys)]."""
+    if len(parts) == 1 and parts[0][0].startswith("m-opt"):   # optional: a hollow diamond, so that it is not taken for an airbase
+        q = r * 1.25
+        return f'<path class="{parts[0][0]}" data-keys="{esc(parts[0][1])}" d="M{x:.1f} {y - q:.1f}L{x + q:.1f} {y:.1f}L{x:.1f} {y + q:.1f}L{x - q:.1f} {y:.1f}Z"/>'
+    if len(parts) == 1:
+        return f'<circle class="{parts[0][0]}" data-keys="{esc(parts[0][1])}" cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}"/>'
+    out, n = [], len(parts)
+    for i, (cls, keys) in enumerate(parts):
+        a, b = (2 * math.pi * k / n - math.pi / 2 for k in (i, i + 1))
+        out.append(f'<path class="{cls}" data-keys="{esc(keys)}" d="M{x:.1f} {y:.1f}L{x + r * math.cos(a):.1f} {y + r * math.sin(a):.1f}'
+                   f'A{r:.1f} {r:.1f} 0 0 1 {x + r * math.cos(b):.1f} {y + r * math.sin(b):.1f}Z"/>')
+    return "".join(out)
 
 
 # ---- the drawing ----------------------------------------------------------------------------------------------------------------------------------
@@ -131,6 +148,17 @@ def _frame(marks, start, W, H, margin):
     cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
     k = min((W - 2 * margin) / max(x1 - x0, span * 0.3), (H - 2 * margin) / max(z1 - z0, span * 0.3)) / 1.08   # drawing units per metre
     return cx - W / 2 / k, cz + H / 2 / k, k
+
+
+def frame_of(marks, start, size):
+    """The small map's frame as {left, top, k}, for the script that moves its route line."""
+    left, top, k = _frame(marks, start, size[0], size[1], size[2] * 2.2)
+    return {"left": left, "top": top, "k": k}
+
+
+def _ring(r, x, y, k):
+    keys = f' data-keys="{esc(" ".join(r["keys"]))}"' if r.get("keys") and all(r["keys"]) else ""   # cleared when every launcher under it is ticked
+    return f'<circle class="m-ring{" ir" if r["ir"] else ""}{" long" if r["r"] > 25000 else ""}"{keys} cx="{x:.1f}" cy="{y:.1f}" r="{r["r"] * k:.1f}"/>'
 
 
 def _land(key, sx, sy, W, H, gap, digits):
@@ -153,6 +181,16 @@ def _land(key, sx, sy, W, H, gap, digits):
     if roads:
         el.append(f'<path class="m-road" d="{"".join(roads)}"/>')
     return el
+
+
+def _label_parts(s):
+    """A site's label in pieces, each number in its objective's colour: the same text as names, a space, the numbers with dots between."""
+    every = " ".join(k for ks in s["objs"].values() for k, _ in ks)
+    out = [(" ".join(s["names"]), next(iter(s["objs"]))[1], every)] if s["names"] else []
+    numbers = [(t, c, k) for (_, c), ks in s["objs"].items() for k, t in ks if t]
+    for i, (t, c, k) in enumerate(numbers):
+        out.append((("\u00b7" if i else " " if out else "") + t, c, k))
+    return out
 
 
 def draw(map_name, size, marks, start, rings, airbases):
@@ -186,7 +224,7 @@ def draw(map_name, size, marks, start, rings, airbases):
                 el.append(f'<path class="m-grid" d="M0 {y:.1f}H{W}"/>')
                 axes.append(f'<text class="m-axis" x="2" y="{y + fs * .72:.1f}" font-size="{fs * .72:.1f}">{chr(65 + r // 10)}{chr(97 + r % 10)}</text>')
     for r in rings:
-        el.append(f'<circle class="m-ring{" ir" if r["ir"] else ""}{" long" if r["r"] > 25000 else ""}" cx="{sx(r["x"]):.1f}" cy="{sy(r["z"]):.1f}" r="{r["r"] * k:.1f}"/>')
+        el.append(_ring(r, sx(r["x"]), sy(r["z"]), k))
     first = next((m for m in marks if m["cls"] == "tgt"), None)
     if start and first:
         el.append(f'<path class="m-route" d="M{sx(start["x"]):.1f} {sy(start["z"]):.1f}L{sx(first["x"]):.1f} {sy(first["z"]):.1f}"/>')
@@ -196,8 +234,11 @@ def draw(map_name, size, marks, start, rings, airbases):
     for m in marks:
         s = next((s for s in sites if s["cls"] == m["cls"] and math.dist((s["x"], s["z"]), (m["x"], m["z"])) < JOIN_M), None)
         if s is None:
-            s = {"x": m["x"], "z": m["z"], "cls": m["cls"], "texts": [], "names": []}
+            s = {"x": m["x"], "z": m["z"], "cls": m["cls"], "texts": [], "names": [], "objs": {}}
             sites.append(s)
+        if m.get("key"):   # which targets of which objective stand here
+            obj = "x" if m["key"][0] == "x" else m["key"].split("_")[0]   # the enemies that are no objective count as one
+            s["objs"].setdefault((obj, m["color"]), []).append((m["key"], m.get("text", "")))
         for value, into in ((m.get("text"), s["texts"]), (m.get("name"), s["names"])):
             if value and value not in into:
                 into.append(value)
@@ -212,6 +253,7 @@ def draw(map_name, size, marks, start, rings, airbases):
     for s in reversed(sites):
         x, y, r = sx(s["x"]), sy(s["z"]), fs * (.24 if s["cls"] == "other" else .4)
         el.append(f'<rect class="m-prot" x="{x - r:.1f}" y="{y - r:.1f}" width="{2 * r:.1f}" height="{2 * r:.1f}"/>' if s["cls"] == "prot"
+                  else _dot(x, y, r, [(f"m-{s['cls']} {c}", " ".join(k for k, _ in ks)) for (_, c), ks in s["objs"].items()]) if s["objs"]
                   else f'<circle class="m-{s["cls"]}" cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}"/>')
     if start:
         x, y = sx(start["x"]), sy(start["z"])
@@ -219,7 +261,7 @@ def draw(map_name, size, marks, start, rings, airbases):
     for s in sites:
         text = " ".join(s["names"] + (["\u00b7".join(s["texts"])] if s["texts"] else []))
         if text:
-            top_layer.append(lab.put(text, sx(s["x"]), sy(s["z"]), fs, f"m-{s['cls']}-t", fs * .6))
+            top_layer.append(lab.put(text, sx(s["x"]), sy(s["z"]), fs, f"m-{s['cls']}-t", fs * .6, parts=_label_parts(s) if s["objs"] else None))
     if start:
         top_layer.append(lab.put(start["short"], sx(start["x"]), sy(start["z"]), fs * .85, "m-start-t", fs * .7))
     if key:   # the names the game itself shows, where there is room: airbases first
@@ -255,13 +297,14 @@ def large(map_name, marks, start, rings, airbases):
     el = []
     data = {"w": W, "h": H, "left": left, "top": top, "k": k, "grid": None, "places": [], "start": None,
             "pins": [{"x": sx(m["x"]), "y": sy(m["z"]), "cls": m["cls"], "text": m.get("text", ""), "name": m.get("name", ""), "title": m.get("title", ""), "key": m.get("key", ""),
-                      "ref": m.get("ref", "")} for m in marks]}
+                      "ref": m.get("ref", ""), "color": m.get("color", "")} for m in marks]}
     if start:
         data["start"] = {"x": sx(start["x"]), "y": sy(start["z"]), "short": start["short"], "title": start.get("label", "")}
     if key:
         png = base64.b64encode(ground(key, left, top, 1 / k, W, H)).decode("ascii")
         el.append(f'<image class="m-ground" width="{W}" height="{H}" href="data:image/png;base64,{png}"/>')
-        el += _land(key, sx, sy, W, H, 1.5, 1)
+        el.append(f'<defs><clipPath id="mbclip"><rect width="{W}" height="{H}"/></clipPath></defs><g clip-path="url(#mbclip)">')
+        el += _land(key, sx, sy, W, H, 1.5, 1) + ["</g>"]
         g = grid._grid(key)
         data["grid"] = {"x": g["x_min"], "z": g["z_max"], "cols": g["columns"], "rows": g["rows"]}
         kinds = ("airbase", "site", "town", "island")
@@ -270,5 +313,5 @@ def large(map_name, marks, start, rings, airbases):
             if 0 <= x <= W and 0 <= y <= H:
                 data["places"].append({"x": x, "y": y, "name": p["name"], "base": p["kind"] == "airbase", "side": airbases.get(p["name"], "")})
     for r in rings:
-        el.append(f'<circle class="m-ring{" ir" if r["ir"] else ""}{" long" if r["r"] > 25000 else ""}" cx="{sx(r["x"])}" cy="{sy(r["z"])}" r="{r["r"] * k:.1f}"/>')
+        el.append(_ring(r, sx(r["x"]), sy(r["z"]), k))
     return "".join(el), data

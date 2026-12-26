@@ -61,7 +61,7 @@ fill-ins for an observation that must be noted for later.
 | C7 | Professional section titles (section 4), not Why / When / How | fixed vocabulary in every template |
 | C8 | Kill timestamps | ticking a target stamps `T+mm:ss` (the clock's elapsed time) beside it; unticking clears it; stamps persist |
 | C9 | Phase completion | when every target a phase needs is ticked, the whole phase is crossed out, stamped with the time of its last kill and marked on the time bar; when every required phase is done the success card is stamped `MISSION SUCCESS T+mm:ss` |
-| C10 | Time bar | a horizontal bar from 0 to the time limit with scale ticks above it; a mark on the bar for each pacing mark and the limit or hold, each in its own colour (limit red, hold green); labels under the bar, never overlapping, as near their marks as the room allows and evenly spaced when crowded, each joined to its mark by a leader that drops, runs across and drops to the label (leaders never cross); on screen the whole bar slides left as the clock runs, with now pinned at the edge of a green strip on the left; printed, the whole span with no strip; markers for completed phases |
+| C10 | Time bar | a horizontal bar from 0 to the time limit with scale ticks above it; one stretch per required objective, in the objective's colour, from the one before it to its planned time: faint until the objective is done, then filled, whatever the clock says; a NOW marker at the mission clock's time (not printed) and a tick where each objective was really finished; labels under the bar, never overlapping, as near their marks as the room allows and evenly spaced when crowded, each joined to its mark by a leader that drops, runs across and drops to the label (leaders never cross); a planned time that has passed turns red; the limit red, a hold green. Optional objectives are not on it (owner, 2026-12-26) |
 | C11 | Print button | a round glyph fixed at the right edge of the window, outside the sheet (under the sheet in a window too narrow for both), never printed. A click switches the page to print mode (section 5.2) and opens the print dialog; portrait is forced by `@page`. Print mode stays on screen until the dialog closes. `Ctrl+P` gets the same print mode (`@media print`) |
 | C12 | Player input only for critical things | target checkboxes; at most two fill-ins (`fills`), only for observations that must be noted; a `clear marks` button (hidden in print) |
 | C13 | Self-contained file | inline CSS and JS, no external requests, system monospace fonts |
@@ -207,13 +207,23 @@ Every id in `phases` and `targets` must exist in the mission. Every text field i
   class `done` on every element with `data-phase-box="ID"` (crossed out, muted), `data-phase-stamp="ID"` shows
   the latest kill time of the phase, and the time bar gets a marker at that time.
 - **Success**: when every required phase is done, `[data-success-stamp]` shows `MISSION SUCCESS T+mm:ss`.
-- **Time bar**: `[data-timebar]`; the scale is the time limit or the hold time, or (neither) 60 minutes or the latest
-  timed event plus 10 %. The engine places the labels (`timebar.labels`, `timebar.legs`, `timebar.band`): each label
+- **Marking**: a click anywhere on a target's row marks or unmarks it; a click on an objective's heading (`data-phase-click`) does so for
+  all its targets, unless it needs only some of them. Selecting text or using a control on the row does not.
+- **Objective colours**: the engine gives each objective, in the order listed, a class `o1` to `o12` (`shared.css`; darker in print; the 13th
+  starts again). Its rows, its marks and numbers on both maps and its stretch of the time bar use it. Objectives that share a spot share the
+  dot, a slice each. Required marks are filled dots, optional ones hollow diamonds. A marked target, and every target of a finished objective, turns grey on the
+  map; the air-defence ring of a launcher goes when every launcher under it is marked destroyed (spotting it, or finishing the objective without it, leaves the ring); an enemy listed as not required greys when its row is marked;
+  the route line leads to the next required target. The
+  row under the pointer lights its marks, and a mark its row.
+- **Planned times**: `tools/timeplan.py` estimates the work, the flight and the trips to rearm of each required objective and spreads them so
+  that the last one is planned at 85 % of the time limit, or of the limit the estimate suggests when that is shorter. A `pace` the brief writes stays, and the others are spread around it. A deadline
+  the mission sets on one task is used as it is. An objective whose targets arrive later has none, and
+  the others are planned as if they were there, so as not to give their arrival away.
+- **Time bar**: `[data-timebar]`; the scale is the time limit or the hold time, or (neither) 10 % past the last planned time.
+  The engine places the stretches (`timebar.segments`) and the labels (`timebar.labels`, `timebar.legs`, `timebar.band`): each label
   as near its mark as the room allows, pushed apart so none overlap (evenly spaced when crowded), and a three-segment
   leader from each mark; runs to the right are stacked earliest-deepest and runs to the left latest-deepest, so no two
-  leaders cross. Every second
-  `.tb-slide` is translated left by elapsed / scale of its width, so the present stays at the edge of the green
-  `.tb-now` strip; print mode and `@media print` show the whole span without the strip.
+  leaders cross. The script fills `[data-seg=ID]` when the objective is done and moves `.tb-now` with the clock.
 - **Print**: `#print-btn` adds `print-mode` to `<html>`, calls `window.print()`, and removes it on
   `afterprint`.
 - **Pop-out map**: `#mapbox`, a layer outside the sheet, so it never changes the fit. The engine writes the ground, towns, roads and
@@ -221,7 +231,8 @@ Every id in `phases` and `targets` must exist in the mission. Every text field i
   `briefmap.large`). The script scales the ground and draws the marks and names over it at a constant size, placed afresh at every
   zoom: marks closer than a dot share one, the grid goes down to 1 km. Wheel, pinch, double click, `+` `-` `0` and the arrow keys
   zoom and move; `F` is full screen, `Esc` closes. Under the pointer: the target, the grid reference, distance and bearing from
-  the start. Ticked targets are dimmed.
+  the start. Beside it stands the list of objectives (`L` hides it; on a phone it starts hidden): a click marks, the round button goes to the
+  objective on the map, and a click on a mark shows its row.
 - **Print the map**: `print map` prints the whole map, `print` in the pop-out map (or the browser's own print while it is open) the part
   in view: `print-map` on `<html>` hides the sheet, and the map goes on one landscape page with the listed targets under it.
 - **Fit**: on screen the sheet is zoomed, up or down, to the largest size that shows the whole page in the window without scrolling (the smaller of the width and height ratios; recomputed on every resize). The zoom is cleared while printing (`@media print { zoom:1 !important }` and the print events), and the fit check measures at zoom 1.
