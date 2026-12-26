@@ -528,7 +528,7 @@ def test_the_large_map_carries_every_listed_target(island):
     v = briefing.view(*island)
     data = json.loads(v["map_json"])
     keys = {p["key"] for p in data["pins"] if p["key"]}
-    assert keys and keys <= {r["key"] for r in v["rows"]} and all(0 <= p["x"] <= data["w"] and 0 <= p["y"] <= data["h"] for p in data["pins"] if p["key"])
+    assert keys and keys <= {r["key"] for r in v["rows"] + v["extras"]} and all(0 <= p["x"] <= data["w"] and 0 <= p["y"] <= data["h"] for p in data["pins"] if p["key"])
     assert "data:image/png;base64," in v["map_world"] and "http" not in v["map_world"]   # one file, works offline
 
 
@@ -854,3 +854,132 @@ def test_a_launcher_without_radar_is_no_live_threat():
     data = briefing.view(spec, mission, small_brief(spec, mission))
     assert "StratoLance R9" in [x["weapon"] for x in data["map_legend"]]
     assert not any("no radar" in x["note"] for x in data["extras"])
+
+
+# ---- objectives: one colour each, planned times, the time bar -------------------------------------------------------------------------------------
+def test_every_objective_has_its_own_colour_on_the_page_the_map_and_the_bar(island):
+    v = briefing.view(*island, "full")
+    data, colours = json.loads(v["data_json"]), {p["id"]: p["color"] for p in v["phases"]}
+    assert len(set(colours.values())) == len(colours)
+    row_colour = {r["key"]: r["color"] for r in v["rows"]}
+    assert all(row_colour[k] == colours[p["id"]] for p in data["phases"] for k in p["rows"])
+    assert all(p["color"] == row_colour[p["key"]] for p in json.loads(v["map_json"])["pins"] if p["key"].startswith("t"))
+    assert {s["id"]: s["cls"] for s in v["timebar"]["segments"]} == {p["id"]: p["color"] for p in v["phases"] if p["required"]}   # optional ones are not on the bar
+
+
+def test_required_objectives_get_planned_times_in_order(island):
+    spec, mission, brief = island
+    brief = copy.deepcopy(brief)
+    for p in brief["phases"].values():
+        p["pace"] = ""
+    v = briefing.view(spec, mission, brief)
+    due = [p["due_s"] for p in v["phases"] if p["required"]]
+    assert all(due) and due == sorted(due) and due[-1] < 2700 and all(p["pace"].startswith("by ") for p in v["phases"] if p["required"])
+    assert not any(p["due_s"] for p in v["phases"] if p["optional"])
+    first = next(p for p in v["phases"] if p["required"])
+    brief["phases"][first["event"]]["pace"] = "~05:00"      # a time the brief gives stays, and the next one still comes after it
+    due = [p["due_s"] for p in briefing.view(spec, mission, brief)["phases"] if p["required"]]
+    assert due[0] == 300 and due[1] > 300
+
+
+def test_a_late_target_keeps_its_time_to_itself(island):
+    import timeplan
+    spec, mission, _ = island
+    f = briefing.Facts(spec, mission)
+    e = f.phases[1]
+    f.arrivals[f.rows_of(e)[0]] = {"id": "x", "when": {"seconds": 900}}
+    assert e["id"] not in timeplan.deadlines(f) and f.phases[0]["id"] in timeplan.deadlines(f)
+    assert timeplan.estimate(f)["phases"][1]["done"] > 900      # but the estimate waits for it
+
+
+def test_length_scales_with_the_work_and_reports_a_limit_that_does_not_fit(island):
+    import timeplan
+    spec, mission, _ = island
+    long = timeplan.finding(spec, mission)
+    small = SMALL
+    m = compile_spec(copy.deepcopy(small))["mission"]
+    assert timeplan.finding(small, m)["limit_s"] < long["limit_s"]
+    tight = copy.deepcopy(spec)
+    for e in tight["events"]:
+        if (e.get("when") or {}).get("seconds") == 2700:
+            e["when"]["seconds"] = 300
+    assert "TOO SHORT" in timeplan.finding(tight, mission)["text"]
+
+
+def test_too_much_work_is_said_and_never_called_a_fit(island, monkeypatch):
+    import timeplan
+    spec, mission, _ = island
+    monkeypatch.setattr(timeplan, "TASK_SETUP_S", 9000.0)
+    assert "TOO MUCH" in timeplan.finding(spec, mission)["text"]
+
+
+def test_planned_times_do_not_tell_when_a_late_target_comes(island, monkeypatch):
+    import timeplan
+    spec, mission, _ = island
+    f = briefing.Facts(spec, mission)
+    seen = []
+    for at in (300, 1500):
+        f.arrivals[f.rows_of(f.phases[0])[0]] = {"id": "x", "when": {"seconds": at}}
+        seen.append(timeplan.deadlines(f))
+    assert seen[0] == seen[1] and seen[0]
+
+
+def test_a_ring_goes_only_with_a_launcher_marked_destroyed(island):
+    spec, mission, brief = island
+    v = briefing.view(spec, mission, brief, "full")
+    kills = {r["key"] for r in v["rows"] if r["kill"]} | {x["key"] for x in v["extras"]}
+    keyed = {k for ring in re.findall(r'<circle class="m-ring[^>]*data-keys="([^"]*)"', v["map_svg"]) for k in ring.split()}
+    assert keyed and keyed <= kills
+    spot = copy.deepcopy(spec)
+    e = next(e for e in spot["events"] if e["id"] == "Destroy the StratoLance launchers")
+    e["when"] = {"spot": e["when"]["destroyed"]}
+    v = briefing.view(spot, mission, brief, "full")
+    spotted = {r["key"] for r in v["rows"] if not r["kill"]}
+    assert spotted and not any(spotted & set(ring.split()) for ring in re.findall(r'<circle class="m-ring[^>]*data-keys="([^"]*)"', v["map_svg"]))
+
+
+def test_objectives_planned_for_the_same_time_share_the_stretch(island):
+    spec, mission, brief = island
+    brief = copy.deepcopy(brief)
+    for p in brief["phases"].values():
+        p["pace"] = "~10:00"
+    widths = [float(s["width"]) for s in briefing.view(spec, mission, brief)["timebar"]["segments"]]
+    assert len(widths) == 2 and all(w > 5 for w in widths)
+
+
+CLICK_PROBE = r"""<script>
+(function () {
+  var out = {}, cfg = JSON.parse(document.getElementById('brief-data').textContent), p = cfg.phases[0], k = p.rows[0];
+  function q(s) { return document.querySelector(s); }
+  function on(key) { return key in (JSON.parse(localStorage.getItem(cfg.key) || '{"kills":{}}').kills); }
+  function marks(key) { return Array.prototype.filter.call(document.querySelectorAll('.map-svg [data-keys]'), function (e) { return e.getAttribute('data-keys') === key; }); }
+  q('tr[data-row="' + k + '"] td:nth-child(5)').click();
+  out.row = on(k); out.grey = marks(k).length > 0 && marks(k).every(function (e) { return e.classList.contains('gone'); });
+  out.part = q('[data-seg="' + p.id + '"]').classList.contains('done');
+  q('[data-phase-click="' + p.id + '"]').click();
+  out.phase = p.rows.every(on); out.filled = q('[data-seg="' + p.id + '"]').classList.contains('done');
+  out.now = parseFloat(q('.tb-now').style.left); out.want = 100 * 754 / cfg.scale;
+  document.querySelector('.map-btns button').click();
+  var side = document.querySelectorAll('.mb-side .mb-obj button:first-child');
+  out.listed = side.length === cfg.phases.length && side[0].classList.contains('down');
+  side[0].click(); out.undone = !p.rows.some(on) && !q('[data-seg="' + p.id + '"]').classList.contains('done') && !document.querySelector('.map-svg .gone');
+  var pre = document.createElement('pre'); pre.id = 'probe-out'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre);
+})();
+</script>"""
+
+
+@pytest.mark.skipif(not briefing.find_browser(), reason="no Chrome or Edge to load the page in")
+def test_a_click_on_a_row_marks_it_everywhere(island, tmp_path):
+    import subprocess
+    page = briefing.render(briefing.view(*island, "full"))
+    key = json.loads(re.search(r'<script id="brief-data" type="application/json">(.*?)</script>', page, re.S).group(1))["key"]
+    seed = f"<script>localStorage.setItem({json.dumps(key)}, JSON.stringify({{clock:{{acc:754,since:null}},kills:{{}},fills:{{}}}}));</script>"
+    f = tmp_path / "p.html"
+    f.write_text(page.replace("<head>", "<head>" + seed, 1).replace("</body>", CLICK_PROBE + "</body>"), encoding="utf-8")
+    dom = subprocess.run([briefing.find_browser(), "--headless=new", "--disable-gpu", "--no-first-run", f"--user-data-dir={tmp_path / 'u'}", "--window-size=1200,1700",
+                          "--virtual-time-budget=3000", "--dump-dom", f.resolve().as_uri()], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90).stdout
+    m = re.search(r'<pre id="probe-out">(.*?)</pre>', dom, re.S)
+    assert m, dom[-500:]
+    out = json.loads(m.group(1).replace("&quot;", '"'))
+    assert out["row"] and out["grey"] and not out["part"] and out["phase"] and out["filled"] and out["listed"] and out["undone"], out
+    assert abs(out["now"] - out["want"]) < 0.1, out      # the time marker stays at the clock's time

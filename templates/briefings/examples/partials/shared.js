@@ -2,13 +2,15 @@
    shared.js: linked by Basic.html, Standard.html and Full.html from partials/; the engine inlines it.
    Reads the page's settings from <script id="brief-data" type="application/json"> (written by the engine):
      {"key": storage key, "limit": seconds or null, "scale": seconds the time bar spans,
-      "phases": [{"id": "p1", "need": targets to finish it, "rows": ["t1_1", ...], "required": true, "mark": "short title"}]}
+      "phases": [{"id": "p1", "need": targets to finish it, "rows": ["t1_1", ...], "required": true, "mark": "PHASE 1", "title": "...",
+                  "color": "o1", "due": planned seconds or null}], "names": {"t1_1": "1 label"}}
    and drives, through data- attributes in the markup:
      the mission clock     #clock, [data-clock-t], [data-clock-rem], [data-clock-go], [data-clock-reset]
+     marking a target      a click anywhere on [data-row=KEY]; on [data-phase-click=ID] for every target of the objective
      kill stamps           input[data-target=KEY] -> [data-stamp=KEY] shows T+mm:ss
      finished phases       [data-phase-box=ID] gets class done, [data-phase-stamp=ID] shows the time
      mission success       [data-success-stamp] shows MISSION SUCCESS T+mm:ss
-     the time bar          [data-timebar] .tb-fill width, .tb-marks markers for finished phases
+     the time bar          [data-seg=ID] filled when the objective is done, [data-due=ID] its label, .tb-now at the clock's time
      the tally (Full)      [data-tally] shows required targets down / required targets
      fill-ins              input[data-fill=KEY]
      clear marks           [data-clear]
@@ -20,7 +22,7 @@
   'use strict';
   var cfg;
   try { cfg = JSON.parse(document.getElementById('brief-data').textContent); }
-  catch (e) { cfg = { key: 'nobrief:skeleton', limit: 2700, kind: 'limit', scale: 2700, phases: [], skeleton: true }; }   // a skeleton template opened as it is
+  catch (e) { cfg = { key: 'nobrief:skeleton', limit: 2700, kind: 'limit', scale: 2700, phases: [], names: {}, skeleton: true }; }   // a skeleton template opened as it is
   var $ = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
 
   // ---- state: {clock: {acc, since}, kills: {key: seconds}, fills: {key: text}} ----
@@ -71,6 +73,17 @@
     times.sort(function (a, b) { return a - b; });
     return times.length >= p.need ? times[p.need - 1] : null;   // finish time = the kill that completed it
   }
+  var phaseOf = {};
+  cfg.phases.forEach(function (p) { p.rows.forEach(function (k) { phaseOf[k] = p; }); });
+  function isDown(k) { return k in state.kills || !!(phaseOf[k] && phaseDone(phaseOf[k]) !== null); }   // ticked, or no longer needed
+  function isKilled(k) { return k in state.kills; }
+  function mark(keys, on) {
+    keys.forEach(function (k) { if (!on) delete state.kills[k]; else if (!(k in state.kills)) state.kills[k] = elapsed(); });
+    save(); drawMarks(); drawBar();
+  }
+  function markPhase(p) {   // the whole objective; one that needs only some of its targets is marked target by target
+    if (p && p.need >= p.rows.length) mark(p.rows, phaseDone(p) === null);
+  }
   function drawMarks() {
     $('input[data-target]').forEach(function (cb) {
       var k = cb.getAttribute('data-target');
@@ -83,7 +96,8 @@
       var t = phaseDone(p);
       $('[data-phase-box="' + p.id + '"]').forEach(function (el) { el.classList.toggle('done', t !== null); });
       $('[data-phase-stamp="' + p.id + '"]').forEach(function (el) { el.textContent = t !== null ? 'done T+' + mmss(t) : ''; });
-      if (t !== null) marks.push({ t: t, label: p.mark });
+      $('[data-seg="' + p.id + '"], [data-due="' + p.id + '"]').forEach(function (el) { el.classList.toggle('done', t !== null); });
+      if (t !== null && p.required) marks.push({ t: t, label: p.mark });
       if (p.required) { if (t === null) allRequired = false; else lastRequired = Math.max(lastRequired, t); }
     });
     var anyRequired = cfg.phases.some(function (p) { return p.required; });
@@ -93,23 +107,46 @@
     // time bar markers for finished phases
     $('[data-timebar] .tb-marks').forEach(function (box) {
       box.textContent = '';
-      var lastShown = -100;   // a name closer than 12 % to the previous one is left off (it stays in the block's tooltip)
-      marks.slice().sort(function (a, b) { return a.t - b.t; }).forEach(function (m) {
-        var d = document.createElement('div'), pc = Math.min(100, 100 * m.t / cfg.scale);
-        d.style.left = pc + '%'; d.title = m.label + ' done T+' + mmss(m.t);
-        d.className = 'tb-mark' + (pc < 9 ? ' l' : pc > 91 ? ' r' : '');
-        if (pc - lastShown >= 12) { var s = document.createElement('span'); s.textContent = m.label; d.appendChild(s); lastShown = pc; }
+      marks.forEach(function (m) {
+        var d = document.createElement('div');
+        d.className = 'tb-mark'; d.style.left = Math.min(100, 100 * m.t / cfg.scale) + '%'; d.title = m.label + ' done T+' + mmss(m.t);
         box.appendChild(d);
       });
     });
+    if (map) map.sync();
   }
   $('input[data-target]').forEach(function (cb) {
-    cb.addEventListener('change', function () {
-      var k = cb.getAttribute('data-target');
-      if (cb.checked) state.kills[k] = elapsed(); else delete state.kills[k];
-      save(); drawMarks(); if (map) map.redraw();
-    });
+    cb.addEventListener('change', function () { mark([cb.getAttribute('data-target')], cb.checked); });
   });
+  // a click anywhere on a row marks it (a <label> does that by itself); selecting text or using a control does not
+  function plainClick(e) { return !e.target.closest('input, button, a, label') && !String(window.getSelection()); }
+  $('tr[data-row]').forEach(function (el) {
+    var k = el.getAttribute('data-row');
+    el.addEventListener('click', function (e) { if (plainClick(e)) mark([k], !(k in state.kills)); });
+  });
+  $('[data-phase-click]').forEach(function (el) {
+    var p = cfg.phases.filter(function (q) { return q.id === el.getAttribute('data-phase-click'); })[0];
+    if (!p) return;
+    if (p.need < p.rows.length) { el.style.cursor = 'default'; el.title = 'any ' + p.need + ' of ' + p.rows.length + ': mark the targets themselves'; return; }
+    el.title = 'click: mark the whole objective';
+    el.addEventListener('click', function (e) { if (plainClick(e)) markPhase(p); });
+  });
+  // the row under the pointer lights its marks on the map, and a mark its rows
+  function light(keys) {
+    $('[data-row]').forEach(function (el) { el.classList.toggle('lit', keys.indexOf(el.getAttribute('data-row')) >= 0); });
+    $('.map-svg [data-keys]').forEach(function (el) {
+      el.classList.toggle('lit', el.getAttribute('data-keys').split(' ').some(function (k) { return keys.indexOf(k) >= 0; }));
+    });
+  }
+  function lightOn(sel, keysOf) {
+    $(sel).forEach(function (el) {
+      el.addEventListener('mouseenter', function () { light(keysOf(el)); });
+      el.addEventListener('mouseleave', function () { light([]); });
+    });
+  }
+  lightOn('[data-row]', function (el) { return [el.getAttribute('data-row')]; });
+  lightOn('[data-phase-click]', function (el) { return cfg.phases.filter(function (p) { return p.id === el.getAttribute('data-phase-click'); }).reduce(function (a, p) { return a.concat(p.rows); }, []); });
+  lightOn('.map-svg [data-keys]:not(.m-ring)', function (el) { return el.getAttribute('data-keys').split(' '); });
 
   // ---- fill-ins (at most two, for observations the player must note) ----
   $('input[data-fill]').forEach(function (el) {
@@ -127,12 +164,12 @@
     });
   });
 
-  // ---- time bar: filled to the elapsed time, and slid left so "now" sits at the edge of the green strip ----
+  // ---- time bar: NOW at the elapsed time; a planned time that has passed turns red ----
   function drawBar() {
-    var f = Math.min(1, elapsed() / cfg.scale), printed = document.documentElement.classList.contains('print-mode');
-    $('[data-timebar] .tb-fill').forEach(function (el) { el.style.width = 100 * f + '%'; });
-    $('[data-timebar] .tb-slide').forEach(function (el) {
-      el.style.transform = printed || !f ? '' : 'translateX(' + (-f * el.clientWidth).toFixed(1) + 'px)';
+    var e = elapsed(), at = Math.min(100, 100 * e / cfg.scale);
+    $('[data-timebar] .tb-now').forEach(function (el) { el.style.left = at + '%'; el.classList.toggle('r', at > 95); });
+    cfg.phases.forEach(function (p) {
+      $('[data-due="' + p.id + '"]').forEach(function (el) { el.classList.toggle('late', !!p.due && e > p.due && phaseDone(p) === null); });
     });
   }
 
@@ -264,6 +301,17 @@
     }
 
     // -- the drawing --
+    var lit = [];
+    function allDown(pins) { return pins.every(function (p) { return p.key.split(' ').every(isDown); }); }
+    function objOf(key) { return key.charAt(0) === 'x' ? 'x' : key.split('_')[0]; }   // the enemies that are no objective count as one
+    function nextTarget() { return D.pins.filter(function (p) { return p.cls === 'tgt' && !isDown(p.key); })[0]; }
+    function slice(q, r, i, n, cls) {   // a dot, or one slice of it for each objective on the spot
+      var d = r * 1.25;
+      if (n === 1 && /^m-opt/.test(cls)) return el('path', { 'class': cls, d: 'M' + q.x + ' ' + (q.y - d) + 'L' + (q.x + d) + ' ' + q.y + 'L' + q.x + ' ' + (q.y + d) + 'L' + (q.x - d) + ' ' + q.y + 'Z' });   // optional: a hollow diamond
+      if (n === 1) return el('circle', { 'class': cls, cx: q.x, cy: q.y, r: r });
+      var a = 2 * Math.PI * i / n - Math.PI / 2, b = 2 * Math.PI * (i + 1) / n - Math.PI / 2, R = r + 1;
+      return el('path', { 'class': cls, d: 'M' + q.x + ' ' + q.y + 'L' + (q.x + R * Math.cos(a)) + ' ' + (q.y + R * Math.sin(a)) + 'A' + R + ' ' + R + ' 0 0 1 ' + (q.x + R * Math.cos(b)) + ' ' + (q.y + R * Math.sin(b)) + 'Z' });
+    }
     function gridRef(u, v) {
       var g = D.grid;
       if (!g) return '';
@@ -297,27 +345,33 @@
       // marks closer than a dot's width on screen share one dot; zooming in takes them apart
       var sites = [];
       D.pins.forEach(function (p) {
-        var px = X(p.x), py = Y(p.y), dead = !!(p.key && p.key in state.kills), near = sites.filter(function (q) { return q.cls === p.cls && Math.hypot(q.x - px, q.y - py) < 13; })[0];
-        if (!near) sites.push(near = { x: px, y: py, cls: p.cls, texts: [], names: [], dead: true });
-        near.dead = near.dead && dead;
-        if (p.text && near.texts.indexOf(p.text) < 0) near.texts.push(p.text);
+        var px = X(p.x), py = Y(p.y), near = sites.filter(function (q) { return q.cls === p.cls && Math.hypot(q.x - px, q.y - py) < 13; })[0];
+        if (!near) sites.push(near = { x: px, y: py, cls: p.cls, objs: [], names: [], keys: [] });
+        if (p.key) {
+          near.keys = near.keys.concat(p.key.split(' '));
+          var ob = near.objs.filter(function (o) { return o.id === objOf(p.key); })[0];
+          if (!ob) near.objs.push(ob = { id: objOf(p.key), color: p.color, pins: [] });
+          ob.pins.push(p);
+        }
         if (p.name && near.names.indexOf(p.name) < 0) near.names.push(p.name);
       });
       sites = sites.filter(function (q) { return q.x > -9 && q.y > -9 && q.x < z.w + 9 && q.y < z.h + 9; });
-      var st = D.start && { x: X(D.start.x), y: Y(D.start.y) }, first = D.pins.filter(function (p) { return p.cls === 'tgt'; })[0];
+      var st = D.start && { x: X(D.start.x), y: Y(D.start.y) }, first = nextTarget();
       if (st && first) over.appendChild(el('path', { 'class': 'm-route', d: 'M' + st.x + ' ' + st.y + 'L' + X(first.x) + ' ' + Y(first.y) }));
       var bases = D.places.map(function (p) { return { x: X(p.x), y: Y(p.y), p: p }; }).filter(function (q) { return q.x > 0 && q.y > 0 && q.x < z.w && q.y < z.h; });
       bases.forEach(function (q) { if (q.p.base) over.appendChild(el('circle', { 'class': 'm-base ' + q.p.side, cx: q.x, cy: q.y, r: 8 })); });
       sites.slice().reverse().forEach(function (q) {
-        var r = q.cls === 'other' ? 3.6 : 6, c = 'm-' + q.cls + (q.dead ? ' killed' : '');
-        over.appendChild(q.cls === 'prot' ? el('rect', { 'class': c, x: q.x - r, y: q.y - r, width: 2 * r, height: 2 * r }) : el('circle', { 'class': c, cx: q.x, cy: q.y, r: r }));
+        var r = q.cls === 'other' ? 3.6 : 7, c = 'm-' + q.cls;
+        if (q.keys.some(function (k) { return lit.indexOf(k) >= 0; })) over.appendChild(el('circle', { 'class': 'm-halo', cx: q.x, cy: q.y, r: 12 }));
+        if (q.objs.length) q.objs.forEach(function (o, i) { over.appendChild(slice(q, r, i, q.objs.length, c + ' ' + o.color + (allDown(o.pins) ? ' gone' : ''))); });
+        else over.appendChild(q.cls === 'prot' ? el('rect', { 'class': c, x: q.x - r, y: q.y - r, width: 2 * r, height: 2 * r }) : el('circle', { 'class': c, cx: q.x, cy: q.y, r: r }));
         boxes.push([q.x - r, q.y - r, q.x + r, q.y + r]);
       });
       if (st) { over.appendChild(el('rect', { 'class': 'm-start', x: st.x - 8, y: st.y - 5, width: 16, height: 10 })); boxes.push([st.x - 8, st.y - 5, st.x + 8, st.y + 5]); }
       var bar = step * km;
       boxes.push([0, z.h - 44, bar + 34, z.h], [z.w - 34, 0, z.w, 46]);
       // names: the first free side; a target's name always shows, so does a base that has a side; any other place's only where there is room
-      function label(text, x, y, f, cls, gap, must) {
+      function label(text, x, y, f, cls, gap, must, parts) {
         var w = text.length * f * 0.61, best = null;
         [[gap, -f - 2], [-gap - w, -f - 2], [gap, 2], [-gap - w, 2], [-w / 2, -f - gap], [-w / 2, gap], [gap, -f / 2], [-gap - w, -f / 2]].some(function (o) {
           var a = x + o[0], b = y + o[1], hit = 0;
@@ -328,11 +382,17 @@
         });
         if (!best || (best[0] && !must)) return;
         boxes.push([best[1] - 4, best[2], best[1] + w + 4, best[2] + f]);
-        over.appendChild(el('text', { 'class': cls, x: best[1].toFixed(1), y: (best[2] + f * 0.82).toFixed(1), 'font-size': f }, text));
+        var t = el('text', { 'class': cls, x: best[1].toFixed(1), y: (best[2] + f * 0.82).toFixed(1), 'font-size': f }, parts ? null : text);
+        (parts || []).forEach(function (p) { t.appendChild(el('tspan', { 'class': p[1] }, p[0])); });
+        over.appendChild(t);
       }
       sites.forEach(function (q) {
-        var t = q.names.concat(q.texts.length ? [q.texts.join('\u00b7')] : []).join(' ');
-        if (t) label(t, q.x, q.y, fs + 1, 'm-' + q.cls + '-t' + (q.dead ? ' killed' : ''), 9, true);
+        var parts = q.objs.length && q.names.length ? [[q.names.join(' '), q.objs[0].color + (q.keys.every(isDown) ? ' gone' : '')]] : [], numbers = 0;
+        q.objs.forEach(function (o) {
+          o.pins.forEach(function (p) { if (p.text) parts.push([(numbers++ ? '\u00b7' : parts.length ? ' ' : '') + p.text, o.color + (allDown([p]) ? ' gone' : '')]); });
+        });
+        var t = parts.length ? parts.map(function (p) { return p[0]; }).join('') : q.names.join(' ');
+        if (t) label(t, q.x, q.y, fs + 1, 'm-' + q.cls + '-t', 10, true, parts.length ? parts : null);
       });
       if (st) label(D.start.short, st.x, st.y, fs, 'm-start-t', 11, true);
       bases.forEach(function (q) { label(q.p.name, q.x, q.y, fs - 1, 'm-place ' + q.p.side, q.p.base ? 11 : 3, !!q.p.side); });
@@ -363,6 +423,59 @@
       rows.concat([where]).forEach(function (t) { if (t) { var e = document.createElement('div'); e.textContent = t; tip.appendChild(e); } });
     }
 
+    // -- the objectives beside the map --
+    var pins = {}, side = document.createElement('div'), sideRows = [];
+    D.pins.forEach(function (p) { if (p.key) pins[p.key] = p; });
+    function sideButton(parent, color, text, act, keys) {
+      var b = document.createElement('button'), a = document.createElement('span'), c = document.createElement('span');
+      b.type = 'button'; if (color) b.className = color;
+      a.textContent = text; b.appendChild(a); b.appendChild(c); parent.appendChild(b);
+      b.addEventListener('click', act);
+      b.addEventListener('mouseenter', function () { lit = keys; redraw(); });
+      b.addEventListener('mouseleave', function () { lit = []; redraw(); });
+      return { b: b, info: c };
+    }
+    function buildSide() {
+      side.className = 'mb-side noprint'; side.setAttribute('aria-label', 'Objectives');
+      cfg.phases.forEach(function (p) {
+        var top = document.createElement('div'), there = p.rows.filter(function (k) { return pins[k]; });
+        top.className = 'mb-obj ' + p.color; side.appendChild(top);
+        var h = sideButton(top, '', (p.required ? p.mark + ' ' : 'OPT ') + p.title, function () { markPhase(p); }, p.rows);
+        h.b.title = p.need >= p.rows.length ? 'Mark the whole objective' : 'Any ' + p.need + ' of its targets';
+        sideRows.push({ b: h.b, info: h.info, phase: p });
+        if (there.length) { var go = button('\u25ce', 'Go to ' + p.title + ' on the map', function () { goTo(there); }, top); go.className = 'mb-go'; }
+        p.rows.forEach(function (k) {
+          var r = sideButton(side, p.color, cfg.names[k] || k, function () { mark([k], !(k in state.kills)); }, [k]);
+          r.b.title = 'Mark this target'; sideRows.push({ b: r.b, info: r.info, key: k });
+        });
+      });
+    }
+    function drawSide() {
+      sideRows.forEach(function (r) {
+        var t = r.phase ? phaseDone(r.phase) : r.key in state.kills ? state.kills[r.key] : null;
+        r.b.classList.toggle('down', t !== null); r.b.setAttribute('aria-pressed', t !== null);
+        r.info.textContent = t !== null ? 'T+' + mmss(t) : r.phase ? (r.phase.due && r.phase.required ? 'by ' + mmss(r.phase.due) : '') : (pins[r.key] || {}).ref || '';
+      });
+    }
+    function goTo(keys) {
+      var z = size(), xs = keys.map(function (k) { return pins[k].x; }), ys = keys.map(function (k) { return pins[k].y; });
+      var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys), room = 8000 * D.k;   // at least 8 km across
+      view.s = Math.min(z.w / Math.max(room, (x1 - x0) * 1.6), z.h / Math.max(room, (y1 - y0) * 1.6));
+      view.s = Math.max(fitScale(z), Math.min(fitScale(z) * MAXZOOM, view.s));
+      view.x = z.w / 2 - (x0 + x1) / 2 * view.s; view.y = z.h / 2 - (y0 + y1) / 2 * view.s; redraw();
+    }
+    function toggleSide() { side.hidden = !side.hidden; pane.focus(); }
+    // after a tick: the marks, rings and route of both maps, and the list
+    function sync() {
+      $('.map-svg [data-keys], .mb-world [data-keys]').forEach(function (e) { e.classList.toggle('gone', e.getAttribute('data-keys').split(' ').every(e.classList.contains('m-ring') ? isKilled : isDown)); });   // a ring stays while its launcher stands
+      var line = small.querySelector('.m-route'), n = nextTarget(), f = D.small;
+      if (line && D.start && f) {
+        var sx = function (u) { return ((D.left + u / D.k - f.left) * f.k).toFixed(1); }, sy = function (v) { return ((f.top - D.top + v / D.k) * f.k).toFixed(1); };
+        line.setAttribute('d', n ? 'M' + sx(D.start.x) + ' ' + sy(D.start.y) + 'L' + sx(n.x) + ' ' + sy(n.y) : '');
+      }
+      drawSide(); redraw();
+    }
+
     // -- open, close, full screen --
     function isOpen() { return !box.hidden; }
     function open() {
@@ -370,13 +483,14 @@
       opener = document.activeElement;
       box.hidden = false; sheet.inert = true; if (pb) pb.inert = true;
       document.documentElement.style.overflow = 'hidden';
+      side.hidden = window.innerWidth < 760;   // a phone shows the map first
       view = whole(); draw(); pane.focus();
     }
     function close() {
       if (!isOpen()) return;
       if (document.fullscreenElement) document.exitFullscreen();
       box.hidden = true; sheet.inert = false; if (pb) pb.inert = false;
-      document.documentElement.style.overflow = ''; view = null; pointers = {}; tell();
+      document.documentElement.style.overflow = ''; view = null; pointers = {}; lit = []; tell();
       if (opener && opener.focus) opener.focus();
     }
     function full() {
@@ -389,11 +503,13 @@
     function toPaper() {
       if (paper) return;
       var z = size(), listed = D.pins.filter(function (p) { return p.title && p.cls !== 'other'; });
+      lit = [];
       before = view || whole();
       var mid = { u: (z.w / 2 - before.x) / before.s, v: (z.h / 2 - before.y) / before.s }, by = before.s / fitScale(z);
       key.textContent = '';
       listed.forEach(function (p) {
         var d = document.createElement('div'), b = document.createElement('b');
+        d.className = p.color;
         b.textContent = p.text || (p.cls === 'opt' ? 'OPT' : ''); d.appendChild(b);
         d.appendChild(document.createTextNode((b.textContent ? ' ' : '') + p.title + (p.ref ? ' \u00b7 ' + p.ref : ''))); key.appendChild(d);
       });
@@ -431,6 +547,9 @@
       dash.className = l.cls; dash.textContent = '- - '; i.appendChild(dash); i.appendChild(document.createTextNode(l.weapon + ' ' + l.range)); legend.appendChild(i);
     });
     head.appendChild(legend); head.appendChild(ctl); pane.appendChild(tip); pane.tabIndex = 0;
+    var body = document.createElement('div');
+    body.className = 'mb-body'; pane.parentNode.insertBefore(body, pane); body.appendChild(pane); body.appendChild(side); buildSide();
+    button('objectives', 'Show or hide the objectives (L)', toggleSide, ctl);
     button('+', 'Zoom in (+)', function () { zoom(1.5); }, ctl);
     button('\u2212', 'Zoom out (-)', function () { zoom(1 / 1.5); }, ctl);
     button('whole map', 'Show the whole map (0)', function () { view = whole(); draw(); }, ctl);
@@ -466,9 +585,15 @@
         if (!(e.pointerId in pointers)) return;
         delete pointers[e.pointerId];
         if (!Object.keys(pointers).length) pane.classList.remove('drag');
-        if (!moved && view) { var p = at(e); tell(p.x, p.y); }   // a tap says what is there
+        if (!moved && view) { var p = at(e); tell(p.x, p.y); showRows(p); }   // a tap says what is there and shows it in the list
       });
     });
+    function showRows(at) {
+      lit = D.pins.filter(function (p) { return p.key && Math.hypot(p.x * view.s + view.x - at.x, p.y * view.s + view.y - at.y) < 12; }).map(function (p) { return p.key; });
+      var rows = sideRows.filter(function (r) { var on = !!r.key && lit.indexOf(r.key) >= 0; r.b.classList.toggle('lit', on); return on; });
+      if (rows[0]) rows[0].b.scrollIntoView({ block: 'nearest' });
+      redraw();
+    }
     pane.addEventListener('pointerleave', function () { tell(); });
     pane.addEventListener('dblclick', function (e) { var p = at(e); zoom(e.shiftKey ? 0.5 : 2, p.x, p.y); });
     document.addEventListener('keydown', function (e) {
@@ -479,6 +604,7 @@
       else if (k === '-' || k === '_') zoom(1 / 1.5);
       else if (k === '0') { view = whole(); draw(); }
       else if (k === 'f' || k === 'F') full();
+      else if (k === 'l' || k === 'L') toggleSide();
       else if (k === 'ArrowLeft') pan(step, 0);
       else if (k === 'ArrowRight') pan(-step, 0);
       else if (k === 'ArrowUp') pan(0, step);
@@ -497,10 +623,10 @@
       }
       last = z; redraw();
     }).observe(pane);
-    return { open: open, close: close, isOpen: isOpen, redraw: redraw, toPaper: toPaper, offPaper: offPaper };
+    return { open: open, close: close, isOpen: isOpen, sync: sync, toPaper: toPaper, offPaper: offPaper };
   }
 
   map = largeMap();
   drawClock(); drawMarks(); drawBar(); fitCheck(); fitZoom(true);
-  setInterval(function () { drawClock(); drawBar(); }, 1000);    // the clock face and the sliding time bar every second
+  setInterval(function () { drawClock(); drawBar(); }, 1000);    // the clock face and NOW on the time bar every second
 })();

@@ -67,3 +67,26 @@ FRONT_AIR = (("Fighter1", 4), ("Multirole1", 3), ("CAS1", 3), ("AttackHelo1", 2)
 # design default: the aircraft and counts `compose front` puts in a faction's supplies (the AI chooses which to fly). The game's faction definitions
 # give no aircraft mix; front() drops a type the game's own missions never give that faction (registries/faction-use.json). The ground mix is not a
 # default: it is the faction's own platoons from the game's files.
+
+# ---- mission length (tools/timeplan.py) ---------------------------------------------------------------------------------------------------------
+TASK_SETUP_S = 60.0
+TASK_S = {"ground": 25.0, "air_defence": 45.0, "ship": 90.0, "aircraft": 60.0, "spot": 45.0, "captured": 150.0, "reached": 30.0, "near_units": 60.0, "other": 60.0}
+TAKEOFF_S = 180.0
+KILLS_PER_SORTIE = 12
+# design defaults: the seconds one objective takes to find and line up, then per unit destroyed or spotted, base captured (the assault team has to land
+# and take it) or place reached; the seconds from a ground start to being on the way; the units one load of weapons deals with before a trip to rearm.
+# Not measured one by one. Checked against three flights of a five-contract, nine-phase mission: 31 and 34 min to finish with friendly aircraft doing
+# much of the work, and 44 min for seven of its jobs with almost none, two contracts still open.
+
+LIMIT_BASE_S = 600.0
+LIMIT_FACTOR = 1.25
+OPTIONAL_SHARE = 0.4
+LIMIT_MIN_S, LIMIT_MAX_S, LIMIT_STEP_S = 900.0, 7200.0, 300.0
+# design defaults (owner, 2026-12-26): the time limit is LIMIT_BASE_S plus the estimated flying times LIMIT_FACTOR plus this share of the optional work, in steps of five
+# minutes. The factor is set by that same mission, which the owner calls medium to long and flew in 34 min: it gets that plus an hour, 95 min. Shorter and
+# longer missions scale from it, from 15 min to two hours.
+
+PLAN_SHARE = 0.85
+LENGTH_WARN = (0.6, 1.5)
+# design defaults: the last required objective is planned at this share of the time there is, which leaves room for the way home; a limit outside this
+# range of the one that fits is reported (`length`).

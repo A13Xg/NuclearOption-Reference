@@ -44,14 +44,14 @@
   .spine { position:relative; padding-left:70px; flex:1; display:flex; flex-direction:column; justify-content:space-between; gap:5px; }
   .spine::before { content:''; position:absolute; left:58px; top:8px; bottom:8px; width:2px; background:var(--line); }
   .ph { position:relative; }
-  .ph .tm { position:absolute; left:-70px; top:0; width:50px; text-align:right; color:var(--acc); font-weight:700; font-size:10px; }
+  .ph .tm { position:absolute; left:-70px; top:0; width:50px; text-align:right; color:var(--o,var(--acc)); font-weight:700; font-size:10px; }
   .ph .tm.bad { color:var(--bad); } .ph .tm.ok { color:var(--ok); }
   .ph .tm i { display:block; color:var(--mute); font-style:normal; font-weight:400; font-size:9px; }
-  .ph::before { content:''; position:absolute; left:-17px; top:3px; width:10px; height:10px; border-radius:50%; background:var(--bg); border:2px solid var(--acc); }
+  .ph::before { content:''; position:absolute; left:-17px; top:3px; width:10px; height:10px; border-radius:50%; background:var(--bg); border:2px solid var(--o,var(--acc)); }
   .ph.go::before { border-color:var(--ok); background:var(--ok); }
   .ph.end::before { border-color:var(--bad); background:var(--bad); }
-  .ph.opt::before { border-color:var(--mute); }
-  .ph.done::before { border-color:var(--ok); background:var(--ok); }         /* a finished phase: the dot fills */
+  .ph.opt::before { border-style:dashed; }
+  .ph.done::before { background:var(--o,var(--ok)); }         /* a finished phase: the dot fills */
   .ph h3 { font-size:12px; margin-bottom:2px; display:flex; gap:8px; align-items:baseline; }
   .ph p { margin-bottom:3px; }
   .msg { color:var(--ok); border-left:2px solid var(--ok); padding-left:6px; margin-top:3px; font-size:10px; }
@@ -59,11 +59,11 @@
 
   /* targets inside a phase: one clickable row each */
   .tg { display:flex; flex-direction:column; gap:3px; margin:4px 0; }
-  label.t { display:flex; align-items:center; gap:7px; background:var(--card); border:1px solid var(--line); border-radius:3px; padding:3px 7px; cursor:pointer; }
+  label.t { display:flex; align-items:center; gap:7px; background:var(--card); border:1px solid var(--line); border-left:3px solid var(--o,var(--line)); border-radius:3px; padding:3px 7px; cursor:pointer; }
+  label.t:hover, label.t.lit { background:var(--tint); }
   label.t b { white-space:nowrap; }
   label.t .d { color:var(--mute); margin-left:auto; text-align:right; font-size:9px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }   /* one line; the whole text on hover */
-  label.t.killed { border-color:var(--ok); }
-  label.t.killed b { color:var(--mute); text-decoration:line-through; text-decoration-color:var(--ok); }
+    label.t.killed b { color:var(--mute); text-decoration:line-through; text-decoration-color:var(--ok); }
 
   /* right column */
   .succ { border-left:3px solid var(--ok); } .fail { border-left:3px solid var(--bad); }
@@ -94,23 +94,23 @@
     <!-- END clock -->
   </header>
 
-  <!-- BEGIN timebar (identical in every template): 0 to the time limit [derived]. Scale ticks above the bar; a mark on
-       the bar for each pacing mark and the limit, each with its own colour; labels under the bar, spaced
-       out, joined to their marks by leaders [derived]. On screen the bar slides left as the clock runs, with "now" pinned at
-       the edge of the green strip on the left; printed, it shows the whole span. Finished phases are marked by shared.js -->
+  <!-- BEGIN timebar (identical in every template): 0 to the time limit [derived]. Scale ticks above the bar; on it one stretch per
+       required objective, in the objective's colour, up to its planned time (filled when the objective is done, shared.js), and the
+       limit; labels under the bar, spaced out, joined to their marks by leaders [derived]. NOW stands at the mission clock's time.
+       Optional objectives are not on it -->
   <div class="timebar" data-timebar style="--band:{{timebar.band}}px">
     <div class="tb-view">
       <div class="tb-slide">
         <!--#timebar.ticks--><div class="tb-tick {{cls}}" style="left:{{pct}}%"><span>{{label}}</span></div><!--/timebar.ticks-->
         <div class="tb-track">
-          <div class="tb-fill"></div>
+          <!--#timebar.segments--><div class="tb-seg {{cls}}" data-seg="{{id}}" style="left:{{left}}%;width:{{width}}%" title="{{title}}"></div><!--/timebar.segments-->
           <!--#timebar.events--><div class="tb-ev {{cls}}" style="left:{{pct}}%" title="{{title}}"></div><!--/timebar.events-->
           <div class="tb-marks"></div>
         </div>
         <svg class="tb-legs" aria-hidden="true"><!--#timebar.legs--><line class="{{cls}}" x1="{{x1}}%" y1="{{y1}}" x2="{{x2}}%" y2="{{y2}}"/><!--/timebar.legs--></svg>
-        <!--#timebar.labels--><div class="tb-lbl {{cls}}" style="left:{{slot}}%;width:{{w}}%" title="{{title}}">{{label}}</div><!--/timebar.labels-->
+        <!--#timebar.labels--><div class="tb-lbl {{cls}}" data-due="{{id}}" style="left:{{slot}}%;width:{{w}}%" title="{{title}}">{{label}}</div><!--/timebar.labels-->
+        <div class="tb-now noprint" title="now: the mission clock"><span>NOW</span></div>
       </div>
-      <div class="tb-now noprint" title="now: the bar slides left as the mission clock runs"><span>NOW</span></div>
     </div>
   </div>
   <!-- END timebar -->
@@ -127,7 +127,7 @@
       </section>
 
       <!-- ==== EXECUTION & LIMFACS: the mission in order, targets inside each phase ==== -->
-      <h2 style="margin:0">Execution &amp; LimFacs <span class="mute">tick a target: it is stamped T+mm:ss</span></h2>
+      <h2 style="margin:0">Execution &amp; LimFacs <span class="mute">click a target: it is stamped T+mm:ss</span></h2>
       <div class="spine">
 
         <!-- launch: where the player starts [derived], the suggested aircraft [brief], distance and bearing to the first target [derived] -->
@@ -140,12 +140,12 @@
 
         <!-- required phases, in order. id/label/title/how [brief: phases.ID]; rows: one per target [derived, label/note from brief: targets.ID] -->
         <!--#required_phases-->
-        <div class="ph" data-phase-box="{{id}}">
+        <div class="ph {{color}}" data-phase-box="{{id}}">
           <div class="tm">{{label}}<i><!--#has_pace-->{{pace}}<!--/has_pace--><!--^has_pace-->in order<!--/has_pace--></i></div>
-          <h3>{{title}} <span class="phase-stamp" data-phase-stamp="{{id}}"></span></h3>
+          <h3 data-phase-click="{{id}}">{{title}} <span class="phase-stamp" data-phase-stamp="{{id}}"></span></h3>
           <p>{{how}}</p>
           <div class="tg">
-            <!--#rows--><label class="t" data-row="{{key}}"><input type="checkbox" data-target="{{key}}" data-req><b>{{label}}</b><span class="d" title="{{detail}}">{{detail}}</span><span class="stamp" data-stamp="{{key}}"></span></label><!--/rows-->
+            <!--#rows--><label class="t {{color}}" data-row="{{key}}"><input type="checkbox" data-target="{{key}}" data-req><b>{{label}}</b><span class="d" title="{{detail}}">{{detail}}</span><span class="stamp" data-stamp="{{key}}"></span></label><!--/rows-->
           </div>
         </div>
         <!--/required_phases-->
@@ -159,12 +159,12 @@
 
         <!-- optional phases: not needed for mission success -->
         <!--#optional_phases-->
-        <div class="ph opt" data-phase-box="{{id}}">
+        <div class="ph opt {{color}}" data-phase-box="{{id}}">
           <div class="tm">ANY TIME<i>optional</i></div>
-          <h3>{{title}} <span class="phase-stamp" data-phase-stamp="{{id}}"></span></h3>
+          <h3 data-phase-click="{{id}}">{{title}} <span class="phase-stamp" data-phase-stamp="{{id}}"></span></h3>
           <p>{{how}}</p>
           <div class="tg">
-            <!--#rows--><label class="t" data-row="{{key}}"><input type="checkbox" data-target="{{key}}"><b>{{label}}</b><span class="d" title="{{detail}}">{{detail}}</span><span class="stamp" data-stamp="{{key}}"></span></label><!--/rows-->
+            <!--#rows--><label class="t {{color}}" data-row="{{key}}"><input type="checkbox" data-target="{{key}}"><b>{{label}}</b><span class="d" title="{{detail}}">{{detail}}</span><span class="stamp" data-stamp="{{key}}"></span></label><!--/rows-->
           </div>
         </div>
         <!--/optional_phases-->
@@ -237,7 +237,7 @@
 
 <!-- BEGIN mapbox (identical in every template): the pop-out map, outside the sheet; opened, drawn, zoomed and printed by shared.js -->
 <div id="mapbox" role="dialog" aria-modal="true" aria-label="Map of the operating area" hidden>
-  <div class="mb-head"><b>OPERATION {{operation}}</b> <span>{{map_name}}</span></div>
+  <div class="mb-head"><b>OPERATION {{operation}}</b> <span>{{map_name}}</span> <span class="mb-clock noprint"><b data-clock-t>T+00:00</b> <button type="button" data-clock-go>start</button></span></div>
   <div class="mb-view"><svg class="mb-svg" role="img" aria-label="Map of the operating area"><g class="mb-world">{{{map_world}}}</g><g class="mb-over"></g></svg></div>  <!-- [derived] the ground, towns, roads and rings; the marks and names go over it -->
   <div class="mb-key"></div>  <!-- printed under the map: every numbered target with its grid reference -->
 </div>
