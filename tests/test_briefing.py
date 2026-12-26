@@ -63,7 +63,7 @@ def block(text, name):
     return re.sub(r"\s+", " ", m.group(1)).strip()
 
 
-@pytest.mark.parametrize("name", ["clock", "timebar", "print"])
+@pytest.mark.parametrize("name", ["clock", "timebar", "mapbox", "print"])
 def test_shared_blocks_are_identical_in_every_template(name):
     blocks = {v: block(template(v), name) for v in briefing.VARIANTS}
     assert len(set(blocks.values())) == 1, blocks
@@ -479,6 +479,59 @@ def test_page_behaviour_in_a_browser(island, tmp_path, variant):
 
 
 # ---- install: the briefing goes only where the mission just went --------------------------------------------------------------------------
+MAP_PROBE = r"""<script>
+(function () {
+  var out = {}, box = document.getElementById('mapbox'), pane = box.querySelector('.mb-view');
+  function state() { return { scale: +/scale\(([\d.]+)/.exec(box.querySelector('.mb-world').getAttribute('transform'))[1],
+                              font: box.querySelector('.m-tgt-t').getAttribute('font-size'), numbers: box.querySelectorAll('.m-tgt-t').length }; }
+  function key(k) { document.dispatchEvent(new KeyboardEvent('keydown', { key: k })); }
+  out.before = box.hidden;
+  document.querySelector('.map-btns button').click();
+  out.open = !box.hidden && document.getElementById('sheet').inert; out.whole = state();
+  var r = pane.getBoundingClientRect();
+  pane.dispatchEvent(new WheelEvent('wheel', { deltaY: -240, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, cancelable: true }));
+  setTimeout(function () {
+    out.near = state(); key('0'); out.reset = state();
+    var printed = 0; window.print = function () { printed++; };
+    key('Escape'); out.closed = box.hidden && !document.getElementById('sheet').inert;
+    document.querySelectorAll('.map-btns button')[1].click();
+    out.paper = printed === 1 && document.documentElement.classList.contains('print-map') && box.querySelectorAll('.mb-key div').length;
+    window.dispatchEvent(new Event('afterprint')); out.restored = box.hidden && !document.documentElement.classList.contains('print-map');
+    var pre = document.createElement('pre'); pre.id = 'probe-out'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre);
+  }, 200);
+})();
+</script>"""
+
+
+@pytest.mark.skipif(not briefing.find_browser(), reason="no Chrome or Edge to load the page in")
+def test_the_map_opens_zooms_and_prints_alone(island, tmp_path):
+    import subprocess
+    page = briefing.render(briefing.view(*island, "standard"))
+    f, pdf = tmp_path / "p.html", tmp_path / "map.pdf"
+    run = [briefing.find_browser(), "--headless=new", "--disable-gpu", "--no-first-run", f"--user-data-dir={tmp_path / 'u'}", "--window-size=1200,900", "--virtual-time-budget=3000"]
+    f.write_text(page.replace("</body>", MAP_PROBE + "</body>"), encoding="utf-8")
+    dom = subprocess.run(run + ["--dump-dom", f.resolve().as_uri()], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90).stdout
+    m = re.search(r'<pre id="probe-out">(.*?)</pre>', dom, re.S)
+    assert m, dom[-500:]
+    out = json.loads(m.group(1).replace("&quot;", '"'))
+    assert out["before"] and out["open"] and out["closed"] and out["paper"] and out["restored"], out
+    assert out["near"]["scale"] > 1.5 * out["whole"]["scale"] and out["near"]["font"] == out["whole"]["font"], out   # the ground grows, the names do not
+    assert out["reset"] == out["whole"] and out["whole"]["numbers"], out
+    f.write_text(page.replace("</body>", "<script>document.querySelector('.map-btns button').click();</script></body>"), encoding="utf-8")
+    subprocess.run(run + ["--no-pdf-header-footer", f"--print-to-pdf={pdf}", f.resolve().as_uri()], capture_output=True, timeout=90)
+    data = pdf.read_bytes()
+    w, h = map(float, re.search(rb"/MediaBox\s*\[\s*0 0 ([\d.]+) ([\d.]+)", data).groups())
+    assert len(re.findall(rb"/Type\s*/Page[^s]", data)) == 1 and w > h   # the map alone, on one landscape page
+
+
+def test_the_large_map_carries_every_listed_target(island):
+    v = briefing.view(*island)
+    data = json.loads(v["map_json"])
+    keys = {p["key"] for p in data["pins"] if p["key"]}
+    assert keys and keys <= {r["key"] for r in v["rows"]} and all(0 <= p["x"] <= data["w"] and 0 <= p["y"] <= data["h"] for p in data["pins"] if p["key"])
+    assert "data:image/png;base64," in v["map_world"] and "http" not in v["map_world"]   # one file, works offline
+
+
 def test_install_copies_the_briefing_only_into_its_own_folder(cli, tmp_path):
     import shutil
     name = "brief_guard"

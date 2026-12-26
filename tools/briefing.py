@@ -893,23 +893,24 @@ def _call(text, n=150):
     return {"text": text, "short": shown, "tiny": _short(text, 70)}
 
 
-def _map(f, rows, others, start, size, names):
-    """The map (briefmap.draw) with the start, the targets (numbered as in the target list), the assets to protect, every other armed enemy
-    and the air-defence rings. Returns (svg, grid text, ring legend)."""
-    marks = [{"x": r["x"], "z": r["z"], "cls": "tgt" if r["req"] else "opt", "text": str(r["n"]), "name": names.get(r["unit"], "")} for r in rows if r["x"] is not None]
+def _map(f, rows, others, start, size, names, here):
+    """The map on the page (briefmap.draw) and the pop-out one (briefmap.large) with the start, the targets (numbered as in the target list), the assets to protect, every other armed enemy
+    and the air-defence rings. here(p) writes a position. Returns (svg, grid text, ring legend, the large map's SVG, its data)."""
+    marks = [{"x": r["x"], "z": r["z"], "cls": "tgt" if r["req"] else "opt", "text": str(r["n"]), "name": names.get(r["unit"], ""),
+              "title": r["label"], "ref": r["near"], "key": r["key"]} for r in rows if r["x"] is not None]
     for uid in f.protected():
         p = f.position(uid)
         if p:
-            marks.append({"x": p[0], "z": p[1], "cls": "prot", "text": "", "name": names.get(uid) or "PROTECT"})
+            marks.append({"x": p[0], "z": p[1], "cls": "prot", "text": "", "name": names.get(uid) or "PROTECT", "title": f"Protect: {_names(f, [uid], {})}", "ref": here(p)})
     for uid in others:
         p = f.position(uid)
         if p:
-            marks.append({"x": p[0], "z": p[1], "cls": "other", "text": "", "name": names.get(uid, "")})
+            marks.append({"x": p[0], "z": p[1], "cls": "other", "text": "", "name": names.get(uid, ""), "title": _names(f, [uid], {}), "ref": here(p)})
     drawn = {r["unit"] for r in rows} | set(f.protected()) | set(others)
     for uid, label in names.items():   # a site the brief names that is no target of the player's: on the map all the same
         p = f.position(uid)
         if p and uid not in drawn and not f.late(uid):
-            marks.append({"x": p[0], "z": p[1], "cls": "other", "text": "", "name": label, "frame": True})
+            marks.append({"x": p[0], "z": p[1], "cls": "other", "text": "", "name": label, "title": _names(f, [uid], {}), "ref": here(p), "frame": True})
     # air-defence rings, one per type and site
     rings, seen = [], []
     blind = f.blind_launchers()
@@ -929,8 +930,12 @@ def _map(f, rows, others, start, size, names):
         e = native_airbase(ab.get("name")) if isinstance(ab, dict) else None
         if e and ab.get("owner"):
             bases[e["name"]] = "own" if ab["owner"] == f.faction else "enemy"
-    svg, grid_text, shown = briefmap.draw(f.spec.get("map", ""), size, marks, start, rings, bases)
-    return svg, grid_text, [{"weapon": n, "range": f"{km(r)} km", "cls": "warn" if ir else "bad"} for r, n, ir in sorted({(r["r"], r["weapon"], r["ir"]) for r in shown})]
+    where_ = f.spec.get("map", "")
+    svg, grid_text, shown = briefmap.draw(where_, size, marks, start, rings, bases)
+    world, data = briefmap.large(where_, marks, start, rings, bases)
+    legend = [{"weapon": n, "range": f"{km(r)} km", "cls": "warn" if ir else "bad"} for r, n, ir in sorted({(r["r"], r["weapon"], r["ir"]) for r in shown})]
+    data["legend"] = legend
+    return svg, grid_text, legend, world, data
 
 
 def _full_map_height(b, n_rows, n_groups, calls, n_limfacs):
@@ -1211,12 +1216,12 @@ def view(spec, mission, brief, variant=None, small_map=False):
     size = MAP_SIZE[v]
     if v == "full" and not small_map:
         size = (size[0], _full_map_height(b, len(rows) + len(extras), len(phases) + bool(extras), [c["text"] for c in start_calls], len(limfacs)), size[2])
-    map_svg, grid_text, legend = _map(f, rows, guards, start, size, names)
+    map_svg, grid_text, legend, map_world, map_data = _map(f, rows, guards, start, size, names, here)
     timebar, scale = _timebar(f, phases)
     mission_name = spec.get("name", "mission")
     data = {"key": f"nobrief:{mission_name}:{v}", "limit": f.limit or f.hold, "kind": "limit" if f.limit else "hold" if f.hold else "", "scale": scale,
             "phases": [{"id": p["id"], "need": p["need"], "rows": [r["key"] for r in p["rows"]], "required": p["required"], "mark": p["mark"]} for p in phases]}
-    data_json = json.dumps(data).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    script_json = lambda d: json.dumps(d).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     tags = b["tags"]
     return {
         "variant": v, "variant_reason": reason, "head_white": v == "standard",
@@ -1243,7 +1248,7 @@ def view(spec, mission, brief, variant=None, small_map=False):
         "success": b["success"], "failure": b["failure"],
         "fills": b.get("fills", []), "has_fills": bool(b.get("fills")),
         "map_svg": map_svg, "map_grid": grid_text, "map_legend": legend,
-        "timebar": timebar, "data_json": data_json,
+        "timebar": timebar, "data_json": script_json(data), "map_world": map_world, "map_json": script_json(map_data),
         "map_name": _map_name(spec.get("map", "")), "faction": f.faction,
     }
 

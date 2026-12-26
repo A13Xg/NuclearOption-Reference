@@ -3,9 +3,12 @@ world/, with the mission drawn over it: start, numbered targets, assets to prote
 
 Standard library only (tools/extract/render_maps.py, which needs numpy and Pillow, draws the maintainer's overview maps).
 
-  draw(map_name, size, ...)     the SVG as text, and the grid spacing as text ("grid 10 km")
+  draw(map_name, size, ...)     the SVG on the page as text, the grid spacing as text ("grid 10 km") and the rings in the frame
+  large(map_name, ...)          the pop-out map: the ground and its lines as SVG text, and the marks, names and grid as data that
+                                shared.js draws at every zoom (labels keep their size and are placed afresh)
 """
 import base64
+import functools
 import html
 import math
 import struct
@@ -19,6 +22,7 @@ import terrain
 SEA, LAND, SHADES = 4, 6, 8                      # depth bands, height bands, relief-shading steps of the palette
 COAST, LAKE = 1 + SEA + LAND * SHADES, 2 + SEA + LAND * SHADES
 STEPS_KM = (1, 2, 5, 10, 20, 50, 100)            # grid spacings
+LARGE = (1400, 940)                              # the pop-out map: drawing units, and pixels of ground
 JOIN_M = 1500                                    # marks closer than this share one dot
 esc = html.escape
 
@@ -44,6 +48,7 @@ def _png(rows, width):
             + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
 
 
+@functools.lru_cache(maxsize=16)
 def ground(map_name, x0, z1, px_m, width, height):
     """The PNG (bytes) of width x height pixels, px_m metres each, whose top left corner is (x0, z1)."""
     data, e, scale = terrain._load(map_name)
@@ -116,21 +121,47 @@ class Labels:
 
 
 # ---- the drawing ----------------------------------------------------------------------------------------------------------------------------------
-def draw(map_name, size, marks, start, rings, airbases):
-    """marks: [{x, z, cls: tgt|opt|prot|other, text, name}] in the order they matter; start: {x, z, short} or None;
-    rings: [{x, z, r, ir}] in metres; airbases: {name the game shows: "own" | "enemy"}. A mark of class "other" with frame: True also sets the frame.
-    Returns (svg, grid text, the rings that reach into the frame)."""
-    W, H, fs = size
-    key = maps.canonical(map_name)
+def _frame(marks, start, W, H, margin):
+    """(left, top, k): the map coordinates of the top left corner and the drawing units per metre of a W x H drawing that holds what the player flies for."""
     pts = [(m["x"], m["z"]) for m in marks if m["cls"] != "other" or m.get("frame") or not any(q["cls"] != "other" for q in marks)] + ([(start["x"], start["z"])] if start else [])   # what the player flies for sets the frame
     pts = pts or [(0.0, 0.0)]
     x0, x1 = min(p[0] for p in pts), max(p[0] for p in pts)
     z0, z1 = min(p[1] for p in pts), max(p[1] for p in pts)
     span = max(x1 - x0, z1 - z0, 10000.0)
     cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
-    margin = fs * 2.2
     k = min((W - 2 * margin) / max(x1 - x0, span * 0.3), (H - 2 * margin) / max(z1 - z0, span * 0.3)) / 1.08   # drawing units per metre
-    left, top = cx - W / 2 / k, cz + H / 2 / k
+    return cx - W / 2 / k, cz + H / 2 / k, k
+
+
+def _land(key, sx, sy, W, H, gap, digits):
+    """The towns and roads in the frame as SVG elements; road points closer than `gap` drawing units are left out."""
+    el = []
+    for t in places.towns(key):
+        for poly in t["polygons"]:
+            if any(0 <= sx(p[0]) <= W and 0 <= sy(p[1]) <= H for p in poly):
+                el.append('<path class="m-town" d="M' + "L".join(f"{sx(p[0]):.1f} {sy(p[1]):.1f}" for p in poly) + 'Z"/>')
+    roads = []
+    for road in places.features(key)["roads"]:
+        line, last = [], None
+        for p in road["points"]:
+            q = (sx(p[0]), sy(p[1]))
+            if last is None or math.dist(q, last) >= gap or p is road["points"][-1]:
+                line.append(q)
+                last = q
+        if any(-20 <= q[0] <= W + 20 and -20 <= q[1] <= H + 20 for q in line):
+            roads.append("M" + "L".join(f"{a:.{digits}f} {b:.{digits}f}" for a, b in line))
+    if roads:
+        el.append(f'<path class="m-road" d="{"".join(roads)}"/>')
+    return el
+
+
+def draw(map_name, size, marks, start, rings, airbases):
+    """marks: [{x, z, cls: tgt|opt|prot|other, text, name}] in the order they matter; start: {x, z, short} or None;
+    rings: [{x, z, r, ir}] in metres; airbases: {name the game shows: "own" | "enemy"}. A mark of class "other" with frame: True also sets the frame.
+    Returns (svg, grid text, the rings that reach into the frame)."""
+    W, H, fs = size
+    key = maps.canonical(map_name)
+    left, top, k = _frame(marks, start, W, H, fs * 2.2)
     sx, sy = (lambda x: (x - left) * k), (lambda z: (top - z) * k)
     seen = lambda x, z, pad=0: -pad <= sx(x) <= W + pad and -pad <= sy(z) <= H + pad
     el = [f'<svg class="map-svg" viewBox="0 0 {W} {H}" role="img" aria-label="Map of the operating area">',
@@ -141,22 +172,7 @@ def draw(map_name, size, marks, start, rings, airbases):
     if key:
         png = base64.b64encode(ground(key, left, top, 1 / k, W, H)).decode("ascii")
         el.append(f'<image class="m-ground" width="{W}" height="{H}" href="data:image/png;base64,{png}"/>')
-        for t in places.towns(key):
-            for poly in t["polygons"]:
-                if any(seen(*p) for p in poly):
-                    el.append('<path class="m-town" d="M' + "L".join(f"{sx(p[0]):.1f} {sy(p[1]):.1f}" for p in poly) + 'Z"/>')
-        roads = []
-        for road in places.features(key)["roads"]:
-            line, last = [], None
-            for p in road["points"]:
-                q = (sx(p[0]), sy(p[1]))
-                if last is None or math.dist(q, last) >= 3 or p is road["points"][-1]:
-                    line.append(q)
-                    last = q
-            if any(-20 <= q[0] <= W + 20 and -20 <= q[1] <= H + 20 for q in line):
-                roads.append("M" + "L".join(f"{a:.0f} {b:.0f}" for a, b in line))
-        if roads:
-            el.append(f'<path class="m-road" d="{"".join(roads)}"/>')
+        el += _land(key, sx, sy, W, H, 3, 0)
         # the game's own grid: a column number every km from the west edge, a row letter pair every km from the north edge
         g = grid._grid(key)
         for c in range(0, g["columns"] + 1, step):
@@ -223,3 +239,36 @@ def draw(map_name, size, marks, start, rings, airbases):
               f'<text class="m-ink" x="0" y="{fs:.1f}" font-size="{fs * .85:.1f}" text-anchor="middle">N</text></g></svg>')
     inside = [r for r in rings if math.hypot(max(0.0, -sx(r["x"]), sx(r["x"]) - W), max(0.0, -sy(r["z"]), sy(r["z"]) - H)) <= r["r"] * k]
     return "".join(el), f"grid {step} km", inside
+
+
+def large(map_name, marks, start, rings, airbases):
+    """The pop-out map, same arguments as draw (a mark may also hold title, what the pointer shows, and key, its row on the page).
+    Returns (world, data): world is the ground, towns, roads and rings as SVG text in LARGE units; data is what shared.js draws over it."""
+    W, H = LARGE
+    key = maps.canonical(map_name)
+    left, top, k = _frame(marks, start, W, H, 110)
+    if key:   # as much land and as little of the void outside the terrain data as the marks allow
+        x0, x1, z0, z1 = terrain.extent(key)
+        left = min(max(left, x0), x1 - W / k) if W / k < x1 - x0 else (x0 + x1 - W / k) / 2
+        top = max(min(top, z1), z0 + H / k) if H / k < z1 - z0 else (z0 + z1 + H / k) / 2
+    sx, sy = (lambda x: round((x - left) * k, 1)), (lambda z: round((top - z) * k, 1))
+    el = []
+    data = {"w": W, "h": H, "left": left, "top": top, "k": k, "grid": None, "places": [], "start": None,
+            "pins": [{"x": sx(m["x"]), "y": sy(m["z"]), "cls": m["cls"], "text": m.get("text", ""), "name": m.get("name", ""), "title": m.get("title", ""), "key": m.get("key", ""),
+                      "ref": m.get("ref", "")} for m in marks]}
+    if start:
+        data["start"] = {"x": sx(start["x"]), "y": sy(start["z"]), "short": start["short"], "title": start.get("label", "")}
+    if key:
+        png = base64.b64encode(ground(key, left, top, 1 / k, W, H)).decode("ascii")
+        el.append(f'<image class="m-ground" width="{W}" height="{H}" href="data:image/png;base64,{png}"/>')
+        el += _land(key, sx, sy, W, H, 1.5, 1)
+        g = grid._grid(key)
+        data["grid"] = {"x": g["x_min"], "z": g["z_max"], "cols": g["columns"], "rows": g["rows"]}
+        kinds = ("airbase", "site", "town", "island")
+        for p in sorted((p for p in places.all_places(key) if p["source"] == "game" and p["kind"] in kinds), key=lambda p: kinds.index(p["kind"])):
+            x, y = sx(p["centre"][0]), sy(p["centre"][1])
+            if 0 <= x <= W and 0 <= y <= H:
+                data["places"].append({"x": x, "y": y, "name": p["name"], "base": p["kind"] == "airbase", "side": airbases.get(p["name"], "")})
+    for r in rings:
+        el.append(f'<circle class="m-ring{" ir" if r["ir"] else ""}{" long" if r["r"] > 25000 else ""}" cx="{sx(r["x"])}" cy="{sy(r["z"])}" r="{r["r"] * k:.1f}"/>')
+    return "".join(el), data

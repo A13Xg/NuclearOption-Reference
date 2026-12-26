@@ -238,6 +238,14 @@
   </footer>
 </main>
 
+<!-- BEGIN mapbox (identical in every template): the pop-out map, outside the sheet; opened, drawn, zoomed and printed by shared.js -->
+<div id="mapbox" role="dialog" aria-modal="true" aria-label="Map of the operating area" hidden>
+  <div class="mb-head"><b>OPERATION {{operation}}</b> <span>{{map_name}}</span></div>
+  <div class="mb-view"><svg class="mb-svg" role="img" aria-label="Map of the operating area"><g class="mb-world">{{{map_world}}}</g><g class="mb-over"></g></svg></div>  <!-- [derived] the ground, towns, roads and rings; the marks and names go over it -->
+  <div class="mb-key"></div>  <!-- printed under the map: every numbered target with its grid reference -->
+</div>
+<script id="map-data" type="application/json">{{{map_json}}}</script>  <!-- [derived] marks, names and grid of the pop-out map -->
+<!-- END mapbox -->
 <!-- BEGIN print (identical in every template): the print button, outside the sheet and never printed, and the overflow notice -->
 <button type="button" id="print-btn" class="noprint" title="Print: white page, portrait" aria-label="Print"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1"/><path d="M6 14h12v7H6z"/></svg></button>
 <div id="fit-warn" class="noprint"></div>
