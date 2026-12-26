@@ -151,6 +151,15 @@ def test_a_reveal_in_a_start_event_is_warned():   # fact out.reveal-needs-factio
     assert "reveal-needs-a-faction" not in _rule_warnings(spec_with(units=[TANK], events=[at_once, END]))[0]
 
 
+def test_a_supply_the_faction_never_deploys_is_warned():   # facts econ.reserve-vehicles, econ.ai-aircraft
+    def warned(**over):
+        fac = {"AIAircraftLimit": 4, "extraReservesPerPlayer": 1, "supplies": [{"UnitType": "MBT", "Count": 2}, {"UnitType": "COIN", "Count": 1}], **over}
+        return _rule_warnings(spec_with(events=[END], settings={"factions": {"Boscali": fac}}))[0].get("supply-held-back")
+    assert warned() == ["Boscali: MBT x2 (holds back 2)", "Boscali: COIN x1 (holds back 1)"]
+    assert warned(reserveVehicles=0, extraReservesPerPlayer=0) is None   # the new field passes the schema and frees the vehicles
+    assert warned(supplies=[{"UnitType": "MBT", "Count": 3}, {"UnitType": "COIN", "Count": 2}]) is None
+
+
 def test_a_vehicle_route_past_its_first_point_is_warned():   # facts ai.route-first-point-stop, ai.route-first-point-only
     two = {**TANK, "at": {"x": -30000, "z": 25000}, "hold": False, "route": [{"x": -29500, "z": 25000}, {"x": -29000, "z": 25000}]}
     warned, report = _rule_warnings(spec_with(units=[two]))

@@ -166,6 +166,16 @@
           "description": "Weapon mounts the faction is restricted from. A restriction written as a loadout key and one written as the mount's asset name (they differ for 23 mounts) both left that weapon on a player's mission-placed aircraft."
         }
       }
+    },
+    "reserveVehicles": {
+      "type": "integer",
+      "default": 2,
+      "description": "Vehicles of each supply type the faction keeps in its depots: a type deploys only while its count is above this. The game uses 2 when the field is missing (fact econ.reserve-vehicles)."
+    },
+    "ignoreCargoSupply": {
+      "type": "boolean",
+      "default": false,
+      "description": "Loading vehicles as cargo does not draw on the faction's vehicle supply."
     }
   },
   "$id": "https://nuclearoption-reference/schema/faction.schema.json"

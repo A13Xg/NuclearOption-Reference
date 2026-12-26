@@ -1210,7 +1210,7 @@ class Compiler:
             raise SpecError(self.problems)
         return m
 
-    ECONOMY_FIELDS = ("startingBalance", "regularIncome", "killReward", "AIAircraftLimit", "supplies", "extraReservesPerPlayer", "reserveAirframes", "playerJoinAllowance")
+    ECONOMY_FIELDS = ("startingBalance", "regularIncome", "killReward", "AIAircraftLimit", "supplies", "extraReservesPerPlayer", "reserveAirframes", "reserveVehicles", "playerJoinAllowance")
 
     def rely_on_settings(self, spec, has_player, pl):
         """What the faction settings and a player who picks an aircraft rest on: open questions no single unit or event carries."""

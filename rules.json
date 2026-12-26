@@ -270,6 +270,13 @@
       "description": "A ground vehicle free to move follows only the first point of its route: five of five MBT1 with routes of 1 to 4 points ended at their first point, in two runs (facts ai.route-first-point-stop, ai.route-first-point-only). Later points are not followed unless they wait for an event: the game drives a vehicle at spawn only to a first waypoint labelled 'Unit Spawn', and sends it to any other waypoint only when an objective named by that waypoint's label starts (fact ai.route-labelled-waypoint: an MBT1 drove on to each such point when its objective started). The compiler labels a point 'Unit Spawn' unless the spec gives it `after: EVENT_ID`, when it labels it with a hidden helper event that EVENT's completion starts. Only the MBT1 has followed a route of several points; other vehicle types reached a single point (ai.route-one-point-types).",
       "fix": "give every later route point `after: EVENT_ID` (the vehicle drives on once that event completes, e.g. a timer), or give the vehicle one route point, where it should end up",
       "expr": "not routes_past_first_point(mission)"
+    },
+    {
+      "id": "supply-held-back",
+      "level": "warning",
+      "description": "A starting supply the faction AI never uses: it deploys a vehicle type only while its count is above reserveVehicles (2 when the field is missing), and launches an aircraft type only while its count is above reserveAirframes + extraReservesPerPlayer for each player of that side (facts econ.reserve-vehicles, econ.ai-aircraft; one player is assumed on a side players can join).",
+      "fix": "raise the Count, or lower the faction's reserveVehicles, reserveAirframes or extraReservesPerPlayer; keep it if the supply is only meant for the player's requisitions and cargo",
+      "expr": "not supplies_held_back(mission)"
     }
   ]
 }

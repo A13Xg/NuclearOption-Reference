@@ -8,7 +8,7 @@
       "name": "missionSettings",
       "type": "object",
       "required": false,
-      "doc": "Partial missionSettings (schema/mission-settings.schema.json). To let the player choose an aircraft: place no player.aircraft (no air start), give the player's faction an airbase (or an AssaultCarrier1: fact spawn.player-carrier), and set playerStartingRank to at least the aircraft's catalog rank (catalogUse.py use AIRCRAFT shows rank and cost_musd); the faction's playerJoinAllowance and startingBalance are the funds. How the game compares them was not played (unk.player-aircraft-choice)."
+      "doc": "Partial missionSettings (schema/mission-settings.schema.json). To let the player choose an aircraft: place no player.aircraft (no air start), give the player's faction an airbase (or an AssaultCarrier1: fact spawn.player-carrier), and give the player funds above the aircraft's cost (catalogUse.py use AIRCRAFT shows cost_musd): the faction's playerJoinAllowance, paid from its startingBalance. By the game's code rank does not limit buying (fact player.shop); not flown yet (unk.player-aircraft-choice). allowRespawn true lets the player fly on after a loss (player.respawn)."
     },
     {
       "name": "environment",
@@ -28,7 +28,12 @@
   "pitfalls": [],
   "facts": [
     "settings.ranges",
-    "settings.timefactor"
+    "settings.timefactor",
+    "player.shop",
+    "player.rank-thresholds",
+    "econ.income",
+    "econ.ai-aircraft",
+    "econ.reserve-vehicles"
   ],
   "unknowns": [
     "unk.economy",

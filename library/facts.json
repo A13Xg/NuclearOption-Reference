@@ -1,5 +1,5 @@
 {
- "description": "Behaviour seen in the game (or written by the Mission Editor). status: observed = a game run; editor = a mission the editor wrote; data = the game's data. 'rule' names the rule in rules.json that encodes it. 'runs' notes a thin basis. Nothing here is read from the game's code alone.",
+ "description": "Behaviour seen in the game (or written by the Mission Editor). status: observed = a game run; editor = a mission the editor wrote; data = the game's data; code = read in the game's code (and data) of the version 'runs' names, not seen in play: use it, and say in the handover that no flight has shown it. 'rule' names the rule in rules.json that encodes it. 'runs' notes a thin basis.",
  "facts": [
   {
    "id": "load.dup-names",
@@ -245,7 +245,7 @@
   },
   {
    "id": "obj.capture",
-   "text": "CaptureAirbase completes when ground vehicles capture the airbase: one Boscali APC with the default capture strength within 1500 m of a Primeva airbase with capture defense 1 captured it in about 3 s ('AIRBASE ... TOTAL CAPTURE' in the log, the airbase moves to the capturing faction).",
+   "text": "CaptureAirbase completes when ground vehicles capture the airbase: one Boscali APC with the default capture strength within 1500 m of a Primeva airbase with capture defense 1 captured it in about 3 s ('AIRBASE ... TOTAL CAPTURE' in the log, the airbase moves to the capturing faction). The game's code explains the 3 s: capture runs 100 times as fast during a mission's first 10 s (capture.rate), so defence does matter later.",
    "entities": [
     "file.objective.CaptureAirbase",
     "airbase.native"
@@ -631,7 +631,7 @@
   },
   {
    "id": "obj.capture-primeva",
-   "text": "A Primeva APC with the default capture strength, placed on hold about 300 m from Maris Airport (owned by Boscali through an airbases entry) with a tank escort, captured it: the airbase moved from BoscaliHQ to PrimevaHQ about a minute after the APC appeared (earlier Boscali captures took 3 s).",
+   "text": "A Primeva APC with the default capture strength, placed on hold about 300 m from Maris Airport (owned by Boscali through an airbases entry) with a tank escort, captured it: the airbase moved from BoscaliHQ to PrimevaHQ about a minute after the APC appeared (earlier Boscali captures took 3 s). That is the normal speed: capture runs 100 times as fast only in a mission's first 10 s (capture.rate).",
    "entities": [
     "file.objective.CaptureAirbase",
     "airbase.native"
@@ -834,7 +834,7 @@
   },
   {
    "id": "out.capture-any-all",
-   "text": "Two airbases given to Primeva and one Boscali APC beside only one of them: a CaptureAirbase objective with completeOrder CompleteAny over both completed when that airbase was captured (marker at 3.1 s, log 'TOTAL CAPTURE 36'); the same objective with CompleteAll did not complete in 60 s.",
+   "text": "Two airbases given to Primeva and one Boscali APC beside only one of them: a CaptureAirbase objective with completeOrder CompleteAny over both completed when that airbase was captured (marker at 3.1 s, log 'TOTAL CAPTURE 36'); the same objective with CompleteAll did not complete in 60 s. The game's code explains the 3 s: capture runs 100 times as fast during a mission's first 10 s (capture.rate), so defence does matter later.",
    "entities": [
     "file.objective.CaptureAirbase",
     "airbase.native"
@@ -843,7 +843,7 @@
   },
   {
    "id": "out.capture-defense-no-effect",
-   "text": "With one default Boscali APC 200-300 m away, K92 Highway Strip, Dustbowl Highway Strip and South Boscali General Aviation with CaptureDefense 1, 10 and 50 in their airbases entries were each captured at 3.1 s (log 'TOTAL CAPTURE 36' for each). A ModifyAirbase captureDefense of 50 at 1 s also left the capture at 3.1 s. Larger values and weaker capturers were not tried.",
+   "text": "With one default Boscali APC 200-300 m away, K92 Highway Strip, Dustbowl Highway Strip and South Boscali General Aviation with CaptureDefense 1, 10 and 50 in their airbases entries were each captured at 3.1 s (log 'TOTAL CAPTURE 36' for each). A ModifyAirbase captureDefense of 50 at 1 s also left the capture at 3.1 s. Larger values and weaker capturers were not tried. The game's code explains the 3 s: capture runs 100 times as fast during a mission's first 10 s (capture.rate), so defence does matter later.",
    "entities": [
     "file.objective.CaptureAirbase",
     "file.outcome.ModifyAirbase",
@@ -956,7 +956,7 @@
   },
   {
    "id": "out.faction-no-visible",
-   "text": "ModifyFaction with killReward 2000 and regularIncome 500 at 30 s showed no change in the player's funds during the flight or after a kill that was made 65 s later; no notification appeared (the mission's message did).",
+   "text": "ModifyFaction with killReward 2000 and regularIncome 500 at 30 s showed no change in the player's funds during the flight or after a kill that was made 65 s later; no notification appeared (the mission's message did). By the game's code the income is paid only from the faction's own funds (econ.income).",
    "entities": [
     "file.outcome.ModifyFaction"
    ],
@@ -980,7 +980,7 @@
   },
   {
    "id": "obj.multi-capture",
-   "text": "CaptureAirbase over K92 Highway Strip and Dustbowl Highway Strip (Primeva, one Boscali APC 360 m from each): each APC took its own airbase and both objectives (CompleteAll and CompleteAny) completed at 3.1 s, so the two orders were not told apart.",
+   "text": "CaptureAirbase over K92 Highway Strip and Dustbowl Highway Strip (Primeva, one Boscali APC 360 m from each): each APC took its own airbase and both objectives (CompleteAll and CompleteAny) completed at 3.1 s, so the two orders were not told apart. The game's code explains the 3 s: capture runs 100 times as fast during a mission's first 10 s (capture.rate), so defence does matter later.",
    "entities": [
     "file.objective.CaptureAirbase"
    ],
@@ -1192,7 +1192,7 @@
   },
   {
    "id": "ai.vehicle-hold-false-advance",
-   "text": "In the game's own mission Altercation, every one of the 38 ground vehicles with holdPosition false and no waypoints drove 3.5-12 km towards the enemy side within 3-15 minutes and fought there, and every one of the 26 with holdPosition true stayed where it was placed. Both factions had ground forces, factories and an airbase. (In three earlier test runs, vehicles with holdPosition false and no waypoints stayed put.)",
+   "text": "In the game's own mission Altercation, every one of the 38 ground vehicles with holdPosition false and no waypoints drove 3.5-12 km towards the enemy side within 3-15 minutes and fought there, and every one of the 26 with holdPosition true stayed where it was placed. Both factions had ground forces, factories and an airbase. (In three earlier test runs, vehicles with holdPosition false and no waypoints stayed put.) The game's code explains both: ai.vehicle-without-route.",
    "entities": [
     "vehicle"
    ],
@@ -1777,7 +1777,7 @@
   },
   {
    "id": "ai.bombers-turned-home",
-   "text": "Six Boscali AI Darkreach with six GPO-2P Auger each, spawned at 60 s and 60 km from two tier-8 bunkers the player had to destroy, flew towards them for about 145 s, turned back about 19 km short at about 205 s (one bunker still stood) and flew to Murani Airbase without dropping a bomb. A scripted report that credits AI aircraft with a strike is therefore not to be relied on, whatever its delay. Why they turned is not known.",
+   "text": "Six Boscali AI Darkreach with six GPO-2P Auger each, spawned at 60 s and 60 km from two tier-8 bunkers the player had to destroy, flew towards them for about 145 s, turned back about 19 km short at about 205 s (one bunker still stood) and flew to Murani Airbase without dropping a bomb. A scripted report that credits AI aircraft with a strike is therefore not to be relied on, whatever its delay. The game's code offers a cause: ai.aircraft-needs-known-target.",
    "entities": [
     "aircraft"
    ],
@@ -1813,6 +1813,209 @@
    ],
    "status": "observed",
    "runs": "two played runs on Inverno (Midnight Hammer control test and its second version, December 2026)"
+  },
+  {
+   "id": "player.shop",
+   "text": "A player who picks an aircraft is offered every type a working hangar of the chosen airbase or ship can hold, less the faction's restrictions.aircraft. Buying needs only more funds than the aircraft's value: neither rank nor the faction's supplies matter. Rank matters only for a free aircraft requisitioned from the faction's supplies, which also needs the player to be unable to afford the type. The loadout is paid for as well. Selling returns the full value.",
+   "entities": [
+    "shell.player",
+    "shell.settings",
+    "faction",
+    "airbase.native"
+   ],
+   "status": "code",
+   "runs": "read in the game's code and data, version 0.35.4; not flown"
+  },
+  {
+   "id": "player.base-hangars",
+   "text": "What a native airbase offers follows from its buildings. Helipads: AttackHelo1, UtilityHelo1, QuadVTOL1. Revetments (all that K92 and Dustbowl Highway Strip have besides helipads): COIN, trainer, CAS1, VTOLTrainer1. Shelters (Sandrift has these and helipads): those four and Fighter1, SmallFighter1, Multirole1, UCAV1. Medium hangars (Maris, Agrapol, South Boscali, Vigil Cay, North Boscali): also EW1, Darkreach, FastBomber1. Large hangars (Agrapol, North Boscali): also CargoJet1. A type goes when every hangar that holds it is destroyed.",
+   "entities": [
+    "airbase.native",
+    "shell.player"
+   ],
+   "status": "code",
+   "runs": "read in the game's code and data, version 0.35.4; not flown"
+  },
+  {
+   "id": "player.captured-base-spawn",
+   "text": "When an airbase changes hands its buildings, hangars and vehicle depot change with it, and the player can spawn there while it has a working, free hangar for the type. Destroyed buildings are looked at once, 5 s after the capture: those first damaged more than 30 s earlier stand again, the others stay down (K92's five, destroyed 60 to 186 s before, stood again; Dustbowl's five, destroyed 7 to 9 s before, did not). An airbase action that gives the base to its present owner runs the same look again: in a second flight four buildings stood again at the capture and a revetment destroyed too late for it stood again after such an action 45 s later; a repair vehicle (HLT-E, UGVDozer1) mends buildings within 300 m one at a time.",
+   "entities": [
+    "airbase.native",
+    "shell.player",
+    "file.objective.CaptureAirbase"
+   ],
+   "status": "code",
+   "runs": "read in the game's code and data, version 0.35.4; captures and the repeated action seen in two flights, one run each"
+  },
+  {
+   "id": "player.respawn",
+   "text": "With missionSettings.allowRespawn false (the default) the mission ends in Defeat when the player dies, or ejects away from a friendly airbase. With it true the player returns to the selection screen and needs another aircraft: a lost one is gone, one brought back to an airbase returns to the player's inventory.",
+   "entities": [
+    "shell.settings",
+    "shell.player",
+    "file.mission.settings"
+   ],
+   "status": "code",
+   "runs": "read in the game's code and data, version 0.35.4; not flown"
+  },
+  {
+   "id": "player.rank-thresholds",
+   "text": "Ranks 1 to 6 need a score of 5, 15, 30, 60, 120 and 240 (divided by rankMultiplier); out.givescore-rank fits. A starting rank counts as already having its score, so from rank 2 another 15 points give rank 3 and 45 give rank 4. Score never lowers a rank.",
+   "entities": [
+    "shell.settings",
+    "file.outcome.GiveScore"
+   ],
+   "status": "code",
+   "runs": "read in the game's code and data, version 0.35.4; not flown"
+  },
+  {
+   "id": "econ.income",
+   "text": "Income is paid out of the faction's own funds, every 30 s while they last: each player gets half of regularIncome (regularIncome is therefore per minute), plus a share (excessFundsDistributePercent) of what the faction holds above startingBalance. playerJoinAllowance comes out of the same funds. A faction with startingBalance 300, allowance 120 and income 8 has 180 left for one player, about 22 minutes of income, unless kills and captures bring in more.",
+   "entities": [
+    "faction",
+    "file.outcome.ModifyFaction"
+   ],
+   "status": "code",
+   "runs": "read in the game's code and data, version 0.35.4; not flown"
+  },
+  {
+   "id": "econ.ai-aircraft",
+   "text": "The faction AI looks every 5 s whether it may launch one more aircraft: fewer AI aircraft must be up than AIAircraftLimit + addAIPerEnemyPlayer x enemy players - reduceAIPerFriendlyPlayer x own players, and it uses a type only while its supply count is above reserveAirframes + extraReservesPerPlayer x own players. It does not look at restrictions.aircraft, only at the supplies.",
+   "entities": [
+    "faction",
+    "aircraft"
+   ],
+   "status": "code",
+   "runs": "read in the game's code and data, version 0.35.4; not flown"
+  },
+  {
+   "id": "econ.ai-launch-choice",
+   "text": "At each 5 s look the faction AI goes through the aircraft types of its supplies in random order and launches the first one that one of its airbases has a fitting hangar for: cost and stock size do not weigh, so fewer types in the supplies means more of each. A launch lowers that type's supply count by 1 and charges the faction's funds nothing.",
+   "entities": [
+    "faction",
+    "aircraft"
+   ],
+   "status": "code",
+   "runs": "read in the game's code and data, version 0.35.4; not flown"
+  },
+  {
+   "id": "ai.tarantula-cargo",
+   "text": "A QuadVTOL1 the faction AI launches draws one of six loadouts evenly: gunship, LightTruck1_AT with LightTruck1_AA, 6x6_1_AA, 6x6_1_AT, repair or naval rearming. The vehicles come with the loadout and are not taken from the vehicle supplies. With combat vehicles aboard it drops them short of the nearest known enemy ground unit, or at the closest objective position when that is nearer.",
+   "entities": [
+    "QuadVTOL1"
+   ],
+   "status": "code",
+   "runs": "read in the game's code and data, version 0.35.4; not flown"
+  },
+  {
+   "id": "ai.medusa-loadout",
+   "text": "An EW1 the faction AI launches gets a random allowed weapon on each station, so only about one in four carries JammingPod1. One placed in the mission with its own loadout keeps that loadout. An AI EW1 with a jammer and ARM1 mounts uses both, on radiating targets its side knows of.",
+   "entities": [
+    "EW1"
+   ],
+   "status": "code",
+   "runs": "read in the game's code and data, version 0.35.4; not flown"
+  },
+  {
+   "id": "econ.reserve-vehicles",
+   "text": "A faction's vehicle supplies leave its depots only while a type's count is above reserveVehicles, a faction field of the current format that is 2 when omitted: a supply of 1 or 2 of a vehicle never deploys unless the mission sets reserveVehicles lower.",
+   "entities": [
+    "faction",
+    "vehicle"
+   ],
+   "status": "code",
+   "runs": "read in the game's code and data, version 0.35.4; not flown"
+  },
+  {
+   "id": "capture.rate",
+   "text": "An airbase's control changes each second by (strongest attacker's capture strength in range - the owner's) / (the airbase's CaptureDefense + the capture defence of the owner's units there, or of the standing buildings if it is neutral): down to neutral first, then up for the new owner. During the first 10 s of a mission this runs 100 times as fast, which is why captures timed at the start took about 3 s whatever the defence was. Strengths: APCs 12, IFVs 9, MRAP 6, LCV45 4, tanks and SAM or AT vehicles 3, most trucks 2, unmanned vehicles and trailers 0. ModifyAirbase with a faction captures at once.",
+   "entities": [
+    "file.objective.CaptureAirbase",
+    "airbase.native",
+    "file.outcome.ModifyAirbase",
+    "vehicle"
+   ],
+   "status": "code",
+   "runs": "read in the game's code and data, version 0.35.4; not flown"
+  },
+  {
+   "id": "order.player-vehicles",
+   "text": "A player cannot drive a ground vehicle but can order friendly ones on the map: select them and set a waypoint, or toggle hold. An order is ignored while the vehicle is on a bridge or when the new point is within 10 m of the last; a point in water is pulled back towards the vehicle; the vehicle goes by road and does not move if no road connects. It stays where it was sent.",
+   "entities": [
+    "vehicle",
+    "shell.player"
+   ],
+   "status": "code",
+   "runs": "read in the game's code and data, version 0.35.4; the player confirmed in December 2026 that vehicles take waypoint orders and cannot be driven"
+  },
+  {
+   "id": "ai.vehicle-without-route",
+   "text": "A combat vehicle with holdPosition false and no order drives, checked every 4 s, to the nearest position of its side's active objectives, hidden ones included, or else to the nearest enemy ground unit its faction knows of. With neither it stays. An objective nothing has started does not count. Supply, radar, artillery and engineer trucks (HLT-*, most Truck2-*, UGVDozer1) never do this.",
+   "entities": [
+    "vehicle",
+    "unit.vehicle"
+   ],
+   "status": "code",
+   "runs": "read in the game's code and data, version 0.35.4; not flown"
+  },
+  {
+   "id": "ai.vehicle-bridge-code",
+   "text": "The road network vehicles are routed over includes the bridges; while on one a vehicle takes no new order, and a destroyed bridge is routed around. No recorded vehicle has crossed one yet.",
+   "entities": [
+    "vehicle",
+    "vehicle.route"
+   ],
+   "status": "code",
+   "runs": "read in the game's code and data, version 0.35.4; not flown"
+  },
+  {
+   "id": "ai.aircraft-needs-known-target",
+   "text": "An AI aircraft attacks only what its faction has on its map at an accurate position: seen by one of its units or revealed by RevealUnit. Knowing no target it flies to its side's nearest active objective; once it has had a target and lost it, it flies home after 15 s without another. It also leaves a target that already has enough weapons in the air. This fits ai.bombers-turned-home: that mission revealed no bunker, the first was destroyed at 183 s and the bombers turned at about 205 s, with the second still unknown to them. RevealUnit on every target should let AI bombers strike. In one flight with the garrisons, radars and warships revealed from the start, the player's AI side attacked them from the first minutes and finished most of the contracts itself: do not reveal targets the player is meant to take alone when friendly AI is flying.",
+   "entities": [
+    "aircraft",
+    "file.outcome.RevealUnit"
+   ],
+   "status": "code",
+   "runs": "read in the game's code and data, version 0.35.4; the reveal's effect seen in one flight"
+  },
+  {
+   "id": "air.q4d-shared-picture",
+   "text": "A Q-4D without radar shoots at an aircraft only while its faction sees it, and any friendly radar that sees the target will do, on an aircraft, ship, vehicle or building, not only a radar truck near the drone. That explains air.q4d-radar-lock and air.q4d-radar-lanes.",
+   "entities": [
+    "aircraft",
+    "UCAV1"
+   ],
+   "status": "code",
+   "runs": "read in the game's code and data, version 0.35.4; not flown"
+  },
+  {
+   "id": "out.reveal-lasts",
+   "text": "A unit shown by RevealUnit stays on the revealing side's map until it is destroyed or changes side, and a unit that does not move stays targetable. A moving one is shown where it was last seen. To brief targets in advance, reveal them from a WaitSeconds event of the player's side at about 1 s (out.reveal-needs-faction); they must be on the map by then.",
+   "entities": [
+    "file.outcome.RevealUnit"
+   ],
+   "status": "code",
+   "runs": "read in the game's code and data, version 0.35.4; not flown"
+  },
+  {
+   "id": "sam.radar-300-code",
+   "text": "A launcher without its own radar looks for the nearest friendly radar within 300 m, and checks again every few seconds while it has none. One radar can serve any number of launchers. This settles the 275 to 300 m gap of sam.stratolance-radar-300.",
+   "entities": [
+    "vehicle",
+    "unit.vehicle"
+   ],
+   "status": "code",
+   "runs": "read in the game's code and data, version 0.35.4; not flown"
+  },
+  {
+   "id": "file.newer-fields",
+   "text": "The game's current format has parts this repository's compiler does not write: outcome types ModifyUnit (faction, group, ammoLevel, skillLevel, braveryLevel, captureStrength, captureDefense) and ModifyFactory (productionType, productionTime), objective type FactionScore (complete above a faction score), top-level unitGroups with a formation, groupUniqueName and alternative spawnPoints on a unit, GroupsToSpawn on SpawnUnit, executionSettings on objectives and outcomes (All, FixedCount, RandomCount or Probabilistic: pick some of a list at random), and reserveVehicles and ignoreCargoSupply on a faction.",
+   "entities": [
+    "file.mission.root",
+    "faction"
+   ],
+   "status": "code",
+   "runs": "read in the game's code and data, version 0.35.4; not flown"
   }
  ]
 }

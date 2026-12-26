@@ -142,6 +142,10 @@
     },
     "unitInventories": {
       "type": "array"
+    },
+    "unitGroups": {
+      "type": "array",
+      "description": "Unit groups with a formation, as the current editor writes them: {UniqueName, leaderUniqueName, DisplayName, formation: {shape, spacing}}. The compiler does not write them (fact file.newer-fields)."
     }
   },
   "$defs": {
@@ -275,6 +279,14 @@
         "inventory": {
           "type": "object",
           "description": "Cargo the editor stores for a unit that carries units: {\"StoredList\": [{\"UnitType\": key, \"Count\": n}]}."
+        },
+        "groupUniqueName": {
+          "type": "string",
+          "description": "The unitGroups entry the unit belongs to."
+        },
+        "spawnPoints": {
+          "type": "array",
+          "description": "Alternative positions ({position, rotation}); the game picks one at random when the unit spawns."
         }
       }
     },
@@ -581,7 +593,8 @@
             "ReachUnits",
             "CrashAircraft",
             "SuccessfulSortie",
-            "None"
+            "None",
+            "FactionScore"
           ],
           "description": "None is the Type of the Mission Start objective the editor writes."
         },
@@ -1001,7 +1014,9 @@
             "GiveScore",
             "ModifyAirbase",
             "ModifyEnvironment",
-            "ModifyFaction"
+            "ModifyFaction",
+            "ModifyUnit",
+            "ModifyFactory"
           ]
         },
         "UniqueName": {

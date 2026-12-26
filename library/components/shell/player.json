@@ -28,7 +28,11 @@
   ],
   "facts": [
     "airbase.entry",
-    "load.ship-in-vehicles"
+    "load.ship-in-vehicles",
+    "player.shop",
+    "player.base-hangars",
+    "player.captured-base-spawn",
+    "player.respawn"
   ],
   "unknowns": [],
   "produces": []

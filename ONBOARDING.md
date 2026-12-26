@@ -74,7 +74,7 @@ Every variable the tools read, in one place. None is needed for ordinary use; th
 | Named places and regions, map pictures | `world/places.json` (`tools/places.py`; rebuilt by `tools/extract/places.py --missions DIR` from the terrain, the features and the 45 built-in missions), `world/maps/*.png` (`tools/extract/render_maps.py`) |
 | The spec vocabulary (triggers, actions, units) | `library/components/` |
 | What each mission field means | `library/entities/` |
-| Behaviour seen in the game | `library/facts.json` |
+| Behaviour seen in the game, or read in its code (status `code`, with the game version) | `library/facts.json` |
 | What is not known | `library/unknowns.json` |
 | The player's briefing: templates, schema, design | `templates/briefings/` (`DESIGN_SPEC.md`, `brief.schema.json`, `examples/`) |
 
@@ -95,7 +95,7 @@ The numbers the tools assume where the game gives none (the 300 m attack height,
 
 ## Checking a behaviour in the game
 
-Facts come from play. To settle an unknown:
+Facts come from play. A question the game's code answers can be recorded as a fact with status `code` and the version read (write the conclusion, never the code); it stays open in `library/unknowns.json` until a flight shows it. To settle an unknown:
 1. Build a small test mission with the tools (keep its spec, or a Python script that writes it, under `work/`, which is not tracked), one variable per site or per time window. Spawning and removing units on timers (`spawn` and `remove` actions) tests one setup at a time in a single run. Combine many tests in one mission, with at most one test that can end it. Give every test objective its own held-back marker unit (`MK <event id>`, spawned by the event): the replay records no objectives or messages (facts `replay.recorder-events`, `replay.builtin-recorder`), so the marker's first appearance is when the objective completed. Count weapons per pylon on the sheet: a station of two pylons carries its mount twice (`catalogUse.py use AIRCRAFT` and the build's note on what the player carries give the totals). Put the owner's task sheet next to the installed mission as `exportedMissions/NAME/TESTS.html`: steps with checkboxes, fields for what they see, answers saved in the browser and a Download/Copy results button.
 2. Install it and have it played. With auto-start recording on (the game's Tacview settings), the game records a Tacview replay of every run in `%USERPROFILE%\Documents\Tacview` (fact `replay.builtin-recorder`): every unit's track by its unit key, every weapon fired with its target lock, ejected pilots, and "destroyed" messages for buildings. A faction is a colour (Violet Boscali, Orange Primeva, Grey other). The replay clock does not start at 0: mission time is replay time minus the first frame (`unk.recorder-clock`). While the mission runs the file is a readable `.tmp.acmi`; it is zipped when the mission ends.
 3. Read the replay for the units and the time window in question, and check that the run could answer the question (the target was in range, in sight and alive long enough) before concluding. Match replay objects to the mission's units by type and starting position. A vehicle, aircraft or ship that is destroyed or removed only leaves the recording; what the player saw tells which (older NOBlackBox replays gave units removed by `remove` a "destroyed" message). `Player.log` (next to `Missions`) adds a few objective lines, such as `[CrashAircraftObjective] Eject ...` and `FinishGame`.
