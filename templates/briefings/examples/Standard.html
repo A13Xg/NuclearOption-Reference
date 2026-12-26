@@ -63,7 +63,12 @@
   label.t:hover, label.t.lit { background:var(--tint); }
   label.t b { white-space:nowrap; }
   label.t .d { color:var(--mute); margin-left:auto; text-align:right; font-size:9px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }   /* one line; the whole text on hover */
-    label.t.killed b { color:var(--mute); text-decoration:line-through; text-decoration-color:var(--ok); }
+    .ph.done { text-decoration:none; } .ph.done p { text-decoration:line-through; }
+    .ph.done .tm { color:var(--mute); } .ph.done::before { background:var(--gone); border-color:var(--gone); }
+    label.t.killed { border-left-color:var(--gone); }
+    label.t.killed b { color:var(--mute); text-decoration:line-through; overflow:hidden; text-overflow:ellipsis; }
+    label.t.killed .badge { margin-left:auto; } label.t.killed .badge:not(.none) + .stamp { margin-left:0; }
+    label.t.killed .d { display:none; } label.t.killed .stamp { margin-left:auto; }
 
   /* right column */
   .succ { border-left:3px solid var(--ok); } .fail { border-left:3px solid var(--bad); }
@@ -104,10 +109,10 @@
         <!--#timebar.ticks--><div class="tb-tick {{cls}}" style="left:{{pct}}%"><span>{{label}}</span></div><!--/timebar.ticks-->
         <div class="tb-track">
           <!--#timebar.segments--><div class="tb-seg {{cls}}" data-seg="{{id}}" style="left:{{left}}%;width:{{width}}%" title="{{title}}"></div><!--/timebar.segments-->
-          <!--#timebar.events--><div class="tb-ev {{cls}}" style="left:{{pct}}%" title="{{title}}"></div><!--/timebar.events-->
+          <!--#timebar.events--><div class="tb-ev {{cls}}" data-of="{{id}}" style="left:{{pct}}%" title="{{title}}"></div><!--/timebar.events-->
           <div class="tb-marks"></div>
         </div>
-        <svg class="tb-legs" aria-hidden="true"><!--#timebar.legs--><line class="{{cls}}" x1="{{x1}}%" y1="{{y1}}" x2="{{x2}}%" y2="{{y2}}"/><!--/timebar.legs--></svg>
+        <svg class="tb-legs" aria-hidden="true"><!--#timebar.legs--><line class="{{cls}}" data-of="{{id}}" x1="{{x1}}%" y1="{{y1}}" x2="{{x2}}%" y2="{{y2}}"/><!--/timebar.legs--></svg>
         <!--#timebar.labels--><div class="tb-lbl {{cls}}" data-due="{{id}}" style="left:{{slot}}%;width:{{w}}%" title="{{title}}">{{label}}</div><!--/timebar.labels-->
         <div class="tb-now noprint" title="now: the mission clock"><span>NOW</span></div>
       </div>

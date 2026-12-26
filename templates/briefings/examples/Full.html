@@ -54,9 +54,13 @@
   tr.grp td .phase-stamp { margin-left:8px; }
   td.c { box-shadow:inset 3px 0 var(--o,transparent); }   /* the objective's colour, as on the map */
   tr[data-row], tr[data-phase-click] { cursor:pointer; }
-  tr[data-row]:hover td, tr.lit td { background:var(--tint); }
+  tr[data-row]:hover, tr.lit { background:var(--tint); }
+  tr .badge { position:absolute; right:62px; top:50%; transform:translateY(-50%); }   /* over the last cells of a finished row */
+  tr.killed td.c, tr.done td { box-shadow:inset 3px 0 var(--gone); }
+  tr.grp.done td { color:var(--mute); }
+  td .stamp, td .phase-stamp { line-height:1; } td .own { vertical-align:baseline; }
   td.n { color:var(--o,var(--head)); font-weight:700; }
-  tr.killed td:not(.c) { color:var(--mute); text-decoration:line-through; text-decoration-color:var(--ok); }   /* a ticked target */
+  tr.killed td:not(.c) { color:var(--mute); text-decoration:line-through; }   /* a ticked target */
   tr.killed td b, tr.killed td.n { color:var(--mute); }
 
   /* the time bar and the opening calls under it */
@@ -159,10 +163,10 @@
           <!--#timebar.ticks--><div class="tb-tick {{cls}}" style="left:{{pct}}%"><span>{{label}}</span></div><!--/timebar.ticks-->
           <div class="tb-track">
             <!--#timebar.segments--><div class="tb-seg {{cls}}" data-seg="{{id}}" style="left:{{left}}%;width:{{width}}%" title="{{title}}"></div><!--/timebar.segments-->
-            <!--#timebar.events--><div class="tb-ev {{cls}}" style="left:{{pct}}%" title="{{title}}"></div><!--/timebar.events-->
+            <!--#timebar.events--><div class="tb-ev {{cls}}" data-of="{{id}}" style="left:{{pct}}%" title="{{title}}"></div><!--/timebar.events-->
             <div class="tb-marks"></div>
           </div>
-          <svg class="tb-legs" aria-hidden="true"><!--#timebar.legs--><line class="{{cls}}" x1="{{x1}}%" y1="{{y1}}" x2="{{x2}}%" y2="{{y2}}"/><!--/timebar.legs--></svg>
+          <svg class="tb-legs" aria-hidden="true"><!--#timebar.legs--><line class="{{cls}}" data-of="{{id}}" x1="{{x1}}%" y1="{{y1}}" x2="{{x2}}%" y2="{{y2}}"/><!--/timebar.legs--></svg>
           <!--#timebar.labels--><div class="tb-lbl {{cls}}" data-due="{{id}}" style="left:{{slot}}%;width:{{w}}%" title="{{title}}">{{label}}</div><!--/timebar.labels-->
           <div class="tb-now noprint" title="now: the mission clock"><span>NOW</span></div>
         </div>

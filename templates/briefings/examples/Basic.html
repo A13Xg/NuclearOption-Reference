@@ -85,7 +85,8 @@
   .beat[data-phase-click] { cursor:pointer; }
   .kb .n { color:var(--o,var(--acc)); width:16px; flex:none; }
   .kb .lb { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
-  .kb .stamp { margin-left:auto; }
+  .kb .stamp, .kb .badge { margin-left:auto; } .kb .badge:not(.none) + .stamp { margin-left:0; }
+  .kb label.killed .n { color:var(--mute); }
   .fill { display:flex; gap:6px; align-items:baseline; margin-top:4px; }
   .fill span { color:var(--mute); white-space:nowrap; }
   .fill input[type=text] { flex:1; min-width:0; width:auto; }
@@ -132,10 +133,10 @@
         <!--#timebar.ticks--><div class="tb-tick {{cls}}" style="left:{{pct}}%"><span>{{label}}</span></div><!--/timebar.ticks-->
         <div class="tb-track">
           <!--#timebar.segments--><div class="tb-seg {{cls}}" data-seg="{{id}}" style="left:{{left}}%;width:{{width}}%" title="{{title}}"></div><!--/timebar.segments-->
-          <!--#timebar.events--><div class="tb-ev {{cls}}" style="left:{{pct}}%" title="{{title}}"></div><!--/timebar.events-->
+          <!--#timebar.events--><div class="tb-ev {{cls}}" data-of="{{id}}" style="left:{{pct}}%" title="{{title}}"></div><!--/timebar.events-->
           <div class="tb-marks"></div>
         </div>
-        <svg class="tb-legs" aria-hidden="true"><!--#timebar.legs--><line class="{{cls}}" x1="{{x1}}%" y1="{{y1}}" x2="{{x2}}%" y2="{{y2}}"/><!--/timebar.legs--></svg>
+        <svg class="tb-legs" aria-hidden="true"><!--#timebar.legs--><line class="{{cls}}" data-of="{{id}}" x1="{{x1}}%" y1="{{y1}}" x2="{{x2}}%" y2="{{y2}}"/><!--/timebar.legs--></svg>
         <!--#timebar.labels--><div class="tb-lbl {{cls}}" data-due="{{id}}" style="left:{{slot}}%;width:{{w}}%" title="{{title}}">{{label}}</div><!--/timebar.labels-->
         <div class="tb-now noprint" title="now: the mission clock"><span>NOW</span></div>
       </div>

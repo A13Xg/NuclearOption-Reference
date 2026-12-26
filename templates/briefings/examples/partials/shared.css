@@ -92,16 +92,45 @@ html.print-mode .clock .lim { font-size:12px; color:var(--bad); font-weight:700;
 
 /* ---- target checkboxes and kill stamps ---- */
 input[type=checkbox] { appearance:none; -webkit-appearance:none; width:14px; height:14px; flex:none; border:1.5px solid var(--blue); border-radius:3px; background:var(--bg); display:inline-grid; place-content:center; cursor:pointer; vertical-align:middle; }
-input[type=checkbox]:checked { background:var(--ok); border-color:var(--ok); }
-input[type=checkbox]:checked::after { content:'\2713'; color:var(--bg); font-weight:700; font-size:11px; line-height:1; }
+/* a finished target: grey and crossed out, but for its symbol in the objective's colour (solid: you; outlined: friendly forces; half: both;
+   dashed: not known; a bare tick: marked by hand) and, when a recording marked it, a name tag. .sym is the same symbol elsewhere. */
+input[type=checkbox]:checked { --s:var(--o,var(--ok)); background:none; border-color:transparent; }
+input[type=checkbox]:checked::after { content:'\2713'; color:var(--s); font-weight:700; font-size:11px; line-height:1; }
+.sym { --s:var(--o,var(--ok)); display:inline-block; width:8px; height:8px; flex:none; border:1.5px solid transparent; border-radius:1px; }
+.sym[hidden] { display:none; }
+.sym.by-hand { background:var(--s); border-radius:50%; }
+input.by-you:checked, .sym.by-you { background:var(--s); border-color:var(--s); }
+input.by-you:checked::after { color:var(--bg); }
+input.by-friendly:checked, .sym.by-friendly { border-color:var(--s); }
+input.by-both:checked, .sym.by-both { background:linear-gradient(135deg, var(--s) 50%, transparent 50%); border-color:var(--s); }
+input.by-both:checked::after { color:var(--strong); }
+input.by-unknown:checked, .sym.by-unknown { border:1.5px dashed var(--s); }
+input.by-unknown:checked::after { content:'?'; }
+.badge { display:inline-block; flex:none; font-size:7.5px; line-height:10px; font-weight:700; letter-spacing:.04em; white-space:nowrap; padding:0 4px; border:1px solid var(--mute); border-radius:2px; color:var(--txt); background:var(--card); }
+.badge.none { display:none; }
+.badge.you { background:var(--txt); border-color:var(--txt); color:var(--bg); }
+.badge.both { padding:0; border-color:var(--txt); } .badge em { font-style:normal; padding:0 4px; } .badge em:first-child { display:inline-block; background:var(--txt); color:var(--bg); }
+.badge.unknown, .badge.hand { border-style:dashed; color:var(--mute); }
+/* under way: the row (or the objective's stretch of the time bar) fills up; a slow shimmer glides over the filled part */
+[data-row], .mb-side button { position:relative; z-index:0; }
+.prog { position:absolute; left:0; top:0; bottom:0; z-index:-1; display:flex; overflow:hidden; pointer-events:none; }
+.prog i { flex:none; background:var(--o,var(--mute)); opacity:.36; }
+.prog i + i { background:repeating-linear-gradient(135deg, var(--o,var(--mute)) 0 4px, transparent 4px 8px); }
+.prog::after { content:''; position:absolute; inset:0; background:linear-gradient(100deg, transparent 30%, var(--strong) 50%, transparent 70%); opacity:.16; transform:translateX(-100%); animation:shimmer 4.5s ease-in-out infinite; }
+@keyframes shimmer { 0% { transform:translateX(-100%); } 60%, 100% { transform:translateX(100%); } }
+@media (prefers-reduced-motion:reduce) { .prog::after { animation:none; } }
+.part .stamp { color:var(--strong); }
+.tb-seg .prog { z-index:0; } .tb-seg .prog i { opacity:.9; }
+.tb-seg .sym { position:absolute; left:50%; top:50%; width:7px; height:7px; transform:translate(-50%,-50%); }
+.own { display:inline-block; }
 .stamp { color:var(--ok); font-size:9px; white-space:nowrap; }      /* T+mm:ss written when a target is ticked */
 .stamp:empty { display:none; }
 .fill input[type=text] { width:90px; background:var(--bg); color:var(--ok); border:0; border-bottom:1px solid var(--blue); font:inherit; padding:1px 3px; }
 .fill input[type=text]::placeholder { color:var(--mute); }
 
 /* ---- a finished phase: crossed out and muted (class done, set by the script on every data-phase-box) ---- */
-.done, .done b, .done h3, .done .call { color:var(--mute) !important; text-decoration:line-through; text-decoration-color:var(--ok); }
-.done .stamp, .done .phase-stamp { text-decoration:none; color:var(--ok) !important; }
+.done, .done b, .done h3, .done .call { color:var(--mute) !important; text-decoration:line-through; }
+.done .stamp, .done .phase-stamp, .killed .stamp { color:var(--mute) !important; }
 .phase-stamp { color:var(--ok); font-size:9px; white-space:nowrap; }
 .phase-stamp:empty { display:none; }
 .success-stamp { color:var(--ok); font-weight:700; }
@@ -116,7 +145,7 @@ input[type=checkbox]:checked::after { content:'\2713'; color:var(--bg); font-wei
 .tb-track { position:absolute; top:11px; left:0; right:0; height:9px; background:var(--bg); border:1px solid var(--line); border-radius:2px; }
 .tb-seg { position:absolute; top:0; bottom:0; }
 .tb-seg::before { content:''; position:absolute; inset:0; background:var(--o); opacity:.2; }
-.tb-seg.done::before { opacity:.95; }
+.tb-seg.done::before { background:var(--gone); opacity:.45; }
 .tb-tick { position:absolute; top:11px; height:9px; width:0; border-left:1px solid var(--line); }
 .tb-tick span { position:absolute; top:-11px; left:3px; color:var(--mute); font-size:8px; line-height:10px; white-space:nowrap; }
 .tb-tick.last span { left:auto; right:3px; }
@@ -128,7 +157,7 @@ input[type=checkbox]:checked::after { content:'\2713'; color:var(--bg); font-wei
 .tb-lbl { position:absolute; top:calc(20px + var(--band)); transform:translateX(-50%); text-align:center; font-size:8px; line-height:9px;
           max-height:18px; overflow:hidden; padding:1px 2px 0; overflow-wrap:anywhere; }
 .tb-lbl.limit, .tb-lbl.hold, .tb-lbl.late { font-weight:700; }
-.tb-lbl.done { color:var(--mute); text-decoration:line-through; text-decoration-color:var(--ok); }
+.tb-lbl.done { color:var(--mute); text-decoration:line-through; }
 /* the objective's colour on its mark, label and leader; red for the limit and for a planned time that has passed, green for a hold */
 .tb-ev.pace, .tb-lbl.pace, .tb-legs .pace { color:var(--o); } .tb-lbl.pace.done { color:var(--mute); } .tb-lbl.pace.late { color:var(--bad); }
 .tb-ev.limit, .tb-lbl.limit, .tb-legs .limit { color:var(--bad); } .tb-ev.hold, .tb-lbl.hold, .tb-legs .hold { color:var(--ok); }
@@ -188,8 +217,12 @@ button:focus-visible, .mb-view:focus-visible { outline:2px solid var(--warn); ou
 .mb-side .mb-obj { display:flex; align-items:stretch; margin-top:6px; }
 .mb-side .mb-obj button:first-child { color:var(--o); font-weight:700; }
 .mb-side .mb-obj .mb-go { width:auto; flex:none; border:0; color:var(--mute); }
-.mb-side span:last-child { margin-left:auto; white-space:nowrap; color:var(--mute); font-size:10px; font-weight:400; }
-.mb-side .down { color:var(--mute) !important; text-decoration:line-through; text-decoration-color:var(--ok); }
+.mb-side .info { margin-left:auto; white-space:nowrap; color:var(--mute); font-size:10px; font-weight:400; }
+.mb-side .down { color:var(--mute) !important; text-decoration:line-through; }
+.mb-side button .badge { margin-left:auto; } .mb-side button .badge.none { display:none; }
+.mb-side button .badge:not(.none) + span { margin-left:0; }
+.mb-side .badge span { font-size:inherit; font-weight:inherit; color:inherit; margin:0; } .mb-side .own { color:inherit; }
+.m-going { fill:none; stroke:var(--o); stroke-width:3; }
 .mb-view { flex:1; min-width:0; min-height:0; position:relative; overflow:hidden; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; }
 .mb-view.drag { cursor:grabbing; }
 .mb-svg { display:block; width:100%; height:100%; }
@@ -221,6 +254,16 @@ button:focus-visible, .mb-view:focus-visible { outline:2px solid var(--warn); ou
 /* a window narrower than the sheet and the button: under the sheet, so that it never covers the text */
 @media screen and (max-width:1080px) { #print-btn { position:static; transform:none; margin:0 auto 14px; } }
 #print-btn svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.6; }
+
+/* ---- marking from the game's recording: a button under the print button, and its panel (shared.js) ---- */
+#rec-btn { position:fixed; right:14px; top:calc(50% + 28px); width:38px; height:38px; border-radius:50%; padding:0; z-index:10; font-weight:700; }
+#rec-btn.live { background:var(--ok); color:var(--bg); } #rec-btn.wait { color:var(--warn); } #rec-btn.bad { background:var(--bad); color:var(--bg); } #rec-btn.read { color:var(--ok); }
+#rec-box { position:fixed; right:60px; top:calc(50% + 28px); width:300px; box-sizing:border-box; background:var(--card); color:var(--txt); border:1px solid var(--blue); border-radius:4px; padding:12px; z-index:10; font-size:12px; line-height:1.4; }
+#rec-box[hidden] { display:none; }
+#rec-box div { display:flex; gap:6px; margin-top:8px; } #rec-box button { font-size:12px; padding:5px 10px; } #rec-box p { margin:8px 0 0; }
+#live-box { position:fixed; right:14px; bottom:14px; width:190px; box-sizing:border-box; background:var(--card); border:1px solid var(--ok); border-radius:4px; padding:8px 10px; z-index:9; font-size:11px; }
+#live-box[hidden] { display:none; } #live-box div { display:flex; justify-content:space-between; gap:8px; color:var(--mute); } #live-box div span:last-child { color:var(--txt); }
+@media screen and (max-width:1080px) { #live-box { position:static; margin:0 auto 14px; } #rec-btn { position:static; display:block; margin:0 auto 14px; } #rec-box { position:static; margin:0 auto 14px; } }
 
 /* ---- overflow notice: shown by the fit check when something is clipped (never printed) ---- */
 #fit-warn { position:fixed; top:0; left:0; right:0; background:var(--bad); color:#000; font-size:11px; padding:4px 10px; z-index:11; display:none; }
