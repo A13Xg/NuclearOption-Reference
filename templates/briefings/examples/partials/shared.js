@@ -80,17 +80,39 @@
   function isDown(k) { return k in state.kills || !!(phaseOf[k] && phaseDone(phaseOf[k]) !== null); }   // ticked, or no longer needed
   function isKilled(k) { return k in state.kills; }
   function mark(keys, on) {
-    keys.forEach(function (k) { if (!on || !(k in state.kills)) delete state.by[k]; if (!on) delete state.kills[k]; else if (!(k in state.kills)) state.kills[k] = elapsed(); });
+    keys.forEach(function (k) { if (!on || !(k in state.kills)) { delete state.by[k]; delete parts[k]; } if (!on) delete state.kills[k]; else if (!(k in state.kills)) state.kills[k] = elapsed(); });
     save(); drawMarks(); drawBar();
   }
   function markPhase(p) {   // the whole objective; one that needs only some of its targets is marked target by target
     if (p && p.need >= p.rows.length) mark(p.rows, phaseDone(p) === null);
   }
   // who a mark is credited to when the recording made it: 'you' (or another player) for any part of it, 'ai', 'unknown'; '' for a mark by hand
-  var parts = {};   // row key -> "2/3" while the recording shows only some of its units gone
-  function who(k) { var b = state.by[k]; return !b ? '' : b.you || b.ally ? 'you' : b.ai ? 'ai' : b.unknown ? 'unknown' : ''; }
+  var parts = {};   // row key -> {n, of, by} while the recording shows only some of its units gone
+  var BADGE = { you: 'YOU', friendly: 'FRIENDLY', unknown: 'UNKNOWN', hand: 'BY HAND' }, GLYPH = { you: '\u25a0', friendly: '\u25a1', both: '\u25e7', unknown: '?', hand: '\u2713' };
+  function kindOf(b) { var ff = b ? b.ai + b.ally : 0; return !b ? 'hand' : b.you && ff ? 'both' : b.you ? 'you' : ff ? 'friendly' : 'unknown'; }
+  function who(k) { return k in state.kills ? kindOf(state.by[k]) : ''; }
+  function sum(list) { return list.reduce(function (a, b) { ['you', 'ally', 'ai', 'unknown'].forEach(function (n) { a[n] += b ? b[n] : 0; }); return a; }, { you: 0, ally: 0, ai: 0, unknown: 0 }); }
+  // the bar behind a task under way: solid for the player, striped for friendly forces, with a slow shimmer (.prog in shared.css)
+  function bar(host, share, b) {
+    var p = host.querySelector('.prog');
+    if (!share) { if (p) p.remove(); return; }
+    if (!p) { p = document.createElement('span'); p.className = 'prog noprint'; p.appendChild(document.createElement('i')); p.appendChild(document.createElement('i')); host.appendChild(p); }
+    var ff = b ? b.ai + b.ally : 0, all = ff + (b ? b.you + b.unknown : 0);
+    p.style.width = (100 * share).toFixed(1) + '%'; p.firstChild.style.width = 100 * (all ? 1 - ff / all : 1) + '%'; p.lastChild.style.width = 100 * (all ? ff / all : 0) + '%';
+  }
+  function put(el, text) {   // in a box of its own: the line through a finished row stops at it
+    el.textContent = '';
+    if (text) { var e = document.createElement('span'); e.className = 'own'; e.textContent = text; el.appendChild(e); }
+  }
+  function badge(before, kind) {   // the name tag in front of a time; without a recording there is nobody to tell apart
+    var b = before.previousElementSibling;
+    if (!b || !b.classList.contains('badge')) { if (!kind) return; b = document.createElement('span'); before.parentNode.insertBefore(b, before); }
+    b.className = 'badge ' + (kind || 'none'); put(b, BADGE[kind]);
+    if (kind === 'both') ['you', 'friendly'].forEach(function (n) { var e = document.createElement('em'); put(e, BADGE[n]); b.appendChild(e); });
+  }
+  function tagOf(k) { var w = who(k); return w === 'hand' && !state.rec ? '' : w; }
   function byText(k) {
-    var b = state.by[k], names = { you: 'you', ally: 'other players', ai: 'friendly AI', unknown: 'not known' };
+    var b = state.by[k], names = { you: 'you', ally: 'other players', ai: 'friendly forces', unknown: 'not known' };
     if (!b) return '';
     var list = Object.keys(names).filter(function (n) { return b[n]; });
     return list.length ? 'by (estimate): ' + list.map(function (n) { return names[n] + (list.length > 1 || b[n] > 1 ? ' ' + b[n] : ''); }).join(', ') : 'marked from the recording';
@@ -99,16 +121,23 @@
     $('input[data-target]').forEach(function (cb) {
       var k = cb.getAttribute('data-target');
       cb.checked = k in state.kills;
-      $('[data-stamp="' + k + '"]').forEach(function (el) { el.textContent = k in state.kills ? 'T+' + mmss(state.kills[k]) : parts[k] || ''; el.title = byText(k); });
-      cb.classList.toggle('by-ai', k in state.kills && who(k) === 'ai'); cb.classList.toggle('by-unknown', k in state.kills && who(k) === 'unknown');
-      $('[data-row="' + k + '"]').forEach(function (el) { el.classList.toggle('killed', k in state.kills); });
+      $('[data-stamp="' + k + '"]').forEach(function (el) { put(el, k in state.kills ? 'T+' + mmss(state.kills[k]) : parts[k] ? parts[k].n + ' of ' + parts[k].of : ''); el.title = byText(k); badge(el, tagOf(k)); });
+      cb.className = who(k) && 'by-' + who(k);
+      $('[data-row="' + k + '"]').forEach(function (el) { el.classList.toggle('killed', k in state.kills); el.classList.toggle('part', k in parts); bar(el.querySelector('td') || el, parts[k] && parts[k].n / parts[k].of, parts[k] && parts[k].by); });
     });
     var allRequired = true, lastRequired = 0, marks = [];
     cfg.phases.forEach(function (p) {
       var t = phaseDone(p);
       $('[data-phase-box="' + p.id + '"]').forEach(function (el) { el.classList.toggle('done', t !== null); });
-      $('[data-phase-stamp="' + p.id + '"]').forEach(function (el) { el.textContent = t !== null ? 'done T+' + mmss(t) : ''; });
-      $('[data-seg="' + p.id + '"], [data-due="' + p.id + '"]').forEach(function (el) { el.classList.toggle('done', t !== null); });
+      $('[data-phase-stamp="' + p.id + '"]').forEach(function (el) { put(el, t !== null ? 'done T+' + mmss(t) : ''); });
+      $('[data-seg="' + p.id + '"], [data-due="' + p.id + '"], [data-of="' + p.id + '"]').forEach(function (el) { el.classList.toggle('done', t !== null); });
+      var got = 0, by = sum(p.rows.map(function (k) { got += k in state.kills ? 1 : parts[k] ? parts[k].n / parts[k].of : 0; return k in state.kills ? state.by[k] : parts[k] && parts[k].by; }));
+      $('[data-seg="' + p.id + '"]').forEach(function (el) {
+        bar(el, t === null && Math.min(1, got / p.need), by);
+        var s = el.querySelector('.sym'), k = p.rows.some(function (r) { return state.by[r]; }) ? kindOf(by) : 'hand';
+        if (!s) { s = document.createElement('span'); el.appendChild(s); }
+        s.className = 'sym by-' + k; s.hidden = t === null;
+      });
       if (t !== null && p.required) marks.push({ t: t, label: p.mark });
       if (p.required) { if (t === null) allRequired = false; else lastRequired = Math.max(lastRequired, t); }
     });
@@ -206,7 +235,7 @@
     var row = make('div', box), go = make('button', row, 'follow the flight'), load = make('button', row, 'load a finished one'), pick = make('input', box);
     var say = make('p', box, window.showDirectoryPicker ? 'Follow the flight: choose the folder Documents\\Tacview, then start the mission. Turn on auto-start recording in the game\'s Tacview settings.'
       : 'This browser can only load a finished recording. Chrome and Edge can also follow the flight.');
-    make('p', box, 'Green: you. Blue: friendly AI. Grey: not known who.' + (cfg.track.manual ? ' Tick by hand: ' + cfg.track.manual + '.' : ''));
+    make('p', box, 'Solid: you. Striped, or an outlined mark: friendly forces. Who did it is an estimate.' + (cfg.track.manual ? ' Tick by hand: ' + cfg.track.manual + '.' : ''));
     say.setAttribute('role', 'status'); go.type = load.type = 'button'; go.hidden = !window.showDirectoryPicker;
     pick.type = 'file'; pick.accept = '.acmi'; pick.hidden = true;
     // the live status: how fresh the marks are (the mission time is the clock's)
@@ -224,24 +253,24 @@
 
     // one recording: a new one starts with a clean board, the same one read again keeps what was ticked by hand
     function reading(name) {
-      var other = '', dirty = true, made = [];
+      var other = '', dirty = true, made = {};
       var r = R.reader(track, {
         begin: function (title, found) {
           if (title !== track.title && !found) { other = title || name; return false; }
           if (state.rec !== name) { state.kills = {}; state.by = {}; state.rec = name; }
           parts = {}; dirty = true;
         },
-        done: function (k, t) { state.kills[k] = t; delete parts[k]; made.push(k); dirty = true; },
-        part: function (k, n, of) { parts[k] = n + '/' + of; dirty = true; },
+        done: function (k, t) { state.kills[k] = t; delete parts[k]; made[k] = t; dirty = true; },
+        part: function (k, n, of, t) { if (!(k in state.kills)) parts[k] = { n: n, of: of }; made[k] = t; dirty = true; },
         phase: function (id) { var p = cfg.phases.filter(function (q) { return q.id === id; })[0]; return p ? phaseDone(p) : null; }
       });
       return {
         feed: r.feed, time: r.time, behind: r.behind, title: r.title, other: function () { return other; },
         show: function () {
-          made = made.filter(function (k) {   // a weapon can outlast what it hit by a moment: look again for a few seconds
-            if (!(k in state.kills)) return false;
-            var b = r.credit(k); if (JSON.stringify(b) !== JSON.stringify(state.by[k])) { state.by[k] = b; dirty = true; }
-            return r.time() - state.kills[k] < 5;
+          Object.keys(made).forEach(function (k) {   // a weapon can outlast what it hit by a moment: look again for a few seconds
+            var b = r.credit(k), was = k in state.kills ? state.by[k] : parts[k] && parts[k].by;
+            if (JSON.stringify(b) !== JSON.stringify(was)) { dirty = true; if (k in state.kills) state.by[k] = b; else if (parts[k]) parts[k].by = b; }
+            if (r.time() - made[k] > 5) delete made[k];
           });
           if (dirty) { dirty = false; save(); drawMarks(); }
         }
@@ -355,7 +384,7 @@
       // past the sheet's edge
       if (r.width && (r.bottom > box.bottom + 1 || r.right > box.right + 1)) { bad = el; over = Math.max(r.bottom - box.bottom, r.right - box.right); break; }
       // text cut off with an ellipsis (a one-line cell too narrow for it); the scripted calls are shortened on purpose (data-clip)
-      if (/ellipsis/.test(cs.textOverflow) && !el.closest('[data-clip]')) {
+      if (/ellipsis/.test(cs.textOverflow) && !el.closest('[data-clip], .killed')) {   // a finished row gives way to its name tag
         // a cell's text against the room inside it, with 4 px to spare (a fit by a pixel is a cut-off in print or at another zoom)
         var rg = document.createRange(); rg.selectNodeContents(el);
         var room = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), need = rg.getBoundingClientRect().width;
@@ -486,6 +515,12 @@
         if (q.keys.some(function (k) { return lit.indexOf(k) >= 0; })) over.appendChild(el('circle', { 'class': 'm-halo', cx: q.x, cy: q.y, r: 12 }));
         if (q.objs.length) q.objs.forEach(function (o, i) { over.appendChild(slice(q, r, i, q.objs.length, c + ' ' + o.color + (allDown(o.pins) ? ' gone' : ''))); });
         else over.appendChild(q.cls === 'prot' ? el('rect', { 'class': c, x: q.x - r, y: q.y - r, width: 2 * r, height: 2 * r }) : el('circle', { 'class': c, cx: q.x, cy: q.y, r: r }));
+        // under way: a ring that fills
+        var going = q.keys.filter(function (k) { return parts[k]; })[0];
+        if (going) {
+          var R = r + 4.5, a = 2 * Math.PI * parts[going].n / parts[going].of, own = q.objs.filter(function (o) { return o.id === objOf(going); })[0];
+          over.appendChild(el('path', { 'class': 'm-going ' + own.color, d: 'M' + q.x + ' ' + (q.y - R) + 'A' + R + ' ' + R + ' 0 ' + (a > Math.PI ? 1 : 0) + ' 1 ' + (q.x + R * Math.sin(a)) + ' ' + (q.y - R * Math.cos(a)) }));
+        }
         boxes.push([q.x - r, q.y - r, q.x + r, q.y + r]);
       });
       if (st) { over.appendChild(el('rect', { 'class': 'm-start', x: st.x - 8, y: st.y - 5, width: 16, height: 10 })); boxes.push([st.x - 8, st.y - 5, st.x + 8, st.y + 5]); }
@@ -510,7 +545,9 @@
       sites.forEach(function (q) {
         var parts = q.objs.length && q.names.length ? [[q.names.join(' '), q.objs[0].color + (q.keys.every(isDown) ? ' gone' : '')]] : [], numbers = 0;
         q.objs.forEach(function (o) {
-          o.pins.forEach(function (p) { if (p.text) parts.push([(numbers++ ? '\u00b7' : parts.length ? ' ' : '') + p.text, o.color + (allDown([p]) ? ' gone' : '')]); });
+          o.pins.forEach(function (p) { if (p.text) { parts.push([(numbers++ ? '\u00b7' : parts.length ? ' ' : '') + p.text, o.color + (allDown([p]) ? ' gone' : '')]); if (who(p.key)) parts.push([GLYPH[who(p.key)], o.color]); } });
+          var k = o.pins[0].key.split(' ');   // an optional one has a name and no number
+          if (!o.pins[0].text && k.every(isKilled)) parts.push([' ' + GLYPH[k.some(function (r) { return state.by[r]; }) ? kindOf(sum(k.map(function (r) { return state.by[r]; }))) : 'hand'], o.color]);
         });
         var t = parts.length ? parts.map(function (p) { return p[0]; }).join('') : q.names.join(' ');
         if (t) label(t, q.x, q.y, fs + 1, 'm-' + q.cls + '-t', 10, true, parts.length ? parts : null);
@@ -550,7 +587,7 @@
     function sideButton(parent, color, text, act, keys) {
       var b = document.createElement('button'), a = document.createElement('span'), c = document.createElement('span');
       b.type = 'button'; if (color) b.className = color;
-      a.textContent = text; b.appendChild(a); b.appendChild(c); parent.appendChild(b);
+      c.className = 'info'; a.textContent = text; b.appendChild(a); b.appendChild(c); parent.appendChild(b);
       b.addEventListener('click', act);
       b.addEventListener('mouseenter', function () { lit = keys; redraw(); });
       b.addEventListener('mouseleave', function () { lit = []; redraw(); });
@@ -567,7 +604,8 @@
         if (there.length) { var go = button('\u25ce', 'Go to ' + p.title + ' on the map', function () { goTo(there); }, top); go.className = 'mb-go'; }
         p.rows.forEach(function (k) {
           var r = sideButton(side, p.color, cfg.names[k] || k, function () { mark([k], !(k in state.kills)); }, [k]);
-          r.b.title = 'Mark this target'; sideRows.push({ b: r.b, info: r.info, key: k });
+          var s = document.createElement('span'); r.b.insertBefore(s, r.b.firstChild);
+          r.b.title = 'Mark this target'; sideRows.push({ b: r.b, info: r.info, sym: s, key: k });
         });
       });
     }
@@ -575,7 +613,8 @@
       sideRows.forEach(function (r) {
         var t = r.phase ? phaseDone(r.phase) : r.key in state.kills ? state.kills[r.key] : null;
         r.b.classList.toggle('down', t !== null); r.b.setAttribute('aria-pressed', t !== null);
-        r.info.textContent = t !== null ? 'T+' + mmss(t) : r.phase ? (r.phase.due && r.phase.required ? 'by ' + mmss(r.phase.due) : '') : (pins[r.key] || {}).ref || '';
+        if (r.key) { r.sym.className = 'sym by-' + (who(r.key) || 'none'); r.sym.hidden = !who(r.key); badge(r.info, tagOf(r.key)); bar(r.b, parts[r.key] && parts[r.key].n / parts[r.key].of, parts[r.key] && parts[r.key].by); }
+        put(r.info, t !== null ? 'T+' + mmss(t) : parts[r.key] ? parts[r.key].n + ' of ' + parts[r.key].of : r.phase ? (r.phase.due && r.phase.required ? 'by ' + mmss(r.phase.due) : '') : (pins[r.key] || {}).ref || '');
       });
     }
     function goTo(keys) {

@@ -16,7 +16,7 @@ window.BriefRecording = (function () {
   'use strict';
   var LAUNCH = 300, BURST = 600, HIT = 350, LINGER = 3;   // metres: a weapon from its aircraft, a bomblet from its bomb, a weapon from what it hit; seconds a weapon still counts after it is gone
 
-  // on: {begin(title, found): false to ignore this recording, done(key, seconds), part(key, n, of), phase(id): seconds or null}
+  // on: {begin(title, found): false to ignore this recording, done(key, seconds), part(key, n, of, seconds), phase(id): seconds or null}
   function reader(track, on) {
     var S = { t: null, first: null, title: '', author: '', begun: null, made: null, objs: {}, weapons: [], rest: '', end: 0 };
     var rows = {}, slots = [], reach = [], own = [];
@@ -35,7 +35,7 @@ window.BriefRecording = (function () {
         s.gone = now(); s.at = [o.u, o.v]; s.color = o.Color;
         var r = s.row; r.lost.push(s);
         if (r.d.k !== 'gone') return;
-        if (r.lost.length === r.slots.length) finish(r); else on.part(r.key, r.lost.length, r.slots.length);
+        if (r.lost.length === r.slots.length) finish(r); else on.part(r.key, r.lost.length, r.slots.length, now());
       });
     }
     function claim(o) {   // the unit the mission placed here: the nearest free one of its type
@@ -72,7 +72,7 @@ window.BriefRecording = (function () {
         if (r.done !== null || !open(r.d.gate)) return;
         if (r.d.k === 'near') {
           r.slots.forEach(function (s, i) { if (s.obj && s.gone === null && s.obj.u != null && Math.hypot(s.obj.u - o.u, s.obj.v - o.v, s.obj.h - o.h) < r.d.r) r.hit[i] = 1; });
-          if (Object.keys(r.hit).length >= r.d.need) finish(r);
+          if (Object.keys(r.hit).length >= r.d.need) { r.pilot = o.Pilot; finish(r); }
           return;
         }
         // the game completes a point just after the closest approach, not on entering its range (fact obj.reach-closest-approach)
@@ -80,7 +80,7 @@ window.BriefRecording = (function () {
           if (r.hit[i] || (r.d.order === 'in_order' && i !== r.next)) return;
           var d = Math.hypot(o.u - p[0], o.h - p[1], o.v - p[2]), c = (o.close = o.close || {}), k = r.key + ':' + i;
           if (d < p[3] && !(c[k] <= d)) { c[k] = d; return; }
-          if (c[k] != null && d > c[k] + 5) { r.hit[i] = 1; r.next = i + 1; }
+          if (c[k] != null && d > c[k] + 5) { r.hit[i] = 1; r.next = i + 1; r.pilot = o.Pilot; if (r.d.need > 1) on.part(r.key, Object.keys(r.hit).length, r.d.need, now()); }
         });
         if (Object.keys(r.hit).length >= r.d.need) finish(r);
       });
@@ -146,6 +146,8 @@ window.BriefRecording = (function () {
       // {you, ally, ai, unknown}: how many of the row's units each accounts for
       credit: function (key) {
         var r = rows[key], out = { you: 0, ally: 0, ai: 0, unknown: 0 };
+        if (r && r.d.k === 'own') { if (r.done !== null) out.ai = 1; return out; }   // ground forces take a base
+        if (r && r.d.k !== 'gone') { if (r.pilot) out[r.pilot === S.author ? 'you' : 'ally'] = Object.keys(r.hit).length; return out; }
         if (r) r.lost.forEach(function (s) {
           var best = null, bd = HIT;
           S.weapons.forEach(function (w) {

@@ -1017,7 +1017,9 @@ REC_PROBE = r"""<script>
   files.items.add(new File([RECORDING], 'Tacview-1-x.acmi')); pick.files = files.files; pick.dispatchEvent(new Event('change'));
   setTimeout(function () {
     var cfg = JSON.parse(document.getElementById('brief-data').textContent), st = JSON.parse(localStorage.getItem(cfg.key)) || {}, pre = document.createElement('pre');
-    pre.id = 'probe-out'; pre.textContent = JSON.stringify({ kills: st.kills, by: st.by, clock: st.clock && st.clock.acc, says: document.querySelector('#rec-box p').textContent });
+    pre.id = 'probe-out'; pre.textContent = JSON.stringify({ kills: st.kills, by: st.by, clock: st.clock && st.clock.acc, says: document.querySelector('#rec-box p').textContent,
+      badges: Object.fromEntries([...document.querySelectorAll('tr[data-row]')].map(function (e) { var b = e.querySelector('.badge'); return [e.dataset.row, b ? b.textContent : '']; })),
+      bars: Object.fromEntries([...document.querySelectorAll('tr[data-row] .prog')].map(function (e) { return [e.closest('tr').dataset.row, [e.style.width, e.lastChild.style.width]]; })) });
     document.body.appendChild(pre);
   }, 1500);
 })();
@@ -1025,7 +1027,7 @@ REC_PROBE = r"""<script>
 
 
 def _recording(track, title, hits):
-    """A made-up recording: every tracked unit in place from the start; hits: {row key: (seconds, the shooter's object id)}, the unit gone with a missile beside it."""
+    """A made-up recording: every tracked unit in place from the start; hits: {row key: (seconds, the shooter's object id[, how many of its units])}, the unit gone with a missile beside it."""
     place = lambda x, z, h=100: f"T=0|0|{h}|0|0|0|{x}|{z}|0"
     out = ["\ufeffFileType=text/acmi/tacview", "FileVersion=2.2", "0,Author=Tester", f"0,Title={title}", "#500",
            f"A1,{place(90000, 90000)},Type=Air+FixedWing,Name=Fighter1,Color=Violet,Pilot=Tester", f"A2,{place(80000, 80000)},Type=Air+FixedWing,Name=CAS1,Color=Violet"]
@@ -1035,10 +1037,10 @@ def _recording(track, title, hits):
             n += 1
             units.setdefault(key, []).append((f"{n:X}", x, z))
             out.append(f"{n:X},{place(x, z)},Type=Ground+Vehicle,Name={typ},Color=Orange")
-    for key, (t, by) in sorted(hits.items(), key=lambda kv: kv[1][0]):
+    for key, (t, by, *some) in sorted(hits.items(), key=lambda kv: kv[1][0]):
         x0 = 90000 if by == "A1" else 80000
         out += [f"#{500 + t - 5}", f"F{by},{place(x0, x0)},Type=Weapon+Missile,Name=AGM1,Color=Violet"]
-        for uid, x, z in units[key]:
+        for uid, x, z in units[key][:some[0] if some else None]:
             out += [f"#{500 + t}", f"F{by},{place(x, z)}", f"-{uid}"]
         out.append(f"-F{by}")
     return "\n".join(out + ["#700", ""])
@@ -1050,7 +1052,8 @@ def test_a_finished_recording_marks_the_page(island, tmp_path, title, found):
     data = briefing.view(*island, "full")
     track = json.loads(data["data_json"])["track"]
     keys = [k for k in track["rows"] if k.startswith("t")][:2]
-    text = _recording(track if found else {"rows": {}}, title, {keys[0]: (60, "A1"), keys[1]: (90, "A2")} if found else {})
+    begun = next(k for k, row in track["rows"].items() if k not in keys and len(row.get("m", [])) > 1)   # one of its units gone, by friendly forces
+    text = _recording(track if found else {"rows": {}}, title, {keys[0]: (60, "A1"), keys[1]: (90, "A2"), begun: (120, "A2", 1)} if found else {})
     page = briefing.render(data).replace("</body>", REC_PROBE.replace("RECORDING", json.dumps(text)) + "</body>")
     f = tmp_path / "p.html"
     f.write_text(page, encoding="utf-8")
@@ -1062,3 +1065,6 @@ def test_a_finished_recording_marks_the_page(island, tmp_path, title, found):
         return
     assert out["kills"] == {keys[0]: 60, keys[1]: 90} and out["clock"] == 200
     assert out["by"][keys[0]]["you"] == len(track["rows"][keys[0]]["m"]) and out["by"][keys[1]]["ai"] == len(track["rows"][keys[1]]["m"])
+    assert out["badges"][keys[0]] == "YOU" and out["badges"][keys[1]] == "FRIENDLY" and not out["badges"][begun]
+    (width, striped), = [out["bars"].pop(begun)]
+    assert float(width[:-1]) == pytest.approx(100 / len(track["rows"][begun]["m"]), abs=0.1) and striped == "100%" and not out["bars"]

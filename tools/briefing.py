@@ -1047,7 +1047,7 @@ def _timebar(f, phases):
         labels.append({"slot": f"{x:.2f}", "w": f"{w:.2f}", "label": e["label"], "title": e["title"], "cls": e["cls"], "id": e["id"]})
         for x1, y1, x2, y2 in ((m, 0, m, y), (m, y, x, y), (x, y, x, band)):
             if (x1, y1) != (x2, y2):
-                legs.append({"x1": f"{x1:.2f}", "y1": y1, "x2": f"{x2:.2f}", "y2": y2, "cls": e["cls"]})
+                legs.append({"x1": f"{x1:.2f}", "y1": y1, "x2": f"{x2:.2f}", "y2": y2, "cls": e["cls"], "id": e["id"]})
     return {"ticks": ticks, "segments": segments, "events": events, "labels": labels, "legs": legs, "band": band}, scale
 
 

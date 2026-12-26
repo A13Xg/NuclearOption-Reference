@@ -231,6 +231,11 @@ Every id in `phases` and `targets` must exist in the mission. Every text field i
   change colour; a point is reached just after the closest approach, once its task has started. Who did it is an estimate from the nearest
   weapon and its shooter. Spotting, sorties and sub-tasks are not in a recording and stay with the player. A recording of another mission is
   refused; a new recording starts a clean board. While it follows, `#live-box` shows how far the page is behind.
+- **Look of a mark**: a task under way (some of its units gone) fills its row, its stretch of the time bar and a ring on the large map in the
+  objective's colour (`.prog`): solid for the player's share, striped for friendly forces, with a slow faint shimmer that stops for
+  readers who ask for less motion. A finished row is grey and crossed out; only its tick keeps the colour: filled = the player, outlined =
+  friendly forces, split = both, dashed `?` = not known. A name tag (`YOU`, `FRIENDLY`, `UNKNOWN`, and `BY HAND` once a recording is in use)
+  stands before the time. On paper the bars are left out.
 - **Print**: `#print-btn` adds `print-mode` to `<html>`, calls `window.print()`, and removes it on
   `afterprint`.
 - **Pop-out map**: `#mapbox`, a layer outside the sheet, so it never changes the fit. The engine writes the ground, towns, roads and
