@@ -118,10 +118,11 @@ class Labels:
 # ---- the drawing ----------------------------------------------------------------------------------------------------------------------------------
 def draw(map_name, size, marks, start, rings, airbases):
     """marks: [{x, z, cls: tgt|opt|prot|other, text, name}] in the order they matter; start: {x, z, short} or None;
-    rings: [{x, z, r, ir}] in metres; airbases: {name the game shows: "own" | "enemy"}. Returns (svg, grid text)."""
+    rings: [{x, z, r, ir}] in metres; airbases: {name the game shows: "own" | "enemy"}. A mark of class "other" with frame: True also sets the frame.
+    Returns (svg, grid text, the rings that reach into the frame)."""
     W, H, fs = size
     key = maps.canonical(map_name)
-    pts = [(m["x"], m["z"]) for m in marks if m["cls"] != "other" or not any(q["cls"] != "other" for q in marks)] + ([(start["x"], start["z"])] if start else [])   # what the player flies for sets the frame
+    pts = [(m["x"], m["z"]) for m in marks if m["cls"] != "other" or m.get("frame") or not any(q["cls"] != "other" for q in marks)] + ([(start["x"], start["z"])] if start else [])   # what the player flies for sets the frame
     pts = pts or [(0.0, 0.0)]
     x0, x1 = min(p[0] for p in pts), max(p[0] for p in pts)
     z0, z1 = min(p[1] for p in pts), max(p[1] for p in pts)
@@ -220,4 +221,5 @@ def draw(map_name, size, marks, start, rings, airbases):
               f'<text class="m-ink" x="{fs + bar / 2:.1f}" y="{H - fs * 2.1:.1f}" font-size="{fs * .8:.1f}" text-anchor="middle">{step} km</text></g>')
     el.append(f'<g transform="translate({W - fs * 1.4:.1f} {fs * 1.9:.1f})"><path class="m-ink" d="M0 {-fs * 1.4:.1f}L{fs * .45:.1f} 0H{-fs * .45:.1f}Z"/>'
               f'<text class="m-ink" x="0" y="{fs:.1f}" font-size="{fs * .85:.1f}" text-anchor="middle">N</text></g></svg>')
-    return "".join(el), f"grid {step} km"
+    inside = [r for r in rings if math.hypot(max(0.0, -sx(r["x"]), sx(r["x"]) - W), max(0.0, -sy(r["z"]), sy(r["z"]) - H)) <= r["r"] * k]
+    return "".join(el), f"grid {step} km", inside

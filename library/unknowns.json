@@ -364,7 +364,7 @@
   },
   {
    "id": "unk.player-aircraft-types",
-   "text": "An air start of the player in aircraft types other than Fighter1, CAS1, AttackHelo1, trainer (ai.player-trainer-air-start) and CargoJet1 (ai.player-cargojet-air-start).",
+   "text": "An air start of the player in aircraft types other than Fighter1, CAS1, AttackHelo1, trainer (ai.player-trainer-air-start), CargoJet1 (ai.player-cargojet-air-start) and Darkreach (ai.player-darkreach-air-start).",
    "entities": [
     "aircraft"
    ],

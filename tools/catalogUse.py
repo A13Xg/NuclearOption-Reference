@@ -447,6 +447,10 @@ def print_catalog_entry(e):
     print("  " + "; ".join(fields))
     print("  summary: " + e["summary"])
     st = e.get("stats", {})
+    if st.get("armor_tier_effectiveness") is not None and st.get("pierce_damage"):
+        t = st["armor_tier_effectiveness"]
+        print(f"  armour rating: {t:g} (a target's armour tier is in its own entry); " + ("rated for every armour tier played, tier 8 bunkers included" if t >= 8 else
+              "below tier 8: weapons rated under 8 never destroyed a tier-8 bunker in play"))
     if st.get("weapons"):
         print("  weapons (the game's WeaponInfo target requirements; use \"NAME\" shows every unit that carries one):")
         for w in st["weapons"]:
@@ -854,6 +858,8 @@ def cmd_threats(a):
         spec = json.load(sys.stdin if a.spec == "-" else open(a.spec, encoding="utf-8"))
     except (OSError, ValueError) as ex:
         die(f"threats: cannot read the spec {a.spec}: {ex}")
+    if isinstance(spec, dict):
+        spec.setdefault("name", "threats")   # build takes the name from the command line, so a spec file may have none
     try:
         mission = compile_spec(spec)["mission"]
     except SpecError as ex:
@@ -866,7 +872,9 @@ def cmd_threats(a):
     y = a.alt if a.asl else ground + a.alt
     agl = y - ground
     rows, skipped = [], 0
-    for u in analysis.units(mission):
+    us = analysis.units(mission)
+    blind = analysis.blind_launchers(us)
+    for u in us:
         if u["list"] == "aircraft":
             skipped += 1
             continue
@@ -882,7 +890,7 @@ def cmd_threats(a):
             los = analysis.line_of_sight(mp, (u["x"], u["y"] + 3.0, u["z"]), pt) if w["los"] else None
             rows.append({"unit": u["id"], "type": u["type"], "faction": u["faction"] or "Neutral", "weapon": w["name"], "category": w["category"], "distance_m": round(d),
                          "range_m": [w["min_range_m"], w["range_m"]], "target_altitude_m": list(w["alt_m"]), "target_max_speed_ms": w["max_target_speed"],
-                         "anti_air": w["anti_air"], "line_of_sight": los})
+                         "anti_air": w["anti_air"], "line_of_sight": los, "no_radar": u["id"] in blind})
     rows.sort(key=lambda r: (r["line_of_sight"] is False, -r["anti_air"], r["distance_m"]))
     if a.json:
         return out({"map": mp, "x": a.x, "z": a.z, "ground_m": round(ground, 1), "alt_m": round(y, 1), "agl_m": round(agl, 1), "radius_m": a.radius, "reach": rows, "aircraft_not_counted": skipped})
@@ -894,7 +902,7 @@ def cmd_threats(a):
         sight = "" if r["line_of_sight"] is None else (" line of sight" if r["line_of_sight"] else " NO line of sight over the ground grid")
         speed = f", targets up to {r['target_max_speed_ms']:,.0f} m/s" if r["target_max_speed_ms"] < 100000 else ""
         print(f"  {r['unit']:28} {r['faction']:8} {r['weapon']:22} {r['distance_m'] / 1000:5.1f} km of {r['range_m'][0] / 1000:g}-{r['range_m'][1] / 1000:g} km, "
-              f"altitude band {r['target_altitude_m'][0]:,.0f}-{r['target_altitude_m'][1]:,.0f} m{speed};{sight}")
+              f"altitude band {r['target_altitude_m'][0]:,.0f}-{r['target_altitude_m'][1]:,.0f} m{speed};{sight}" + ("; NO RADAR truck within 275 m: such a launcher never fired in play" if r["no_radar"] else ""))
     print(f"  every unit of the spec counts from the start, also one an event spawns later; aircraft ({skipped}) are not counted: they move")
 
 

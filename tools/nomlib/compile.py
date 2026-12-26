@@ -368,6 +368,8 @@ class Compiler:
                 return False
             if want != "water" and places.on_any_runway(self.map, x, z):   # the game's own runways (world/features.json): never a site on one
                 return False
+            if want == "land" and places.on_any_taxiway(self.map, x, z):   # nor where aircraft taxi
+                return False
             return not fits or fits(x, z)
         if want in ("road", "town"):
             pts = places.road_points(self.map, bridges=bool(at.get("bridges", False)))
@@ -452,7 +454,7 @@ class Compiler:
                                  f"check it still fits the plan (max_move limits it)")
         return site
 
-    PLAYER_AIR_START_SEEN = ("Fighter1", "CAS1", "AttackHelo1", "CargoJet1")
+    PLAYER_AIR_START_SEEN = ("Fighter1", "CAS1", "AttackHelo1", "CargoJet1", "Darkreach")
 
     # unknowns that apply only in a case the build checks for itself (an aircraft on the ground, an Ignus airbase, ...): not listed for every use of the component
     CONDITIONAL_UNKNOWNS = ("unk.ground-start", "unk.player-aircraft-types", "unk.spawn-points", "unk.ignus-airbase-owner", "unk.sam-network", "unk.auto-town", "unk.auto-apron",
@@ -1201,11 +1203,35 @@ class Compiler:
             used = sorted({n for n in _airbase_names(spec) if n in native})
             if used:
                 self.rely(None, ", ".join(used), "unk.ignus-airbase-owner")
+        self.rely_on_settings(spec, has_player, pl)
         if pl is not None and not has_player and vm.player_spawn_status(m) == "potential":
             self.rely(None, "player (no aircraft placed: the player spawns at an airbase or ship of their faction that was never tested as a spawn)", "unk.spawn-points")
         if self.problems:
             raise SpecError(self.problems)
         return m
+
+    ECONOMY_FIELDS = ("startingBalance", "regularIncome", "killReward", "AIAircraftLimit", "supplies", "extraReservesPerPlayer", "reserveAirframes", "playerJoinAllowance")
+
+    def rely_on_settings(self, spec, has_player, pl):
+        """What the faction settings and a player who picks an aircraft rest on: open questions no single unit or event carries."""
+        for fac, s in ((spec.get("settings") or {}).get("factions") or {}).items():
+            if not isinstance(s, dict):
+                continue
+            used = [k for k in self.ECONOMY_FIELDS if s.get(k)]
+            if used:
+                self.rely(None, f"settings.factions.{fac} ({', '.join(used)})", "unk.economy")
+            if any((s.get("restrictions") or {}).values()):
+                self.rely(None, f"settings.factions.{fac}.restrictions", "unk.restrictions-purchase")
+            if {"airSkillMultiplier", "surfaceSkillMultiplier"} & set(s):
+                self.rely(None, f"settings.factions.{fac} (skill multipliers)", "unk.ai-skill")
+        if pl is None or has_player:
+            return
+        self.rely(None, "player (no aircraft placed: the player picks one at a spawn)", "unk.player-aircraft-choice")
+        side = pl.get("faction")
+        for ab in spec.get("airbases", []):
+            if isinstance(ab, dict) and ab.get("owner") not in (side, None) and any(
+                    ab.get("name") in (e.get("when") or {}).get("captured", []) for e in spec.get("events", []) if isinstance(e, dict) and isinstance((e.get("when") or {}).get("captured"), list)):
+                self.rely(None, f"player (spawning at {ab['name']} once it is captured)", "unk.spawn-points")
 
     def placement_rows(self, objectives):
         """One row per placed unit: final position, grid, ground height, relief, and the distance to the nearest objective that names it."""

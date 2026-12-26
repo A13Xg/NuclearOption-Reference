@@ -26,6 +26,10 @@ TURN_GROUND_S = 300.0
 # Measurement for comparison: about 105 s on the ground at Maris Airport in play; the default leaves room for the approach and the taxi.
 # Was 180 s until December 2026.
 
+STRIKE_SLACK_S = 15.0
+# design default: how much too early a scripted strike report may come before the `strike-report` finding names it. The estimate has everyone fly
+# straight at the speed they start with, so a few seconds mean nothing. Not measured.
+
 # ---- the compiler (nomlib/compile.py) ---------------------------------------------------------------------------------------------------------
 AIR_START_AGL_M = 5000.0
 # design default (owner decision, 2026-12-09): an aircraft spawned in the air with neither alt nor agl starts this many metres above the ground,

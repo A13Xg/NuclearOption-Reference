@@ -37,7 +37,7 @@ def airbase_capabilities(map_name, airbase, aircraft_type):
     land = _load(LANDINGS)
     out = {}
     if aircraft_type in land["seen_at_rest"].get(airbase, []):
-        out["can_ai_land"] = {"answer": "yes", "basis": f"{aircraft_type} was seen to come to rest at {airbase} after being placed 8 km away with no orders", "evidence": LANDINGS + " seen_at_rest"}
+        out["can_ai_land"] = {"answer": "yes", "basis": f"{aircraft_type} was seen to come to rest at {airbase} and be removed there", "evidence": LANDINGS + " seen_at_rest"}
     elif aircraft_type in land["seen_destroyed_when_only_airbase"]["types_by_airbase"].get(airbase, []):
         out["can_ai_land"] = {"answer": "no", "basis": f"{aircraft_type} was destroyed about 19 s after the start when {airbase} was the only airbase its faction owned: it does not use it", "evidence": LANDINGS + " seen_destroyed_when_only_airbase"}
     else:

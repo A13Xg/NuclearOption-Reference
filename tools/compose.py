@@ -6,7 +6,7 @@
               far beyond the outermost objective, a gun outward of each objective. Bearings are compass degrees (0 north, 90 east); --from is where the attacker comes from. --open-flank leaves that side without a belt.
               The unit types are the faction's own: roles() takes them from the game's platoons (registries/faction-use.json). --avoid puts `avoid: [IDS]` in every
               auto site, so the compiler keeps each one clear (avoid_m, default nomlib/defaults.py AVOID_M) of those units, groups or events' points.
-  sites   --id ID --faction F --type T --count N --at X Z --radius R --spacing D [--map M] [--relief R] [--spec FILE --avoid ID ...] [--avoid-m M]
+  sites   --id ID --faction F --type T --count N --at X Z --radius R --spacing D [--map M] [--relief R] [--min-height M] [--spec FILE --avoid ID ...] [--avoid-m M]
               A budget: N sites of one type inside the circle, each at least D m from the others, on flat land (open water for a ship). It places what fits
               and reports placed against asked (exit 1 when fewer fit); it never widens the area or the spacing by itself. A StratoLance launcher (SAMTrailer1,
               Truck2-RSAM) gets the faction's radar truck 40 m away. --avoid keeps every site avoid-m from those units, groups or events of the spec FILE.
@@ -187,7 +187,7 @@ def avoid_points(spec, ids):
     return out
 
 
-def sites(id, faction, type, count, centre, radius, spacing, map_name="Terrain1", avoid=None, avoid_m=AVOID_M, relief=12.0, airbase_clear=1000.0, step=250):
+def sites(id, faction, type, count, centre, radius, spacing, map_name="Terrain1", avoid=None, avoid_m=AVOID_M, relief=12.0, airbase_clear=1000.0, step=250, min_height=None):
     """A placement budget: up to `count` sites of `type` inside the circle (centre, radius), each at least `spacing` m from the others, on flat land (open water
     for a ship type). Places what fits, nearest the centre first, and never widens the area or relaxes the spacing. `avoid` is a list of (x, z) points (or
     {id: [(x, z)]} from avoid_points) every site keeps `avoid_m` from. A StratoLance launcher gets the faction's radar truck 40 m away (roles()["EARLY"]).
@@ -208,7 +208,7 @@ def sites(id, faction, type, count, centre, radius, spacing, map_name="Terrain1"
             if d > radius or not terrain.in_bounds(map_name, x, z):
                 continue
             ok = terrain.is_open_water(map_name, x, z, 100.0) if kind == "ship" else terrain.is_flat_land(map_name, x, z, max_relief=relief)
-            if not ok:
+            if not ok or (min_height is not None and terrain.height_at(map_name, x, z) < min_height):
                 continue
             n_ground += 1
             if any(math.hypot(x - a, z - b) < avoid_m for a, b in pts) or any(math.hypot(x - a, z - b) < airbase_clear for a, b in bases):
@@ -233,7 +233,8 @@ def sites(id, faction, type, count, centre, radius, spacing, map_name="Terrain1"
     where = f"within {radius:.0f} m of ({c[0]:.0f}, {c[1]:.0f}), at least {spacing:.0f} m apart"
     report = f"placed {len(chosen)} of {count} {type} sites {where}" + (f", each with a {radar} radar truck 40 m away" if radar else "")
     if len(chosen) < count:
-        report += (f"; {count - len(chosen)} did not fit: {n_ground} {'open-water' if kind == 'ship' else 'flat-land'} points in the area (on a {step} m grid), "
+        report += (f"; {count - len(chosen)} did not fit: {n_ground} {'open-water' if kind == 'ship' else 'flat-land'} points"
+                   f"{f' at {min_height:g} m or higher' if min_height is not None else ''} in the area (on a {step} m grid), "
                    f"{n_clear} of them clear of airbases" + (f" and {avoid_m:.0f} m from what avoid names" if pts else "") +
                    ". Widen the area, lower the spacing or ask for fewer: the tool does not do it for you")
     return {"asked": count, "placed": len(chosen), "units": units, "sites": [{"x": int(x), "z": int(z)} for x, z in chosen], "report": report}
@@ -347,6 +348,7 @@ def main(argv=None):
     b.add_argument("--spacing", type=float, required=True, help="the least distance (m) between two sites")
     b.add_argument("--map", default="Terrain1")
     b.add_argument("--relief", type=float, default=12.0, help="the relief allowed within 60 m (default 12)")
+    b.add_argument("--min-height", type=float, metavar="M", help="only ground at least this high above the sea (a site on a mountain)")
     b.add_argument("--spec", help="the spec whose units, groups or events --avoid names")
     b.add_argument("--avoid", nargs="+", metavar="ID", default=[])
     b.add_argument("--avoid-m", type=float, default=AVOID_M)
@@ -395,7 +397,7 @@ def main(argv=None):
             if a.avoid:
                 with open(a.spec, encoding="utf-8-sig") as fh:
                     pts = avoid_points(json.load(fh), a.avoid)
-            out = sites(a.id, a.faction, a.type, a.count, (a.at[0], a.at[1]), a.radius, a.spacing, a.map, pts, a.avoid_m, a.relief)
+            out = sites(a.id, a.faction, a.type, a.count, (a.at[0], a.at[1]), a.radius, a.spacing, a.map, pts, a.avoid_m, a.relief, min_height=a.min_height)
         except (ValueError, OSError) as e:
             print(e, file=sys.stderr)
             return 1

@@ -286,3 +286,32 @@ def test_an_escort_is_rated_by_its_largest_raid():
     (row,) = analysis.raids(us, "Boscali")
     assert row["score"] == 2 and row["rating"] == "normal"
     assert analysis.raids(us[3:], "Boscali") == []
+
+
+def _wingman_strike(seconds, message="Hammer Trail. Two weapons on the depot, good impacts.", trail=True):
+    """The player destroys a truck 25 km ahead; `seconds` later the script removes a bunker beside it and credits a bomber 40 km behind the player."""
+    s = spec_with(units=[
+        {"kind": "vehicle", "id": "Truck", "type": "Truck2-T", "faction": "Primeva", "at": {"auto": "land", "near": NEAR}},
+        {"kind": "building", "id": "Depot", "type": "ammunitionBunker", "faction": "Primeva", "at": {"auto": "land", "near": {"x": -29000, "z": 25000}}}],
+        events=[{"id": "Kill the truck", "when": {"destroyed": ["Truck"]}, "do": [{"message": "Good hit."}]},
+                {"id": "Depot strike", "after": "Kill the truck", "when": {"seconds": seconds}, "do": [{"remove": ["Depot"]}, {"message": message}]},
+                {"id": "Clock", "when": {"seconds": 1200}, "do": [{"end": {"result": "Defeat"}}]}])
+    s["player"]["aircraft"].update(at={"x": -30000, "z": 0}, speed=200)
+    if trail:
+        s["units"].append({"kind": "aircraft", "id": "Hammer Trail", "type": "Darkreach", "faction": "Boscali", "at": {"x": -30000, "z": -40000}, "alt": 6000, "heading": 0,
+                           "speed": 200, "loadout": ["bomb_penetrator1_internalx3", "", "", ""]})
+    return findings(s, "strike-report")
+
+
+def test_a_strike_report_before_its_aircraft_can_be_in_range():   # control test: "ten more weapons" while the bombers were 11 km short
+    out = _wingman_strike(45)
+    assert len(out) == 1 and "'Depot strike'" in out[0] and "Hammer Trail" in out[0]
+    need = int(out[0].split("at least ")[1].split()[0])
+    assert 160 <= need <= 200   # 40 km more than the player flew, less the bomb's 5 km, at 200 m/s
+    assert _wingman_strike(need) == []
+
+
+def test_a_strike_report_that_credits_no_aircraft_is_left_alone():
+    assert _wingman_strike(45, "Overlord to all. Tomahawks are impacting at the depot.") == []
+    assert _wingman_strike(45, "Hammer Trail, Overlord. Cruise missiles are impacting at the depot.") == []
+    assert _wingman_strike(45, trail=False) == []

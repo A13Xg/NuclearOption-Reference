@@ -675,7 +675,7 @@ def cmd_build(a):
     print(verification.to_text(rep, f"work/{a.name}/{a.name}.json", timeline=a.timeline))
     print_relies_and_placement(r["report"])
     if rows is not None:
-        print(intent.to_text(rows, "INTENT (what the spec says was asked)"))
+        print(intent.to_text(rows, "INTENT (what the spec says was asked; it cannot see what the intent block leaves out of the request)"))
         if not intent_ok:
             print('\nThe mission does not match its intent: change the spec, or if the difference is deliberate add intent.waive {"ITEM": "reason"} and tell the user why')
             sys.exit(1)

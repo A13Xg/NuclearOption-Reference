@@ -491,6 +491,11 @@ class Facts:
             return (float(q["x"]), float(q["z"])) if q else None
         return None
 
+    def blind_launchers(self):
+        """Placed StratoLance launchers with no radar truck near: none like it ever fired, so the map draws no range for them."""
+        from nomlib import analysis
+        return analysis.blind_launchers(analysis.units(self.mission))
+
     def late(self, uid):
         """True for a unit an event brings in after the opening: the brief does not give it away."""
         e = self.arrivals.get(uid)
@@ -599,7 +604,7 @@ HELP = {
               "pace (optional pacing mark such as ~15:00, or ''), steps (2-4 sub-tasks of a specialised task, needed only when a smaller "
               "variant than the mission calls for is forced: they share the task's time)",
     "targets": "per target unit or group id: label (what the player calls it) and note (why it matters, 30 characters at most; '' to leave it out)",
-    "sites": "optional names for places on the map: [{label: SITE A, at: a target or enemy unit id}]; the dot holding that unit gets the name",
+    "sites": "optional names for places on the map: [{label: SITE A, at: a target or enemy unit id}]; the dot holding that unit gets the name, and a unit with no dot of its own (a site others strike) gets one",
     "rearm": "where and how to rearm, or '' when the player cannot",
     "surprises": "the page keeps later waves, arrivals and radio calls to itself: do not give them away in your words either",
     "success": "one sentence: what Mission Success takes",
@@ -807,6 +812,11 @@ def warnings(spec, mission, brief, variant=None):
     for e in f.failure_events:
         if e["id"] in brief.get("phases", {}) and e not in f.phases:
             out.append(f"phases.{e['id']}: this event ends the mission in failure, so it is shown under the ways to fail and not as a phase: its text is not used")
+    shown = {r for e in f.phases for r in f.rows_of(e)} | set(f.protected()) | {x["at"] for x in brief.get("sites", [])}
+    struck = {str(x) for e in f.events for a in _list(e.get("do")) if isinstance(a, dict) for x in _list(a.get("remove"))}
+    unseen = [uid for uid in f.enemy_ids() if uid in struck and uid not in shown and not f.armed_types(uid) and not f.late(uid)]
+    if unseen:
+        out.append(f"sites: the mission strikes {', '.join(unseen)} by event, but the map does not show it: if the briefing speaks of the place, name it in sites")
     on_board = f.carried()
     if on_board:
         for item in brief.get("loadout", []):
@@ -895,29 +905,32 @@ def _map(f, rows, others, start, size, names):
         p = f.position(uid)
         if p:
             marks.append({"x": p[0], "z": p[1], "cls": "other", "text": "", "name": names.get(uid, "")})
+    drawn = {r["unit"] for r in rows} | set(f.protected()) | set(others)
+    for uid, label in names.items():   # a site the brief names that is no target of the player's: on the map all the same
+        p = f.position(uid)
+        if p and uid not in drawn and not f.late(uid):
+            marks.append({"x": p[0], "z": p[1], "cls": "other", "text": "", "name": label, "frame": True})
     # air-defence rings, one per type and site
-    rings, seen, legend = [], [], []
+    rings, seen = [], []
+    blind = f.blind_launchers()
     for name, typ, fac, kind, u in f.placed:
-        if fac == f.faction or f.late(name) or f.late(re.sub(r"_\d+$", "", name)):
+        if fac == f.faction or name in blind or f.late(name) or f.late(re.sub(r"_\d+$", "", name)):
             continue
         launchers = [w for w in f.aa_weapons(typ) if w.get("kind") == "launcher"] if kind != "aircraft" else []
         if not launchers:
             continue
         w = max(launchers, key=lambda w: w["range_m"][1])
-        item = (w["range_m"][1], w["name"], f.is_ir(typ))
-        if item not in legend:
-            legend.append(item)
         p = f.pos[name]
         if not any(t == typ and math.dist(p, q) < 1500 for t, q in seen):
             seen.append((typ, p))
-            rings.append({"x": p[0], "z": p[1], "r": w["range_m"][1], "ir": f.is_ir(typ)})
+            rings.append({"x": p[0], "z": p[1], "r": w["range_m"][1], "ir": f.is_ir(typ), "weapon": w["name"]})
     bases = {}
     for ab in f.spec.get("airbases", []):
         e = native_airbase(ab.get("name")) if isinstance(ab, dict) else None
         if e and ab.get("owner"):
             bases[e["name"]] = "own" if ab["owner"] == f.faction else "enemy"
-    svg, grid_text = briefmap.draw(f.spec.get("map", ""), size, marks, start, rings, bases)
-    return svg, grid_text, [{"weapon": n, "range": f"{km(r)} km", "cls": "warn" if ir else "bad"} for r, n, ir in sorted(legend)]
+    svg, grid_text, shown = briefmap.draw(f.spec.get("map", ""), size, marks, start, rings, bases)
+    return svg, grid_text, [{"weapon": n, "range": f"{km(r)} km", "cls": "warn" if ir else "bad"} for r, n, ir in sorted({(r["r"], r["weapon"], r["ir"]) for r in shown})]
 
 
 def _full_map_height(b, n_rows, n_groups, calls, n_limfacs):
@@ -1094,7 +1107,7 @@ def view(spec, mission, brief, variant=None, small_map=False):
                        "rows": prow, "need": f.need_of(e, len(prow)),
                        "need_text": "" if f.need_of(e, len(prow)) == len(prow) else f"any {f.need_of(e, len(prow))} of {len(prow)}"})
     # every other armed enemy, one row per type (and per name the brief gives), the longest reach first
-    kept = {}
+    kept, blind = {}, f.blind_launchers()
     for uid in guards:
         armed = f.armed_types(uid)
         for typ in armed:   # a mixed group gets a row per type, so that its air defence is not taken for another tank
@@ -1106,7 +1119,8 @@ def view(spec, mission, brief, variant=None, small_map=False):
         w = max(aa, key=lambda w: w["range_m"][1]) if aa else None
         n_units = sum(f.armed_types(u)[typ] for u in uids)
         spots = list(dict.fromkeys(here(f.position(u)) for u in uids if f.position(u)))
-        note = next((b["targets"][u]["note"] for u in uids if b["targets"].get(u, {}).get("note")), "") or (f"{w['name']} {range_text(w['range_m'])}" if w else "")
+        silent = all(m in blind for u in uids for m in f.members(u))
+        note = next((b["targets"][u]["note"] for u in uids if b["targets"].get(u, {}).get("note")), "") or ("no radar: should not fire" if silent else f"{w['name']} {range_text(w['range_m'])}" if w else "")
         extras.append({"reach": w["range_m"][1] if w else 0, "n": "", "req": False, "label": f"{n_units}x {label}" if n_units > 1 else label, "unit": ", ".join(uids),
                        "near": ", ".join(spots[:2]) + (f" +{len(spots) - 2}" if len(spots) > 2 else ""), "spots": ", ".join(spots),
                        "note": note, "has_note": True})

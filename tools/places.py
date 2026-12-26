@@ -271,6 +271,12 @@ def on_any_runway(map_name, x, z, clear=APRON_RUNWAY_CLEAR_M):
     return any(_seg_dist(x, z, r["start"][:2], r["end"][:2]) < r["width_m"] / 2 + clear for f in features(map_name)["airbases"] for r in f["runways"])
 
 
+def on_any_taxiway(map_name, x, z, clear=APRON_TAXI_CLEAR_M):
+    """True if (x, z) is within `clear` of a taxi line of one of the map's native airbases."""
+    return any(_seg_dist(x, z, p[:2], q[:2]) < clear for f in features(map_name)["airbases"] if math.hypot(x - f["center"][0], z - f["center"][1]) < 6000
+               for line in f["taxi_lines"] for p, q in zip(line, line[1:]))
+
+
 def on_airfield_paths(field, x, z, runway_clear=APRON_RUNWAY_CLEAR_M, taxi_clear=APRON_TAXI_CLEAR_M, point_clear=APRON_POINT_CLEAR_M):
     """True if (x, z) is on a runway (its width plus runway_clear each side), within taxi_clear of a taxi line, or within point_clear of a service
     point or vertical landing point of the airfield: everywhere its aircraft move or stop."""

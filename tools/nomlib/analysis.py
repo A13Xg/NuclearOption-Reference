@@ -10,10 +10,11 @@ import functools
 import json
 import math
 import os
+import re
 
 import grid
 from nomlib.catalog import weapon_label
-from nomlib.defaults import ALLY_EYE_M, ATTACK_AGL_M, CRUISE_MS, DENSE_SAM_COUNT, DENSE_SAM_M, SAM_MAST_M, TURN_GROUND_S
+from nomlib.defaults import ALLY_EYE_M, ATTACK_AGL_M, CRUISE_MS, DENSE_SAM_COUNT, DENSE_SAM_M, SAM_MAST_M, STRIKE_SLACK_S, TURN_GROUND_S
 import terrain
 import validate_mission as vm
 
@@ -195,6 +196,11 @@ def radar_too_far(u, us):
     """True when a StratoLance launcher has no radar truck of its faction within RADAR_NEAR_M (a radar at 0 m is near)."""
     d = radar_near(u, us)
     return d is None or d > RADAR_NEAR_M
+
+
+def blind_launchers(us):
+    """Ids of the StratoLance launchers without a radar truck of their faction within RADAR_NEAR_M: none like it ever fired."""
+    return {u["id"] for u in us if u["type"] in STRATOLANCE and radar_too_far(u, us)}
 
 
 def sam_sites(us):
@@ -853,6 +859,103 @@ def turnaround(mission, g, us, map_name):
     return out
 
 
+OTHER_SHOOTER = re.compile(r"\b(missiles?|tomahawks?|submarine|ships?|destroyer|frigate|corvette|carrier|artillery|howitzers?|rockets?)\b", re.I)   # a report that credits these is not about an aircraft
+
+
+def _start_speed(aircraft, info):
+    """The speed an aircraft is assumed to fly at: the one it starts with, else its top speed up to 250 m/s."""
+    return _num(aircraft.get("startingSpeed")) or min(info["speed_ms"] or 200.0, 250.0)
+
+
+def _expected(mission, us):
+    """fires(objective name) -> (seconds from mission start, player x, player z) when a player who flies straight from task to task completes it, or None when
+    that cannot be estimated. Timers add their seconds; DestroyUnits and ReachWaypoints of the player's faction add the flight there at the start speed."""
+    pl = next(u for u in us if u["player"])
+    speed = _start_speed(next(a for a in mission["aircraft"] if a.get("playerControlled")), pl["info"])
+    objs = {o["UniqueName"]: o for o in mission.get("objectives", []) if isinstance(o, dict)}
+    by_id = {u["id"]: u for u in us}
+    starts = {x["UniqueName"]: x.get("objectivesToStart", []) for x in mission.get("outcomes", []) if isinstance(x, dict) and x.get("Type") == "StartObjective"}
+    starters = {}
+    for name, o in objs.items():
+        for on in o.get("Outcomes", []):
+            for t in starts.get(on, []):
+                starters.setdefault(t, []).append(name)
+
+    def fires(name, path=()):
+        o = objs.get(name)
+        if o is None or name in path:
+            return None
+        if o.get("Type") == "None":
+            return (0.0, pl["x"], pl["z"]) if not starters.get(name) else None
+        before = [r for r in (fires(s, path + (name,)) for s in starters.get(name, [])) if r]
+        if not before:
+            return None
+        t, x, z = min(before)
+        if o.get("Type") == "WaitSeconds":
+            return t + _num(o.get("seconds")), x, z
+        if o.get("Faction") != pl["faction"]:
+            return None
+        if o.get("Type") == "DestroyUnits":
+            stops = [(by_id[i]["x"], by_id[i]["z"]) for i in o.get("targetUnits", []) if i in by_id]
+        elif o.get("Type") == "ReachWaypoints":
+            stops = [(_num(p.get("x")), _num(p.get("z"))) for p in ((w.get("position") or w.get("globalPosition") or {}) for w in o.get("waypoints", []))]
+        else:
+            return None
+        while stops:   # the nearest next, each time
+            n = min(stops, key=lambda q: math.hypot(q[0] - x, q[1] - z))
+            stops.remove(n)
+            t, x, z = t + math.hypot(n[0] - x, n[1] - z) / speed, n[0], n[1]
+        return t, x, z
+    return fires
+
+
+def strike_reports(mission, us):
+    """Scripted strikes reported before the aircraft they credit can be in range: a timer that removes enemy ground units and whose message names a group of
+    friendly AI aircraft (a word of its id) that carries a weapon for them. Everyone is assumed to fly straight at the start speed."""
+    pl = next((u for u in us if u["player"] and not u.get("stand_in")), None)
+    if not pl:
+        return []
+    outs = {o["UniqueName"]: o for o in mission.get("outcomes", []) if isinstance(o, dict)}
+    placed = {a.get("UniqueName"): a for a in mission.get("aircraft", []) if isinstance(a, dict)}
+    by_id = {u["id"]: u for u in us}
+    fires = _expected(mission, us)
+    out = []
+    for o in mission.get("objectives", []):
+        if o.get("Type") != "WaitSeconds":
+            continue
+        did = [outs[n] for n in o.get("Outcomes", []) if n in outs]
+        text = " ".join(str(x.get("Message", "")) for x in did if x.get("Type") == "ShowMessage")
+        gone = [by_id[i] for x in did if x.get("Type") == "RemoveUnit" for i in x.get("UnitsToRemove", []) if i in by_id]
+        gone = [u for u in gone if u["faction"] not in ("", pl["faction"]) and u["list"] in SURFACE_LISTS]
+        if not gone or not text or OTHER_SHOOTER.search(text):
+            continue
+        said = {w.lower() for w in re.findall(r"[^\W\d_]{4,}", text)}
+        when = fires(o["UniqueName"])
+        if when is None:
+            continue
+        best = None
+        for t in gone:
+            for sid in strikers(mission, us, pl["faction"], [t]):
+                u = by_id[sid]
+                if u["window"][0] is None or not said & {w.lower() for w in re.findall(r"[^\W\d_]{4,}", sid)}:
+                    continue
+                keys = [s.get("Key", "") for s in placed[sid]["savedLoadout"]["Selected"] if isinstance(s, dict)]
+                reach = max(p["range_m"] for p in loadout_profiles(u["type"], keys) if p["anti_surface"] >= 0.3 and (p["armour"] or 0.0) >= t["info"]["armor"])
+                speed = _start_speed(placed[sid], u["info"])
+                left = math.hypot(u["x"] - t["x"], u["z"] - t["z"]) - speed * max(0.0, when[0] - u["window"][0])
+                late = max(0.0, u["window"][0] - when[0]) + max(0.0, left - reach) / speed
+                if best is None or late < best[0]:
+                    best = (late, sid, t["id"], left, reach)
+        if best and best[0] > STRIKE_SLACK_S:
+            late, sid, tid, left, reach = best
+            need = math.ceil((_num(o.get("seconds")) + late) / 5) * 5
+            out.append({"check": "strike-report", "text": f"{o['UniqueName']!r} removes {tid} and reports the strike about {when[0]:.0f} s into the mission, but the nearest aircraft it names, {sid}, "
+                                                          f"is then still about {left / 1000:.0f} km away with a reach of {reach / 1000:g} km (everyone flying straight at the start speed). Word the report so that it "
+                                                          f"credits something off the map (missiles, another package). `seconds` of at least {need} only makes it possible, not true: in play six AI bombers sent at such "
+                                                          f"targets turned for home without a drop (fact ai.bombers-turned-home)"})
+    return out
+
+
 CARRIERS = ("AssaultCarrier1", "FleetCarrier1", "SmallCarrier1", "Destroyer1", "Frigate1")
 
 
@@ -897,7 +1000,7 @@ def playability(mission, g, ends=()):
         else:
             u["earliest"] = r.get("at") if r.get("at") is not None else r.get("earliest", 0.0)
     return (feasibility(mission, g, us, mp) + threats(mission, g, us, list(ends), mp) + start_exposure(mission, g, us, mp) + allies(mission, g, us, mp)
-            + events(mission, g, list(ends)) + sam_sites(us) + drone_radar(mission, us) + turnaround(mission, g, us, mp) + support(mission, g, us, mp) + difficulty(mission, g, us, mp)
+            + events(mission, g, list(ends)) + sam_sites(us) + drone_radar(mission, us) + turnaround(mission, g, us, mp) + strike_reports(mission, us) + support(mission, g, us, mp) + difficulty(mission, g, us, mp)
             + sam_density(mission, g, us, mp) + _depth(mission, g, us, mp))
 
 

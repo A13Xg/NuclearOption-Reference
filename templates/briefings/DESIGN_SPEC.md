@@ -188,7 +188,7 @@ Two sources, merged by the engine:
 | `roe` | 1-5 `{lead, text}`: a bold lead ("Fire in pairs.") and a short line | lead 28, text 140 |
 | `phases.ID` | per phase event id: `title`, `story`, `how`, `pace` (an optional pacing mark such as `~15:00`) | title 40, story 230, how 200 |
 | `targets.ID` | per target unit or group id: `label`, `note` (why it matters) | label 30, note 30 |
-| `sites` | 0-4 `{label, at}`: names for places on the map; the dot holding the unit `at` gets the label (`SITE A`) | label 10 |
+| `sites` | 0-4 `{label, at}`: names for places on the map; the dot holding the unit `at` gets the label (`SITE A`); a unit with no dot gets one | label 10 |
 | `rearm` | where and how to rearm, if the player can | 120 chars |
 | `success`, `failure` | one sentence each | 140 chars |
 | `fills` | 0-2 `{key, label}` | label 30 |

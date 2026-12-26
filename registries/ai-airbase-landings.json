@@ -1,5 +1,5 @@
 {
-  "description": "For a native airbase, the AI aircraft types seen to come to rest at it (stopped on the ground and then removed) after being placed 8 km away with no orders. Most aircraft had empty loadouts; an armed Fighter1 and an armed trainer with a tail hook also came to rest at Maris Airport. City Airport (Ignus Archipelago): an armed and an empty Fighter1 came to rest there within 100 s. On Heartland, an armed Fighter1 placed 5 km from each of seven airbases, all given to Boscali, came to rest and was removed at Vigil Cay Naval Airbase, Agrapol Airbase and Sandrift Airbase (three there); the one at North Boscali Airbase was on the ground and still rolling at the end. Fighter1 placed near K92 Highway Strip, Dustbowl Highway Strip and South Boscali General Aviation diverted to Sandrift (two) and Vigil Cay (one), so those three strips were not used by Fighter1. With each short strip as the only airbase for its faction, the listed unarmed types came to rest and were removed within 240 s. Darkreach, FastBomber1, Multirole1 (and Fighter1) were destroyed at about 19 s at all three; COIN, AttackHelo1 and SmallFighter1 were still moving at some when the mission ended (not listed). Sandrift, Vigil Cay Naval, Agrapol and North Boscali: eleven unarmed types placed 5 km away with the airbase the only one of the faction, 300 s; only types removed after coming to rest are listed.",
+  "description": "For a native airbase, the AI aircraft types seen to come to rest at it (stopped on the ground and then removed) after being placed 8 km away with no orders. Most aircraft had empty loadouts; an armed Fighter1 and an armed trainer with a tail hook also came to rest at Maris Airport. City Airport (Ignus Archipelago): an armed and an empty Fighter1 came to rest there within 100 s. On Heartland, an armed Fighter1 placed 5 km from each of seven airbases, all given to Boscali, came to rest and was removed at Vigil Cay Naval Airbase, Agrapol Airbase and Sandrift Airbase (three there); the one at North Boscali Airbase was on the ground and still rolling at the end. Fighter1 placed near K92 Highway Strip, Dustbowl Highway Strip and South Boscali General Aviation diverted to Sandrift (two) and Vigil Cay (one), so those three strips were not used by Fighter1. With each short strip as the only airbase for its faction, the listed unarmed types came to rest and were removed within 240 s. Darkreach, FastBomber1, Multirole1 (and Fighter1) were destroyed at about 19 s at all three; COIN, AttackHelo1 and SmallFighter1 were still moving at some when the mission ended (not listed). Sandrift, Vigil Cay Naval, Agrapol and North Boscali: eleven unarmed types placed 5 km away with the airbase the only one of the faction, 300 s; only types removed after coming to rest are listed. Murani Airbase (Inverno): armed aircraft of a played mission that flew home to it, their faction's only airbase.",
   "seen_at_rest": {
     "Maris Airport": [
       "AttackHelo1",
@@ -78,6 +78,11 @@
       "EW1",
       "FastBomber1",
       "QuadVTOL1"
+    ],
+    "Airbase6": [
+      "Fighter1",
+      "Multirole1",
+      "SmallFighter1"
     ]
   },
   "seen_destroyed_when_only_airbase": {
